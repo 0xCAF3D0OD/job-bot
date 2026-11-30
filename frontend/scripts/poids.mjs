@@ -59,6 +59,7 @@ export const LIMITS = {
   "js-faire-le-point": 84_100, // nouvelle page (18.11) : sa mesure + 5 %, même règle que les autres
   "js-notifications": 98_500,
   "js-compte": 97_500,
+  "js-droits": 97_500, // « Tes droits » (§72r), sous-page du Compte : la limite du Compte
   "js-profil": 135_800,
   "js-reglages": 137_800,
   "js-diagnostic": 98_000,
@@ -107,6 +108,7 @@ export const LIMITS = {
   "css-faire-le-point": 54_300,
   "css-notifications": 62_200,
   "css-compte": 60_300,
+  "css-droits": 60_300, // « Tes droits » (§72r), sous-page du Compte : la limite du Compte
   "css-profil": 64_300,
   "css-reglages": 61_600,
   "css-diagnostic": 59_000,
@@ -195,6 +197,7 @@ export const PAGES = {
   "faire-le-point": ["views/FairePointView.vue"],
   notifications: ["views/NotificationsView.vue"],
   compte: ["views/AccountView.vue"],
+  droits: ["views/DroitsView.vue"], // Compte › Tes droits
   // Profil avec la lecture du CV en cours (§53) : les étapes de ChargementCV, chargées seulement pendant la lecture.
   profil: ["views/ProfileView.vue", "components/LoadingSteps.vue"],
   reglages: ["views/SettingsView.vue"],
