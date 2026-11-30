@@ -702,7 +702,7 @@ function act(key: string): void {
 .droits-foot { position: sticky; bottom: 0; display: flex; gap: var(--dr-12); padding: var(--dr-12) var(--space-4) calc(var(--dr-28) + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
 .droits-sheet-bar { display: flex; gap: var(--space-3); width: 100%; }
 .droits-outline { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: var(--dr-48); padding: 0 var(--dr-18); border: 0; border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--primary-graphic); color: var(--primary-text); font: inherit; font-size: var(--font-body); font-weight: var(--weight-bold); }
-.droits .droits-filled { flex: 1; min-width: 0; padding: 0 var(--dr-12); display: inline-flex; align-items: center; justify-content: center; min-height: var(--dr-48); border-radius: var(--radius-pill); font-weight: var(--weight-bold); text-decoration: none; }
+.droits .droits-filled { flex: 1; min-width: 0; padding: var(--space-1) var(--dr-12); white-space: normal; text-align: center; line-height: var(--space-5); display: inline-flex; align-items: center; justify-content: center; min-height: var(--dr-48); border-radius: var(--radius-pill); font-weight: var(--weight-bold); text-decoration: none; }
 /* L'îlot de l'ordinateur : le contenu du détail sans les marges de la page. */
 .sheet .droits-detail .droits-keyword, .sheet .droits-keyword-sub { margin-left: 0; margin-right: 0; }
 .sheet .droits-detail .droits-h2 { margin: var(--dr-28) 0 var(--dr-10); }

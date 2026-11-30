@@ -226,6 +226,6 @@ async function save(): Promise<void> {
 .droits-choice legend { margin: 0 0 var(--space-2) var(--ds-4); padding: 0; font-size: var(--ds-15); font-weight: var(--weight-bold); color: var(--text); }
 .droits-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 .droits-seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.droits-seg button { display: flex; align-items: center; justify-content: center; text-align: center; min-height: var(--ds-48); padding: 0 var(--space-2); border: 0; border-radius: var(--ds-24); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--card-line); color: var(--text); font: inherit; font-size: var(--ds-15); font-weight: var(--weight-bold); }
+.droits-seg button { display: flex; align-items: center; justify-content: center; text-align: center; min-height: var(--ds-48); padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--ds-24); white-space: normal; line-height: var(--space-5); overflow-wrap: anywhere; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--card-line); color: var(--text); font: inherit; font-size: var(--ds-15); font-weight: var(--weight-bold); }
 .droits-seg button.on { background: var(--primary-soft); color: var(--primary-text); box-shadow: inset 0 0 0 2px var(--primary-graphic); }
 </style>
