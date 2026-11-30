@@ -101,9 +101,9 @@ function onKey(event: KeyboardEvent, index: number): void {
 .tpl-card.selected { border: 2.5px solid var(--primary-graphic); background: var(--primary-soft); }
 /* Les couleurs du papier, en clair puis en sombre (PreparerSombre : un papier brun, des traits estompés). */
 .tpl-thumb { --paper: #fff; --ink: #1B1F2A; --ink-soft: #B9BDC8; --rule: #D9DCE6; --dot: #C9D3F6; --serif-paper: #FFFDF8; --serif-ink: #1B1F2A; --serif-rule: #1B1F2A; }
-:root[data-theme="dark"] .tpl-thumb { --paper: #221E1A; --ink: #3A342D; --ink-soft: #5E584F; --rule: #36312B; --dot: #3A4A85; --serif-paper: #26211C; --serif-ink: #F3EEE6; --serif-rule: #3A342D; }
+:root[data-theme="dark"] .tpl-thumb { --paper: #221E1A; --ink: var(--line); --ink-soft: #5E584F; --rule: #36312B; --dot: #3A4A85; --serif-paper: #26211C; --serif-ink: #F3EEE6; --serif-rule: var(--line); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .tpl-thumb { --paper: #221E1A; --ink: #3A342D; --ink-soft: #5E584F; --rule: #36312B; --dot: #3A4A85; --serif-paper: #26211C; --serif-ink: #F3EEE6; --serif-rule: #3A342D; }
+  :root:not([data-theme="light"]) .tpl-thumb { --paper: #221E1A; --ink: var(--line); --ink-soft: #5E584F; --rule: #36312B; --dot: #3A4A85; --serif-paper: #26211C; --serif-ink: #F3EEE6; --serif-rule: var(--line); }
 }
 .tpl-thumb { display: flex; width: 74px; height: 96px; border-radius: var(--radius-sm); background: var(--paper); box-shadow: 0 1px 3px rgb(27 31 42 / 18%); overflow: hidden; }
 .tpl-thumb i, .tpl-thumb b { display: block; flex: none; height: 3px; border-radius: var(--radius-pill); background: var(--rule); }

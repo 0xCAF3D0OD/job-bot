@@ -308,6 +308,7 @@ const ContactsPanel = defineAsyncComponent(() => import("./ContactsPanel.vue"));
         class="sent-card"
         :application="application"
         @interview="(app, i) => emit('interview', app, i)"
+        @changed="emit('changed')"
         @prepare="emit('prepare', application)"
         @practice="emit('practice', application)"
       />
@@ -506,6 +507,7 @@ const ContactsPanel = defineAsyncComponent(() => import("./ContactsPanel.vue"));
         class="sent-card"
         :application="application"
         @interview="(app, i) => emit('interview', app, i)"
+        @changed="emit('changed')"
         @prepare="emit('prepare', application)"
         @practice="emit('practice', application)"
       />

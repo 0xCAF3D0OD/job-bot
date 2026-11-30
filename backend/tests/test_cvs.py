@@ -221,6 +221,18 @@ async def test_new_version_and_errors(api: AsyncClient, rt: Runtime, fake: FakeC
     )
     assert edited.json()["origin_summary"] == first["summary"]
 
+    # « hello » (Kevin, 30.11) : refusée avant l'IA, aucune version, rien de décompté.
+    calls = len(fake.params)
+    for empty in ("hello", "Bonjour !", "merci", "?", "ok"):
+        refused = await api.post(
+            f"/api/offers/{offer_id}/cvs",
+            json={"instruction": empty, "base_draft_id": second["id"]},
+        )
+        assert refused.status_code == 422
+        assert refused.json()["detail"] == "Dis-moi ce que tu veux changer dans ton CV."
+    assert len(fake.params) == calls
+    assert [c["version"] for c in (await api.get(f"/api/offers/{offer_id}/cvs")).json()] == [2, 1]
+
     fake.response = answer([ids["pref"]])  # aucun bloc de CV
     assert (await api.post(f"/api/offers/{offer_id}/cvs", json={})).status_code == 502
     assert (await api.get("/api/cvs/999999/docx")).status_code == 404
@@ -335,6 +347,15 @@ async def test_api_reasons_and_user_origin(
         "text": "Mon résumé.",
     }
     assert stored["user_requests"][1] == {"target": ids["stage"], "kind": "moved", "after": None}
+
+
+def test_is_empty_request() -> None:
+    from jobbot.llm.cv import is_empty_request
+
+    for empty in ("hello", "Hello!", "salut ça va ?", "merci", "ok", "?", "👍", "a", "test"):
+        assert is_empty_request(empty), empty
+    for real in ("plus court", "Passer en anglais", "mets le stage en premier", "Kubernetes"):
+        assert not is_empty_request(real), real
 
 
 def test_highlight() -> None:

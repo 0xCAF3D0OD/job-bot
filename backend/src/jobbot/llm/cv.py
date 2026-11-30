@@ -4,6 +4,7 @@ L'IA ne réécrit pas les blocs : le texte des expériences reste celui de Kevin
 """
 
 import json
+import re
 from importlib import resources
 from typing import Any
 
@@ -76,6 +77,78 @@ NEXT_OUTPUT_SCHEMA: dict[str, Any] = {
 def is_language_block(chunk: ProfileChunkData) -> bool:
     """Le bloc « Langues » (type compétence) a sa propre rubrique, en fin de CV."""
     return chunk.title.strip().lower().startswith(("langue", "language", "sprache"))
+
+
+# Une demande qui ne demande rien (« hello », « merci », « ? ») : pas d'appel à l'IA, pas de
+# version, rien de décompté de la formule (Kevin, 30.11.2026). Seulement des salutations, des
+# politesses et des mots de remplissage, ou aucun mot du tout.
+_FILLERS = frozenset(
+    [
+        "hello",
+        "hi",
+        "hey",
+        "yo",
+        "salut",
+        "bonjour",
+        "bonsoir",
+        "coucou",
+        "cc",
+        "slt",
+        "re",
+        "wesh",
+        "allo",
+        "allô",
+        "hallo",
+        "hallo",
+        "grüezi",
+        "gruezi",
+        "servus",
+        "moin",
+        "merci",
+        "thanks",
+        "thank",
+        "you",
+        "danke",
+        "ok",
+        "okay",
+        "oki",
+        "oui",
+        "non",
+        "yes",
+        "no",
+        "ja",
+        "nein",
+        "test",
+        "testing",
+        "ça",
+        "ca",
+        "va",
+        "cava",
+        "comment",
+        "how",
+        "are",
+        "svp",
+        "stp",
+        "please",
+        "bitte",
+        "hum",
+        "euh",
+        "eh",
+        "ah",
+        "oh",
+        "lol",
+    ]
+)
+
+
+def is_empty_request(text: str) -> bool:
+    """Vrai si la demande ne contient aucun changement possible pour le CV."""
+    words = re.findall(r"[^\W\d_]+", text.lower())
+    if not words:
+        return True
+    if all(w in _FILLERS for w in words):
+        return True
+    return len(words) == 1 and len(words[0]) <= 2
 
 
 def _previous_text(previous: dict[str, Any]) -> str:

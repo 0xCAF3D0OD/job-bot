@@ -28,6 +28,12 @@ def _clean(value: str) -> str:
     return " ".join(value.split()).strip(" ,;|·•-")[:200]
 
 
+def _place(city: str) -> bool:
+    """Une localité commence par une majuscule, sans chiffre : « 2023 à 2026 », les dates d'une
+    expérience, donnait NPA « 2023 » et localité « à 2026 » (capture de Kevin du 19.11)."""
+    return bool(city) and city[0].isupper() and not any(c.isdigit() for c in city)
+
+
 def guess_contact(text: str) -> ContactGuess:
     lines = [line.strip() for line in text.splitlines() if line.strip()][:CONTACT_LINES]
     head = "\n".join(lines)
@@ -41,8 +47,10 @@ def guess_contact(text: str) -> ContactGuess:
                 street = _clean(part)
             elif postcode is None and LOCALITY.match(part):
                 rest = part[2:] if part[:2].upper() == "CH" else part
-                postcode, _, place = rest.lstrip("- ").partition(" ")
-                city = _clean(place) or None
+                code, _, place = rest.lstrip("- ").partition(" ")
+                # Une période (« 2023 à 2026 ») n'est pas une adresse : on cherche plus loin.
+                if _place(_clean(place)):
+                    postcode, city = code, _clean(place)
         if (
             name is None
             and index < HEAD_LINES
@@ -53,7 +61,7 @@ def guess_contact(text: str) -> ContactGuess:
     # Dans le doute, on laisse vide (Kevin, 16.11) : un champ vide vaut mieux qu'un champ faux
     # qu'on ne relit pas. Le NPA n'est repris qu'avec ses quatre chiffres suivis d'une localité ;
     # le téléphone et l'e-mail seulement s'il n'y en a qu'un en tête du CV.
-    if not (postcode and len(postcode) == 4 and postcode.isdigit() and city):
+    if not (postcode and len(postcode) == 4 and postcode.isdigit() and city and _place(city)):
         postcode = city = None
     phones = {_digits(m.group(0)) for m in PHONE.finditer(head)}
     emails = {m.group(0).lower() for m in EMAIL.finditer(head)}

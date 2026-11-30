@@ -829,3 +829,12 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.615 | Candidatures, liste Offres : sélection multiple, « Toutes les expirées » et « Écarter N offres » en un seul appel, avec « Annuler » (§72q) | livrée |
 | 1.6.616 | Le plafond mensuel compte une note de l'IA à 0,07 $ au lieu de 0,03 $, d'après le coût mesuré en production | livrée |
 | 1.6.617 | Préparer : « Préparation… » reste centré dans son bouton, et la zone de saisie n'a plus qu'un contour (1,5 px au repos, 2 px bleu au focus) | livrée |
+| 1.6.618 | Préparer : « Tes coordonnées » ne s'ouvre que s'il manque une coordonnée et ne demande que les champs vides ; une période du CV (« 2023 à 2026 ») n'est plus lue comme NPA et localité | livrée |
+| 1.6.619 | Ajouter un entretien dans le panneau de Rendez-vous sur ordinateur et dans une feuille sur téléphone (tour, date et heure, lieu), et deux entretiens d'une candidature gardés séparés | livrée |
+| 1.6.620 | Préparer : une expérience déplacée ne prend plus un morceau de phrase pour nom d'entreprise ; à défaut, la ligne s'intitule « Expériences » | livrée |
+| 1.6.621 | Préparer : une demande vide sur le CV (« hello ») ne crée plus de version et n'est pas décomptée ; jobA1 répond « Dis-moi ce que tu veux changer dans ton CV. » avec trois exemples | livrée |
+| 1.6.622 | Le gris #3A342D, qui n'est dans aucun token, laisse la place au token --line dans les miniatures de mise en page | livrée |
+| 1.6.623 | Téléphone : la fiche d'une offre passe sur la barre du bas commune (48 px, 12 px d'écart, 16 px de côté) | livrée |
+| 1.6.624 | Téléphone : la fiche « Pour l'ORP » passe sur la barre du bas commune (48 px, 12 px 16 px, phrase « Déclarée … » au-dessus) | livrée |
+| 1.6.625 | Candidatures : « N recherches suivies » donne le même nombre que Mes alertes e-mail (les recherches dont une alerte existe) | livrée |
+| 1.6.626 | Téléphone : Faire le point passe sur la barre du bas commune (fond de la page, Enregistrer en 48 px, 12 px 16 px) | livrée |

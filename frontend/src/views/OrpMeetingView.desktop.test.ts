@@ -228,4 +228,28 @@ describe("Rendez-vous sur ordinateur", () => {
     expect(router.currentRoute.value.query.feuille).toBe("1");
     vi.useRealTimers();
   });
+
+  it("« Ajouter un entretien » (?rdv=ajouter-<candidature>, planche AjouterEntretienOrdinateur, §72p) : le panneau à droite", async () => {
+    const app = { id: 31, company: "Alpstack", job_title: "DevOps Engineer", status: "entretien", interview_at: "2026-11-12T13:00:00Z", interviews: [], planned: [] };
+    GET.mockImplementation((path: string) =>
+      Promise.resolve(
+        path === "/api/applications"
+          ? { data: [app] }
+          : path === "/api/orp-meeting"
+            ? { data: { meeting: MEETING, preparation: PREP, past: [], target: 10, trainings: [] } }
+            : { data: null },
+      ),
+    );
+    const { wrapper } = await open("?rdv=ajouter-31");
+    const panel = wrapper.get("[data-test=rdv-detail-add]");
+    expect(panel.get("h2").text()).toBe("Ajouter un entretien");
+    expect(panel.get("[data-test=aje-line]").text()).toBe("DevOps Engineer · Alpstack");
+    // Un entretien déjà prévu sans retour : le nouveau est le 2e.
+    expect(panel.get("[data-test=aje-round-2]").attributes("aria-checked")).toBe("true");
+    wrapper.unmount();
+    // Une candidature inconnue : rien ne s'ouvre.
+    const other = await open("?rdv=ajouter-999");
+    expect(other.wrapper.find("[data-test=rdv-detail-add]").exists()).toBe(false);
+    other.wrapper.unmount();
+  });
 });
