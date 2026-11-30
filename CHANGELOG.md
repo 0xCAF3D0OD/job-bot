@@ -832,3 +832,4 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.618 | Préparer : « Tes coordonnées » ne s'ouvre que s'il manque une coordonnée et ne demande que les champs vides ; une période du CV (« 2023 à 2026 ») n'est plus lue comme NPA et localité | livrée |
 | 1.6.619 | Ajouter un entretien dans le panneau de Rendez-vous sur ordinateur et dans une feuille sur téléphone (tour, date et heure, lieu), et deux entretiens d'une candidature gardés séparés | livrée |
 | 1.6.620 | Préparer : une expérience déplacée ne prend plus un morceau de phrase pour nom d'entreprise ; à défaut, la ligne s'intitule « Expériences » | livrée |
+| 1.6.621 | Préparer : une demande vide sur le CV (« hello ») ne crée plus de version et n'est pas décomptée ; jobA1 répond « Dis-moi ce que tu veux changer dans ton CV. » avec trois exemples | livrée |
