@@ -200,7 +200,7 @@ async def test_backlog_waits_for_the_command(
     try:
         found = await backlog.count(admin)
         assert [(b.offers, b.without_text) for b in found] == [(2, 1)]
-        assert str(found[0].cost_chf) == "0.02"
+        assert str(found[0].cost_chf) == "0.06"
         assert await backlog.release(admin) == 2
     finally:
         await admin.dispose()

@@ -270,7 +270,7 @@ describe("Rendez-vous sur téléphone", () => {
       expect(sent()[2]).toMatchObject({ text: "Ma question", checked: false });
     });
 
-    it("« ⋯ › Retirer » une question proposée : « Question retirée » 5 s, puis le serveur la garde comme retirée", async () => {
+    it("« ⋯ › Retirer » une question proposée : « Question retirée » 6 s (une seule durée, Kevin le 19.11), puis le serveur la garde comme retirée", async () => {
       vi.useFakeTimers();
       try {
         serveWith(PREP.questions);
@@ -279,7 +279,7 @@ describe("Rendez-vous sur téléphone", () => {
         await wrapper.get("[data-test=rdv-question-retire-intermediate]").trigger("click");
         expect(wrapper.find("[data-test=rdv-question-intermediate]").exists()).toBe(false);
         expect(wrapper.get("[data-test=triage-toast]").text()).toContain("Question retirée");
-        await vi.advanceTimersByTimeAsync(4900);
+        await vi.advanceTimersByTimeAsync(5900);
         expect(PUT).not.toHaveBeenCalled();
         await vi.advanceTimersByTimeAsync(200);
         await flushPromises();
@@ -431,6 +431,22 @@ describe("Rendez-vous sur téléphone", () => {
     expect(wrapper.findComponent({ name: "OrpOutcomeSheet" }).props("meeting")).toBeNull();
     await wrapper.get("[data-test=rdv-note]").trigger("click");
     expect(wrapper.findComponent({ name: "OrpOutcomeSheet" }).props("meeting")).toMatchObject({ id: 1 });
+  });
+
+  it("« À noter » : l’entretien passé sans point, avec les rendez-vous ORP, ouvre Faire le point (§72u)", async () => {
+    const started = { ...MEETING, starts_at: "2026-10-13T08:00:00Z" };
+    const yesterday = new Date(Date.now() - 2 * 24 * 3600 * 1000).toISOString();
+    serve({ meeting: started, preparation: PREP, past: [], target: 10, trainings: [] }, [interview(5, yesterday)]);
+    const { wrapper } = await open();
+    const section = wrapper.get("[data-test=rdv-to-note]");
+    expect(section.get("h2").text()).toContain("2 rendez-vous");
+    const card = wrapper.get("[data-test=rdv-to-note-point-5]");
+    expect(card.text()).toContain("Poste 5");
+    expect(card.text()).toContain("À noter");
+    expect(card.get(".rdv-meta").text()).toMatch(/^Entretien · Entreprise 5 · \d+ \S+$/);
+    expect(card.get("a").attributes("href")).toBe("/entretien/5/faire-le-point");
+    // Du plus ancien au plus récent : l’ORP du 13 octobre d’abord.
+    expect(section.findAll("article")[0]!.text()).toContain("ORP du 13 octobre");
   });
 
   it("pas encore de candidature : l’état vide, puis le formulaire sur place après le bouton", async () => {

@@ -204,7 +204,10 @@ async def test_first_offers_by_web_are_listed_but_never_scored(
                 [
                     {"title": "ASSC en soins à domicile", "company": "CMS Exemple", "url": ASSC},
                     {"title": "Un·e ASSC aux urgences", "location": "Lausanne", "url": CHUV},
-                ]
+                ],
+                # Dates relatives : la collecte compare au jour réel, une date fixe finit par
+                # dépasser les 14 jours (le test échouait depuis le 25.11.2026).
+                (RESULTS[0], WebResult(CHUV, RESULTS[1].title, "4 days ago"), RESULTS[2]),
             )
         ]
     )

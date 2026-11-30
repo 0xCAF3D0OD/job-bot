@@ -7,12 +7,11 @@ import DocPreview from "../components/DocPreview.vue";
 import LayoutSheetLink from "../components/LayoutSheetLink.vue";
 import { DOC_TEMPLATES, pdfHref, useDocTemplate } from "../composables/useDocTemplate";
 import ApplyActions from "../components/ApplyActions.vue";
-import ContactsPanel from "../components/ContactsPanel.vue";
 import LayoutCard from "../components/LayoutCard.vue";
 import PrepCertificates from "../components/PrepCertificates.vue";
 import FormSheet from "../components/FormSheet.vue";
 import PageHero from "../components/PageHero.vue";
-import ActionBar from "../components/ActionBar.vue";
+import "../components/bottom-bar.css";
 import AiWritingLetter from "../components/AiWritingLetter.vue";
 import AppIcon from "../components/AppIcon.vue";
 import BottomSheet from "../components/BottomSheet.vue";
@@ -51,6 +50,9 @@ const GoalReached = defineAsyncComponent(() => import("../components/GoalReached
 const OfferCompatSheet = defineAsyncComponent(() => import("../components/OfferCompatSheet.vue"));
 const FalseClaimSheet = defineAsyncComponent(() => import("../components/FalseClaimSheet.vue"));
 const ProfileCompletionPanel = defineAsyncComponent(() => import("../components/ProfileCompletionPanel.vue"));
+// Les contacts de l'entreprise (étape Postuler, ordinateur) avec leur choix de date : à part, pour que l'étape CV ne les
+// charge pas (les deux ne s'affichent jamais ensemble). Le compte « Contacts · N » arrive quand le bloc est chargé.
+const ContactsPanel = defineAsyncComponent(() => import("../components/ContactsPanel.vue"));
 // L'étape CV se charge à son ouverture (Kevin, 17.11) : préchargée dès qu'on survole ou atteint l'onglet « CV », sinon
 // quand le navigateur est au repos. Si elle tarde plus de 300 ms, les blocs de chargement (LoadingBlocks attend
 // lui-même 300 ms) remplacent l'écran vide.
@@ -506,6 +508,8 @@ async function saveThenWrite(): Promise<void> {
 // La rédaction, puis la relecture : le bouton dit ce qui se passe vraiment (BusyButton).
 const phase = ref<"write" | "review">("write");
 const letterDone = ref(false);
+// L’écriture de la lettre sur téléphone, avant la première version : l’écran de la planche ChargementLettre.
+const phoneWriting = computed(() => phone.value && writing.value && !selected.value);
 async function reviewLetter(letter: Letter): Promise<Letter> {
   try {
     const { data } = await api.POST("/api/letters/{draft_id}/review", { params: { path: { draft_id: letter.id } } });
@@ -1243,10 +1247,12 @@ onMounted(() => void load());
             </p>
             <FormSheet :letter-text="currentLetterText" />
           </section>
-          <!-- La barre du bas (C6, C8) : d'abord le formulaire ; une fois ouvert, « J'ai postulé ». -->
-          <ActionBar
+          <!-- La barre du bas (C6, C8) : d'abord le formulaire ; une fois ouvert, « J'ai postulé ». Une ligne, la
+               secondaire à contour à gauche (Kevin, 19.11.2026). -->
+          <div
             v-if="phone"
-            class="prep-bar apply-actions"
+            class="bottom-bar apply-actions"
+            data-test="bottom-bar"
           >
             <ApplyActions
               :link="applyLink"
@@ -1256,7 +1262,7 @@ onMounted(() => void load());
               @open="opened = true"
               @mark="markApplied"
             />
-          </ActionBar>
+          </div>
         </div>
         <aside
           v-if="!phone"
@@ -1404,14 +1410,16 @@ onMounted(() => void load());
                ne rédige rien, le bouton du bas le propose), la lettre entière et modifiable (C4), « Modifier le
                texte » qui ouvre la consigne, puis « J’ai relu la lettre » (C11). -->
           <section
-            class="doc-card"
-            aria-labelledby="letter-card-title"
+            :class="['doc-card', { 'doc-card-writing': phoneWriting }]"
+            :aria-labelledby="phoneWriting ? undefined : 'letter-card-title'"
             data-test="letter-card"
           >
             <!-- Téléphone (§9) : « Moderne · Français » sous le titre et « Changer », qui ouvre la feuille ; plus de
-                 FR / DE / EN sur l’écran. Sur ordinateur, FR / DE / EN reste en haut du document. -->
+                 FR / DE / EN sur l’écran. Sur ordinateur, FR / DE / EN reste en haut du document. Pendant l’écriture
+                 (planche ChargementLettre, Kevin 19.11) : ni carte ni en-tête (ni la tête de page, ni la barre du bas), le modèle se change une fois la lettre
+                 prête. -->
             <LayoutSheetLink
-              v-if="phone"
+              v-if="phone && !phoneWriting"
               v-model="shownLanguage"
               title="Lettre de motivation"
               title-id="letter-card-title"
@@ -1420,7 +1428,7 @@ onMounted(() => void load());
               language-label="Langue de la lettre"
             />
             <div
-              v-else
+              v-else-if="!phone"
               class="doc-card-head"
             >
               <h2 id="letter-card-title">
@@ -1568,7 +1576,9 @@ onMounted(() => void load());
             </div>
             <AiWritingLetter
               v-else-if="writing && !selected"
-              :with-cv="cvState === 'busy'"
+              :cv="cvState"
+              :cv-ready="!!currentCvId"
+              :phase="phase"
               :done="letterDone"
             />
 
@@ -1979,14 +1989,16 @@ onMounted(() => void load());
             J’ai relu, continuer
           </button>
         </aside>
-        <!-- La barre du bas du téléphone (C6) : un seul bouton plein, la prochaine chose à faire. Une langue
+        <!-- La barre du bas du téléphone (C6), commune (bottom-bar.css) : un seul bouton plein, la prochaine chose à faire. Une langue
              choisie ou une consigne écrite le change en « Rédiger… » (C3) : rien ne part sans cet appui. -->
-        <ActionBar
+        <div
           v-if="phone"
-          class="prep-bar"
+          class="bottom-bar prep-bar"
+          data-test="bottom-bar"
         >
           <InlineConfirm
             v-if="choosingWrite"
+            class="bb-note"
             message="Tu as des modifications non enregistrées dans cette version."
             confirm-label="Enregistrer, puis rédiger"
             alt-label="Rédiger sans enregistrer"
@@ -1999,38 +2011,37 @@ onMounted(() => void load());
           />
           <PlanLimit
             v-if="writeLabel"
+            class="bb-note"
             usage="letter"
           />
           <template v-if="claim">
             <p
-              class="action-bar-note false-claim-chosen"
+              class="bb-note false-claim-chosen"
               data-test="false-claim-chosen"
             >
               « {{ claim.sentence }} »
             </p>
-            <div class="action-bar-row">
-              <button
-                type="button"
-                class="secondary"
-                data-test="false-claim-cancel"
-                @click="clearClaim"
-              >
-                Annuler
-              </button>
-              <button
-                type="button"
-                class="primary"
-                data-test="false-claim-open"
-                @click="claimOpen = true"
-              >
-                Pas vrai
-              </button>
-            </div>
+            <button
+              type="button"
+              class="secondary bb-alt"
+              data-test="false-claim-cancel"
+              @click="clearClaim"
+            >
+              Annuler
+            </button>
+            <button
+              type="button"
+              class="primary bb-main"
+              data-test="false-claim-open"
+              @click="claimOpen = true"
+            >
+              Pas vrai
+            </button>
           </template>
           <button
             v-else-if="noProfile && !selected"
             type="button"
-            class="primary prep-bar-main"
+            class="primary bb-main"
             data-test="no-profile-link"
             @click="completion = 'profile'"
           >
@@ -2038,7 +2049,7 @@ onMounted(() => void load());
           </button>
           <BusyButton
             v-else-if="writeLabel || writing"
-            class="primary prep-bar-main"
+            class="primary bb-main"
             :busy="writing"
             :busy-label="phase === 'review' ? 'Relecture…' : 'Rédaction…'"
             :disabled="reached('letter')"
@@ -2051,14 +2062,14 @@ onMounted(() => void load());
           <button
             v-else-if="selected"
             type="button"
-            class="primary prep-bar-main"
+            class="primary bb-main"
             :disabled="readBusy"
             data-test="next-step"
             @click="readThenNext"
           >
             J’ai relu, continuer
           </button>
-        </ActionBar>
+        </div>
         <BottomSheet
           v-if="selected"
           :open="versionsOpen"
@@ -2227,6 +2238,12 @@ onMounted(() => void load());
 .prep-desk .prep-side { gap: var(--space-4); }
 .prep-desk .offer-brief-group h3 { margin-top: var(--space-4); }
 .prep-desk .side-card > h2 { font-size: var(--font-title); font-weight: var(--weight-bold); }
+/* Planche ChargementLettre (Kevin, 19.11) : pendant l’écriture, plus de carte, tout sur le fond de la page. */
+.doc-card.doc-card-writing { padding: 0; background: none; border: 0; }
+/* L’écran entier, comme la planche : centré, à 36 px des bords, sans la tête de page ni la barre du bas (en CSS
+   pour ne pas alourdir la page). */
+:root:has(.doc-card-writing) :is(.prep-head, .prep-bar) { display: none; }
+.doc-card-writing .ai-writing-letter { position: fixed; inset: 0; z-index: 1; box-sizing: border-box; justify-content: center; padding: 0 calc(var(--space-8) + var(--space-1)); background: var(--bg); }
 .prep-desk .doc-card { position: relative; gap: 0; padding: 0; overflow: hidden; background: var(--surface-muted); }
 .prep-desk .doc-card-head h2 { font-size: var(--font-title); }
 .prep-desk .doc-card > :not(.doc-card-head, .doc-search, .doc-hit-box, .letter-sheet, .cv-sheet, .prep-writing, .prep-empty-page) { margin-left: var(--prep-24); margin-right: var(--prep-24); }
@@ -2292,16 +2309,24 @@ onMounted(() => void load());
 .cv-why-actions > .cv-why-step:first-child { margin-left: auto; }
 .cv-why-step.next { border: 0; background: var(--primary); color: var(--on-primary, #fff); }
 /* Le panneau « Adapté pour cette offre » (PreparerOrdinateurCVChangements) : la phrase 15/22, puis un bloc par changement
-   (16 au-dessus et dessous, trait --line-soft), titre 16/22, « Avant » 14/20 gris, « Maintenant » 14/20, le lien 44 px. */
+   (16 au-dessus et dessous, trait --line-soft), titre 16/22, « Avant » 14/20 gris à 4 px, « Maintenant » 14/20 à 4 px (6 et 2 sur la planche, grille de 4),
+   « Pourquoi » 14/20 à 8 px (cible 18 px, mots de l'annonce sur #FFE9A8, sombre #5C4A14), le lien 44 px à 4 px. */
+/* Les marges de la planche (8 sous la phrase, 16 au-dessus de la note) remplacent l'écart de 16 du corps du panneau. */
+.sheet-body:has(> .cv-changes) { gap: 0; }
 .cv-changes-intro, .cv-changes { --cv-22: 22px; }
-.cv-changes-intro { margin: 0 0 var(--space-2); font-size: var(--font-label); line-height: var(--cv-22); color: var(--text-secondary); }
+.cv-changes-intro { margin: 0 0 var(--space-2); font-size: var(--font-label); line-height: var(--cv-22); color: var(--text-lead); }
 .cv-changes { list-style: none; margin: 0; padding: 0; }
 .cv-changes > li { display: flex; flex-direction: column; align-items: flex-start; padding: var(--space-4) 0; border-top: 1px solid var(--line-soft); }
-.cv-changes b { font-size: var(--font-body); line-height: var(--cv-22); }
+.cv-changes > li > b { font-size: var(--font-body); line-height: var(--cv-22); }
 .cv-change-before { margin-top: var(--space-1); font-size: var(--font-small); line-height: var(--space-5); color: var(--text-secondary); }
-.cv-change-now { font-size: var(--font-small); line-height: var(--space-5); color: var(--text); }
+.cv-change-now { margin-top: var(--space-1); font-size: var(--font-small); line-height: var(--space-5); color: var(--text); }
 .cv-change-undo { min-height: var(--target-min); margin-top: var(--space-1); padding: 0; font-size: var(--font-label); font-weight: var(--weight-bold); color: var(--primary-text); }
-.cv-changes-note { margin: var(--space-6) 0 0; font-size: var(--font-small); line-height: var(--space-5); color: var(--text-secondary); }
+.cv-changes .cv-change-why { margin-top: var(--space-2); font-size: var(--font-small); line-height: var(--space-5); }
+.cv-change-why > .icon { margin-top: 1px; }
+.cv-change-why .cv-why-quote { color: inherit; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cv-change-why .cv-why-quote { background: #5C4A14; } }
+:root[data-theme="dark"] .cv-change-why .cv-why-quote { background: #5C4A14; }
+.cv-changes-note { margin: var(--space-4) 0 0; font-size: var(--font-small); line-height: var(--space-5); color: var(--text-secondary); }
 .prep-ai-link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--target-min); justify-self: start; color: var(--primary-text); font-size: var(--font-small); font-weight: var(--weight-bold); text-decoration: none; }
 .prep-ai-link:hover { text-decoration: underline; }
 .prep-ai-link .icon { width: 14px; height: 14px; }
@@ -2490,5 +2515,4 @@ onMounted(() => void load());
 .apl-contact > .icon { flex: none; color: var(--text-secondary); }
 /* « Postuler sur … » en bas sur téléphone (PreparerMiseEnPage du 14.11) : pilule de 52 ; ici plutôt que dans style.css,
    qui est chargé au premier écran. */
-@media (max-width: 820px) { .prep-bar > a.prep-bar-main { min-height: var(--btn-secondary); } }
 </style>

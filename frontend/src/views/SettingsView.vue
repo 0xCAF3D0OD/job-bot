@@ -1308,6 +1308,13 @@ svg.rg-lead { fill: none; stroke: currentColor; stroke-width: 2; }
 .settings-grouped .rg-sub { display: block; margin-top: var(--space-1); }
 .settings-grouped [data-test=delete-form] .inline-confirm > p:first-child { font-weight: var(--weight-bold); }
 .settings-grouped .rg-list > .setting-row-form { padding: var(--space-4) var(--rg-14); }
+/* Listes en carte du téléphone (Kevin 19.11) : 12 px de marge dans la carte, lignes à 100 % en border-box, padding
+   vertical inchangé et 4 px sur les côtés, sans marge négative ; la flèche › est à 16 px du bord, comme partout. */
+.settings-phone :is(.setting-card, .rg-list):not(.rg-days-card) { padding: 0 var(--space-3); }
+.settings-phone .setting-row { padding: var(--rg-10) var(--space-1); }
+.settings-phone .appearance-row { padding: var(--rg-12) var(--space-1); }
+.settings-phone :is(.rg-link-row, .rg-danger-row) { box-sizing: border-box; padding: var(--space-3) var(--space-1); }
+.settings-phone .rg-list > .setting-row-form { padding: var(--space-4) var(--space-1); }
 .settings-phone .rg-danger-button { min-height: 52px; margin-top: var(--rg-6); justify-content: center; border: 1.5px solid var(--danger-line); border-radius: var(--rg-16); background: var(--surface); color: var(--danger); font: inherit; font-weight: var(--weight-bold); cursor: pointer; }
 /* Ordinateur : la carte par section vient de style.css (.settings-wide .setting-cards). */
 .settings-wide .settings-sections { display: flex; flex-direction: column; gap: var(--space-8); }
@@ -1327,6 +1334,16 @@ svg.rg-lead { fill: none; stroke: currentColor; stroke-width: 2; }
 .settings-wide .rg-danger-row { min-height: 56px; padding: 0 var(--rg-20); color: var(--danger); font-weight: var(--weight-bold); }
 .settings-wide .rg-list > .setting-row-form { padding: var(--space-4) var(--rg-185); }
 .settings-wide #connexions .setting-row-control :is(button, a):not(.link) { min-height: 44px; padding: 0 var(--space-4); border-radius: var(--rg-22); font-size: var(--rg-15); }
+/* Listes en carte de l'ordinateur (Kevin 19.11) : 12 px de marge dans la carte de section, lignes à 100 % en
+   border-box, padding 12px 4px, sans marge négative ; la flèche › est à 16 px du bord, comme partout. */
+.settings-wide .setting-cards { padding: 0 var(--space-3); }
+.settings-wide :is(.setting-row, .appearance-row, .rg-link-row, .settings-more-group > .block-row) { box-sizing: border-box; padding: var(--space-3) var(--space-1); }
+.settings-wide .rg-danger-row { padding: 0 var(--space-1); }
+.settings-wide .rg-list > .setting-row-form { padding: var(--space-4) var(--space-1); }
+.settings-wide .list-chevron { place-items: center end; }
+/* « Recherche et outils » ouverte seule sur ordinateur : la même liste que sur téléphone. */
+.settings-grouped:not(.settings-phone, .settings-wide) .rg-list { padding: 0 var(--space-3); }
+.settings-grouped:not(.settings-phone, .settings-wide) .rg-link-row { box-sizing: border-box; padding: var(--space-3) var(--space-1); }
 /* Objectif ORP et sites (consigne de Kevin du 16.11, points 2 et 3) : champ 72 × 44 px au rayon des champs de saisie,
    chiffre centré, unité de 120 px (assez pour « du mois suivant »), écart 12 px. Le bloc champ + unité a une largeur
    fixe : les champs forment une colonne d'une carte à l'autre. « Enregistré » s'affiche dessous, sans rien décaler. */
