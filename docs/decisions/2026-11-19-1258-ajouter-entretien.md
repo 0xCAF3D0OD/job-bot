@@ -5,4 +5,4 @@
 - « Ajouter un autre entretien » : toujours visible, pas seulement après le point.
 - Les deux entretiens sont deux éléments séparés. Ajouter le 2e ne retire jamais le 1er de « À noter » ; le 1er quitte « À noter » seulement quand son point est fait. Le nouvel entretien va dans « À venir », puis dans « À noter » quand sa date est passée.
 - Raison : on ajoute souvent le 2e entretien au téléphone, avant d'avoir fait le point du 1er.
-- Téléphone : pas de planche pour « Ajouter un autre entretien » ; il reste tel quel en attendant (question posée le 30.11).
+- Téléphone (Kevin, 30.11.2026, 16 h 21) : pas besoin de planche. Le contenu du panneau d'ordinateur va dans une feuille îlot (8 px des bords, rayon 28, X rond) : Quel entretien ? (1er / 2e / Final), Date + Heure, Lieu ou lien visio, « Ajouter » en plein. Le bouton « Ajouter un autre entretien » reste toujours visible.
