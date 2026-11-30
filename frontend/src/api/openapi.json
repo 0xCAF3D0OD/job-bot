@@ -7082,21 +7082,14 @@
           "409": {
             "description": "IA non configurée, profil vide, budget atteint ou compte indisponible"
           },
+          "422": {
+            "description": "La demande ne demande rien (« hello ») : aucune version"
+          },
           "502": {
             "description": "Réponse de l'IA inutilisable"
           },
           "503": {
             "description": "IA momentanément indisponible"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
           }
         }
       }

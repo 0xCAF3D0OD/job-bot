@@ -246,6 +246,9 @@ async def list_cvs(request: Request, offer_id: int) -> list[CvOut]:
         return [await _render(session, d) for d in drafts]
 
 
+EMPTY_REQUEST = "Dis-moi ce que tu veux changer dans ton CV."
+
+
 @router.post(
     "/offers/{offer_id}/cvs",
     operation_id="writeCv",
@@ -254,6 +257,7 @@ async def list_cvs(request: Request, offer_id: int) -> list[CvOut]:
         409: {
             "description": "IA non configurée, profil vide, budget atteint ou compte indisponible"
         },
+        422: {"description": "La demande ne demande rien (« hello ») : aucune version"},
         502: {"description": "Réponse de l'IA inutilisable"},
         503: {"description": "IA momentanément indisponible"},
     },
@@ -263,6 +267,9 @@ async def write_cv(request: Request, offer_id: int, body: CvRequest) -> CvOut:
     runtime = _runtime(request)
     settings = runtime.settings
     instruction = (body.instruction or "").strip() or None
+    if instruction and cv_llm.is_empty_request(instruction):
+        # « hello » : aucune version, rien de décompté (Kevin, 30.11.2026).
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, EMPTY_REQUEST)
     ctx = await writing.prepare(
         runtime,
         offer_id,

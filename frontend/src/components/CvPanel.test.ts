@@ -237,6 +237,30 @@ describe("CvPanel", () => {
     expect((POST.mock.calls[0]![1] as { body: { instruction: string; base_draft_id: number } }).body).toMatchObject({ instruction: "Plus court", base_draft_id: 21 });
   });
 
+  it("« hello » : aucune version, jobA1 répond en ligne avec trois exemples (Kevin, 30.11)", async () => {
+    GET.mockResolvedValue({ data: [cv(21, [1, 3])] });
+    POST.mockResolvedValueOnce({ error: { detail: "Dis-moi ce que tu veux changer dans ton CV." }, response: { status: 422 } });
+    const wrapper = await mountPanel();
+    await wrapper.find("[data-test=cv-desk-bottom] textarea").setValue("hello");
+    await wrapper.find("[data-test=cv-desk-bottom] textarea").trigger("keydown", { key: "Enter" });
+    await flushPromises();
+    const ask = wrapper.find("[data-test=cv-empty-ask]");
+    expect(ask.text()).toContain("Dis-moi ce que tu veux changer dans ton CV.");
+    expect(ask.findAll("[data-test=suggestion-chips] button").map((b) => b.text())).toEqual([
+      "Raccourcir le résumé",
+      "Mettre Kubernetes en avant",
+      "Passer en anglais",
+    ]);
+    expect(wrapper.find(".notice.error").exists()).toBe(false);
+    expect(wrapper.findAll("[data-test=cv-version]").length).toBeLessThanOrEqual(1);
+    POST.mockResolvedValueOnce({ data: cv(22, [1, 3], { version: 2, language: "en" }), response: { status: 201 } });
+    expect(wrapper.find("[data-test=cv-desk-bottom]").text()).not.toContain("Tenir sur une page");
+    await ask.findAll("[data-test=suggestion-chips] button")[2]!.trigger("click");
+    await flushPromises();
+    expect((POST.mock.calls[1]![1] as { body: { language: string; instruction: null } }).body).toMatchObject({ language: "en", instruction: null });
+    expect(wrapper.find("[data-test=cv-empty-ask]").exists()).toBe(false);
+  });
+
   it("titre et résumé modifiés : enregistrement explicite", async () => {
     GET.mockResolvedValue({ data: [cv(21, [1])] });
     PUT.mockResolvedValue({ data: cv(21, [1], { headline: "Platform engineer junior" }) });

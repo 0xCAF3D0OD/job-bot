@@ -137,9 +137,10 @@ async function write(force = false): Promise<void> {
   choosingWrite.value = false;
   writing.value = true;
   error.value = "";
+  emptyAsk.value = false;
   try {
     const text = instruction.value.trim();
-    const { data, error: err } = await api.POST("/api/offers/{offer_id}/cvs", {
+    const { data, error: err, response } = await api.POST("/api/offers/{offer_id}/cvs", {
       params: { path: { offer_id: props.offer.id } },
       body: {
         language: language.value || selected.value?.language || props.letterLanguage || null,
@@ -149,6 +150,12 @@ async function write(force = false): Promise<void> {
     });
     // Le compteur de la formule suit ; à la limite, la ligne grise dit pourquoi (docs/125 §4).
     await refreshPlan();
+    if (!data && text && response?.status === 422) {
+      // « hello » (Kevin, 30.11) : aucune version, la réponse en ligne sous le CV, avec trois exemples.
+      instruction.value = "";
+      emptyAsk.value = true;
+      return;
+    }
     if (!data) {
       if (!reached("cv")) {
         error.value = detail(err, "La préparation du CV a échoué, réessaie.");
@@ -286,6 +293,15 @@ const suggestions = computed(() => {
   return ["Plus court", ...(first ? [`Mettre ${first} en avant`] : []), "Tenir sur une page"];
 });
 const revision = ref("");
+// La demande vide (« hello », Kevin 30.11) : jobA1 répond en ligne, avec trois exemples à toucher.
+const emptyAsk = ref(false);
+const EMPTY_EXAMPLES = ["Raccourcir le résumé", "Mettre Kubernetes en avant", "Passer en anglais"];
+function example(text: string): void {
+  if (text !== "Passer en anglais") return revise(text);
+  if (writing.value) return;
+  language.value = "en";
+  void write();
+}
 function revise(text: string): void {
   const asked = text.trim();
   if (!asked || writing.value) return;
@@ -722,6 +738,20 @@ onMounted(() => void load());
         </article>
       </section>
       <!-- Téléphone (§37 du 16.11) : la retouche sous le CV, comme sur ordinateur. -->
+      <div
+        v-if="phone && selected && emptyAsk"
+        class="cv-empty-ask"
+        data-test="cv-empty-ask"
+      >
+        <p role="status">
+          Dis-moi ce que tu veux changer dans ton CV.
+        </p>
+        <SuggestionChips
+          :items="EMPTY_EXAMPLES"
+          label="Exemples de demandes"
+          @pick="example"
+        />
+      </div>
       <Composer
         v-if="phone && selected"
         v-model="revision"
@@ -738,7 +768,22 @@ onMounted(() => void load());
         data-test="cv-desk-bottom"
       >
         <div class="prep-revise">
+          <div
+            v-if="emptyAsk"
+            class="cv-empty-ask"
+            data-test="cv-empty-ask"
+          >
+            <p role="status">
+              Dis-moi ce que tu veux changer dans ton CV.
+            </p>
+            <SuggestionChips
+              :items="EMPTY_EXAMPLES"
+              label="Exemples de demandes"
+              @pick="example"
+            />
+          </div>
           <SuggestionChips
+            v-else
             :items="suggestions"
             label="Retouches proposées"
             @pick="revise"
