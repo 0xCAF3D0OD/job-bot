@@ -1277,6 +1277,15 @@ Planches FairePointOrdinateur et FairePointOrdinateurSombre (§72m et §72n du 1
 - « Voir le retour » ouvre le même panneau, prérempli et modifiable ; « Enregistrer » met à jour (`?rdv=retour-<retour>`). « Ajouter un autre entretien » garde la fenêtre complète en attendant sa planche.
 - Une fois enregistré, l'entretien passe dans « Passés » (et reste dans Envoyées) : tuile grise comme les autres rendez-vous passés, sous-titre « Point fait · Bien », « Moyen » ou « Pas bien », un clic rouvre le panneau prérempli. Raison : l'onglet Rendez-vous garde tout l'historique, on retrouve un entretien au même endroit avant et après le point.
 
+## Ajouter un entretien (§72p) : panneau ordinateur, deux entretiens séparés (Kevin, 19.11.2026, 12 h 58)
+
+- Planche AjouterEntretienOrdinateur (+Sombre) : la fenêtre centrée disparaît sur ordinateur ; « Ajouter un entretien » s'ouvre dans le panneau de droite de Rendez-vous, comme Faire le point. Champs : « Quel entretien ? » (1er, 2e, Final), Date, Heure, « Lieu ou lien visio », bouton « Ajouter ».
+- Plan et migration acceptés : nouvelle colonne « tour » (1er / 2e / Final), facultative ; aucune donnée existante modifiée. Les champs masqués restent en base, sans affichage.
+- « Ajouter un autre entretien » : toujours visible, pas seulement après le point.
+- Les deux entretiens sont deux éléments séparés. Ajouter le 2e ne retire jamais le 1er de « À noter » ; le 1er quitte « À noter » seulement quand son point est fait. Le nouvel entretien va dans « À venir », puis dans « À noter » quand sa date est passée.
+- Raison : on ajoute souvent le 2e entretien au téléphone, avant d'avoir fait le point du 1er.
+- Téléphone (Kevin, 30.11.2026, 16 h 21) : pas besoin de planche. Le contenu du panneau d'ordinateur va dans une feuille îlot (8 px des bords, rayon 28, X rond) : Quel entretien ? (1er / 2e / Final), Date + Heure, Lieu ou lien visio, « Ajouter » en plein. Le bouton « Ajouter un autre entretien » reste toujours visible.
+
 ## Barre du bas du téléphone, la même partout (Kevin, 19.11.2026, 12 h 58)
 
 D'après la barre de la planche Offre, pour toutes les barres du bas d'action du téléphone (composant `BottomBar`) :
@@ -1343,6 +1352,12 @@ nouvelle PR qui compense son poids. Les limites ne bougent pas.
 - Le bandeau « Offre écartée · Annuler » garde 6 s.
 - Tous les bandeaux avec « Annuler » de l'app ont cette même durée, portée par une seule constante (`UNDO_MS`, useUndo.ts), sans exception par écran.
 - Remplace la durée de 5 s de « Question retirée » (Kevin, 18.11).
+
+## Coordonnées avant la lettre : seulement s'il en manque une (Kevin, 30.11.2026, 14 h 27)
+
+- Comme la planche PreparerOrdinateurCoordonnees (§72o) : la feuille « Tes coordonnées » ne s'ouvre que s'il manque une coordonnée (nom, rue, NPA, localité, téléphone), après avoir repris le CV pour les champs vides du profil.
+- Elle ne montre que les champs encore vides, plus l'e-mail du compte. Pas de carte, pas de pastille « Du CV ».
+- Si le CV a tout, pas de feuille : les coordonnées sont enregistrées et la lettre s'écrit directement. Elles restent modifiables dans Profil › Coordonnées.
 
 ## Zone de saisie : un seul contour, comme l'Assistant (Kevin, 30.11.2026, 15 h 14)
 
