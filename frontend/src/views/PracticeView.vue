@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } f
 import { useRoute, useRouter } from "vue-router";
 
 import { api, type Practice, type PracticeDefaults } from "../api/client";
+import "../components/bottom-bar.css";
 import AiWriting from "../components/AiWriting.vue";
 import AppIcon from "../components/AppIcon.vue";
 import InlineConfirm from "../components/InlineConfirm.vue";
@@ -387,10 +388,11 @@ watch(practiceId, (id) => {
       >
         {{ message }}
       </p>
-      <div class="pv-start">
+      <!-- Sur téléphone, la barre du bas commune (bottom-bar.css, Kevin 19.11 et 30.11.2026). -->
+      <div :class="['pv-start', { 'bottom-bar': phone }]">
         <button
           type="button"
-          class="primary pv-main"
+          :class="['primary', phone ? 'bb-main' : 'pv-main']"
           :disabled="!!busy || !defaults"
           data-test="practice-start"
           @click="start"
@@ -538,10 +540,11 @@ watch(practiceId, (id) => {
             <span id="practice-answer-help">{{ phone ? "Réponds comme à l’oral" : "Entrée pour envoyer · Maj+Entrée pour aller à la ligne" }}</span>
             <span data-test="practice-words">{{ words }}</span>
           </p>
-          <div class="pv-actions">
+          <!-- Sur téléphone, la barre du bas commune : « Passer » à contour à gauche, « Envoyer la réponse » en plein. -->
+          <div :class="['pv-actions', { 'bottom-bar': phone }]">
             <button
               type="button"
-              class="pv-skip"
+              :class="phone ? 'bb-alt' : 'pv-skip'"
               data-test="practice-skip"
               @click="skip"
             >
@@ -549,7 +552,7 @@ watch(practiceId, (id) => {
             </button>
             <button
               type="submit"
-              class="primary pv-main"
+              :class="['primary', phone ? 'bb-main' : 'pv-main']"
               data-test="practice-send"
             >
               Envoyer la réponse
@@ -744,12 +747,8 @@ watch(practiceId, (id) => {
   .pv-groups { gap: var(--space-5); margin-top: var(--space-6); }
   .pv-choices button { font-size: var(--pv-15); }
   .pv-facts { margin-top: var(--space-6); }
-  /* Le bouton, fixé en bas de l'écran. */
-  .pv-start, .pv-answer .pv-actions {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; margin: 0; padding: var(--space-3) var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom));
-    background: var(--bg); border-top: 1px solid var(--line);
-  }
-  .pv-start .pv-main { width: 100%; }
+  /* Les boutons : la barre du bas commune (bottom-bar.css), fixée en bas de l'écran. */
+  .pv-start.bottom-bar, .pv-actions.bottom-bar { margin: 0; }
   .pv-bar { height: auto; flex-wrap: wrap; gap: 0; padding: var(--space-2) var(--space-5) var(--space-3); }
   .pv-quit { width: auto; order: 1; margin-left: calc(-1 * var(--space-2)); }
   .pv-meta { width: auto; order: 2; margin-left: auto; }
