@@ -13,7 +13,11 @@ describe("Zone de saisie : un seul anneau, sur la pilule (lot 17)", () => {
   });
 
   it("le focus est sur la pilule entière, jamais sur le champ intérieur", () => {
-    expect(css).toMatch(/\.composer:focus-within \{ outline: 2px solid var\(--primary-graphic\); outline-offset: 1px; \}/);
+    // Un seul contour (Kevin, 30.11 14 h 14) : 1,5 px #8C8478 au repos (sombre #4E473E), 2 px bleu au focus, sans anneau autour.
+    expect(css).toMatch(/\.composer \{[^}]*border: 1\.5px solid var\(--composer-border\)/);
+    expect(css).toMatch(/\.composer:focus-within \{ outline: none; border-color: var\(--primary-graphic\); box-shadow: inset 0 0 0 0\.5px var\(--primary-graphic\)/);
+    expect(css).toContain("--composer-border: #8C8478;");
+    expect(css).toContain("--composer-border: #4E473E;");
     const inner = css.match(/\.composer \.composer-input \{[^}]*\}/)?.[0] ?? "";
     expect(inner).toContain("border: 0");
     expect(inner).toContain("background: transparent");

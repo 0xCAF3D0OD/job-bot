@@ -828,3 +828,4 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.614 | Réglages (ordinateur) : lignes des cartes de section à 4 px des côtés dans une carte à 12 px de marge, flèche › à 16 px du bord | livrée |
 | 1.6.615 | Candidatures, liste Offres : sélection multiple, « Toutes les expirées » et « Écarter N offres » en un seul appel, avec « Annuler » (§72q) | livrée |
 | 1.6.616 | Le plafond mensuel compte une note de l'IA à 0,07 $ au lieu de 0,03 $, d'après le coût mesuré en production | livrée |
+| 1.6.617 | Préparer : « Préparation… » reste centré dans son bouton, et la zone de saisie n'a plus qu'un contour (1,5 px au repos, 2 px bleu au focus) | livrée |
