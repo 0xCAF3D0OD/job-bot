@@ -64,11 +64,13 @@ describe("Les relances une à une", () => {
   it("« Classer sans réponse » part après 6 s, « Annuler » la remet ; puis l’écran de fin", async () => {
     PUT.mockResolvedValue({ response: { ok: true } });
     const wrapper = await mountView([app(2, "Maquette Médias Sàrl", "2026-09-08")]);
+    await wrapper.find("[data-test=follow-up-more]").trigger("click");
     await wrapper.find("[data-test=follow-up-archive]").trigger("click");
     expect(wrapper.find("[data-test=follow-ups-done]").exists()).toBe(true);
     await useUndo().undo();
     await flushPromises();
     expect(wrapper.find("[data-test=follow-up-card]").exists()).toBe(true);
+    await wrapper.find("[data-test=follow-up-more]").trigger("click");
     await wrapper.find("[data-test=follow-up-archive]").trigger("click");
     await useUndo().flush();
     await flushPromises();
