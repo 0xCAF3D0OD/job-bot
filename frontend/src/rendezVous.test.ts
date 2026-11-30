@@ -224,3 +224,31 @@ describe("Faire le point sur ordinateur (planche FairePointOrdinateur, accord de
     expect(pointDone(items[1]!.interview)).toBe("Point fait");
   });
 });
+
+describe("deux entretiens séparés (§72p, Kevin du 19.11)", () => {
+  // Le 1er entretien gardé à côté du 2e, ajouté avant d'en avoir fait le point.
+  const withPlanned = (interview_at: string, scheduled_at: string, status = "entretien") =>
+    ({
+      ...application(1, interview_at, status),
+      interviews: [],
+      planned: [{ id: 5, scheduled_at, place: "Lausanne", round: "1" }],
+      interview_round: "2",
+    }) as unknown as Application;
+
+  it("le nouvel entretien va dans « À venir » ; le 1er reste dans « À noter » jusqu'à son point", () => {
+    const apps = [withPlanned("2026-11-12T13:00:00Z", "2026-11-04T09:00:00Z")];
+    expect(upcomingAppointments(null, apps, NOW).map((u) => u.key)).toEqual(["entretien-1"]);
+    const toNote = interviewsToNote(apps, NOW);
+    expect(toNote.map((i) => [i.key, i.at])).toEqual([["point-r5", "2026-11-04T09:00:00Z"]]);
+    expect(toNote[0]!.application.interview_at).toBe("2026-11-04T09:00:00Z");
+    expect(toNote[0]!.application.interview_place).toBe("Lausanne");
+  });
+
+  it("un entretien gardé encore à venir s'affiche à sa date ; rien pour une candidature refusée", () => {
+    const later = [withPlanned("2026-11-20T13:00:00Z", "2026-11-09T09:00:00Z")];
+    expect(upcomingAppointments(null, later, NOW).map((u) => u.key)).toEqual(["entretien-r5", "entretien-1"]);
+    expect(interviewsToNote(later, NOW)).toEqual([]);
+    const refused = [withPlanned("2026-11-20T13:00:00Z", "2026-11-09T09:00:00Z", "refus")];
+    expect(upcomingAppointments(null, refused, NOW)).toEqual([]);
+  });
+});
