@@ -77,6 +77,10 @@ PAGES = [
     "bilan/formations",
     "notifications",
     "compte",
+    # « Tes droits » (§72r) : la page, Ta situation et un détail.
+    "compte/droits",
+    "compte/droits/situation",
+    "compte/droits/vacances",
     "profil",
     "profil?onglet=parcours",
     "profil?onglet=coordonnees",

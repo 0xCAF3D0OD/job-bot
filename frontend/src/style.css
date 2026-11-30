@@ -1772,6 +1772,13 @@ button, .button-link { max-width: 100%; }
 .assistant-page .assistant-line.user { max-width: 17rem; padding: var(--space-3) var(--space-4); background: var(--primary); color: var(--on-primary); border-radius: var(--radius-card) var(--radius-card) var(--radius-sm) var(--radius-card); }
 .assistant-replies { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); padding-left: var(--target-min); }
 /* Lot 16.1 : 48 px au moins, 10 × 20 de marge, texte à gauche sur 21 px, contour bleu (niveau 2). */
+/* Une réponse sur « Tes droits » (planche AssistantDroits, §72r) : « Voir dans Tes droits › » sous un filet dans la
+   bulle, 16/700 bleu ; l'action en bouton à contour à droite ; la source en pastille grise 13/600. */
+.assistant-rights-link { --rights-12: 12px; --rights-44: 44px; --rights-20: 20px; display: flex; align-items: center; justify-content: space-between; min-height: var(--rights-44); margin-top: var(--rights-12); padding-top: var(--rights-12); border-top: 1px solid var(--line); color: var(--primary-text); font-weight: var(--weight-bold); text-decoration: none; }
+.assistant-rights-link .icon { width: var(--rights-20); height: var(--rights-20); }
+.assistant-rights-action { justify-self: end; margin-top: var(--space-3); text-decoration: none; }
+.assistant-rights-source { --rights-5: 5px; --rights-13: 13px; --rights-15: 15px; margin: var(--space-3) 0 0; }
+.assistant-rights-source span { display: inline-flex; padding: var(--rights-5) var(--space-3); border-radius: var(--rights-15); background: var(--line-soft); color: var(--text-lead); font-size: var(--rights-13); font-weight: var(--weight-semibold); }
 .assistant-reply { --reply-48: 48px; --reply-pad: 10px 20px; --reply-lh: 21px; box-sizing: border-box; max-width: 100%; display: inline-flex; align-items: center; min-height: var(--reply-48); padding: var(--reply-pad); border: var(--action-line) solid var(--primary-graphic); border-radius: var(--radius-pill); background: var(--surface); color: var(--primary-text); font: inherit; font-size: var(--font-label); font-weight: var(--weight-semibold); line-height: var(--reply-lh); text-align: left; cursor: pointer; }
 /* Lot 17 : sur la page, le formulaire n'est qu'un emplacement ; la seule pilule est celle du Composer. */
 .assistant-page .assistant-form { margin: var(--space-2) var(--space-4) 0; padding: 0; border: 0; }

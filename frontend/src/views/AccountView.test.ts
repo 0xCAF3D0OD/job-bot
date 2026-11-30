@@ -77,7 +77,7 @@ describe("AccountView (maquette Compte, étape 10a ; blocs du lot 18, §10.4)", 
     const groups = wrapper.findAll(".account-group");
     // Mon parcours, Préférences, Recherche et outils, Confidentialité et aide, Se déconnecter (le profil a sa carte, §51).
     expect(groups).toHaveLength(5);
-    expect(groups[0]!.findAll(".account-line").map((r) => r.find(".account-line-title").text())).toEqual(["Formations", "CV et lettres"]);
+    expect(groups[0]!.findAll(".account-line").map((r) => r.find(".account-line-title").text())).toEqual(["Tes droits", "Formations", "CV et lettres"]);
   });
 
   it("la carte du profil, puis les quatre groupes et leurs liens", async () => {

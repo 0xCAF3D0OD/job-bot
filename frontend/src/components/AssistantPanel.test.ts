@@ -359,7 +359,7 @@ describe("La page Assistant du téléphone (étape 11a, décisions de Kevin du 2
       "Bonjour Kevin. 3 offres t’attendent et 13 relances sont en retard. On commence par quoi ?",
     );
     const replies = wrapper.findAll("[data-test=assistant-reply]");
-    expect(replies.map((r) => r.text())).toEqual(["Préparer la lettre pour Alpstack", "Préparer les relances", "Préparer mon rendez-vous ORP"]);
+    expect(replies.map((r) => r.text())).toEqual(["Préparer la lettre pour Alpstack", "Préparer les relances", "Préparer mon rendez-vous ORP", "Mes droits au chômage"]);
     expect(replies[0]!.attributes("href")).toBe("/candidatures/offres/12/preparer");
     expect(replies[1]!.element.tagName).toBe("BUTTON");
     expect(wrapper.find("[data-test=composer-input]").attributes("placeholder")).toBe("Demande quelque chose…");

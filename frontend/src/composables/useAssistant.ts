@@ -25,6 +25,8 @@ const focus = ref<AssistantFocus | null>(null);
 const fresh = ref(0);
 // Une question posée d'ailleurs (« Pas de CV à jour ? » des premiers pas) : le panneau l'envoie dès qu'il s'affiche.
 const pending = ref<string | null>(null);
+// Une question à compléter (« Une question » de Tes droits, §72r) : écrite dans le champ, jamais envoyée seule.
+const prefill = ref<string | null>(null);
 let checked: Promise<void> | null = null;
 
 export function useAssistant() {
@@ -61,7 +63,14 @@ export function useAssistant() {
     open.value = true;
   }
 
-  return { available, known, open, focus, fresh, pending, check, setFocus, askAbout, ask };
+  function draftQuestion(question: string): void {
+    focus.value = null;
+    prefill.value = question;
+    fresh.value += 1;
+    open.value = true;
+  }
+
+  return { available, known, open, focus, fresh, pending, prefill, check, setFocus, askAbout, ask, draftQuestion };
 }
 
 export function focusBody(value: AssistantFocus | null): Record<string, unknown> | null {

@@ -47,6 +47,9 @@ const MAQUETTE = new Set([
   "./views/FairePointView.vue : Tes notes",
   // Planche FairePointOrdinateur du 19.11 (§72m ; accord de Kevin du 19.11.2026).
   "./components/FairePointPanel.vue : Tes notes",
+  // Planches Droits, DroitsOrdinateur et DroitsSituation (§72r, §72t ; plan validé par Kevin le 19.11.2026).
+  "./views/DroitsView.vue : Tes droits",
+  "./components/DroitsSituationForm.vue : Ton âge",
 ]);
 
 function template(source: string): string {
