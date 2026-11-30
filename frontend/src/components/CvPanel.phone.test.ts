@@ -108,7 +108,7 @@ describe("CvPanel sur téléphone (maquette Preparer)", () => {
     await model.trigger("click");
     const sheet = wrapper.get("[data-test=layout-sheet]");
     expect(sheet.get("[data-test=cv-language-fr]").attributes("aria-checked")).toBe("true");
-    const pills = sheet.findAll("[role=radiogroup][aria-label='Langue du titre et du résumé'] [role=radio]");
+    const pills = sheet.findAll("[role=radiogroup][aria-label='Langue du CV'] [role=radio]");
     expect(pills.map((b) => b.text())).toEqual(["Français", "Deutsch", "English"]);
     expect(wrapper.get("[data-test=composer] textarea").attributes("placeholder")).toBe("Demander une modification du CV");
     // « J’ai relu, continuer » note la relecture, puis passe à Postuler.

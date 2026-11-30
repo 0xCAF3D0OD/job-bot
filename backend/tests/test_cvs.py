@@ -200,7 +200,17 @@ async def test_new_version_and_errors(api: AsyncClient, rt: Runtime, fake: FakeC
     offer_id, ids = await setup(rt)
     fake.response = answer([ids["stage"]])
     first = (await api.post(f"/api/offers/{offer_id}/cvs", json={})).json()
-    fake.response = answer([ids["k8s"]], language="en")
+    fake.response = [
+        answer([ids["k8s"]], language="en"),
+        translation(
+            {
+                ids["stage"]: ("DevOps internship — Acme (2024-2025)", "Terraform on AWS."),
+                ids["web"]: ("Web internship", "Vue.js and PHP."),
+                ids["langues"]: ("Languages", "French, English B2."),
+                ids["ecole"]: ("École 42", "Systems projects."),
+            }
+        ),
+    ]
     second = (
         await api.post(
             f"/api/offers/{offer_id}/cvs",
@@ -345,3 +355,118 @@ def test_highlight() -> None:
         ("AWS", True),
         (".", False),
     ]
+
+
+def translation(blocks: dict[int, tuple[str, str]]) -> RawResult:
+    body = {"blocks": [{"id": i, "title": t, "content": c} for i, (t, c) in blocks.items()]}
+    return RawResult(json.dumps(body), "claude-opus-5", Usage(800, 0, 0, 300), "end_turn")
+
+
+def _texts(document: dict[str, Any]) -> list[str]:
+    texts = [document["headline"], document["summary"]]
+    for section in document["sections"]:
+        for item in section["items"]:
+            if section["key"] != "formation" and item["title"]:
+                texts.append(item["title"])
+            texts.append("".join(s["text"] for s in item["content"]))
+    return texts
+
+
+async def test_cv_entirely_in_its_language(api: AsyncClient, rt: Runtime, fake: FakeClient) -> None:
+    """Kevin, 30.11 : un CV en anglais est en anglais partout ; ce test échoue s'il reste une
+    phrase française. Noms propres, entreprises et diplômes officiels restent tels quels."""
+    from jobbot.llm.cv_translate import PROMPT_VERSION, foreign_sentences
+
+    offer_id, ids = await setup(rt)
+    chosen = [ids["stage"], ids["web"], ids["k8s"], ids["langues"], ids["ecole"]]
+    english = {
+        ids["stage"]: ("DevOps internship — Acme (2024-2025)", "Terraform on AWS."),
+        ids["web"]: ("Web internship", "Vue.js and PHP."),
+        ids["langues"]: ("Languages", "French (native), English B2."),
+        ids["ecole"]: ("École 42", "Systems projects."),
+    }
+    fake.response = [
+        answer(
+            chosen,
+            language="en",
+            headline="Junior DevOps engineer — Kubernetes, Terraform",
+            summary="DevOps internship on AWS with Terraform; Kubernetes in daily use.",
+        ),
+        translation(english),
+    ]
+    cv = (await api.post(f"/api/offers/{offer_id}/cvs", json={"language": "en"})).json()
+    assert foreign_sentences(_texts(cv["document"]), "en") == []
+    assert (
+        cv["document"]["sections"][0]["items"][0]["title"] == "DevOps internship — Acme (2024-2025)"
+    )
+    # Seuls les blocs dans une autre langue partent, sans les coordonnées (I-1).
+    sent = fake.params[1]
+    assert PROMPT_VERSION in sent["system"][0]["text"] or "<langue>en</langue>" in str(sent)
+    assert "Kubernetes</titre>" not in str(sent["messages"]) and "Camille" not in str(sent)
+    async with rt.sessionmaker() as session:
+        calls = (await session.scalars(select(LlmCall))).all()
+    assert len(calls) == 2  # la traduction est comptée (I-5)
+
+    # Une nouvelle version reprend les traductions des blocs inchangés : un seul appel.
+    fake.response = answer(chosen, language="en", headline="DevOps engineer", summary="Short.")
+    calls_before = len(fake.params)
+    second = (
+        await api.post(
+            f"/api/offers/{offer_id}/cvs",
+            json={"language": "en", "instruction": "plus court", "base_draft_id": cv["id"]},
+        )
+    ).json()
+    assert len(fake.params) == calls_before + 1
+    assert foreign_sentences(_texts(second["document"]), "en") == []
+
+    # Un bloc modifié depuis n'a plus de traduction valable : l'aperçu reprend son texte.
+    async with rt.sessionmaker.begin() as session:
+        chunk = await session.get(ProfileChunk, ids["web"])
+        assert chunk is not None
+        chunk.content = "Vue.js et PHP pour des clients."
+    shown = (await api.get(f"/api/offers/{offer_id}/cvs")).json()[0]
+    assert foreign_sentences(_texts(shown["document"]), "en") == ["Vue.js et PHP pour des clients."]
+
+
+async def test_cv_translation_left_out_is_caught(
+    api: AsyncClient, rt: Runtime, fake: FakeClient
+) -> None:
+    """Le contrôle lui-même : un bloc que l'IA n'a pas traduit reste repéré."""
+    from jobbot.llm.cv_translate import foreign_sentences
+
+    offer_id, ids = await setup(rt)
+    fake.response = [
+        answer([ids["stage"], ids["langues"]], language="en", headline="DevOps", summary="AWS."),
+        translation({ids["stage"]: ("DevOps internship — Acme", "Terraform on AWS.")}),
+    ]
+    cv = (await api.post(f"/api/offers/{offer_id}/cvs", json={"language": "en"})).json()
+    # La formation (ajoutée d'office) et les langues n'ont pas été traduites.
+    assert foreign_sentences(_texts(cv["document"]), "en") == [
+        "Projets système.",
+        "Français, anglais B2.",
+    ]
+
+
+def test_foreign_sentences() -> None:
+    from jobbot.llm.cv_translate import foreign_sentences, language_of
+
+    assert language_of("Mise en place d'une plateforme pour 40 services") == "fr"
+    assert language_of("Built a platform for the team and the clients") == "en"
+    assert language_of("Lösungen für Kunden mit der Firma") == "de"
+    assert language_of("Kubernetes, Helm, Argo CD") is None
+    found = foreign_sentences(
+        [
+            "Terraform, Ansible ; réseaux, identités et coûts du cloud.",
+            "Français (langue maternelle), anglais (C1).",
+            "Since novembre 2026",
+            "DevOps Engineer, Témoin Informatique SA (2014-2017)",  # entreprise : gardée
+            "Native French, English (C1), German (B1).",
+        ],
+        "en",
+    )
+    assert found == [
+        "Terraform, Ansible ; réseaux, identités et coûts du cloud.",
+        "Français (langue maternelle), anglais (C1).",
+        "Since novembre 2026",
+    ]
+    assert foreign_sentences(["Seit April 2024 bei der Firma."], "de") == []
