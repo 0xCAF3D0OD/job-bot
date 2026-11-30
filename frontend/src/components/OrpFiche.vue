@@ -8,6 +8,8 @@ import AppIcon from "./AppIcon.vue";
 import CopyField from "./CopyField.vue";
 import LoadingBlocks from "./LoadingBlocks.vue";
 import "../blocks.css";
+import "./bottom-bar.css";
+import { usePhone } from "../composables/usePhone";
 
 // « Pour l'ORP », une candidature à déclarer, sur téléphone (MODIFICATIONS du 8 novembre au soir, lot 18, §10.3 ;
 // maquettes OrpFiche et OrpFicheSombre). Ouverte depuis une ligne « À déclarer » du Suivi ORP ou depuis le détail
@@ -21,6 +23,9 @@ const JOB_ROOM = "https://www.job-room.ch";
 const props = defineProps<{ applicationId: number; month?: string; wide?: boolean }>();
 const emit = defineEmits<{ declared: [] }>();
 const id = computed(() => props.applicationId);
+// Sur téléphone, la barre du bas commune (Kevin, 19.11 et 30.11.2026) ; dans le panneau d'ordinateur, la barre du panneau.
+const { phone } = usePhone();
+const commonBar = computed(() => phone.value && !props.wide);
 const month = computed(() => props.month);
 const row = ref<OrpRow | null>(null);
 const loaded = ref(false);
@@ -225,18 +230,18 @@ async function declare(): Promise<void> {
     </div>
     <div
       v-if="row"
-      class="orp-fiche-bar"
+      :class="['orp-fiche-bar', { 'bottom-bar': commonBar }]"
       data-test="orp-fiche-bar"
     >
       <template v-if="row.declared_at">
-        <p class="orp-fiche-done">
+        <p class="orp-fiche-done bb-note">
           Déclarée dans Job-Room {{ dateInSentence(`${row.declared_at}T12:00:00`) }}.
         </p>
       </template>
       <template v-else>
         <button
           type="button"
-          class="primary action-1 orp-fiche-declare"
+          class="primary action-1 orp-fiche-declare bb-main"
           :disabled="busy"
           data-test="orp-fiche-declare"
           @click="declare"
@@ -250,19 +255,20 @@ async function declare(): Promise<void> {
 
 <style>
 /* Valeurs du HTML de la maquette OrpFiche : en-tête de 64 sur --bg, blocs à 12 des bords, barre du bas sur --bg avec
-   un trait, bouton plein de 52, phrase de 14 centrée à 8 dessous. */
+   un trait, bouton plein de 52, phrase de 14 centrée à 8 dessous. Sur téléphone, la barre est la barre commune
+   (bottom-bar.css : 48 px, 12 px 16 px, Kevin 30.11.2026) ; les règles de la barre ci-dessous valent pour l'ordinateur. */
 .orp-fiche { --fiche-64: 64px; --fiche-52: 52px; --fiche-22: 22px; --fiche-28: 28px; min-height: 100dvh; display: flex; flex-direction: column; }
 .orp-fiche-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--space-2); min-height: var(--fiche-64); padding: var(--space-3) var(--space-5); background: var(--bg); }
 .orp-fiche-head h1 { margin: 0; font-size: var(--fiche-22); line-height: var(--fiche-28); font-weight: var(--weight-heavy); }
 .orp-fiche-head .icon-button { width: var(--target-min); height: var(--target-min); border: 0; background: transparent; color: var(--primary-text); }
 .orp-fiche-content { --fiche-52: 52px; flex: 1; display: flex; flex-direction: column; }
 .orp-fiche-body { flex: 1; padding: var(--block-gap) var(--block-gutter) var(--space-6); }
-.orp-fiche-bar { position: sticky; bottom: 0; padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+.orp-fiche-bar:not(.bottom-bar) { position: sticky; bottom: 0; padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
 .orp-fiche-declare { justify-content: center; width: 100%; min-height: var(--fiche-52); border-radius: var(--radius-pill); font-size: var(--font-body); font-weight: var(--weight-bold); }
 .orp-fiche-done { margin: var(--space-2) 0 0; font-size: var(--font-small); text-align: center; color: var(--text-secondary); }
 .orp-fiche-done { margin: 0; }
 /* Téléphone (§2.9, 9 novembre) : la barre aussi à 20 px des bords (maquette OrpFiche, padding 12 20 16). */
-@media (max-width: 820px) { .orp-fiche-bar { padding-left: var(--space-5); padding-right: var(--space-5); } }
+@media (max-width: 820px) { .orp-fiche-bar:not(.bottom-bar) { padding-left: var(--space-5); padding-right: var(--space-5); } }
 /* Bilan sur ordinateur (maquette du 13.11, BilanOrdinateurFiche) : contenu à 24 px des bords, sans blocs ; lignes de
    56 px séparées d'un trait, libellé 13/16, valeur 16/22 demi-grasse sur une ligne ; boutons copier de 40 px. */
 .orp-fiche-wide { --fw-2: 2px; --fw-6: 6px; --fw-12: 12px; --fw-18: 18px; --fw-22: 22px; --fw-missing-pad: 14.5px 18.5px; background: var(--bg); }
