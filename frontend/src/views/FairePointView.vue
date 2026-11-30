@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import { api } from "../api/client";
+import "../components/bottom-bar.css";
 import AppIcon from "../components/AppIcon.vue";
 import { dayMonthShort, meetingInLine, monthCaps, todayDay } from "../dates";
 import { FEELINGS } from "../interviewLabels";
@@ -195,10 +196,14 @@ async function save(): Promise<void> {
           {{ error }}
         </p>
       </div>
-      <div class="faire-point-foot">
+      <!-- La barre du bas commune du téléphone (bottom-bar.css, Kevin 19.11 et 30.11.2026) : « Enregistrer » plein. -->
+      <div
+        class="bottom-bar faire-point-foot"
+        data-test="bottom-bar"
+      >
         <button
           type="button"
-          class="primary faire-point-save"
+          class="primary faire-point-save bb-main"
           :disabled="busy"
           data-test="faire-point-save"
           @click="save"
@@ -214,7 +219,7 @@ async function save(): Promise<void> {
 /* Valeurs du HTML de la planche FairePoint (18.11) : en-tête de 52 (titre 22/800), cartes à 16 des bords (rayon 20,
    trait --line), titres de section 18/800 à 22 · 20 · 10, ressenti en trois boutons de 44 (rayon 22, 15/700), lignes de
    la suite de 56 avec un rond de 22, pastille grise 13/600 de 30, champ de notes de 96 (trait 1.5, rayon 14), barre du
-   bas sur --surface avec un bouton plein de 52. */
+   bas : la barre commune (bottom-bar.css : fond de la page, bouton plein de 48, Kevin 30.11.2026). */
 .faire-point { --fp-2: 2px; --fp-5: 5px; --fp-13: 13px; --fp-10: 10px; --fp-14: 14px; --fp-15: 15px; --fp-18: 18px; --fp-19: 19px; --fp-20: 20px; --fp-22: 22px; --fp-28: 28px; --fp-30: 30px; --fp-32: 32px; --fp-44: 44px; --fp-46: 46px; --fp-50: 50px; --fp-52: 52px; --fp-56: 56px; --fp-96: 96px; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); }
 .faire-point-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; min-height: var(--fp-52); padding: 0 var(--space-1); background: var(--bg); }
 .faire-point-head h1 { margin: 0; font-size: var(--fp-22); font-weight: var(--weight-heavy); }
@@ -243,6 +248,4 @@ async function save(): Promise<void> {
 .faire-point-label { font-size: var(--fp-13); color: var(--text-secondary); }
 .faire-point .faire-point-notes { display: block; box-sizing: border-box; width: 100%; min-height: var(--fp-96); margin-top: var(--space-2); padding: var(--space-3) var(--fp-14); border: 1.5px solid var(--field-border); border-radius: var(--fp-14); background: var(--surface); color: var(--text); font: inherit; font-size: var(--font-body); line-height: var(--fp-22); resize: vertical; }
 .faire-point-error { margin: var(--space-3) var(--fp-20) 0; font-size: var(--font-small); color: var(--danger); }
-.faire-point-foot { position: sticky; bottom: 0; display: flex; padding: var(--space-3) var(--space-4) calc(var(--fp-28) + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
-.faire-point-save { flex: 1; justify-content: center; height: var(--fp-52); border-radius: var(--fp-28); font-size: var(--font-body); font-weight: var(--weight-bold); }
 </style>
