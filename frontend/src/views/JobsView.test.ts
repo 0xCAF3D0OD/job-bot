@@ -60,6 +60,20 @@ describe("JobsView (docs/19 §2, docs/139 étape 5a)", () => {
     expect(GET).toHaveBeenCalledTimes(6); // pastilles et recherches suivies relues au changement de vue
   });
 
+  it("« N recherches suivies » : le même nombre que Mes alertes, les recherches dont une alerte existe (capture du 20.11)", async () => {
+    const cell = (status: string, created: string | null) => ({ status, created_at: created, received_at: status === "received" ? "2026-11-19T08:00:00Z" : null });
+    const searches = [
+      { active: true, cells: [cell("received", "2026-11-10T08:00:00Z")] },
+      { active: true, cells: [cell("created", "2026-11-18T08:00:00Z")] },
+      { active: true, cells: [cell("todo", null)] }, // pas encore d'alerte : pas suivie
+      { active: false, cells: [cell("received", "2026-11-10T08:00:00Z")] },
+    ];
+    GET.mockImplementation((path: string) => Promise.resolve({ data: path === "/api/alert-searches" ? { searches } : {} }));
+    vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("1024px"), addEventListener() {}, removeEventListener() {} }));
+    const { wrapper } = await mountJobs("/candidatures/offres");
+    expect(wrapper.find("[data-test=jobs-alerts-count]").text()).toBe("2 recherches suivies");
+  });
+
   it("l’en-tête suit la largeur de l’onglet : Offres à 1 280 px, les autres à 1 020 (1.6.29)", async () => {
     GET.mockResolvedValue({ data: {} });
     const { wrapper, router } = await mountJobs("/candidatures/offres");
