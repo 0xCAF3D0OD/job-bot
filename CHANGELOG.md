@@ -829,3 +829,20 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.615 | Candidatures, liste Offres : sélection multiple, « Toutes les expirées » et « Écarter N offres » en un seul appel, avec « Annuler » (§72q) | livrée |
 | 1.6.616 | Le plafond mensuel compte une note de l'IA à 0,07 $ au lieu de 0,03 $, d'après le coût mesuré en production | livrée |
 | 1.6.617 | Préparer : « Préparation… » reste centré dans son bouton, et la zone de saisie n'a plus qu'un contour (1,5 px au repos, 2 px bleu au focus) | livrée |
+| 1.6.618 | Préparer : « Tes coordonnées » ne s'ouvre que s'il manque une coordonnée et ne demande que les champs vides ; une période du CV (« 2023 à 2026 ») n'est plus lue comme NPA et localité | livrée |
+| 1.6.619 | Ajouter un entretien dans le panneau de Rendez-vous sur ordinateur et dans une feuille sur téléphone (tour, date et heure, lieu), et deux entretiens d'une candidature gardés séparés | livrée |
+| 1.6.620 | Préparer : une expérience déplacée ne prend plus un morceau de phrase pour nom d'entreprise ; à défaut, la ligne s'intitule « Expériences » | livrée |
+| 1.6.621 | Préparer : une demande vide sur le CV (« hello ») ne crée plus de version et n'est pas décomptée ; jobA1 répond « Dis-moi ce que tu veux changer dans ton CV. » avec trois exemples | livrée |
+| 1.6.622 | Le gris #3A342D, qui n'est dans aucun token, laisse la place au token --line dans les miniatures de mise en page | livrée |
+| 1.6.623 | Téléphone : la fiche d'une offre passe sur la barre du bas commune (48 px, 12 px d'écart, 16 px de côté) | livrée |
+| 1.6.624 | Téléphone : la fiche « Pour l'ORP » passe sur la barre du bas commune (48 px, 12 px 16 px, phrase « Déclarée … » au-dessus) | livrée |
+| 1.6.625 | Candidatures : « N recherches suivies » donne le même nombre que Mes alertes e-mail (les recherches dont une alerte existe) | livrée |
+| 1.6.626 | Téléphone : Faire le point passe sur la barre du bas commune (fond de la page, Enregistrer en 48 px, 12 px 16 px) | livrée |
+| 1.6.627 | « Tes droits » : jours d'indemnités restants, taux, fin estimée, ce que tu peux avoir et ce que tu dois faire, selon des règles sourcées et datées (docs/droits), avec Ta situation gardée dans ton compte et jamais envoyée à l'IA | livrée en partie ; « Ajouter un justificatif » et l'export PDF arrivent par leurs propres PR |
+| 1.6.628 | Réglages de l’ordinateur : Recherche et Outils rangés comme sur téléphone (planche ReglagesOutils), icônes bleues ; État du service réservé à l’exploitant. | livrée |
+| 1.6.629 | Téléphone : Entraînement passe sur la barre du bas commune (« Passer » à contour à gauche, « Envoyer la réponse » en plein, 48 px) | livrée |
+| 1.6.630 | Téléphone : Complétons ton profil passe sur la barre du bas commune (« Plus tard » à contour à gauche, « Continuer » en plein) | livrée |
+| 1.6.631 | Téléphone : Relances passe sur la barre du bas commune (« Passer » à contour, « Relancer » en plein) ; « Classer sans réponse » va dans le menu ⋯ de la carte | livrée |
+| 1.6.632 | Téléphone : le tri des offres passe sur la barre du bas commune (« Écarter » à contour, « Garder » en plein, compteur au-dessus à gauche) | livrée |
+| 1.6.633 | Téléphone : Autoriser Get'emAll passe sur la barre du bas commune (phrase au-dessus, « Refuser » à contour, « Autoriser » en plein) | livrée |
+| 1.6.634 | Téléphone : la barre des premiers pas s'aligne sur la barre commune (12 px 16 px, trait du haut) et son bouton est noir de 56 px à toutes les étapes | livrée |

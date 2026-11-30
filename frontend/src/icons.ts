@@ -118,6 +118,13 @@ export const ICONS = {
   external: path("M14 4.5h5.5V10M19.5 4.5L11 13") + path("M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"),
   bookmark: path("M6.5 4.5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16l-5.5-4-5.5 4z"),
   more: circle(5.5, 12, 0.9, ' fill="currentColor"') + circle(12, 12, 0.9, ' fill="currentColor"') + circle(18.5, 12, 0.9, ' fill="currentColor"'),
+  // « Tes droits » (planches Droits et DroitsOrdinateur, §72r) : tracés des planches. La balance, en orange, mène à la
+  // page depuis le Compte et devant « Faire opposition ».
+  sun: circle(12, 12, 4) + path("M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"),
+  "briefcase-plus": '<rect x="3" y="7" width="18" height="13" rx="2"/>' + path("M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M12 11v5M9.5 13.5h5"),
+  train: '<rect x="5" y="3" width="14" height="14" rx="3"/>' + path("M5 11h14M9 21l1.5-4M15 21l-1.5-4") + circle(9, 14, 0.6) + circle(15, 14, 0.6),
+  heart: path("M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"),
+  scale: path("M12 4v16M6 20h12M4 8h16M7 8l-3 6a3 3 0 0 0 6 0zM17 8l-3 6a3 3 0 0 0 6 0z"),
   // L'étincelle à 4 branches, réservée à l'IA (docs/99) : la rubrique IA des Réglages.
   spark: path("M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z") + path("M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"),
   // « Action IA » (docs/101) : un carré aux coins doux, ouvert en haut à droite, et le point pêche.

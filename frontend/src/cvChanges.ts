@@ -24,16 +24,27 @@ export function canUndo(change: CvChange): boolean {
   return change.undo !== null || change.summaryUndo !== undefined;
 }
 
-// « Expérience chez Nordwind Cloud » (planche PreparerOrdinateurCVChangements, Kevin 19.11) : l'entreprise est ce qui
-// suit le dernier « — », « · », « | » ou « , » du titre du bloc, sans la période entre parenthèses ; introuvable, la
-// ligne garde le nom de la rubrique.
+// « Expérience chez Nordwind Cloud » (planche PreparerOrdinateurCVChangements, Kevin 19.11 et 30.11) : l'entreprise est ce
+// qui suit le dernier « — », « · », « | » ou « , » du titre du bloc, sans la période entre parenthèses. Un bloc n'a pas
+// de champ « entreprise » à part : ce morceau ne sert que s'il ressemble à un nom d'entreprise (chaque mot commence par
+// une majuscule ou un chiffre, sauf les petits mots de liaison). « Allô Remplaçant — plateforme en production » donne
+// donc « Expériences » : jamais un morceau de phrase en titre.
+const LINKS = new Set(["de", "du", "des", "d", "la", "le", "les", "l", "et", "à", "&", "of", "the", "and", "und", "für", "der", "die", "das", "von"]);
+
+export function looksLikeCompany(name: string): boolean {
+  const words = name.split(/[\s'’]+/).filter(Boolean);
+  if (!words.length || words.length > 6) return false;
+  if (!/^[\p{Lu}\d]/u.test(words[0]!)) return false;
+  return words.every((w) => LINKS.has(w.toLowerCase()) || /^[\p{Lu}\d&@(]/u.test(w));
+}
+
 export function employerOf(title: string): { role: string; company: string } | null {
   const bare = title.replace(/\s*\([^()]*\)\s*$/, "").trim();
   const match = /^(.+?)\s*(?:\s[—–·|-]\s|,\s)\s*([^—–·|,]+)$/.exec(bare);
   if (!match) return null;
   const role = match[1]!.trim();
   const company = match[2]!.trim();
-  return role && company ? { role, company } : null;
+  return role && looksLikeCompany(company) ? { role, company } : null;
 }
 
 const SECTIONS: Record<string, string> = {

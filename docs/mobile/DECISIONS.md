@@ -1277,6 +1277,15 @@ Planches FairePointOrdinateur et FairePointOrdinateurSombre (§72m et §72n du 1
 - « Voir le retour » ouvre le même panneau, prérempli et modifiable ; « Enregistrer » met à jour (`?rdv=retour-<retour>`). « Ajouter un autre entretien » garde la fenêtre complète en attendant sa planche.
 - Une fois enregistré, l'entretien passe dans « Passés » (et reste dans Envoyées) : tuile grise comme les autres rendez-vous passés, sous-titre « Point fait · Bien », « Moyen » ou « Pas bien », un clic rouvre le panneau prérempli. Raison : l'onglet Rendez-vous garde tout l'historique, on retrouve un entretien au même endroit avant et après le point.
 
+## Ajouter un entretien (§72p) : panneau ordinateur, deux entretiens séparés (Kevin, 19.11.2026, 12 h 58)
+
+- Planche AjouterEntretienOrdinateur (+Sombre) : la fenêtre centrée disparaît sur ordinateur ; « Ajouter un entretien » s'ouvre dans le panneau de droite de Rendez-vous, comme Faire le point. Champs : « Quel entretien ? » (1er, 2e, Final), Date, Heure, « Lieu ou lien visio », bouton « Ajouter ».
+- Plan et migration acceptés : nouvelle colonne « tour » (1er / 2e / Final), facultative ; aucune donnée existante modifiée. Les champs masqués restent en base, sans affichage.
+- « Ajouter un autre entretien » : toujours visible, pas seulement après le point.
+- Les deux entretiens sont deux éléments séparés. Ajouter le 2e ne retire jamais le 1er de « À noter » ; le 1er quitte « À noter » seulement quand son point est fait. Le nouvel entretien va dans « À venir », puis dans « À noter » quand sa date est passée.
+- Raison : on ajoute souvent le 2e entretien au téléphone, avant d'avoir fait le point du 1er.
+- Téléphone (Kevin, 30.11.2026, 16 h 21) : pas besoin de planche. Le contenu du panneau d'ordinateur va dans une feuille îlot (8 px des bords, rayon 28, X rond) : Quel entretien ? (1er / 2e / Final), Date + Heure, Lieu ou lien visio, « Ajouter » en plein. Le bouton « Ajouter un autre entretien » reste toujours visible.
+
 ## Barre du bas du téléphone, la même partout (Kevin, 19.11.2026, 12 h 58)
 
 D'après la barre de la planche Offre, pour toutes les barres du bas d'action du téléphone (composant `BottomBar`) :
@@ -1299,6 +1308,27 @@ D'après la barre de la planche Offre, pour toutes les barres du bas d'action du
 
 - « Annuler ce changement » existe aussi sur Profil. Le brouillon du CV garde le résumé de la version de départ (`origin_summary`, sans migration) : « Avant » cite l'ancien texte, « Annuler » le remet. Sans résumé de départ (première version), « Annuler » retire le résumé du CV adapté.
 - Une expérience déplacée a pour titre « Expérience chez <entreprise> », l'entreprise tirée du titre du bloc ; « Expériences » si on ne la trouve pas.
+
+## Tes droits (§72r, §72t, §72v) : décisions de Kevin du 19.11.2026
+
+- Page « Tes droits » dans Compte › Mon parcours (première ligne, balance orange, « {n} jours restants ») et dans le
+  menu du compte sur ordinateur. Puce « Mes droits au chômage » dans l'Assistant.
+- Le contenu juridique vit seulement dans docs/droits/regles.md, avec une source et une date de vérification par
+  règle. Un chiffre qui manque s'affiche « À compléter » et mène à Ta situation ; jamais de chiffre deviné.
+- Ta situation est gardée dans le compte, jamais envoyée à l'IA : l'Assistant écrit `{{clé}}`, le serveur met le
+  chiffre à l'affichage. Taux de 80 % avec enfants à charge ou un gain assuré jusqu'à 3 797 francs, sinon 70 %.
+  Vacances : disponibles = acquises moins prises ; sans les jours pris, « {n} jours acquis ».
+- 55 ans et plus : signaler un droit possible à plus d'indemnités près de l'âge AVS et renvoyer à l'ORP, sans calcul.
+  Rente AI de 40 % et plus : seulement dans les règles de l'Assistant.
+- « Jusqu'au » devient « Fin estimée » partout ; aide « La date exacte est sur la décision de ta caisse ». Vacances
+  annoncées « 14 jours avant » partout. Opposition : « Par écrit et signée, dans les 30 jours ».
+- Ordinateur (13 h 07) : Ta situation et les détails s'ouvrent dans l'îlot à droite, la page reste derrière.
+- Actions des détails (13 h 13), sans nouvelle planche : vacances, formation et arrêt ouvrent la feuille « Message
+  prêt » (destinataire : le conseiller du profil, sinon « ta conseillère ou ton conseiller » ; champs à compléter
+  surlignés ; « Copier » plein). « Préparer ma lettre » : brouillon d'opposition, « Copier », « Télécharger en PDF »
+  créé sur l'appareil, pastille « À signer, dans les 30 jours ». « Déclarer un gain » : le formulaire IPA sur Job-Room,
+  vérifié dans docs/droits avec sa source (art. 29 al. 2 OACI). « Ajouter un justificatif » : rangé dans Documents,
+  privé, jamais envoyé à l'IA. « Une question » ouvre l'Assistant avec la question à compléter.
 
 ## Sélection multiple des offres (Kevin, 19.11.2026, 13 h 29)
 
@@ -1344,8 +1374,46 @@ nouvelle PR qui compense son poids. Les limites ne bougent pas.
 - Tous les bandeaux avec « Annuler » de l'app ont cette même durée, portée par une seule constante (`UNDO_MS`, useUndo.ts), sans exception par écran.
 - Remplace la durée de 5 s de « Question retirée » (Kevin, 18.11).
 
+## Demande vide sur le CV : refusée, sans version ni décompte (Kevin, 30.11.2026, 13 h 27)
+
+- Une demande qui ne demande rien (« hello », « merci », « ? ») est refusée avant l'IA. Aucune version n'est créée et rien n'est décompté de la formule.
+- jobA1 répond en ligne, au-dessus du champ : « Dis-moi ce que tu veux changer dans ton CV. », avec trois puces d'exemple : « Raccourcir le résumé », « Mettre Kubernetes en avant », « Passer en anglais ». Une puce lance la demande ; « Passer en anglais » prépare le CV en anglais.
+- Sur ordinateur, ces trois puces prennent la place des retouches proposées, le temps de la réponse.
+- Une version n'est créée que si la demande contient un vrai changement. Est vide une demande sans aucun mot, faite seulement de salutations, de politesses ou de mots de remplissage, ou d'un seul mot de deux lettres au plus.
+
+## Réglages de l'ordinateur rangés comme ReglagesOutils (Kevin, 30.11.2026)
+
+Sur la page Réglages de l'ordinateur, l'ancien bloc « Recherche et outils » est remplacé par le rangement de la planche
+ReglagesOutils : un groupe Recherche (Objectif ORP, Sites suivis, Collecter maintenant avec « Lancer » à contour) et un
+groupe Outils (IA, Agenda, Formule, Administration), icônes bleues. Rien n'est retiré : Rythme reste dans Recherche, le
+choix du profil d'essai reste sous Outils. Administration et État du service ne s'affichent que pour un compte
+administrateur (exploitant).
+
+## Coordonnées avant la lettre : seulement s'il en manque une (Kevin, 30.11.2026, 14 h 27)
+
+- Comme la planche PreparerOrdinateurCoordonnees (§72o) : la feuille « Tes coordonnées » ne s'ouvre que s'il manque une coordonnée (nom, rue, NPA, localité, téléphone), après avoir repris le CV pour les champs vides du profil.
+- Elle ne montre que les champs encore vides, plus l'e-mail du compte. Pas de carte, pas de pastille « Du CV ».
+- Si le CV a tout, pas de feuille : les coordonnées sont enregistrées et la lettre s'écrit directement. Elles restent modifiables dans Profil › Coordonnées.
+
+## Titre d'une expérience déplacée : l'entreprise, sinon « Expériences » (Kevin, 30.11.2026, 14 h 27)
+
+- Dans « Adapté pour cette offre » (planche PreparerOrdinateurCVChangements, et la feuille « Changement N sur M » du téléphone), une expérience déplacée s'intitule « Expérience chez <entreprise> ».
+- L'entreprise est prise dans le titre du bloc, après le dernier « — », « · », « | » ou « , ». Elle ne sert que si elle ressemble à un nom d'entreprise : chaque mot commence par une majuscule ou un chiffre, sauf les petits mots de liaison (de, du, la, et, of…).
+- Sinon, ou si le titre n'a pas de séparateur : « Expériences ». Jamais un morceau de phrase en titre (capture du 20.11 : « Expérience chez plateforme en production »).
+
 ## Zone de saisie : un seul contour, comme l'Assistant (Kevin, 30.11.2026, 15 h 14)
 
 - Le champ « Demander une modification » (CV et lettre) a le même contour que le champ de l'Assistant : un seul contour.
 - Au repos : 1,5 px #8C8478 (sombre #4E473E). Champ actif : 2 px bleu #2445C2 (sombre #7D95FF), comme partout.
 - Le double contour de la planche (anneau bleu de 2 px autour du contour gris) n'est pas repris : écart voulu, pour la cohérence avec l'Assistant et parce que le bleu est réservé à l'état actif.
+
+## Barres du bas du téléphone : réponses aux questions du 19.11 (Kevin, 30.11.2026, 16 h 21)
+
+Suite de 2026-11-19-1258-barre-du-bas-telephone.md (barre commune, `bottom-bar.css`).
+
+1. Relances : « Passer » à contour à gauche, « Relancer » en plein, « Classer sans réponse » dans le menu ⋯.
+2. Tri des offres : « Écarter » à contour, « Garder » en plein ; le compteur « 1 sur 3 » au-dessus de la barre (13 px, gris, aligné à gauche).
+3. Autoriser Get'emAll : la phrase au-dessus de la barre, « Refuser » à contour, « Autoriser » en plein.
+4. Premiers pas (onboarding) : le bouton noir pleine largeur de 56 px avec › reste ; parcours à part, une seule action par étape. Seuls ses marges, la hauteur de sa barre et son trait du haut s'alignent sur la barre commune. Noir à toutes les étapes, sans couleur propre à une étape.
+5. Trait du haut en sombre : le token `--line` (#38322B), jamais une valeur en dur ; #3A342D (écrit le 19.11) est remplacé partout.
+6. La barre commune s'applique aussi à la fiche d'une offre, Faire le point, la fiche ORP, Entraînement et Complétons ton profil : une PR par écran, avec captures planche | app en clair et en sombre.

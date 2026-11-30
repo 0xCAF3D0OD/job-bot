@@ -1681,9 +1681,17 @@ async function finish(to: string): Promise<void> {
 .welcome-ready > strong { font-size: var(--font-figure); font-weight: var(--weight-bold); }
 .welcome-ready p { margin: 0; color: var(--text-secondary); }
 .welcome-ready .link { display: inline-flex; align-items: center; min-height: var(--target-min); font-size: var(--font-body); }
-.welcome-actions { position: sticky; bottom: 0; padding-top: var(--space-3); background: var(--bg); }
+/* La barre du bas des premiers pas (Kevin, 30.11.2026, point 4) : le bouton noir pleine largeur de 56 px reste, une
+   seule action par étape ; marges, hauteur de barre et trait du haut comme la barre commune (bottom-bar.css) :
+   12 px 16 px plus la zone de sécurité, trait --line, bord à bord ; noir à toutes les étapes. */
+.welcome-actions {
+  position: sticky; bottom: 0; z-index: 2; margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-6));
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+  background: var(--bg); border-top: 1px solid var(--line);
+}
+.welcome-actions .welcome-cta { min-height: 56px; border: 0; background: var(--text); color: var(--bg); }
 .welcome-blue .welcome-actions { background: var(--primary); }
-.welcome-cta { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 58px; padding: 0 var(--space-5) 0 var(--space-6); border-radius: var(--radius-pill); font-size: var(--font-title); font-weight: var(--weight-bold); }
+.welcome-cta { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; padding: 0 var(--space-5) 0 var(--space-6); border-radius: var(--radius-pill); font-size: var(--font-title); font-weight: var(--weight-bold); }
 .welcome-start { border: 0; background: var(--on-primary); color: var(--on-brand-surface); cursor: pointer; }
 /* L'alerte sur téléphone (OnboardingC, étape 3) : le rappel 16/12 px, les étapes à 14 px ; « Plus tard » de 44 px sous
    le bouton principal. */

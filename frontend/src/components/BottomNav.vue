@@ -14,7 +14,7 @@ import AppIcon from "./AppIcon.vue";
 // l'accueil des nouveaux comptes) la cachent (docs/75, 1.6.50), comme les Réglages et les Notifications (Kevin, 6.11).
 // Assistant mène à sa page (étape 11a), seulement quand l'IA est branchée ; la barre attend de le savoir pour se
 // dessiner (AS8). Compte mène à la page Compte (étape 10a) et reste actif sur le Profil et les Réglages.
-const HIDDEN = new Set(["preparation", "welcome", "triage", "settings", "notifications"]);
+const HIDDEN = new Set(["preparation", "welcome", "triage", "settings", "notifications", "droits"]);
 
 const route = useRoute();
 const { menuLink } = useJobsMemory();

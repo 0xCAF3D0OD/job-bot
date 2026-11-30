@@ -10,6 +10,7 @@ import { cityOnly, expiredText, frenchName, gapSkill, onDay, rateText, remoteTex
 import type { IconName } from "../icons";
 import AppIcon from "./AppIcon.vue";
 import AgencyNote from "./AgencyNote.vue";
+import "./bottom-bar.css";
 import BottomSheet from "./BottomSheet.vue";
 import CompanyLogo from "./CompanyLogo.vue";
 import DisclosureRow from "./DisclosureRow.vue";
@@ -1379,17 +1380,17 @@ watch(
       @close="compatOpen = false"
       @tip="raiseNote"
     />
-    <!-- La barre du bas de la sous-page (O8) : « Écarter » (avec « Annuler » 6 s) et l'action principale ;
+    <!-- La barre du bas de la sous-page (O8), la barre commune du téléphone (bottom-bar.css) : « Écarter » (avec « Annuler » 6 s) et l'action principale ;
          une offre expirée mène aux offres proches (O7). -->
     <div
       v-if="withBar"
-      class="offer-bar grille-bar"
+      class="bottom-bar offer-bar grille-bar"
       data-test="offer-bar"
     >
       <button
         v-if="!discarded"
         type="button"
-        class="secondary action-2 offer-bar-discard"
+        class="secondary action-2 offer-bar-discard bb-alt"
         data-test="offer-discard"
         @click="emit('status', 'ignored')"
       >
@@ -1397,7 +1398,7 @@ watch(
       </button>
       <RouterLink
         :to="prepareLink"
-        class="button-link primary-link offer-bar-main"
+        class="button-link primary-link offer-bar-main bb-main"
         data-test="prepare"
       >
         {{ expiredWrite ? "Écrire quand même" : offer.status === "preparing" ? "Reprendre la lettre" : "Préparer ma candidature" }}
@@ -2235,9 +2236,8 @@ watch(
   .offer-blocks .post-links { margin-top: var(--space-2); }
   .offer-blocks .post-links .link { color: var(--primary-text); font-size: var(--font-label); font-weight: var(--weight-bold); }
   /* §7 du 14 novembre : 12 px entre « Écarter » et « Préparer ma candidature ». */
-  .offer-blocks .offer-bar { z-index: 40; gap: var(--space-3); padding: var(--ob-12) var(--ob-margin) calc(var(--space-4) + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
-  .offer-blocks .offer-bar-discard { flex: none; min-height: var(--ob-48); padding: 0 var(--ob-margin); font-size: var(--font-label); font-weight: var(--weight-bold); }
-  .offer-blocks .offer-bar-main { flex: 1; min-height: var(--ob-52); background: var(--action); border-color: var(--action); color: var(--on-action); }
+  /* La barre du bas : la barre commune (bottom-bar.css) ; ici seulement au-dessus de la sous-page. */
+  .offer-blocks .offer-bar { z-index: 40; }
   /* §2.9 : chaque lien de la sous-page est une cible de 44 px de haut, et rien n'est poussé par une marge « auto »
      (hors de la grille de 4) : l’en-tête de section et le repliable répartissent la place eux-mêmes. */
   .offer-blocks :is(.link, .more-direct) { display: inline-flex; align-items: center; min-height: var(--target-min); }

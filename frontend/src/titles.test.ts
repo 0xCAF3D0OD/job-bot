@@ -34,6 +34,8 @@ const MAQUETTE = new Set([
   "./views/PreparationView.vue : Ta candidature",
   // Postuler sur téléphone, planche MaCandidatureV2 (état formulaire), refaite le 14 novembre (PR #708).
   "./views/PreparationView.vue : Tes documents",
+  // Planche PreparerOrdinateurCoordonnees (§72o, 19.11), demandée par Kevin le 30.11.
+  "./components/LetterIdentityPanel.vue : Tes coordonnées",
   "./components/ProfileDesktop.vue : Mon CV",
   "./components/ProfileDesktop.vue : Mon parcours",
   // Maquette ProfilTel (prompt du 10 novembre, PR 20) : le titre du Profil sur téléphone.
@@ -45,6 +47,9 @@ const MAQUETTE = new Set([
   "./views/FairePointView.vue : Tes notes",
   // Planche FairePointOrdinateur du 19.11 (§72m ; accord de Kevin du 19.11.2026).
   "./components/FairePointPanel.vue : Tes notes",
+  // Planches Droits, DroitsOrdinateur et DroitsSituation (§72r, §72t ; plan validé par Kevin le 19.11.2026).
+  "./views/DroitsView.vue : Tes droits",
+  "./components/DroitsSituationForm.vue : Ton âge",
 ]);
 
 function template(source: string): string {

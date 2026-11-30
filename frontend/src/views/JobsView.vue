@@ -2,6 +2,7 @@
 import { computed, onMounted, provide, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
+import { alertsDigest } from "../alertsDigest";
 import { api } from "../api/client";
 import type { JobsTab } from "../router";
 import AppIcon from "../components/AppIcon.vue";
@@ -76,7 +77,9 @@ async function refresh(): Promise<void> {
     api.GET("/api/alert-searches").catch(() => ({ data: undefined })),
   ]);
   nextCollectAt.value = today.data?.next_collect_at ?? null;
-  followed.value = searches.data?.searches ? searches.data.searches.filter((search) => search.active).length : null;
+  // Le même nombre que Mes alertes (capture du 20.11 : 9 ici, 5 là-bas) : les recherches actives dont une alerte est
+  // créée ou déjà reçue (alertsDigest), pas toutes les recherches actives.
+  followed.value = searches.data?.searches ? alertsDigest(searches.data).active : null;
   counts.value = {
     // « À traiter » : le nombre de la phrase de la liste, calculé au même endroit (docs/139, C2).
     offres: today.data?.pending ?? 0,

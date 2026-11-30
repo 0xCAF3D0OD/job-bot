@@ -276,6 +276,7 @@ const ContactsPanel = defineAsyncComponent(() => import("./ContactsPanel.vue"));
       v-if="hasInterviews"
       :application="application"
       @interview="(app, i) => emit('interview', app, i)"
+      @changed="emit('changed')"
       @prepare="emit('prepare', application)"
       @practice="emit('practice', application)"
     />

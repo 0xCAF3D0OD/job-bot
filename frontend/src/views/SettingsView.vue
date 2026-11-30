@@ -19,7 +19,6 @@ import ProfilesPanel from "../components/ProfilesPanel.vue";
 import SessionPanel from "../components/SessionPanel.vue";
 import AppIcon from "../components/AppIcon.vue";
 import BusyButton from "../components/BusyButton.vue";
-import SettingsMore from "../components/SettingsMore.vue";
 import SettingsTools from "../components/SettingsTools.vue";
 import PauseSheet from "../components/PauseSheet.vue";
 import SettingsSection from "../components/SettingsSection.vue";
@@ -1192,8 +1191,13 @@ watch(
           <AgendaPanel />
         </SettingsSection>
 
-        <!-- Ordinateur (PR 20, point 1) : ce qui était sur la page Compte, sous les notifications. -->
-        <SettingsMore v-if="!phone && shows('notifications')" />
+        <!-- Ordinateur (PR 20, point 1) : ce qui était sur la page Compte, sous les notifications, rangé comme la planche
+             ReglagesOutils (Kevin, 30.11) : Recherche puis Outils, « Lancer » à contour, icônes bleues. -->
+        <SettingsTools
+          v-if="!phone && shows('notifications')"
+          more
+          :orp-target="form.orp_monthly_target"
+        />
 
         <SettingsSection
           v-if="owner && active === 'plateforme'"
@@ -1299,7 +1303,6 @@ button.account-delete-export { font-size: inherit; color: var(--primary-text); j
 /* Rythme (§70) : sept ronds de 44 px, plein bleu = choisi ; l’icône de pause dessinée en ligne. */
 .rg-days-card { padding: var(--space-4); }
 .rg-days { display: flex; justify-content: space-between; }
-.settings-grouped .rg-tools .rg-lead { color: var(--row-icon); }
 .rg-day { flex: none; display: grid; place-items: center; width: 44px; min-width: 0; height: 44px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--text-secondary); font: inherit; font-weight: var(--weight-bold); cursor: pointer; }
 .rg-day-on { background: var(--action); box-shadow: none; color: var(--on-action); }
 .settings-grouped .rg-days-note { margin: var(--space-3) 0 0; }
@@ -1337,7 +1340,9 @@ svg.rg-lead { fill: none; stroke: currentColor; stroke-width: 2; }
 /* Listes en carte de l'ordinateur (Kevin 19.11) : 12 px de marge dans la carte de section, lignes à 100 % en
    border-box, padding 12px 4px, sans marge négative ; la flèche › est à 16 px du bord, comme partout. */
 .settings-wide .setting-cards { padding: 0 var(--space-3); }
-.settings-wide :is(.setting-row, .appearance-row, .rg-link-row, .settings-more-group > .block-row) { box-sizing: border-box; padding: var(--space-3) var(--space-1); }
+/* Recherche et Outils (planche ReglagesOutils, Kevin 30.11) : une carte par groupe, comme les autres sections. */
+.settings-wide .rg-list.rg-tools { padding: 0 var(--space-3); background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); }
+.settings-wide :is(.setting-row, .appearance-row, .rg-link-row) { box-sizing: border-box; padding: var(--space-3) var(--space-1); }
 .settings-wide .rg-danger-row { padding: 0 var(--space-1); }
 .settings-wide .rg-list > .setting-row-form { padding: var(--space-4) var(--space-1); }
 .settings-wide .list-chevron { place-items: center end; }

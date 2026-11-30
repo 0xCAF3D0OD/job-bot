@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent, h, nextTick, onMounted, onUnmounted, re
 import { useRoute, useRouter } from "vue-router";
 
 import { api, type Letter, type LetterLanguage, type Offer, type OrpMonth } from "../api/client";
+import { letterIdentity, type LetterIdentity } from "../letterIdentity";
 import DocPreview from "../components/DocPreview.vue";
 import LayoutSheetLink from "../components/LayoutSheetLink.vue";
 import { DOC_TEMPLATES, pdfHref, useDocTemplate } from "../composables/useDocTemplate";
@@ -50,6 +51,7 @@ const GoalReached = defineAsyncComponent(() => import("../components/GoalReached
 const OfferCompatSheet = defineAsyncComponent(() => import("../components/OfferCompatSheet.vue"));
 const FalseClaimSheet = defineAsyncComponent(() => import("../components/FalseClaimSheet.vue"));
 const ProfileCompletionPanel = defineAsyncComponent(() => import("../components/ProfileCompletionPanel.vue"));
+const LetterIdentityPanel = defineAsyncComponent(() => import("../components/LetterIdentityPanel.vue"));
 // Les contacts de l'entreprise (étape Postuler, ordinateur) avec leur choix de date : à part, pour que l'étape CV ne les
 // charge pas (les deux ne s'affichent jamais ensemble). Le compte « Contacts · N » arrive quand le bloc est chargé.
 const ContactsPanel = defineAsyncComponent(() => import("../components/ContactsPanel.vue"));
@@ -444,6 +446,14 @@ watch(completion, (open) => { if (open) completionSeen.value = true; });
 const identityAsked = ref(false);
 let pendingForce = false;
 const COMPLETION_SECTIONS = { profile: ["experiences", "languages", "identity"], identity: ["identity"] } as const;
+// « Tes coordonnées » avant la lettre : ouverte seulement s'il manque une coordonnée (§72o).
+const letterIdentityState = ref<LetterIdentity | null>(null);
+const letterIdentitySeen = ref(false);
+watch(letterIdentityState, (open) => { if (open) letterIdentitySeen.value = true; });
+function letterIdentityDone(): void {
+  letterIdentityState.value = null;
+  void write(pendingForce);
+}
 async function completionSaved(): Promise<void> {
   const was = completion.value;
   completion.value = "";
@@ -561,14 +571,20 @@ async function write(force = false): Promise<void> {
     return;
   }
   choosingWrite.value = false;
-  // Nom ou adresse manquants (PR 17, point 5) : demandés une fois avant la génération ; « Annuler » écrit quand même.
+  // Coordonnées de l'en-tête (§72o ; Kevin, 30.11) : le profil, complété par le CV. S'il ne manque rien, elles sont
+  // enregistrées et la lettre s'écrit sans feuille ; sinon « Tes coordonnées » ne demande que les champs vides,
+  // une fois avant la génération ; « Annuler » écrit quand même.
   if (!identityAsked.value) {
     identityAsked.value = true;
     const { data } = await api.GET("/api/identity").catch(() => ({ data: null }));
-    if (data && (!data.name?.trim() || !data.street?.trim())) {
-      pendingForce = force;
-      completion.value = "identity";
-      return;
+    if (data) {
+      const found = await letterIdentity(data);
+      if (found.missing.length) {
+        pendingForce = force;
+        letterIdentityState.value = found;
+        return;
+      }
+      if (found.fromCv) await api.PUT("/api/identity", { body: found.identity }).catch(() => undefined);
     }
   }
   writing.value = true;
@@ -2190,6 +2206,14 @@ onMounted(() => void load());
     @close="claimOpen = false; claimError = ''"
     @confirm="confirmClaim"
   />
+  <LetterIdentityPanel
+    v-if="letterIdentitySeen"
+    :open="!!letterIdentityState"
+    :identity="letterIdentityState?.identity ?? {}"
+    :missing="letterIdentityState?.missing ?? []"
+    @close="letterIdentityDone"
+    @saved="letterIdentityDone"
+  />
   <ProfileCompletionPanel
     v-if="completionSeen"
     :open="!!completion"
@@ -2295,6 +2319,11 @@ onMounted(() => void load());
 .cv-phone-ready .cv-sheet ::highlight(doc-hit-now) { background-color: color-mix(in srgb, #FFB86B 60%, var(--surface)); color: var(--text); }
 .cv-phone-ready .cv-sheet .cv-changed { background: var(--primary-soft); box-shadow: inset 2px 0 0 var(--primary-graphic); }
 .cv-phone-composer { margin: 0 0 var(--space-4); }
+/* La demande vide (« hello », Kevin 30.11) : la réponse de jobA1 au-dessus du champ, 15/22, puis trois exemples en puces
+   (les pastilles de retouche, qui lancent la demande). Sur ordinateur, elles prennent la place des retouches proposées. */
+.cv-empty-ask { --cv-22: 22px; display: grid; gap: var(--space-3); margin: 0 0 var(--space-3); }
+.prep-revise .cv-empty-ask { margin: 0; }
+.cv-empty-ask p { margin: 0; font-size: var(--font-label); line-height: var(--cv-22); color: var(--text); }
 /* La feuille « Changement N sur M » : Avant 15/22 gris, Maintenant 15/22, Pourquoi 15/22 (cible 18 px, mots de l'annonce
    sur #FFE9A8), puis « Annuler ce changement » (pilule de 52) et deux ronds de 52, le suivant en bleu plein. */
 .cv-why-before, .cv-why-now, .cv-why { --cv-22: 22px; --cv-52: 52px; margin: var(--space-2) 0 0; font-size: var(--font-label); line-height: var(--cv-22); }
