@@ -836,3 +836,5 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.622 | Le gris #3A342D, qui n'est dans aucun token, laisse la place au token --line dans les miniatures de mise en page | livrée |
 | 1.6.623 | Téléphone : la fiche d'une offre passe sur la barre du bas commune (48 px, 12 px d'écart, 16 px de côté) | livrée |
 | 1.6.624 | Téléphone : la fiche « Pour l'ORP » passe sur la barre du bas commune (48 px, 12 px 16 px, phrase « Déclarée … » au-dessus) | livrée |
+| 1.6.625 | Candidatures : « N recherches suivies » donne le même nombre que Mes alertes e-mail (les recherches dont une alerte existe) | livrée |
+| 1.6.626 | Téléphone : Faire le point passe sur la barre du bas commune (fond de la page, Enregistrer en 48 px, 12 px 16 px) | livrée |
