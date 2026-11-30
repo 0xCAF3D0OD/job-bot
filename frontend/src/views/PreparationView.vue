@@ -2350,6 +2350,9 @@ onMounted(() => void load());
 .prep-file-sub.warn { color: var(--warning); }
 .prep-file-sub.todo { color: var(--peach-text); }
 .prep-aside-main { display: inline-flex; justify-content: center; width: 100%; min-height: var(--prep-48); border-radius: var(--radius-pill); font-weight: var(--weight-bold); }
+/* Un BusyButton garde ses deux libellés l'un sur l'autre (grille d'une case) : en flex, le libellé caché gardait sa place
+   à gauche et « Préparation… » partait à droite (capture de Kevin du 19.11, 14 h 20). */
+.prep-aside-main.busy-button { display: inline-grid; justify-items: center; }
 /* Pas encore de lettre (§2.2) : la page A4 de 560 en lignes grisées, la carte au centre, à 32 px des bords. */
 .prep-empty-page { --prep-150: 150px; --prep-56: 56px; --prep-10: 10px; --prep-32: 32px; --prep-22: 22px; --prep-sheet-h: 36rem; --prep-sk: #E5E2D9; position: relative; width: min(var(--prep-sheet), calc(100% - 2 * var(--prep-24))); margin: var(--prep-28) auto; }
 .prep-empty-sheet { display: grid; gap: var(--prep-10); min-height: var(--prep-sheet-h); padding: var(--prep-56); background: var(--logo-paper); box-shadow: var(--paper-shadow); }
@@ -2469,12 +2472,15 @@ onMounted(() => void load());
    en haut, à droite et en bas (sur la grille de 4), zone tactile de 48 × 48 par un pseudo-élément qui déborde de 4 dans le retrait ;
    rayon du champ = 20 + 8 = 28, concentrique ; icône de 20. Le trait est dessiné à l'intérieur (ombre) : il ne déplace rien. Le texte
    saisi est centré sur la rangée de 40 et s'arrête à 12 du bouton. */
-.prep-revise .composer-pill { --prep-40: 40px; --prep-ring: 1px var(--line); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-1); border: 0; border-radius: calc(var(--prep-40) / 2 + var(--space-2)); box-shadow: inset 0 0 0 var(--prep-ring), var(--shadow-composer); }
+.prep-revise .composer-pill { --prep-40: 40px; --prep-ring: 1.5px var(--composer-border); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-1); border: 0; border-radius: calc(var(--prep-40) / 2 + var(--space-2)); box-shadow: inset 0 0 0 var(--prep-ring), var(--shadow-composer); }
 .prep-revise .composer-input { align-self: center; margin: 0; padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1); }
 .prep-revise .composer-send { position: relative; width: var(--prep-40); height: var(--prep-40); min-height: var(--prep-40); }
 .prep-revise .composer-send::before { content: ""; position: absolute; inset: calc(-1 * var(--space-1)); }
 .prep-revise .composer-send .icon { width: var(--space-5); height: var(--space-5); }
-.prep-desk-bottom .composer-pill { --prep-ring: 1.5px var(--field-border); padding-left: var(--space-5); }
+.prep-desk-bottom .composer-pill { padding-left: var(--space-5); }
+/* Un seul contour, comme l'Assistant (Kevin, 30.11 14 h 14) : 1,5 px au repos, 2 px bleu quand le champ est actif.
+   La planche dessinait un anneau bleu de 2 px autour du contour gris (double contour) : écart voulu par Kevin. */
+.prep-revise .composer-pill:focus-within { --prep-ring: 2px var(--primary-graphic); box-shadow: inset 0 0 0 var(--prep-ring), var(--shadow-composer); }
 /* Le modèle choisi dans « Mise en page » habille la page de la lettre et du CV comme leur PDF (letters/pdf.py) et
    comme la planche PreparerMiseEnPage : Moderne, la bande bleue à gauche et le nom en bleu ; Bandeau, le nom dans un
    bandeau pêche en haut de la page ; Classique, le papier crème, une police à empattements et le nom centré sur un
