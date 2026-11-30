@@ -4,13 +4,14 @@ import { computed, onMounted, ref } from "vue";
 import { api, type Application, type Offer } from "../api/client";
 import { applicationBody } from "../applicationBody";
 import { followUpList, noAnswerText } from "../applicationState";
-import ActionBar from "../components/ActionBar.vue";
 import AppIcon from "../components/AppIcon.vue";
 import BottomSheet from "../components/BottomSheet.vue";
 import CompanyLogo from "../components/CompanyLogo.vue";
 import FaceState from "../components/FaceState.vue";
 import FollowUpPanel from "../components/FollowUpPanel.vue";
 import LoadingBlocks from "../components/LoadingBlocks.vue";
+import MoreMenu, { type MoreMenuItem } from "../components/MoreMenu.vue";
+import "../components/bottom-bar.css";
 import PageHero from "../components/PageHero.vue";
 import StatusPill from "../components/StatusPill.vue";
 import StepProgress from "../components/StepProgress.vue";
@@ -20,10 +21,10 @@ import { dateInSentence } from "../dates";
 import { companyPlace } from "../format";
 
 // Les relances une à une (planche « Tri et panneau de commande », B2) : ouvertes depuis la carte
-// « À relancer » du Suivi, sur téléphone. Une candidature à la fois ; dans le panneau du bas,
-// « Relancer » (le panneau de relance dans une feuille du bas), puis « Passer » et « Classer sans
-// réponse ». « Passer » va à la suivante sans rien enregistrer (pas de report côté serveur) :
-// la candidature reste dans « À relancer ». « Classer sans réponse » : « Annuler » pendant 6 s.
+// « À relancer » du Suivi, sur téléphone. Une candidature à la fois ; dans la barre du bas commune (Kevin, 30.11.2026),
+// « Passer » à contour à gauche et « Relancer » en plein (le panneau de relance dans une feuille du bas) ;
+// « Classer sans réponse » dans le menu « ⋯ » de la carte. « Passer » va à la suivante sans rien enregistrer (pas de
+// report côté serveur) : la candidature reste dans « À relancer ». « Classer sans réponse » : « Annuler » pendant 6 s.
 const loaded = ref(false);
 const queue = ref<Application[]>([]);
 const index = ref(0);
@@ -32,6 +33,7 @@ const archived = ref(0);
 const sheet = ref(false);
 
 const current = computed(() => queue.value[index.value] ?? null);
+const cardMenu = computed<MoreMenuItem[]>(() => [{ label: "Classer sans réponse", test: "follow-up-archive", icon: "clock-off", run: archive }]);
 const position = computed(() => (current.value ? index.value + 1 : 0));
 
 const BY: Record<Application["method"], string> = {
@@ -166,6 +168,13 @@ onMounted(async () => {
                 <strong>{{ current.job_title }}</strong>
                 <span class="muted">{{ companyPlace(current.company, current.location) }}</span>
               </div>
+              <MoreMenu
+                class="follow-up-more"
+                :items="cardMenu"
+                :inline="false"
+                label="Plus d’actions sur cette candidature"
+                test-id="follow-up-more"
+              />
             </header>
             <div class="follow-up-lines">
               <p>{{ sentLine }}</p>
@@ -178,37 +187,27 @@ onMounted(async () => {
             </StatusPill>
           </article>
           <UndoToast inline />
-          <ActionBar>
+          <div
+            class="bottom-bar follow-ups-bar"
+            data-test="bottom-bar"
+          >
             <button
               type="button"
-              class="primary follow-up-main"
+              class="bb-alt"
+              data-test="follow-up-later"
+              @click="next"
+            >
+              Passer
+            </button>
+            <button
+              type="button"
+              class="primary bb-main"
               data-test="follow-up-open"
               @click="sheet = true"
             >
               <span class="with-icon"><AppIcon name="reply" />Relancer</span>
             </button>
-            <div class="action-bar-row follow-up-row">
-              <button
-                type="button"
-                class="secondary"
-                data-test="follow-up-later"
-                @click="next"
-              >
-                Passer
-              </button>
-              <button
-                type="button"
-                class="secondary"
-                data-test="follow-up-archive"
-                @click="archive"
-              >
-                Classer sans réponse
-              </button>
-            </div>
-            <p class="action-bar-note">
-              Après « Classer sans réponse », « Annuler » pendant 6 s.
-            </p>
-          </ActionBar>
+          </div>
           <BottomSheet
             :open="sheet"
             title="Relancer"
@@ -254,7 +253,10 @@ onMounted(async () => {
 /* Sorti de style.css (allègement du 16.11, issue #797) : ces règles ne servent qu'ici, chargées avec ce composant. */
 .pick-title a:hover strong { text-decoration: underline; }
 .follow-up-lines p { margin: 0; }
-@media (min-width: 600px) {
-.follow-up-main, .follow-up-row { justify-self: start; }
-}
+.pick-head .follow-up-more { margin-left: auto; }
+/* La barre du bas commune, posée sur la barre des onglets, qui reste sur cette page (la zone de sécurité est sous les
+   onglets) ; la page et le toast gardent sa hauteur en plus. */
+.bottom-bar.follow-ups-bar { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding-bottom: var(--space-3); }
+html:root:has(.follow-ups-bar) main { padding-bottom: calc(var(--tabbar-h) + var(--space-12) + var(--space-12) + env(safe-area-inset-bottom)); }
+html:root:has(.follow-ups-bar) .toast { bottom: calc(var(--tabbar-h) + var(--space-12) + var(--space-8) + env(safe-area-inset-bottom)); }
 </style>
