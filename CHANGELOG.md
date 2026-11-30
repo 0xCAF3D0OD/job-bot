@@ -844,3 +844,4 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.630 | Téléphone : Complétons ton profil passe sur la barre du bas commune (« Plus tard » à contour à gauche, « Continuer » en plein) | livrée |
 | 1.6.631 | Téléphone : Relances passe sur la barre du bas commune (« Passer » à contour, « Relancer » en plein) ; « Classer sans réponse » va dans le menu ⋯ de la carte | livrée |
 | 1.6.632 | Téléphone : le tri des offres passe sur la barre du bas commune (« Écarter » à contour, « Garder » en plein, compteur au-dessus à gauche) | livrée |
+| 1.6.633 | Téléphone : Autoriser Get'emAll passe sur la barre du bas commune (phrase au-dessus, « Refuser » à contour, « Autoriser » en plein) | livrée |
