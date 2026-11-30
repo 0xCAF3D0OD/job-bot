@@ -840,3 +840,5 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.626 | Téléphone : Faire le point passe sur la barre du bas commune (fond de la page, Enregistrer en 48 px, 12 px 16 px) | livrée |
 | 1.6.627 | « Tes droits » : jours d'indemnités restants, taux, fin estimée, ce que tu peux avoir et ce que tu dois faire, selon des règles sourcées et datées (docs/droits), avec Ta situation gardée dans ton compte et jamais envoyée à l'IA | livrée en partie ; « Ajouter un justificatif » et l'export PDF arrivent par leurs propres PR |
 | 1.6.628 | Réglages de l’ordinateur : Recherche et Outils rangés comme sur téléphone (planche ReglagesOutils), icônes bleues ; État du service réservé à l’exploitant. | livrée |
+| 1.6.629 | Téléphone : Entraînement passe sur la barre du bas commune (« Passer » à contour à gauche, « Envoyer la réponse » en plein, 48 px) | livrée |
+| 1.6.630 | Téléphone : Complétons ton profil passe sur la barre du bas commune (« Plus tard » à contour à gauche, « Continuer » en plein) | livrée |
