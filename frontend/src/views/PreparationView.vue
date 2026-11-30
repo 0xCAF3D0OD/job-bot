@@ -2295,6 +2295,11 @@ onMounted(() => void load());
 .cv-phone-ready .cv-sheet ::highlight(doc-hit-now) { background-color: color-mix(in srgb, #FFB86B 60%, var(--surface)); color: var(--text); }
 .cv-phone-ready .cv-sheet .cv-changed { background: var(--primary-soft); box-shadow: inset 2px 0 0 var(--primary-graphic); }
 .cv-phone-composer { margin: 0 0 var(--space-4); }
+/* La demande vide (« hello », Kevin 30.11) : la réponse de jobA1 au-dessus du champ, 15/22, puis trois exemples en puces
+   (les pastilles de retouche, qui lancent la demande). Sur ordinateur, elles prennent la place des retouches proposées. */
+.cv-empty-ask { --cv-22: 22px; display: grid; gap: var(--space-3); margin: 0 0 var(--space-3); }
+.prep-revise .cv-empty-ask { margin: 0; }
+.cv-empty-ask p { margin: 0; font-size: var(--font-label); line-height: var(--cv-22); color: var(--text); }
 /* La feuille « Changement N sur M » : Avant 15/22 gris, Maintenant 15/22, Pourquoi 15/22 (cible 18 px, mots de l'annonce
    sur #FFE9A8), puis « Annuler ce changement » (pilule de 52) et deux ronds de 52, le suivant en bleu plein. */
 .cv-why-before, .cv-why-now, .cv-why { --cv-22: 22px; --cv-52: 52px; margin: var(--space-2) 0 0; font-size: var(--font-label); line-height: var(--cv-22); }
