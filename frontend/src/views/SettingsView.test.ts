@@ -326,6 +326,19 @@ describe("SettingsView, comptes (docs/65)", () => {
     expect(logout.classes()).toContain("secondary");
   });
 
+  it("ordinateur : Administration et État du service seulement pour l’exploitant (Kevin, 30.11)", async () => {
+    await as(false);
+    mockGet(true);
+    const guest = (await mountSettings("notifications")).wrapper;
+    expect(guest.find("[data-test=account-admin]").exists()).toBe(false);
+    expect(guest.find("[data-test=account-diagnostic]").exists()).toBe(false);
+    expect(guest.find("[data-test=account-collect]").classes()).toContain("rg-run");
+    await as(true);
+    const owner = (await mountSettings("notifications")).wrapper;
+    expect(owner.find("[data-test=section-outils-liste] [data-test=account-admin]").exists()).toBe(true);
+    expect(owner.find("[data-test=section-outils-liste] [data-test=account-diagnostic]").exists()).toBe(true);
+  });
+
   it("compte invité : la formule plutôt qu’un plafond en francs, ni Plateforme ni profils d’essai", async () => {
     await as(false);
     mockGet(false);
@@ -434,8 +447,11 @@ describe("Des Réglages épurés (docs/106)", () => {
     const put = vi.mocked(api.PUT).mockResolvedValue({ data: { notify_score_threshold: 85 } } as never);
     const { wrapper } = await mountSettings("notifications");
     expect(wrapper.findAll("[data-test=section-notifications] [data-test=settings-card]")).toHaveLength(1);
-    // Sur ordinateur, ce qui était sur la page Compte suit les notifications (PR 20).
-    expect(wrapper.find("[data-test=section-plus] [data-test=account-orp]").exists()).toBe(true);
+    // Sur ordinateur, ce qui était sur la page Compte suit les notifications (PR 20), rangé comme ReglagesOutils
+    // (Kevin, 30.11) : Recherche (avec Rythme), puis Outils ; Administration et État du service à l’exploitant seulement.
+    expect(wrapper.find("[data-test=section-recherche-outils] [data-test=account-orp]").exists()).toBe(true);
+    expect(wrapper.find("[data-test=section-recherche-outils] [data-test=account-rhythm]").exists()).toBe(true);
+    expect(wrapper.find("[data-test=section-outils-liste] [data-test=account-plan]").exists()).toBe(true);
     // LISEZMOI §56 (17.11) : sur ordinateur, la valeur et un chevron ouvrent un menu ; les mots, le seuil en précision.
     const opener = wrapper.get("[data-test=threshold-menu]");
     expect(opener.attributes("aria-haspopup")).toBe("menu");
