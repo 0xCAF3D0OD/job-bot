@@ -5,10 +5,12 @@ import { useRoute, useRouter } from "vue-router";
 import { api } from "../api/client";
 import type { JobsTab } from "../router";
 import AppIcon from "../components/AppIcon.vue";
+import KeptRouterView from "../components/KeptRouterView.vue";
 import CountBadge from "../components/CountBadge.vue";
 import FolderTabs, { type FolderTab } from "../components/FolderTabs.vue";
 import { plural } from "../format";
 import { usePhone } from "../composables/usePhone";
+import { onReturn, useHere } from "../composables/useReturn";
 import { useOfferSelection } from "../composables/useOfferSelection";
 
 // Rubrique Candidatures (docs/19 §2, docs/83, docs/126 §1 ; docs/139 étape 5a, C1 validé le 2026-11-02) :
@@ -104,6 +106,9 @@ watch(
   () => void refresh(),
 );
 onMounted(() => void refresh());
+onReturn(refresh);
+// Partie (onglet gardé), ses outils quittent l’en-tête et #jobs-tools.
+const here = useHere();
 </script>
 
 <template>
@@ -122,7 +127,7 @@ onMounted(() => void refresh());
       <Teleport
         v-if="phone || !wide"
         to="#topbar-page-tools"
-        :disabled="!phone"
+        :disabled="!phone || !here"
         defer
       >
         <RouterLink
@@ -192,7 +197,7 @@ onMounted(() => void refresh());
     </div>
   </div>
   <section class="band jobs-band jobs-candidatures-band">
-    <RouterView />
+    <KeptRouterView />
   </section>
 </template>
 

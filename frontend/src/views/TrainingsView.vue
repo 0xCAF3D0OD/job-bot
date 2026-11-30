@@ -16,6 +16,7 @@ import TrainingCardBody, { type MarkExtra } from "../components/TrainingCardBody
 import TrainingModules from "../components/TrainingModules.vue";
 import TrainingRow from "../components/TrainingRow.vue";
 import { usePageReady } from "../composables/usePageTransition";
+import { onReturn } from "../composables/useReturn";
 import { usePhone } from "../composables/usePhone";
 import { usePlan } from "../composables/usePlan";
 import { plural } from "../format";
@@ -228,6 +229,7 @@ function clearFilters(): void {
 }
 
 onMounted(() => void load());
+onReturn(load);
 </script>
 
 <template>

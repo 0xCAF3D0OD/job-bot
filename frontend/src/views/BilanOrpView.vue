@@ -18,6 +18,7 @@ import OrpSheet from "../components/OrpSheet.vue";
 import SidePanel from "../components/SidePanel.vue";
 import TaskCheck from "../components/TaskCheck.vue";
 import { usePageReady } from "../composables/usePageTransition";
+import { onReturn } from "../composables/useReturn";
 import { usePhone } from "../composables/usePhone";
 import { formatMonth, ofMonth, orpChannel, orpLeftLine, plural, shiftMonth } from "../format";
 import { dateText, meetingsToNote, pastTitle, timeAndPlace } from "../rendezVous";
@@ -235,6 +236,7 @@ async function load(): Promise<void> {
   }
 }
 onMounted(() => void load());
+onReturn(load);
 watch(viewMonth, () => void load());
 </script>
 

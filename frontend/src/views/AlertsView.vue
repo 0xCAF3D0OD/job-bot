@@ -20,6 +20,7 @@ import SidePanel from "../components/SidePanel.vue";
 import SiteMail from "../components/SiteMail.vue";
 import TroupeScene from "../components/TroupeScene.vue";
 import { useJobsMemory } from "../composables/useJobsMemory";
+import { onReturn } from "../composables/useReturn";
 import { usePageReady } from "../composables/usePageTransition";
 import { usePhone } from "../composables/usePhone";
 import { offerUndo } from "../composables/useUndo";
@@ -245,6 +246,7 @@ onMounted(async () => {
   await load();
   await arrive();
 });
+onReturn(load);
 </script>
 
 <template>

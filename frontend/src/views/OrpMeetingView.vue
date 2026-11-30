@@ -15,6 +15,7 @@ import DisclosureRow from "../components/DisclosureRow.vue";
 import IconButton from "../components/IconButton.vue";
 import LoadingBlocks from "../components/LoadingBlocks.vue";
 import { usePageReady } from "../composables/usePageTransition";
+import { onReturn, useHere } from "../composables/useReturn";
 import { offerUndo } from "../composables/useUndo";
 import MoreMenu, { type MoreMenuItem } from "../components/MoreMenu.vue";
 import OrpMeetingEmpty from "../components/OrpMeetingEmpty.vue";
@@ -381,6 +382,9 @@ onMounted(() => {
   void load();
   void identity.load();
 });
+onReturn(load);
+// Partie (onglet gardé), ses outils quittent l’en-tête et #jobs-tools.
+const here = useHere();
 </script>
 
 <template>
@@ -388,6 +392,7 @@ onMounted(() => {
     <Teleport
       v-if="phone && !sheetView && !noMeetings"
       to="#jobs-tools"
+      :disabled="!here"
       defer
     >
       <OfferSearch

@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { useRoute } from "vue-router";
 
 import BilanPhoneHome from "../components/BilanPhoneHome.vue";
+import KeptRouterView from "../components/KeptRouterView.vue";
 import PageHero from "../components/PageHero.vue";
 import FolderTabs, { type FolderTab } from "../components/FolderTabs.vue";
 import { usePhone } from "../composables/usePhone";
@@ -52,7 +53,7 @@ const segments = computed<FolderTab[]>(() => [
     </section>
     <!-- Maquette du 9 novembre (BilanOrdinateur) : le fond crème de la page, sans bande grise sous le titre. -->
     <div :class="['bilan-page', `bilan-page-${tab}`]">
-      <RouterView />
+      <KeptRouterView />
     </div>
   </template>
   <PageHero
@@ -74,9 +75,9 @@ const segments = computed<FolderTab[]>(() => [
       v-if="tab === 'resultats'"
       class="band jobs-band"
     >
-      <RouterView />
+      <KeptRouterView />
     </section>
-    <RouterView v-else />
+    <KeptRouterView v-else />
   </template>
 </template>
 

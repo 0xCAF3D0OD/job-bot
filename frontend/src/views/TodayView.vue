@@ -7,6 +7,7 @@ import { api, type Offer, type Today } from "../api/client";
 import AppIcon from "../components/AppIcon.vue";
 import FirstStepsList from "../components/FirstStepsList.vue";
 import { useAuth } from "../composables/useAuth";
+import { onReturn } from "../composables/useReturn";
 import LoadingBlocks from "../components/LoadingBlocks.vue";
 import NetworkError from "../components/NetworkError.vue";
 import { isNetworkError } from "../network";
@@ -459,6 +460,7 @@ onMounted(() => {
   void reading.load();
 });
 useDataChanged(load);
+onReturn(load);
 const { me } = useAuth();
 </script>
 
