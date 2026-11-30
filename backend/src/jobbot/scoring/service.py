@@ -52,8 +52,10 @@ log = get_logger(__name__)
 
 # Au-delà de ce nombre d'offres à noter d'un coup, on passe par un lot.
 DIRECT_LIMIT = 20
-# Estimation prudente du coût d'une note, pour ne pas dépasser le plafond (docs/06 §3).
-ESTIMATE_USD = Decimal("0.03")
+# Estimation prudente du coût d'une note directe, pour ne pas dépasser le plafond (docs/06 §3).
+# Mesurée en prod du 16 au 30.11.2026 : 0,047 $ pour une offre collectée, 0,069 $ pour une offre
+# ajoutée à la main (toujours notée seule) ; on garde le cas le plus cher (Kevin, 30.11).
+ESTIMATE_USD = Decimal("0.07")
 TO_SCORE = (OfferStatus.NEW, OfferStatus.TO_REVIEW)
 KEPT_ASIDE = (OfferStatus.LATER, OfferStatus.PREPARING)
 # Écartées par les critères ou par la personne : une offre d'alerte n'y est pas notée (le filtre
