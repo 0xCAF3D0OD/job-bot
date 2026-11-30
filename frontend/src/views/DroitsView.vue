@@ -683,7 +683,7 @@ function act(key: string): void {
 .droits-pill-line { margin: var(--dr-16) var(--space-4) 0; }
 .droits-pill { display: inline-flex; align-items: center; padding: var(--dr-5) var(--dr-12); border-radius: var(--dr-15); background: var(--line-soft); color: var(--text-lead); font-size: var(--dr-13); font-weight: var(--weight-semibold); }
 .droits-ask { display: flex; align-items: center; gap: var(--dr-8); min-height: var(--dr-52); box-sizing: border-box; padding: 0 var(--dr-5) 0 var(--dr-16); border: 1.5px solid var(--field-border); border-radius: var(--dr-26); background: var(--surface); }
-.droits .droits-ask input { flex: 1; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--text); font: inherit; font-size: var(--font-body); outline: none; }
+.droits .droits-ask input { flex: 1; min-width: 0; height: var(--dr-40); min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--text); font: inherit; font-size: var(--font-body); outline: none; }
 .droits-ask:focus-within { outline: 2px solid var(--primary-graphic); outline-offset: 2px; }
 .droits-ask button { flex: none; display: flex; align-items: center; justify-content: center; width: var(--dr-40); height: var(--dr-40); border: 0; border-radius: 50%; background: var(--primary-graphic); color: var(--on-primary); }
 .droits-ask button .icon { width: var(--dr-20); height: var(--dr-20); }
@@ -702,7 +702,7 @@ function act(key: string): void {
 .droits-foot { position: sticky; bottom: 0; display: flex; gap: var(--dr-12); padding: var(--dr-12) var(--space-4) calc(var(--dr-28) + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
 .droits-sheet-bar { display: flex; gap: var(--space-3); width: 100%; }
 .droits-outline { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: var(--dr-48); padding: 0 var(--dr-18); border: 0; border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--primary-graphic); color: var(--primary-text); font: inherit; font-size: var(--font-body); font-weight: var(--weight-bold); }
-.droits-filled { flex: 1; display: inline-flex; align-items: center; justify-content: center; min-height: var(--dr-48); border-radius: var(--radius-pill); font-weight: var(--weight-bold); text-decoration: none; }
+.droits .droits-filled { flex: 1; min-width: 0; padding: 0 var(--dr-12); display: inline-flex; align-items: center; justify-content: center; min-height: var(--dr-48); border-radius: var(--radius-pill); font-weight: var(--weight-bold); text-decoration: none; }
 /* L'îlot de l'ordinateur : le contenu du détail sans les marges de la page. */
 .sheet .droits-detail .droits-keyword, .sheet .droits-keyword-sub { margin-left: 0; margin-right: 0; }
 .sheet .droits-detail .droits-h2 { margin: var(--dr-28) 0 var(--dr-10); }
