@@ -59,6 +59,11 @@ describe("cvChanges", () => {
     expect(employerOf("Ingénieur·e DevOps, Exemple Logistique SA (2021-2026)")?.company).toBe("Exemple Logistique SA");
     expect(employerOf("DevOps Engineer · Nordwind Cloud")?.company).toBe("Nordwind Cloud");
     expect(employerOf("Projet perso")).toBeNull();
+    // Capture du 20.11 : la description après le tiret n'est pas une entreprise (Kevin, 30.11).
+    expect(employerOf("Allô Remplaçant — plateforme en production")).toBeNull();
+    expect(employerOf("Développeur, mise en place de pipelines CI")).toBeNull();
+    expect(employerOf("Analyste — Banque Cantonale de Genève")?.company).toBe("Banque Cantonale de Genève");
+    expect(employerOf("Stagiaire — L'Oréal Suisse")?.company).toBe("L'Oréal Suisse");
     const named = { ...cv([2, 1, 3, 4]) } as Cv;
     named.blocks = named.blocks.map((b) => (b.id === 2 ? { ...b, title: "Développeur, Nordwind Cloud (2024)" } : b));
     expect(cvChanges(named)[0]).toMatchObject({
