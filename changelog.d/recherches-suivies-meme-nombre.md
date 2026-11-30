@@ -1,1 +1,1 @@
-Candidatures : « N recherches suivies » donne le même nombre que Mes alertes e-mail (les recherches dont une alerte existe) ; captures de référence de Candidatures sur ordinateur reprises (le nombre affiché change)
+Candidatures : « N recherches suivies » donne le même nombre que Mes alertes e-mail (les recherches dont une alerte existe)
