@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, defineAsyncComponent, nextTick, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import { api, type Application } from "../api/client";
@@ -30,7 +30,9 @@ import { usePlan } from "../composables/usePlan";
 import SavedStatus from "../components/SavedStatus.vue";
 import FieldSaveStatus from "../components/FieldSaveStatus.vue";
 import { useSheetIdentity } from "../sheetIdentity";
-import InterviewPreparation from "../components/InterviewPreparation.vue";
+// Ouverte à la demande (« Préparer l’entretien ») : chargée à ce moment-là, ce qui compense le poids des onglets
+// gardés (Kevin, 30.11.2026).
+const InterviewPreparation = defineAsyncComponent(() => import("../components/InterviewPreparation.vue"));
 import RendezVousPhone from "../components/RendezVousPhone.vue";
 import OfferSearch from "../components/OfferSearch.vue";
 import { appointmentMatches, interviewsToNote, meetingMatches, meetingsToNote, notedMeetings, searchWords, upcomingAppointments } from "../rendezVous";
