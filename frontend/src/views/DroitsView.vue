@@ -646,7 +646,7 @@ function act(key: string): void {
    Listes en carte : padding 0 12, ligne 12 · 4 (Kevin 19.11, flèche à 16 px). Ordinateur : 1120 de large, retour
    « Mon profil » 15/600, titre 34/40, deux colonnes à 32, grand chiffre 40/44, cartes au trait 1.5 --card-line, rayon 18.
    Détails : mot-clé 44/48 800, phrase 16 ; barre du bas « Une question » (contour 1.5) et l'action pleine, 48 px. */
-.droits { --dr-2: 2px; --dr-4: 4px; --dr-5: 5px; --dr-8: 8px; --dr-10: 10px; --dr-12: 12px; --dr-13: 13px; --dr-14: 14px; --dr-15: 15px; --dr-16: 16px; --dr-18: 18px; --dr-20: 20px; --dr-22: 22px; --dr-24: 24px; --dr-26: 26px; --dr-28: 28px; --dr-32: 32px; --dr-34: 34px; --dr-38: 38px; --dr-40: 40px; --dr-44: 44px; --dr-48: 48px; --dr-52: 52px; --dr-60: 60px; --dr-64: 64px; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); }
+.droits { --dr-2: 2px; --dr-4: 4px; --dr-5: 5px; --dr-8: 8px; --dr-10: 10px; --dr-12: 12px; --dr-13: 13px; --dr-14: 14px; --dr-15: 15px; --dr-16: 16px; --dr-18: 18px; --dr-20: 20px; --dr-22: 22px; --dr-24: 24px; --dr-26: 26px; --dr-28: 28px; --dr-32: 32px; --dr-34: 34px; --dr-38: 38px; --dr-40: 40px; --dr-44: 44px; --dr-48: 48px; --dr-52: 52px; --dr-60: 60px; --dr-64: 64px; --dr-ask: 40px; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); }
 .droits-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; min-height: var(--dr-52); padding: 0 var(--space-1); background: var(--bg); }
 .droits-head h1 { flex: 1; margin: 0; font-size: var(--dr-22); font-weight: var(--weight-heavy); }
 .droits-back { display: flex; align-items: center; justify-content: center; width: var(--dr-44); height: var(--dr-44); border: 0; background: transparent; color: var(--text); }
@@ -683,11 +683,11 @@ function act(key: string): void {
 .droits-pill-line { margin: var(--dr-16) var(--space-4) 0; }
 .droits-pill { display: inline-flex; align-items: center; padding: var(--dr-5) var(--dr-12); border-radius: var(--dr-15); background: var(--line-soft); color: var(--text-lead); font-size: var(--dr-13); font-weight: var(--weight-semibold); }
 .droits-ask { display: flex; align-items: center; gap: var(--dr-8); min-height: var(--dr-52); box-sizing: border-box; padding: 0 var(--dr-5) 0 var(--dr-16); border: 1.5px solid var(--field-border); border-radius: var(--dr-26); background: var(--surface); }
-.droits .droits-ask input { flex: 1; min-width: 0; height: var(--dr-40); min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--text); font: inherit; font-size: var(--font-body); outline: none; }
+.droits .droits-ask input { flex: 1; min-width: 0; height: var(--dr-ask); min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--text); font: inherit; font-size: var(--font-body); outline: none; }
 .droits-ask:focus-within { outline: 2px solid var(--primary-graphic); outline-offset: 2px; }
-.droits-ask button { flex: none; display: flex; align-items: center; justify-content: center; width: var(--dr-40); height: var(--dr-40); border: 0; border-radius: 50%; background: var(--primary-graphic); color: var(--on-primary); }
+.droits-ask button { flex: none; display: flex; align-items: center; justify-content: center; width: var(--dr-ask); height: var(--dr-ask); min-height: var(--dr-ask); border: 0; border-radius: 50%; background: var(--primary-graphic); color: var(--on-primary); }
 .droits-ask button .icon { width: var(--dr-20); height: var(--dr-20); }
-.droits-ask-bar { position: sticky; bottom: 0; z-index: 2; margin-top: var(--dr-24); padding: var(--dr-12) var(--space-4) calc(var(--dr-12) + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+.droits-ask-bar { --dr-ask: 44px; position: sticky; bottom: 0; z-index: 2; margin-top: var(--dr-24); padding: var(--dr-12) var(--space-4) calc(var(--dr-12) + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
 /* Les détails (sous-page du téléphone et îlot de l'ordinateur). */
 .droits-body { flex: 1; padding-bottom: var(--space-6); }
 .droits-detail .droits-keyword { display: block; margin: var(--dr-12) var(--dr-20) 0; font-size: var(--dr-44); line-height: var(--dr-48); font-weight: var(--weight-heavy); color: var(--text); text-decoration: none; }
