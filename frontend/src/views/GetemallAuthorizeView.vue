@@ -5,11 +5,16 @@ import { useRoute, useRouter } from "vue-router";
 import { api } from "../api/client";
 import AppIcon from "../components/AppIcon.vue";
 import BrandMark from "../components/BrandMark.vue";
+import "../components/bottom-bar.css";
+import { usePhone } from "../composables/usePhone";
 
 // « Relier Get'emAll à ton compte ? » (docs/140, maquette AutoriserGetemall) : ouverte par
 // Get'emAll avec l'adresse de retour, l'état et le défi PKCE. Le serveur compare l'adresse à sa
 // liste, pour « Autoriser » comme pour « Refuser » : la page ne redirige jamais d'elle-même.
 // La case ORP est décochée au départ et ne vaut qu'au clic sur « Autoriser » (I-4).
+// Sur téléphone, la barre du bas commune (bottom-bar.css, Kevin 30.11.2026) : la phrase au-dessus, « Refuser » à contour,
+// « Autoriser » en plein. Sur ordinateur, le pied centré de la maquette.
+const { phone } = usePhone();
 const route = useRoute();
 const router = useRouter();
 
@@ -187,10 +192,10 @@ async function refuse(): Promise<void> {
         </RouterLink>
       </p>
     </main>
-    <footer class="partner-foot">
+    <footer :class="['partner-foot', { 'bottom-bar': phone }]">
       <button
         type="button"
-        class="partner-allow"
+        class="partner-allow bb-main"
         :disabled="status !== 'ready'"
         data-test="partner-allow"
         @click="allow"
@@ -199,14 +204,14 @@ async function refuse(): Promise<void> {
       </button>
       <button
         type="button"
-        class="partner-refuse"
+        class="partner-refuse bb-alt"
         :disabled="status === 'leaving'"
         data-test="partner-refuse"
         @click="refuse"
       >
         Refuser
       </button>
-      <p class="partner-back">
+      <p class="partner-back bb-note">
         Tu reviendras ensuite {{ back }}
       </p>
     </footer>
@@ -247,11 +252,13 @@ async function refuse(): Promise<void> {
 .partner-note { margin: 0 var(--space-1); font-size: var(--font-small); line-height: var(--leading-normal); color: var(--text-tertiary); }
 .partner-note strong { font-weight: var(--weight-bold); color: var(--text); }
 .partner-note a { color: var(--primary-text); font-weight: var(--weight-semibold); }
-.partner-foot { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3) var(--space-4) var(--space-5); background: var(--bg); border-top: 1px solid var(--line); }
-.partner-foot > * { width: 100%; max-width: 528px; margin-left: auto; margin-right: auto; }
+.partner-foot:not(.bottom-bar) { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3) var(--space-4) var(--space-5); background: var(--bg); border-top: 1px solid var(--line); }
+.partner-foot:not(.bottom-bar) > * { width: 100%; max-width: 528px; margin-left: auto; margin-right: auto; }
 .partner-allow, .partner-refuse { justify-content: center; border: 0; border-radius: var(--radius-pill); font: inherit; font-weight: var(--weight-bold); cursor: pointer; }
 .partner-allow { height: var(--btn-primary); background: var(--primary); color: var(--on-primary); font-size: var(--font-title); }
 .partner-allow:disabled { opacity: 0.6; cursor: default; }
 .partner-refuse { height: var(--btn-tertiary); background: transparent; color: var(--primary-text); font-size: var(--font-body); }
+.bottom-bar > .partner-allow, .bottom-bar > .partner-refuse { height: auto; }
+.bottom-bar > .partner-back { order: -2; text-align: left; }
 .partner-back { margin-top: 0; margin-bottom: 0; text-align: center; font-size: var(--font-small); line-height: var(--leading-tight); color: var(--text-secondary); }
 </style>
