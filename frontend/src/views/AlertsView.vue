@@ -14,7 +14,7 @@ import AppIcon from "../components/AppIcon.vue";
 import AppToast from "../components/AppToast.vue";
 import FirstOffers from "../components/FirstOffers.vue";
 import FormField from "../components/FormField.vue";
-import LoadingBlocks from "../components/LoadingBlocks.vue";
+import LoadingBlocks, { type LoadingRow } from "../components/LoadingBlocks.vue";
 import ReceivedAlerts from "../components/ReceivedAlerts.vue";
 import SidePanel from "../components/SidePanel.vue";
 import SiteMail from "../components/SiteMail.vue";
@@ -247,6 +247,16 @@ onMounted(async () => {
   await arrive();
 });
 onReturn(load);
+// Le squelette de Mes alertes e-mail (Kevin, 30.11.2026 : à la taille du contenu final), mesuré sur la démo à 390 et
+// 1440 px : la phrase (et, sur ordinateur, le retour et l'en-tête), puis chaque famille, son titre et ses lignes.
+const family = (rows: number, row: number, gap = 32): LoadingRow[] => [
+  { h: 24, gap, w: "30%" },
+  ...Array.from({ length: rows }, () => ({ h: row, gap: 8 })),
+];
+const LOADING_PHONE: LoadingRow[] = [{ h: 46, gap: -3, w: "90%" }, ...family(1, 109, 16), ...family(3, 109), ...family(1, 109)];
+const LOADING_DESK: LoadingRow[] = [
+  { h: 44, gap: -8, w: "140px" }, { h: 74, gap: 4, w: "443px" }, ...family(1, 77), ...family(3, 77), ...family(2, 77),
+];
 </script>
 
 <template>
@@ -459,7 +469,7 @@ onReturn(load);
     <!-- Des blocs de chargement gardent la place (règles §6, 1.6.22). -->
     <LoadingBlocks
       v-else
-      :heights="['3rem', '17.5rem', '3.5rem', '3.5rem']"
+      :rows="phone ? LOADING_PHONE : LOADING_DESK"
     />
     <AlertsSearchPanel
       v-if="editing && page"

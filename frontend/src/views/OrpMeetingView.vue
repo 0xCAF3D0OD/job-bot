@@ -13,7 +13,7 @@ import FormField from "../components/FormField.vue";
 import CopyButton from "../components/CopyButton.vue";
 import DisclosureRow from "../components/DisclosureRow.vue";
 import IconButton from "../components/IconButton.vue";
-import LoadingBlocks from "../components/LoadingBlocks.vue";
+import LoadingBlocks, { type LoadingRow } from "../components/LoadingBlocks.vue";
 import { usePageReady } from "../composables/usePageTransition";
 import { onReturn, useHere } from "../composables/useReturn";
 import { offerUndo } from "../composables/useUndo";
@@ -387,6 +387,16 @@ onMounted(() => {
 onReturn(load);
 // Partie (onglet gardé), ses outils quittent l’en-tête et #jobs-tools.
 const here = useHere();
+// Le squelette de Rendez-vous (Kevin, 30.11.2026 : à la taille du contenu final), mesuré sur la démo à 390 et 1440 px :
+// téléphone, « À noter » et ses cartes puis « Derniers rendez-vous ORP » ; ordinateur, la colonne de la liste.
+const LOADING_PHONE: LoadingRow[] = [
+  { h: 21, gap: 8, w: "40%" }, { h: 94, gap: 8 }, { h: 94, gap: 8 }, { h: 21, gap: 40, w: "60%" }, { h: 241, gap: 8 }, { h: 52, gap: 8 },
+];
+const COLUMN = "min(480px, 100%)";
+const LOADING_DESK: LoadingRow[] = [
+  { h: 28, gap: 8, w: "213px" }, { h: 46, gap: 10, w: "180px", bar: 20 }, { h: 80, gap: 8, w: COLUMN }, { h: 80, gap: 10, w: COLUMN },
+  { h: 46, w: "180px", bar: 20 }, { h: 80, gap: 8, w: COLUMN }, { h: 80, gap: 10, w: COLUMN }, { h: 80, gap: 10, w: COLUMN },
+];
 </script>
 
 <template>
@@ -411,7 +421,10 @@ const here = useHere();
     >
       Impossible de préparer le rendez-vous pour l’instant.
     </p>
-    <LoadingBlocks v-else-if="!page" />
+    <LoadingBlocks
+      v-else-if="!page"
+      :rows="phone ? LOADING_PHONE : LOADING_DESK"
+    />
     <EmptyState
       v-else-if="noMeetings"
       scene="rendez-vous-vide"

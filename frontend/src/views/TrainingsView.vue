@@ -9,7 +9,7 @@ import BusyButton from "../components/BusyButton.vue";
 import DomainField from "../components/DomainField.vue";
 import EmptyState from "../components/EmptyState.vue";
 import HoverNote from "../components/HoverNote.vue";
-import LoadingBlocks from "../components/LoadingBlocks.vue";
+import LoadingBlocks, { type LoadingRow } from "../components/LoadingBlocks.vue";
 import PushTransition from "../components/PushTransition.vue";
 import SidePanel from "../components/SidePanel.vue";
 import TrainingCardBody, { type MarkExtra } from "../components/TrainingCardBody.vue";
@@ -230,6 +230,9 @@ function clearFilters(): void {
 
 onMounted(() => void load());
 onReturn(load);
+// Squelette à la taille finale (Kevin, 30.11.2026) : mesuré sur la vue Formations, téléphone et ordinateur.
+const LOADING_PHONE: LoadingRow[] = [{ h: 76 }, { h: 218, gap: 24 }, { h: 127, gap: 24 }, { h: 44, gap: 24 }];
+const LOADING_DESK: LoadingRow[] = [{ h: 83 }, { h: 202, gap: 32 }, { h: 107, gap: 32 }, { h: 44, gap: 32, w: "238px" }];
 </script>
 
 <template>
@@ -247,7 +250,7 @@ onReturn(load);
 
       <LoadingBlocks
         v-if="!loaded"
-        :heights="['4rem', '2.5rem', '20rem']"
+        :rows="phone ? LOADING_PHONE : LOADING_DESK"
       />
       <!-- Ordinateur (planche BilanOrdinateur, état Formations) : la carte de l'ORP, En cours, Gardées, puis le catalogue. -->
       <div

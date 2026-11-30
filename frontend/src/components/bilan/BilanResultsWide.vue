@@ -8,7 +8,7 @@ import { daysBefore, formatMonth, plural } from "../../format";
 import { isNetworkError } from "../../network";
 import AppIcon from "../AppIcon.vue";
 import EmptyState from "../EmptyState.vue";
-import LoadingBlocks from "../LoadingBlocks.vue";
+import LoadingBlocks, { type LoadingRow } from "../LoadingBlocks.vue";
 import NetworkError from "../NetworkError.vue";
 
 // Bilan › Résultats sur ordinateur (récapitulatif du 11 novembre, PR 33 point 3 ; maquette BilanOrdinateur, onglet
@@ -91,6 +91,9 @@ const sources = computed(() =>
 // Celles qui attendent une relance (les mêmes que dans Aujourd'hui) et la plus ancienne.
 const waiting = computed(() => today.value?.to_follow_up ?? 0);
 const oldest = computed(() => Math.max(0, ...(today.value?.follow_ups ?? []).map((f) => daysBefore(f.sent_at))));
+// Le squelette (Kevin, 30.11.2026 : à la taille du contenu final ; remplace les trois blocs de BilanOrdinateurChargement),
+// mesuré sur la démo à 1440 px : les chiffres, puis les deux blocs.
+const LOADING: LoadingRow[] = [{ h: 111, gap: -8 }, { h: 227, gap: 32 }, { h: 491, gap: 32 }];
 </script>
 
 <template>
@@ -129,7 +132,7 @@ const oldest = computed(() => Math.max(0, ...(today.value?.follow_ups ?? []).map
     </EmptyState>
     <LoadingBlocks
       v-else-if="!insights || !funnel"
-      :heights="['6rem', '10rem', '16rem']"
+      :rows="LOADING"
     />
     <EmptyState
       v-else-if="funnel.applications === 0"

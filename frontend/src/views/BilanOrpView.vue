@@ -7,7 +7,7 @@ import type { components } from "../api/schema";
 import AppIcon from "../components/AppIcon.vue";
 import BottomSheet from "../components/BottomSheet.vue";
 import CalendarDate from "../components/CalendarDate.vue";
-import LoadingBlocks from "../components/LoadingBlocks.vue";
+import LoadingBlocks, { type LoadingRow } from "../components/LoadingBlocks.vue";
 import NetworkError from "../components/NetworkError.vue";
 import OrpMonthBar from "../components/OrpMonth.vue";
 import OrpProofCard from "../components/OrpProofCard.vue";
@@ -48,6 +48,8 @@ const viewMonth = computed(() => {
 // Sur téléphone, /bilan seul est l'accueil en feuilles (§52) : les liens du détail ORP gardent ?vue=orp.
 const phoneOrp = computed((): Record<string, string> => (phone.value ? { vue: "orp" } : {}));
 const viewingPast = computed(() => viewMonth.value !== thisMonth());
+// La carte des justificatifs reçoit le mois précédent chargé ici : elle s'affiche avec la page, sans la décaler.
+const proofMonth = computed(() => (viewingPast.value ? undefined : previous.value));
 const expanded = computed(() => route.query.tout === "1");
 const PAST_MONTHS = 6;
 const monthItems = computed<MoreMenuItem[]>(() => {
@@ -238,6 +240,9 @@ async function load(): Promise<void> {
 onMounted(() => void load());
 onReturn(load);
 watch(viewMonth, () => void load());
+// Squelette à la taille finale (Kevin, 30.11.2026) : mesuré sur le suivi ORP, téléphone et ordinateur.
+const LOADING_PHONE: LoadingRow[] = [{ h: 112 }, { h: 103, gap: 24 }, { h: 266, gap: 24 }, { h: 44, gap: 24 }];
+const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, gap: 24 }, { h: 364, gap: 32 }, { h: 285, gap: 32 }];
 </script>
 
 <template>
@@ -256,12 +261,13 @@ watch(viewMonth, () => void load());
       </p>
       <LoadingBlocks
         v-else-if="!orp"
-        :heights="['10rem', '3.5rem', '14rem']"
+        :rows="phone ? LOADING_PHONE : LOADING_DESK"
       />
       <template v-else-if="!phone && shownMonth">
         <!-- Le mois précédent à remettre, ou remis (récapitulatif du 11 novembre, PR 29). -->
         <OrpProofCard
           wide
+          :month="proofMonth"
           @changed="load()"
         />
         <RouterLink
@@ -554,7 +560,10 @@ watch(viewMonth, () => void load());
           data-test="orp-phone"
         >
           <!-- Les justificatifs du mois passé, en tâche à cocher (§58 du 17.11, planche Orp). -->
-          <OrpProofCard @changed="load()" />
+          <OrpProofCard
+            :month="proofMonth"
+            @changed="load()"
+          />
           <RouterLink
             :to="expanded ? foldTo : shownMonth.target ? allTo : { path: '/reglages', query: { rubrique: 'recherche' } }"
             class="today-orp-card bilan-orp-card"
