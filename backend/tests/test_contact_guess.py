@@ -54,3 +54,17 @@ def test_le_meme_numero_ecrit_deux_fois_reste_repris() -> None:
     )
     assert found.phone == "079 000 00 00"
     assert found.email == "DIEGO@example.ch"
+
+
+def test_une_periode_n_est_pas_une_adresse() -> None:
+    """Capture de Kevin du 19.11 : « 2023 à 2026 » donnait NPA « 2023 » et localité « à 2026 »."""
+    found = guess_contact(
+        "Léa Morand\nRue des Exemples 12\nDéveloppeuse, 2023 à 2026\n079 000 00 00"
+    )
+    assert found.postcode is None and found.city is None
+    found = guess_contact(
+        "Léa Morand\nDéveloppeuse | 2023 à 2026\nRue des Exemples 12, 1003 Lausanne"
+    )
+    assert (found.postcode, found.city) == ("1003", "Lausanne")
+    found = guess_contact("Léa Morand\nRue des Exemples 12\n2019 - 2026 Genève 2")
+    assert found.postcode is None and found.city is None

@@ -10,16 +10,18 @@ import AppIcon from "./AppIcon.vue";
 // Assistant). Sans voile, sous l'en-tête, coin haut gauche arrondi, ombre --shadow-panel, entrée ja-slide-r ; la page
 // reste utilisable. Focus sur le titre à l'ouverture ; la fermeture (croix, Échap, clic à l'extérieur) passe par
 // useDismissLayer, qui rend le focus au déclencheur. `role="complementary"`.
+// `subtitle` (planche PreparerOrdinateurCoordonnees) : une phrase sous le titre, dans la tête du panneau.
 // `eyebrow` (planche AlertesOrdinateurSite) : une ligne en capitales au-dessus du titre (« Site 1 sur 5 »).
 // Le pied (`footer`) reste en bas du panneau, sous un trait, quand le contenu défile.
 const props = withDefaults(
-  defineProps<{ open: boolean; title: string; modeless?: boolean; width?: 420 | 480; closeLabel?: string; eyebrow?: string; panelClass?: string }>(),
+  defineProps<{ open: boolean; title: string; modeless?: boolean; width?: 420 | 480; closeLabel?: string; eyebrow?: string; panelClass?: string; subtitle?: string }>(),
   {
   modeless: false,
   width: 420,
   closeLabel: "Fermer",
   eyebrow: "",
   panelClass: "",
+  subtitle: "",
   },
 );
 const emit = defineEmits<{ close: [] }>();
@@ -203,13 +205,22 @@ const openStack: symbol[] = [];
       >
         <header class="side-panel-head">
           <div
-            v-if="eyebrow"
+            v-if="eyebrow || subtitle"
             class="side-panel-titles"
           >
-            <p class="side-panel-eyebrow">
+            <p
+              v-if="eyebrow"
+              class="side-panel-eyebrow"
+            >
               {{ eyebrow }}
             </p>
             <h2>{{ title }}</h2>
+            <p
+              v-if="subtitle"
+              class="side-panel-subtitle"
+            >
+              {{ subtitle }}
+            </p>
           </div>
           <h2 v-else>
             {{ title }}

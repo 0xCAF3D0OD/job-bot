@@ -31,6 +31,7 @@ vi.mock("../api/client", () => ({
     PUT: (...a: unknown[]) => PUT(...a),
     DELETE: (...a: unknown[]) => DELETE(...a),
   },
+  QUIET: {},
 }));
 afterEach(() => vi.resetAllMocks());
 
@@ -83,7 +84,7 @@ function letter(id: number, version: number, extra: Record<string, unknown> = {}
 function last<T extends Element = HTMLElement>(test: string): T {
   return [...document.body.querySelectorAll<T>(`[data-test=${test}]`)].at(-1)!;
 }
-const IDENTITY = { name: "Camille Exemple", street: "Rue du Test 1", postcode: "1020", city: "Renens" };
+const IDENTITY = { name: "Camille Exemple", street: "Rue du Test 1", postcode: "1020", city: "Renens", phone: "079 000 00 00" };
 const FITS = { fits: true, overflow_lines: 0, adjusted: false, break_paragraph: null, break_word: null };
 function mockGet(letters: unknown[], page: unknown = FITS): void {
   GET.mockImplementation((path: string) =>
@@ -742,29 +743,67 @@ describe("Ma candidature sur téléphone (maquette Preparer, étape 7a)", () => 
     wrapper.unmount();
   });
 
-  it("nom ou adresse manquants : demandés avant la génération, puis la lettre s’écrit", async () => {
+  it("coordonnée manquante : « Tes coordonnées » ne demande que les champs vides, puis la lettre s’écrit (§72o)", async () => {
     mockGet([]);
     const base = GET.getMockImplementation()!;
     GET.mockImplementation((path: string, ...rest: unknown[]) =>
       path === "/api/identity"
-        ? Promise.resolve({ data: { name: "Camille Exemple", street: null } })
-        : path === "/api/criteria"
-          ? Promise.resolve({ data: { criteria: { remote_policy: "refuse", language_levels: {} } } })
+        ? Promise.resolve({ data: { ...IDENTITY, street: null } })
+        : path === "/api/documents"
+          ? Promise.resolve({ data: [] })
           : base(path, ...rest),
     );
     POST.mockImplementation(() => new Promise(() => {}));
     PUT.mockResolvedValue({ data: {}, response: { ok: true } });
     const wrapper = await mountView();
     await wrapper.get("[data-test=write]").trigger("click");
+    for (let i = 0; i < 5; i++) {
+      await new Promise((r) => setTimeout(r, 0));
+      await flushPromises();
+    }
     await flushPromises();
     expect(POST).not.toHaveBeenCalled();
-    const street = last<HTMLInputElement>("completion-street");
-    expect(last("completion-identity").closest("[role=dialog]")?.querySelector("[data-test=completion-experiences]")).toBeNull();
+    await vi.waitFor(() => expect(last("letter-identity")).toBeTruthy(), { timeout: 3000 });
+    const sheet = last("letter-identity").closest("[role=dialog]")!;
+    expect(sheet.textContent).toContain("Tes coordonnées");
+    expect(sheet.textContent).not.toContain("Du CV");
+    expect(sheet.querySelector("[data-test=letter-identity-name]")).toBeNull();
+    expect(sheet.querySelector("[data-test=letter-identity-email]")).not.toBeNull();
+    const street = last<HTMLInputElement>("letter-identity-street");
     street.value = "Rue du Test 1";
     street.dispatchEvent(new Event("input"));
-    last<HTMLButtonElement>("completion-save").click();
+    last<HTMLButtonElement>("letter-identity-save").click();
     await flushPromises();
-    expect(PUT).toHaveBeenCalledWith("/api/identity", { body: expect.objectContaining({ street: "Rue du Test 1" }) });
+    expect(PUT).toHaveBeenCalledWith("/api/identity", { body: expect.objectContaining({ name: "Camille Exemple", street: "Rue du Test 1" }) });
+    expect(POST.mock.calls.map((c) => c[0])).toContain("/api/offers/{offer_id}/letters");
+    wrapper.unmount();
+  });
+
+  it("le CV a toutes les coordonnées : pas de feuille, elles sont enregistrées et la lettre s’écrit (§72o)", async () => {
+    mockGet([]);
+    const base = GET.getMockImplementation()!;
+    GET.mockImplementation((path: string, ...rest: unknown[]) =>
+      path === "/api/identity"
+        ? Promise.resolve({ data: { name: "Camille Exemple" } })
+        : path === "/api/documents"
+          ? Promise.resolve({ data: [{ id: 4, kind: "cv", text_status: "ok" }] })
+          : path === "/api/identity/from-document/{document_id}"
+            ? Promise.resolve({ data: { street: "Rue du Test 1", postcode: "1020", city: "Renens", phone: "079 000 00 00" } })
+            : base(path, ...rest),
+    );
+    POST.mockImplementation(() => new Promise(() => {}));
+    PUT.mockResolvedValue({ data: {}, response: { ok: true } });
+    const wrapper = await mountView();
+    await wrapper.get("[data-test=write]").trigger("click");
+    for (let i = 0; i < 5; i++) {
+      await new Promise((r) => setTimeout(r, 0));
+      await flushPromises();
+    }
+    await flushPromises();
+    expect(document.body.querySelector("[data-test=letter-identity]")).toBeNull();
+    expect(PUT).toHaveBeenCalledWith("/api/identity", {
+      body: expect.objectContaining({ name: "Camille Exemple", street: "Rue du Test 1", city: "Renens", phone: "079 000 00 00" }),
+    });
     expect(POST.mock.calls.map((c) => c[0])).toContain("/api/offers/{offer_id}/letters");
     wrapper.unmount();
   });
