@@ -172,6 +172,8 @@ export const PAGES = {
     "components/OfferCompatSheet.vue",
     "components/FalseClaimSheet.vue",
     "components/ProfileCompletionPanel.vue",
+    // « Tes coordonnées » avant la lettre (§72o, 30.11), chargée seulement s'il manque une coordonnée.
+    "components/LetterIdentityPanel.vue",
     "components/CvPanel.vue",
     // L'écriture de la lettre au style ChargementLettre (§53), chargée seulement pendant l'attente.
     "components/LoadingSteps.vue",
