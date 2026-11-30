@@ -1112,6 +1112,16 @@ class AccountLink(Base):
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class UsageCount(Base):
+    """Un total par jour d'un événement de l'interface (« export_droits », §72s), rien d'autre."""
+
+    __tablename__ = "usage_counts"
+
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    event: Mapped[str] = mapped_column(Text, primary_key=True)
+    count: Mapped[int] = mapped_column(Integer, server_default="0")
+
+
 class PlatformSetting(Base):
     """Réglage de l'installation, commun à tous les comptes (plafond total de l'IA)."""
 

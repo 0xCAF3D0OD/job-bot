@@ -109,6 +109,11 @@ async def test_pages_reserved_until_login(rt: Runtime) -> None:
         assert (await api.get("/api/news/preferences")).status_code == 401
         # Ouvert : les mentions de « Tes données ».
         assert (await api.get("/api/privacy")).status_code == 200
+        # Ouvert : le compteur de l'export « Tes droits » (§72s), envoyé sans cookie ; la page
+        # elle-même reste réservée.
+        assert (await api.post("/api/droits/export")).status_code == 204
+        assert (await api.get("/api/droits")).status_code == 401
+        assert (await api.post("/api/droits/situation")).status_code == 401
 
         bad = await api.post("/api/auth/login", json={"username": "camille", "password": "faux"})
         assert bad.status_code == 401

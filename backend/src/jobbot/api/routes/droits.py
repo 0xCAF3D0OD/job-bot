@@ -3,9 +3,11 @@
 from datetime import UTC, date, datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, Field
+from sqlalchemy.dialects.postgresql import insert
 
+from jobbot.db.models import UsageCount
 from jobbot.droits import regles
 from jobbot.droits import service as droits
 from jobbot.followups.service import local_today
@@ -171,3 +173,22 @@ async def save_situation(request: Request, body: SituationIO) -> SituationIO:
     async with _runtime(request).sessionmaker() as session:
         found = await droits.load(session)
     return SituationIO(**found.__dict__)
+
+
+@router.post("/export", operation_id="countDroitsExport", status_code=204)
+async def count_export(request: Request) -> Response:
+    """Le PDF « Tes droits » a été remis (§72s) : +1 au total du jour, rien d'autre.
+
+    Envoyé sans cookie, sans corps ni paramètre (credentials 'omit', referrerPolicy
+    'no-referrer') : la route ne connaît ni le compte ni le contenu, et ne garde ni l'adresse IP
+    ni le navigateur (le journal des requêtes n'en a pas, J-1). Le PDF est fait sur l'appareil.
+    """
+    async with _runtime(request).sessionmaker.begin() as session:
+        await session.execute(
+            insert(UsageCount)
+            .values(day=local_today(), event="export_droits", count=1)
+            .on_conflict_do_update(
+                index_elements=["day", "event"], set_={"count": UsageCount.count + 1}
+            )
+        )
+    return Response(status_code=204)

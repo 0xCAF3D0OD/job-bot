@@ -87,8 +87,11 @@ SKIPPED = {("post", "/api/auth/logout"), ("post", "/api/auth/logout-all")}
 # données », l'état de la maintenance (docs/79), l'agenda (son propre jeton) et l'extension
 # (le sien) — docs/69 §1.
 # L'échange du code de Get'emAll (docs/140) : ouvert, la route vérifie le secret client.
+# Le compteur de l'export « Tes droits » (§72s) est ouvert exprès : envoyé sans cookie, il ne connaît
+# aucun compte et n'ajoute qu'un total du jour.
 ANONYMOUS_OPEN = re.compile(
-    r"^/api/(auth/|privacy$|maintenance$|agenda/feed/|extension/|partenaires/getemall/echange$)"
+    r"^/api/(auth/|privacy$|maintenance$|agenda/feed/|extension/|partenaires/getemall/echange$"
+    r"|droits/export$)"
 )
 
 

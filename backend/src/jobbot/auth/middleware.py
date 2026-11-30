@@ -42,6 +42,8 @@ PUBLIC_ANY = [
     re.compile(r"^/api/billing/webhook$"),
     # L'échange du code de Get'emAll (docs/140) : la route vérifie le secret client.
     re.compile(r"^/api/partenaires/getemall/echange$"),
+    # Le compteur « export_droits » (§72s) : envoyé sans cookie, il ne connaît aucun compte.
+    re.compile(r"^/api/droits/export$"),
 ]
 # Le retour d'Apple (docs/65, complément du 2026-11-05) : un formulaire envoyé par le site
 # d'Apple, donc venu d'un autre site. La route le vérifie elle-même : le `state` doit être celui du
