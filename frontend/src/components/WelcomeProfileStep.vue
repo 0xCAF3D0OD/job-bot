@@ -2,6 +2,7 @@
 import { onMounted, ref } from "vue";
 
 import AppIcon from "./AppIcon.vue";
+import "./bottom-bar.css";
 import BrandMark from "./BrandMark.vue";
 import ProfileCompletionForm, { type Level } from "./ProfileCompletionForm.vue";
 
@@ -177,13 +178,16 @@ const LEAD_NO_CV =
       </aside>
     </div>
 
+    <!-- La barre du bas commune du téléphone (bottom-bar.css, Kevin 19.11 et 30.11.2026) : « Plus tard » à contour à
+         gauche, « Continuer » en plein. -->
     <footer
       v-if="!desk"
-      class="wps-bar"
+      class="bottom-bar wps-bar"
+      data-test="bottom-bar"
     >
       <button
         type="button"
-        class="primary wps-continue"
+        class="primary bb-main"
         :aria-disabled="form?.saving ? 'true' : undefined"
         data-test="welcome-profile-continue"
         @click="next"
@@ -192,7 +196,7 @@ const LEAD_NO_CV =
       </button>
       <button
         type="button"
-        class="wps-later"
+        class="bb-alt"
         data-test="welcome-profile-later"
         @click="emit('later')"
       >
@@ -206,7 +210,7 @@ const LEAD_NO_CV =
 /* Valeurs des maquettes du 10 novembre, ramenées sur la grille de 4 là où elles tombent entre deux (6 → 8, 14 → 16). */
 .wps { --wps-56: 56px; --wps-48: 48px; --wps-seg: 6px; --wps-30: 30px; --wps-36: 36px; --wps-24: 24px; --wps-22: 22px;
   --wps-20: 20px; --wps-52: 52px; --wps-pad: 14.5px; --wps-desk-pad: 18.5px; --wps-why-top: 168px; --wps-15: 15px; --wps-17: 17px;
-  --wps-bar-room: 196px; background: var(--bg); color: var(--text); }
+  --wps-bar-room: 96px; background: var(--bg); color: var(--text); }
 .wps-phone { min-height: 100dvh; }
 .wps-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--space-3); height: var(--wps-56); padding: 0 var(--space-2) 0 var(--space-1); background: var(--bg); }
 .wps-back { display: grid; place-items: center; width: var(--wps-48); height: var(--wps-48); min-height: var(--wps-48); padding: 0; border: 0; border-radius: var(--radius-pill); background: none; color: var(--text); }
@@ -233,9 +237,6 @@ const LEAD_NO_CV =
 .wdk .wps-file-link { margin-left: 0; }
 .wps-file-link:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-sm); }
 .wps-form { margin-top: var(--pc-sec-gap, 36px); }
-.wps-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-3) var(--space-5) var(--space-6); background: var(--bg); border-top: 1px solid var(--line); }
-.wps-continue { display: flex; align-items: center; justify-content: center; width: 100%; height: var(--wps-52); min-height: var(--wps-52); border-radius: var(--radius-pill); font-size: var(--font-body); font-weight: var(--weight-bold); }
-.wps-later { min-height: var(--target-min); padding: 0 var(--space-2); border: 0; background: none; color: var(--primary-text); font: inherit; font-size: var(--wps-15); font-weight: var(--weight-bold); }
 .wps-foot-end { display: flex; align-items: center; gap: var(--space-6); }
 .wps-aside { padding-top: var(--wps-why-top); }
 .wps-why { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--wps-desk-pad); background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); }
