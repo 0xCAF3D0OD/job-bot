@@ -84,6 +84,17 @@ async function loadCvCount(): Promise<void> {
 // « Formations · 2 en cours » (Kevin, 17.11 13 h 40) : un petit appel qui ne retarde pas la page. La ligne s’affiche
 // tout de suite, le nombre la rejoint quand il arrive, sans indicateur ; en cas d’échec ou à 0, « Formations › » seul.
 const trainingsInProgress = ref(0);
+// « Tes droits » (planche Compte du §72r) : la première ligne de Mon parcours, avec les jours restants s'ils sont
+// connus (calculés par le serveur depuis Ta situation).
+const rightsDays = ref<number | null>(null);
+async function loadRights(): Promise<void> {
+  try {
+    const { data } = await api.GET("/api/droits");
+    rightsDays.value = data?.figures.restants ?? null;
+  } catch {
+    rightsDays.value = null;
+  }
+}
 async function loadTrainings(): Promise<void> {
   try {
     const { data } = await api.GET("/api/trainings/in-progress");
@@ -151,6 +162,7 @@ onMounted(() => {
   void loadCvCount();
   void loadContact();
   void loadTrainings();
+  void loadRights();
   void load();
   void image.load();
 });
@@ -228,6 +240,14 @@ onMounted(() => {
           Mon parcours
         </h2>
         <div class="account-group">
+          <AccountLine
+            title="Tes droits"
+            :value="rightsDays === null ? undefined : `${rightsDays} jour${rightsDays > 1 ? 's' : ''} restant${rightsDays > 1 ? 's' : ''}`"
+            to="/compte/droits"
+            icon="scale"
+            tone="peach"
+            data-test="account-droits"
+          />
           <AccountLine
             title="Formations"
             :value="trainingsInProgress > 0 ? `${trainingsInProgress} en cours` : undefined"

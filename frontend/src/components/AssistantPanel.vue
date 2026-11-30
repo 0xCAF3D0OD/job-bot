@@ -26,11 +26,13 @@ import { usePlan } from "../composables/usePlan";
 
 type Conversation = components["schemas"]["ConversationOut"];
 // Propositions de l'assistant (docs/52) : affichées sous sa réponse, faites sur un clic.
-type Line = { role: "user" | "assistant"; content: string; error?: boolean; actions?: ChatAction[] };
+// Une réponse qui a lu les règles de « Tes droits » (§72r) : le lien vers la page, une action au plus, la source.
+type RightsLink = { subject: string; to: string; action?: string | null; source: string; verified: string };
+type Line = { role: "user" | "assistant"; content: string; error?: boolean; actions?: ChatAction[]; droits?: RightsLink | null };
 
 const route = useRoute();
 const router = useRouter();
-const { available, open, focus, fresh, pending, check, setFocus } = useAssistant();
+const { available, open, focus, fresh, pending, prefill, check, setFocus } = useAssistant();
 const suggestions = computed(() => suggestionsFor(String(route.name ?? ""), focus.value));
 const lines = ref<Line[]>([]);
 const conversationId = ref<number | null>(null);
@@ -124,6 +126,7 @@ async function resume(conversation: Conversation): Promise<void> {
   const rows: Line[] = data.messages.map((m) => ({
     role: m.role === "user" ? "user" : "assistant",
     content: m.content,
+    droits: m.droits ?? null,
   }));
   // Chaque proposition va sous la réponse qui l'a faite : la première écrite après elle.
   for (const action of data.actions) {
@@ -299,6 +302,9 @@ async function send(text: string = draft.value): Promise<void> {
         else if (event === "text") {
           reply.content += String(data.text ?? "");
           scrollDown();
+        } else if (event === "droits") {
+          reply.droits = data as unknown as RightsLink;
+          scrollDown();
         } else if (event === "action") {
           (reply.actions ??= []).push(data as unknown as ChatAction);
           scrollDown();
@@ -359,6 +365,8 @@ type Reply = { label: string; to?: string; aria?: string };
 const greeting = ref("");
 const replies = ref<Reply[]>([]);
 const dailyDose = useDailyDose();
+// « Mes droits au chômage » (§72r) : toujours proposé ; l'Assistant répond avec les règles de docs/droits.
+const RIGHTS_REPLY: Reply = { label: "Mes droits au chômage" };
 const fallbackReplies = (): Reply[] => suggestionsFor("today", null).map((label) => ({ label }));
 async function loadGreeting(): Promise<void> {
   try {
@@ -382,10 +390,10 @@ async function loadGreeting(): Promise<void> {
     }
     if (today?.to_follow_up) list.push({ label: "Préparer les relances" });
     if (today?.orp_meeting_at) list.push({ label: "Préparer mon rendez-vous ORP" });
-    replies.value = list.length ? list : fallbackReplies();
+    replies.value = [...(list.length ? list : fallbackReplies()), RIGHTS_REPLY];
   } catch {
     greeting.value = greetingText("", 0, 0);
-    replies.value = fallbackReplies();
+    replies.value = [...fallbackReplies(), RIGHTS_REPLY];
   }
 }
 watch(
@@ -406,6 +414,19 @@ watch(
     if (!question || busy.value || !(open.value || page.value)) return;
     pending.value = null;
     void send(question);
+  },
+  { immediate: true },
+);
+
+// Une question à compléter : posée dans le champ, le focus y va ; la personne l'envoie elle-même.
+watch(
+  [prefill, open, page],
+  () => {
+    const question = prefill.value;
+    if (!question || !(open.value || page.value)) return;
+    prefill.value = null;
+    draft.value = question;
+    void nextTick(() => input.value?.focus());
   },
   { immediate: true },
 );
@@ -734,7 +755,31 @@ const headItems: MoreMenuItem[] = [
                   />
                 </div>
               </template>
+              <RouterLink
+                v-if="line.droits"
+                :to="line.droits.to"
+                class="assistant-rights-link"
+                data-test="assistant-rights-link"
+                @click="followLink"
+              >
+                Voir dans Tes droits<AppIcon name="chevron" />
+              </RouterLink>
             </div>
+            <RouterLink
+              v-if="line.droits?.action"
+              :to="{ path: line.droits.to, query: { agir: '1' } }"
+              class="assistant-reply assistant-rights-action"
+              data-test="assistant-rights-action"
+              @click="followLink"
+            >
+              {{ line.droits.action }}
+            </RouterLink>
+            <p
+              v-if="line.droits"
+              class="assistant-rights-source"
+            >
+              <span data-test="assistant-rights-source">{{ line.droits.source }}</span>
+            </p>
             <div
               v-for="action in line.actions ?? []"
               :key="action.id"

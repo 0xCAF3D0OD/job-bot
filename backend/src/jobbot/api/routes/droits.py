@@ -59,6 +59,11 @@ class TopicOut(BaseModel):
     verified: date
     action: str
     lines: list[LineOut]
+    # Gain intermédiaire : formulaire IPA sur Job-Room et attestation, vérifiés dans docs/droits.
+    link_url: str | None = None
+    link_label: str | None = None
+    attestation_url: str | None = None
+    attestation_label: str | None = None
 
 
 class SourceOut(BaseModel):
@@ -104,6 +109,10 @@ def _topic(rules: regles.Rules, key: str) -> TopicOut:
         verified=date.fromisoformat(section.get("Vérifié")),
         action=section.get("Action"),
         lines=[LineOut(**line.__dict__) for line in rules.lines(key)],
+        link_url=section.fields.get("Lien"),
+        link_label=section.fields.get("Lien libellé"),
+        attestation_url=section.fields.get("Attestation"),
+        attestation_label=section.fields.get("Attestation libellé"),
     )
 
 

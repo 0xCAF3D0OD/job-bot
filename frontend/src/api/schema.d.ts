@@ -9610,6 +9610,14 @@ export interface components {
             action: string;
             /** Lines */
             lines: components["schemas"]["LineOut"][];
+            /** Link Url */
+            link_url?: string | null;
+            /** Link Label */
+            link_label?: string | null;
+            /** Attestation Url */
+            attestation_url?: string | null;
+            /** Attestation Label */
+            attestation_label?: string | null;
         };
         /** TrainingMarkIn */
         TrainingMarkIn: {

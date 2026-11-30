@@ -135,6 +135,9 @@ async def test_your_situation_round_trip(client: AsyncClient, runtime: Runtime) 
         assert page["figures"]["restants"] is None and page["situation_complete"] is False
         assert [topic["key"] for topic in page["topics"]] == list(regles.TOPICS)
         assert page["texts"]["Fin"] == "Fin estimée"
+        gain = next(topic for topic in page["topics"] if topic["key"] == "gain")
+        assert gain["link_url"].startswith("https://www.job-room.ch/")
+        assert "10018" in gain["attestation_label"]
         saved = await client.put(
             "/api/droits/situation",
             json={

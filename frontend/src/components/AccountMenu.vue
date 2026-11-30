@@ -42,12 +42,15 @@ const THEMES = [
 ];
 
 // Les lignes de détail se lisent à l'ouverture : la date du dernier CV et le nombre de recherches suivies.
+const rightsDays = ref<number | null>(null);
 async function loadDetails(): Promise<void> {
-  const [docs, alerts, privacy] = await Promise.all([
+  const [docs, alerts, privacy, rights] = await Promise.all([
     api.GET("/api/documents").catch(() => ({ data: undefined })),
     api.GET("/api/alert-searches").catch(() => ({ data: undefined })),
     api.GET("/api/privacy").catch(() => ({ data: undefined })),
+    api.GET("/api/droits").catch(() => ({ data: undefined })),
   ]);
+  rightsDays.value = rights.data?.figures.restants ?? null;
   const cvs = (docs.data ?? []).filter((doc) => doc.kind !== "certificate").map((doc) => doc.uploaded_at).sort();
   cvDate.value = cvs.length ? dateInList(cvs[cvs.length - 1]!) : null;
   searches.value = alerts.data ? alerts.data.searches.filter((search) => search.active).length : null;
@@ -68,6 +71,14 @@ const accountRows = computed(() => [
     title: "Mes alertes e-mail",
     detail: searches.value === null ? "" : searches.value ? plural(searches.value, "recherche suivie", "recherches suivies") : "Aucune recherche suivie",
     test: "account-alerts",
+  },
+  // « Tes droits » (Kevin 19.11 : « Menu du compte sur ordinateur : oui ») : les jours restants s'ils sont connus.
+  {
+    to: "/compte/droits",
+    icon: "scale" as const,
+    title: "Tes droits",
+    detail: rightsDays.value === null ? "Indemnités, vacances, opposition" : plural(rightsDays.value, "jour restant", "jours restants"),
+    test: "account-droits",
   },
   { to: "/reglages", icon: "settings" as const, title: "Réglages", detail: "Notifications, connexions, données", test: "account-settings" },
 ]);
