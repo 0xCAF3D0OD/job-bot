@@ -1264,6 +1264,8 @@ Ces textes sont retirés au téléphone et à l'ordinateur, en clair comme en so
 - Sous l'étape « Lettre » en cours : « D'après ton CV et l'annonce ». On n'affiche jamais un texte qu'on ne connaît pas
   encore (« Ton exemple Nagra en avant » de la planche n'est connu qu'une fois la lettre écrite).
 - « CV adapté » n'apparaît que si le CV s'adapte dans le même passage, et n'est coché que lorsque le CV est prêt.
+- 19.11, 13 h 07 : pendant l'écriture, la tête de page (retour, « Ma candidature », l'offre, les onglets) et le bouton
+  « Rédaction… » disparaissent aussi, comme sur la planche ; ils reviennent quand la lettre est prête.
 
 ## Faire le point sur ordinateur (Kevin, 19.11.2026, 12 h 32)
 
@@ -1287,10 +1289,29 @@ D'après la barre de la planche Offre, pour toutes les barres du bas d'action du
 - Plus de lien texte centré sous le bouton principal, ni d'espace vide en dessous.
 - Premier écran : Ma candidature › Postuler (« J'ai déjà postulé » + « Ouvrir l'annonce ↗ »).
 
+## Rendez-vous sur téléphone : les entretiens dans « À noter », le badge compte tout (Kevin, 19.11.2026, 12 h 58)
+
+- Planche RendezVous (+Sombre), §72u du 19.11 : « À noter » contient les rendez-vous ORP passés sans rien de noté et les entretiens passés sans point fait. Tuile orange, pastille « À noter », « Entretien · {entreprise} · {date} » ; toute la carte ouvre la page Faire le point.
+- Le badge de l'onglet Rendez-vous compte tout ce qui est dans « À noter » (ORP et entretiens), même règle sur téléphone et sur ordinateur.
+- Un entretien est à noter s'il a eu lieu un jour passé, depuis 14 jours au plus, et que son point n'est pas fait.
+
 ## Panneau « Adapté pour cette offre » : annuler le Profil, titre d'une expérience (Kevin, 19.11.2026, 12 h 59)
 
 - « Annuler ce changement » existe aussi sur Profil. Le brouillon du CV garde le résumé de la version de départ (`origin_summary`, sans migration) : « Avant » cite l'ancien texte, « Annuler » le remet. Sans résumé de départ (première version), « Annuler » retire le résumé du CV adapté.
 - Une expérience déplacée a pour titre « Expérience chez <entreprise> », l'entreprise tirée du titre du bloc ; « Expériences » si on ne la trouve pas.
+
+## Sélection multiple des offres (Kevin, 19.11.2026, 13 h 29)
+
+Planches §72q (planches_72l_72q.zip) : CandidaturesSelection, CandidaturesOrdinateurSelection (+Sombre), Candidatures et CandidaturesOrdinateurAucuneOuverte (+Sombre) pour l'entrée.
+
+- Entrée : lien « Sélectionner » (14 px gras bleu, zone de 44 px) à droite du premier titre de section de la liste Offres. Pas de bouton de plus dans l'en-tête.
+- En-tête : croix ronde « Quitter la sélection » + « N sélectionnées » ; dessous, la pastille-bouton « Toutes les expirées · N » (aria-pressed) qui coche ou décoche d'un coup les offres expirées ou retirées, masquée s'il n'y en a aucune.
+- Cartes : la case à cocher (24 px, zone de 44) remplace le logo ; toute la carte est cliquable (role="checkbox", aria-checked) ; cochée : bordure bleue 2 px et fond #F3F5FD (sombre #232B45 et #7D95FF) ; les offres expirées ont la pastille orange « Offre expirée ».
+- Actions : téléphone, la barre du bas remplace la navigation, « Annuler » (contour) + « Écarter N offres » (plein, flex 1), désactivé si N = 0 ; ordinateur, les deux boutons sur la ligne d'en-tête de la liste.
+- Après « Écarter » : un seul appel serveur, même date d'écart qu'une offre seule ; bandeau « N offres écartées · Annuler » pendant 5 s, puis retour au mode normal.
+- Rien ne change hors du mode sélection. Échap ou la croix quitte le mode sans rien écarter.
+- Précision du 19.11 (K5 amendée) : les N cartes sortent ensemble, avec un seul bandeau.
+- Précision du 19.11 : tous les bandeaux avec « Annuler » ont la même durée, une seule constante (UNDO_MS) ; « N offres écartées » la suit au lieu des 5 s.
 
 ## K5 amendée : « Écarter » fait exception (Kevin, 19.11.2026, 13 h 35)
 
@@ -1301,3 +1322,24 @@ Amende [la décision K5 du 17.11](2026-11-17-2150-offre-reste-en-place.md) (une 
 3. K5 reste valable pour les autres changements d'état qui gardent l'offre dans la liste : Garder, statut, note refaite.
 4. Même comportement pour « Écarter N offres » de la sélection multiple : les N cartes sortent ensemble, avec un seul message.
 5. Rien ne change côté serveur.
+
+## Le poids des PR contrôlé avant la fusion, pas après sur main
+
+Kevin, 19.11.2026, 14 h 36, après que #928 puis #930, vertes chacune, ont fait dépasser Préparer sur main (main rouge,
+`make deploy` bloqué) : « ajoute à la CI de chaque PR un contrôle de poids par page, qui échoue avant la fusion et pas
+après sur main ». Workflow `poids-prs.yml` : à chaque changement de main, chaque PR ouverte est fusionnée à blanc avec
+le nouveau main et mesurée (mêmes limites, mêmes tolérances) ; statut « Poids avec le main actuel » sur son dernier
+commit. Les limites ne bougent pas.
+
+## Retirer « Adapté pour cette offre » (#930) le temps qu'il compense son poids
+
+Kevin, 19.11.2026, 14 h 36 : main était rouge au budget de poids (preparer-panneaux 157 722 o pour 157 400 o : +41 o
+de #928, ~340 o de #930), ce qui bloquait `make deploy` sur #920. Choix : retirer pour l'instant le code d'interface
+de #930 (#939, avec l'allègement de #936), plutôt que de chercher 322 o à retirer ailleurs. #930 revient dans une
+nouvelle PR qui compense son poids. Les limites ne bougent pas.
+
+## Une seule durée pour les bandeaux « Annuler » (Kevin, 19.11.2026, 14 h 07)
+
+- Le bandeau « Offre écartée · Annuler » garde 6 s.
+- Tous les bandeaux avec « Annuler » de l'app ont cette même durée, portée par une seule constante (`UNDO_MS`, useUndo.ts), sans exception par écran.
+- Remplace la durée de 5 s de « Question retirée » (Kevin, 18.11).

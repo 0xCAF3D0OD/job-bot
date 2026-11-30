@@ -816,3 +816,15 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.602 | Offres : « Autres offres » (Loin de ton profil, Expirées, Postuler spontanément) en lignes padding 12px 4px dans une carte à 12 px de marge, flèche › à 16 px du bord | livrée |
 | 1.6.603 | Fiche d'une offre, ordinateur : la carte « Offre expirée » retrouve ses marges intérieures, le texte ne touche plus le bord | livrée |
 | 1.6.604 | Réglages (téléphone) : listes en carte en lignes à 4 px des côtés dans une carte à 12 px de marge, flèche › à 16 px du bord | livrée |
+| 1.6.605 | Préparer repasse sous sa limite de poids : la barre du bas commune devient une feuille de style, sans composant | livrée |
+| 1.6.606 | « Adapté pour cette offre » (#930) retiré en attendant qu'il compense son poids sur Préparer | livrée |
+| 1.6.607 | CV adapté sur ordinateur : « Pourquoi » sous chaque changement quand le serveur la donne, « Annuler » aussi sur Profil, titre « Expérience chez … » ; Préparer allégé (contacts de l'étape Postuler chargés à part, −12 Ko à l'étape CV) | livrée |
+| 1.6.608 | Bandeaux « Annuler » : une seule durée de 6 s partout (« Question retirée » passe de 5 à 6 s) | livrée |
+| 1.6.609 | Le poids de chaque PR ouverte est mesuré de nouveau à chaque fusion sur main, et une PR qui ferait dépasser passe au rouge avant d'être fusionnée | livrée |
+| 1.6.610 | Premiers pas : entrées et sorties douces (étapes en cascade, ancien contenu qui sort avant le nouveau, barre qui glisse, code de jobup case par case), téléphone et ordinateur | livrée |
+| 1.6.611 | Téléphone : Lettre et CV de Ma candidature passent sur la barre du bas commune (BottomBar) ; la page Préparer repasse sous sa limite de poids | livrée |
+| 1.6.612 | Rendez-vous sur téléphone : « À noter » montre aussi les entretiens passés sans point fait, qui ouvrent Faire le point, et le badge de l'onglet compte tout ce qui est à noter, rendez-vous ORP compris (§72u) | livrée |
+| 1.6.613 | Téléphone, écriture de la lettre en écran entier comme ChargementLettre : sans la tête de page ni la barre du bas, qui reviennent avec la lettre | livrée |
+| 1.6.614 | Réglages (ordinateur) : lignes des cartes de section à 4 px des côtés dans une carte à 12 px de marge, flèche › à 16 px du bord | livrée |
+| 1.6.615 | Candidatures, liste Offres : sélection multiple, « Toutes les expirées » et « Écarter N offres » en un seul appel, avec « Annuler » (§72q) | livrée |
+| 1.6.616 | Le plafond mensuel compte une note de l'IA à 0,07 $ au lieu de 0,03 $, d'après le coût mesuré en production | livrée |
