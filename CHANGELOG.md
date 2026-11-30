@@ -838,3 +838,5 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.624 | Téléphone : la fiche « Pour l'ORP » passe sur la barre du bas commune (48 px, 12 px 16 px, phrase « Déclarée … » au-dessus) | livrée |
 | 1.6.625 | Candidatures : « N recherches suivies » donne le même nombre que Mes alertes e-mail (les recherches dont une alerte existe) | livrée |
 | 1.6.626 | Téléphone : Faire le point passe sur la barre du bas commune (fond de la page, Enregistrer en 48 px, 12 px 16 px) | livrée |
+| 1.6.627 | « Tes droits » : jours d'indemnités restants, taux, fin estimée, ce que tu peux avoir et ce que tu dois faire, selon des règles sourcées et datées (docs/droits), avec Ta situation gardée dans ton compte et jamais envoyée à l'IA | livrée en partie ; « Ajouter un justificatif » et l'export PDF arrivent par leurs propres PR |
+| 1.6.628 | Réglages de l’ordinateur : Recherche et Outils rangés comme sur téléphone (planche ReglagesOutils), icônes bleues ; État du service réservé à l’exploitant. | livrée |
