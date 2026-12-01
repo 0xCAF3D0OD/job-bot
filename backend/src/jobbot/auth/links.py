@@ -4,6 +4,11 @@ Seul l'exploitant les crée et les transmet lui-même (la plateforme n'envoie pa
 Le lien porte un jeton aléatoire ; la base n'en garde que l'empreinte SHA-256. Une
 invitation vaut 7 jours, une réinitialisation 24 heures ; une nouvelle réinitialisation
 remplace la précédente.
+
+« Mot de passe oublié » (décision du 1.12.2026) : la personne demande elle-même un lien de
+type « forgot », valable 30 minutes et à usage unique, envoyé par e-mail à son adresse
+confirmée ; un nouveau remplace le précédent, et le nouveau mot de passe suit `check_new`.
+Un lien « confirm » (24 heures) confirme l'adresse e-mail du compte (`auth/address.py`).
 """
 
 import secrets
@@ -18,8 +23,13 @@ from jobbot.auth import passwords
 from jobbot.auth.service import end_all_sessions, token_hash
 from jobbot.db.models import AccountLink, User
 
-Kind = Literal["invite", "reset"]
-LIFETIME: dict[str, timedelta] = {"invite": timedelta(days=7), "reset": timedelta(hours=24)}
+Kind = Literal["invite", "reset", "forgot", "confirm"]
+LIFETIME: dict[str, timedelta] = {
+    "invite": timedelta(days=7),
+    "reset": timedelta(hours=24),
+    "forgot": timedelta(minutes=30),
+    "confirm": timedelta(hours=24),
+}
 PREFIX = "jba_"
 USERNAME_MAX = 40
 
@@ -38,12 +48,14 @@ class Created:
     token: str
 
 
-async def create(session: AsyncSession, kind: Kind, user_id: int | None = None) -> Created:
+async def create(
+    session: AsyncSession, kind: Kind, user_id: int | None = None, address_hash: str | None = None
+) -> Created:
     now = datetime.now(UTC)
-    if kind == "reset":
+    if kind in ("reset", "forgot", "confirm"):
         await session.execute(
             delete(AccountLink).where(
-                AccountLink.kind == "reset",
+                AccountLink.kind == kind,
                 AccountLink.user_id == user_id,
                 AccountLink.used_at.is_(None),
             )
@@ -55,21 +67,31 @@ async def create(session: AsyncSession, kind: Kind, user_id: int | None = None) 
         token_hash=token_hash(token),
         created_at=now,
         expires_at=now + LIFETIME[kind],
+        address_hash=address_hash,
     )
     session.add(link)
     await session.flush()
     return Created(link, token)
 
 
+# Les liens qui choisissent un mot de passe. Un lien « confirm » n'en fait jamais partie : il
+# part à une adresse pas encore vérifiée, qui peut être celle d'un inconnu.
+PASSWORD_KINDS: tuple[str, ...] = ("invite", "reset", "forgot")
+
+
 async def find(
-    session: AsyncSession, token: str, *, lock: bool = False
+    session: AsyncSession,
+    token: str,
+    *,
+    lock: bool = False,
+    kinds: tuple[str, ...] = PASSWORD_KINDS,
 ) -> tuple[AccountLink, User | None]:
-    """Le lien encore valable ; sinon LinkError (gone : utilisé ou expiré). `lock` : verrouillé
-    jusqu'à la fin de la transaction, pour qu'un lien ne serve qu'une fois même envoyé deux fois
-    en même temps (docs/69 §1)."""
+    """Le lien encore valable, d'un des types `kinds` ; sinon LinkError (gone : utilisé ou
+    expiré). `lock` : verrouillé jusqu'à la fin de la transaction, pour qu'un lien ne serve
+    qu'une fois même envoyé deux fois en même temps (docs/69 §1)."""
     query = select(AccountLink).where(AccountLink.token_hash == token_hash(token))
     link = await session.scalar(query.with_for_update() if lock else query)
-    if link is None or not token.startswith(PREFIX):
+    if link is None or link.kind not in kinds or not token.startswith(PREFIX):
         raise LinkError("lien inconnu : demande-en un nouveau", "unknown")
     if link.used_at is not None:
         raise LinkError("ce lien a déjà servi : demande-en un nouveau", "gone")
@@ -97,7 +119,8 @@ async def use(session: AsyncSession, token: str, username: str | None, password:
     """Crée le compte (invitation) ou change le mot de passe (réinitialisation) ; le lien ne
     sert plus. Les sessions ouvertes du compte sont fermées après une réinitialisation."""
     link, user = await find(session, token, lock=True)
-    if problem := passwords.check_strength(password):
+    check = passwords.check_new if link.kind == "forgot" else passwords.check_strength
+    if problem := check(password):
         raise LinkError(f"mot de passe refusé : {problem}", "invalid")
     now = datetime.now(UTC)
     if link.kind == "invite":

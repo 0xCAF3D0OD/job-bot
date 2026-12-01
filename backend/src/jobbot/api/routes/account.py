@@ -148,6 +148,8 @@ ACCOUNT_FIELDS = (
     "approved_at",
     "ai_budget_chf",
     "mail_code",
+    "email_confirmed",
+    "email_confirmed_at",
 )
 
 

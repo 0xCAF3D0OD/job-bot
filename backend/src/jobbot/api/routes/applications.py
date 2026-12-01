@@ -8,15 +8,18 @@ from dataclasses import asdict
 from datetime import UTC, date, datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Query, Request, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Request, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from jobbot import accounts
 from jobbot.api.routes.contacts import ContactOut
 from jobbot.api.routes.interviews import InterviewOut, PlannedOut, Round
 from jobbot.api.routes.orp import mark_changed
+from jobbot.auth import address
+from jobbot.auth.service import Window
 from jobbot.db.models import (
     Application,
     ApplicationMethod,
@@ -618,6 +621,9 @@ class Identity(BaseModel):
     # formulaire (« auto », par défaut) ou seulement après accord (« demander »).
     notice: ShortText | None = None
     salary_mode: Literal["auto", "demander"] | None = None
+    # L'adresse e-mail confirmée ou non (décision du 1.12.2026) : seulement dans la réponse,
+    # ignoré à l'enregistrement.
+    email_status: Literal["none", "unconfirmed", "confirmed"] | None = None
 
     @field_validator(
         "name",
@@ -660,21 +666,26 @@ class Identity(BaseModel):
 async def get_identity(request: Request) -> Identity:
     async with _runtime(request).sessionmaker() as session:
         identity = await load_identity(session)
-    return _identity_out(identity)
+        email_status = await address.status(session)
+    return _identity_out(identity, email_status)
 
 
-def _identity_out(identity: LetterIdentity) -> Identity:
+def _identity_out(identity: LetterIdentity, email_status: address.Status) -> Identity:
     found = asdict(identity)
     if found.get("salary_mode") not in ("auto", "demander"):
         found["salary_mode"] = "auto"
-    return Identity(**found)
+    return Identity(**found, email_status=email_status)
 
 
 @router.put("/identity", operation_id="saveIdentity")
-async def put_identity(request: Request, body: Identity) -> Identity:
+async def put_identity(request: Request, body: Identity, tasks: BackgroundTasks) -> Identity:
     """Enregistre les champs envoyés ; un champ absent de la demande garde sa valeur (une réponse
-    des formulaires de candidature s'enregistre seule, PR 44), un champ `null` est vidé."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    des formulaires de candidature s'enregistre seule, PR 44), un champ `null` est vidé. Une
+    adresse e-mail changée perd sa confirmation (décision du 1.12.2026) : rien ne lui est
+    envoyé tant que la personne ne touche pas « Envoyer le lien »."""
+    runtime = _runtime(request)
+    async with runtime.sessionmaker.begin() as session:
+        before = await address.profile_address(session)
         for field, key in IDENTITY_KEYS.items():
             if field not in body.model_fields_set:
                 continue
@@ -685,7 +696,44 @@ async def put_identity(request: Request, body: Identity) -> Identity:
                 .on_conflict_do_update(index_elements=["user_id", "key"], set_={"value": value})
             )
         identity = await load_identity(session)
-    return _identity_out(identity)
+        email_status = await address.status(session)
+    account = accounts.current()
+    if account is not None and address.normalize(before) != address.normalize(identity.email):
+        tasks.add_task(address.address_saved, runtime, account)
+    return _identity_out(identity, email_status)
+
+
+# « Envoyer le lien » : 3 envois par heure et par compte (décision du 1.12.2026).
+confirmation_limit = Window(limit=3, period_s=3600)
+
+
+@router.post(
+    "/identity/email/confirmation",
+    operation_id="sendEmailConfirmation",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        409: {"description": "Aucune adresse à confirmer"},
+        429: {"description": "Trop d'envois : attendre"},
+    },
+)
+async def send_email_confirmation(request: Request, tasks: BackgroundTasks) -> None:
+    """Envoie le lien « Confirme ton adresse » à l'adresse des Coordonnées. Si l'envoi ne peut
+    pas se faire (boîte d'envoi pas encore configurée), la réponse est la même et le journal le
+    dit, sans l'adresse."""
+    runtime = _runtime(request)
+    account = accounts.current()
+    async with runtime.sessionmaker() as session:
+        current = await address.status(session)
+    if account is None or current != "unconfirmed":
+        raise HTTPException(status.HTTP_409_CONFLICT, "aucune adresse à confirmer")
+    wait = confirmation_limit.take(f"account:{account}")
+    if wait:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            f"trop d'envois : réessaie dans {wait // 60 + 1} min",
+            headers={"Retry-After": str(wait)},
+        )
+    tasks.add_task(address.send_confirmation, runtime, account)
 
 
 @router.get("/identity/from-document/{document_id}", operation_id="guessIdentity")

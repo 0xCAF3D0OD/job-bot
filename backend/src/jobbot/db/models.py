@@ -1093,13 +1093,18 @@ class User(Base):
     )
     # Le mot laissé avec la demande, effacé à l'acceptation.
     signup_note: Mapped[str | None] = mapped_column(Text)
+    # L'adresse e-mail confirmée par le lien reçu (migration 0100), et quand. Seule adresse où
+    # part un lien « Mot de passe oublié » ; vide tant que la personne n'a rien confirmé.
+    email_confirmed: Mapped[str | None] = mapped_column(Text)
+    email_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Testeur invité de Get'emAll (docs/140) : seul un compte marqué par l'exploitant peut relier
     # l'app pendant la phase de test.
     getemall_tester: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
 
 
 class AccountLink(Base):
-    """Lien à usage unique (docs/65 §2) : invitation (7 jours) ou réinitialisation (24 h)."""
+    """Lien à usage unique (docs/65 §2) : invitation (7 jours), réinitialisation (24 h),
+    « Mot de passe oublié » (30 min) ou confirmation de l'adresse (24 h, migration 0100)."""
 
     __tablename__ = "account_links"
 
@@ -1110,6 +1115,8 @@ class AccountLink(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Confirmation : l'empreinte de l'adresse à confirmer, jamais l'adresse (migration 0100).
+    address_hash: Mapped[str | None] = mapped_column(Text)
 
 
 class UsageCount(Base):

@@ -4,12 +4,12 @@ acceptés par lui (docs/102)."""
 from datetime import datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func
 
 from jobbot import accounts, welcome
-from jobbot.auth import links, passwords, service, signup
+from jobbot.auth import address, forgot, links, passwords, service, signup
 from jobbot.auth.middleware import cookie_token, session_cookie
 from jobbot.db.models import User
 from jobbot.log import get_logger
@@ -22,6 +22,10 @@ log = get_logger(__name__)
 throttle = service.Throttle()
 # Les demandes de compte : 3 par heure depuis une même adresse (docs/102).
 signup_limit = service.Window(limit=3, period_s=3600)
+# « Mot de passe oublié » (décision du 1.12.2026) : 3 demandes par heure pour une même saisie
+# (identifiant ou adresse), 10 par heure depuis une même adresse IP.
+forgot_login_limit = service.Window(limit=3, period_s=3600)
+forgot_ip_limit = service.Window(limit=10, period_s=3600)
 # Empreinte de référence : un identifiant inconnu coûte le même temps qu'un mot de passe faux.
 _DUMMY_HASH = passwords.hash_password("identifiant-inconnu")
 
@@ -245,7 +249,8 @@ async def get_link(request: Request, token: str) -> LinkOut:
             except links.LinkError as exc:
                 raise _link_error(exc) from None
     return LinkOut(
-        kind="reset" if link.kind == "reset" else "invite",
+        # « forgot » se montre comme une réinitialisation tant que ses écrans n'existent pas.
+        kind="invite" if link.kind == "invite" else "reset",
         username=user.username if user else None,
         expires_at=link.expires_at,
     )
@@ -264,7 +269,27 @@ async def get_link(request: Request, token: str) -> LinkOut:
 async def use_link(request: Request, token: str, body: LinkUse, response: Response) -> None:
     """Crée le compte ou change le mot de passe, puis ouvre la session."""
     runtime = _runtime(request)
-    with accounts.use(await _owner(runtime)):
+    owner = await _owner(runtime)
+    with accounts.use(owner):
+        async with runtime.sessionmaker() as session:
+            try:
+                link, _ = await links.find(session, token)
+            except links.LinkError as exc:
+                raise _link_error(exc) from None
+            kind = link.kind
+    # « Mot de passe oublié » : pas un mot de passe connu des fuites (décision du 1.12.2026).
+    # Vérifié avant la transaction, pour ne pas garder le lien verrouillé pendant l'appel.
+    if (
+        kind == "forgot"
+        and runtime.settings.pwned_check
+        and passwords.check_new(body.password) is None
+        and await passwords.is_pwned(body.password)
+    ):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "mot de passe refusé : il figure dans des fuites connues, choisis-en un autre",
+        )
+    with accounts.use(owner):
         async with runtime.sessionmaker.begin() as session:
             try:
                 user = await links.use(session, token, body.username, body.password)
@@ -276,8 +301,54 @@ async def use_link(request: Request, token: str, body: LinkUse, response: Respon
             user.last_login_at = func.now()
             username, user_id = user.username, user.id
     await _ensure_profile(runtime, user_id)
-    log.info("account_link_used", username=username)
+    # Le changement de mot de passe est journalisé (J-2), sans le mot de passe ni le jeton.
+    log.info("account_link_used", username=username, kind=kind)
     response.headers["set-cookie"] = session_cookie(cookie, _headers(request))
+
+
+# --- Mot de passe oublié (décision du 1.12.2026) ------------------------------------------
+
+
+class ForgotIn(BaseModel):
+    # « Identifiant ou e-mail ».
+    login: Annotated[str, Field(min_length=1, max_length=forgot.LOGIN_MAX)]
+
+
+@router.post(
+    "/password/forgot", operation_id="forgotPassword", status_code=status.HTTP_204_NO_CONTENT
+)
+async def forgot_password(request: Request, body: ForgotIn, tasks: BackgroundTasks) -> None:
+    """Toujours la même réponse, que le compte existe ou non, qu'il ait une adresse confirmée
+    ou non, et même au-delà de la limite de demandes (rien ne part alors). Le lien se crée et
+    part après la réponse, pour que sa durée ne trahisse rien."""
+    runtime = _runtime(request)
+    settings = runtime.settings
+    if settings.demo or not settings.auth_enabled:
+        return
+    ip = request.client.host if request.client else "inconnue"
+    if forgot_ip_limit.take(f"ip:{ip}") or forgot_login_limit.take(forgot.normalize(body.login)):
+        log.info("password_forgot_limited", ip=ip)
+        return
+    tasks.add_task(forgot.handle, runtime, body.login)
+
+
+@router.post(
+    "/email/confirm/{token}",
+    operation_id="confirmEmail",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        404: {"description": "Lien inconnu"},
+        410: {"description": "Utilisé, expiré, ou l'adresse a changé"},
+    },
+)
+async def confirm_email(request: Request, token: str) -> None:
+    """Le lien « Confirme ton adresse » (décision du 1.12.2026) : sans session, il peut s'ouvrir
+    dans un autre navigateur. Il ne sert qu'à confirmer l'adresse, jamais à choisir un mot de
+    passe ni à ouvrir une session."""
+    try:
+        await address.confirm(_runtime(request), token)
+    except links.LinkError as exc:
+        raise _link_error(exc) from None
 
 
 # --- Demandes de compte (docs/102) ---------------------------------------------------------

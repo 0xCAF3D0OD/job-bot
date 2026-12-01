@@ -195,6 +195,83 @@
         }
       }
     },
+    "/api/auth/password/forgot": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Forgot Password",
+        "description": "Toujours la même réponse, que le compte existe ou non, qu'il ait une adresse confirmée\nou non, et même au-delà de la limite de demandes (rien ne part alors). Le lien se crée et\npart après la réponse, pour que sa durée ne trahisse rien.",
+        "operationId": "forgotPassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/email/confirm/{token}": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Confirm Email",
+        "description": "Le lien « Confirme ton adresse » (décision du 1.12.2026) : sans session, il peut s'ouvrir\ndans un autre navigateur. Il ne sert qu'à confirmer l'adresse, jamais à choisir un mot de\npasse ni à ouvrir une session.",
+        "operationId": "confirmEmail",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Lien inconnu"
+          },
+          "410": {
+            "description": "Utilisé, expiré, ou l'adresse a changé"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/signup": {
       "get": {
         "tags": [
@@ -6109,7 +6186,7 @@
           "applications"
         ],
         "summary": "Put Identity",
-        "description": "Enregistre les champs envoyés ; un champ absent de la demande garde sa valeur (une réponse\ndes formulaires de candidature s'enregistre seule, PR 44), un champ `null` est vidé.",
+        "description": "Enregistre les champs envoyés ; un champ absent de la demande garde sa valeur (une réponse\ndes formulaires de candidature s'enregistre seule, PR 44), un champ `null` est vidé. Une\nadresse e-mail changée perd sa confirmation (décision du 1.12.2026) : rien ne lui est\nenvoyé tant que la personne ne touche pas « Envoyer le lien ».",
         "operationId": "saveIdentity",
         "requestBody": {
           "content": {
@@ -6141,6 +6218,27 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/identity/email/confirmation": {
+      "post": {
+        "tags": [
+          "applications"
+        ],
+        "summary": "Send Email Confirmation",
+        "description": "Envoie le lien « Confirme ton adresse » à l'adresse des Coordonnées. Si l'envoi ne peut\npas se faire (boîte d'envoi pas encore configurée), la réponse est la même et le journal le\ndit, sans l'adresse.",
+        "operationId": "sendEmailConfirmation",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "Aucune adresse à confirmer"
+          },
+          "429": {
+            "description": "Trop d'envois : attendre"
           }
         }
       }
@@ -17991,6 +18089,21 @@
         ],
         "title": "ForbiddenClaimOut"
       },
+      "ForgotIn": {
+        "properties": {
+          "login": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Login"
+          }
+        },
+        "type": "object",
+        "required": [
+          "login"
+        ],
+        "title": "ForgotIn"
+      },
       "FundingExample": {
         "properties": {
           "title": {
@@ -18837,6 +18950,22 @@
               }
             ],
             "title": "Salary Mode"
+          },
+          "email_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "unconfirmed",
+                  "confirmed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Status"
           }
         },
         "type": "object",
