@@ -6986,11 +6986,43 @@ export interface components {
         /**
          * JobRoomList
          * @description Les candidatures à déclarer : du mois précédent et du mois en cours, les plus anciennes
-         *     d'abord.
+         *     d'abord. `months` : les mêmes mois, chacun avec toutes ses candidatures (extension 0.66).
          */
         JobRoomList: {
             /** Items */
             items: components["schemas"]["JobRoomItem"][];
+            /**
+             * Months
+             * @default []
+             */
+            months: components["schemas"]["JobRoomMonth"][];
+        };
+        /**
+         * JobRoomMonth
+         * @description Un mois ORP qui a encore des candidatures à déclarer, avec toutes ses candidatures :
+         *     la fenêtre de Job-Room compte « N sur M » (maquette du 1.12, ExtJobRoom).
+         */
+        JobRoomMonth: {
+            /** Month */
+            month: string;
+            /** Items */
+            items: components["schemas"]["JobRoomMonthItem"][];
+        };
+        /** JobRoomMonthItem */
+        JobRoomMonthItem: {
+            /** Id */
+            id: number;
+            /** Company */
+            company: string;
+            /** Job Title */
+            job_title: string;
+            /**
+             * Sent At
+             * Format: date
+             */
+            sent_at: string;
+            /** Declared */
+            declared: boolean;
         };
         /** JobRunOut */
         JobRunOut: {

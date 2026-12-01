@@ -241,7 +241,7 @@ summary { cursor: pointer; color: var(--primary-text); font-weight: 700; min-hei
 #offer:empty { display: none; }
 .offer-title { font-size: 18px; font-weight: 800; line-height: 23px; }
 .offer-company, .applied { color: var(--text-secondary); }
-#report p, #jr-report p { margin: 0 0 4px; }
+#report p { margin: 0 0 4px; }
 .copy-row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .copy-row span { overflow-wrap: anywhere; }
 .ok { color: var(--success); font-weight: 600; }
@@ -298,3 +298,33 @@ main:has(> #alerte-jobup:not([hidden])) .site { line-height: 15px; }
 .aj-done { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 0 12px; text-align: center; }
 .aj-done-mark { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 28px; background: var(--success); color: var(--surface); }
 .aj-primary { display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 24px; background: var(--primary-graphic); color: var(--on-graphic); font-size: 16px; font-weight: 700; text-decoration: none; }
+
+/* Job-Room (maquette du 1.12, ExtJobRoom et ExtJobRoomFin) : le compteur fixe, la liste dans une
+   seule carte qui défile, le bouton en bas. */
+main:has(> #job-room:not([hidden])) { gap: 10px; padding-top: 14px; }
+#job-room { gap: 12px; }
+.jr-run { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.jr-count { flex: none; }
+.jr-count-row { display: flex; justify-content: space-between; font-size: 14px; line-height: 17px; }
+.jr-bar { margin-top: 6px; height: 6px; border-radius: 3px; background: var(--surface-muted); }
+.jr-bar > div { height: 6px; border-radius: 3px; background: var(--primary-graphic); }
+.jr-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.jr-list > li { border-bottom: 1px solid var(--surface-muted); }
+.jr-group, .jr-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+.jr-group b { flex: 1; font-size: 14px; }
+.jr-see { height: 36px; min-width: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--primary-text); font-size: 14px; font-weight: 700; }
+button.jr-row { width: 100%; border: 0; background: transparent; color: inherit; text-align: left; }
+.jr-current { display: flex; gap: 10px; padding: 12px; background: var(--primary-soft); box-shadow: inset 3px 0 0 var(--primary-graphic); }
+.jr-num { flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 14px; font-size: 14px; font-weight: 800; }
+.jr-num.done { background: var(--success); color: var(--surface); }
+.jr-num.current { background: var(--primary-graphic); color: var(--on-graphic); }
+.jr-num.todo { background: var(--surface-muted); color: var(--text-tertiary); }
+.jr-text { flex: 1; min-width: 0; }
+.jr-title { display: block; overflow: hidden; font-size: 14px; line-height: 18px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.jr-current .jr-title { font-weight: 700; line-height: 19px; }
+.jr-date { display: block; font-size: 12px; line-height: 15px; color: var(--text-secondary); }
+.jr-sub { display: block; margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--text-tertiary); }
+.jr-current .copy-row { font-size: 13px; line-height: 18px; }
+.jr-next { flex: none; }
+.jr-end { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+.jr-end-title { font-size: 19px; }
