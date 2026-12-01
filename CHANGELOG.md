@@ -849,3 +849,5 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.635 | Préparer : un CV en anglais ou en allemand est traduit en entier (blocs, compétences, langues, dates) ; noms propres, entreprises et diplômes officiels restent tels quels | livrée |
 | 1.6.636 | Changer d'onglet ne montre plus de page vide : l'onglet déjà vu revient tel quel, à sa position, et se met à jour sans bouger ; ailleurs, le squelette s'affiche tout de suite. | livrée |
 | 1.6.637 | Tes droits : l'export en PDF fait sur l'appareil (montants masqués au choix) et la lettre d'opposition en PDF | livrée |
+| 1.6.638 | Pendant le chargement, chaque page montre un squelette de la taille exacte de son contenu : rien ne bouge à l'arrivée des données (Offres, Envoyées, Rendez-vous, Alertes, Aujourd'hui, Bilan). | livrée |
+| 1.6.639 | Bilan sur téléphone : la pastille « … à remettre » se touche sur 44 px de haut, comme les autres liens. | livrée |
