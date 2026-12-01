@@ -173,6 +173,28 @@ async def test_request_is_checked(runtime: Runtime, secured: Runtime) -> None:
         assert taken.status_code == 422 and "déjà pris" in taken.text
 
 
+async def test_leaked_password_is_refused(
+    secured: Runtime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Un mot de passe connu des fuites est refusé (décision du 1.12.2026) ; service
+    injoignable : accepté (`passwords.is_pwned` écrit alors une ligne sans empreinte)."""
+    secured.settings.pwned_check = True
+    answers = iter([True, False])
+
+    async def check(password: str, client: object = None) -> bool:
+        return next(answers)
+
+    monkeypatch.setattr(passwords, "is_pwned", check)
+    async with client(secured) as guest:
+        auth_routes.signup_limit.hits.clear()
+        refused = await guest.post("/api/auth/signup", json=demand())
+        assert refused.status_code == 422
+        assert refused.json()["detail"] == passwords.PWNED_REFUSAL
+        assert await pending_ids(secured) == []
+        auth_routes.signup_limit.hits.clear()
+        assert (await guest.post("/api/auth/signup", json=demand())).status_code == 204
+
+
 async def test_trap_field_is_ignored_silently(secured: Runtime) -> None:
     async with client(secured) as guest:
         with capture_logs() as logs:

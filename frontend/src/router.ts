@@ -278,7 +278,7 @@ export const routes: RouteRecordRaw[] = [
   // Connexion (docs/18 §1) : plein écran, son propre logo (maquette Connexion, 2026-11-05).
   { path: "/connexion", name: "login", component: LoginView, meta: { bare: true } },
   // Lien d'invitation ou de réinitialisation, transmis par l'exploitant (docs/65 §2).
-  { path: "/acces/:token", name: "access", component: AccessView },
+  { path: "/acces/:token", name: "access", component: AccessView, meta: { bare: true } },
   // « Mot de passe oublié » (planches MotDePasseOublie et MotDePasseEnvoye du 1.12.2026) : plein écran, comme la connexion.
   { path: "/mot-de-passe-oublie", name: "forgot", component: () => import("./views/ForgotPasswordView.vue"), meta: { bare: true } },
   // « Nouveau mot de passe », ouvert par le lien de « Mot de passe oublié » (planches MotDePasseNouveau et MotDePasseExpire du 1.12.2026).

@@ -22,6 +22,9 @@ MIN_LENGTH = 15
 # composition, pas un mot de passe fuité.
 NEW_MIN_LENGTH = MIN_LENGTH
 MAX_LENGTH = 200
+# Le refus d'un mot de passe connu des fuites (décision de Kevin du 1.12.2026, planche
+# MotDePasseNouveauFuite) ; l'écran met la majuscule et le point final.
+PWNED_REFUSAL = "ce mot de passe circule déjà dans des fuites connues. Choisis-en un autre"
 PWNED_URL = "https://api.pwnedpasswords.com/range/"
 PWNED_TIMEOUT_S = 5
 
