@@ -1679,7 +1679,8 @@ async function finish(to: string): Promise<void> {
 .welcome-offer-title span { color: var(--text-secondary); }
 .welcome-offer-why { margin: 0; padding-top: var(--space-3); border-top: 1px solid var(--line-soft); font-size: var(--font-small); line-height: var(--leading-normal); }
 .welcome-count { margin: 0; text-align: center; font-size: var(--font-small); font-weight: var(--weight-semibold); color: var(--text-secondary); }
-.welcome-ready { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-6) var(--space-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); text-align: center; }
+/* Maquette 1796122751 (1.12) : plus de carte autour de « Tout est prêt » (pas de carte autour d’un état, comme FinDuTri). */
+.welcome-ready { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-2) 0; text-align: center; }
 /* « Tout est prêt. » (maquette OnboardingC) : le rond pêche de 170 px, les étincelles, le « 1 » de 150 px (§15). */
 .welcome-ready-scene { position: relative; width: 100%; height: 190px; }
 .welcome-ready-sun { position: absolute; left: 50%; top: 6px; width: 170px; height: 170px; border-radius: 50%; background: var(--peach-soft); transform: translateX(-50%); }
