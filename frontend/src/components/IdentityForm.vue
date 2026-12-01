@@ -302,6 +302,7 @@ const markedCount = computed(() => FROM_CV.filter(marked).length);
               <button
                 v-else
                 type="button"
+                class="field-action"
                 :disabled="emailBusy"
                 data-test="identity-email-send"
                 @click="sendEmailLink"
