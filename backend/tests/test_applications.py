@@ -281,6 +281,8 @@ async def test_identity_round_trip(api: AsyncClient) -> None:
         "permit": None,
         "notice": None,
         "salary_mode": "auto",
+        # Aucune adresse : rien à confirmer (décision du 1.12.2026).
+        "email_status": "none",
     }
     identity = {
         "name": "Jean Exemple",
