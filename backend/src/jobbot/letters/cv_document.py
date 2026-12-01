@@ -1,7 +1,8 @@
 """Mise en page du CV adapté : une page A4 sobre (docs/08 §4).
 
 Coordonnées, titre, résumé, puis expériences, compétences, formation et langues. Le texte des
-blocs est repris tel quel ; seuls les mots-clés de l'offre qu'il contient sont mis en gras.
+blocs est repris tel quel, ou sa traduction dans la langue du CV (Kevin, 30.11.2026) ; seuls
+les mots-clés de l'offre qu'il contient sont mis en gras.
 """
 
 import io
@@ -113,8 +114,11 @@ def assemble_cv(
     headline: str,
     summary: str,
     keywords: list[str],
+    translations: dict[int, tuple[str, str]] | None = None,
 ) -> CvDocument:
+    """`translations` : titre et texte de blocs traduits dans la langue du CV (cv_translate)."""
     headings = HEADINGS[language]
+    translated = translations or {}
     grouped: dict[str, list[CvItem]] = {key: [] for key in ORDER}
     for chunk_id in chunk_ids:
         chunk = chunks.get(chunk_id)
@@ -123,8 +127,10 @@ def assemble_cv(
         key = section_of(chunk)
         if key not in grouped:
             continue
-        title = None if key == "langues" else chunk.title
-        grouped[key].append(CvItem(chunk.id, title, highlight(chunk.content, keywords)))
+        title, content = translated.get(chunk.id, (chunk.title, chunk.content))
+        grouped[key].append(
+            CvItem(chunk.id, None if key == "langues" else title, highlight(content, keywords))
+        )
     city = " ".join(x for x in (identity.postcode, identity.city) if x)
     address = ", ".join(x for x in (identity.street, city) if x)
     return CvDocument(
