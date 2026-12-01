@@ -283,6 +283,8 @@ export const routes: RouteRecordRaw[] = [
   { path: "/mot-de-passe-oublie", name: "forgot", component: () => import("./views/ForgotPasswordView.vue"), meta: { bare: true } },
   // « Nouveau mot de passe », ouvert par le lien de « Mot de passe oublié » (planches MotDePasseNouveau et MotDePasseExpire du 1.12.2026).
   { path: "/nouveau-mot-de-passe/:token", name: "new-password", component: () => import("./views/NewPasswordView.vue"), meta: { bare: true } },
+  // Lien de l'e-mail « Confirme ton adresse » (planches AdresseConfirmee et AdresseLienExpire du 1.12.2026), connecté ou non.
+  { path: "/adresse/:token", name: "address-confirm", component: () => import("./views/AddressConfirmView.vue"), meta: { bare: true } },
   // Demander un compte, validé ensuite par l'exploitant (docs/102).
   { path: "/inscription", name: "signup", component: SignupView },
   // La plateforme présentée à qui n'est pas connecté (docs/67, complément).
@@ -330,7 +332,7 @@ export const router = createRouter({
 // Ouvert sans connexion : la présentation de la plateforme, la connexion (docs/18 §1), les liens
 // d'accès, la demande de compte (docs/102) et ce qui est gardé. Les Actualités demandent la
 // connexion depuis la 0.55.0 (docs/67).
-export const PUBLIC_ROUTES = new Set(["discover", "login", "forgot", "new-password", "access", "signup", "privacy", "accessibility", "terms", "about"]);
+export const PUBLIC_ROUTES = new Set(["discover", "login", "forgot", "new-password", "address-confirm", "access", "signup", "privacy", "accessibility", "terms", "about"]);
 
 router.beforeEach(async (to, from) => {
   const { loggedIn, load } = useAuth();
@@ -400,6 +402,7 @@ const PAGE_TITLES: Record<string, string> = {
   login: "Connexion",
   forgot: "Mot de passe oublié",
   "new-password": "Nouveau mot de passe",
+  "address-confirm": "Adresse e-mail",
   access: "Accès",
   signup: "Demander un compte",
   discover: "La plateforme",
