@@ -864,3 +864,5 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.650 | Premiers pas : « Suivi par un ORP ? » sans réponse choisie d’avance ; « Continuer » attend Oui ou Non. Sur ordinateur, l’interrupteur ORP part éteint | livrée |
 | 1.6.651 | Premiers pas : sous-titre « 3 postes au plus. » ; « + Autre poste » disparaît au 3e poste coché | livrée |
 | 1.6.652 | Tes droits : « Une question » ouvre de nouveau l'Assistant (page Assistant sur téléphone, îlot du détail fermé sur ordinateur) | livrée |
+| 1.6.653 | « Mot de passe oublié » et confirmation de l'adresse e-mail, côté serveur : lien de 30 minutes envoyé à une adresse confirmée, nouveau mot de passe de 15 caractères et pas fuité, envoi par SMTP derrière une variable de configuration | livrée côté serveur ; écrans à faire d'après les planches du 1.12, boîte d'envoi noreply@joba1.ch à configurer |
+| 1.6.654 | Premiers pas sur téléphone : « Passer » en noir, flèche de retour plus nette, plus de trait au-dessus du bouton du bas (planches du 1.12) | livrée |
