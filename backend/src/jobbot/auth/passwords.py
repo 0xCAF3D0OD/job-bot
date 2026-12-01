@@ -12,11 +12,15 @@ from jobbot.log import get_logger
 # Paramètres scrypt : environ 16 Mo de mémoire et quelques dizaines de ms par essai.
 N, R, P = 2**14, 8, 1
 KEY_LENGTH = 64
-MIN_LENGTH = 12
-# Un mot de passe choisi depuis « Mot de passe oublié » (NIST SP 800-63B, décision du
-# 1.12.2026) : 15 caractères au moins, 200 au plus (la limite des formulaires, bien plus que les
-# 64 demandés), collage autorisé, aucune règle de composition, pas un mot de passe fuité.
-NEW_MIN_LENGTH = 15
+# 15 caractères au moins pour tout nouveau mot de passe : invitation, demande de compte,
+# `jobbot set-password` et « Mot de passe oublié » (NIST SP 800-63B, décisions de Kevin du
+# 1.12.2026). La connexion ne vérifie pas la longueur : un mot de passe plus court, choisi avant,
+# reste valable jusqu'au prochain changement.
+MIN_LENGTH = 15
+# Un mot de passe choisi depuis « Mot de passe oublié » : en plus, 200 caractères au plus (la
+# limite des formulaires, bien plus que les 64 demandés), collage autorisé, aucune règle de
+# composition, pas un mot de passe fuité.
+NEW_MIN_LENGTH = MIN_LENGTH
 MAX_LENGTH = 200
 PWNED_URL = "https://api.pwnedpasswords.com/range/"
 PWNED_TIMEOUT_S = 5

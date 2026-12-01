@@ -1,0 +1,1 @@
+- Mot de passe : 15 caractères au moins partout (invitation, demande de compte, `jobbot set-password`), au lieu de 12. Les libellés d'Accès et de Demande de compte, et la note de Connexion, le disent. Un mot de passe plus court, choisi avant, reste valable jusqu'au prochain changement.

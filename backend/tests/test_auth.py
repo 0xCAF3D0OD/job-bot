@@ -76,6 +76,22 @@ def test_rules() -> None:
     assert secure_cookie({"host": "abc.devtunnels.ms"})
 
 
+def test_fifteen_characters() -> None:
+    """15 caractères au moins pour tout nouveau mot de passe (décision de Kevin du 1.12.2026)."""
+    assert passwords.check_strength("a" * 14) == "au moins 15 caractères"
+    assert passwords.check_strength("a" * 15) is None
+
+
+async def test_older_short_password_still_logs_in(rt: Runtime) -> None:
+    """Un mot de passe de 12 caractères choisi avant reste valable jusqu'au prochain changement."""
+    old = "douze-signes"
+    async with rt.sessionmaker.begin() as session:
+        session.add(User(username="camille", password_hash=passwords.hash_password(old)))
+    async with client(rt) as api:
+        response = await api.post("/api/auth/login", json={"username": "camille", "password": old})
+        assert response.status_code == 204
+
+
 async def test_pages_reserved_until_login(rt: Runtime) -> None:
     async with client(rt) as api:
         me = (await api.get("/api/auth/me")).json()
@@ -210,4 +226,4 @@ def test_set_password_command(
 
     monkeypatch.setattr("getpass.getpass", lambda _prompt: "court")
     assert cli.main(["set-password"]) == 1
-    assert "au moins 12 caractères" in capsys.readouterr().err
+    assert "au moins 15 caractères" in capsys.readouterr().err
