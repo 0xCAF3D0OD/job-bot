@@ -11,3 +11,5 @@ Changements :
 - OnboardingAlerte* téléphone (+Sombre) : « Tout est prêt » sans carte. La capture montre l'état du début ; l'état de fin du tri est dans le HTML (triDone).
 - OnboardingOrdinateurEtape2 (+Sombre) : interrupteur ORP éteint par défaut, la ligne « Recherches à faire par mois » est cachée.
 - OnboardingOrdinateurEtape2OrpOui (+Sombre) : nouvel état, ORP allumé, la ligne objectif est visible.
+
+Mise à jour (Kevin, 1.12, paquet jobA1_maquette_2026-12-01_logo_fuite, version 1796130324-8310) : les planches PremiersPas de ce dossier sont remplacées par celles de `logo-fuite/` (logo à gauche, juste après la flèche de retour). Les fichiers ci-dessus restent comme historique.
