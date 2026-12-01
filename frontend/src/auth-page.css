@@ -69,6 +69,7 @@
 .forgot-link { margin: calc(var(--space-1) * 2.5) 0 0; text-align: center; }
 .forgot-link a, .forgot-again { display: inline-flex; align-items: center; min-height: var(--target-min); padding: 0 var(--space-2); border: 0; background: transparent; font: inherit; font-size: var(--font-label); font-weight: var(--weight-bold); color: var(--primary-text); text-decoration: none; cursor: pointer; }
 .forgot-icon-late { color: var(--icon-peach); }
+.forgot-icon-done { color: var(--success); }
 /* MotDePasseNouveau : le compteur « 10 sur 15 », sa barre, « Enregistrer » grisé avant 15, la note sous le bouton. */
 .new-password-count { display: flex; justify-content: space-between; margin: var(--space-2) 0 0; font-size: var(--font-small); line-height: normal; color: var(--text-tertiary); }
 .new-password-count b { color: var(--text); font-weight: var(--weight-bold); }

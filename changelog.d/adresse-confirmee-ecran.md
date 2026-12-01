@@ -1,0 +1,1 @@
+- Adresse e-mail : le lien de l'e-mail « Confirme ton adresse » ouvre `/adresse/…`, qui confirme l'adresse (« Adresse confirmée », « Ouvrir jobA1 ») ou dit « Ce lien a expiré » avec « Recevoir un nouveau lien » vers Coordonnées (planches AdresseConfirmee et AdresseLienExpire du 1.12.2026).
