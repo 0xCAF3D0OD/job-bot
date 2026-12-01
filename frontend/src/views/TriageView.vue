@@ -437,7 +437,6 @@ onMounted(load);
 .tri-word { padding: 0; line-height: var(--t-20); font-size: var(--t-15); font-weight: var(--weight-bold); color: var(--success); }
 .tri-word.dig { color: var(--score-dig); }
 .tri-word.far { color: var(--text-secondary); }
-.tri-word.far { color: var(--text-secondary); }
 .tri-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .tri-tags li { display: inline-flex; align-items: center; min-height: var(--t-tag-h); padding: 0 var(--space-2); border-radius: var(--t-tag-r); background: var(--tri-tag); color: var(--tri-tag-text); font-size: var(--t-13); font-weight: var(--weight-semibold); }
 .tri-quote p { margin: 0; color: var(--tri-tag-text); }
