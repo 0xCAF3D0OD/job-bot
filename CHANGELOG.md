@@ -855,3 +855,6 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.641 | Le lien « Candidatures » ne retient plus une adresse inconnue (« Cette page s'est perdue ») et revient à la liste des offres | livrée |
 | 1.6.642 | Le taux d'activité s'écrit « Dès 80 % » ou « 100 % » aux premiers pas sur ordinateur et dans Premiers pas d'Aujourd'hui, comme partout ailleurs | livrée |
 | 1.6.643 | Le menu du compte compte les recherches suivies comme Candidatures et Mes alertes : seulement celles dont l'alerte est créée ou reçue | livrée |
+| 1.6.644 | Le résumé « Tout est prêt » des premiers pas reprend le taux choisi et toutes les langues renseignées, Notions comprises | livrée |
+| 1.6.645 | Bilan sur téléphone : plus de « Novembre à remettre » pour un mois sans aucune recherche, comme sur ordinateur | livrée |
+| 1.6.646 | Panneau du compte : le bouton de fermeture s’appelle « Fermer le menu » ; la page de connexion n’a plus qu’une seule zone principale pour les lecteurs d’écran | livrée |
