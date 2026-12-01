@@ -136,7 +136,7 @@ watch(
       modeless
       :open="layer.open.value"
       :title="image.name.value || 'Compte'"
-      close-label="Fermer le compte"
+      close-label="Fermer le menu"
       @close="layer.hide()"
     >
       <template #head="{ titleId }">
