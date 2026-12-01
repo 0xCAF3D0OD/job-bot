@@ -12,7 +12,7 @@ import {
 } from "../api/client";
 import AppIcon from "../components/AppIcon.vue";
 import IconButton from "../components/IconButton.vue";
-import LoadingBlocks from "../components/LoadingBlocks.vue";
+import LoadingBlocks, { type LoadingRow } from "../components/LoadingBlocks.vue";
 import NetworkError from "../components/NetworkError.vue";
 import { isNetworkError } from "../network";
 import ApplicationCard from "../components/ApplicationCard.vue";
@@ -634,6 +634,15 @@ onUnmounted(() => assistant.setFocus(null));
 onDeactivated(() => assistant.setFocus(null));
 onActivated(focusAssistant);
 onReturn(load);
+// Le squelette d'Envoyées (Kevin, 30.11.2026 : à la taille du contenu final) : la carte de l'objectif ORP (et les filtres
+// sur ordinateur), le titre du jour, puis les cartes, mesurés sur la démo à 390 et 1440 px.
+const LOADING_PHONE: LoadingRow[] = [
+  { h: 100 }, { h: 40, gap: 18, w: "45%", bar: 18 }, { h: 87, gap: 10 }, { h: 87, gap: 10 }, { h: 87, gap: 10 }, { h: 87, gap: 10 },
+];
+const LOADING_DESK: LoadingRow[] = [
+  { h: 90 }, { h: 44, gap: 14 }, { h: 24, gap: 16, w: "35%" },
+  { h: 104, gap: 10 }, { h: 104, gap: 10 }, { h: 104, gap: 10 }, { h: 104, gap: 10 }, { h: 104, gap: 10 },
+];
 </script>
 
 <template>
@@ -1174,8 +1183,12 @@ onReturn(load);
           @retry="load()"
         />
         <LoadingBlocks
-          v-else
+          v-else-if="orpPage"
           :heights="['3rem', '22rem']"
+        />
+        <LoadingBlocks
+          v-else
+          :rows="phone ? LOADING_PHONE : LOADING_DESK"
         />
       </div>
       <LinkedPin

@@ -359,6 +359,9 @@ onReturn(load);
   display: inline-flex; align-items: center; gap: var(--space-1); height: var(--sheet-pill-h); padding: 0 var(--space-3); border-radius: var(--radius-pill);
   background: var(--sheet-late-bg); color: var(--sheet-late-text); font-size: var(--sheet-13); font-weight: var(--weight-bold); text-decoration: none; white-space: nowrap;
 }
+.bilan-sheet-late { position: relative; }
+/* La pastille fait 28 px : sa zone de toucher monte à 44 px, 8 px au-dessus et au-dessous, sans changer le dessin. */
+.bilan-sheet-late::before { content: ""; position: absolute; inset: calc((var(--target-min) - var(--sheet-pill-h)) / -2) 0; }
 .bilan-sheet-late > .icon { width: 15px; height: 15px; }
 .bilan-sheet-body { padding: 0 var(--space-6); }
 .bilan-sheet-row { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--font-body); line-height: var(--sheet-lh-22); }

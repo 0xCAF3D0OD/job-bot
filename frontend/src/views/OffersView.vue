@@ -31,7 +31,7 @@ import { applicationBody } from "../applicationBody";
 import { useAssistant } from "../composables/useAssistant";
 import { activeChips, activeCount, scoreLabel, toQuery, useOfferFilters, viewPatch, type View } from "../composables/useOfferFilters";
 import { SCORE_DIG, collectWhen, dayKey, dayName, plural } from "../format";
-import LoadingBlocks from "../components/LoadingBlocks.vue";
+import LoadingBlocks, { type LoadingRow } from "../components/LoadingBlocks.vue";
 import NetworkError from "../components/NetworkError.vue";
 import { isNetworkError } from "../network";
 import { useDataChanged } from "../composables/useDataChanged";
@@ -137,7 +137,8 @@ const emptyWithFilters = computed(() => !loading.value && items.value.length ===
 // Aucune offre du tout (§13 du 15 novembre) : l'état vide commun, centré sur toute la largeur, sans colonne de fiche.
 const noneYet = computed(() => !loading.value && !failed.value && items.value.length === 0 && noOffersYet.value);
 // Rien encore (décision de Kevin du 15.11, b) : ni recherche, ni filtres, ni « + » tant qu'aucune offre n'est arrivée.
-const bare = computed(() => noOffersYet.value && !failed.value && items.value.length === 0);
+// Pendant le premier chargement, les outils restent (Kevin, 30.11.2026 : le squelette à la taille de la page finale).
+const bare = computed(() => firstLoaded.value && noOffersYet.value && !failed.value && items.value.length === 0);
 // Au moins une recherche suivie (§41 du 16.11, CandidaturesVideAlertes) : « Tes premières offres arrivent bientôt », une
 // phrase, et la pastille avec la prochaine collecte que le serveur calcule d'après sa planification. Sans heure (planificateur
 // arrêté), la pastille dit seulement « En attente des premières offres » : jamais une heure inventée.
@@ -835,6 +836,16 @@ onActivated(() => {
 onReturn(() => load(false, Math.max(items.value.length, PAGE_SIZE)));
 // Partie (onglet gardé), ses outils quittent l’en-tête et #jobs-tools.
 const here = useHere();
+// Le squelette de la liste (Kevin, 30.11.2026) : le titre du jour, puis les cartes, aux tailles et écarts de la
+// liste chargée (mesurés sur la démo, 390 et 1440 px).
+const LOADING_PHONE: LoadingRow[] = [
+  { h: 40, gap: 8, w: "45%", bar: 18 }, { h: 114, gap: 10 }, { h: 114, gap: 10 },
+  { h: 40, gap: 18, w: "45%", bar: 18 }, { h: 114, gap: 10 }, { h: 40, gap: 18, w: "45%", bar: 18 }, { h: 114, gap: 10 },
+];
+const LOADING_DESK: LoadingRow[] = [
+  { h: 19, gap: 4, w: "35%" }, { h: 104, gap: 10 }, { h: 105, gap: 10 }, { h: 19, gap: 14, w: "35%" },
+  { h: 105, gap: 10 }, { h: 19, gap: 14, w: "35%" }, { h: 104, gap: 10 }, { h: 104, gap: 10 },
+];
 </script>
 
 <template>
@@ -1051,7 +1062,7 @@ const here = useHere();
           <!-- La liste charge : des blocs gardent sa place (comme Aujourd'hui). -->
           <LoadingBlocks
             v-else-if="loading && !items.length"
-            :heights="['4.5rem', '4.5rem', '4.5rem']"
+            :rows="phone ? LOADING_PHONE : LOADING_DESK"
           />
           <!-- Un compte neuf, sans filtre (docs/128 §3) : pourquoi c'est vide, et quoi faire. -->
           <!-- En attente de la première collecte : les 4 personnages du logo (scène « aucune-offre », §15). -->

@@ -10,7 +10,7 @@ import BilanCompare from "../components/bilan/BilanCompare.vue";
 import BilanFunnel from "../components/bilan/BilanFunnel.vue";
 import BilanResultsWide from "../components/bilan/BilanResultsWide.vue";
 import BilanInterviews from "../components/bilan/BilanInterviews.vue";
-import LoadingBlocks from "../components/LoadingBlocks.vue";
+import LoadingBlocks, { type LoadingRow } from "../components/LoadingBlocks.vue";
 import NetworkError from "../components/NetworkError.vue";
 import { isNetworkError } from "../network";
 import { formatMonth } from "../format";
@@ -105,6 +105,9 @@ const periodLine = computed(() => {
   if (period.value === "month") return `En ${formatMonth(month.value).toLowerCase()}`;
   return period.value === "all" ? "Depuis le début" : "Sur les 3 derniers mois";
 });
+// Le squelette des Résultats sur téléphone (Kevin, 30.11.2026 : à la taille du contenu final ; remplace les trois blocs
+// de BilanChargement), mesuré sur la démo à 390 px : la période, la phrase, la carte du site, les chiffres, le parcours.
+const LOADING_PHONE: LoadingRow[] = [{ h: 21, w: "70%" }, { h: 47, gap: 8 }, { h: 149, gap: 16 }, { h: 74, gap: 16 }, { h: 271, gap: 16 }];
 </script>
 
 <template>
@@ -163,7 +166,7 @@ const periodLine = computed(() => {
 
     <LoadingBlocks
       v-if="!insights && !error"
-      :heights="['6rem', '10rem', '16rem']"
+      :rows="LOADING_PHONE"
     />
     <div
       v-if="insights"
