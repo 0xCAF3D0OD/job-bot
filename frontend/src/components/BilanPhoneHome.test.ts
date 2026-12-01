@@ -21,11 +21,12 @@ const orpMonth = (month: string, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-function mountHome({ lateMonth = true, responses = 3, training = true } = {}) {
+function mountHome({ lateMonth = true, emptyMonth = false, responses = 3, training = true } = {}) {
   GET.mockImplementation((path: string, init?: { params?: { query?: { month?: string } } }) => {
     if (path === "/api/orp") {
       const asked = init?.params?.query?.month;
       if (!asked) return Promise.resolve({ data: orpMonth(thisMonth) });
+      if (emptyMonth) return Promise.resolve({ data: orpMonth(asked, { state: "a_remettre", count: 0, rows: [] }) });
       return Promise.resolve({ data: orpMonth(asked, { state: lateMonth ? "a_remettre" : "remis", rows: [row(9)] }) });
     }
     if (path === "/api/insights") return Promise.resolve({ data: { funnel: { applications: 14, responses, interviews: 1 } } });
@@ -65,6 +66,12 @@ describe("Bilan sur téléphone, feuilles empilées (§52, planche BilanAccueil)
     await flushPromises();
     expect(wrapper.find("[data-test=bilan-orp-late]").exists()).toBe(false);
     expect(wrapper.find("[data-test=bilan-orp-line]").text()).toMatch(/ · 2 à déclarer$/);
+  });
+
+  it("un mois passé sans recherche (compte créé ce mois-ci) : pas de pastille (audit du 1.12, bug 18)", async () => {
+    const wrapper = mountHome({ emptyMonth: true });
+    await flushPromises();
+    expect(wrapper.find("[data-test=bilan-orp-late]").exists()).toBe(false);
   });
 
   it("Résultats depuis le début : Envoyées, Réponses, Entretiens, et « 1 réponse sur 5 »", async () => {

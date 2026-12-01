@@ -54,7 +54,9 @@ const orpLine = computed(() => {
 });
 const lateMonth = computed(() => {
   const p = previous.value;
-  if (p?.state !== "a_remettre") return "";
+  // Rien à remettre sans recherche ce mois-là, comme la carte de l'ordinateur (OrpProofCard) : un compte créé en
+  // décembre n'a pas « Novembre à remettre » (audit du 1.12.2026, bug 18).
+  if (p?.state !== "a_remettre" || !p.count) return "";
   const name = monthName(p.month);
   return `${name.charAt(0).toUpperCase()}${name.slice(1)} à remettre`;
 });
