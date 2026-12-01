@@ -17,6 +17,8 @@ Il passe sur 8 écrans : Accueil, Offres, Envoyées, Rendez-vous, fiche d'une of
    - g. un lien n'a pas de destination, un bouton n'a pas d'action (aucun écouteur de clic sur lui ni sur ses 3 parents), ou une zone cliquable n'a pas de nom ;
    - h. un texte noir est posé sur un fond sombre, ou un fond blanc apparaît en mode sombre.
 
+`carte-longue.e2e.ts` (décision de Kevin du 01.12.2026, point 6) copie une carte de la liste des offres avec un titre de 80 caractères, une entreprise de 60 caractères et 6 pastilles : elle doit garder la hauteur d'une carte courte, chaque ligne coupée par « … », en 390 et en 1440.
+
 `controles.e2e.ts` vérifie que chaque règle trouve bien le défaut qu'elle cherche, sur une page piégée exprès.
 
 ## Les écarts connus
