@@ -25,24 +25,35 @@ async function mountAccess() {
   return { wrapper, router };
 }
 
-describe("lien d’accès (docs/65 §2)", () => {
-  it("invitation : identifiant et mot de passe, puis la plateforme", async () => {
+describe("lien d’invitation (docs/65 §2, planche Acces du 1.12.2026)", () => {
+  function invite() {
     GET.mockImplementation((path: string) =>
       Promise.resolve(
         path === "/api/auth/me"
           ? { data: { authenticated: true, username: "camille", setup_needed: false, auth_enabled: true, is_owner: false } }
-          : { data: { kind: "invite", username: null, expires_at: "2026-10-23T10:00:00Z" } },
+          : { data: { kind: "invite", username: null, expires_at: "2026-12-08T10:00:00Z" } },
       ),
     );
+  }
+
+  it("identifiant, un seul mot de passe avec compteur ; « Créer mon compte » à 15 caractères, puis la plateforme", async () => {
+    invite();
     POST.mockResolvedValue({ response: { ok: true } });
     const { wrapper, router } = await mountAccess();
-    await wrapper.find("[data-test=access-username]").setValue("camille");
+    expect(wrapper.find("h1").text()).toBe("Ton compte jobA1");
+    expect(wrapper.text()).toContain("Choisis un identifiant et un mot de passe.");
+    expect(wrapper.find("[data-test=access-until]").text()).toMatch(/^Ce lien marche jusqu’au \d+ décembre\.$/);
+    expect(wrapper.find("[data-test=access-privacy]").text()).toContain("Ce que jobA1 garde sur toi");
+    expect(wrapper.text()).not.toContain("Encore une fois");
+    expect(wrapper.findAll("input[type=password]")).toHaveLength(1);
+    const submit = wrapper.find("[data-test=access-submit]");
+    expect(wrapper.find("[data-test=access-count]").text()).toBe("0 sur 15");
+    expect(submit.attributes("disabled")).toBeDefined();
+    await wrapper.find("[data-test=access-username]").setValue(" camille ");
     await wrapper.find("[data-test=access-password]").setValue("un-mot-de-passe-solide");
-    await wrapper.find("[data-test=access-again]").setValue("un-mot-de-passe-autre");
-    await wrapper.find("[data-test=access-form]").trigger("submit");
-    expect(wrapper.find("[data-test=access-error]").text()).toContain("diffèrent");
-    expect(POST).not.toHaveBeenCalled();
-    await wrapper.find("[data-test=access-again]").setValue("un-mot-de-passe-solide");
+    expect(submit.attributes("disabled")).toBeUndefined();
+    await wrapper.find("[data-test=access-toggle]").trigger("click");
+    expect(wrapper.find("[data-test=access-password]").attributes("type")).toBe("text");
     await wrapper.find("[data-test=access-form]").trigger("submit");
     await flushPromises();
     expect(POST).toHaveBeenCalledWith("/api/auth/links/{token}", {
@@ -52,11 +63,40 @@ describe("lien d’accès (docs/65 §2)", () => {
     expect(router.currentRoute.value.fullPath).toBe("/aujourdhui");
   });
 
-  it("réinitialisation : le compte, pas d’identifiant à choisir", async () => {
-    GET.mockResolvedValue({ data: { kind: "reset", username: "camille", expires_at: "2026-10-17T10:00:00Z" } });
+  it("mot de passe déjà fuité : le champ en rouge et l’alerte de la planche MotDePasseNouveauFuite", async () => {
+    invite();
+    POST.mockResolvedValue({
+      response: { ok: false, status: 422 },
+      error: { detail: "ce mot de passe circule déjà dans des fuites connues. Choisis-en un autre" },
+    });
     const { wrapper } = await mountAccess();
-    expect(wrapper.text()).toContain("Pour le compte camille");
-    expect(wrapper.find("[data-test=access-username]").exists()).toBe(false);
+    await wrapper.find("[data-test=access-username]").setValue("camille");
+    await wrapper.find("[data-test=access-password]").setValue("motdepasse12345");
+    await wrapper.find("[data-test=access-form]").trigger("submit");
+    await flushPromises();
+    const alert = wrapper.find("[data-test=access-error]");
+    expect(alert.attributes("role")).toBe("alert");
+    expect(alert.text()).toBe("Ce mot de passe circule déjà dans des fuites connues. Choisis-en un autre.");
+    expect(wrapper.find("[data-test=access-password]").attributes("aria-invalid")).toBe("true");
+    expect(wrapper.find("[data-test=access-username]").attributes("aria-invalid")).toBe("false");
+  });
+
+  it("identifiant déjà pris : c’est l’identifiant qui est marqué", async () => {
+    invite();
+    POST.mockResolvedValue({ response: { ok: false, status: 422 }, error: { detail: "cet identifiant est déjà pris : choisis-en un autre" } });
+    const { wrapper } = await mountAccess();
+    await wrapper.find("[data-test=access-username]").setValue("kevin");
+    await wrapper.find("[data-test=access-password]").setValue("un-mot-de-passe-solide");
+    await wrapper.find("[data-test=access-form]").trigger("submit");
+    await flushPromises();
+    expect(wrapper.find("[data-test=access-username]").attributes("aria-invalid")).toBe("true");
+    expect(wrapper.find("[data-test=access-password]").attributes("aria-invalid")).toBe("false");
+  });
+
+  it("lien de nouveau mot de passe : sa propre page", async () => {
+    GET.mockResolvedValue({ data: { kind: "reset", username: "camille", expires_at: "2026-10-17T10:00:00Z" } });
+    const { router } = await mountAccess();
+    expect(router.currentRoute.value.fullPath).toBe("/nouveau-mot-de-passe/jba_lien");
   });
 
   it("lien expiré : le dit", async () => {

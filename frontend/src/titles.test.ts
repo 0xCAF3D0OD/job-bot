@@ -43,6 +43,8 @@ const MAQUETTE = new Set([
   // Planches AlertesOrdinateurVide et AlertesOrdinateurSite du 17.11, titre du volet donné par Kevin le 17.11.
   "./components/AlertsDeskStart.vue : Ta recherche",
   "./components/AlertsSearchPanel.vue : Ta recherche",
+  // Planche Acces du 1.12.2026, accord de Kevin du 1.12.
+  "./views/AccessView.vue : Ton compte jobA1",
   // Planche FairePoint du 18.11 (accord de Kevin du 18.11.2026 pour la page entière).
   "./views/FairePointView.vue : Tes notes",
   // Planche FairePointOrdinateur du 19.11 (§72m ; accord de Kevin du 19.11.2026).

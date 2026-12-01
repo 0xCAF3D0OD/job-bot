@@ -202,7 +202,7 @@ async def test_link_changes_the_password_once_and_closes_sessions(
         rt.settings.pwned_check = True
         monkeypatch.setattr(passwords, "is_pwned", _always(True))
         leaked = await api.post(f"/api/auth/links/{token}", json={"password": NEW})
-        assert leaked.status_code == 422 and "fuites" in leaked.json()["detail"]
+        assert leaked.status_code == 422 and leaked.json()["detail"] == passwords.PWNED_REFUSAL
 
         monkeypatch.setattr(passwords, "is_pwned", _always(False))
         with capture_logs() as logs:

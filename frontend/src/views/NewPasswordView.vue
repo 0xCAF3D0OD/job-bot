@@ -46,8 +46,8 @@ async function expire(focus = false): Promise<void> {
 onMounted(async () => {
   const { data } = await api.GET("/api/auth/links/{token}", { params: { path: { token: token.value } } });
   if (!data) return expire();
-  // Une invitation ou un lien de l'exploitant garde sa page.
-  if (data.kind !== "forgot") {
+  // Une invitation garde sa page ; un lien de nouveau mot de passe de l'exploitant prend celle-ci.
+  if (data.kind === "invite") {
     await router.replace(`/acces/${token.value}`);
     return;
   }

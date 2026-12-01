@@ -102,7 +102,13 @@ describe("NewPasswordView (planches MotDePasseNouveau et MotDePasseExpire du 1.1
     expect(wrapper.text()).not.toContain("Tes autres appareils");
   });
 
-  it("une invitation ou un lien de l’exploitant garde sa page", async () => {
+  it("lien de nouveau mot de passe de l’exploitant : même page", async () => {
+    link("reset");
+    const { wrapper } = await mountPage();
+    expect(wrapper.find("[data-test=new-password-form]").exists()).toBe(true);
+  });
+
+  it("une invitation garde sa page", async () => {
     link("invite");
     const { router } = await mountPage();
     expect(router.currentRoute.value.fullPath).toBe("/acces/jba_lien");
