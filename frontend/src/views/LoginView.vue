@@ -99,7 +99,7 @@ onMounted(async () => {
         <span>jobA1</span>
       </header>
       <AuthIllustration class="login-art-phone" />
-      <main class="login-main">
+      <div class="login-main">
         <template v-if="goodbye">
           <h1
             class="login-title"
@@ -251,7 +251,7 @@ onMounted(async () => {
             </RouterLink>
           </p>
         </template>
-      </main>
+      </div>
     </div>
   </section>
 </template>

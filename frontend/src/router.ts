@@ -437,6 +437,6 @@ router.afterEach((to, from) => {
     accountMenuRequest.value = true;
   }
   document.title = pageTitle(to.name);
-  useJobsMemory().remember(to.fullPath);
+  useJobsMemory().remember(to.fullPath, to.name !== "not-found");
   if (to.name !== from.name) startPage(typeof to.name === "string" ? to.name : null);
 });

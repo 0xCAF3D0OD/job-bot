@@ -4,6 +4,7 @@ import type { RouteLocationRaw } from "vue-router";
 
 import type { Today } from "../api/client";
 import { plural } from "../format";
+import { rateLabel } from "../searchCriteria";
 import AppIcon from "./AppIcon.vue";
 import IconButton from "./IconButton.vue";
 
@@ -30,7 +31,8 @@ const waiting = (key: Key) => (key === "keep" || key === "send") && !props.hasOf
 
 function criteriaLine(): string {
   const s = props.summary;
-  const rate = s?.min_rate ? `${s.min_rate} à 100 %` : null;
+  // « Dès 80 % », « 100 % » (AccueilNouveau : « DevOps · Lausanne · Dès 80 % ») ; rien quand le taux est libre.
+  const rate = s?.min_rate ? rateLabel(s.min_rate) : null;
   return [s?.trade, s?.place, rate].filter(Boolean).join(" · ") || "Critères enregistrés";
 }
 

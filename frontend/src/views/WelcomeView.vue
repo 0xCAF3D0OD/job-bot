@@ -24,6 +24,7 @@ import { useJobA1Extension } from "../composables/useJobA1Extension";
 import { usePhone } from "../composables/usePhone";
 import { offerUndo } from "../composables/useUndo";
 import { companyPlace, rateText, remoteText, scoreWord } from "../format";
+import { rateLabel } from "../searchCriteria";
 import { whyLine } from "../whyLine";
 import { displayTitle } from "../offerTitle";
 
@@ -640,16 +641,22 @@ const sortSummary = computed(() => {
   if (!offers.value.length) return "Tes premières offres arrivent après la prochaine collecte.";
   return parts.length ? `${parts.join(", ")}.` : "";
 });
+const LEVEL_RANK = ["native", "fluent", "notions"];
+// Toutes les langues renseignées, « (notions) » après celles au niveau Notions (audit du 1.12.2026, bug 17 : l'allemand
+// en Notions manquait).
 const spokenLanguages = computed(() =>
   Object.entries(levelsForm.value?.levels ?? languageLevels.value ?? criteria.value?.language_levels ?? {})
-    .filter(([, level]) => level === "fluent" || level === "native")
-    .map(([name]) => languageLabel(name).toLowerCase())
+    .filter(([, level]) => level !== "unknown")
+    // La langue maternelle d'abord, puis Courant, puis Notions (sort garde l'ordre enregistré à niveau égal).
+    .sort(([, a], [, b]) => LEVEL_RANK.indexOf(a) - LEVEL_RANK.indexOf(b))
+    .map(([name, level]) => `${languageLabel(name).toLowerCase()}${level === "notions" ? " (notions)" : ""}`)
     .join(", "),
 );
-// Les valeurs par défaut (O1), en une ligne.
+// Ce qui a été réglé et les valeurs par défaut (O1), en une ligne. Le taux est celui choisi à la question 3 (audit du
+// 1.12.2026, bug 17 : « peu importe » était écrit en dur depuis que le taux est demandé).
 const defaults = computed(() =>
   [
-    "Taux : peu importe",
+    `Taux : ${rate.value === null ? "peu importe" : rateLabel(rate.value)}`,
     `Langues : ${spokenLanguages.value || "à renseigner dans Profil"}`,
     "Télétravail : accepté depuis la Suisse",
     ...(orp.value ? [`Remise ORP : le ${DUE_DAY}`] : []),
@@ -1630,7 +1637,7 @@ async function finish(to: string): Promise<void> {
 .welcome-struck s { text-decoration: none; }
 .welcome-struck svg { position: absolute; left: -0.1em; top: 50%; width: calc(100% + 0.2em); height: 1.05em; margin-top: -0.48em; overflow: visible; }
 .welcome-struck path { fill: none; stroke: var(--scribble); stroke-width: 9px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; animation: goal-strike 1s 0.45s cubic-bezier(.45, 0, .55, 1) both; }
-.welcome-hand { display: inline-block; margin-top: var(--space-1); font-family: "Caveat Brush", cursive; font-weight: var(--weight-regular); font-size: var(--title-hand-step); line-height: var(--leading-hand); letter-spacing: 0; color: var(--primary-graphic); transform: rotate(-3deg); animation: goal-write 1s 1.4s steps(22, end) both; }
+.welcome-hand { display: inline-block; margin-top: var(--space-1); font-family: "Caveat Brush", cursive; font-weight: var(--weight-regular); font-size: var(--title-hand-step); line-height: var(--leading-hand); letter-spacing: 0; color: var(--primary-graphic); transform: rotate(-3deg); animation: goal-write 1s steps(22, end); }
 .welcome-blue .welcome-hand { font-size: var(--title-hand); color: var(--peach); }
 .welcome-lead { margin: 0; font-size: var(--font-body); line-height: var(--leading-normal); color: var(--text-secondary); }
 .welcome-blue .welcome-lead { font-size: var(--font-title); color: var(--on-primary); }
@@ -1672,7 +1679,8 @@ async function finish(to: string): Promise<void> {
 .welcome-offer-title span { color: var(--text-secondary); }
 .welcome-offer-why { margin: 0; padding-top: var(--space-3); border-top: 1px solid var(--line-soft); font-size: var(--font-small); line-height: var(--leading-normal); }
 .welcome-count { margin: 0; text-align: center; font-size: var(--font-small); font-weight: var(--weight-semibold); color: var(--text-secondary); }
-.welcome-ready { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-6) var(--space-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); text-align: center; }
+/* Maquette 1796122751 (1.12) : plus de carte autour de « Tout est prêt » (pas de carte autour d’un état, comme FinDuTri). */
+.welcome-ready { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-2) 0; text-align: center; }
 /* « Tout est prêt. » (maquette OnboardingC) : le rond pêche de 170 px, les étincelles, le « 1 » de 150 px (§15). */
 .welcome-ready-scene { position: relative; width: 100%; height: 190px; }
 .welcome-ready-sun { position: absolute; left: 50%; top: 6px; width: 170px; height: 170px; border-radius: 50%; background: var(--peach-soft); transform: translateX(-50%); }

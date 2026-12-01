@@ -206,14 +206,6 @@ const sheetStyle = (key: Sheet) => ({ "--home-rank": String(rank.value[key] ?? 0
       >
         {{ title.sub }}
       </p>
-      <!-- L'accroche, à la première ouverture seulement (A8). -->
-      <p
-        v-if="firstDay"
-        class="home-tagline"
-        data-test="home-tagline"
-      >
-        Moins <s>chercher</s>,<br><span>plus vivre.</span>
-      </p>
       <slot />
     </div>
 
@@ -457,9 +449,6 @@ const sheetStyle = (key: Sheet) => ({ "--home-rank": String(rank.value[key] ?? 0
 .home-lead { font-size: var(--title-hello); font-weight: var(--weight-bold); }
 .home-lead .home-hand-blue { font-family: var(--font-hand); font-weight: var(--weight-regular); letter-spacing: 0; }
 .home-sub { margin: var(--space-2) 0 0; font-size: var(--font-label); line-height: var(--home-lh-sub); color: var(--text-lead); }
-.home-tagline { margin: 0; font-size: var(--font-section); font-weight: var(--weight-bold); color: var(--text-tertiary); }
-.home-tagline s { text-decoration: line-through wavy var(--scribble) 3px; }
-.home-tagline span { color: var(--primary-text); font-size: var(--font-page); }
 
 /* Les feuilles : rayon 32 en haut, 24 px au-dessus du titre, 48 dessous ; chacune remonte de 28 px sur la précédente. */
 .home-sheet { position: relative; z-index: calc(1 + var(--home-rank)); margin-top: calc(-1 * var(--home-lap)); padding: var(--space-6) 0 var(--space-12); border-radius: var(--space-8) var(--space-8) 0 0; box-shadow: var(--home-shadow); }

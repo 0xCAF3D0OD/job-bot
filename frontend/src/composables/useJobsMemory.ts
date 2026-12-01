@@ -32,8 +32,12 @@ function write(path: string): void {
 }
 
 export function useJobsMemory() {
-  function remember(fullPath: string): void {
-    if (fullPath.startsWith("/candidatures/") && !SKIPPED.test(fullPath)) write(fullPath);
+  // Une adresse inconnue sous /candidatures/ (« Cette page s'est perdue ») n'est jamais retenue (audit du 1.12.2026,
+  // bug 16) ; si elle l'était déjà (navigateur d'avant ce correctif), le menu revient à la liste des offres.
+  function remember(fullPath: string, found = true): void {
+    if (!fullPath.startsWith("/candidatures/") || SKIPPED.test(fullPath)) return;
+    if (found) write(fullPath);
+    else if (last.value === fullPath) write(DEFAULT);
   }
 
   // Le lien « Candidatures » du menu, vu depuis la page ouverte.

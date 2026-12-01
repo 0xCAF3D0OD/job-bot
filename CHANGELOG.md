@@ -852,3 +852,12 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.638 | Pendant le chargement, chaque page montre un squelette de la taille exacte de son contenu : rien ne bouge à l'arrivée des données (Offres, Envoyées, Rendez-vous, Alertes, Aujourd'hui, Bilan). | livrée |
 | 1.6.639 | Bilan sur téléphone : la pastille « … à remettre » se touche sur 44 px de haut, comme les autres liens. | livrée |
 | 1.6.640 | Menu du compte sur ordinateur : « Tes droits » seul, sans sous-texte | livrée |
+| 1.6.641 | Le lien « Candidatures » ne retient plus une adresse inconnue (« Cette page s'est perdue ») et revient à la liste des offres | livrée |
+| 1.6.642 | Le taux d'activité s'écrit « Dès 80 % » ou « 100 % » aux premiers pas sur ordinateur et dans Premiers pas d'Aujourd'hui, comme partout ailleurs | livrée |
+| 1.6.643 | Le menu du compte compte les recherches suivies comme Candidatures et Mes alertes : seulement celles dont l'alerte est créée ou reçue | livrée |
+| 1.6.644 | Le résumé « Tout est prêt » des premiers pas reprend le taux choisi et toutes les langues renseignées, Notions comprises | livrée |
+| 1.6.645 | Bilan sur téléphone : plus de « Novembre à remettre » pour un mois sans aucune recherche, comme sur ordinateur | livrée |
+| 1.6.646 | Panneau du compte : le bouton de fermeture s’appelle « Fermer le menu » ; la page de connexion n’a plus qu’une seule zone principale pour les lecteurs d’écran | livrée |
+| 1.6.647 | Premiers pas : la deuxième ligne du titre s’écrit dès l’affichage (plus d’attente de 2,4 s) ; l’onglet actif de la barre du bas n’est plus pâle pendant son animation | livrée |
+| 1.6.648 | Aujourd’hui sur téléphone : le slogan « Moins chercher, plus vivre. », déjà vu dans les Premiers pas, n’est plus répété le premier jour | livrée |
+| 1.6.649 | Premiers pas sur téléphone : « Tout est prêt » n’est plus dans une carte (maquette du 1.12) | livrée |

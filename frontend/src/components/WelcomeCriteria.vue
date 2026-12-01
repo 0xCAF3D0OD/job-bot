@@ -9,6 +9,8 @@ import AppIcon from "./AppIcon.vue";
 import IconButton from "./IconButton.vue";
 import SidePanel from "./SidePanel.vue";
 import TagInput from "./TagInput.vue";
+// Les libellés communs du taux (décision du 17.11, OnboardingOrdinateurEtape2 « Dès 80 % ») : Tous, Dès 50 %… 100 %.
+import { rateLabel } from "../searchCriteria";
 
 // Premiers pas, étape « Quel travail cherches-tu ? » (section 41 du paquet du 16.11, planches OnboardingOrdinateurEtape2
 // et OnboardingC, étape 2) : un seul bloc de 3 lignes (Postes recherchés en puces, Lieu, Taux d'activité), icône à
@@ -27,7 +29,6 @@ const orp = defineModel<boolean>("orp", { required: true });
 const target = defineModel<number>("target", { required: true });
 
 const RATES = [null, 50, 60, 70, 80, 90, 100] as const;
-const rateLabel = (value: number | null): string => (value ? `${value} à 100 %` : "Peu importe");
 const editing = ref<"" | "roles" | "places" | "rate">("");
 const current = (key: keyof CriteriaSources): string => JSON.stringify(key === "roles" ? picked.value : key === "places" ? places.value : rate.value);
 let before = "";
