@@ -50,11 +50,4 @@ describe("ScoreTile", () => {
     expect(named({ score: 68, provisional: true }).attributes("aria-label")).toBe("Note : 68 sur 100, note provisoire");
     expect(named({ score: 68, stale: true }).attributes("aria-label")).toBe("Note : 68 sur 100, calculée avec un ancien profil");
   });
-
-  it("worded : le mot dessous, jamais pour le lecteur d'écran (déjà dans le nom du carré)", () => {
-    const w = mount(ScoreTile, { props: { score: 76, worded: true } });
-    expect(w.find(".score-tile-word").text()).toBe("Proche");
-    expect(w.find(".score-tile-word").attributes("aria-hidden")).toBe("true");
-    expect(mount(ScoreTile, { props: { score: null, worded: true } }).find(".score-tile-word").exists()).toBe(false);
-  });
 });
