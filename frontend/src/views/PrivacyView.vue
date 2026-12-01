@@ -117,6 +117,15 @@ onMounted(async () => {
         Si tu te connectes avec Apple, Google ou Microsoft, ce fournisseur sait que tu utilises jobA1 ; jobA1 garde
         seulement le numéro de ton compte chez lui et ton e-mail, tant que le lien existe (Réglages, Connexions).
       </p>
+      <p data-test="privacy-infomaniak">
+        Infomaniak (Suisse) : envoie les e-mails de jobA1 (lien pour changer ton mot de passe, confirmation de ton
+        adresse). Reçoit ton adresse e-mail et le contenu de ces e-mails. Les données restent en Suisse.
+      </p>
+      <p data-test="privacy-hibp">
+        Have I Been Pwned (service australien) : vérifie qu’un nouveau mot de passe n’a pas déjà fuité ailleurs. Ne
+        reçoit que les 5 premiers caractères de son empreinte : jamais ton mot de passe, ni ton adresse. La demande
+        part du serveur de jobA1.
+      </p>
 
       <section
         v-if="getemall"

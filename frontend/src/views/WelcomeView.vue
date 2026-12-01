@@ -1707,12 +1707,12 @@ async function finish(to: string): Promise<void> {
 .welcome-ready p { margin: 0; color: var(--text-secondary); }
 .welcome-ready .link { display: inline-flex; align-items: center; min-height: var(--target-min); font-size: var(--font-body); }
 /* La barre du bas des premiers pas (Kevin, 30.11.2026, point 4) : le bouton noir pleine largeur de 56 px reste, une
-   seule action par étape ; marges, hauteur de barre et trait du haut comme la barre commune (bottom-bar.css) :
-   12 px 16 px plus la zone de sécurité, bord à bord ; noir à toutes les étapes. Sans trait en haut : les planches du
-   paquet jobA1_maquette_2026-12-01_onboarding n'en ont pas (Kevin, 1.12). */
+   seule action par étape, bord à bord, plus la zone de sécurité ; noir à toutes les étapes. Sans trait en haut : les planches du
+   paquet jobA1_maquette_2026-12-01_onboarding n'en ont pas (Kevin, 1.12). Marges de la planche (Kevin, 1.12, maquette
+   1796136822-fd32) : 16 px en haut, 20 px sur les côtés, 28 px en bas ; le bouton garde 56 px et son rayon de 28 px. */
 .welcome-actions {
   position: sticky; bottom: 0; z-index: 2; margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-6));
-  padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+  padding: var(--space-4) var(--space-5) calc(var(--space-6) + var(--space-1) + env(safe-area-inset-bottom));
   background: var(--bg);
 }
 .welcome-actions .welcome-cta { min-height: 56px; border: 0; background: var(--text); color: var(--bg); }
