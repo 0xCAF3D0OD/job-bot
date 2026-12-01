@@ -93,6 +93,7 @@ async def test_due_then_eve_then_nothing_once_submitted(rt: Runtime, sent: list[
     assert await notify_orp(rt, date(2026, 10, 2)) == 0
     assert await notify_orp(rt, date(2026, 10, 4)) == 1
     assert sent[1].title == "Justificatifs de septembre" and sent[1].priority == 4
+    assert sent[1].message == "Demain, 5 oct. · 2 candidatures"
     assert await notify_orp(rt, date(2026, 10, 5)) == 0  # date limite passée
 
     # Mois de novembre : remis avant la date limite, aucun rappel de veille.

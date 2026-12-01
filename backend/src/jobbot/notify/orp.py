@@ -122,7 +122,13 @@ async def notify_orp(runtime: Runtime, today: date | None = None) -> int:
         if now_due and key not in previous_sent and (key == "eve" or "eve" not in previous_sent):
             # Deux lignes dans la cloche (Kevin, 01.12.2026, partie D) : « Justificatifs de
             # novembre », « Avant le 7 déc. · 5 lignes à compléter ». Un chiffre, pas de consigne.
-            details = [f"Avant le {_short(deadline)}"]
+            # La veille : « Demain, 7 déc. » ; le jour même : « Aujourd'hui » (Kevin, 01.12, 17 h).
+            if today == deadline:
+                details = ["Aujourd'hui"]
+            elif key == "eve":
+                details = [f"Demain, {_short(deadline)}"]
+            else:
+                details = [f"Avant le {_short(deadline)}"]
             if prev_counts.incomplete:
                 incomplete = prev_counts.incomplete
                 details.append(plural(incomplete, "ligne à compléter", "lignes à compléter"))
