@@ -5,10 +5,23 @@ import hashlib
 import hmac
 import secrets
 
+import httpx
+
+from jobbot.log import get_logger
+
 # Paramètres scrypt : environ 16 Mo de mémoire et quelques dizaines de ms par essai.
 N, R, P = 2**14, 8, 1
 KEY_LENGTH = 64
 MIN_LENGTH = 12
+# Un mot de passe choisi depuis « Mot de passe oublié » (NIST SP 800-63B, décision du
+# 1.12.2026) : 15 caractères au moins, 200 au plus (la limite des formulaires, bien plus que les
+# 64 demandés), collage autorisé, aucune règle de composition, pas un mot de passe fuité.
+NEW_MIN_LENGTH = 15
+MAX_LENGTH = 200
+PWNED_URL = "https://api.pwnedpasswords.com/range/"
+PWNED_TIMEOUT_S = 5
+
+log = get_logger(__name__)
 
 
 def _b64(data: bytes) -> str:
@@ -47,3 +60,39 @@ def check_strength(password: str) -> str | None:
     if password.strip() != password:
         return "pas d'espace au début ni à la fin"
     return None
+
+
+def check_new(password: str) -> str | None:
+    """La règle d'un mot de passe choisi depuis « Mot de passe oublié » (sans la liste des
+    mots de passe fuités, voir `is_pwned`) : raison du refus, ou None."""
+    if len(password) < NEW_MIN_LENGTH:
+        return f"au moins {NEW_MIN_LENGTH} caractères"
+    if len(password) > MAX_LENGTH:
+        return f"{MAX_LENGTH} caractères au plus"
+    if password.strip() != password:
+        return "pas d'espace au début ni à la fin"
+    return None
+
+
+async def is_pwned(password: str, client: httpx.AsyncClient | None = None) -> bool:
+    """Le mot de passe figure dans les fuites connues (Have I Been Pwned, API k-anonyme) :
+    seuls les 5 premiers caractères de son empreinte SHA-1 partent, la réponse est complétée
+    de lignes vides (« Add-Padding ») pour que sa taille ne trahisse rien. Service injoignable :
+    le mot de passe est accepté, et le journal le dit (jamais le mot de passe ni l'empreinte)."""
+    digest = hashlib.sha1(password.encode(), usedforsecurity=False).hexdigest().upper()
+    prefix, suffix = digest[:5], digest[5:]
+    try:
+        if client is None:
+            async with httpx.AsyncClient(timeout=PWNED_TIMEOUT_S) as own:
+                response = await own.get(PWNED_URL + prefix, headers={"Add-Padding": "true"})
+        else:
+            response = await client.get(PWNED_URL + prefix, headers={"Add-Padding": "true"})
+        response.raise_for_status()
+    except httpx.HTTPError as exc:
+        log.warning("pwned_check_unavailable", error=type(exc).__name__)
+        return False
+    for line in response.text.splitlines():
+        found, _, count = line.partition(":")
+        if found.strip() == suffix and count.strip() not in ("", "0"):
+            return True
+    return False

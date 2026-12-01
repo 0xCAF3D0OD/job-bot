@@ -202,7 +202,9 @@ Ce que le code ne respecte pas encore, d'après l'audit du 2026-11-04 et la rele
 | C-3, S-3 | le worker reçoit l'accès propriétaire de la base (pour les sauvegardes) ; tous les services lisent le même `jobbot.env` | `deploy/prod/docker-compose.yml` |
 | K-2 | sauvegardes sur le même serveur que leur phrase, copie ailleurs manuelle | `backend/src/jobbot/backup.py`, `deploy/prod` |
 | A-1 | scrypt avec N = 2^14, sous le minimum de l'OWASP (2^17) | `backend/src/jobbot/auth/passwords.py` |
-| A-2 | 12 caractères au minimum au lieu de 15, pas de refus des mots de passe compromis | `backend/src/jobbot/auth/passwords.py` |
+| A-2 | 12 caractères au minimum au lieu de 15 pour l'invitation et la demande de compte (le nouveau mot de passe choisi par « Mot de passe oublié » suit déjà A-2 : 15 caractères et refus des mots de passe fuités) ; corrigé par sa propre PR (accord de Kevin du 1.12.2026) | `backend/src/jobbot/auth/passwords.py` |
+| I-4 | la page Confidentialité ne cite pas encore l'envoi des e-mails de jobA1 (« Mot de passe oublié », « Confirme ton adresse ») par la boîte d'envoi Infomaniak, ni la vérification des mots de passe fuités chez Have I Been Pwned (5 caractères d'une empreinte, aucune donnée du compte) : texte à faire valider par Kevin | `frontend/src/views/PrivacyView.vue` |
+| Langue | les e-mails de jobA1 sont en français seulement, quelle que soit la langue de la personne (accepté par Kevin le 1.12.2026 : les autres langues sont « Bientôt ») ; les textes sont rangés par langue pour servir plus tard la langue enregistrée sur le compte | `backend/src/jobbot/auth/forgot.py`, `address.py` |
 | I-4 | la page Confidentialité ne dit pas la garantie du transfert vers Anthropic aux États-Unis | `frontend/src/views/PrivacyView.vue` |
 | X-4 | listes non vérifiées route par route (pagination bornée, champs rendus) | `backend/src/jobbot/api/routes/` |
 | X-8 | pas de limite sur les lectures en rafale | `backend/src/jobbot/api/` |

@@ -128,6 +128,20 @@ class Settings(BaseSettings):
     # Rédaction des lettres (docs/08 §6) : plus de soin que la notation.
     llm_writing_effort: Literal["low", "medium", "high"] = "medium"
 
+    # Les e-mails envoyés aux personnes (« Mot de passe oublié », décision du 1.12.2026) :
+    # une boîte d'envoi du domaine (« noreply@joba1.ch », chez Infomaniak, avec SPF, DKIM et
+    # DMARC). Sans utilisateur ni mot de passe, rien ne part : l'écran ne change pas, et le
+    # journal le dit sans adresse ni jeton. Port 465 : TLS direct ; un autre port : STARTTLS.
+    smtp_host: str = "mail.infomaniak.com"
+    smtp_port: int = Field(default=465, ge=1, le=65535)
+    smtp_user: str = ""
+    smtp_password: SecretStr | None = None
+    # L'expéditeur affiché ; vide : la boîte d'envoi (JOBBOT_SMTP_USER).
+    smtp_from: str = ""
+    # Le refus des mots de passe fuités (Have I Been Pwned, k-anonyme) : seuls les 5 premiers
+    # caractères de l'empreinte SHA-1 partent. Coupé dans les tests (aucun accès réseau).
+    pwned_check: bool = True
+
     # Notifications ntfy (docs/06 §5). Sujet secret : quiconque le connaît lit les messages.
     ntfy_url: str = "https://ntfy.sh"
     ntfy_topic: SecretStr | None = None

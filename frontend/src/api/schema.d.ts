@@ -96,6 +96,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/password/forgot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Forgot Password
+         * @description Toujours la même réponse, que le compte existe ou non, qu'il ait une adresse confirmée
+         *     ou non, et même au-delà de la limite de demandes (rien ne part alors). Le lien se crée et
+         *     part après la réponse, pour que sa durée ne trahisse rien.
+         */
+        post: operations["forgotPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/email/confirm/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Email
+         * @description Le lien « Confirme ton adresse » (décision du 1.12.2026) : sans session, il peut s'ouvrir
+         *     dans un autre navigateur. Il ne sert qu'à confirmer l'adresse, jamais à choisir un mot de
+         *     passe ni à ouvrir une session.
+         */
+        post: operations["confirmEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/signup": {
         parameters: {
             query?: never;
@@ -2236,10 +2280,34 @@ export interface paths {
         /**
          * Put Identity
          * @description Enregistre les champs envoyés ; un champ absent de la demande garde sa valeur (une réponse
-         *     des formulaires de candidature s'enregistre seule, PR 44), un champ `null` est vidé.
+         *     des formulaires de candidature s'enregistre seule, PR 44), un champ `null` est vidé. Une
+         *     adresse e-mail changée perd sa confirmation (décision du 1.12.2026) : rien ne lui est
+         *     envoyé tant que la personne ne touche pas « Envoyer le lien ».
          */
         put: operations["saveIdentity"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/identity/email/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Email Confirmation
+         * @description Envoie le lien « Confirme ton adresse » à l'adresse des Coordonnées. Si l'envoi ne peut
+         *     pas se faire (boîte d'envoi pas encore configurée), la réponse est la même et le journal le
+         *     dit, sans l'adresse.
+         */
+        post: operations["sendEmailConfirmation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6356,6 +6424,11 @@ export interface components {
              */
             created_at: string;
         };
+        /** ForgotIn */
+        ForgotIn: {
+            /** Login */
+            login: string;
+        };
         /** FundingExample */
         FundingExample: {
             /** Title */
@@ -6627,6 +6700,8 @@ export interface components {
             notice?: string | null;
             /** Salary Mode */
             salary_mode?: ("auto" | "demander") | null;
+            /** Email Status */
+            email_status?: ("none" | "unconfirmed" | "confirmed") | null;
         };
         /** Inbox */
         Inbox: {
@@ -10210,6 +10285,80 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    forgotPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForgotIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirmEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Lien inconnu */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Utilisé, expiré, ou l'adresse a changé */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
@@ -14888,6 +15037,38 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    sendEmailConfirmation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Aucune adresse à confirmer */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Trop d'envois : attendre */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
