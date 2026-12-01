@@ -33,7 +33,7 @@ const levels = defineModel<Record<string, Level> | null>("levels", { required: t
 const QUESTIONS: Record<number, { title: string; help: string }> = {
   1: { title: "Quels postes cherches-tu", help: "3 postes au plus." },
   2: { title: "Où veux-tu travailler", help: "Laisse vide pour toute la Suisse." },
-  3: { title: "À quel taux", help: "Le taux minimum que tu acceptes. Les offres au-dessus restent affichées." },
+  3: { title: "À partir de quel taux", help: "Le taux minimum que tu acceptes. Les offres au-dessus restent affichées." },
   4: { title: "Suivi par un ORP", help: "" },
   5: { title: "Combien de recherches par mois", help: "L’objectif fixé avec ton conseiller ORP." },
   6: { title: "Quelles langues parles-tu", help: "« Non renseigné » n’écarte aucune offre." },
@@ -446,7 +446,8 @@ defineExpose({
 .wq-bar span::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--primary-graphic); transform: scaleX(0); transform-origin: left; transition: transform var(--motion-progress); }
 .wq-bar span.done::after { transform: none; }
 .wq-screen { display: flex; flex-direction: column; }
-.wq-count { margin: var(--wq-14) 0 0; font-size: var(--wq-13); font-weight: var(--weight-bold); color: var(--text-secondary); }
+/* « Question N sur 6 » : interligne normal comme la planche (15 px), sinon le titre descend de 4,5 px. */
+.wq-count { margin: var(--wq-14) 0 0; font-size: var(--wq-13); line-height: normal; font-weight: var(--weight-bold); color: var(--text-secondary); }
 .wq-title { margin: var(--space-2) 0 var(--wq-6); font-size: var(--wq-26); line-height: var(--wq-32); font-weight: var(--weight-heavy); }
 .wq-title:focus { outline: none; }
 .wq-help { margin: 0 0 var(--wq-18); font-size: var(--wq-15); line-height: var(--wq-22); color: var(--text-secondary); }
