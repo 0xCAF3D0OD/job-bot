@@ -1630,7 +1630,7 @@ async function finish(to: string): Promise<void> {
 .welcome-struck s { text-decoration: none; }
 .welcome-struck svg { position: absolute; left: -0.1em; top: 50%; width: calc(100% + 0.2em); height: 1.05em; margin-top: -0.48em; overflow: visible; }
 .welcome-struck path { fill: none; stroke: var(--scribble); stroke-width: 9px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; animation: goal-strike 1s 0.45s cubic-bezier(.45, 0, .55, 1) both; }
-.welcome-hand { display: inline-block; margin-top: var(--space-1); font-family: "Caveat Brush", cursive; font-weight: var(--weight-regular); font-size: var(--title-hand-step); line-height: var(--leading-hand); letter-spacing: 0; color: var(--primary-graphic); transform: rotate(-3deg); animation: goal-write 1s 1.4s steps(22, end) both; }
+.welcome-hand { display: inline-block; margin-top: var(--space-1); font-family: "Caveat Brush", cursive; font-weight: var(--weight-regular); font-size: var(--title-hand-step); line-height: var(--leading-hand); letter-spacing: 0; color: var(--primary-graphic); transform: rotate(-3deg); animation: goal-write 1s steps(22, end); }
 .welcome-blue .welcome-hand { font-size: var(--title-hand); color: var(--peach); }
 .welcome-lead { margin: 0; font-size: var(--font-body); line-height: var(--leading-normal); color: var(--text-secondary); }
 .welcome-blue .welcome-lead { font-size: var(--font-title); color: var(--on-primary); }
