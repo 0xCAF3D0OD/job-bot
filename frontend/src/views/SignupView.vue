@@ -9,7 +9,7 @@ import AuthSplit from "../components/AuthSplit.vue";
 // Demander un compte (docs/102), sur le modèle du lien d'invitation (docs/65 §2) : le compte
 // attend la validation de l'équipe jobA1. Chaque envoi compte dans la limite par adresse (3 par
 // heure) : tout ce qui peut se vérifier ici l'est avant d'envoyer.
-const MIN_PASSWORD = 12;
+const MIN_PASSWORD = 15;
 const MAX_USERNAME = 40;
 const MAX_NOTE = 300;
 
@@ -143,7 +143,7 @@ async function submit(): Promise<void> {
       </FormField>
       <FormField
         v-slot="f"
-        label="Mot de passe (12 caractères au moins)"
+        label="Mot de passe (15 caractères au moins)"
       >
         <input
           :id="f.id"

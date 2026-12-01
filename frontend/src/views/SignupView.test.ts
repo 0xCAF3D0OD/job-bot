@@ -44,7 +44,7 @@ describe("demander un compte (docs/102)", () => {
     expect(wrapper.find("[data-test=signup-error]").text()).toContain("identifiant");
     await fill(wrapper, { password: "court", again: "court" });
     await form.trigger("submit");
-    expect(wrapper.find("[data-test=signup-error]").text()).toContain("12 caractères");
+    expect(wrapper.find("[data-test=signup-error]").text()).toContain("15 caractères");
     await fill(wrapper, { again: "un-mot-de-passe-autre" });
     await form.trigger("submit");
     expect(wrapper.find("[data-test=signup-error]").text()).toContain("diffèrent");
