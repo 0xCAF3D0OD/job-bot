@@ -861,3 +861,6 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.647 | Premiers pas : la deuxième ligne du titre s’écrit dès l’affichage (plus d’attente de 2,4 s) ; l’onglet actif de la barre du bas n’est plus pâle pendant son animation | livrée |
 | 1.6.648 | Aujourd’hui sur téléphone : le slogan « Moins chercher, plus vivre. », déjà vu dans les Premiers pas, n’est plus répété le premier jour | livrée |
 | 1.6.649 | Premiers pas sur téléphone : « Tout est prêt » n’est plus dans une carte (maquette du 1.12) | livrée |
+| 1.6.650 | Premiers pas : « Suivi par un ORP ? » sans réponse choisie d’avance ; « Continuer » attend Oui ou Non. Sur ordinateur, l’interrupteur ORP part éteint | livrée |
+| 1.6.651 | Premiers pas : sous-titre « 3 postes au plus. » ; « + Autre poste » disparaît au 3e poste coché | livrée |
+| 1.6.652 | Tes droits : « Une question » ouvre de nouveau l'Assistant (page Assistant sur téléphone, îlot du détail fermé sur ordinateur) | livrée |
