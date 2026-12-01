@@ -124,9 +124,14 @@ async function toOffers(wrapper: Awaited<ReturnType<typeof mountWelcome>>["wrapp
   await click(wrapper, "welcome-alert-later");
 }
 
-// Sur téléphone, « Continuer » jusqu'au bout des questions (§60) : 6, ou 5 sans ORP.
+// Sur téléphone, « Continuer » jusqu'au bout des questions (§60) : 6, ou 5 sans ORP. « Suivi par un ORP ? » n'a pas de
+// réponse d'avance (maquette 1796122751) : « Oui » s'il n'y en a pas encore.
 async function throughQuestions(wrapper: Awaited<ReturnType<typeof mountWelcome>>["wrapper"]): Promise<void> {
-  for (let i = 0; i < 6 && wrapper.find(".wq").exists(); i++) await click(wrapper, "welcome-continue");
+  for (let i = 0; i < 6 && wrapper.find(".wq").exists(); i++) {
+    const orp = wrapper.findAll("[data-test^=orp-]");
+    if (orp.length && orp.every((choice) => choice.attributes("aria-checked") !== "true")) await click(wrapper, "orp-yes");
+    await click(wrapper, "welcome-continue");
+  }
 }
 
 const question = (wrapper: Awaited<ReturnType<typeof mountWelcome>>["wrapper"]): string => wrapper.get(".wq-count").text();
@@ -234,7 +239,9 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     expect(wrapper.find("[data-test=role-input]").exists()).toBe(true);
 
     // Question 6 : les langues, pré-remplies (PR 17) ; celle du CV en « Courant », placée d'abord, « Depuis ton CV ».
-    for (let i = 0; i < 5; i++) await click(wrapper, "welcome-continue");
+    for (let i = 0; i < 3; i++) await click(wrapper, "welcome-continue");
+    await click(wrapper, "orp-yes");
+    for (let i = 0; i < 2; i++) await click(wrapper, "welcome-continue");
     expect(question(wrapper)).toBe("Question 6 sur 6");
     const languages = wrapper.get("[data-test=languages]");
     expect(languages.findAll("b").map((b) => b.text())).toEqual(["Anglais", "Français", "Allemand", "Italien"]);
@@ -382,9 +389,16 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     const rates = wrapper.findAll("[data-test=rates] button");
     expect(rates.map((r) => r.text())).toEqual(["Tous", "Dès 50\u00A0%", "Dès 60\u00A0%", "Dès 70\u00A0%", "Dès 80\u00A0%", "Dès 90\u00A0%", "100\u00A0%"]);
     expect(rates.filter((r) => r.attributes("aria-checked") === "true").map((r) => r.text())).toEqual(["Dès 80\u00A0%"]);
-    // 4. ORP : « Oui » par défaut ; 5. l'objectif, de 1 à 99.
+    // 4. « Suivi par un ORP ? » : rien de choisi, « Continuer » attend (aria-disabled) ; 5. l'objectif, de 1 à 99.
     await click(wrapper, "welcome-continue");
-    expect(wrapper.get("[data-test=orp-yes]").attributes("aria-checked")).toBe("true");
+    expect(wrapper.get("h1").text()).toBe("Suivi par un ORP\u00A0?");
+    expect(wrapper.findAll("[data-test^=orp-]").map((c) => c.attributes("aria-checked"))).toEqual(["false", "false"]);
+    expect(wrapper.find("[data-test^=orp-] svg").exists()).toBe(false);
+    expect(wrapper.get("[data-test=welcome-continue]").attributes("aria-disabled")).toBe("true");
+    await click(wrapper, "welcome-continue");
+    expect(question(wrapper)).toBe("Question 4 sur 6");
+    await click(wrapper, "orp-yes");
+    expect(wrapper.get("[data-test=welcome-continue]").attributes("aria-disabled")).toBeUndefined();
     await click(wrapper, "welcome-continue");
     expect(question(wrapper)).toBe("Question 5 sur 6");
     expect(wrapper.find("[data-test=target]").text()).toBe("10");
@@ -757,6 +771,10 @@ describe("premiers pas sur ordinateur (MODIFICATIONS_9 §5, OnboardingOrdinateur
 
   it("étape 2 : objectif ORP de 1 à 99 ; étape 3 : Garder sur une carte, puis Annuler", async () => {
     const { wrapper } = await mountWelcome({ status: "pending", step: 3, goal: null, trade: null }, { offers: [OFFER] });
+    // Rien d'activé d'avance (Kevin, 1.12) : l'interrupteur ORP est éteint, l'objectif apparaît quand on l'allume.
+    expect((wrapper.get("[data-test=orp-switch]").element as HTMLInputElement).checked).toBe(false);
+    expect(wrapper.find("[data-test=target]").exists()).toBe(false);
+    await wrapper.get("[data-test=orp-switch]").setValue(true);
     expect(wrapper.get("[data-test=target]").text()).toBe("10");
     await click(wrapper, "target-plus");
     expect(wrapper.get("[data-test=target]").text()).toBe("11");
