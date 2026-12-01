@@ -8,7 +8,7 @@ import AppIcon from "../components/AppIcon.vue";
 import FirstStepsList from "../components/FirstStepsList.vue";
 import { useAuth } from "../composables/useAuth";
 import { onReturn } from "../composables/useReturn";
-import LoadingBlocks from "../components/LoadingBlocks.vue";
+import LoadingBlocks, { type LoadingRow } from "../components/LoadingBlocks.vue";
 import NetworkError from "../components/NetworkError.vue";
 import { isNetworkError } from "../network";
 import OrpBar from "../components/OrpBar.vue";
@@ -462,6 +462,13 @@ onMounted(() => {
 useDataChanged(load);
 onReturn(load);
 const { me } = useAuth();
+// Le squelette d'Aujourd'hui, mesuré sur la démo à 390 et 1440 px : téléphone, les personnages, le titre, la phrase,
+// puis la feuille « À faire » ; ordinateur, l'accueil, « À faire » et la suite à gauche, l'ORP et le tri à droite.
+const LOADING_PHONE: LoadingRow[] = [{ h: 110 }, { h: 86, gap: 10, w: "88%" }, { h: 44, gap: 18 }, { h: 401, gap: 40 }];
+const LOADING_MAIN: LoadingRow[] = [
+  { h: 192, gap: 32, w: "45%" }, { h: 33, gap: 64, w: "30%", bar: 26 }, { h: 288, gap: 12 }, { h: 33, gap: 32, w: "30%", bar: 26 }, { h: 88, gap: 12 },
+];
+const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
 </script>
 
 <template>
@@ -827,20 +834,31 @@ const { me } = useAuth();
     </aside>
   </div>
   <section
-    v-if="!today"
+    v-if="!today && offline"
     class="band"
   >
     <div class="container today">
-      <NetworkError
-        v-if="offline"
-        @retry="load()"
-      />
-      <LoadingBlocks
-        v-else
-        :heights="['7rem', '7rem', '12rem']"
-      />
+      <NetworkError @retry="load()" />
     </div>
   </section>
+  <!-- Le squelette (Kevin, 30.11.2026 : à la taille du contenu final) dans la mise en page de l'accueil chargé. -->
+  <div
+    v-else-if="!today && phone"
+    class="aj-loading-phone"
+  >
+    <LoadingBlocks :rows="LOADING_PHONE" />
+  </div>
+  <div
+    v-else-if="!today"
+    class="aj"
+  >
+    <div class="aj-main">
+      <LoadingBlocks :rows="LOADING_MAIN" />
+    </div>
+    <aside class="aj-side">
+      <LoadingBlocks :rows="LOADING_SIDE" />
+    </aside>
+  </div>
   <SuccessCard
     v-if="goalWon && today"
     name="reussite"
@@ -863,6 +881,7 @@ const { me } = useAuth();
 </template>
 
 <style scoped>
+.aj-loading-phone { padding: 0 var(--space-6); }
 /* Les valeurs des maquettes AujourdhuiOrdinateurV2 et AujourdhuiOrdinateurV2Sombre, écrites avec les échelles ; les
    tailles hors échelle sont nommées ici. Sous 1100 px de large, la colonne de droite passe sous celle de gauche. */
 .aj {

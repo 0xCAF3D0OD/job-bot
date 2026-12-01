@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 
 import { api, type OrpMonth } from "../api/client";
 import { dateInSentence } from "../dates";
@@ -22,10 +22,12 @@ import TaskCheck from "./TaskCheck.vue";
 // remettre » avant l'échéance) et son badge, puis la ligne : le cercle coche le mois comme remis, le reste de la ligne
 // ouvre la feuille « Exporter le PDF » / « Je l’ai déjà remis ». Remis : « Remis », « Remis le … » et « Annuler »,
 // jamais de texte barré.
-const props = defineProps<{ wide?: boolean }>();
+// `month` : le mois précédent déjà chargé par la page (Bilan › ORP). Donné, la carte arrive avec le reste de la page au
+// lieu de la pousser vers le bas après coup (squelette à la taille finale, Kevin 30.11.2026) ; absent, elle le charge.
+const props = defineProps<{ wide?: boolean; month?: OrpMonth | null }>();
 const emit = defineEmits<{ changed: [month: OrpMonth] }>();
 
-const data = ref<OrpMonth | null>(null);
+const data = ref<OrpMonth | null>(props.month ?? null);
 const busy = ref(false);
 const failed = ref(false);
 const sheet = ref<InstanceType<typeof OrpSheet> | null>(null);
@@ -38,7 +40,15 @@ async function load(): Promise<void> {
   const { data: month } = await api.GET("/api/orp", { params: { query: { month: previousMonth() } } }).catch(() => ({ data: undefined }));
   data.value = month ?? null;
 }
-onMounted(() => void load());
+onMounted(() => {
+  if (props.month === undefined) void load();
+});
+watch(
+  () => props.month,
+  (month) => {
+    if (month !== undefined) data.value = month;
+  },
+);
 
 const shown = computed(() => (data.value && data.value.count > 0 && data.value.state !== "en_cours" ? data.value : null));
 const done = computed(() => shown.value?.state === "remis");

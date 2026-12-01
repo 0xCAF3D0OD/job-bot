@@ -55,6 +55,13 @@ async function mountCard(wide = false) {
 }
 
 describe("OrpProofCard", () => {
+  // Kevin, 30.11.2026 : le Bilan › ORP donne le mois déjà chargé ; la carte s'affiche avec la page, sans la décaler.
+  it("mois donné par la page : affiché tout de suite, sans second appel", async () => {
+    const wrapper = mount(OrpProofCard, { props: { wide: true, month: october as never }, global: { stubs: { RouterLink: true } } });
+    expect(wrapper.text()).toContain("11 recherches");
+    await flushPromises();
+    expect(GET).not.toHaveBeenCalled();
+  });
   it("demande le mois précédent et dit ce qui reste à remettre, échéance passée", async () => {
     const wrapper = await mountCard(true);
     expect(GET).toHaveBeenCalledWith("/api/orp", { params: { query: { month: "2026-10" } } });
