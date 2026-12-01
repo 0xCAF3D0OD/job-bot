@@ -165,7 +165,10 @@ const skills = computed(() =>
 const roles = ref<string[]>([]);
 const picked = ref<string[]>([]);
 const places = ref<string[]>([]);
-const orp = ref(true);
+// ORP : rien n'est choisi d'avance (Kevin, 1.12, maquette 1796122751) ; null tant que la personne n'a pas répondu.
+const orp = ref<boolean | null>(null);
+// L'interrupteur de l'ordinateur n'a que deux positions : sans réponse, il est éteint.
+const orpSwitch = computed({ get: () => orp.value === true, set: (on: boolean) => { orp.value = on; } });
 const target = ref(10);
 // Le taux minimum (OnboardingOrdinateurEtape2, carte « Taux d'activité ») : celui du CV s'il le dit, sinon peu importe.
 const rate = ref<number | null>(null);
@@ -175,6 +178,8 @@ const question = ref(1);
 const questionsBlock = ref<{ flush: () => void } | null>(null);
 function nextQuestion(): void {
   questionsBlock.value?.flush();
+  // « Suivi par un ORP ? » : « Continuer » attend un choix (aria-disabled).
+  if (question.value === 4 && orp.value === null) return;
   if (question.value >= 6) {
     void confirmCriteria();
     return;
@@ -299,6 +304,7 @@ onMounted(async () => {
     picked.value = [...roles.value];
     sources.value = { ...sources.value, ...(state.data.sources ?? {}), places: state.data.sources?.places === "user" ? "user" : "default" };
     if (state.data.goal === "job") orp.value = false;
+    else if (state.data.goal === "orp") orp.value = true;
     // Reprendre là où on s'était arrêté, sans revenir au tri (il se recharge à l'étape 3).
     // Une personne arrêtée au tri (étape 4 avant l'alerte, 5 depuis) reprend à l'alerte, qui y mène.
     if (state.data.status !== "done") step.value = Math.max(0, Math.min(state.data.step - 1, 3)) as Step;
@@ -921,7 +927,7 @@ async function finish(to: string): Promise<void> {
               v-model:picked="picked"
               v-model:places="places"
               v-model:rate="rate"
-              v-model:orp="orp"
+              v-model:orp="orpSwitch"
               v-model:target="target"
               :desk="desk"
               :reading="reading"
@@ -1526,6 +1532,7 @@ async function finish(to: string): Promise<void> {
             type="button"
             class="welcome-cta welcome-ink"
             data-test="welcome-continue"
+            :aria-disabled="question === 4 && orp === null ? 'true' : undefined"
             @click="nextQuestion"
           >
             Continuer<span
