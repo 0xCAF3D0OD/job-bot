@@ -8,7 +8,7 @@ import CompanyLogo from "../components/CompanyLogo.vue";
 import EmptyState from "../components/EmptyState.vue";
 import LoadingBlocks from "../components/LoadingBlocks.vue";
 import OfferFan from "../components/OfferFan.vue";
-import ScoreRing from "../components/ScoreRing.vue";
+import ScoreTile from "../components/ScoreTile.vue";
 import SignetMark from "../components/SignetMark.vue";
 import TriageDone from "../components/TriageDone.vue";
 import UndoToast from "../components/UndoToast.vue";
@@ -245,10 +245,9 @@ onMounted(load);
                   </div>
                 </div>
                 <div class="tri-score">
-                  <ScoreRing
+                  <ScoreTile
                     :score="current.score ?? null"
                     :stale="current.score_stale"
-                    bare
                   />
                   <b
                     v-if="word"
@@ -433,11 +432,11 @@ onMounted(load);
 .tri-sub { margin: 0; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tri-logo { flex: none; }
 .tri-score { display: flex; align-items: center; gap: var(--space-3); }
-/* La classe globale « .close » (bouton de fermeture) porte le même nom que la note « Proche ». */
-.tri-score :deep(.score-ring-wrap) { padding: 0; }
-.tri-score :deep(.score-ring) { width: var(--t-ring); height: var(--t-ring); font-size: var(--t-16); }
+/* Le carré de la note, 48 px comme l'ancien anneau (score sobre, Kevin le 01.12) ; le mot dans la même couleur. */
+.tri-score { --tile: var(--t-ring); }
 .tri-word { padding: 0; line-height: var(--t-20); font-size: var(--t-15); font-weight: var(--weight-bold); color: var(--success); }
 .tri-word.dig { color: var(--score-dig); }
+.tri-word.far { color: var(--text-secondary); }
 .tri-word.far { color: var(--text-secondary); }
 .tri-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .tri-tags li { display: inline-flex; align-items: center; min-height: var(--t-tag-h); padding: 0 var(--space-2); border-radius: var(--t-tag-r); background: var(--tri-tag); color: var(--tri-tag-text); font-size: var(--t-13); font-weight: var(--weight-semibold); }
@@ -479,6 +478,9 @@ onMounted(load);
 .tri-phone .tri-offer { padding: var(--t-pad); border: var(--t-3) solid var(--tri-edge); border-radius: var(--t-card-r); background: var(--surface); box-shadow: var(--tri-shadow); }
 .tri-phone .tri-top { display: flex; align-items: flex-start; gap: var(--space-3); padding-right: var(--space-12); }
 .tri-phone .tri-logo { width: var(--t-logo); height: var(--t-logo); }
+/* Logo sans cadre ni fond, initiales en gris 17 px (score sobre, Kevin le 01.12, point 4). */
+.tri-phone .tri-logo:not(.image) { --tri-initials: 17px; background: none; border: 0; color: var(--text-secondary); font-size: var(--tri-initials); font-weight: var(--weight-heavy); }
+.tri-phone .tri-logo.image { background: none; border: 0; }
 .tri-phone .tri-names { flex: 1; min-width: 0; }
 .tri-phone .tri-title { font-size: var(--t-18); line-height: var(--t-23); }
 .tri-phone .tri-sub { margin-top: var(--space-1); font-size: var(--t-14); line-height: var(--t-20); }
