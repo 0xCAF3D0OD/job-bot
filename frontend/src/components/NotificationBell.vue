@@ -5,7 +5,6 @@ import type { InboxItem } from "../api/client";
 import { timeInCard } from "../dates";
 import { plural } from "../format";
 import { useDismissLayer } from "../composables/useDismissLayer";
-import { notificationLine } from "../notificationKinds";
 import { useInbox } from "../composables/useInbox";
 import { usePhone } from "../composables/usePhone";
 import AppIcon from "./AppIcon.vue";
@@ -37,6 +36,8 @@ const label = computed(() =>
 
 // Deux lignes par notification (Kevin, 01.12.2026, partie D) : le titre, puis le message (sa première ligne) et
 // « · heure ». Le message se coupe par « … », l'heure jamais.
+// Pas de notificationLine ici : notificationKinds.ts entrerait dans le paquet de toutes les pages (poids).
+const line = (item: InboxItem) => item.message?.split("\n")[0]?.trim() ?? "";
 
 function select(item: InboxItem): void {
   layer.hide(false);
@@ -142,16 +143,7 @@ onUnmounted(() => clearInterval(timer));
                   />
                   <span class="bell-row-body">
                     <span class="bell-row-title">{{ item.title }}</span>
-                    <span class="bell-row-detail"><span
-                      v-if="notificationLine(item.message)"
-                      class="bell-row-text"
-                    >{{ notificationLine(item.message) }}</span><span class="bell-row-time"><span
-                      v-if="notificationLine(item.message)"
-                      aria-hidden="true"
-                    > · </span><span
-                      v-if="notificationLine(item.message)"
-                      class="visually-hidden"
-                    >, </span>{{ timeInCard(item.created_at) }}</span></span>
+                    <span class="bell-row-detail"><span class="bell-row-text">{{ line(item) }}</span><span class="bell-row-time">{{ line(item) && " · " }}{{ timeInCard(item.created_at) }}</span></span>
                   </span>
                 </component>
               </li>

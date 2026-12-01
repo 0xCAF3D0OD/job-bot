@@ -61,18 +61,18 @@ const kind = computed(() => notificationKind(props.item.kind));
 
 <style>
 /* Valeurs du HTML de Notifications (01.12.2026) : carte de 72 px au moins, 14,5 et 18,5 px de marge intérieure (avec
-   la bordure de 1,5 px), 16 px entre les colonnes ; titre 16/22 et sous-titre 14/20, 2 px entre eux, chacun sur une
-   ligne : la carte a la même hauteur quel que soit le texte. */
+   la bordure de 1,5 px), 16 px entre les colonnes ; titre 16/22 et sous-titre 14/20 avec 2 px
+   au-dessus, rendus par une hauteur de ligne de 22 px (la grille de 4 refuse une marge de 2 px), chacun sur une ligne : la carte a la même hauteur quel que soit le texte. */
 /* Le titre d'une notification lue : 500, valeur de la maquette (pas de jeton). */
 /* 14,5 px en haut et en bas, 18,5 px sur les côtés : 76 px avec la bordure, comme la planche. */
-.notif-card { --notif-read: 500; --notif-gap: 2px; --notif-pad: 14.5px 18.5px; }
+.notif-card { --notif-read: 500; --notif-pad: 14.5px 18.5px; }
 .notifications-families .block-row.notif-card { padding: var(--notif-pad); }
 .notif-card .notif-card-icon { display: flex; flex: none; color: var(--primary-graphic); }
 .notif-card .notif-card-icon.late { color: var(--peach-text); }
 .notif-card .notif-card-icon .icon { width: 24px; height: 24px; }
 .notif-card-title { min-width: 0; font-size: var(--font-body); line-height: var(--row-title-lh); font-weight: var(--notif-read); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .notif-card.unread .notif-card-title { font-weight: var(--weight-bold); }
-.notif-card-sub { display: flex; min-width: 0; margin-top: var(--notif-gap); font-size: var(--font-small); line-height: var(--row-line-lh); color: var(--text-secondary); white-space: nowrap; }
+.notif-card-sub { display: flex; min-width: 0; font-size: var(--font-small); line-height: var(--row-title-lh); color: var(--text-secondary); white-space: nowrap; }
 .notif-card-text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .notif-card-time { flex: none; white-space: pre; }
 .notif-card-dot { flex: none; width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--primary-graphic); }
