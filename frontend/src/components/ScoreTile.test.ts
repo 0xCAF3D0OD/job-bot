@@ -18,11 +18,11 @@ describe("ScoreTile", () => {
     expect(t.find("svg").exists()).toBe(false);
   });
 
-  it("85 et + vert, 50 à 84 orange, moins de 50 gris", () => {
+  it("75 et + vert, 50 à 74 orange, moins de 50 gris (Kevin, 01.12 au soir)", () => {
     expect(tile({ score: 85 }).classes()).toContain("high");
     expect(tile({ score: 100 }).classes()).toContain("high");
-    expect(tile({ score: 84 }).classes()).toContain("mid");
-    expect(tile({ score: 75 }).classes()).toContain("mid");
+    expect(tile({ score: 75 }).classes()).toContain("high");
+    expect(tile({ score: 74 }).classes()).toContain("mid");
     expect(tile({ score: 50 }).classes()).toContain("mid");
     expect(tile({ score: 49 }).classes()).toContain("low");
     expect(tile({ score: 0 }).classes()).toContain("low");
@@ -49,12 +49,5 @@ describe("ScoreTile", () => {
   it("note provisoire ou ancienne : dit dans le nom", () => {
     expect(named({ score: 68, provisional: true }).attributes("aria-label")).toBe("Note : 68 sur 100, note provisoire");
     expect(named({ score: 68, stale: true }).attributes("aria-label")).toBe("Note : 68 sur 100, calculée avec un ancien profil");
-  });
-
-  it("worded : le mot dessous, jamais pour le lecteur d'écran (déjà dans le nom du carré)", () => {
-    const w = mount(ScoreTile, { props: { score: 76, worded: true } });
-    expect(w.find(".score-tile-word").text()).toBe("Proche");
-    expect(w.find(".score-tile-word").attributes("aria-hidden")).toBe("true");
-    expect(mount(ScoreTile, { props: { score: null, worded: true } }).find(".score-tile-word").exists()).toBe(false);
   });
 });

@@ -75,7 +75,8 @@ const chips = computed<Chip[]>(() => {
   if (o.applied_before) out.push({ text: `Déjà postulé ${sentDay(o.applied_before)}` });
   if (o.filter_reasons?.length) out.push({ text: o.filter_reasons[0]!, tone: "warn" });
   else if (doubts?.length)
-    out.push({ text: doubts.some((d) => d.kind === "scam") ? "Arnaque possible" : "À vérifier", tone: "warn", title: doubts.map((d) => d.text).join(" ") });
+    // « À vérifier » en neutre (Kevin, 01.12 au soir) ; « Arnaque possible » garde l'orange de l'avertissement.
+    out.push(doubts.some((d) => d.kind === "scam") ? { text: "Arnaque possible", tone: "warn", title: doubts.map((d) => d.text).join(" ") } : { text: "À vérifier", title: doubts.map((d) => d.text).join(" ") });
   // En mode sélection, la pastille orange « Offre expirée » de la planche CandidaturesSelection (§72q) ; hors de ce
   // mode, « Retirée » ne change pas.
   else if (o.expired_at && o.status !== "applied") out.push(props.checked === null ? { text: "Retirée", tone: "warn" } : { text: "Offre expirée", tone: "expired" });
