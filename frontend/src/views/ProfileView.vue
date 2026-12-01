@@ -34,7 +34,7 @@ const create = computed(() => (route.query.nouveau ? (page.value?.kind ?? null) 
 
 <template>
   <!-- Lot 18 (§10.5) : sur ordinateur, toute la page sur le fond des blocs. -->
-  <div class="page-blocks-wide">
+  <div :class="{ 'page-blocks-wide': wanted !== 'coordonnees' }">
     <template v-if="!page">
       <!-- Téléphone (ProfilTel) : « Mon profil » avec le retour au Compte, au-dessus de la même page. -->
       <header
@@ -56,7 +56,7 @@ const create = computed(() => (route.query.nouveau ? (page.value?.kind ?? null) 
     </template>
     <template v-else>
       <header
-        :class="['jobs-head', 'profile-subhead', { 'profile-topbar': narrow }]"
+        :class="['jobs-head', 'profile-subhead', { 'profile-topbar': narrow, 'profile-subhead-coord': wanted === 'coordonnees' }]"
         data-test="profile-subhead"
       >
         <RouterLink
@@ -66,15 +66,19 @@ const create = computed(() => (route.query.nouveau ? (page.value?.kind ?? null) 
           data-test="profile-back"
         >
           <AppIcon name="arrow-left" /><template v-if="!narrow">
-            Profil
+            {{ wanted === "coordonnees" ? "Mon profil" : "Profil" }}
           </template>
         </RouterLink>
         <h1>{{ page.title }}</h1>
       </header>
-      <section class="band profile-page">
+      <section
+        class="band profile-page"
+        :class="{ 'profile-page-plain': wanted === 'coordonnees' }"
+      >
         <div class="container">
-          <!-- La jauge, comme sur chaque onglet d'avant ; elle annonce aussi que la page est prête. -->
-          <ProfileGauge />
+          <!-- La jauge, comme sur chaque onglet d'avant ; elle annonce aussi que la page est prête. Coordonnées n'en a plus
+               (planches du 1.12, décision de Kevin : doublon avec « 4 réponses sur 5 » ; la jauge reste dans Mon profil). -->
+          <ProfileGauge v-if="wanted !== 'coordonnees'" />
           <div
             v-if="wanted === 'coordonnees'"
             class="narrow-block"
@@ -94,3 +98,15 @@ const create = computed(() => (route.query.nouveau ? (page.value?.kind ?? null) 
     </template>
   </div>
 </template>
+
+<style>
+/* Coordonnées sur ordinateur (planches CoordonneesOrdinateur* du 1.12.2026) : colonne de 880 centrée sur le fond de la
+   page, « ← Mon profil », titre 34/40, 20 entre les blocs, formulaire de 640. */
+.band.profile-page-plain { padding-top: var(--space-2); border-top: 0; }
+@media (min-width: 600px) {
+  .jobs-head.profile-subhead.profile-subhead-coord { width: min(880px, 100% - 2 * var(--space-6)); max-width: none; box-sizing: border-box; margin: 0 auto; padding: var(--space-6) 0 0; gap: var(--space-5); }
+  .jobs-head.profile-subhead-coord h1 { margin: 0; line-height: calc(var(--space-8) + var(--space-2)); }
+  .band.profile-page-plain { padding-top: 0; border-top: 0; }
+  .profile-page-plain > .container { width: min(880px, 100% - 2 * var(--space-6)); max-width: none; margin: 0 auto; padding: var(--space-5) 0 var(--space-12); }
+}
+</style>

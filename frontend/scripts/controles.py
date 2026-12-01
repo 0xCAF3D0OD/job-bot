@@ -46,7 +46,9 @@ AUDIT = r"""(tolerance) => {
   // n'est pas un bouton d'une rangée, même avec le « ⋯ » dans le coin (maquette Candidatures, 5.11).
   // La photo du Profil (.profile-head-image, 64 px sur téléphone, maquette ProfilTel) est une image qu'on
   // touche pour la changer, pas un bouton de la rangée de « Modifier ».
-  const sel = 'button:not(.capsule-zone):not(.link):not([role=menuitem]):not(.tile-open):not(.offer-line-title):not(.profile-head-image), '
+  // Une action posée dans un champ (.field-action, « Confirmer » ou « Renvoyer » dans l'E-mail, règle des messages de
+  // Kevin du 1.12.2026, point 1) fait partie du champ, pas d'une rangée de boutons à côté de lui.
+  const sel = 'button:not(.capsule-zone):not(.link):not([role=menuitem]):not(.tile-open):not(.offer-line-title):not(.profile-head-image):not(.field-action), '
     + 'select, .segmented, a.button-link, input:not([type=checkbox]):not([type=radio])'
     + ':not([type=range]):not([type=hidden]):not([type=file])';
   const skip = '.topbar, .tab-bar, .side-panel, .bell-panel, .account-panel, '

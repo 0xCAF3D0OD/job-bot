@@ -5,10 +5,72 @@ import IdentityForm from "./IdentityForm.vue";
 
 const GET = vi.fn();
 vi.mock("../api/client", () => ({
-  api: { GET: (...a: unknown[]) => GET(...a), PUT: vi.fn() },
+  api: { GET: (...a: unknown[]) => GET(...a), PUT: vi.fn(), POST: vi.fn() },
   QUIET: { headers: { "X-Jobbot-Quiet": "1" } },
 }));
 afterEach(() => vi.resetAllMocks());
+
+function withEmail(status: string) {
+  GET.mockImplementation((path: string) =>
+    Promise.resolve({
+      data:
+        path === "/api/identity"
+          ? { name: "Camille Exemple", street: "Rue 1", postcode: "1020", city: "Renens", phone: null, email: "camille@example.ch", email_status: status }
+          : path === "/api/documents"
+            ? []
+            : null,
+    }),
+  );
+}
+
+describe("IdentityForm, état de l’adresse (paquet etats_email_v2 du 1.12.2026, règle des messages de Kevin)", () => {
+  it("à confirmer : « Confirmer » dans le champ, puis « Renvoyer » et le toast, puis l’encart orange de la limite", async () => {
+    vi.useFakeTimers();
+    withEmail("unconfirmed");
+    const { api } = await import("../api/client");
+    const post = vi.mocked(api.POST);
+    post.mockResolvedValueOnce({ response: { ok: true, status: 204 } } as never);
+    post.mockResolvedValueOnce({ response: { ok: false, status: 429 } } as never);
+    const wrapper = mount(IdentityForm);
+    await flushPromises();
+    const send = () => wrapper.find("[data-test=identity-email-send]");
+    expect(send().text()).toBe("Confirmer l’adresse e-mail");
+    await send().trigger("click");
+    await flushPromises();
+    expect(post).toHaveBeenCalledWith("/api/identity/email/confirmation", expect.anything());
+    expect(send().text()).toBe("Renvoyer l’adresse e-mail");
+    const toast = wrapper.find("[data-test=identity-toast]");
+    expect(toast.attributes("role")).toBe("status");
+    expect(toast.text()).toBe("Lien envoyé · Regarde tes e-mails");
+    vi.advanceTimersByTime(4000);
+    await flushPromises();
+    expect(wrapper.find("[data-test=identity-toast]").exists()).toBe(false);
+    await send().trigger("click");
+    await flushPromises();
+    expect(send().exists()).toBe(false);
+    const limit = wrapper.find("[data-test=identity-email-limit]");
+    expect(limit.attributes("role")).toBe("status");
+    expect(limit.text()).toBe("Limite d’envoi atteinte. Nouvel essai possible dans 1 heure.");
+    vi.useRealTimers();
+  });
+
+  it("confirmée : « Confirmée » dans le champ, sans action ; caché pendant qu’on change l’adresse", async () => {
+    withEmail("confirmed");
+    const wrapper = mount(IdentityForm);
+    await flushPromises();
+    expect(wrapper.find("[data-test=identity-email-state]").text()).toBe("Confirmée");
+    expect(wrapper.find("[data-test=identity-email-send]").exists()).toBe(false);
+    await wrapper.find("[data-test=identity-email]").setValue("autre@example.ch");
+    expect(wrapper.find("[data-test=identity-email-state]").exists()).toBe(false);
+  });
+
+  it("sans adresse : rien", async () => {
+    withEmail("none");
+    const wrapper = mount(IdentityForm);
+    await flushPromises();
+    expect(wrapper.find("[data-test=identity-email-state]").exists()).toBe(false);
+  });
+});
 
 describe("IdentityForm", () => {
   it("charge et enregistre les coordonnées", async () => {
@@ -77,14 +139,12 @@ describe("IdentityForm", () => {
       "camille@example.ch",
     ]);
     expect(put).not.toHaveBeenCalled();
-    // Le bloc compte les champs réellement repris, chacun porte « Du CV » (PR 23) ; le nom saisi n'en a pas.
-    expect(wrapper.find("[data-test=identity-from-cv]").text()).toContain("4 champs repris de ton CV");
-    expect(wrapper.find("[data-test=identity-from-cv]").text()).toContain("Vérifie-les puis enregistre. Rien n’est enregistré avant.");
-    const badges = () => wrapper.findAll(".form-field-badge").map((b) => b.element.closest("label")?.textContent?.replace("Du CV", "").trim());
-    expect(badges()).toEqual(["E-mail", "Rue et numéro", "NPA", "Localité"]);
+    // L'encart doux suffit : plus de marque « Du CV » à côté des libellés (planches du 1.12, décision de Kevin).
+    expect(wrapper.find("[data-test=identity-from-cv]").text()).toBe("Pré-rempli depuis ton CV · Vérifie avant d’enregistrer.");
+    expect(wrapper.find(".form-field-badge").exists()).toBe(false);
     // Une marque part dès que la valeur proposée est effacée.
     await wrapper.find("[data-test=identity-city]").setValue("");
-    expect(wrapper.find("[data-test=identity-from-cv]").text()).toContain("3 champs repris");
+    expect(wrapper.find("[data-test=identity-from-cv]").text()).toBe("Pré-rempli depuis ton CV · Vérifie avant d’enregistrer.");
     expect(wrapper.text()).toContain("Pour tes lettres et formulaires. Jamais envoyées à l’IA.");
     // « Annuler » vide les valeurs proposées et non enregistrées.
     const cancel = wrapper.findAll("button").find((b) => b.text() === "Annuler");
@@ -113,7 +173,7 @@ describe("IdentityForm", () => {
     const wrapper = mount(IdentityForm);
     await flushPromises();
     expect(wrapper.find<HTMLInputElement>("[data-test=identity-email]").element.value).toBe("kevin@example.ch");
-    expect(wrapper.find("[data-test=identity-from-cv]").text()).toContain("2 champs repris de ton CV");
+    expect(wrapper.find("[data-test=identity-from-cv]").text()).toBe("Pré-rempli depuis ton CV · Vérifie avant d’enregistrer.");
     expect(wrapper.find("[data-test=identity-email]").element.closest(".form-field")?.querySelector(".form-field-badge")).toBeNull();
     for (const [field, mode] of [["name", "name"], ["email", "email"], ["street", "street-address"], ["postcode", "postal-code"], ["city", "address-level2"], ["phone", "tel"]]) {
       expect(wrapper.find(`[data-test=identity-${field}]`).attributes("autocomplete")).toBe(mode);
@@ -231,7 +291,7 @@ describe("IdentityForm, « Pour les formulaires de candidature » (récapitulati
     const bar = section.find("[role=progressbar]");
     expect([bar.attributes("aria-valuenow"), bar.attributes("aria-valuemax")]).toEqual(["4", "5"]);
     expect(bar.findAll("span.on")).toHaveLength(4);
-    expect(section.text()).toContain("jobA1 te les donne prêtes à copier quand un formulaire les demande.");
+    expect(section.text()).not.toContain("jobA1 te les donne prêtes à copier");
     const rows = section.findAll("li button");
     expect(rows.map((r) => r.find(".identity-answer-label").text())).toEqual([
       "Profil LinkedIn", "Permis de travail", "Disponible dès", "Délai de préavis", "Prétentions salariales", "Site ou portfolio",
