@@ -24,6 +24,7 @@ import { useJobA1Extension } from "../composables/useJobA1Extension";
 import { usePhone } from "../composables/usePhone";
 import { offerUndo } from "../composables/useUndo";
 import { companyPlace, rateText, remoteText, scoreWord } from "../format";
+import { rateLabel } from "../searchCriteria";
 import { whyLine } from "../whyLine";
 import { displayTitle } from "../offerTitle";
 
@@ -640,16 +641,22 @@ const sortSummary = computed(() => {
   if (!offers.value.length) return "Tes premières offres arrivent après la prochaine collecte.";
   return parts.length ? `${parts.join(", ")}.` : "";
 });
+const LEVEL_RANK = ["native", "fluent", "notions"];
+// Toutes les langues renseignées, « (notions) » après celles au niveau Notions (audit du 1.12.2026, bug 17 : l'allemand
+// en Notions manquait).
 const spokenLanguages = computed(() =>
   Object.entries(levelsForm.value?.levels ?? languageLevels.value ?? criteria.value?.language_levels ?? {})
-    .filter(([, level]) => level === "fluent" || level === "native")
-    .map(([name]) => languageLabel(name).toLowerCase())
+    .filter(([, level]) => level !== "unknown")
+    // La langue maternelle d'abord, puis Courant, puis Notions (sort garde l'ordre enregistré à niveau égal).
+    .sort(([, a], [, b]) => LEVEL_RANK.indexOf(a) - LEVEL_RANK.indexOf(b))
+    .map(([name, level]) => `${languageLabel(name).toLowerCase()}${level === "notions" ? " (notions)" : ""}`)
     .join(", "),
 );
-// Les valeurs par défaut (O1), en une ligne.
+// Ce qui a été réglé et les valeurs par défaut (O1), en une ligne. Le taux est celui choisi à la question 3 (audit du
+// 1.12.2026, bug 17 : « peu importe » était écrit en dur depuis que le taux est demandé).
 const defaults = computed(() =>
   [
-    "Taux : peu importe",
+    `Taux : ${rate.value === null ? "peu importe" : rateLabel(rate.value)}`,
     `Langues : ${spokenLanguages.value || "à renseigner dans Profil"}`,
     "Télétravail : accepté depuis la Suisse",
     ...(orp.value ? [`Remise ORP : le ${DUE_DAY}`] : []),
