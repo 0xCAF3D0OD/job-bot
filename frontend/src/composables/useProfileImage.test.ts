@@ -21,7 +21,7 @@ import { forgetProfileImage, useProfileImage } from "./useProfileImage";
 
 function signIn(username: string): void {
   current = username;
-  useAuth().me.value = { authenticated: true, username, setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done", demo: false };
+  useAuth().me.value = { authenticated: true, username, setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done", orp_followed: true, demo: false };
 }
 
 // Incident du 2026-11-09 : un compte créé après celui de Kevin, sur le même navigateur, affichait son nom, sa

@@ -55,6 +55,8 @@ const props = defineProps<{
   orpBusy: boolean;
   /** Le rappel des justificatifs à remettre (§57 du 17.11) : posé seulement quand un mois est à remettre. */
   reminder?: { month: string; due: string; late: boolean; to: RouteLocationRaw } | null;
+  /** Pas suivi par un ORP (Kevin, 1.12, bug 21) : pas de feuille ORP. */
+  noOrp?: boolean;
 }>();
 const emit = defineEmits<{ "orp-check": [checked: boolean] }>();
 
@@ -88,7 +90,7 @@ const headerHeight = () => document.querySelector(".topbar")?.getBoundingClientR
 const present = () => ORDER.filter((key) => sheets[key]);
 // La place de chaque feuille dans la pile : 0, 1, 2, 3 (les feuilles absentes ne comptent pas).
 const rank = computed(() => {
-  const list = ORDER.filter((key) => (key === "todo" ? props.tasks.length : key === "top" ? props.top.length : key === "sort" ? props.toSort.length : true));
+  const list = ORDER.filter((key) => (key === "todo" ? props.tasks.length : key === "top" ? props.top.length : key === "sort" ? props.toSort.length : !props.noOrp));
   return Object.fromEntries(list.map((key, i) => [key, i])) as Partial<Record<Sheet, number>>;
 });
 const setSheet = (key: Sheet) => (el: unknown) => {
@@ -273,6 +275,7 @@ const sheetStyle = (key: Sheet) => ({ "--home-rank": String(rank.value[key] ?? 0
     </section>
 
     <section
+      v-if="!noOrp"
       :ref="setSheet('orp')"
       :class="sheetClass('orp')"
       :style="sheetStyle('orp')"

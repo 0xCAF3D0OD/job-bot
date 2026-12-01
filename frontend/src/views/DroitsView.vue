@@ -9,7 +9,9 @@ import DroitsDetail from "../components/DroitsDetail.vue";
 import DroitsExportSheet from "../components/DroitsExportSheet.vue";
 import DroitsPreparedSheet from "../components/DroitsPreparedSheet.vue";
 import DroitsSituationForm from "../components/DroitsSituationForm.vue";
+import EmptyState from "../components/EmptyState.vue";
 import { useAssistant } from "../composables/useAssistant";
+import { useAuth } from "../composables/useAuth";
 import { usePhone } from "../composables/usePhone";
 import {
   endLabel,
@@ -38,6 +40,9 @@ const assistant = useAssistant();
 
 const droits = ref<Droits | null>(null);
 const failed = ref(false);
+// Sans ORP (Kevin, 1.12, bug 21 de l'audit) : l'état vide commun à la place des droits, sans export.
+const { me } = useAuth();
+const orpFollowed = computed(() => me.value?.orp_followed !== false);
 const advisor = ref<string | null>(null);
 const name = ref<string | null>(null);
 const question = ref("");
@@ -62,6 +67,7 @@ const subTitle = computed(() => (situationOpen.value ? "Ta situation" : (topic.v
 const searchesLink = computed(() => (phone.value ? "/bilan/orp" : "/bilan"));
 
 async function load(): Promise<void> {
+  if (!orpFollowed.value) return;
   const { data } = await api.GET("/api/droits");
   if (!data) {
     failed.value = true;
@@ -71,6 +77,7 @@ async function load(): Promise<void> {
   droits.value = data;
 }
 onMounted(async () => {
+  if (!orpFollowed.value) return;
   // Le nom de la conseillère ou du conseiller (Ton nom sur la feuille, §70) et ton nom, pour les messages préparés ;
   // chargés avec la page, pour qu'une action ouverte depuis l'Assistant les ait déjà.
   const [sheet, who, page] = await Promise.all([
@@ -273,6 +280,12 @@ function act(key: string): void {
       </div>
     </template>
 
+    <EmptyState
+      v-if="!orpFollowed"
+      title="Ces droits concernent les personnes inscrites à l’ORP"
+      scene="groupe"
+      data-test="droits-sans-orp"
+    />
     <p
       v-if="failed"
       class="droits-error"

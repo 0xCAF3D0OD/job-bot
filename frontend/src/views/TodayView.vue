@@ -474,6 +474,7 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
 <template>
   <HomePhone
     v-if="phone && today"
+    :no-orp="today.orp_followed === false"
     :name="firstName || null"
     :first-day="starting"
     :month="today.month"
@@ -784,7 +785,9 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
     </div>
 
     <aside class="aj-side">
+      <!-- Sans ORP (Kevin, 1.12, bug 21 de l'audit) : pas de bande ORP. -->
       <section
+        v-if="today?.orp_followed !== false"
         class="aj-orp"
         aria-labelledby="aj-orp-title"
         data-test="orp-month"

@@ -28,7 +28,7 @@ describe("routes réservées (docs/18 §1)", () => {
   });
 
   it("connecté : la page de connexion renvoie vers l’application", async () => {
-    useAuth().me.value = { authenticated: true, username: "camille", setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done", demo: false };
+    useAuth().me.value = { authenticated: true, username: "camille", setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done", orp_followed: true, demo: false };
     // Sur téléphone : la page Compte existe (sur ordinateur, voir le test suivant).
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("max-width"), addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     const { router } = await import("./router");
@@ -98,7 +98,7 @@ describe("routes réservées (docs/18 §1)", () => {
   });
 
   it("ordinateur : pas de page Compte, /compte ouvre le panneau « Mon compte » (prompt du 10 novembre, PR 20)", async () => {
-    useAuth().me.value = { authenticated: true, username: "camille", setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done", demo: false };
+    useAuth().me.value = { authenticated: true, username: "camille", setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done", orp_followed: true, demo: false };
     vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     const { router } = await import("./router");
     const { accountMenuRequest } = await import("./composables/useAccountMenu");
@@ -123,7 +123,7 @@ describe("accueil d’un nouveau compte (docs/66 §4)", () => {
       setup_needed: false,
       auth_enabled: true,
       is_owner: false,
-      welcome: "pending",
+      welcome: "pending", orp_followed: true,
       demo: false,
     };
     const { router } = await import("./router");
@@ -144,7 +144,7 @@ describe("demander un compte (docs/102)", () => {
     await router.push("/inscription");
     expect(router.currentRoute.value.name).toBe("signup");
     await router.push("/la-plateforme");
-    useAuth().me.value = { authenticated: true, username: "camille", setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done", demo: false };
+    useAuth().me.value = { authenticated: true, username: "camille", setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done", orp_followed: true, demo: false };
     await router.push("/inscription");
     expect(router.currentRoute.value.fullPath).toBe("/aujourdhui");
   });
