@@ -187,20 +187,39 @@ describe("DroitsView", () => {
     wrapper.unmount();
   });
 
-  it("« Une question » écrit la question dans l'Assistant sans l'envoyer ; le champ du bas la pose", async () => {
+  it("« Une question » écrit la question dans l'Assistant sans l'envoyer ; le champ du bas la pose ; sur téléphone, la page Assistant s'ouvre", async () => {
     const assistant = useAssistant();
-    const { wrapper } = await mountView("/compte/droits/maladie");
+    const { wrapper, router } = await mountView("/compte/droits/maladie");
     await wrapper.find("[data-test=droits-question]").trigger("click");
+    await flushPromises();
     expect(assistant.prefill.value).toBe("Tes droits, maladie : ");
     expect(assistant.pending.value).toBeNull();
+    // La page est sans en-tête sur téléphone, l'Assistant n'y est pas chargé : la question attend sur sa page.
+    expect(router.currentRoute.value.path).toBe("/assistant");
     assistant.prefill.value = null;
     wrapper.unmount();
     const home = await mountView();
     await home.wrapper.find("[data-test=droits-ask]").setValue("J’ai droit à des vacances ?");
     await home.wrapper.find(".droits-ask").trigger("submit");
+    await flushPromises();
     expect(assistant.pending.value).toBe("J’ai droit à des vacances ?");
+    expect(home.router.currentRoute.value.path).toBe("/assistant");
     assistant.pending.value = null;
     home.wrapper.unmount();
+  });
+
+  it("sur ordinateur, « Une question » ferme l'îlot du détail et ouvre le panneau de l'Assistant sur la page", async () => {
+    phone.value = false;
+    const assistant = useAssistant();
+    const { wrapper, router } = await mountView("/compte/droits/maladie");
+    await wrapper.find("[data-test=droits-question]").trigger("click");
+    await flushPromises();
+    expect(assistant.prefill.value).toBe("Tes droits, maladie : ");
+    expect(assistant.open.value).toBe(true);
+    expect(router.currentRoute.value.path).toBe("/compte/droits");
+    assistant.prefill.value = null;
+    assistant.open.value = false;
+    wrapper.unmount();
   });
 
   it("Exporter tes droits : le PDF est fait sur l'appareil, aucune requête pendant l'export, puis le seul compteur sans cookie", async () => {
