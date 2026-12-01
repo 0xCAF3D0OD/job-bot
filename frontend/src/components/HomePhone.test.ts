@@ -92,11 +92,12 @@ describe("L’Accueil du téléphone (AccueilV2, §40 du 17.11)", () => {
     expect(view.find("[data-test=home-band-offers]").exists()).toBe(false);
   });
 
-  it("sans titre à la main : le début du titre, ou « Bonjour » ; l’accroche du premier jour", () => {
+  it("sans titre à la main : le début du titre, ou « Bonjour » ; plus d’accroche le premier jour (audit du 1.12)", () => {
     expect(home({ title: { lines: [], lead: "1 candidature", hand: "à envoyer.", sub: "" } }).get("h1").text()).toBe("1 candidature à envoyer.");
     const first = home({ firstDay: true, name: null, title: { lines: [], lead: "", hand: "", sub: "" } });
     expect(first.get("h1").text()).toBe("Bonjour.");
-    expect(first.get("[data-test=home-tagline]").text()).toBe("Moins chercher,plus vivre.");
+    expect(first.find("[data-test=home-tagline]").exists()).toBe(false);
+    expect(first.text()).not.toContain("plus vivre");
   });
 
   it("un jour de repos : « Si tu veux avancer »", () => {

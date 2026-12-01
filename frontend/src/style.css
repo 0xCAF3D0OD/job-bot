@@ -2521,7 +2521,7 @@ button.secondary.danger, button.secondary.danger:hover:not(:disabled) { color: v
    sous les panneaux et les écrans plein écran ; ce qui était fixé en bas monte au-dessus. */
 /* La position du creux, animable (le creux glisse d'un onglet à l'autre). */
 @property --notch-x { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
-@keyframes tab-round-in { from { transform: scale(0.6); opacity: 0; } }
+@keyframes tab-round-in { from { transform: scale(0.6); } }
 .tab-bar { display: none; }
 @media (max-width: 820px) {
   /* La barre du bas (docs/139, D1, D4) : 84 px de haut (--nav-height), sur la carte (--surface), un filet en haut.
