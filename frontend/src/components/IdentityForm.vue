@@ -526,9 +526,9 @@ const markedCount = computed(() => FROM_CV.filter(marked).length);
 /* Paquet etats_email_v2 du 1.12.2026 : l'état de l'e-mail à droite dans le champ (cible de 44, texte 15 gras) ; encart doux
    (beige, icône info) et encart orange (bordure) de 12/16 de marge, coins de 16, texte 15/21 ; toast noir de 4 s. */
 .identity-pair .form-field-box input[type=email] { padding-right: calc(var(--space-8) * 4 + var(--space-1)); }
-.identity-email-state { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; height: 2.75rem; }
-.identity-email-state button { height: 2.75rem; padding: 0 calc(var(--space-1) * 2.5); border: 0; background: transparent; font: inherit; font-size: var(--font-label); font-weight: var(--weight-bold); color: var(--primary-text); cursor: pointer; }
-.identity-email-confirmed { display: flex; align-items: center; gap: calc(var(--space-1) * 1.5); padding: 0 calc(var(--space-1) * 2.5); font-size: var(--font-label); font-weight: var(--weight-bold); color: var(--success); }
+.identity-email-state { position: absolute; right: var(--space-2); top: 50%; transform: translateY(-50%); display: flex; align-items: center; height: 2.75rem; }
+.identity-email-state button { height: 2.75rem; padding: 0 var(--space-2); border: 0; background: transparent; font: inherit; font-size: var(--font-label); font-weight: var(--weight-bold); color: var(--primary-text); cursor: pointer; }
+.identity-email-confirmed { display: flex; align-items: center; gap: calc(var(--space-1) * 1.5); padding: 0 var(--space-2); font-size: var(--font-label); font-weight: var(--weight-bold); color: var(--success); }
 .identity-email-confirmed > svg { width: var(--space-4); height: var(--space-4); }
 .identity-info, .identity-warning { margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--space-4); font-size: var(--font-label); line-height: 1.4em; }
 .identity-info { display: flex; align-items: flex-start; gap: calc(var(--space-1) * 2.5); background: var(--info-soft-bg); color: var(--info-soft-text); }
