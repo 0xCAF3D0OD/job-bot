@@ -6,7 +6,7 @@ import type { Offer } from "../api/client";
 import { dateInList, sentDay } from "../dates";
 import { rateText, remoteText } from "../format";
 import ListCard from "./ListCard.vue";
-import ScoreRing from "./ScoreRing.vue";
+import ScoreTile from "./ScoreTile.vue";
 import { usePlan } from "../composables/usePlan";
 import { useProfileEmpty } from "../composables/useProfileEmpty";
 import { usePhone } from "../composables/usePhone";
@@ -62,12 +62,11 @@ const chips = computed<Chip[]>(() => {
   const agency = !!o.agency;
   if (agency) out.push({ text: "Agence", tone: "agency", title: "Agence de placement : elle recrute pour un client dont le nom n’est pas donné." });
   const doubts = agency ? o.doubts?.filter((d) => d.kind !== "hidden_employer") : o.doubts;
-  // §21 du 15 novembre (ordinateur ; téléphone, Kevin 15.11) : sans note, la pastille neutre « Pas encore notée » en
-  // tête (le cercle vide est à droite). Sans profil, « Profil à compléter » le dit à sa place.
+  // Sans profil, « Profil à compléter » dit pourquoi l'offre n'est pas notée.
   // Une offre écartée pendant la visite reste à sa place avec cette pastille (K5, Kevin le 17.11).
   if (setAside.value || o.status === "ignored") out.push({ text: "Écartée" });
   else if (noScore.value) out.push({ text: "Pas de note" });
-  else if (unscored.value && !profileEmpty.value) out.push({ text: "Pas encore notée" });
+  // « Pas encore notée » n'est plus une pastille : le carré « ? » le dit déjà (score sobre, Kevin le 01.12).
   // « Gardée » (décision de Kevin du 11 novembre : le libellé de l'état `later`, partout), en tête, avec le
   // marque-page orange (planche CandidaturesOrdinateurB du 13.11).
   if (o.status === "later") out.push({ text: "Gardée", tone: "kept" });
@@ -175,78 +174,55 @@ watch([chips, phone], () => void fit());
       >+{{ chips.length - fits }}</span>
     </template>
     <template #end>
-      <svg
-        v-if="unscored && !setAside"
-        class="score-ring score-unrated"
-        viewBox="0 0 100 100"
-        role="img"
-        :aria-label="unratedLabel"
-        :title="noScore ? 'Pas de note' : profileEmpty || offer.summary_role ? 'Pas de note : ton profil est vide' : reached('score') ? 'Pas encore notée : les offres notées du mois sont utilisées' : 'Pas encore notée, à noter'"
-        data-test="score"
-      ><circle
-        cx="50"
-        cy="50"
-        r="42"
-        fill="none"
-        stroke-width="8"
-        stroke-dasharray="12 9.99"
-      /><path
-        d="M38 50H62"
-        stroke-width="8"
-        stroke-linecap="round"
-      /></svg>
-      <ScoreRing
-        v-else-if="!unscored"
-        worded
-        :score="offer.score ?? null"
-        :pending="profileEmpty || offer.summary_role ? 'Pas de note : ton profil est vide' : reached('score') ? 'Pas encore notée : les offres notées du mois sont utilisées' : 'Pas encore notée, à noter'"
+      <!-- Score sobre (Kevin, 01.12) : le carré de la note, ou le carré « ? » en pointillés sans note. -->
+      <ScoreTile
+        v-if="!setAside"
+        :score="unscored ? null : (offer.score ?? null)"
+        :unrated-label="unratedLabel"
+        :pending="noScore ? 'Pas de note' : profileEmpty || offer.summary_role ? 'Pas de note : ton profil est vide' : reached('score') ? 'Pas encore notée : les offres notées du mois sont utilisées' : 'Pas encore notée, à noter'"
         :stale="offer.score_stale"
+        :provisional="!offer.description && !offer.spontaneous && !unscored"
       />
     </template>
   </ListCard>
 </template>
 
 <style>
-/* L'anneau de 48 px et son mot en 12 px gras (maquette) ; sans note, « Pas encore notée » sur deux lignes. */
-.list-card-end .score-ring { width: 3rem; height: 3rem; font-size: var(--font-body); }
-.list-card-end .score-ring-worded { gap: var(--card-2); }
-/* Du texte : le gris secondaire (6,3:1 sur la carte), jamais --faint, réservé à ce qui n’est pas du texte. */
-.list-card-end .score-pending { font-weight: var(--weight-bold); color: var(--text-secondary); }
+/* Score sobre (décision de Kevin du 01.12.2026, docs/decisions/2026-12-01-1515-score-sobre.md) : le carré de la note de
+   la taille de l'ancien anneau (48 px, 40 px sur ordinateur), seule couleur de la carte ; les pastilles neutres, seule
+   leur icône garde sa couleur ; le logo sans cadre ni fond, les initiales en gris 17 px. */
+.list-card-offer { --tile: 3rem; }
+.list-card-offer .list-card-end:has(.score-tile) { align-self: start; width: auto; }
 .list-card.expired:not(.list-card-check) { opacity: 0.6; }
+.list-card-offer > .list-card-chips > * { --chip-r8: 8px; border-radius: var(--chip-r8); }
+.list-card-offer > .list-card-chips > :not(.warn, .expired) { background: var(--chip-soft); color: var(--text-lead); font-weight: var(--weight-semibold); }
 /* « Offre expirée » en mode sélection (§72q) : l'orange de la pastille de la fiche (décision du 18.11, orange partout). */
 .list-card-chips > .expired { background: var(--orange-soft); color: var(--orange-text); font-weight: var(--weight-bold); }
-/* §21 du 15 novembre (ordinateur 40 px, téléphone 48 px) : sans note, un cercle vide en pointillés et un tiret. */
-.score-unrated circle { stroke: var(--linked-line); }
-.score-unrated path { stroke: var(--unrated-dash); }
-.list-card-chips > .kept { background: var(--peach-soft); color: var(--peach-text); font-weight: var(--weight-bold); }
 .chip-mark { flex: none; }
-.list-card-chips > .agency { background: var(--agency-bg); color: var(--agency-text); font-weight: var(--weight-bold); }
-/* Ordinateur, maquette du 14 novembre (§1 ; CandidaturesOrdinateurB) : l'anneau de 40 px en haut à droite, sans son
-   mot (il reste dans le nom de l'anneau, « Proche : 92 sur 100 », et dans la fiche) ; même marge de 16 px en haut et
-   à droite (ListCard). Les séparations prennent le fond de la carte, bleu pâle quand elle est choisie. */
+.list-card-offer > .list-card-chips > .agency .chip-mark { color: var(--agency-text); }
+.list-card-offer .list-card-logo { --logo-slot: 36px; --logo-img: 28px; --initials: 17px; width: var(--logo-slot); border: 0; border-radius: 0; background: none; }
+.list-card-offer .list-card-logo:not(.image) { background: none; border: 0; color: var(--text-secondary); font-size: var(--initials); font-weight: var(--weight-heavy); }
+.list-card-offer .list-card-logo.image img { width: var(--logo-img); height: var(--logo-img); }
 @media (min-width: 1024px) {
-  .list-card-end .score-ring { width: 2.5rem; height: 2.5rem; }
-  .list-card-end:has(.score-ring) { align-self: start; width: auto; }
-  .list-card-end .score-ring-word { display: none; }
+  .list-card-offer { --tile: 2.5rem; }
   .list-card[aria-current="true"] { --ring-gap: var(--selected-bg); }
 }
-/* Téléphone, maquette du 14 novembre (Candidatures, §1) : logo, poste et « entreprise · lieu », l'anneau de 48 px en haut à
-   droite sans son mot (il reste dans le nom de l'anneau et dans la fiche), à 20 px du haut et de la droite comme de la
-   gauche (marge de 20 px, trait de 1 px --line) ; les puces sur toute la largeur dessous, à 8 px, 6 px entre elles. */
+/* Téléphone (planche Candidatures du 01.12) : 20 px de marge, trait de 1 px #ECE9E1 (#38322B en sombre), coins de 20 px,
+   ombre très légère en clair ; le carré en haut à droite ; les pastilles sur toute la largeur dessous, à 8 px, 6 px
+   entre elles. */
 @media (max-width: 820px) {
   .list-card.list-card-offer {
- --offer-19: 19px; --offer-18: 18px; --offer-2: 2px; --offer-3: 3px; --offer-r: 6px;
+ --offer-19: 19px; --offer-18: 18px; --offer-2: 2px; --offer-3: 3px; --offer-r: 20px;
     grid-template-areas: "logo text end" "chips chips chips"; row-gap: var(--space-2); height: auto;
-    padding: var(--offer-19); border: 1px solid var(--line);
+    padding: var(--offer-19); border: 1px solid var(--list-card-line); border-radius: var(--offer-r); box-shadow: var(--list-card-shadow);
   }
   .list-card.list-card-offer[aria-current="true"] { padding: var(--offer-18); }
   .list-card-offer .list-card-text { align-self: center; gap: var(--offer-2); }
-  .list-card-offer .list-card-end:has(.score-ring) { align-self: start; justify-self: end; align-items: flex-end; width: auto; margin: calc(-1 * var(--offer-2)) calc(-1 * var(--offer-2)) 0 0; }
-  .list-card-offer .list-card-end .score-ring-word { display: none; }
-  .list-card-offer .list-card-end .score-ring-wrap { justify-items: end; padding: 0; }
+  .list-card-offer .list-card-end:has(.score-tile) { justify-self: end; align-items: flex-end; }
   .list-card-offer > .list-card-chips { margin-top: 0; }
-  .list-card-offer > .list-card-chips > * { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--offer-3) var(--space-2); border-radius: var(--offer-r); line-height: normal; }
-  .list-card-offer > .list-card-chips > :not(.peach, .blue, .green, .warn, .kept, .agency, .expired) { color: var(--text-lead); }
-  .list-card-offer > .list-card-chips > .more { font-weight: var(--weight-bold); }
+  .list-card-offer > .list-card-chips > * { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--offer-3) var(--space-2); line-height: normal; }
+  .list-card-offer > .list-card-chips > .more { font-weight: var(--weight-semibold); }
 }
+/* « +N » : sans la marge de 20 px de la classe globale .more, qui étirait la rangée et toutes ses pastilles à 40 px. */
+.list-card-offer > .list-card-chips > .more { margin-top: 0; }
 </style>
