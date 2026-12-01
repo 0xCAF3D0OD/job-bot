@@ -13,6 +13,7 @@ import { scoreWord } from "../format";
 //   raison précise, `pending`, au survol). La pastille « Pas encore notée » de la carte disparaît (une information une
 //   fois par carte).
 // `worded` : le mot de la note dessous (« Proche », « À creuser »…), dans la couleur du carré.
+// `unratedLabel` : le nom du carré « ? » quand l'offre ne sera pas notée (« Pas de note »).
 // `provisional` et `stale` : la note est dite provisoire ou calculée avec un ancien profil, dans le nom seulement.
 const props = defineProps<{
   score: number | null;
@@ -20,6 +21,7 @@ const props = defineProps<{
   stale?: boolean;
   worded?: boolean;
   provisional?: boolean;
+  unratedLabel?: string;
 }>();
 
 const value = computed(() =>
@@ -32,10 +34,10 @@ const tone = computed<TileTone | null>(() =>
 const word = computed(() => (value.value === null ? null : scoreWord(value.value).word));
 const label = computed(() =>
   value.value === null
-    ? "Pas encore notée"
+    ? (props.unratedLabel ?? "Pas encore notée")
     : `Note : ${value.value} sur 100${props.provisional ? ", note provisoire" : ""}${props.stale ? ", calculée avec un ancien profil" : ""}`,
 );
-const title = computed(() => (value.value === null ? (props.pending ?? "Pas encore notée") : label.value));
+const title = computed(() => (value.value === null ? (props.pending ?? label.value) : label.value));
 </script>
 
 <template>

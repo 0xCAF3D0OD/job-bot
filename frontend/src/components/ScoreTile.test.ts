@@ -39,6 +39,10 @@ describe("ScoreTile", () => {
     expect(t.attributes("title")).toBe("Pas encore notée : les offres notées du mois sont utilisées");
   });
 
+  it("note impossible : le carré « ? » porte le nom donné (« Pas de note »)", () => {
+    expect(tile({ score: null, unratedLabel: "Pas de note" }).attributes("aria-label")).toBe("Pas de note");
+  });
+
   it("note provisoire ou ancienne : dit dans le nom", () => {
     expect(tile({ score: 68, provisional: true }).attributes("aria-label")).toBe("Note : 68 sur 100, note provisoire");
     expect(tile({ score: 68, stale: true }).attributes("aria-label")).toBe("Note : 68 sur 100, calculée avec un ancien profil");
