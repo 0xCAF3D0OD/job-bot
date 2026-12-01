@@ -6,6 +6,7 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
 from jobbot import welcome
+from jobbot.alerts import service as alerts_service
 from jobbot.collect import public_search
 from jobbot.runtime import Runtime
 
@@ -80,6 +81,9 @@ async def save_welcome(request: Request, body: WelcomeIn) -> WelcomeOut:
     runtime = _runtime(request)
     async with runtime.sessionmaker.begin() as session:
         value = await welcome.save(session, body.model_dump(exclude_none=True))
+        # Les recherches proposées suivent les postes tant qu'aucune alerte n'existe (bug 9).
+        if not runtime.settings.demo:
+            await alerts_service.propose(session)
     if body.done and not runtime.settings.demo:
         # Les premières offres (docs/104, 0.80.0) : la recherche publique de jobup, une fois.
         await public_search.request(runtime, first_only=True)

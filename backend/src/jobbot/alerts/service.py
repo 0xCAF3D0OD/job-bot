@@ -149,25 +149,69 @@ def is_canton(value: str) -> bool:
     return len(value) == 2 and value.isalpha() and value.isupper()
 
 
-async def propose(session: AsyncSession) -> None:
-    """Une seule fois : chaque recherche du métier (ou mot-clé de « Mon domaine ») avec chaque
-    lieu de « Ce que je cherche » (au plus 8)."""
-    if await session.scalar(select(Setting.value).where(Setting.key == PROPOSED_KEY)):
-        return
-    # Les recherches du métier (docs/121 §B, docs/122) et les postes du CV ; à défaut,
-    # « Mon domaine », comme avant.
+async def alert_exists(session: AsyncSession) -> bool:
+    """Une alerte existe dès que la personne a dit l'avoir créée sur un site, ou qu'un e-mail
+    d'alerte est arrivé : à partir de là, ses recherches ne changent plus en silence."""
+    if await session.scalar(select(AlertSetup.search_id).limit(1)) is not None:
+        return True
+    return await session.scalar(select(Search.id).where(received_alert()).limit(1)) is not None
+
+
+async def _wanted(session: AsyncSession) -> list[tuple[str, str | None]]:
+    """Chaque poste choisi (tel qu'écrit, le premier d'abord) avec chaque lieu de « Ce que je
+    cherche » (au plus 8) ; à défaut de poste ou de métier, « Mon domaine », comme avant."""
     keywords = await trades.searches_for(session) or (await domain.keywords(session))[:4]
     criteria = await load_criteria(session)
     places = [loc for loc in criteria.locations if not is_canton(loc)][:4]
     locations: list[str | None] = list(places) if places else [None]
-    added = 0
-    for keyword in keywords:
-        for location in locations:
-            if added >= MAX_PROPOSED:
-                break
-            session.add(AlertSearch(terms=keyword, location=location))
-            added += 1
-    session.add(Setting(key=PROPOSED_KEY, value=True))
+    pairs = [(keyword, location) for keyword in keywords for location in locations]
+    return pairs[:MAX_PROPOSED]
+
+
+async def propose(session: AsyncSession) -> None:
+    """Les recherches proposées suivent les postes et les lieux tant qu'aucune alerte n'existe
+    (Kevin, 1.12, bug 9) : à chaque changement, celles que jobA1 avait proposées et que la
+    personne n'a ni modifiées ni retirées sont remplacées. Une recherche qu'elle a ajoutée ou
+    modifiée reste. Dès qu'une alerte existe, plus rien ne change ici."""
+    saved = await session.scalar(select(Setting.value).where(Setting.key == PROPOSED_KEY))
+    if saved is not None and await alert_exists(session):
+        return
+    wanted = await _wanted(session)
+    if isinstance(saved, dict) and saved.get("pairs") == [list(p) for p in wanted]:
+        return
+    current = list(
+        await session.scalars(
+            select(AlertSearch).where(AlertSearch.removed_at.is_(None)).order_by(AlertSearch.id)
+        )
+    )
+    if isinstance(saved, dict):
+        # Les recherches proposées la dernière fois, restées telles quelles.
+        proposed = {(p[0], p[1]) for p in saved.get("pairs") or []}
+        ids = set(saved.get("ids") or [])
+        stale = [s for s in current if s.id in ids and (s.terms, s.location) in proposed]
+    else:
+        # Ancien réglage (True, proposé une seule fois) et aucune alerte : on ne sait pas
+        # lesquelles venaient de jobA1, toutes l'étaient avant la première alerte.
+        stale = current if saved is not None else []
+    # Toutes les proposées repartent, pour que l'ordre suive celui des postes (le premier poste
+    # donne la première recherche) ; aucune alerte n'existe encore, rien ne s'y rattache.
+    for search in stale:
+        await session.delete(search)
+    present = {(s.terms, s.location) for s in current if s not in stale}
+    added: list[AlertSearch] = []
+    for terms, location in wanted:
+        if (terms, location) not in present:
+            search = AlertSearch(terms=terms, location=location)
+            session.add(search)
+            added.append(search)
+    await session.flush()
+    value = {"pairs": [list(p) for p in wanted], "ids": [s.id for s in added]}
+    statement = insert(Setting).values(key=PROPOSED_KEY, value=value)
+    await session.execute(
+        statement.on_conflict_do_update(
+            index_elements=["user_id", "key"], set_={"value": statement.excluded.value}
+        )
+    )
 
 
 @dataclass(frozen=True)

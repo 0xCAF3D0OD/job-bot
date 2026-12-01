@@ -519,24 +519,19 @@ async def prepare(runtime: Runtime) -> None:
 
 
 async def searches_for(session: AsyncSession) -> list[str]:
-    """Les recherches du métier de l'accueil, puis les postes gardés depuis le CV (docs/121
-    §A) ; [] sans métier (l'exploitant, un compte d'avant l'accueil) : « Mon domaine » suit."""
+    """Les postes choisis, tels que la personne les a écrits, le premier d'abord (Kevin, 1.12) :
+    c'est ce texte qui est copié dans le site. Sans poste, le métier de l'accueil tel qu'écrit.
+    Les recherches de référence du métier (docs/121 §B) restent internes : jamais montrées ni
+    copiées. [] sans métier ni poste (l'exploitant, un compte d'avant l'accueil)."""
     value = await welcome.state(session)
     trade = value.get("trade")
-    roles = [r for r in value.get("roles") or [] if isinstance(r, str)]
+    roles = [r.strip() for r in value.get("roles") or [] if isinstance(r, str) and r.strip()]
     terms: list[str] = []
-    if isinstance(trade, str) and trade.strip():
-        found = match(trade)
-        if found is not None:
-            terms = list(found.searches)
-        else:
-            saved = await session.scalar(select(Setting.value).where(Setting.key == AI_KEY))
-            if isinstance(saved, dict) and saved.get("trade") == trade.strip():
-                terms = [t for t in saved.get("searches") or [] if isinstance(t, str)]
-            terms = terms or [trade.strip()]
-    seen = {normalize_text(t) for t in terms}
+    seen: set[str] = set()
     for role in roles:
         if normalize_text(role) not in seen:
             terms.append(role)
             seen.add(normalize_text(role))
+    if not terms and isinstance(trade, str) and trade.strip():
+        terms = [trade.strip()]
     return terms[:4]
