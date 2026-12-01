@@ -61,6 +61,7 @@ describe("Panneau du compte (maquette du 8 novembre, docs/143, D24)", () => {
     expect(qa(".panel-eyebrow").map((h) => h.textContent?.trim())).toEqual(["Mon compte", "Affichage", "Aide"]);
     expect(q("[data-test=account-profile]")?.textContent).toContain("CV mis à jour le 2 nov.");
     expect(q("[data-test=account-alerts]")?.textContent).toContain("2 recherches suivies");
+    expect(q("[data-test=account-droits]")?.textContent?.trim()).toBe("Tes droits");
     expect(q("[data-test=account-settings]")?.getAttribute("href")).toBe("/reglages");
     expect(q("[data-test=side-close]")?.getAttribute("aria-label")).toBe("Fermer le compte");
     // Le titre prend le focus à l'ouverture.
