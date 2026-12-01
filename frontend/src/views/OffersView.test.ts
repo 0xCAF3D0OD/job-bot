@@ -605,9 +605,9 @@ describe("note et résumé", () => {
     const wrapper = await mountAt("/offres?tri=score&note=70");
     expect(lastQuery()).toMatchObject({ sort: "score", min_score: 70 });
     const [scored, unscored] = wrapper.findAll("[data-test=offer]");
-    // Le carré de la note, orange de 50 à 84 (score sobre, Kevin le 01.12).
+    // Le carré de la note, vert dès 75 (score sobre, Kevin le 01.12).
     expect(scored?.find("[data-test=score]").text()).toBe("82");
-    expect(scored?.find("[data-test=score]").classes()).toContain("mid");
+    expect(scored?.find("[data-test=score]").classes()).toContain("high");
     expect(scored?.find("[data-test=score]").attributes("aria-label")).toBe("Note : 82 sur 100");
     expect(scored?.find(".score-line").exists()).toBe(false);
     // Le résumé est dans le panneau ; hors du tri par jour, la date revient dans l'offre.
