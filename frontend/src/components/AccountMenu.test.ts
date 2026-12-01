@@ -63,7 +63,7 @@ describe("Panneau du compte (maquette du 8 novembre, docs/143, D24)", () => {
     expect(q("[data-test=account-alerts]")?.textContent).toContain("2 recherches suivies");
     expect(q("[data-test=account-droits]")?.textContent?.trim()).toBe("Tes droits");
     expect(q("[data-test=account-settings]")?.getAttribute("href")).toBe("/reglages");
-    expect(q("[data-test=side-close]")?.getAttribute("aria-label")).toBe("Fermer le compte");
+    expect(q("[data-test=side-close]")?.getAttribute("aria-label")).toBe("Fermer le menu");
     // Le titre prend le focus à l'ouverture.
     expect(document.activeElement).toBe(q("[data-test=account-name]"));
     expect(q("[data-test=logout]")?.textContent?.trim()).toBe("Se déconnecter");
