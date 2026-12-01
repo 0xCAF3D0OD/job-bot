@@ -207,7 +207,8 @@ async def logout_all(request: Request, response: Response) -> None:
 
 
 class LinkOut(BaseModel):
-    kind: Literal["invite", "reset"]
+    # « forgot » : un lien de « Mot de passe oublié », pour la page « Nouveau mot de passe ».
+    kind: Literal["invite", "reset", "forgot"]
     # Réinitialisation : le compte concerné ; invitation : rien, l'identifiant est à choisir.
     username: str | None
     expires_at: datetime
@@ -249,8 +250,7 @@ async def get_link(request: Request, token: str) -> LinkOut:
             except links.LinkError as exc:
                 raise _link_error(exc) from None
     return LinkOut(
-        # « forgot » se montre comme une réinitialisation tant que ses écrans n'existent pas.
-        kind="invite" if link.kind == "invite" else "reset",
+        kind=link.kind if link.kind in ("invite", "forgot") else "reset",
         username=user.username if user else None,
         expires_at=link.expires_at,
     )

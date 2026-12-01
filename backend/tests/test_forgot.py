@@ -73,7 +73,7 @@ def client(rt: Runtime) -> AsyncClient:
 
 
 def token_of(message: dict[str, Any]) -> str:
-    url = next(line for line in message["text"].splitlines() if "/acces/" in line)
+    url = next(line for line in message["text"].splitlines() if "/nouveau-mot-de-passe/" in line)
     return str(url.rsplit("/", 1)[1])
 
 
@@ -194,7 +194,7 @@ async def test_link_changes_the_password_once_and_closes_sessions(
         assert login.status_code == 204
         await api.post("/api/auth/password/forgot", json={"login": "camille"})
         token = token_of(sent[0])
-        assert (await api.get(f"/api/auth/links/{token}")).json()["kind"] == "reset"
+        assert (await api.get(f"/api/auth/links/{token}")).json()["kind"] == "forgot"
 
         short = await api.post(f"/api/auth/links/{token}", json={"password": "a" * 14})
         assert short.status_code == 422 and "15 caractères" in short.json()["detail"]

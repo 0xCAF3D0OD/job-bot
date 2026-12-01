@@ -1,0 +1,97 @@
+/* La page de connexion et ses pages sœurs (Mot de passe oublié…), téléphone et ordinateur : sorti de LoginView.vue
+   pour être partagé, sans changement de règle. */
+/* Maquette Connexion (390 px) : valeurs exactes du HTML de la maquette, couleurs des jetons. */
+.login-page { display: flex; min-height: 100dvh; background: var(--bg); color: var(--text); }
+.login-art { display: none; }
+.login-panel { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.login-brand { flex: none; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-5) var(--space-5) 0; font-size: var(--font-title); font-weight: var(--weight-bold); }
+.login-main { display: flex; flex-direction: column; padding: var(--space-3) var(--space-5) var(--space-6); }
+.login-title { margin: 0; font-size: var(--title-login); line-height: var(--leading-tight); font-weight: var(--weight-bold); letter-spacing: -0.5px; }
+.login-hand { font-family: "Caveat Brush", cursive; font-weight: var(--weight-regular); font-size: 1.45em; letter-spacing: 0; color: var(--primary-graphic); }
+.login-sub { display: none; }
+.login-goodbye { margin: var(--space-2) 0 var(--space-4); font-size: var(--font-body); line-height: var(--leading-normal); color: var(--text-tertiary); }
+.login-main .social-signin { margin-top: var(--space-5); }
+/* Sans bouton Apple, Google ou Microsoft, le formulaire suit le titre : même écart que les boutons. */
+.login-main .login-sub + .signin-form { margin-top: var(--space-5); }
+.login-alert, .login-field-error { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; color: var(--danger); font-size: var(--font-small); line-height: var(--leading-normal); font-weight: var(--weight-semibold); }
+.login-alert { margin-top: var(--space-5); }
+.login-alert .icon, .login-field-error .icon { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+.login-info { margin: var(--space-5) 0 0; font-size: var(--font-small); line-height: var(--leading-normal); font-weight: var(--weight-semibold); color: var(--text); }
+.signin-form { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; }
+.login-main > .signin-form:first-child, .login-main .login-alert + .signin-form, .login-main .login-info + .signin-form { margin-top: var(--space-5); }
+.login-field { display: flex; flex-direction: column; gap: var(--space-2); }
+.login-field label { font-size: var(--font-body); font-weight: var(--weight-semibold); color: var(--text); }
+.login-field input { width: 100%; box-sizing: border-box; height: var(--btn-secondary); padding: 0 var(--space-4); border-radius: var(--radius-card); border: 1.5px solid var(--field-border); background: var(--surface); color: var(--text); font: inherit; font-size: var(--font-body); }
+.login-field input[aria-invalid="true"] { border-color: var(--danger); }
+.login-password { position: relative; display: block; }
+.login-password input { padding-right: calc(var(--target-min) + var(--space-5)); }
+.login-reveal { position: absolute; right: 4px; top: 4px; display: flex; align-items: center; justify-content: center; width: var(--target-min); height: var(--target-min); padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-tertiary); cursor: pointer; }
+.login-reveal .icon { width: 22px; height: 22px; }
+.login-forgot { align-self: flex-end; margin-top: calc(var(--space-2) * -1); display: inline-flex; align-items: center; min-height: var(--target-min); padding: 0 calc(var(--space-1) / 2); font-size: var(--font-label); font-weight: var(--weight-bold); color: var(--primary-text); text-decoration: none; }
+.login-submit { margin-top: var(--space-1); width: 100%; height: var(--btn-primary); justify-content: center; border-radius: var(--radius-pill); font-size: var(--font-title); font-weight: var(--weight-bold); }
+.login-foot { margin: var(--space-5) 0 0; text-align: center; font-size: var(--font-body); color: var(--text-tertiary); }
+.login-foot a { color: var(--primary-text); font-weight: var(--weight-bold); }
+.login-foot-small { margin-top: var(--space-2); font-size: var(--font-small); }
+.login-foot-small a { color: var(--text-tertiary); font-weight: var(--weight-regular); }
+.login-main .auth-setup { margin-top: var(--space-5); }
+
+/* Maquette Connexion, ordinateur (1440 px) : l'illustration à gauche sur la carte, la connexion à droite (600 px). */
+@media (min-width: 821px) {
+  .login-art { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: calc(var(--space-6) + var(--space-1)); min-width: 0; padding: 0 var(--space-6); background: var(--surface); border-right: 1px solid var(--line); }
+  .login-art-phone { display: none; }
+  .login-pitch { margin: 0; --pitch-24: 1.5rem; --pitch-lh: 1.25; max-width: 520px; text-align: center; font-size: var(--pitch-24); line-height: var(--pitch-lh); font-weight: var(--weight-bold); }
+  .login-panel { flex: none; width: 600px; max-width: 50%; padding: var(--space-8) 0; }
+  .login-brand { padding: 0 calc(var(--space-8) * 2); font-size: var(--font-section); }
+  .login-brand .brand-logo { width: 32px; height: 32px; }
+  .login-main { flex: 1; justify-content: center; padding: 0 calc(var(--space-12) * 2); }
+  .login-title { font-size: var(--title-login-wide); }
+  .login-sub { display: block; margin: var(--space-2) 0 0; font-size: var(--font-body); line-height: var(--leading-normal); color: var(--text-tertiary); }
+  .login-main .social-signin { margin-top: var(--space-6); }
+  .login-main .login-sub + .signin-form { margin-top: var(--space-6); }
+}
+@media (min-width: 821px) and (max-width: 1200px) {
+  .login-brand { padding: 0 calc(var(--space-5) * 2); }
+  .login-main { padding: 0 var(--space-12); }
+}
+
+/* Planches MotDePasseOublie, MotDePasseEnvoye, MotDePasseNouveau et MotDePasseExpire (390 px) et leurs versions Ordinateur (1440 px) : valeurs du HTML des
+   planches, couleurs des jetons ; le reste vient de la connexion (auth-page.css). */
+.forgot-brand { padding-top: var(--space-3); }
+.forgot-back { display: flex; align-items: center; justify-content: center; width: var(--target-min); height: var(--target-min); margin-left: calc(var(--space-1) * -2.5); color: var(--text); }
+.forgot-back .icon { width: 24px; height: 24px; }
+.forgot-main { flex: 1; padding: calc(var(--space-6) + var(--space-1)) var(--space-5) var(--space-6); }
+.forgot-main.forgot-sent { justify-content: center; padding-top: 0; text-align: center; }
+.forgot-title { line-height: calc(var(--leading-tight) - 0.15); }
+.forgot-sub { margin: var(--space-2) 0 0; font-size: var(--font-body); line-height: calc(var(--leading-normal) * 1em - 1px); color: var(--text-tertiary); }
+.forgot-form { display: flex; flex-direction: column; margin: var(--space-6) 0 0; }
+.forgot-field { gap: calc(var(--space-1) * 1.5); }
+.forgot-field label { font-size: var(--font-label); line-height: normal; }
+.forgot-field input { height: var(--btn-secondary); border-radius: var(--radius-sm); }
+.forgot-submit { margin-top: var(--space-5); font-size: calc(var(--font-body) + 1px); }
+.forgot-button { display: flex; align-items: center; margin-top: calc(var(--space-6) + var(--space-1)); text-decoration: none; }
+.forgot-icon { display: block; width: 56px; height: 56px; margin: 0 auto calc(var(--space-1) * 4.5); color: var(--primary-graphic); stroke-width: 1.8; }
+.forgot-link { margin: calc(var(--space-1) * 2.5) 0 0; text-align: center; }
+.forgot-link a, .forgot-again { display: inline-flex; align-items: center; min-height: var(--target-min); padding: 0 var(--space-2); border: 0; background: transparent; font: inherit; font-size: var(--font-label); font-weight: var(--weight-bold); color: var(--primary-text); text-decoration: none; cursor: pointer; }
+.forgot-icon-late { color: var(--icon-peach); }
+.forgot-icon-done { color: var(--success); }
+/* MotDePasseNouveau : le compteur « 10 sur 15 », sa barre, « Enregistrer » grisé avant 15, la note sous le bouton. */
+.new-password-count { display: flex; justify-content: space-between; margin: var(--space-2) 0 0; font-size: var(--font-small); line-height: normal; color: var(--text-tertiary); }
+.new-password-count b { color: var(--text); font-weight: var(--weight-bold); }
+.new-password-bar { margin-top: var(--space-2); height: calc(var(--space-1) * 1.5); border-radius: calc(var(--space-1) * 0.75); background: var(--line); }
+.new-password-bar > div { height: 100%; border-radius: inherit; background: var(--primary-graphic); }
+/* Alerte sous un champ (planche MotDePasseNouveauFuite du 1.12.2026) : fond rouge pâle, texte et icône rouges. */
+.auth-alert { display: flex; gap: var(--space-2); align-items: flex-start; margin: var(--space-3) 0 0; padding: calc(var(--space-1) * 2.5) var(--space-3); border-radius: var(--space-3); background: var(--danger-soft); color: var(--danger); font-size: var(--font-small); line-height: var(--leading-normal); font-weight: var(--weight-semibold); }
+.auth-alert .icon { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+.new-password-submit { margin-top: var(--space-6); }
+button.primary.new-password-submit:disabled { opacity: 1; background: var(--line); border-color: var(--line); color: var(--neutral-graphic); }
+/* Pastille sous le titre (paquet etats_email_v2 du 1.12) : 28 de haut, coins de 14, 13 gras, --primary-soft / --primary-text. */
+.auth-pill-row { margin: var(--space-3) 0 0; }
+.auth-pill { display: inline-flex; align-items: center; height: calc(var(--space-6) + var(--space-1)); padding: 0 var(--space-3); border-radius: calc(var(--space-3) + var(--space-1) / 2); background: var(--primary-soft); color: var(--primary-text); font-size: calc(var(--font-small) - 1px); font-weight: var(--weight-bold); }
+@media (min-width: 821px) {
+  .forgot-back { display: none; }
+  .forgot-brand { padding-top: 0; }
+  .forgot-main, .forgot-main.forgot-sent { padding: 0 calc(var(--space-12) * 2); }
+}
+@media (min-width: 821px) and (max-width: 1200px) {
+  .forgot-main, .forgot-main.forgot-sent { padding: 0 var(--space-12); }
+}
