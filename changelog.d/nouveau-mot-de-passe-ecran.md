@@ -1,0 +1,1 @@
+- « Nouveau mot de passe » : le lien de « Mot de passe oublié » ouvre sa page (`/nouveau-mot-de-passe/…`), d'après les planches du 1.12.2026 : 15 caractères au moins, compteur et barre, « Enregistrer » grisé avant 15, « Tes autres appareils seront déconnectés. ». Un lien expiré, déjà utilisé ou inconnu montre « Ce lien a expiré », avec « Recevoir un nouveau lien ».

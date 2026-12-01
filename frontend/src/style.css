@@ -131,6 +131,7 @@
   --neutral-soft: #ECEEF2;
   --danger: #B4371F;
   --danger-line: #E7B8AE;
+  --danger-soft: #FBEAE6;      /* fond d'une alerte (MotDePasseNouveauFuite, 1.12.2026) */
 
   /* Les anciens noms, alias des rôles le temps de la migration (docs/139 §3). */
   --band: var(--bg);
@@ -317,6 +318,7 @@
     --neutral-soft: #2E2A26;
     --danger: #FF8A73;
     --danger-line: #6B3329;
+  --danger-soft: #3A281E;
     --faint: #7D766C;
     --field-bg: var(--surface-muted);
     --field-border-hover: #B5AC9F;
@@ -393,6 +395,7 @@
   --neutral-soft: #2E2A26;
   --danger: #FF8A73;
   --danger-line: #6B3329;
+  --danger-soft: #3A281E;
   --faint: #7D766C;
   --field-bg: var(--surface-muted);
   --field-border-hover: #B5AC9F;
