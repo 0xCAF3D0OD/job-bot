@@ -1501,3 +1501,19 @@ Plan accepté : un e-mail « Confirme ton adresse » part quand l'adresse est en
    - CoordonneesTelAConfirmer, CoordonneesTelConfirmee, CoordonneesOrdinateurAConfirmer, CoordonneesOrdinateurConfirmee, chacune avec sa version Sombre. Sous le champ E-mail : « Pas encore confirmée » (orange) avec le lien « Envoyer le lien », ou « Confirmée » (vert). Sur ordinateur, la ligne est sous la colonne E-mail. Le reste de la page ne change pas.
    - AdresseConfirmee et AdresseLienExpire, en téléphone et ordinateur, clair et sombre.
 5. L'envoi SMTP et la règle du mot de passe peuvent se préparer tout de suite.
+
+## Confirmation de l'adresse e-mail : envoi seulement sur « Envoyer le lien » (Kevin, 1.12.2026, 13 h 20)
+
+Remplace, sur ce point, la décision de 12 h 35 (docs/decisions/2026-12-01-1210-ordre-chantiers-parcours.md, qui se contredisait) :
+
+- L'e-mail « Confirme ton adresse » ne part que quand la personne touche « Envoyer le lien » dans Coordonnées. Il ne part jamais à l'enregistrement ni à la modification de l'adresse, même quand l'adresse vient du CV ou de l'assistant.
+- À l'enregistrement d'une adresse différente : la confirmation tombe, l'ancienne adresse confirmée reçoit « Ton adresse jobA1 a été changée » (sans lien d'action), et la notification « Confirme ton adresse e-mail » le rappelle.
+
+Autres réponses du même message :
+
+- Mot de passe de 15 caractères partout (invitation, demande de compte, réinitialisation) : oui, dans une PR à part, avec les textes mis à jour sur Accès, Demande de compte et Connexion. Les mots de passe existants restent valables jusqu'au prochain changement. Aucun texte nouveau qui ne soit sur une planche : un texte de ces écrans dessiné nulle part se demande d'abord.
+- E-mails en français seulement : accepté pour l'instant (les autres langues sont « Bientôt »), noté dans les « Écarts connus » (docs/regles-securite-donnees.md §14). La langue enregistrée sur le compte pourra servir plus tard.
+
+## Premiers pas sur téléphone : en-tête et barre du bas comme les planches du 1.12 (Kevin, 1.12.2026, 13 h 19)
+
+« Passer » prend la couleur du texte (noir en clair, crème en sombre), en 15 px gras, et non plus le bleu des liens. La flèche de retour mesure 24 px, avec un trait de 2,2 px. La barre du bas des premiers pas n'a plus de trait en haut : sur ce point, cette décision remplace le point 4 du 30.11. Le reste de cette barre ne change pas (marges, bouton noir de 56 px). Référence : planches du paquet jobA1_maquette_2026-12-01_onboarding (version 1796125263-5894).
