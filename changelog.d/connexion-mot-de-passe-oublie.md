@@ -1,0 +1,1 @@
+- Connexion : lien « Mot de passe oublié ? » sous le mot de passe, aligné à droite, vers la page « Mot de passe oublié » (planche Connexion du 1.12.2026). Sans bouton Apple, Google ou Microsoft, le formulaire garde l'écart de la planche sous le titre.

@@ -89,6 +89,14 @@ describe("LoginView, Apple, Google et Microsoft (docs/65, complément du 2026-11
     );
   }
 
+  it("« Mot de passe oublié ? » sous le mot de passe, vers sa page (planche Connexion du 1.12.2026)", async () => {
+    offer([]);
+    const { wrapper } = await mountLogin();
+    const link = wrapper.find("[data-test=forgot-link]");
+    expect(link.text()).toBe("Mot de passe oublié\u00a0?");
+    expect(link.attributes("href")).toBe("/mot-de-passe-oublie");
+  });
+
   it("aucun fournisseur configuré : ni bouton, ni séparateur, ni « arrive bientôt »", async () => {
     offer([]);
     const { wrapper } = await mountLogin();
