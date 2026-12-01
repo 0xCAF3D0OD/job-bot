@@ -1437,3 +1437,7 @@ Choix de l'option « garder la page vue + squelette direct », avec les précisi
   Chaque onglet garde sa position de défilement.
 - Le squelette s'affiche tout de suite (la règle des 300 ms de vide de docs/43 et de docs/regles-ui-ergonomie.md est
   remplacée) et a exactement la taille du contenu final : pas de saut à l'arrivée des données.
+
+## Menu du compte sur ordinateur : « Tes droits » seul (Kevin, 1.12.2026, 9 h 59)
+
+Dans le menu du compte sur ordinateur, la ligne « Tes droits » n'a pas de sous-texte. Elle prend « {n} jours restants » à droite seulement si les autres entrées du menu ont une valeur à droite, comme le Compte sur téléphone ; ce n'est pas le cas aujourd'hui, donc le titre reste seul.
