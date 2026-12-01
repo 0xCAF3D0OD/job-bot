@@ -61,3 +61,21 @@ describe("Trier n’est pas retenue (Kevin, 16.11.2026)", () => {
     expect(fresh.useJobsMemory().last.value).toBe("/candidatures/offres");
   });
 });
+
+describe("page perdue (audit du 1.12.2026, bug 16)", () => {
+  it("une adresse inconnue n’est pas retenue", () => {
+    const memory = useJobsMemory();
+    memory.remember("/candidatures/suivi");
+    memory.remember("/candidatures/rendez-vous", false);
+    expect(memory.last.value).toBe("/candidatures/suivi");
+    expect(memory.menuLink("/aujourdhui")).toBe("/candidatures/suivi");
+  });
+
+  it("une adresse inconnue déjà retenue est oubliée : le menu mène aux offres", () => {
+    const memory = useJobsMemory();
+    memory.remember("/candidatures/rendez-vous");
+    memory.remember("/candidatures/rendez-vous", false);
+    expect(memory.last.value).toBe("/candidatures/offres");
+    expect(localStorage.getItem("jobbot-candidatures")).toBe("/candidatures/offres");
+  });
+});
