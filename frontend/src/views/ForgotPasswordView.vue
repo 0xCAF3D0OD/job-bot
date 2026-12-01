@@ -156,32 +156,3 @@ async function request(): Promise<void> {
     </div>
   </section>
 </template>
-
-<style>
-/* Planches MotDePasseOublie et MotDePasseEnvoye (390 px) et leurs versions Ordinateur (1440 px) : valeurs du HTML des
-   planches, couleurs des jetons ; le reste vient de la connexion (auth-page.css). */
-.forgot-brand { padding-top: var(--space-3); }
-.forgot-back { display: flex; align-items: center; justify-content: center; width: var(--target-min); height: var(--target-min); margin-left: calc(var(--space-1) * -2.5); color: var(--text); }
-.forgot-back .icon { width: 24px; height: 24px; }
-.forgot-main { flex: 1; padding: calc(var(--space-6) + var(--space-1)) var(--space-5) var(--space-6); }
-.forgot-main.forgot-sent { justify-content: center; padding-top: 0; text-align: center; }
-.forgot-title { line-height: calc(var(--leading-tight) - 0.15); }
-.forgot-sub { margin: var(--space-2) 0 0; font-size: var(--font-body); line-height: calc(var(--leading-normal) * 1em - 1px); color: var(--text-tertiary); }
-.forgot-form { display: flex; flex-direction: column; margin: var(--space-6) 0 0; }
-.forgot-field { gap: calc(var(--space-1) * 1.5); }
-.forgot-field label { font-size: var(--font-label); line-height: normal; }
-.forgot-field input { height: var(--btn-secondary); border-radius: var(--radius-sm); }
-.forgot-submit { margin-top: var(--space-5); font-size: calc(var(--font-body) + 1px); }
-.forgot-button { display: flex; align-items: center; margin-top: calc(var(--space-6) + var(--space-1)); text-decoration: none; }
-.forgot-icon { display: block; width: 56px; height: 56px; margin: 0 auto calc(var(--space-1) * 4.5); color: var(--primary-graphic); stroke-width: 1.8; }
-.forgot-link { margin: calc(var(--space-1) * 2.5) 0 0; text-align: center; }
-.forgot-link a, .forgot-again { display: inline-flex; align-items: center; min-height: var(--target-min); padding: 0 var(--space-2); border: 0; background: transparent; font: inherit; font-size: var(--font-label); font-weight: var(--weight-bold); color: var(--primary-text); text-decoration: none; cursor: pointer; }
-@media (min-width: 821px) {
-  .forgot-back { display: none; }
-  .forgot-brand { padding-top: 0; }
-  .forgot-main, .forgot-main.forgot-sent { padding: 0 calc(var(--space-12) * 2); }
-}
-@media (min-width: 821px) and (max-width: 1200px) {
-  .forgot-main, .forgot-main.forgot-sent { padding: 0 var(--space-12); }
-}
-</style>

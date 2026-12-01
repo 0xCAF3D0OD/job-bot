@@ -20805,7 +20805,8 @@
             "type": "string",
             "enum": [
               "invite",
-              "reset"
+              "reset",
+              "forgot"
             ],
             "title": "Kind"
           },

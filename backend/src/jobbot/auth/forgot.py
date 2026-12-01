@@ -98,7 +98,8 @@ async def handle(runtime: Runtime, login: str) -> int:
     base = settings.public_url.rstrip("/")
     for target, link in created:
         log.info("password_forgot_link_created", account=target.user_id)
-        url = f"{base}/acces/{link.token}"
+        # La page « Nouveau mot de passe » (planches MotDePasseNouveau et MotDePasseExpire).
+        url = f"{base}/nouveau-mot-de-passe/{link.token}"
         if await mail.send(
             settings, target.address, SUBJECT, body(target.username, url), kind="password_forgot"
         ):

@@ -7242,7 +7242,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "invite" | "reset";
+            kind: "invite" | "reset" | "forgot";
             /** Username */
             username: string | null;
             /**

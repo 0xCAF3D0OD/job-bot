@@ -36,7 +36,12 @@ onMounted(async () => {
   const { data, error: failed } = await api.GET("/api/auth/links/{token}", {
     params: { path: { token: token.value } },
   });
-  if (data) link.value = data;
+  // Un lien de « Mot de passe oublié » a sa propre page (planche MotDePasseNouveau du 1.12.2026).
+  if (data?.kind === "forgot") {
+    await router.replace(`/nouveau-mot-de-passe/${token.value}`);
+    return;
+  }
+  if (data) link.value = { ...data, kind: data.kind };
   else problem.value = sentence(detail(failed, "lien inconnu : demande-en un nouveau"));
 });
 
