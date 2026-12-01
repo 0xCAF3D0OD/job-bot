@@ -279,6 +279,8 @@ export const routes: RouteRecordRaw[] = [
   { path: "/connexion", name: "login", component: LoginView, meta: { bare: true } },
   // Lien d'invitation ou de réinitialisation, transmis par l'exploitant (docs/65 §2).
   { path: "/acces/:token", name: "access", component: AccessView },
+  // « Mot de passe oublié » (planches MotDePasseOublie et MotDePasseEnvoye du 1.12.2026) : plein écran, comme la connexion.
+  { path: "/mot-de-passe-oublie", name: "forgot", component: () => import("./views/ForgotPasswordView.vue"), meta: { bare: true } },
   // Demander un compte, validé ensuite par l'exploitant (docs/102).
   { path: "/inscription", name: "signup", component: SignupView },
   // La plateforme présentée à qui n'est pas connecté (docs/67, complément).
@@ -326,13 +328,13 @@ export const router = createRouter({
 // Ouvert sans connexion : la présentation de la plateforme, la connexion (docs/18 §1), les liens
 // d'accès, la demande de compte (docs/102) et ce qui est gardé. Les Actualités demandent la
 // connexion depuis la 0.55.0 (docs/67).
-export const PUBLIC_ROUTES = new Set(["discover", "login", "access", "signup", "privacy", "accessibility", "terms", "about"]);
+export const PUBLIC_ROUTES = new Set(["discover", "login", "forgot", "access", "signup", "privacy", "accessibility", "terms", "about"]);
 
 router.beforeEach(async (to, from) => {
   const { loggedIn, load } = useAuth();
   await load();
   // Connecté, la connexion et la demande de compte renvoient vers l'application.
-  if (to.name === "login" || to.name === "signup") {
+  if (to.name === "login" || to.name === "signup" || to.name === "forgot") {
     if (!loggedIn.value) return true;
     const wanted = typeof to.query.suite === "string" ? to.query.suite : "";
     return wanted.startsWith("/") && !wanted.startsWith("//") ? wanted : "/aujourdhui";
@@ -394,6 +396,7 @@ const PAGE_TITLES: Record<string, string> = {
   settings: "Réglages",
   diagnostic: "État du service",
   login: "Connexion",
+  forgot: "Mot de passe oublié",
   access: "Accès",
   signup: "Demander un compte",
   discover: "La plateforme",

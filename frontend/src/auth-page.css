@@ -1,0 +1,51 @@
+/* La page de connexion et ses pages sœurs (Mot de passe oublié…), téléphone et ordinateur : sorti de LoginView.vue
+   pour être partagé, sans changement de règle. */
+/* Maquette Connexion (390 px) : valeurs exactes du HTML de la maquette, couleurs des jetons. */
+.login-page { display: flex; min-height: 100dvh; background: var(--bg); color: var(--text); }
+.login-art { display: none; }
+.login-panel { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.login-brand { flex: none; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-5) var(--space-5) 0; font-size: var(--font-title); font-weight: var(--weight-bold); }
+.login-main { display: flex; flex-direction: column; padding: var(--space-3) var(--space-5) var(--space-6); }
+.login-title { margin: 0; font-size: var(--title-login); line-height: var(--leading-tight); font-weight: var(--weight-bold); letter-spacing: -0.5px; }
+.login-hand { font-family: "Caveat Brush", cursive; font-weight: var(--weight-regular); font-size: 1.45em; letter-spacing: 0; color: var(--primary-graphic); }
+.login-sub { display: none; }
+.login-goodbye { margin: var(--space-2) 0 var(--space-4); font-size: var(--font-body); line-height: var(--leading-normal); color: var(--text-tertiary); }
+.login-main .social-signin { margin-top: var(--space-5); }
+.login-alert, .login-field-error { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; color: var(--danger); font-size: var(--font-small); line-height: var(--leading-normal); font-weight: var(--weight-semibold); }
+.login-alert { margin-top: var(--space-5); }
+.login-alert .icon, .login-field-error .icon { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+.login-info { margin: var(--space-5) 0 0; font-size: var(--font-small); line-height: var(--leading-normal); font-weight: var(--weight-semibold); color: var(--text); }
+.signin-form { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; }
+.login-main > .signin-form:first-child, .login-main .login-alert + .signin-form, .login-main .login-info + .signin-form { margin-top: var(--space-5); }
+.login-field { display: flex; flex-direction: column; gap: var(--space-2); }
+.login-field label { font-size: var(--font-body); font-weight: var(--weight-semibold); color: var(--text); }
+.login-field input { width: 100%; box-sizing: border-box; height: var(--btn-secondary); padding: 0 var(--space-4); border-radius: var(--radius-card); border: 1.5px solid var(--field-border); background: var(--surface); color: var(--text); font: inherit; font-size: var(--font-body); }
+.login-field input[aria-invalid="true"] { border-color: var(--danger); }
+.login-password { position: relative; display: block; }
+.login-password input { padding-right: calc(var(--target-min) + var(--space-5)); }
+.login-reveal { position: absolute; right: 4px; top: 4px; display: flex; align-items: center; justify-content: center; width: var(--target-min); height: var(--target-min); padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-tertiary); cursor: pointer; }
+.login-reveal .icon { width: 22px; height: 22px; }
+.login-submit { margin-top: var(--space-1); width: 100%; height: var(--btn-primary); justify-content: center; border-radius: var(--radius-pill); font-size: var(--font-title); font-weight: var(--weight-bold); }
+.login-foot { margin: var(--space-5) 0 0; text-align: center; font-size: var(--font-body); color: var(--text-tertiary); }
+.login-foot a { color: var(--primary-text); font-weight: var(--weight-bold); }
+.login-foot-small { margin-top: var(--space-2); font-size: var(--font-small); }
+.login-foot-small a { color: var(--text-tertiary); font-weight: var(--weight-regular); }
+.login-main .auth-setup { margin-top: var(--space-5); }
+
+/* Maquette Connexion, ordinateur (1440 px) : l'illustration à gauche sur la carte, la connexion à droite (600 px). */
+@media (min-width: 821px) {
+  .login-art { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: calc(var(--space-6) + var(--space-1)); min-width: 0; padding: 0 var(--space-6); background: var(--surface); border-right: 1px solid var(--line); }
+  .login-art-phone { display: none; }
+  .login-pitch { margin: 0; --pitch-24: 1.5rem; --pitch-lh: 1.25; max-width: 520px; text-align: center; font-size: var(--pitch-24); line-height: var(--pitch-lh); font-weight: var(--weight-bold); }
+  .login-panel { flex: none; width: 600px; max-width: 50%; padding: var(--space-8) 0; }
+  .login-brand { padding: 0 calc(var(--space-8) * 2); font-size: var(--font-section); }
+  .login-brand .brand-logo { width: 32px; height: 32px; }
+  .login-main { flex: 1; justify-content: center; padding: 0 calc(var(--space-12) * 2); }
+  .login-title { font-size: var(--title-login-wide); }
+  .login-sub { display: block; margin: var(--space-2) 0 0; font-size: var(--font-body); line-height: var(--leading-normal); color: var(--text-tertiary); }
+  .login-main .social-signin { margin-top: var(--space-6); }
+}
+@media (min-width: 821px) and (max-width: 1200px) {
+  .login-brand { padding: 0 calc(var(--space-5) * 2); }
+  .login-main { padding: 0 var(--space-12); }
+}
