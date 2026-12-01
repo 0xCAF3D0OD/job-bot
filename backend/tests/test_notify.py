@@ -9,10 +9,10 @@ from typing import Any
 import httpx
 import pytest
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import text, update
+from sqlalchemy import select, text, update
 
 from jobbot.api.app import create_app
-from jobbot.db.models import Evaluation, LlmCall, Offer, OfferStatus, Setting
+from jobbot.db.models import Evaluation, LlmCall, Notification, Offer, OfferStatus, Setting
 from jobbot.notify import service
 from jobbot.notify.service import Message
 from jobbot.runtime import Runtime
@@ -92,9 +92,9 @@ async def test_grouped_notification_once_per_offer(rt: Runtime, sent: list[Messa
 
     assert result.offers == 2
     [message] = sent
-    assert message.title == "2 nouvelles offres pour toi"
+    assert message.title == "2 nouvelles offres"
     assert message.message.splitlines() == [
-        "La meilleure : Offre 2 chez Acme SA, très proche.",
+        "Acme SA en tête",
         "88 · Offre 2 — Acme SA (Lausanne, VD)",
         "78 · Offre 1 — Acme SA (Lausanne, VD)",
     ]
@@ -123,10 +123,10 @@ def test_long_list_is_truncated() -> None:
     message = service.offers_message(settings, rows)
     lines = message.message.splitlines()
     assert len(lines) == service.MAX_LISTED + 2 and lines[-1] == "… et 3 autres"
-    # Sans entreprise, la phrase s'en passe ; le mot suit les seuils de D3.
-    assert lines[0] == "La meilleure : Offre 0, très proche."
+    # Planche Notifications du 01.12.2026 : « Infomaniak en tête » ; sans entreprise, le poste.
+    assert lines[0] == "Offre 0 en tête"
     assert service.offers_message(settings, [(69, "Dev", "Infomaniak", None)]).message.startswith(
-        "La meilleure : Dev chez Infomaniak, à creuser."
+        "Infomaniak en tête\n"
     )
 
 
@@ -143,10 +143,14 @@ async def test_budget_alert_once_per_month(rt: Runtime, sent: list[Message]) -> 
     first = await service.notify_new_scores(rt)
     again = await service.notify_new_scores(rt)
     assert first.budget_alert and not again.budget_alert
-    assert [m.title for m in sent] == ["Budget de l'IA presque atteint"]
+    assert [m.title for m in sent] == ["Budget IA presque atteint"]
+    # Le téléphone garde la conséquence ; la cloche, deux lignes (Kevin, 01.12.2026, partie D).
     assert sent[0].message == (
-        "8.50 CHF sur 10 ce mois-ci. Au-delà, les nouvelles offres ne sont plus notées."
+        "8.50 CHF sur 10 ce mois. Au-delà, les nouvelles offres ne sont plus notées."
     )
+    async with rt.sessionmaker() as session:
+        bell = await session.scalar(select(Notification).where(Notification.kind == "budget"))
+    assert bell is not None and bell.message == "8.50 CHF sur 10 ce mois"
 
 
 async def test_send_failure_does_not_fail_scoring(

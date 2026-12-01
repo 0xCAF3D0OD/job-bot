@@ -392,8 +392,9 @@ async def test_reminders_once_after_ten_days(rt: Runtime, sent: list[Message]) -
             await session.scalars(select(Notification).where(Notification.kind == "follow_up"))
         ).all()
     assert bell.link == "/candidatures/suivi" and bell.read_at is None
-    # §10.9 : dans la cloche, le titre seul ; la liste ne part que sur le téléphone.
-    assert bell.message == ""
+    # Deux lignes dans la cloche (Kevin, 01.12.2026, partie D) ; la liste part sur le téléphone.
+    assert bell.title == "1 relance à faire"
+    assert bell.message == "Sans réponse depuis 10 jours"
     assert await notify.notify_reminders(rt, today) == 0  # une seule fois
 
     configured = Runtime.create(make_settings(ntfy_topic="sujet"))
@@ -403,13 +404,61 @@ async def test_reminders_once_after_ten_days(rt: Runtime, sent: list[Message]) -
     finally:
         await configured.dispose()
     [message] = sent
-    assert message.title == "1 candidature sans réponse depuis 10 jours"
+    # La première alerte, non lue, est remplacée : elle compte aussi la relance déjà annoncée.
+    assert message.title == "2 relances à faire"
     assert "Acme SA — Poste du 2026-10-09 (envoyée le 09.10)" in message.message
     async with rt.sessionmaker() as session:
         reminded = await session.scalar(
             select(Application.reminded_at).where(Application.id == old)
         )
     assert reminded is not None
+
+
+async def test_reminders_replace_unread_alert(rt: Runtime, sent: list[Message]) -> None:
+    """Décision de Kevin du 01.12.2026 (D4) : une nouvelle alerte « relances à faire » remplace
+    la précédente encore non lue et ne compte que les relances encore à faire ; une lue reste."""
+
+    async def bells() -> list[Notification]:
+        async with rt.sessionmaker() as session:
+            query = select(Notification).where(Notification.kind == "follow_up")
+            return list(await session.scalars(query.order_by(Notification.id)))
+
+    first = await add_application(rt, date(2026, 10, 1))
+    assert await notify.notify_reminders(rt, date(2026, 10, 12)) == 1
+    async with rt.sessionmaker.begin() as session:
+        await session.execute(update(Notification).values(read_at=datetime.now(UTC)))
+    read = (await bells())[0]
+
+    # La première, lue, reste ; la deuxième, non lue, sera remplacée.
+    await add_application(rt, date(2026, 10, 3))
+    assert await notify.notify_reminders(rt, date(2026, 10, 14)) == 1
+    assert [b.title for b in await bells()] == ["1 relance à faire", "1 relance à faire"]
+
+    # Entre-temps : la première est relancée, une autre reçoit une réponse.
+    async with rt.sessionmaker.begin() as session:
+        await session.execute(
+            update(Application)
+            .where(Application.id == first)
+            .values(status="relancee", followed_up_at=date(2026, 10, 15))
+        )
+    replied = await add_application(rt, date(2026, 10, 4))
+    await add_application(rt, date(2026, 10, 5))
+    assert await notify.notify_reminders(rt, date(2026, 10, 16)) == 2
+    async with rt.sessionmaker.begin() as session:
+        await session.execute(
+            update(Application)
+            .where(Application.id == replied)
+            .values(reply_at=datetime.now(UTC), reply_kind="autre")
+        )
+    await add_application(rt, date(2026, 10, 6))
+    assert await notify.notify_reminders(rt, date(2026, 10, 17)) == 1
+
+    remaining = await bells()
+    # La lue reste ; la dernière compte la deuxième, celle du 5 et celle du 6, pas la relancée
+    # ni celle qui a reçu une réponse.
+    assert remaining[0].id == read.id and remaining[0].read_at is not None
+    assert [b.title for b in remaining] == ["1 relance à faire", "3 relances à faire"]
+    assert remaining[1].message == "Sans réponse depuis 10 jours"
 
 
 @pytest.mark.parametrize(

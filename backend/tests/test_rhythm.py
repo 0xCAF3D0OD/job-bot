@@ -138,8 +138,8 @@ async def test_offers_once_a_day_from_the_chosen_hour(rt: Runtime, sent: list[Me
     monday = datetime(2026, 10, 26, 9, 30, tzinfo=ZURICH)
     assert (await notify.notify_new_scores(rt, monday)).offers == 1
     assert [m.title.split(" (")[0] for m in sent] == [
-        "1 nouvelle offre pour toi",
-        "1 nouvelle offre pour toi",
+        "1 nouvelle offre",
+        "1 nouvelle offre",
     ]
     # « Dès qu'elles arrivent » : comme avant, à chaque passage.
     async with rt.sessionmaker.begin() as session:

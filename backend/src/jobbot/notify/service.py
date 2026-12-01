@@ -21,7 +21,7 @@ from typing import Any
 
 import httpx
 from pydantic import SecretStr
-from sqlalchemy import or_, select, update
+from sqlalchemy import delete, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -30,6 +30,7 @@ from jobbot.core.orp import LOCAL_TZ
 from jobbot.core.plural import plural
 from jobbot.db.models import (
     Application,
+    ApplicationStatus,
     Evaluation,
     Notification,
     Offer,
@@ -40,7 +41,7 @@ from jobbot.followups.remind import REMIND_AFTER_DAYS, remind_due
 from jobbot.log import get_logger
 from jobbot.rhythm import service as rhythm
 from jobbot.runtime import Runtime
-from jobbot.scoring.scale import NOTIFY_DEFAULT, word
+from jobbot.scoring.scale import NOTIFY_DEFAULT
 from jobbot.scoring.service import budget_state
 from jobbot.settings import Settings
 
@@ -198,12 +199,11 @@ def offers_message(
     if len(rows) > MAX_LISTED:
         lines.append(f"… et {plural(len(rows) - MAX_LISTED, 'autre', 'autres')}")
     best, best_title, best_company, _ = rows[0]
-    # La meilleure en une phrase, la note en mot (D3, décision de Kevin du 2026-11-04) : la
-    # cloche n'affiche que cette première ligne ; la liste suit pour le téléphone.
-    where = f" chez {best_company}" if best_company else ""
-    lead = f"La meilleure : {best_title}{where}, {word(best).lower()}."
+    # La meilleure en tête (planche Notifications du 01.12.2026 : « Infomaniak en tête ») : la
+    # cloche n'affiche que cette première ligne, sur une ligne ; la liste suit pour le téléphone.
+    lead = f"{best_company or best_title} en tête"
     return Message(
-        title=f"{plural(len(rows), 'nouvelle offre', 'nouvelles offres')} pour toi",
+        title=plural(len(rows), "nouvelle offre", "nouvelles offres"),
         message="\n".join([lead, *lines]),
         priority=4 if best >= 85 else 3,
         tags=["briefcase"],
@@ -317,17 +317,25 @@ async def _budget_alert(runtime: Runtime) -> bool:
         return False
     await deliver(
         runtime,
+        # Deux lignes dans la cloche (Kevin, 01.12.2026, partie D) : « 16 CHF sur 20 ce mois » ;
+        # le téléphone garde la conséquence.
         Message(
-            title="Budget de l'IA presque atteint",
-            # Un chiffre et une conséquence, pas de consigne (§10.9).
-            message=f"{_chf(spend)} CHF sur {_chf(budget)} ce mois-ci. "
-            "Au-delà, les nouvelles offres ne sont plus notées.",
+            title="Budget IA presque atteint",
+            message=f"{_chf(spend)} CHF sur {_chf(budget)} ce mois",
             priority=4,
             tags=["warning"],
             click=f"{runtime.settings.public_url.rstrip('/')}/reglages?rubrique=ia",
         ),
         kind="budget",
         link="/reglages?rubrique=ia",
+        phone=Message(
+            title="Budget IA presque atteint",
+            message=f"{_chf(spend)} CHF sur {_chf(budget)} ce mois. "
+            "Au-delà, les nouvelles offres ne sont plus notées.",
+            priority=4,
+            tags=["warning"],
+            click=f"{runtime.settings.public_url.rstrip('/')}/reglages?rubrique=ia",
+        ),
     )
     async with runtime.sessionmaker.begin() as session:
         await session.execute(
@@ -355,7 +363,13 @@ async def send_test(settings: Settings) -> None:
 
 async def notify_reminders(runtime: Runtime, today: date | None = None) -> int:
     """Candidatures en attente depuis 10 jours : une alerte groupée, une seule fois par
-    candidature (cloche, et téléphone si ntfy est configuré)."""
+    candidature (cloche, et téléphone si ntfy est configuré et l'interrupteur « Relances »
+    allumé).
+
+    Une nouvelle alerte remplace la précédente encore non lue (décision de Kevin du 01.12.2026,
+    docs/decisions/2026-12-01-1646-relances-remplacees.md) : elle compte alors toutes les relances
+    encore à faire, les nouvelles et celles déjà annoncées, sans les candidatures déjà relancées
+    ni celles qui ont reçu une réponse. Une alerte lue reste dans l'historique."""
     settings = runtime.settings
     today = today or datetime.now(UTC).date()
     async with runtime.sessionmaker() as session:
@@ -368,20 +382,43 @@ async def notify_reminders(runtime: Runtime, today: date | None = None) -> int:
         )
     if not due:
         return 0
+    async with runtime.sessionmaker.begin() as session:
+        # Sous la RLS du compte en cours (C-1, C-6) ; une alerte lue n'est jamais effacée.
+        replaced = await session.scalars(
+            delete(Notification)
+            .where(Notification.kind == "follow_up", Notification.read_at.is_(None))
+            .returning(Notification.id)
+        )
+        still = (
+            list(
+                await session.scalars(
+                    select(Application)
+                    .where(
+                        Application.reminded_at.is_not(None),
+                        Application.status == ApplicationStatus.EN_ATTENTE,
+                        Application.followed_up_at.is_(None),
+                        Application.reply_at.is_(None),
+                    )
+                    .order_by(Application.sent_at)
+                )
+            )
+            if replaced.all()
+            else []
+        )
+    todo = still + due
     lines = [
         f"{a.company} — {a.job_title} (envoyée le {a.sent_at:%d.%m})" for a in due[:MAX_LISTED]
     ]
     if len(due) > MAX_LISTED:
         lines.append(f"… et {plural(len(due) - MAX_LISTED, 'autre', 'autres')}")
-    title = (
-        f"{plural(len(due), 'candidature', 'candidatures')} sans réponse"
-        f" depuis {REMIND_AFTER_DAYS} jours"
-    )
+    # Deux lignes dans la cloche (Kevin, 01.12.2026, partie D) : « 4 relances à faire »,
+    # « Sans réponse depuis 10 jours » ; la liste des nouvelles ne part que sur le téléphone.
+    title = plural(len(todo), "relance à faire", "relances à faire")
+    detail = f"Sans réponse depuis {REMIND_AFTER_DAYS} jours"
     click = f"{settings.public_url.rstrip('/')}/candidatures/suivi"
-    # Dans la cloche, le titre seul (§10.9) ; la liste ne part que sur le téléphone.
     await deliver(
         runtime,
-        Message(title=title, message="", tags=["hourglass"], click=click),
+        Message(title=title, message=detail, tags=["hourglass"], click=click),
         kind="follow_up",
         link="/candidatures/suivi",
         phone=Message(title=title, message="\n".join(lines), tags=["hourglass"], click=click),

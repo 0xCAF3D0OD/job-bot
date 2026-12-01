@@ -2,9 +2,10 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 
 import type { InboxItem } from "../api/client";
-import { timeInList } from "../dates";
+import { timeInCard } from "../dates";
 import { plural } from "../format";
 import { useDismissLayer } from "../composables/useDismissLayer";
+import { notificationLine } from "../notificationKinds";
 import { useInbox } from "../composables/useInbox";
 import { usePhone } from "../composables/usePhone";
 import AppIcon from "./AppIcon.vue";
@@ -34,11 +35,8 @@ const label = computed(() =>
   inbox.value.unread ? `Notifications, ${plural(inbox.value.unread, "nouvelle", "nouvelles")}` : "Notifications, aucune nouvelle",
 );
 
-// La ligne de détail : le message (sa première ligne) et l'heure, séparés par un point médian.
-function detail(item: InboxItem): string {
-  const text = item.message?.split("\n")[0] ?? "";
-  return [text, timeInList(item.created_at)].filter(Boolean).join(" · ");
-}
+// Deux lignes par notification (Kevin, 01.12.2026, partie D) : le titre, puis le message (sa première ligne) et
+// « · heure ». Le message se coupe par « … », l'heure jamais.
 
 function select(item: InboxItem): void {
   layer.hide(false);
@@ -144,7 +142,16 @@ onUnmounted(() => clearInterval(timer));
                   />
                   <span class="bell-row-body">
                     <span class="bell-row-title">{{ item.title }}</span>
-                    <span class="bell-row-detail">{{ detail(item) }}</span>
+                    <span class="bell-row-detail"><span
+                      v-if="notificationLine(item.message)"
+                      class="bell-row-text"
+                    >{{ notificationLine(item.message) }}</span><span class="bell-row-time"><span
+                      v-if="notificationLine(item.message)"
+                      aria-hidden="true"
+                    > · </span><span
+                      v-if="notificationLine(item.message)"
+                      class="visually-hidden"
+                    >, </span>{{ timeInCard(item.created_at) }}</span></span>
                   </span>
                 </component>
               </li>

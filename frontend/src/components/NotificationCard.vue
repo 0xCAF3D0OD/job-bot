@@ -3,19 +3,20 @@ import { computed } from "vue";
 
 import type { InboxItem } from "../api/client";
 import { timeInCard } from "../dates";
-import { notificationKind } from "../notificationKinds";
+import { notificationKind, notificationLine } from "../notificationKinds";
 import AppIcon from "./AppIcon.vue";
 
-// Une notification sur téléphone (MODIFICATIONS du 8 novembre au soir, §10.9 ; maquettes Notifications et
-// NotificationsSombre) : une carte cliquable (D29), un seul arrêt de tabulation. L'icône du type (24 px, sans fond),
-// le titre (700 non lue, 500 lue), la description seulement si le message en a une (sa première ligne), puis la
-// ligne d'information : « Non lue » après un point bleu (la couleur n'est jamais le seul repère), « · » et l'heure.
-// Le cercle à flèche est décoratif. Toucher la carte la marque lue et ouvre sa page ; sans page, elle la marque lue.
+// Une notification sur téléphone (planche Notifications du 01.12.2026 ; décision de Kevin du 01.12, partie D) : une
+// carte cliquable (D29), un seul arrêt de tabulation, toujours sur deux lignes et à hauteur fixe. L'icône du type
+// (24 px, sans fond), le titre sur une ligne (700 non lue, 500 lue), coupé par « … », puis le sous-titre sur une ligne :
+// la première ligne du message, « · » et l'heure ou la date. Le message se coupe par « … », l'heure jamais. « Non lue »
+// est dit par le point bleu (nom accessible, la couleur n'est jamais le seul repère). Le chevron est décoratif.
+// Toucher la carte la marque lue et ouvre sa page ; sans page, elle la marque lue.
 const props = defineProps<{ item: InboxItem }>();
 const emit = defineEmits<{ open: [item: InboxItem] }>();
 
 const unread = computed(() => !props.item.read_at);
-const text = computed(() => props.item.message?.split("\n")[0] ?? "");
+const text = computed(() => notificationLine(props.item.message));
 const kind = computed(() => notificationKind(props.item.kind));
 </script>
 
@@ -43,13 +44,13 @@ const kind = computed(() => notificationKind(props.item.kind));
     </span>
     <span class="block-row-text">
       <span class="notif-card-title">{{ item.title }}</span>
-      <span
+      <span class="notif-card-sub"><span
         v-if="text"
         class="notif-card-text"
-      ><span class="visually-hidden">, </span>{{ text }}</span>
-      <span class="notif-card-info">
-        <span><span class="visually-hidden">, </span>{{ timeInCard(item.created_at) }}</span>
-      </span>
+      ><span class="visually-hidden">, </span>{{ text }}</span><span class="notif-card-time"><span class="visually-hidden">, </span><span
+        v-if="text"
+        aria-hidden="true"
+      > · </span>{{ timeInCard(item.created_at) }}</span></span>
     </span>
     <span
       class="list-chevron"
@@ -59,17 +60,21 @@ const kind = computed(() => notificationKind(props.item.kind));
 </template>
 
 <style>
-/* Valeurs du HTML de Notifications : carte de 72 px au moins, 18,5 px de marge intérieure (avec la bordure de
-   1,5 px), 16 px entre les colonnes ; titre 16/22, description 14/20 et information 13/16, 4 px entre elles. */
+/* Valeurs du HTML de Notifications (01.12.2026) : carte de 72 px au moins, 14,5 et 18,5 px de marge intérieure (avec
+   la bordure de 1,5 px), 16 px entre les colonnes ; titre 16/22 et sous-titre 14/20, 2 px entre eux, chacun sur une
+   ligne : la carte a la même hauteur quel que soit le texte. */
 /* Le titre d'une notification lue : 500, valeur de la maquette (pas de jeton). */
-.notif-card { --notif-read: 500; }
+/* 14,5 px en haut et en bas, 18,5 px sur les côtés : 76 px avec la bordure, comme la planche. */
+.notif-card { --notif-read: 500; --notif-gap: 2px; --notif-pad: 14.5px 18.5px; }
+.notifications-families .block-row.notif-card { padding: var(--notif-pad); }
 .notif-card .notif-card-icon { display: flex; flex: none; color: var(--primary-graphic); }
 .notif-card .notif-card-icon.late { color: var(--peach-text); }
 .notif-card .notif-card-icon .icon { width: 24px; height: 24px; }
-.notif-card-title { font-size: var(--font-body); line-height: var(--row-title-lh); font-weight: var(--notif-read); color: var(--text); overflow-wrap: anywhere; }
+.notif-card-title { min-width: 0; font-size: var(--font-body); line-height: var(--row-title-lh); font-weight: var(--notif-read); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .notif-card.unread .notif-card-title { font-weight: var(--weight-bold); }
-.notif-card-text { margin-top: var(--space-1); font-size: var(--font-small); line-height: var(--row-line-lh); color: var(--text-secondary); overflow-wrap: anywhere; }
-.notif-card-info { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); font-size: var(--label-caps); line-height: var(--space-4); color: var(--text-secondary); }
+.notif-card-sub { display: flex; min-width: 0; margin-top: var(--notif-gap); font-size: var(--font-small); line-height: var(--row-line-lh); color: var(--text-secondary); white-space: nowrap; }
+.notif-card-text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.notif-card-time { flex: none; white-space: pre; }
 .notif-card-dot { flex: none; width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--primary-graphic); }
 .notif-card-lead { display: flex; flex: none; align-items: center; gap: var(--space-2); }
 .notif-card-dot-slot { display: flex; flex: none; width: 8px; height: 8px; }
