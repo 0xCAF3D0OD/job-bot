@@ -507,7 +507,7 @@ function saveChunks(): void {
   }
 }
 
-// Les langues que le CV mentionne : « Courant » au départ, à corriger à l'étape 2 (PR 17).
+// Les langues que le CV mentionne, au niveau qu'il donne (audit du 1.12, bug 5), à corriger à la question des langues.
 const cvLanguages = computed(() => understanding.value?.languages ?? []);
 
 // « Continuer » (« Voir mes offres » avant l'étape de l'alerte) : les critères, les réglages et les postes partent
@@ -647,7 +647,8 @@ const sortSummary = computed(() => {
   if (!offers.value.length) return "Tes premières offres arrivent après la prochaine collecte.";
   return parts.length ? `${parts.join(", ")}.` : "";
 });
-const LEVEL_RANK = ["native", "fluent", "notions"];
+const LEVEL_RANK = ["native", "fluent", "intermediate", "notions"];
+const LEVEL_NOTE: Record<string, string> = { intermediate: " (B1-B2)", notions: " (notions)" };
 // Toutes les langues renseignées, « (notions) » après celles au niveau Notions (audit du 1.12.2026, bug 17 : l'allemand
 // en Notions manquait).
 const spokenLanguages = computed(() =>
@@ -655,7 +656,7 @@ const spokenLanguages = computed(() =>
     .filter(([, level]) => level !== "unknown")
     // La langue maternelle d'abord, puis Courant, puis Notions (sort garde l'ordre enregistré à niveau égal).
     .sort(([, a], [, b]) => LEVEL_RANK.indexOf(a) - LEVEL_RANK.indexOf(b))
-    .map(([name, level]) => `${languageLabel(name).toLowerCase()}${level === "notions" ? " (notions)" : ""}`)
+    .map(([name, level]) => `${languageLabel(name).toLowerCase()}${LEVEL_NOTE[level] ?? ""}`)
     .join(", "),
 );
 // Ce qui a été réglé et les valeurs par défaut (O1), en une ligne. Le taux est celui choisi à la question 3 (audit du

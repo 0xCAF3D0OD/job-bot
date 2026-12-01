@@ -369,7 +369,7 @@ class Understanding(BaseModel):
     chunks: list[ChunkProposal]
     roles: list[str]
     min_rate: int | None
-    languages: list[str]
+    languages: list[proposals.UnderstoodLanguage]
     remote: Literal["remote", "onsite"] | None
 
 

@@ -205,7 +205,13 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
                   ],
                   roles: ["DevOps Engineer", "SRE"],
                   min_rate: null,
-                  languages: ["anglais"],
+                  // La ligne Langues du CV de Léa (audit du 1.12, bug 5), plus le portugais d'Antonio.
+                  languages: [
+                    { name: "francais", level: "native" },
+                    { name: "allemand", level: "notions" },
+                    { name: "anglais", level: "intermediate" },
+                    { name: "portugais", level: "native" },
+                  ],
                   remote: null,
                 }
               : {},
@@ -238,21 +244,24 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     await click(wrapper, "role-other");
     expect(wrapper.find("[data-test=role-input]").exists()).toBe(true);
 
-    // Question 6 : les langues, pré-remplies (PR 17) ; celle du CV en « Courant », placée d'abord, « Depuis ton CV ».
+    // Question 6 : les langues du CV à leur niveau, placées d'abord, le portugais ajouté, « Depuis ton CV » (bug 5).
     for (let i = 0; i < 3; i++) await click(wrapper, "welcome-continue");
     await click(wrapper, "orp-yes");
     for (let i = 0; i < 2; i++) await click(wrapper, "welcome-continue");
     expect(question(wrapper)).toBe("Question 6 sur 6");
     const languages = wrapper.get("[data-test=languages]");
-    expect(languages.findAll("b").map((b) => b.text())).toEqual(["Anglais", "Français", "Allemand", "Italien"]);
+    expect(languages.findAll("b").map((b) => b.text())).toEqual(["Français", "Allemand", "Anglais", "Portugais", "Italien"]);
     expect(wrapper.text()).toContain("Depuis ton CV");
-    expect((languages.get("[data-test=level-anglais]").element as HTMLSelectElement).value).toBe("fluent");
-    await languages.get("[data-test=level-francais]").setValue("native");
+    const level = (name: string) => (languages.get(`[data-test=level-${name}]`).element as HTMLSelectElement).value;
+    expect(["francais", "allemand", "anglais", "portugais", "italien"].map(level)).toEqual(["native", "notions", "intermediate", "native", "unknown"]);
+    expect(languages.get("[data-test=level-anglais]").text()).toContain("Intermédiaire (B1-B2)");
     await toOffers(wrapper);
     expect(calls("/api/criteria").at(-1)).toMatchObject({
-      language_levels: { francais: "native", allemand: "unknown", italien: "unknown", anglais: "fluent" },
+      language_levels: { francais: "native", allemand: "notions", italien: "unknown", anglais: "intermediate", portugais: "native" },
     });
-    expect(wrapper.find("[data-test=welcome-defaults]").text()).toContain("Langues : français, anglais");
+    expect(wrapper.find("[data-test=welcome-defaults]").text()).toContain(
+      "Langues : français, portugais, anglais (B1-B2), allemand (notions)",
+    );
   });
 
   it("téléphone : pendant la lecture du CV, l’écran plein de ChargementCV (§53), puis retour à l’étape", async () => {

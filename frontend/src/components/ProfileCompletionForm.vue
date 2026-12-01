@@ -1,10 +1,14 @@
 <script lang="ts">
 export type CompletionSection = "experiences" | "languages" | "identity";
-export type Level = "unknown" | "notions" | "fluent" | "native";
+export type Level = "unknown" | "notions" | "intermediate" | "fluent" | "native";
+// Une langue lue dans le CV, avec son niveau (audit du 1.12, bug 5).
+export type CvLanguage = { name: string; level: Exclude<Level, "unknown"> };
 
 export const LEVELS: { value: Level; label: string }[] = [
   { value: "unknown", label: "Non renseigné" },
   { value: "notions", label: "Notions" },
+  // Kevin, 1.12 : B1 ou B2. Convient à une offre qui demande B1-B2 ou de bonnes connaissances, pas « courant » ni C1.
+  { value: "intermediate", label: "Intermédiaire (B1-B2)" },
   { value: "fluent", label: "Courant" },
   { value: "native", label: "Langue maternelle" },
 ];
@@ -59,7 +63,7 @@ const props = withDefaults(
     // Le CV importé : ses coordonnées repérées sur le serveur, sans IA, remplissent les champs encore vides.
     documentId?: number | null;
     // Les langues que le CV mentionne (lecture réussie) : « Courant », à corriger.
-    cvLanguages?: string[];
+    cvLanguages?: CvLanguage[];
     // Les niveaux partent avec les autres critères (étape 2 des premiers pas) : `save()` ne les envoie pas.
     languagesOnly?: boolean;
   }>(),
@@ -105,9 +109,10 @@ onMounted(async () => {
     for (const [name, level] of Object.entries(levels)) {
       if (!rows.some((r) => r.name === name)) rows.push({ name, level, added: false });
     }
-    for (const name of props.cvLanguages) {
-      const row = rows.find((r) => r.name === name);
-      if (row && row.level === "unknown") row.level = "fluent";
+    for (const cv of props.cvLanguages) {
+      const row = rows.find((r) => r.name === cv.name);
+      if (!row) rows.push({ name: cv.name, level: cv.level, added: false });
+      else if (row.level === "unknown") row.level = cv.level;
     }
     languages.value = rows;
   }

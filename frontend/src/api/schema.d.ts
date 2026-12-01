@@ -7069,9 +7069,11 @@ export interface components {
          * LanguageLevel
          * @description Niveau d'une langue (prompt du 10 novembre, PR 17). « Non renseigné » n'écarte jamais une
          *     offre ; « Notions » l'écarte si elle exige la langue couramment (décision de Kevin, 10.11).
+         *     « Intermédiaire (B1-B2) » (Kevin, 1.12) : l'écarte seulement si elle demande la langue
+         *     courante ou en C1/C2, pas si elle demande B1-B2 ou de bonnes connaissances.
          * @enum {string}
          */
-        LanguageLevel: "unknown" | "notions" | "fluent" | "native";
+        LanguageLevel: "unknown" | "notions" | "intermediate" | "fluent" | "native";
         /**
          * LastCodeOut
          * @description Le dernier code d'un site (section 15 du paquet du 15.11) : le code, l'heure, la durée.
@@ -9930,9 +9932,22 @@ export interface components {
             /** Min Rate */
             min_rate: number | null;
             /** Languages */
-            languages: string[];
+            languages: components["schemas"]["UnderstoodLanguage"][];
             /** Remote */
             remote: ("remote" | "onsite") | null;
+        };
+        /**
+         * UnderstoodLanguage
+         * @description Une langue du CV et son niveau (« portugais », « native »).
+         */
+        UnderstoodLanguage: {
+            /** Name */
+            name: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "native" | "fluent" | "intermediate" | "notions";
         };
         /**
          * UpcomingInterview

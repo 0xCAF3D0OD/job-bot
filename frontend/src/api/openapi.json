@@ -20320,11 +20320,12 @@
         "enum": [
           "unknown",
           "notions",
+          "intermediate",
           "fluent",
           "native"
         ],
         "title": "LanguageLevel",
-        "description": "Niveau d'une langue (prompt du 10 novembre, PR 17). « Non renseigné » n'écarte jamais une\noffre ; « Notions » l'écarte si elle exige la langue couramment (décision de Kevin, 10.11)."
+        "description": "Niveau d'une langue (prompt du 10 novembre, PR 17). « Non renseigné » n'écarte jamais une\noffre ; « Notions » l'écarte si elle exige la langue couramment (décision de Kevin, 10.11).\n« Intermédiaire (B1-B2) » (Kevin, 1.12) : l'écarte seulement si elle demande la langue\ncourante ou en C1/C2, pas si elle demande B1-B2 ou de bonnes connaissances."
       },
       "LastCodeOut": {
         "properties": {
@@ -28846,7 +28847,7 @@
           },
           "languages": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/UnderstoodLanguage"
             },
             "type": "array",
             "title": "Languages"
@@ -28877,6 +28878,31 @@
         ],
         "title": "Understanding",
         "description": "Le CV lu à l'accueil (docs/121 §A) : les blocs proposés, et ce que le CV dit de la\nrecherche (postes, taux, langues, télétravail), seulement s'il le dit."
+      },
+      "UnderstoodLanguage": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "native",
+              "fluent",
+              "intermediate",
+              "notions"
+            ],
+            "title": "Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "level"
+        ],
+        "title": "UnderstoodLanguage",
+        "description": "Une langue du CV et son niveau (« portugais », « native »)."
       },
       "UpcomingInterview": {
         "properties": {
