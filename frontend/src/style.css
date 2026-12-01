@@ -124,6 +124,11 @@
   --success-soft: #E3F3EA;
   --warning: #A8540E;
   --warning-soft: #FCEEDD;
+  --info-soft-bg: #EDE6D6;
+  --info-soft-text: #5E5341;
+  --warning-box-bg: #FBF0DF;
+  --warning-box-line: #EBCB9A;
+  --warning-box-text: #8A4B0F;
   --score-dig: #A8540E;
   /* L'anneau et la jauge de « Loin » : un gris froid plus clair que le mot (en --text-secondary), 3:1 au moins sur
      la carte (WCAG 1.4.11) et distinct du gris chaud d'« À creuser » (1,75:1 entre eux, et deux teintes). */
@@ -313,6 +318,11 @@
     --warning: #F2A766;
     --score-dig: #F2A766;
     --warning-soft: #3A2A1C;
+    --info-soft-bg: #2C2722;
+    --info-soft-text: #CFC6B8;
+    --warning-box-bg: #3A281E;
+    --warning-box-line: #6B4526;
+    --warning-box-text: #FFB08A;
     --neutral-graphic: #6B707C;
     --neutral-soft: #2E2A26;
     --danger: #FF8A73;
@@ -389,6 +399,11 @@
   --warning: #F2A766;
   --score-dig: #F2A766;
   --warning-soft: #3A2A1C;
+  --info-soft-bg: #2C2722;
+  --info-soft-text: #CFC6B8;
+  --warning-box-bg: #3A281E;
+  --warning-box-line: #6B4526;
+  --warning-box-text: #FFB08A;
   --neutral-graphic: #6B707C;
   --neutral-soft: #2E2A26;
   --danger: #FF8A73;
