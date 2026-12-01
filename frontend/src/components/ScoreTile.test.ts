@@ -18,11 +18,11 @@ describe("ScoreTile", () => {
     expect(t.find("svg").exists()).toBe(false);
   });
 
-  it("85 et + vert, 50 à 84 orange, moins de 50 gris", () => {
+  it("75 et + vert, 50 à 74 orange, moins de 50 gris (Kevin, 01.12 au soir)", () => {
     expect(tile({ score: 85 }).classes()).toContain("high");
     expect(tile({ score: 100 }).classes()).toContain("high");
-    expect(tile({ score: 84 }).classes()).toContain("mid");
-    expect(tile({ score: 75 }).classes()).toContain("mid");
+    expect(tile({ score: 75 }).classes()).toContain("high");
+    expect(tile({ score: 74 }).classes()).toContain("mid");
     expect(tile({ score: 50 }).classes()).toContain("mid");
     expect(tile({ score: 49 }).classes()).toContain("low");
     expect(tile({ score: 0 }).classes()).toContain("low");
