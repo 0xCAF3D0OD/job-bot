@@ -206,8 +206,16 @@ async def logout_all(request: Request, response: Response) -> None:
 # --- Liens d'invitation et de réinitialisation (docs/65 §2) -------------------------------
 
 
+async def _refuse_pwned(runtime: Runtime, password: str) -> None:
+    """422 si le mot de passe figure dans les fuites connues (Have I Been Pwned). Service
+    injoignable : accepté, une ligne de journal sans empreinte (`passwords.is_pwned`)."""
+    if runtime.settings.pwned_check and await passwords.is_pwned(password):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, passwords.PWNED_REFUSAL)
+
+
 class LinkOut(BaseModel):
-    kind: Literal["invite", "reset"]
+    # « forgot » : un lien de « Mot de passe oublié », pour la page « Nouveau mot de passe ».
+    kind: Literal["invite", "reset", "forgot"]
     # Réinitialisation : le compte concerné ; invitation : rien, l'identifiant est à choisir.
     username: str | None
     expires_at: datetime
@@ -249,8 +257,7 @@ async def get_link(request: Request, token: str) -> LinkOut:
             except links.LinkError as exc:
                 raise _link_error(exc) from None
     return LinkOut(
-        # « forgot » se montre comme une réinitialisation tant que ses écrans n'existent pas.
-        kind="invite" if link.kind == "invite" else "reset",
+        kind=link.kind if link.kind in ("invite", "forgot") else "reset",
         username=user.username if user else None,
         expires_at=link.expires_at,
     )
@@ -277,18 +284,11 @@ async def use_link(request: Request, token: str, body: LinkUse, response: Respon
             except links.LinkError as exc:
                 raise _link_error(exc) from None
             kind = link.kind
-    # « Mot de passe oublié » : pas un mot de passe connu des fuites (décision du 1.12.2026).
+    # Pas un mot de passe connu des fuites, quel que soit le lien (décisions du 1.12.2026).
     # Vérifié avant la transaction, pour ne pas garder le lien verrouillé pendant l'appel.
-    if (
-        kind == "forgot"
-        and runtime.settings.pwned_check
-        and passwords.check_new(body.password) is None
-        and await passwords.is_pwned(body.password)
-    ):
-        raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_CONTENT,
-            "mot de passe refusé : il figure dans des fuites connues, choisis-en un autre",
-        )
+    check = passwords.check_new if kind == "forgot" else passwords.check_strength
+    if check(body.password) is None:
+        await _refuse_pwned(runtime, body.password)
     with accounts.use(owner):
         async with runtime.sessionmaker.begin() as session:
             try:
@@ -407,6 +407,8 @@ async def request_signup(request: Request, body: SignupIn) -> None:
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             "coche la case : tu as lu ce que deviennent tes données",
         )
+    if passwords.check_strength(body.password) is None:
+        await _refuse_pwned(runtime, body.password)
     owner = await _owner(runtime)
     with accounts.use(owner):
         async with runtime.sessionmaker.begin() as session:

@@ -64,6 +64,9 @@ export const LIMITS = {
   "js-reglages": 137_800,
   "js-diagnostic": 98_000,
   "js-connexion": 100_000,
+  "js-mot-de-passe-oublie": 100_000, // page sœur de la connexion (planches du 1.12.2026) : la limite de la connexion
+  "js-nouveau-mot-de-passe": 100_000, // page sœur de la connexion (planches du 1.12.2026) : la limite de la connexion
+  "js-adresse": 100_000, // page sœur de la connexion (planches du 1.12.2026) : la limite de la connexion
   "js-inscription": 97_900,
   "js-acces": 98_000,
   "js-bienvenue": 119_200,
@@ -113,6 +116,9 @@ export const LIMITS = {
   "css-reglages": 61_600,
   "css-diagnostic": 59_000,
   "css-connexion": 60_900,
+  "css-mot-de-passe-oublie": 60_900, // page sœur de la connexion : la limite de la connexion
+  "css-nouveau-mot-de-passe": 60_900, // page sœur de la connexion : la limite de la connexion
+  "css-adresse": 60_900, // page sœur de la connexion : la limite de la connexion
   "css-inscription": 59_300,
   "css-acces": 59_300,
   "css-bienvenue": 66_700,
@@ -205,6 +211,9 @@ export const PAGES = {
   reglages: ["views/SettingsView.vue"],
   diagnostic: ["views/DiagnosticView.vue"],
   connexion: ["views/LoginView.vue"],
+  "mot-de-passe-oublie": ["views/ForgotPasswordView.vue"],
+  "nouveau-mot-de-passe": ["views/NewPasswordView.vue"],
+  adresse: ["views/AddressConfirmView.vue"],
   inscription: ["views/SignupView.vue"],
   acces: ["views/AccessView.vue"],
   bienvenue: ["views/WelcomeView.vue"],

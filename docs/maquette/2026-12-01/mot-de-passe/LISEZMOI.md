@@ -14,3 +14,6 @@ Version de la maquette : 1796124216-a267.
 
 Chaque écran existe en téléphone et ordinateur, clair et sombre.
 Absent : l'écran « Confirme ton adresse » dans Coordonnées. S'arrêter et le demander.
+
+Ajout (paquet jobA1_maquette_2026-12-01_logo_fuite, version 1796130324-8310) :
+- MotDePasseNouveauFuite : mot de passe présent dans des fuites connues. Bordure du champ en rouge, aria-invalid, message role="alert" : « Ce mot de passe circule déjà dans des fuites connues. Choisis-en un autre. » (téléphone et ordinateur, clair et sombre). Les planches PremiersPas du même paquet vont avec l'onboarding.

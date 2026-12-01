@@ -11,6 +11,7 @@ from sqlalchemy import select, text
 
 from jobbot import accounts
 from jobbot.api.app import create_app
+from jobbot.auth import passwords
 from jobbot.db.models import LlmCall, User
 from jobbot.notify import service as notify_service
 from jobbot.runtime import Runtime
@@ -51,7 +52,7 @@ async def account_id(owner: AsyncClient, username: str) -> int:
 
 
 async def test_invitation_creates_an_account_with_its_own_profile(
-    runtime: Runtime, secured: Runtime
+    runtime: Runtime, secured: Runtime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async with client(runtime) as owner, client(secured) as guest:
         created = await owner.post("/api/platform/invitations")
@@ -70,6 +71,19 @@ async def test_invitation_creates_an_account_with_its_own_profile(
             f"/api/auth/links/{token}", json={"username": "PROPRIETAIRE", "password": PASSWORD}
         )
         assert taken.status_code == 422 and "déjà pris" in taken.text
+        # Un mot de passe connu des fuites est refusé aussi à l'invitation (décision du 1.12.2026).
+        secured.settings.pwned_check = True
+
+        async def leaked(password: str, client: object = None) -> bool:
+            return True
+
+        monkeypatch.setattr(passwords, "is_pwned", leaked)
+        refused = await guest.post(
+            f"/api/auth/links/{token}", json={"username": "camille", "password": PASSWORD}
+        )
+        assert refused.status_code == 422
+        assert refused.json()["detail"] == passwords.PWNED_REFUSAL
+        secured.settings.pwned_check = False
         used = await guest.post(
             f"/api/auth/links/{token}", json={"username": "camille", "password": PASSWORD}
         )

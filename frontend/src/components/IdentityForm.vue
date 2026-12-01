@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
 
 import { api, QUIET } from "../api/client";
 import { COUNTED, answerText, type AnswerKey, type SalaryMode } from "../formAnswers";
@@ -10,6 +10,7 @@ import FormAnswerSheet from "./FormAnswerSheet.vue";
 import FormField from "./FormField.vue";
 import LoadingBlocks from "./LoadingBlocks.vue";
 import { useAuth } from "../composables/useAuth";
+import { usePageReady } from "../composables/usePageTransition";
 
 // Coordonnées pour l'en-tête des lettres, du CV et du formulaire ORP : base locale seulement,
 // jamais envoyées à l'IA.
@@ -88,6 +89,8 @@ async function saveIdentity(): Promise<void> {
       identityMessage.value = "Coordonnées enregistrées.";
       saved.value = { ...identity.value };
       fromCv.value = [];
+      if (data.email_status) emailStatus.value = data.email_status;
+      if (data.email_status !== "unconfirmed") emailSend.value = "idle";
     } else if (response.status === 404) identityMessage.value = "La plateforme n’est pas à jour : redémarre-la.";
     else identityMessage.value = "Enregistrement refusé : vérifie le NPA (quatre chiffres) et les adresses web.";
   } catch {
@@ -96,6 +99,48 @@ async function saveIdentity(): Promise<void> {
 }
 
 const loaded = ref(false);
+// La page Coordonnées n'a plus la jauge du profil (planches du 1.12) : le formulaire annonce que la page est prête.
+usePageReady("profile", () => loaded.value);
+
+// État de l'adresse e-mail (paquet etats_email_v2 du 1.12.2026 et règle des messages de Kevin du 1.12) : dans le champ,
+// « Confirmer », puis « Renvoyer » avec un toast, ou « ✓ Confirmée » ; après 3 envois dans l'heure, plus de bouton et un
+// encart orange sous le champ. Il ne parle que de l'adresse enregistrée : pendant qu'on la change, il se cache.
+type EmailStatus = "none" | "unconfirmed" | "confirmed";
+const emailStatus = ref<EmailStatus>("none");
+const emailSend = ref<"idle" | "sent" | "limit">("idle");
+const emailBusy = ref(false);
+const emailLine = computed(() =>
+  identity.value.email.trim() !== saved.value.email.trim() || emailStatus.value === "none" ? null : emailStatus.value === "confirmed" ? "confirmed" : emailSend.value === "idle" ? "unconfirmed" : emailSend.value,
+);
+// Toast noir de 4 s (règle des messages, Kevin 1.12) : la confirmation de l'envoi qu'on vient de faire.
+const toast = ref("");
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
+function showToast(text: string): void {
+  clearTimeout(toastTimer);
+  toast.value = text;
+  toastTimer = setTimeout(() => (toast.value = ""), 4000);
+}
+onUnmounted(() => clearTimeout(toastTimer));
+async function sendEmailLink(): Promise<void> {
+  if (emailBusy.value) return;
+  emailBusy.value = true;
+  try {
+    const { response } = await api.POST("/api/identity/email/confirmation", QUIET);
+    if (response.ok) {
+      emailSend.value = "sent";
+      showToast("Lien envoyé · Regarde tes e-mails");
+    }
+    else if (response.status === 429) emailSend.value = "limit";
+    else if (response.status === 409) {
+      const { data } = await api.GET("/api/identity", QUIET);
+      emailStatus.value = data?.email_status ?? "none";
+    }
+  } catch {
+    // Rien d'envoyé : la ligne reste telle quelle, on peut réessayer.
+  } finally {
+    emailBusy.value = false;
+  }
+}
 
 // Ce qui manque pour l'en-tête des lettres et des preuves ORP (docs/21 §6).
 const REQUIRED: [keyof IdentityForm, string][] = [
@@ -117,6 +162,7 @@ onMounted(async () => {
       saved.value = { ...identity.value };
       answers.value = Object.fromEntries(ANSWERS.map((a) => [a.key, loadedIdentity[a.key] ?? ""])) as Record<AnswerKey, string>;
       salaryMode.value = loadedIdentity.salary_mode ?? "auto";
+      emailStatus.value = loadedIdentity.email_status ?? "none";
     }
     await fillFromCv();
   } finally {
@@ -196,35 +242,14 @@ const markedCount = computed(() => FROM_CV.filter(marked).length);
         class="identity-live"
         role="status"
       >
-        <div
+        <p
           v-if="markedCount"
-          class="identity-from-cv"
+          class="identity-info"
           data-test="identity-from-cv"
         >
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          ><circle
-            cx="12"
-            cy="12"
-            r="9"
-          /><path d="M12 11v5.5M12 7.5h.01" /></svg>
-          <div>
-            <p class="identity-from-cv-title">
-              {{ markedCount }} {{ markedCount > 1 ? "champs repris" : "champ repris" }} de ton CV
-            </p>
-            <p class="identity-from-cv-text">
-              Vérifie-les puis enregistre. Rien n’est enregistré avant.
-            </p>
-          </div>
-        </div>
+          <AppIcon name="info" />
+          <span>Pré-rempli depuis ton CV · Vérifie avant d’enregistrer.</span>
+        </p>
         <p
           v-else-if="missing.length"
           class="notice"
@@ -238,7 +263,6 @@ const markedCount = computed(() => FROM_CV.filter(marked).length);
           <FormField
             v-slot="{ id, describedby, invalid }"
             label="Prénom et nom"
-            :badge="marked('name') ? 'Du CV' : ''"
           >
             <input
               :id="id"
@@ -253,7 +277,6 @@ const markedCount = computed(() => FROM_CV.filter(marked).length);
           <FormField
             v-slot="{ id, describedby, invalid }"
             label="E-mail"
-            :badge="marked('email') ? 'Du CV' : ''"
             :error="errors.email"
           >
             <input
@@ -267,12 +290,40 @@ const markedCount = computed(() => FROM_CV.filter(marked).length);
               @blur="check('email')"
               @input="clearIfFixed('email')"
             >
+            <span
+              v-if="emailLine === 'unconfirmed' || emailLine === 'sent' || emailLine === 'confirmed'"
+              class="identity-email-state"
+              data-test="identity-email-state"
+            >
+              <span
+                v-if="emailLine === 'confirmed'"
+                class="identity-email-confirmed"
+              ><AppIcon name="done" />Confirmée</span>
+              <button
+                v-else
+                type="button"
+                class="field-action"
+                :disabled="emailBusy"
+                data-test="identity-email-send"
+                @click="sendEmailLink"
+              >
+                {{ emailLine === "sent" ? "Renvoyer" : "Confirmer" }}<span class="visually-hidden"> l’adresse e-mail</span>
+              </button>
+            </span>
           </FormField>
+          <!-- Règle des messages (Kevin, 1.12) : un avertissement qui dure va dans un encart orange. -->
+          <p
+            v-if="emailLine === 'limit'"
+            class="identity-warning"
+            role="status"
+            data-test="identity-email-limit"
+          >
+            Limite d’envoi atteinte. Nouvel essai possible dans 1 heure.
+          </p>
         </div>
         <FormField
           v-slot="{ id, describedby, invalid }"
           label="Rue et numéro"
-          :badge="marked('street') ? 'Du CV' : ''"
         >
           <input
             :id="id"
@@ -288,7 +339,6 @@ const markedCount = computed(() => FROM_CV.filter(marked).length);
           <FormField
             v-slot="{ id, describedby, invalid }"
             label="NPA"
-            :badge="marked('postcode') ? 'Du CV' : ''"
             :error="errors.postcode"
           >
             <input
@@ -308,7 +358,6 @@ const markedCount = computed(() => FROM_CV.filter(marked).length);
           <FormField
             v-slot="{ id, describedby, invalid }"
             label="Localité"
-            :badge="marked('city') ? 'Du CV' : ''"
           >
             <input
               :id="id"
@@ -324,7 +373,6 @@ const markedCount = computed(() => FROM_CV.filter(marked).length);
         <FormField
           v-slot="{ id, describedby, invalid }"
           label="Téléphone"
-          :badge="marked('phone') ? 'Du CV' : ''"
         >
           <input
             :id="id"
@@ -365,9 +413,6 @@ const markedCount = computed(() => FROM_CV.filter(marked).length);
             />
           </div>
         </template>
-        <p class="identity-answers-lead">
-          jobA1 te les donne prêtes à copier quand un formulaire les demande.
-        </p>
         <ul
           class="identity-answers-list"
           data-test="identity-answers-card"
@@ -442,6 +487,14 @@ const markedCount = computed(() => FROM_CV.filter(marked).length);
         {{ identityMessage }}
       </p>
     </form>
+    <p
+      v-if="toast"
+      class="identity-toast"
+      role="status"
+      data-test="identity-toast"
+    >
+      {{ toast }}
+    </p>
     <FormAnswerSheet
       :field="editing"
       :value="editing ? answers[editing] : ''"
@@ -456,26 +509,37 @@ const markedCount = computed(() => FROM_CV.filter(marked).length);
 /* Maquettes CoordonneesOrdinateur / CoordonneesTel (10 novembre au soir) : carte 640, contour 1,5 et coins de 18 ; bloc
    info sur --primary-soft, coins de 14, 16 de marge ; libellés 14 gras, à 8 du champ ; champs de 48, coins de 12 ;
    marque « Du CV » 22 de haut, 12 gras, --primary-soft / --primary-text ; phrase 13/18 en --text-secondary. */
-.identity-card { max-width: 40rem; box-sizing: border-box; background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); }
+.identity-card { max-width: 40rem; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-4); }
 .identity-live:empty { display: none; }
 .identity-from-cv { display: flex; gap: var(--space-3); padding: var(--space-4); border-radius: 0.875em; background: var(--primary-soft); color: var(--primary-text); }
 .identity-from-cv svg { flex: none; }
 .identity-from-cv-title { margin: 0; font-size: var(--font-label); line-height: 1.4667em; font-weight: var(--weight-bold); color: var(--text); }
 .identity-from-cv-text { margin: var(--space-1) 0 0; font-size: var(--font-small); line-height: var(--space-5); color: var(--text-lead); }
 .identity-grid { display: flex; flex-direction: column; gap: var(--space-4); }
-.identity-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+.identity-pair { display: grid; grid-template-columns: 1fr; gap: var(--space-4); }
+/* Paquet etats_email_v2 du 1.12.2026 : l'état de l'e-mail à droite dans le champ (cible de 44, texte 15 gras) ; encart doux
+   (beige, icône info) et encart orange (bordure) de 12/16 de marge, coins de 16, texte 15/21 ; toast noir de 4 s. */
+.identity-pair .form-field-box input[type=email] { padding-right: calc(var(--space-8) * 4 + var(--space-1)); }
+.identity-email-state { position: absolute; right: var(--space-2); top: 50%; transform: translateY(-50%); display: flex; align-items: center; height: 2.75rem; }
+.identity-email-state button { height: 2.75rem; padding: 0 var(--space-2); border: 0; background: transparent; font: inherit; font-size: var(--font-label); font-weight: var(--weight-bold); color: var(--primary-text); cursor: pointer; }
+.identity-email-confirmed { display: flex; align-items: center; gap: calc(var(--space-1) * 1.5); padding: 0 var(--space-2); font-size: var(--font-label); font-weight: var(--weight-bold); color: var(--success); }
+.identity-email-confirmed > svg { width: var(--space-4); height: var(--space-4); }
+.identity-info, .identity-warning { margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--space-4); font-size: var(--font-label); line-height: 1.4em; }
+.identity-info { display: flex; align-items: flex-start; gap: calc(var(--space-1) * 2.5); background: var(--info-soft-bg); color: var(--info-soft-text); }
+.identity-info > svg { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+.identity-warning { margin-top: calc(var(--space-1) * -1); background: var(--warning-box-bg); border: 1px solid var(--warning-box-line); color: var(--warning-box-text); font-weight: var(--weight-semibold); }
+.identity-toast { position: fixed; left: 50%; bottom: 100px; z-index: 50; transform: translateX(-50%); margin: 0; padding: var(--space-3) var(--space-5); border-radius: var(--space-6); background: var(--text); color: var(--bg); font-size: var(--font-label); font-weight: var(--weight-semibold); white-space: nowrap; box-shadow: 0 6px 20px rgb(0 0 0 / 18%); }
 .identity-place { display: grid; grid-template-columns: 6rem 1fr; gap: var(--space-4); }
 /* « Pour les formulaires de candidature » (maquette du 11 novembre) : trait, titre 13/16 en capitales, progression en
    5 segments de 6 px, puis des lignes de 64 px au moins : icône 24, libellé 13 gras gris, valeur 15/20, flèche. */
-.identity-answers { --ia-13: 0.8125rem; --ia-15: 0.9375rem; --ia-seg: 6px; --ia-row: 64px; margin-top: var(--space-2); padding-top: var(--space-5); border-top: 1px solid var(--surface-muted); }
-.identity-answers h2 { margin: 0; font-size: var(--ia-13); line-height: var(--space-4); font-weight: var(--weight-bold); letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-secondary); }
+.identity-answers { --ia-13: 0.8125rem; --ia-15: 0.9375rem; --ia-seg: 6px; --ia-row: 64px; margin-top: var(--space-2); padding-top: var(--space-2); }
+.identity-answers h2 { margin: 0; font-size: var(--font-title); line-height: var(--space-4); font-weight: var(--weight-heavy); color: var(--text); }
 .identity-answers-count { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin: var(--space-3) 0 0; }
 .identity-answers-count strong { font-size: var(--ia-15); font-weight: var(--weight-bold); }
 .identity-answers-count span { font-size: var(--font-small); color: var(--text-secondary); }
-.identity-answers-bar { display: flex; gap: var(--space-1); margin-top: var(--space-2); }
+.identity-answers-bar { display: flex; gap: var(--space-1); margin: var(--space-2) 0 var(--space-3); }
 .identity-answers-bar span { flex: 1; height: var(--ia-seg); border-radius: var(--ia-seg); background: var(--line-strong); }
 .identity-answers-bar span.on { background: var(--ok-text); }
-.identity-answers-lead { margin: var(--space-2) 0 var(--space-3); font-size: var(--font-small); line-height: var(--space-5); color: var(--text-secondary); }
 /* La liste dans sa propre carte (§72o et son correctif, Kevin 19.11) : 12 px de marge à gauche et à droite ; chaque ligne
    à 100 %, border-box, padding 12px 4px, sans marge négative. La flèche est ainsi à 16 px du bord, comme dans les
    autres listes. */
@@ -500,8 +564,8 @@ const markedCount = computed(() => FROM_CV.filter(marked).length);
 .identity-save { padding: 0 var(--space-5); border: 0; background: var(--primary); color: var(--on-primary); font-weight: var(--weight-bold); }
 .identity-cancel { padding: 0 var(--space-5); border: 1.5px solid var(--primary); background: var(--surface); color: var(--primary-text); font-weight: var(--weight-semibold); }
 .identity-message { margin: 0; font-size: var(--font-small); color: var(--text-secondary); }
+@media (min-width: 600px) { .identity-toast { bottom: 40px; } }
 @media (max-width: 599px) {
-  .identity-pair { grid-template-columns: 1fr; }
   .identity-actions { flex-direction: column-reverse; }
   .identity-button { width: 100%; }
 }

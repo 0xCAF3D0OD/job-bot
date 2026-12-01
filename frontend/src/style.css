@@ -124,6 +124,11 @@
   --success-soft: #E3F3EA;
   --warning: #A8540E;
   --warning-soft: #FCEEDD;
+  --info-soft-bg: #EDE6D6;
+  --info-soft-text: #5E5341;
+  --warning-box-bg: #FBF0DF;
+  --warning-box-line: #EBCB9A;
+  --warning-box-text: #8A4B0F;
   --score-dig: #A8540E;
   /* L'anneau et la jauge de « Loin » : un gris froid plus clair que le mot (en --text-secondary), 3:1 au moins sur
      la carte (WCAG 1.4.11) et distinct du gris chaud d'« À creuser » (1,75:1 entre eux, et deux teintes). */
@@ -131,6 +136,7 @@
   --neutral-soft: #ECEEF2;
   --danger: #B4371F;
   --danger-line: #E7B8AE;
+  --danger-soft: #FBEAE6;      /* fond d'une alerte (MotDePasseNouveauFuite, 1.12.2026) */
 
   /* Les anciens noms, alias des rôles le temps de la migration (docs/139 §3). */
   --band: var(--bg);
@@ -313,10 +319,16 @@
     --warning: #F2A766;
     --score-dig: #F2A766;
     --warning-soft: #3A2A1C;
+    --info-soft-bg: #2C2722;
+    --info-soft-text: #CFC6B8;
+    --warning-box-bg: #3A281E;
+    --warning-box-line: #6B4526;
+    --warning-box-text: #FFB08A;
     --neutral-graphic: #6B707C;
     --neutral-soft: #2E2A26;
     --danger: #FF8A73;
     --danger-line: #6B3329;
+  --danger-soft: #3A281E;
     --faint: #7D766C;
     --field-bg: var(--surface-muted);
     --field-border-hover: #B5AC9F;
@@ -389,10 +401,16 @@
   --warning: #F2A766;
   --score-dig: #F2A766;
   --warning-soft: #3A2A1C;
+  --info-soft-bg: #2C2722;
+  --info-soft-text: #CFC6B8;
+  --warning-box-bg: #3A281E;
+  --warning-box-line: #6B4526;
+  --warning-box-text: #FFB08A;
   --neutral-graphic: #6B707C;
   --neutral-soft: #2E2A26;
   --danger: #FF8A73;
   --danger-line: #6B3329;
+  --danger-soft: #3A281E;
   --faint: #7D766C;
   --field-bg: var(--surface-muted);
   --field-border-hover: #B5AC9F;

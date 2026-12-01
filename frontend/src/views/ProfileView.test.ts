@@ -47,4 +47,13 @@ describe("Profil, page unique (prompt du 10 novembre, PR 20, décision B)", () =
     expect(wrapper.get("[data-test=profile-subhead] h1").text()).toBe("Coordonnées");
     expect(wrapper.get("[data-test=profile-back]").attributes("href")).toBe("/profil");
   });
+
+  it("Coordonnées (planches du 1.12) : « Mon profil » en retour, sans la jauge ; les autres pages gardent « Profil » et la jauge", async () => {
+    const coordonnees = await mountAt("wide");
+    expect(coordonnees.get("[data-test=profile-back]").text()).toBe("Mon profil");
+    expect(coordonnees.find("profile-gauge-stub").exists()).toBe(false);
+    const experiences = await mountAt("wide", "/profil?onglet=experiences");
+    expect(experiences.get("[data-test=profile-back]").text()).toBe("Profil");
+    expect(experiences.find("profile-gauge-stub").exists()).toBe(true);
+  });
 });
