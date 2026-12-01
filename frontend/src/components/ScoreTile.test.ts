@@ -4,14 +4,17 @@ import { describe, expect, it } from "vitest";
 
 import ScoreTile from "./ScoreTile.vue";
 
-const tile = (props: Record<string, unknown>) => mount(ScoreTile, { props: { score: null, ...props } }).find(".score-tile");
+const mounted = (props: Record<string, unknown>) => mount(ScoreTile, { props: { score: null, ...props } });
+const tile = (props: Record<string, unknown>) => mounted(props).find(".score-tile");
+const named = (props: Record<string, unknown>) => mounted(props).find("[data-test=score]");
 
 describe("ScoreTile", () => {
   it("le chiffre seul dans le carré, nommé « Note : N sur 100 »", () => {
     const t = tile({ score: 92 });
     expect(t.text()).toBe("92");
-    expect(t.attributes("role")).toBe("img");
-    expect(t.attributes("aria-label")).toBe("Note : 92 sur 100");
+    expect(named({ score: 92 }).attributes("role")).toBe("img");
+    expect(named({ score: 92 }).attributes("aria-label")).toBe("Note : 92 sur 100");
+    expect(t.attributes("aria-hidden")).toBe("true");
     expect(t.find("svg").exists()).toBe(false);
   });
 
@@ -32,20 +35,20 @@ describe("ScoreTile", () => {
   });
 
   it("pas encore notée : le carré en pointillés « ? », « Pas encore notée » pour les lecteurs d'écran, la raison au survol", () => {
-    const t = tile({ score: null, pending: "Pas encore notée : les offres notées du mois sont utilisées" });
-    expect(t.text()).toBe("?");
-    expect(t.classes()).toContain("unrated");
-    expect(t.attributes("aria-label")).toBe("Pas encore notée");
-    expect(t.attributes("title")).toBe("Pas encore notée : les offres notées du mois sont utilisées");
+    const props = { score: null, pending: "Pas encore notée : les offres notées du mois sont utilisées" };
+    expect(tile(props).text()).toBe("?");
+    expect(tile(props).classes()).toContain("unrated");
+    expect(named(props).attributes("aria-label")).toBe("Pas encore notée");
+    expect(named(props).attributes("title")).toBe("Pas encore notée : les offres notées du mois sont utilisées");
   });
 
   it("note impossible : le carré « ? » porte le nom donné (« Pas de note »)", () => {
-    expect(tile({ score: null, unratedLabel: "Pas de note" }).attributes("aria-label")).toBe("Pas de note");
+    expect(named({ score: null, unratedLabel: "Pas de note" }).attributes("aria-label")).toBe("Pas de note");
   });
 
   it("note provisoire ou ancienne : dit dans le nom", () => {
-    expect(tile({ score: 68, provisional: true }).attributes("aria-label")).toBe("Note : 68 sur 100, note provisoire");
-    expect(tile({ score: 68, stale: true }).attributes("aria-label")).toBe("Note : 68 sur 100, calculée avec un ancien profil");
+    expect(named({ score: 68, provisional: true }).attributes("aria-label")).toBe("Note : 68 sur 100, note provisoire");
+    expect(named({ score: 68, stale: true }).attributes("aria-label")).toBe("Note : 68 sur 100, calculée avec un ancien profil");
   });
 
   it("worded : le mot dessous, jamais pour le lecteur d'écran (déjà dans le nom du carré)", () => {

@@ -43,13 +43,14 @@ const title = computed(() => (value.value === null ? (props.pending ?? label.val
 <template>
   <span
     :class="['score-tile-wrap', tone ?? 'unrated', { 'score-tile-worded': worded && value !== null, stale }]"
+    role="img"
+    :aria-label="label"
+    :title="title"
     data-test="score"
   >
     <span
       :class="['score-tile', tone ?? 'unrated']"
-      role="img"
-      :aria-label="label"
-      :title="title"
+      aria-hidden="true"
     >{{ value ?? "?" }}</span>
     <span
       v-if="worded && word"
