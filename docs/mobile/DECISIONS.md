@@ -1374,6 +1374,15 @@ nouvelle PR qui compense son poids. Les limites ne bougent pas.
 - Tous les bandeaux avec « Annuler » de l'app ont cette même durée, portée par une seule constante (`UNDO_MS`, useUndo.ts), sans exception par écran.
 - Remplace la durée de 5 s de « Question retirée » (Kevin, 18.11).
 
+## Le CV traduit en entier dans sa langue (Kevin, 30.11.2026, 13 h 27)
+
+- Un CV en anglais ou en allemand est dans cette langue partout : titres de rubrique, intitulés, descriptions, compétences, niveaux de langue et dates (« Nov 2026 »). Avant, seuls le titre et le résumé l'étaient ; les blocs restaient dans leur langue d'origine.
+- Restent tels quels : les noms propres, les noms d'entreprises et d'écoles, les technologies et les intitulés officiels de diplômes.
+- Les blocs écrits dans une autre langue que le CV sont traduits par l'IA (prompt cv-translate-v1), une fois. La traduction est gardée dans la version et reprise par les suivantes tant que le bloc ne change pas. L'appel est compté dans le budget de l'IA ; il ne compte pas un CV de plus dans la formule.
+- Le profil ne change pas : la traduction ne vaut que pour ce CV.
+- Un test échoue s'il reste une phrase dans l'autre langue (tests/test_cvs.py, `foreign_sentences`). Le serveur journalise aussi le nombre de phrases restantes (`cv_translation_incomplete`), sans leur texte.
+- Le choix de langue s'appelle « Langue du CV », comme sur les planches.
+
 ## Demande vide sur le CV : refusée, sans version ni décompte (Kevin, 30.11.2026, 13 h 27)
 
 - Une demande qui ne demande rien (« hello », « merci », « ? ») est refusée avant l'IA. Aucune version n'est créée et rien n'est décompté de la formule.
@@ -1417,3 +1426,14 @@ Suite de 2026-11-19-1258-barre-du-bas-telephone.md (barre commune, `bottom-bar.c
 4. Premiers pas (onboarding) : le bouton noir pleine largeur de 56 px avec › reste ; parcours à part, une seule action par étape. Seuls ses marges, la hauteur de sa barre et son trait du haut s'alignent sur la barre commune. Noir à toutes les étapes, sans couleur propre à une étape.
 5. Trait du haut en sombre : le token `--line` (#38322B), jamais une valeur en dur ; #3A342D (écrit le 19.11) est remplacé partout.
 6. La barre commune s'applique aussi à la fiche d'une offre, Faire le point, la fiche ORP, Entraînement et Complétons ton profil : une PR par écran, avec captures planche | app en clair et en sombre.
+
+## Plus de page vide au changement d'onglet (Kevin, 30.11.2026, 17 h 26)
+
+Choix de l'option « garder la page vue + squelette direct », avec les précisions de Kevin :
+
+- Un onglet déjà vu (Aujourd'hui, Candidatures et ses onglets Offres, Envoyées, Alertes, Rendez-vous ; Bilan et ses
+  onglets ORP, Résultats, Formations) reste en mémoire. Au retour, il s'affiche tout de suite, tel qu'on l'a quitté.
+- Mise à jour silencieuse : les nouvelles données remplacent les anciennes sans déplacer la page ni remonter en haut.
+  Chaque onglet garde sa position de défilement.
+- Le squelette s'affiche tout de suite (la règle des 300 ms de vide de docs/43 et de docs/regles-ui-ergonomie.md est
+  remplacée) et a exactement la taille du contenu final : pas de saut à l'arrivée des données.
