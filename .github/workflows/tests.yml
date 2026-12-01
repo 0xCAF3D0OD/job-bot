@@ -64,6 +64,9 @@ jobs:
       - name: Dépendances
         working-directory: frontend
         run: npm ci
+      # pdftotext relit le PDF de l'export « Tes droits » (§72s, src/droitsPdf.test.ts).
+      - name: pdftotext
+        run: sudo apt-get update -q && sudo apt-get install -y --no-install-recommends poppler-utils
       # La suite complète : un fichier de test qui ne démarre pas la fait échouer (vitest.total.ts).
       - name: Tests
         working-directory: frontend

@@ -14,6 +14,7 @@ from jobbot.db.models import User
 from jobbot.droits import regles
 from jobbot.droits import service as droits
 from jobbot.droits.service import Situation
+from jobbot.followups.service import local_today
 from jobbot.runtime import Runtime
 
 from .conftest import admin_engine
@@ -192,3 +193,21 @@ async def test_your_situation_stays_in_your_account(runtime: Runtime) -> None:
         async with admin_engine().begin() as conn:
             await conn.execute(text("DELETE FROM users WHERE id = :id"), {"id": other_id})
             await conn.execute(text("DELETE FROM settings WHERE key = 'droits_situation'"))
+
+
+async def test_the_export_is_only_counted(client: AsyncClient, runtime: Runtime) -> None:
+    """« export_droits » (§72s) : +1 au total du jour, sans compte, sans contenu (J-1)."""
+    async with admin_engine().begin() as conn:
+        await conn.execute(text("DELETE FROM usage_counts"))
+    try:
+        for _ in range(2):
+            sent = await client.post("/api/droits/export")
+            assert sent.status_code == 204 and sent.content == b""
+        async with admin_engine().begin() as conn:
+            rows = (await conn.execute(text("SELECT * FROM usage_counts"))).mappings().all()
+        assert [dict(row) for row in rows] == [
+            {"day": local_today(), "event": "export_droits", "count": 2}
+        ]
+    finally:
+        async with admin_engine().begin() as conn:
+            await conn.execute(text("DELETE FROM usage_counts"))

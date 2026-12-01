@@ -2893,6 +2893,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/droits/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count Export
+         * @description Le PDF « Tes droits » a été remis (§72s) : +1 au total du jour, rien d'autre.
+         *
+         *     Envoyé sans cookie, sans corps ni paramètre (credentials 'omit', referrerPolicy
+         *     'no-referrer') : la route ne connaît ni le compte ni le contenu, et ne garde ni l'adresse IP
+         *     ni le navigateur (le journal des requêtes n'en a pas, J-1). Le PDF est fait sur l'appareil.
+         */
+        post: operations["countDroitsExport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/certificates": {
         parameters: {
             query?: never;
@@ -16198,6 +16222,24 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    countDroitsExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

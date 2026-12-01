@@ -7887,6 +7887,21 @@
         }
       }
     },
+    "/api/droits/export": {
+      "post": {
+        "tags": [
+          "droits"
+        ],
+        "summary": "Count Export",
+        "description": "Le PDF « Tes droits » a été remis (§72s) : +1 au total du jour, rien d'autre.\n\nEnvoyé sans cookie, sans corps ni paramètre (credentials 'omit', referrerPolicy\n'no-referrer') : la route ne connaît ni le compte ni le contenu, et ne garde ni l'adresse IP\nni le navigateur (le journal des requêtes n'en a pas, J-1). Le PDF est fait sur l'appareil.",
+        "operationId": "countDroitsExport",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        }
+      }
+    },
     "/api/certificates": {
       "get": {
         "tags": [
