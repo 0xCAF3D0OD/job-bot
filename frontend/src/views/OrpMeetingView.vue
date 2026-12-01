@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, defineAsyncComponent, nextTick, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import { api, type Application } from "../api/client";
@@ -15,6 +15,7 @@ import DisclosureRow from "../components/DisclosureRow.vue";
 import IconButton from "../components/IconButton.vue";
 import LoadingBlocks from "../components/LoadingBlocks.vue";
 import { usePageReady } from "../composables/usePageTransition";
+import { onReturn, useHere } from "../composables/useReturn";
 import { offerUndo } from "../composables/useUndo";
 import MoreMenu, { type MoreMenuItem } from "../components/MoreMenu.vue";
 import OrpMeetingEmpty from "../components/OrpMeetingEmpty.vue";
@@ -29,7 +30,9 @@ import { usePlan } from "../composables/usePlan";
 import SavedStatus from "../components/SavedStatus.vue";
 import FieldSaveStatus from "../components/FieldSaveStatus.vue";
 import { useSheetIdentity } from "../sheetIdentity";
-import InterviewPreparation from "../components/InterviewPreparation.vue";
+// Ouverte à la demande (« Préparer l’entretien ») : chargée à ce moment-là, ce qui compense le poids des onglets
+// gardés (Kevin, 30.11.2026).
+const InterviewPreparation = defineAsyncComponent(() => import("../components/InterviewPreparation.vue"));
 import RendezVousPhone from "../components/RendezVousPhone.vue";
 import OfferSearch from "../components/OfferSearch.vue";
 import { appointmentMatches, interviewsToNote, meetingMatches, meetingsToNote, notedMeetings, searchWords, upcomingAppointments } from "../rendezVous";
@@ -381,6 +384,9 @@ onMounted(() => {
   void load();
   void identity.load();
 });
+onReturn(load);
+// Partie (onglet gardé), ses outils quittent l’en-tête et #jobs-tools.
+const here = useHere();
 </script>
 
 <template>
@@ -388,6 +394,7 @@ onMounted(() => {
     <Teleport
       v-if="phone && !sheetView && !noMeetings"
       to="#jobs-tools"
+      :disabled="!here"
       defer
     >
       <OfferSearch

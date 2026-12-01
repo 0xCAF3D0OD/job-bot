@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, defineAsyncComponent, nextTick, onActivated, onDeactivated, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import {
@@ -39,6 +39,7 @@ import SuccessCard from "../components/SuccessCard.vue";
 import { applicationBody, applicationUpdateBody } from "../applicationBody";
 import { needsFeedback } from "../applicationState";
 import { useAssistant } from "../composables/useAssistant";
+import { onReturn } from "../composables/useReturn";
 import { dateInList, dateInSentence } from "../dates";
 import { formatMonth, ofMonth, orpLeftLine, plural, shiftMonth } from "../format";
 import { useDataChanged } from "../composables/useDataChanged";
@@ -609,17 +610,16 @@ useDataChanged(load);
 
 // Le mois affiché et le jour choisi : ce dont parle l'assistant (docs/24 §2.2).
 const assistant = useAssistant();
-watch(
-  [month, selectedDay],
-  ([m, day]) => {
-    if (!m) return;
-    const label = day
-      ? dateInList(`${day}T12:00:00`)
-      : formatMonth(m);
-    assistant.setFocus({ month: m, day: day ?? undefined, label });
-  },
-  { immediate: true },
-);
+function focusAssistant(): void {
+  const m = month.value;
+  const day = selectedDay.value;
+  if (!m) return;
+  const label = day
+    ? dateInList(`${day}T12:00:00`)
+    : formatMonth(m);
+  assistant.setFocus({ month: m, day: day ?? undefined, label });
+}
+watch([month, selectedDay], focusAssistant, { immediate: true });
 // Lien de l'assistant vers un jour, la page étant déjà ouverte : le calendrier s'ouvre.
 watch(
   () => route.query.jour,
@@ -630,6 +630,10 @@ watch(
   },
 );
 onUnmounted(() => assistant.setFocus(null));
+// Onglet gardé (KeptRouterView) : en partant, l'assistant ne parle plus de ce mois ; au retour, si.
+onDeactivated(() => assistant.setFocus(null));
+onActivated(focusAssistant);
+onReturn(load);
 </script>
 
 <template>

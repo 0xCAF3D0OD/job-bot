@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 
 import AppFooter from "./components/AppFooter.vue";
+import KeptRouterView from "./components/KeptRouterView.vue";
 import { DEMO_REFUSED_EVENT, UNAUTHORIZED_EVENT } from "./api/client";
 
 import AppIcon from "./components/AppIcon.vue";
@@ -176,7 +177,7 @@ onUnmounted(() => {
     id="contenu"
     tabindex="-1"
   >
-    <RouterView />
+    <KeptRouterView />
   </main>
   <AppFooter v-if="footer" />
   <!-- Sur téléphone, les deux pages de travail en bas de l'écran (docs/92). -->

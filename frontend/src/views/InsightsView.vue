@@ -18,6 +18,7 @@ import CopyButton from "../components/CopyButton.vue";
 import DisclosureRow from "../components/DisclosureRow.vue";
 import EmptyState from "../components/EmptyState.vue";
 import { usePageReady } from "../composables/usePageTransition";
+import { onReturn } from "../composables/useReturn";
 import { usePhone } from "../composables/usePhone";
 import {
   bestComparison,
@@ -89,6 +90,7 @@ const goalLine = computed(() => {
 
 watch([() => route.query, phone], () => void load());
 onMounted(() => void load());
+onReturn(load);
 
 // La conclusion, la bande et la phrase de chaque repliable (1.6.62, planche « 3 et 4. Bilan »).
 const summary = computed(() => (insights.value ? conclusion(insights.value, period.value) : null));

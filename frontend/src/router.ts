@@ -167,11 +167,14 @@ export const routes: RouteRecordRaw[] = [
         name: entry.name,
         component: views[entry.name] ?? PlaceholderView,
         props: views[entry.name] ? false : { entry },
+        // Aujourd'hui reste montée quand on change d'onglet (KeptRouterView, Kevin 30.11.2026).
+        meta: { keep: entry.name === "today" },
       }),
     ),
   {
     path: "/candidatures",
     component: JobsView,
+    meta: { keep: true },
     children: [
       {
         // /candidatures seul : les Offres ; les anciens liens (?vue=orp, ?vue=journal, ?mois=…)
@@ -251,6 +254,7 @@ export const routes: RouteRecordRaw[] = [
     // Le Bilan (docs/42, docs/126 §1) : ce qui marche, puis Formations.
     path: "/bilan",
     component: BilanView,
+    meta: { keep: true },
     children: [
       // L'ORP d'abord (maquette Explorer, B1, 2026-11-04) ; un ancien lien vers un mois (/bilan?mois=…) mène
       // aux Résultats de ce mois.
@@ -312,6 +316,9 @@ export const router = createRouter({
     // Ouvrir ou fermer une candidature des Envoyées sur téléphone (`?candidature=`, Kevin 17.11, point 1) : Envoyées
     // garde le défilement de la liste et le rend au retour (ApplicationsView).
     if (to.name === "applications" && from.name === "applications" && to.query.candidature !== from.query.candidature) return false;
+    // Retour sur un onglet gardé (KeptRouterView, Kevin 30.11.2026) : à la position où on l'a quitté.
+    const kept = tabScroll(to, from);
+    if (kept !== null) return { top: kept };
     return { top: 0 };
   },
 });
@@ -404,6 +411,23 @@ export function pageTitle(name: unknown): string {
   const page = typeof name === "string" ? PAGE_TITLES[name] : undefined;
   return page ? `${page} · jobA1` : "jobA1";
 }
+
+// Le défilement de chaque onglet gardé (Kevin, 30.11.2026) : noté au départ, rendu au retour. Seulement d'un onglet à
+// un autre : changer un filtre ou une sous-page dans le même onglet garde la règle d'avant (en haut).
+const scrolls = new Map<string, number>();
+function keptTab(route: RouteLocationNormalized): string | null {
+  const kept = route.matched.filter((record) => record.meta.tab !== undefined || record.meta.keep);
+  return kept.at(-1)?.path ?? null;
+}
+function tabScroll(to: RouteLocationNormalized, from: RouteLocationNormalized): number | null {
+  const tab = keptTab(to);
+  if (!tab || tab === keptTab(from)) return null;
+  return scrolls.get(tab) ?? null;
+}
+router.beforeEach((_to, from) => {
+  const tab = keptTab(from);
+  if (tab) scrolls.set(tab, window.scrollY);
+});
 
 router.afterEach((to, from) => {
   // Le panneau « Mon compte » demandé par /compte s'ouvre une fois la page posée : un changement de page referme

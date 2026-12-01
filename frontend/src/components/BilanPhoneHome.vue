@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, onActivated, onDeactivated, onMounted, onUnmounted, ref } from "vue";
 
 import { api, type OrpMonth } from "../api/client";
 import type { components } from "../api/schema";
 import AppIcon from "./AppIcon.vue";
 import { usePageReady } from "../composables/usePageTransition";
+import { onReturn } from "../composables/useReturn";
 import { formatMonth, orpLeftLine, shiftMonth } from "../format";
 
 // Le Bilan sur téléphone (LISEZMOI du 17.11, §52 et §54 ; planches BilanAccueil et BilanAccueilSombre) : trois
@@ -144,6 +145,20 @@ onUnmounted(() => {
   globalThis.removeEventListener("scroll", onScroll);
   if (frame) cancelAnimationFrame(frame);
 });
+// Bilan gardé au changement d'onglet (KeptRouterView) : partie, la page ne suit plus le défilement des autres ; au
+// retour, les feuilles se remesurent et les chiffres se mettent à jour sans bouger.
+let away = false;
+onDeactivated(() => {
+  away = true;
+  globalThis.removeEventListener("scroll", onScroll);
+});
+onActivated(() => {
+  if (!away) return;
+  away = false;
+  globalThis.addEventListener("scroll", onScroll, { passive: true });
+  measure();
+});
+onReturn(load);
 </script>
 
 <template>
@@ -352,7 +367,7 @@ onUnmounted(() => {
 .bilan-sheet-bar { display: block; height: var(--sheet-bar); margin-top: var(--space-2); overflow: hidden; border-radius: var(--radius-pill); background: var(--sheet-track); }
 .bilan-sheet-bar > i { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--sheet-orp-fill); transition: width 0.4s cubic-bezier(0.2, 0, 0, 1); }
 .bilan-sheet-trainings .bilan-sheet-bar > i { background: var(--sheet-trainings-fill); }
-.bilan-sheet-line { margin: var(--space-2) 0 0; color: var(--sheet-text); font-size: var(--font-small); line-height: var(--sheet-lh-20); }
+.bilan-sheet-line { min-height: var(--sheet-lh-20); margin: var(--space-2) 0 0; color: var(--sheet-text); font-size: var(--font-small); line-height: var(--sheet-lh-20); }
 .bilan-funnel-rows { display: flex; flex-direction: column; gap: var(--space-2); }
 .bilan-funnel-row { display: grid; grid-template-columns: 92px 1fr 40px; align-items: center; gap: var(--space-3); height: 30px; }
 .bilan-funnel-row > span:first-child { color: var(--sheet-text); font-size: var(--font-label); }

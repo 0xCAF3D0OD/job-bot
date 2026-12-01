@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, inject, nextTick, onMounted, onUnmounted, ref, Teleport, watch, type Ref } from "vue";
+import { computed, defineAsyncComponent, inject, nextTick, onActivated, onDeactivated, onMounted, onUnmounted, ref, Teleport, watch, type Ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import { api, type GoogleJobs, type Offer, type OfferFacets, type OrpMonth } from "../api/client";
@@ -7,6 +7,7 @@ import AppIcon from "../components/AppIcon.vue";
 import BusyButton from "../components/BusyButton.vue";
 import ApplicationForm, { type ApplicationFormValue } from "../components/ApplicationForm.vue";
 import { firstGoal } from "../composables/useGoalMoment";
+import { onReturn, useHere } from "../composables/useReturn";
 import OfferCard from "../components/OfferCard.vue";
 import OfferDetail from "../components/OfferDetail.vue";
 import LinkedDetail, { Plain } from "../components/LinkedDetail.vue";
@@ -308,8 +309,11 @@ watch(wide, () => void nextTick(measureGrid));
 const choosing = computed(() => linked.value && !selected.value && !failed.value && firstLoaded.value && !emptyWithFilters.value && !bare.value && items.value.length > 0);
 
 // L'offre ouverte est l'élément dont parle l'assistant (docs/24 §2.2).
-watch(selected, (offer) => {
+function focusAssistant(offer: Offer | null): void {
   assistant.setFocus(offer ? { offerId: offer.id, label: `offre ${offer.title}${offer.company ? ` chez ${offer.company}` : ""}` } : null);
+}
+watch(selected, (offer) => {
+  focusAssistant(offer);
   // Après la navigation d'ouverture encore en cours, sinon l'offre se rouvrirait.
   if (!offer) void opening.then(() => leaveOffer());
 });
@@ -785,11 +789,20 @@ async function loadChunkTitles(): Promise<void> {
 
 // Sans profil, les cartes le disent par une puce (useProfileEmpty).
 const { refresh: refreshProfile } = useProfileEmpty();
+function listen(on: boolean): void {
+  if (on) {
+    window.addEventListener("keydown", onKeydown);
+    window.addEventListener("resize", measureGrid);
+    document.addEventListener("pointerdown", onPointerDown);
+  } else {
+    window.removeEventListener("keydown", onKeydown);
+    window.removeEventListener("resize", measureGrid);
+    document.removeEventListener("pointerdown", onPointerDown);
+  }
+}
 onMounted(() => {
   void refreshProfile();
-  window.addEventListener("keydown", onKeydown);
-  window.addEventListener("resize", measureGrid);
-  document.addEventListener("pointerdown", onPointerDown);
+  listen(true);
   void load().then(openFromQuery);
   void openShared();
   void loadChunkTitles();
@@ -801,11 +814,27 @@ useDataChanged(() => {
 });
 onUnmounted(() => {
   clearTimeout(scoreTimer);
-  window.removeEventListener("keydown", onKeydown);
-  window.removeEventListener("resize", measureGrid);
-  document.removeEventListener("pointerdown", onPointerDown);
+  listen(false);
   assistant.setFocus(null);
 });
+// Onglet gardé (KeptRouterView, Kevin 30.11.2026) : partie, la page n'écoute plus le clavier ni les clics, la sélection
+// s'éteint et l'assistant ne parle plus de l'offre. Au retour, tout revient, et la liste se met à jour sans raccourcir.
+let away = false;
+onDeactivated(() => {
+  away = true;
+  listen(false);
+  stopSelection();
+  assistant.setFocus(null);
+});
+onActivated(() => {
+  if (!away) return;
+  away = false;
+  listen(true);
+  focusAssistant(selected.value);
+});
+onReturn(() => load(false, Math.max(items.value.length, PAGE_SIZE)));
+// Partie (onglet gardé), ses outils quittent l’en-tête et #jobs-tools.
+const here = useHere();
 </script>
 
 <template>
@@ -840,7 +869,7 @@ onUnmounted(() => {
     <component
       :is="phone || wide ? Teleport : 'div'"
       v-if="!bare"
-      v-bind="phone || wide ? { to: phone ? '#jobs-tools' : '#offers-list-tools', defer: true } : { class: 'in-place' }"
+      v-bind="phone || wide ? { to: phone ? '#jobs-tools' : '#offers-list-tools', defer: true, disabled: !here } : { class: 'in-place' }"
     >
       <OfferSelectHead
         v-if="selection.selecting.value"
@@ -870,7 +899,7 @@ onUnmounted(() => {
         >
           <component
             :is="phone ? Teleport : 'div'"
-            v-bind="phone ? { to: '#topbar-page-tools', defer: true } : { class: 'in-place' }"
+            v-bind="phone ? { to: '#topbar-page-tools', defer: true, disabled: !here } : { class: 'in-place' }"
           >
             <!-- L'entonnoir et le mot (1.6.26), le nombre de filtres actifs en pastille ; sur téléphone,
                  l’icône seule, ronde, 44 px. -->

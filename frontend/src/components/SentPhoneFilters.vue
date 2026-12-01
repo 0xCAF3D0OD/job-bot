@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 
 import AppIcon from "./AppIcon.vue";
+import { useHere } from "../composables/useReturn";
 import BottomSheet from "./BottomSheet.vue";
 import CountBadge from "./CountBadge.vue";
 import OfferSearch from "./OfferSearch.vue";
@@ -33,11 +34,14 @@ const SORTS: { value: SentSort; label: string; test: string }[] = [
 const active = computed(() => (props.filter !== "toutes" ? 1 : 0) + (props.sort !== "relancer" ? 1 : 0));
 const toggleLabel = computed(() => (active.value ? `Filtres, ${active.value} actif${active.value > 1 ? "s" : ""}` : "Filtres"));
 const showLabel = computed(() => `Afficher ${plural(props.total, "candidature", "candidatures")}`);
+// Partie (onglet gardé), ses outils quittent l’en-tête et #jobs-tools.
+const here = useHere();
 </script>
 
 <template>
   <Teleport
     to="#jobs-tools"
+    :disabled="!here"
     defer
   >
     <OfferSearch
@@ -50,6 +54,7 @@ const showLabel = computed(() => `Afficher ${plural(props.total, "candidature", 
   </Teleport>
   <Teleport
     to="#topbar-page-tools"
+    :disabled="!here"
     defer
   >
     <button
