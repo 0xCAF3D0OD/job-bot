@@ -879,3 +879,4 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.665 | Premiers pas sur téléphone : le bouton du bas a les marges de la planche (16, 20 et 28 px) | livrée |
 | 1.6.666 | Premiers pas sur téléphone : question 3 « À partir de quel taux ? » et titre des questions à la hauteur de la planche | livrée |
 | 1.6.667 | Score sobre : le carré de note ScoreTile (sans page encore), le paquet de maquette du 01.12 et la décision de Kevin | livrée |
+| 1.6.668 | Candidatures › Offres : le carré de note à la place de l'anneau, pastilles neutres, logos sans cadre, cartes téléphone plus sobres, « +N » qui n'étire plus la rangée | livrée |
