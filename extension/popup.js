@@ -489,7 +489,7 @@ async function renderJobup(flow) {
   show("aj-warn", step === "fallback");
   show("aj-copy-code", step === "fallback");
   show("aj-4-sub", step === "code-pasted");
-  show("aj-empty", step === "filled" && flow.emailEmpty === true && Boolean(alertAddress));
+  show("aj-copy-address", step === "filled" && Boolean(alertAddress));
   jobupCode = step === "code-pasted" || step === "fallback" ? await readCode() : "";
   showJobupCode(jobupCode);
 }
