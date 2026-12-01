@@ -848,3 +848,4 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.634 | Téléphone : la barre des premiers pas s'aligne sur la barre commune (12 px 16 px, trait du haut) et son bouton est noir de 56 px à toutes les étapes | livrée |
 | 1.6.635 | Préparer : un CV en anglais ou en allemand est traduit en entier (blocs, compétences, langues, dates) ; noms propres, entreprises et diplômes officiels restent tels quels | livrée |
 | 1.6.636 | Changer d'onglet ne montre plus de page vide : l'onglet déjà vu revient tel quel, à sa position, et se met à jour sans bouger ; ailleurs, le squelette s'affiche tout de suite. | livrée |
+| 1.6.637 | Tes droits : l'export en PDF fait sur l'appareil (montants masqués au choix) et la lettre d'opposition en PDF | livrée |
