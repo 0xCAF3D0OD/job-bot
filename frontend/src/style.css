@@ -618,6 +618,9 @@ button.small { padding: var(--space-2) var(--space-4); font-size: var(--font-sma
   .offer-day { position: sticky; top: var(--topbar-tab-h); z-index: 2; margin: var(--space-2) 0 0; background: var(--band); }
   .offer-day-title { padding: var(--space-2) 0; }
   .offer-day-count { font-size: var(--font-small); }
+  /* Score sobre (Kevin, 01.12, point 5) : dans Offres, le compteur à côté du jour en 16 px, poids normal (Envoyées garde
+     13 px gras, planche Envoyees). */
+  [data-test="offer-day"] .offer-day-count { font-size: var(--font-body); font-weight: var(--weight-regular); }
 }
 /* La feuille « Filtres » des Offres aère ses groupes. */
 .filter-sheet, .practice-feedback, .training-groups { display: grid; gap: var(--space-5); }

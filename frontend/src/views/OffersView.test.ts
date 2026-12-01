@@ -557,14 +557,14 @@ describe("OffersView", () => {
     const cards = wrapper.findAll("[data-test=offer]");
     // Une ligne (docs/73 §4) : le site et « chez l'employeur » sont dans le panneau.
     expect(cards[0]?.text()).not.toContain("chez l’employeur");
-    // Pas encore notée (§21 du 15 novembre, ordinateur) : le cercle vide en pointillés, la raison au survol (docs/76
-    // §3), et la pastille neutre en tête.
+    // Pas encore notée (score sobre, Kevin le 01.12) : le carré « ? » en pointillés, la raison au survol (docs/76 §3),
+    // et plus de pastille « Pas encore notée » (une information une fois par carte).
     const pending = cards[0]?.find("[data-test=score]");
     expect(pending?.attributes("aria-label")).toBe("Pas encore notée");
     expect(pending?.attributes("role")).toBe("img");
     expect(pending?.attributes("title")).toContain("à noter");
-    expect(pending?.text()).toBe("");
-    expect(cards[0]?.findAll("[data-test=offer-chip]").map((c) => c.text())).toEqual(["Pas encore notée", "80–100 %", "Temporaire"]);
+    expect(pending?.text()).toBe("?");
+    expect(cards[0]?.findAll("[data-test=offer-chip]").map((c) => c.text())).toEqual(["80–100 %", "Temporaire"]);
     expect(cards[0]?.find("[data-test=offer-chip]").classes()).toEqual([]);
     const reason = cards[1]?.findAll("[data-test=offer-chip]").at(1);
     expect(reason?.text()).toBe("Type : stage (« stage »)");
@@ -605,17 +605,16 @@ describe("note et résumé", () => {
     const wrapper = await mountAt("/offres?tri=score&note=70");
     expect(lastQuery()).toMatchObject({ sort: "score", min_score: 70 });
     const [scored, unscored] = wrapper.findAll("[data-test=offer]");
-    // L'anneau avec son chiffre, le mot dessous (2026-11-05, Kevin).
-    expect(scored?.find("[data-test=score]").text()).toBe("82Proche");
-    expect(scored?.find("[data-test=score]").classes()).toContain("close");
-    expect(scored?.find("[data-test=score]").attributes("aria-label")).toBe("Proche : 82 sur 100");
-    expect(scored?.find(".score-ring-arc").attributes("stroke-dasharray")).toBe("216.39 263.89");
+    // Le carré de la note, vert dès 75 (score sobre, Kevin le 01.12).
+    expect(scored?.find("[data-test=score]").text()).toBe("82");
+    expect(scored?.find("[data-test=score]").classes()).toContain("high");
+    expect(scored?.find("[data-test=score]").attributes("aria-label")).toBe("Note : 82 sur 100");
     expect(scored?.find(".score-line").exists()).toBe(false);
     // Le résumé est dans le panneau ; hors du tri par jour, la date revient dans l'offre.
     expect(scored?.find("[data-test=summary]").exists()).toBe(false);
     expect(scored?.findAll("[data-test=offer-chip]").at(-1)?.text()).toMatch(/^Reçue (le )?\d{1,2} \S+$|^Reçue (aujourd’hui|hier)$/);
     expect(wrapper.findAll("[data-test=offer-day]")).toHaveLength(0);
-    expect(unscored?.find("[data-test=score]").classes()).toContain("score-unrated");
+    expect(unscored?.find("[data-test=score]").classes()).toContain("unrated");
 
     await scored?.trigger("click");
     expect(wrapper.find("[data-test=match-title]").text()).toBe("Proche de ton profil");
@@ -1113,7 +1112,8 @@ describe("Offres, ajouter une offre (docs/111)", () => {
       scored = true;
       await vi.advanceTimersByTimeAsync(5000);
       await flushPromises();
-      expect(card().attributes("aria-label")).toBe("Proche : 82 sur 100");
+      // Ajoutée sans le texte de l'annonce : la note est provisoire, le nom du carré le dit.
+      expect(card().attributes("aria-label")).toBe("Note : 82 sur 100, note provisoire");
       await vi.advanceTimersByTimeAsync(20000);
       expect(reads() - before).toBe(2);
     } finally {
@@ -1255,7 +1255,7 @@ describe("À traiter (docs/139 étape 5b, C2 et C8)", () => {
     expect(titles).toEqual(["En préparation", "Aujourd’hui"]);
     const cards = wrapper.findAll("[data-test=offer]");
     expect(cards[0]!.text()).not.toContain("En préparation");
-    expect(cards[1]!.findAll("[data-test=offer-chip]").map((s) => s.text())).toEqual(["Pas encore notée", "Gardée", "80–100 %", "CDI"]);
+    expect(cards[1]!.findAll("[data-test=offer-chip]").map((s) => s.text())).toEqual(["Gardée", "80–100 %", "CDI"]);
     // La carte de la maquette : logo, poste, « entreprise · lieu », puces, anneau ; rien d'autre.
     expect(cards[0]!.findAll("button")).toHaveLength(0);
     expect(cards[0]!.element.tagName).toBe("A");

@@ -1,0 +1,1 @@
+- Tes données : la page cite Infomaniak (Suisse), qui envoie les e-mails de jobA1, et Have I Been Pwned, qui vérifie qu'un nouveau mot de passe n'a pas fuité (5 caractères d'une empreinte seulement).

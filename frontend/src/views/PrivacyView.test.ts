@@ -32,6 +32,12 @@ describe("page Tes données (docs/65 §6)", () => {
     expect(wrapper.find("[data-test=privacy-contact]").text()).toBe("Kevin, Lausanne");
   });
 
+  it("les services des e-mails et des mots de passe fuités : Infomaniak et Have I Been Pwned (décision du 1.12.2026)", async () => {
+    const wrapper = await mountPage("Kevin, Lausanne");
+    expect(wrapper.find("[data-test=privacy-infomaniak]").text()).toContain("Infomaniak (Suisse) : envoie les e-mails de jobA1");
+    expect(wrapper.find("[data-test=privacy-hibp]").text()).toContain("jamais ton mot de passe, ni ton adresse");
+  });
+
   it("les e-mails des sites : la boîte de jobA1 en Suisse, vidée ; sinon, celle de la plateforme (docs/113)", async () => {
     const guest = await mountPage("Kevin", true);
     const text = guest.find("[data-test=privacy-mailbox]").text();
