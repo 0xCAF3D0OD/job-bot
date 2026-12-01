@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 
 import { parts, type Prepared } from "../droits";
+import { deliver, letterPdf, LETTER_FILE } from "../droitsPdf";
 import BottomSheet from "./BottomSheet.vue";
 
 // L'action d'un détail de « Tes droits » (Kevin 19.11, points 1 et 2) : la feuille « Message prêt », comme la relance
@@ -20,6 +21,18 @@ watch(
     failed.value = false;
   },
 );
+
+// La lettre d'opposition en PDF (Kevin 19.11, point 2) : même générateur que l'export, sur l'appareil, rien d'envoyé ni
+// compté.
+async function download(): Promise<void> {
+  if (!props.prepared) return;
+  try {
+    await deliver(letterPdf(props.prepared.text), LETTER_FILE);
+    failed.value = false;
+  } catch {
+    failed.value = true;
+  }
+}
 
 async function copy(): Promise<void> {
   if (!props.prepared) return;
@@ -82,10 +95,19 @@ async function copy(): Promise<void> {
         class="field-error"
         role="alert"
       >
-        La copie a été refusée par le navigateur. Sélectionne le texte pour le copier.
+        {{ prepared.letter ? "La copie ou le PDF a échoué sur cet appareil. Sélectionne le texte pour le copier." : "La copie a été refusée par le navigateur. Sélectionne le texte pour le copier." }}
       </p>
     </div>
     <template #actions>
+      <button
+        v-if="prepared?.letter"
+        type="button"
+        class="droits-prepared-pdf"
+        data-test="droits-prepared-pdf"
+        @click="download"
+      >
+        Télécharger en PDF
+      </button>
       <button
         type="button"
         class="primary droits-prepared-copy"
@@ -112,5 +134,6 @@ async function copy(): Promise<void> {
 .droits-prepared-text { padding: var(--dp-18-5); background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); color: var(--text); font-size: var(--font-body); line-height: var(--space-6); white-space: pre-line; overflow-wrap: anywhere; }
 .droits-prepared-text mark { padding: 0 var(--dp-2); border-radius: var(--dp-4); background: var(--primary-soft); color: var(--primary-text); font-weight: var(--weight-semibold); }
 .droits-prepared-note { margin: 0; font-size: var(--font-small); line-height: var(--space-5); color: var(--text-secondary); }
+.sheet .droits-prepared-pdf { --dp-52: 52px; flex: 1; justify-content: center; min-height: var(--dp-52); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--primary-graphic); color: var(--primary-text); font: inherit; font-weight: var(--weight-bold); }
 .sheet .droits-prepared-copy.primary { --dp-52: 52px; flex: 1; width: 100%; justify-content: center; min-height: var(--dp-52); border-radius: var(--radius-pill); font-weight: var(--weight-bold); }
 </style>

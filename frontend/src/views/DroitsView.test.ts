@@ -203,6 +203,69 @@ describe("DroitsView", () => {
     home.wrapper.unmount();
   });
 
+  it("Exporter tes droits : le PDF est fait sur l'appareil, aucune requête pendant l'export, puis le seul compteur sans cookie", async () => {
+    const fetchSpy = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchSpy);
+    const xhr = vi.spyOn(XMLHttpRequest.prototype, "open");
+    const created: Blob[] = [];
+    Object.assign(URL, { createObjectURL: (blob: Blob) => (created.push(blob), "blob:pdf"), revokeObjectURL: () => undefined });
+    const order: string[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      order.push(`download ${this.download}`);
+    });
+    fetchSpy.mockImplementation((url: string) => (order.push(`fetch ${url}`), Promise.resolve(new Response(null, { status: 204 }))));
+    const { wrapper } = await mountView();
+    GET.mockClear();
+    await wrapper.find("[data-test=droits-export-open]").trigger("click");
+    await flushPromises();
+    const sheet = document.querySelector("[data-test=droits-export]")!;
+    const checked = (key: string) => (sheet.querySelector(`[data-test=droits-export-${key}]`) as HTMLInputElement).checked;
+    expect([checked("summary"), checked("duties"), checked("sources"), checked("hide")]).toEqual([true, true, false, true]);
+    expect(sheet.textContent).toContain("Créé sur ton appareil · jamais envoyé");
+    (document.querySelector("[data-test=droits-export-go]") as HTMLButtonElement).click();
+    await flushPromises();
+    expect(order).toEqual(["download mes-droits-au-chomage.pdf", "fetch /api/droits/export"]);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy).toHaveBeenCalledWith("/api/droits/export", { method: "POST", credentials: "omit", referrerPolicy: "no-referrer", keepalive: true });
+    expect(GET).not.toHaveBeenCalled();
+    expect(PUT).not.toHaveBeenCalled();
+    expect(xhr).not.toHaveBeenCalled();
+    expect(created).toHaveLength(1);
+    expect(created[0]!.type).toBe("application/pdf");
+    const text = new TextDecoder("latin1").decode(await created[0]!.arrayBuffer());
+    expect(text.startsWith("%PDF-1.4")).toBe(true);
+    expect(text).not.toContain("(312");
+    click.mockRestore();
+    xhr.mockRestore();
+    vi.unstubAllGlobals();
+    wrapper.unmount();
+  });
+
+  it("ordinateur : « Exporter en PDF » à droite du titre ; la lettre d'opposition se télécharge aussi, sans compteur", async () => {
+    phone.value = false;
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    Object.assign(URL, { createObjectURL: () => "blob:pdf", revokeObjectURL: () => undefined });
+    const names: string[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      names.push(this.download);
+    });
+    const { wrapper } = await mountView();
+    expect(wrapper.find(".droits-title-row [data-test=droits-export-open]").text()).toBe("Exporter en PDF");
+    wrapper.unmount();
+    phone.value = true;
+    const letter = await mountView("/compte/droits/opposition");
+    await letter.wrapper.find("[data-test=droits-action]").trigger("click");
+    await flushPromises();
+    (document.querySelector("[data-test=droits-prepared-pdf]") as HTMLButtonElement).click();
+    await flushPromises();
+    expect(names).toEqual(["lettre-opposition.pdf"]);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    click.mockRestore();
+    vi.unstubAllGlobals();
+    letter.wrapper.unmount();
+  });
+
   it("Ta situation : les choix enregistrés tels quels, un champ vide retiré", async () => {
     PUT.mockResolvedValue({ data: {} });
     const { wrapper } = await mountView("/compte/droits/situation");

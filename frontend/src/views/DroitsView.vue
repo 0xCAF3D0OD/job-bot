@@ -6,6 +6,7 @@ import { api } from "../api/client";
 import AppIcon from "../components/AppIcon.vue";
 import BottomSheet from "../components/BottomSheet.vue";
 import DroitsDetail from "../components/DroitsDetail.vue";
+import DroitsExportSheet from "../components/DroitsExportSheet.vue";
 import DroitsPreparedSheet from "../components/DroitsPreparedSheet.vue";
 import DroitsSituationForm from "../components/DroitsSituationForm.vue";
 import { useAssistant } from "../composables/useAssistant";
@@ -41,6 +42,7 @@ const advisor = ref<string | null>(null);
 const name = ref<string | null>(null);
 const question = ref("");
 const action = ref<Prepared | null>(null);
+const exporting = ref(false);
 
 const subject = computed(() => (typeof route.params.sujet === "string" ? route.params.sujet : ""));
 const topic = computed(() => droits.value?.topics.find((item) => item.key === subject.value) ?? null);
@@ -225,6 +227,16 @@ function act(key: string): void {
       <h1 id="droits-title">
         Tes droits
       </h1>
+      <button
+        v-if="droits"
+        type="button"
+        class="droits-back droits-export-icon"
+        aria-label="Exporter tes droits"
+        data-test="droits-export-open"
+        @click="exporting = true"
+      >
+        <AppIcon name="download" />
+      </button>
     </header>
     <template v-else>
       <RouterLink
@@ -234,12 +246,23 @@ function act(key: string): void {
       >
         <AppIcon name="arrow-left" />Mon profil
       </RouterLink>
-      <h1
-        id="droits-title"
-        class="droits-title"
-      >
-        Tes droits
-      </h1>
+      <div class="droits-title-row">
+        <h1
+          id="droits-title"
+          class="droits-title"
+        >
+          Tes droits
+        </h1>
+        <button
+          v-if="droits"
+          type="button"
+          class="droits-export-button"
+          data-test="droits-export-open"
+          @click="exporting = true"
+        >
+          <AppIcon name="download" />Exporter en PDF
+        </button>
+      </div>
     </template>
 
     <p
@@ -635,6 +658,11 @@ function act(key: string): void {
       :prepared="action"
       @close="action = null"
     />
+    <DroitsExportSheet
+      :open="exporting"
+      :droits="droits"
+      @close="exporting = false"
+    />
   </section>
 </template>
 
@@ -712,7 +740,11 @@ function act(key: string): void {
 .droits-wide { --dr-1120: 1120px; width: min(var(--dr-1120), calc(100% - 2 * var(--space-6))); margin: 0 auto; padding: var(--dr-24) 0 var(--dr-48); min-height: 0; gap: var(--dr-20); }
 .droits-backlink { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--dr-8); min-height: var(--dr-44); color: var(--primary-text); font-size: var(--dr-15); font-weight: var(--weight-semibold); text-decoration: none; }
 .droits-backlink .icon { width: var(--dr-18); height: var(--dr-18); }
-.droits-title { margin: 0; font-size: var(--dr-34); line-height: var(--dr-40); font-weight: var(--weight-heavy); }
+.droits-title-row { display: flex; align-items: center; gap: var(--dr-12); }
+.droits-export-button { display: inline-flex; align-items: center; gap: var(--dr-8); min-height: var(--dr-44); padding: 0 var(--dr-18); border: 0; border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--primary-graphic); color: var(--primary-text); font: inherit; font-size: var(--dr-15); font-weight: var(--weight-bold); }
+.droits-export-button .icon { width: var(--dr-18); height: var(--dr-18); }
+.droits-head .droits-export-icon { color: var(--primary-graphic); }
+.droits-title { flex: 1; margin: 0; font-size: var(--dr-34); line-height: var(--dr-40); font-weight: var(--weight-heavy); }
 .droits-wide .droits-columns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--dr-32); align-items: start; }
 .droits-wide .droits-col { gap: var(--dr-24); }
 .droits-wide .droits-card { margin: 0; border: 1.5px solid var(--card-line); border-radius: var(--dr-18); }
