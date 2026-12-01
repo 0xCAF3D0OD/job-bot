@@ -224,6 +224,14 @@ onMounted(async () => {
                 <span>{{ passwordError }}</span>
               </p>
             </div>
+            <!-- Planche Connexion du 1.12.2026 : sous le mot de passe, aligné à droite, cible de 44 px. -->
+            <RouterLink
+              to="/mot-de-passe-oublie"
+              class="login-forgot"
+              data-test="forgot-link"
+            >
+              Mot de passe oublié&nbsp;?
+            </RouterLink>
             <button
               type="submit"
               class="primary login-submit"
