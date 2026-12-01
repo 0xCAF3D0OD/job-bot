@@ -93,7 +93,7 @@ async def test_due_then_eve_then_nothing_once_submitted(rt: Runtime, sent: list[
     assert await notify_orp(rt, date(2026, 10, 2)) == 0
     assert await notify_orp(rt, date(2026, 10, 4)) == 1
     assert sent[1].title == "Justificatifs de septembre" and sent[1].priority == 4
-    assert sent[1].message == "Demain, 5 oct. · 2 candidatures"
+    assert sent[1].message == "Demain, 5 oct. · 1 ligne à compléter"
     assert await notify_orp(rt, date(2026, 10, 5)) == 0  # date limite passée
 
     # Mois de novembre : remis avant la date limite, aucun rappel de veille.
@@ -116,7 +116,7 @@ async def test_due_mentions_job_room_only_when_used(rt: Runtime, sent: list[Mess
 
     await add(rt, date(2026, 9, 17), job_room_at=date(2026, 9, 18))
     assert await notify_orp(rt, date(2026, 10, 4)) == 1
-    assert sent[1].message == "Avant le 5 oct. · 3 candidatures · 2 à déclarer dans Job-Room"
+    assert sent[1].message == "Demain, 5 oct. · 3 candidatures · 2 à déclarer dans Job-Room"
 
 
 async def test_due_day_setting_and_no_ntfy(rt: Runtime, sent: list[Message]) -> None:
