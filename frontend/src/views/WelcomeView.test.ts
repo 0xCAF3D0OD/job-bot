@@ -473,7 +473,25 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     expect(calls("/api/welcome").at(-2)).toMatchObject({ step: 4, goal: "job" });
     expect(calls("/api/welcome").at(-1)).toEqual({ step: 5 });
     const line = wrapper.find("[data-test=welcome-defaults]").text();
-    expect(line).toBe("Taux : peu importe · Langues : à renseigner dans Profil · Télétravail : accepté depuis la Suisse · Téléphone : désactivé");
+    expect(line.replace(/\s/gu, " ")).toBe("Taux : Dès 80 % · Langues : à renseigner dans Profil · Télétravail : accepté depuis la Suisse · Téléphone : désactivé");
+  });
+
+  it("le résumé reprend le taux choisi et toutes les langues renseignées (audit du 1.12, bug 17)", async () => {
+    const { wrapper } = await mountWelcome({ status: "pending", step: 3, goal: null, trade: null, roles: ["Infirmière"] });
+    await click(wrapper, "welcome-continue");
+    await click(wrapper, "welcome-continue");
+    const rate = (label: string) => wrapper.findAll("[data-test=rates] button").find((b) => b.text() === label)!;
+    await rate("Dès 60\u00A0%").trigger("click");
+    await click(wrapper, "welcome-continue");
+    await click(wrapper, "orp-no");
+    await click(wrapper, "welcome-continue");
+    await wrapper.get("[data-test=level-francais]").setValue("native");
+    await wrapper.get("[data-test=level-allemand]").setValue("notions");
+    await toOffers(wrapper);
+    expect(calls("/api/criteria").at(-1)).toMatchObject({ min_rate: 60 });
+    const line = wrapper.find("[data-test=welcome-defaults]").text();
+    expect(line).toMatch(/^Taux : Dès\s60\s%/u);
+    expect(line).toContain("Langues : français, allemand (notions)");
   });
 
   it("le tri : les offres déjà notées, une à la fois ; Garder et Écarter comme dans Candidatures", async () => {
