@@ -1544,6 +1544,25 @@ Coordonnées (téléphone et ordinateur, clair et sombre, tous les états) :
 
 Acces et MotDePasseNouveau : pastilles inchangées par rapport au paquet précédent.
 
+## Score sobre (Kevin, 01.12.2026, 15 h 15)
+
+Paquet : `docs/maquette/2026-12-01/score-sobre/` (jobA1_maquette_2026-12-01_score_sobre, version 1796134395-ea01, 130 planches).
+
+1. Score : un composant unique, `ScoreTile`, remplace tous les anneaux (listes, Aujourd'hui, détail, tri, préparer).
+   - Carré plein, même taille que l'ancien anneau, rayon = 28 % du côté, chiffre à 42 % du côté, Figtree 800, chiffres tabulaires.
+   - Fond pâle et chiffre foncé de la même couleur : 85 et + vert, 50 à 84 orange, moins de 50 gris.
+   - aria-label « Note : N sur 100 ».
+2. Pas encore notée : carré pointillé « ? » à la même place (aria-label « Pas encore notée »), et la pastille « Pas encore notée » est retirée de la carte.
+3. Une seule couleur par carte, le score. Les pastilles « Top du jour », « Gardée », « Provisoire », « Ajoutée par toi » et « Agence » deviennent neutres (clair #F1EFE9 / #3D4250, sombre #2C2722 / #D6CFC4, rayon 8) ; seule leur icône garde sa couleur.
+4. Logos d'entreprise sans cadre ni fond. Les initiales sans logo : texte gris 17 px, 800, sans fond.
+5. Cartes de liste téléphone : bordure #ECE9E1, rayon 20, ombre 0 1px 2px rgba(27,31,42,.04), 0 4px 12px rgba(27,31,42,.04) (clair seulement). Compteur à côté de « Aujourd'hui » : 16 px, poids normal.
+6. Jamais de retour à la ligne dans une carte de liste : titre, « entreprise · lieu » et rangée de pastilles sur une ligne (white-space: nowrap; overflow: hidden; text-overflow: ellipsis). La rangée de pastilles ne passe jamais à la ligne : ce qui ne tient pas est coupé.
+   - Test d'affichage bloquant en CI : une carte avec un titre de 80 caractères, une entreprise de 60 caractères et 6 pastilles a la hauteur d'une carte courte, en 390 et en 1440.
+
+Une PR par page touchée, avec les captures planche | app en 390×844 et 1440×900, clair et sombre.
+
+Le texte de la décision prime sur le dessin des planches (règle des maquettes, CLAUDE.md) : certaines planches colorent encore 76 et 84 en vert, 54 et 60 en gris, et nomment le carré « Proche : 92 sur 100 » ; on suit les seuils 85 / 50 et le nom « Note : N sur 100 ».
+
 ## Premiers pas sur téléphone : marges de la barre du bas comme la planche (Kevin, 1.12.2026, 15 h 54)
 
 Le bouton du bas des premiers pas garde la décision du 30.11 : 56 px de haut, rayon 28 px. Ses marges suivent maintenant la planche : 16 px en haut, 20 px sur les côtés, 28 px en bas (plus la zone de sécurité). Sur ce point, cette décision remplace « marges comme la barre commune » du point 4 du 30.11. Les planches sont alignées (maquette version 1796136822-fd32) : PremiersPas1 à 6 (+SansCV) et OnboardingAlerte* téléphone, clair et sombre ; pas d'écart à signaler.
