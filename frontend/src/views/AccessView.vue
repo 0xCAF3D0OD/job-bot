@@ -124,7 +124,7 @@ async function submit(): Promise<void> {
       </FormField>
       <FormField
         v-slot="f"
-        label="Mot de passe (12 caractères au moins)"
+        label="Mot de passe (15 caractères au moins)"
       >
         <input
           :id="f.id"
@@ -132,7 +132,7 @@ async function submit(): Promise<void> {
           :aria-describedby="f.describedby"
           type="password"
           autocomplete="new-password"
-          minlength="12"
+          minlength="15"
           required
           data-test="access-password"
         >

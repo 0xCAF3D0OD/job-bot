@@ -132,7 +132,7 @@ onMounted(async () => {
         >
           <p>
             Aucun compte n’existe encore.
-            <HoverNote text="12 caractères au moins. Le mot de passe n’est jamais enregistré en clair.">
+            <HoverNote text="15 caractères au moins. Le mot de passe n’est jamais enregistré en clair.">
               Crée-le une fois
             </HoverNote>, dans un terminal, depuis le dossier du projet :
           </p>
@@ -224,6 +224,14 @@ onMounted(async () => {
                 <span>{{ passwordError }}</span>
               </p>
             </div>
+            <!-- Planche Connexion du 1.12.2026 : sous le mot de passe, aligné à droite, cible de 44 px. -->
+            <RouterLink
+              to="/mot-de-passe-oublie"
+              class="login-forgot"
+              data-test="forgot-link"
+            >
+              Mot de passe oublié&nbsp;?
+            </RouterLink>
             <button
               type="submit"
               class="primary login-submit"

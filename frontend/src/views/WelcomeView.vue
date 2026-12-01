@@ -1629,6 +1629,12 @@ async function finish(to: string): Promise<void> {
 .welcome-blue .welcome-brand .brand-logo { --logo-line: var(--on-primary); }
 .welcome-later { min-height: var(--target-min); padding: 0 var(--space-2); font-size: var(--font-body); color: inherit; }
 .welcome-blue .welcome-later { color: var(--on-primary); }
+/* Paquet jobA1_maquette_2026-12-01_onboarding (Kevin, 1.12) : « Passer » à la couleur du texte, 15 px gras (et non le
+   bleu de button.link) ; la flèche de retour 24 px, trait 2,2, couleur du texte. */
+.welcome-top .welcome-later { font-size: var(--font-label); font-weight: var(--weight-bold); color: var(--text); }
+.welcome-blue .welcome-top .welcome-later { color: var(--on-primary); }
+.welcome-top .icon-button { color: inherit; }
+.welcome-top .icon-button .icon { --welcome-back-icon: 24px; width: var(--welcome-back-icon); height: var(--welcome-back-icon); stroke-width: var(--icon-stroke); }
 .welcome-progress { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-1); padding-top: var(--space-2); }
 /* La barre glisse (docs/mouvement.md) : le segment se remplit de gauche à droite, en transformation seulement. */
 .welcome-progress span { position: relative; overflow: hidden; height: 5px; border-radius: var(--radius-pill); background: var(--line); }
@@ -1698,11 +1704,12 @@ async function finish(to: string): Promise<void> {
 .welcome-ready .link { display: inline-flex; align-items: center; min-height: var(--target-min); font-size: var(--font-body); }
 /* La barre du bas des premiers pas (Kevin, 30.11.2026, point 4) : le bouton noir pleine largeur de 56 px reste, une
    seule action par étape ; marges, hauteur de barre et trait du haut comme la barre commune (bottom-bar.css) :
-   12 px 16 px plus la zone de sécurité, trait --line, bord à bord ; noir à toutes les étapes. */
+   12 px 16 px plus la zone de sécurité, bord à bord ; noir à toutes les étapes. Sans trait en haut : les planches du
+   paquet jobA1_maquette_2026-12-01_onboarding n'en ont pas (Kevin, 1.12). */
 .welcome-actions {
   position: sticky; bottom: 0; z-index: 2; margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-6));
   padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
-  background: var(--bg); border-top: 1px solid var(--line);
+  background: var(--bg);
 }
 .welcome-actions .welcome-cta { min-height: 56px; border: 0; background: var(--text); color: var(--bg); }
 .welcome-blue .welcome-actions { background: var(--primary); }
