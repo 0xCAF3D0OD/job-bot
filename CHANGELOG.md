@@ -853,3 +853,5 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.639 | Bilan sur téléphone : la pastille « … à remettre » se touche sur 44 px de haut, comme les autres liens. | livrée |
 | 1.6.640 | Menu du compte sur ordinateur : « Tes droits » seul, sans sous-texte | livrée |
 | 1.6.641 | Le lien « Candidatures » ne retient plus une adresse inconnue (« Cette page s'est perdue ») et revient à la liste des offres | livrée |
+| 1.6.642 | Le taux d'activité s'écrit « Dès 80 % » ou « 100 % » aux premiers pas sur ordinateur et dans Premiers pas d'Aujourd'hui, comme partout ailleurs | livrée |
+| 1.6.643 | Le menu du compte compte les recherches suivies comme Candidatures et Mes alertes : seulement celles dont l'alerte est créée ou reçue | livrée |
