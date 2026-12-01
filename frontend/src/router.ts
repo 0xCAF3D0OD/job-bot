@@ -217,18 +217,20 @@ export const routes: RouteRecordRaw[] = [
       },
     ],
   },
-  // Le Suivi ORP du mois (docs/139 étape 8b, maquette Orp) : une sous-page de Bilan › ORP.
-  // Sur ordinateur, plus de page séparée (récapitulatif du 11 novembre, PR 33) : tout est dans Bilan › ORP ; une
-  // candidature s'ouvre dans Envoyées, « Ajouter une recherche » aussi.
+  // L'ancien Suivi ORP du mois (docs/139 étape 8b) : plus de page séparée, ni sur ordinateur (récapitulatif du 11
+  // novembre, PR 33), ni sur téléphone (Kevin, 01.12.2026, partie E : le rond « 19/13 » et « NOVEMBRE » restaient
+  // derrière les liens de l'Accueil). L'adresse ouvre Bilan › ORP, le mois demandé déplié (planches Orp et OrpMois ;
+  // sur téléphone, avec ?vue=orp, §52) ; une candidature s'ouvre dans Envoyées, « Ajouter une recherche » aussi.
   {
     path: "/bilan/orp",
     name: "orp-month",
     component: ApplicationsView,
     beforeEnter: (to) => {
-      if (globalThis.matchMedia?.(PHONE_QUERY).matches !== false) return true;
       if (to.query.candidature) return { path: "/candidatures/suivi", query: { candidature: to.query.candidature } };
       if (to.query.ajouter) return { path: "/candidatures/suivi", query: { ajouter: "1" } };
-      return { path: "/bilan", query: typeof to.query.mois === "string" ? { orp: to.query.mois, tout: "1" } : {} };
+      const phone = globalThis.matchMedia?.(PHONE_QUERY).matches !== false;
+      const month = typeof to.query.mois === "string" ? { orp: to.query.mois, tout: "1" } : {};
+      return { path: "/bilan", query: phone ? { vue: "orp", ...month } : month };
     },
   },
   // S'entraîner pour l'entretien (récapitulatif du 11 novembre, PR 42) : une page, plus une fenêtre. Sans candidature,
