@@ -524,8 +524,9 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     expect(wrapper.text()).toContain("Garde ou écarte. Celles que tu gardes t’attendent dans Candidatures.");
     expect(wrapper.text()).not.toContain("apprend");
     expect(wrapper.find("[data-test=welcome-offer]").text()).toContain("D’après ton CV : Kubernetes et Terraform demandés.");
-    // L'anneau sans chiffre, le mot dessous (D3, D5).
-    expect(wrapper.find(".score-ring-worded").exists()).toBe(true);
+    // Le carré de la note (décision du 01.12) et le mot dessous (D3, D5).
+    expect(wrapper.find("[data-test=welcome-offer] .score-tile").exists()).toBe(true);
+    expect(wrapper.find(".welcome-offer-word").exists()).toBe(true);
     expect(wrapper.text()).toContain("Offre 1 sur 2");
 
     await click(wrapper, "welcome-keep");
