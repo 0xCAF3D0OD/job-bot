@@ -122,6 +122,9 @@
      note « À creuser » (--score-dig, échelle 50/75/85 du §65, Kevin 17.11). Le rouge, aux erreurs et aux actions destructives. */
   --success: #17734A;
   --success-soft: #E3F3EA;
+  /* Score sobre (Kevin, 01.12) : le carré de note posé sur une feuille colorée de l'Accueil (planche AccueilV2). */
+  --tile-high-on-sheet: #BFE3CF;
+  --tile-mid-on-sheet: #F8D9B5;
   --warning: #A8540E;
   --warning-soft: #FCEEDD;
   --info-soft-bg: #EDE6D6;
@@ -316,6 +319,8 @@
     --agency-text: #C9B3F0;
     --success: #62D497;
     --success-soft: #1C3527;
+    --tile-high-on-sheet: #2C4A39;
+    --tile-mid-on-sheet: #4A3628;
     --warning: #F2A766;
     --score-dig: #F2A766;
     --warning-soft: #3A2A1C;
@@ -398,6 +403,8 @@
   --agency-text: #C9B3F0;
   --success: #62D497;
   --success-soft: #1C3527;
+  --tile-high-on-sheet: #2C4A39;
+  --tile-mid-on-sheet: #4A3628;
   --warning: #F2A766;
   --score-dig: #F2A766;
   --warning-soft: #3A2A1C;
