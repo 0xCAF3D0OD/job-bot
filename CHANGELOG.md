@@ -859,3 +859,4 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.645 | Bilan sur téléphone : plus de « Novembre à remettre » pour un mois sans aucune recherche, comme sur ordinateur | livrée |
 | 1.6.646 | Panneau du compte : le bouton de fermeture s’appelle « Fermer le menu » ; la page de connexion n’a plus qu’une seule zone principale pour les lecteurs d’écran | livrée |
 | 1.6.647 | Premiers pas : la deuxième ligne du titre s’écrit dès l’affichage (plus d’attente de 2,4 s) ; l’onglet actif de la barre du bas n’est plus pâle pendant son animation | livrée |
+| 1.6.648 | Aujourd’hui sur téléphone : le slogan « Moins chercher, plus vivre. », déjà vu dans les Premiers pas, n’est plus répété le premier jour | livrée |
