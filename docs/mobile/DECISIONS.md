@@ -1442,6 +1442,14 @@ Choix de l'option « garder la page vue + squelette direct », avec les précisi
 
 Dans le menu du compte sur ordinateur, la ligne « Tes droits » n'a pas de sous-texte. Elle prend « {n} jours restants » à droite seulement si les autres entrées du menu ont une valeur à droite, comme le Compte sur téléphone ; ce n'est pas le cas aujourd'hui, donc le titre reste seul.
 
+## Premiers pas : l'ORP n'est jamais choisi d'avance (Kevin, 1.12.2026, 10 h 40 et 11 h 44)
+
+Téléphone (PremiersPas4Orp) : la question devient « Suivi par un ORP ? ». Ni Oui ni Non n'est présélectionné, et « Continuer » reste désactivé tant qu'il n'y a pas de choix.
+
+Ordinateur (OnboardingOrdinateurEtape2) : l'interrupteur « Je suis inscrit à l'ORP » part éteint, et la ligne « Recherches à faire par mois » est cachée. Quand on l'allume (OnboardingOrdinateurEtape2OrpOui), la ligne apparaît avec l'objectif 10 par défaut.
+
+Raison : protection des données par défaut (nLPD art. 7), et même règle sur le téléphone et l'ordinateur. Planches : maquette 1796125263-5894 (docs/maquette/2026-12-01/).
+
 ## Ordre des chantiers du parcours et « Mot de passe oublié » (Kevin, 1.12.2026, 12 h 10)
 
 Suite de l'audit de l'onboarding du 1.12 (profil de 56 ans bloqué faute de récupération du mot de passe).
