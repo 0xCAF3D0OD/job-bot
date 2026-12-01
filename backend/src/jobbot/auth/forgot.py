@@ -27,7 +27,11 @@ from jobbot.runtime import Runtime
 
 log = get_logger(__name__)
 LOGIN_MAX = 200
-SUBJECT = "Ton lien pour choisir un nouveau mot de passe"
+# Les textes par langue : le français seulement pour l'instant (accord de Kevin du 1.12.2026,
+# « Écarts connus » §14) ; la langue enregistrée sur le compte pourra choisir plus tard.
+LANGUAGE = "fr"
+SUBJECTS = {"fr": "Ton lien pour choisir un nouveau mot de passe"}
+SUBJECT = SUBJECTS[LANGUAGE]
 
 
 @dataclass(frozen=True)
@@ -63,7 +67,8 @@ async def recipients(session: AsyncSession, login: str) -> list[Recipient]:
     ]
 
 
-def body(username: str, url: str) -> str:
+def body(username: str, url: str, language: str = LANGUAGE) -> str:
+    # Une seule langue pour l'instant : `language` est prêt pour la langue du compte.
     return (
         "Bonjour,\n\n"
         f"Quelqu'un a demandé un nouveau mot de passe pour ton compte jobA1 « {username} ».\n\n"

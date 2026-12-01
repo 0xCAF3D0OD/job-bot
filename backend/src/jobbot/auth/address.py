@@ -42,6 +42,8 @@ COORDINATES = "/profil?onglet=coordonnees"
 
 Status = Literal["none", "unconfirmed", "confirmed"]
 
+# Les textes en français seulement pour l'instant (« Écarts connus » §14) ; la langue du
+# compte pourra choisir plus tard.
 CONFIRM_SUBJECT = "Confirme ton adresse e-mail"
 CHANGED_SUBJECT = "Ton adresse jobA1 a été changée"
 
