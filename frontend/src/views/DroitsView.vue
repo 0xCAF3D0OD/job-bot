@@ -107,14 +107,22 @@ async function saved(): Promise<void> {
 }
 
 // « Une question » : l'Assistant s'ouvre avec la question écrite, à compléter ; elle part quand la personne l'envoie.
+// Sur téléphone, la page est sans en-tête et l'Assistant n'y est pas chargé : la question attend sur la page Assistant,
+// où l'on va (le retour ramène ici). Sur ordinateur, l'îlot du détail se ferme, sinon il couvrirait le panneau.
+function toAssistant(): void {
+  if (phone.value) void router.push("/assistant");
+  else if (topic.value || situationOpen.value) close();
+}
 function askAbout(title: string): void {
   assistant.draftQuestion(`Tes droits, ${title.toLowerCase()} : `);
+  toAssistant();
 }
 function sendQuestion(): void {
   const text = question.value.trim();
   if (!text) return;
   question.value = "";
   assistant.ask(text);
+  toAssistant();
 }
 // « Ajouter un justificatif » (Frais) range le document dans Documents, privé et jamais envoyé à l'IA : il arrive avec
 // sa propre PR (le serveur doit d'abord le tenir à l'écart de la lecture du CV et de l'Assistant).
