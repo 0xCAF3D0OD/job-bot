@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 
 import AppIcon from "./AppIcon.vue";
 import { BASE_LANGUAGES, LEVELS, languageLabel, type Level } from "./ProfileCompletionForm.vue";
@@ -31,7 +31,7 @@ const target = defineModel<number>("target", { required: true });
 const levels = defineModel<Record<string, Level> | null>("levels", { required: true });
 
 const QUESTIONS: Record<number, { title: string; help: string }> = {
-  1: { title: "Quels postes cherches-tu", help: "Choisis-en un ou plusieurs." },
+  1: { title: "Quels postes cherches-tu", help: "3 postes au plus." },
   2: { title: "Où veux-tu travailler", help: "Laisse vide pour toute la Suisse." },
   3: { title: "À quel taux", help: "Le taux minimum que tu acceptes. Les offres au-dessus restent affichées." },
   4: { title: "Es-tu inscrit à l’ORP", help: "" },
@@ -50,6 +50,10 @@ function toggleRole(role: string): void {
   else return;
   emit("edited", "roles");
 }
+// Au 3e poste coché, le champ vide se referme : décocher un poste fait revenir « + Autre poste », pas le champ.
+watch(() => picked.value.length, (count) => {
+  if (count >= props.maxRoles && !newRole.value.trim()) addingRole.value = false;
+});
 function openRole(): void {
   addingRole.value = true;
   void nextTick(() => roleInput.value?.focus());
@@ -216,8 +220,9 @@ defineExpose({
                 aria-hidden="true"
               ><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
             </button>
+            <!-- Au 3e poste coché, « + Autre poste » disparaît (Kevin, 1.12 ; planche PremiersPas1Postes 1796123428). -->
             <button
-              v-if="!addingRole"
+              v-if="!addingRole && picked.length < maxRoles"
               type="button"
               class="wq-chip"
               data-test="role-other"

@@ -362,15 +362,24 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     const bar = wrapper.get("[role=progressbar]");
     expect(bar.attributes("aria-label")).toBe("Question 1 sur 6");
     expect(bar.findAll("span.done")).toHaveLength(1);
+    expect(wrapper.get(".wq-help").text()).toBe("3 postes au plus.");
     await click(wrapper, "role-other");
-    for (const role of ["Aide-soignante", "Sage-femme", "Ambulancière"]) {
+    for (const role of ["Aide-soignante", "Sage-femme"]) {
       await wrapper.find("[data-test=role-input]").setValue(role);
       await wrapper.find("[data-test=role-input]").trigger("keydown", { key: "Enter" });
     }
-    const roles = wrapper.findAll("[data-test=roles] button[aria-pressed]");
-    expect(roles).toHaveLength(4);
+    // Au 3e poste coché, « + Autre poste » et son champ disparaissent (Kevin, 1.12, planche PremiersPas1Postes 1796123428).
+    let roles = wrapper.findAll("[data-test=roles] button[aria-pressed]");
     expect(roles.filter((r) => r.attributes("aria-pressed") === "true")).toHaveLength(3);
-    expect(roles[3]!.attributes("aria-disabled")).toBe("true");
+    expect(wrapper.find("[data-test=role-other]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=role-input]").exists()).toBe(false);
+    // Décocher un poste le fait revenir ; le recocher le retire de nouveau.
+    await roles[2]!.trigger("click");
+    expect(wrapper.find("[data-test=role-other]").exists()).toBe(true);
+    await roles[2]!.trigger("click");
+    expect(wrapper.find("[data-test=role-other]").exists()).toBe(false);
+    roles = wrapper.findAll("[data-test=roles] button[aria-pressed]");
+    expect(roles).toHaveLength(3);
 
     // 2. Lieu : les villes enregistrées en pastilles cochées, « Toute la Suisse » décochée.
     await click(wrapper, "welcome-continue");
