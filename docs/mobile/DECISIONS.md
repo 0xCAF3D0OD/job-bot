@@ -1517,3 +1517,7 @@ Autres réponses du même message :
 ## Premiers pas sur téléphone : en-tête et barre du bas comme les planches du 1.12 (Kevin, 1.12.2026, 13 h 19)
 
 « Passer » prend la couleur du texte (noir en clair, crème en sombre), en 15 px gras, et non plus le bleu des liens. La flèche de retour mesure 24 px, avec un trait de 2,2 px. La barre du bas des premiers pas n'a plus de trait en haut : sur ce point, cette décision remplace le point 4 du 30.11. Le reste de cette barre ne change pas (marges, bouton noir de 56 px). Référence : planches du paquet jobA1_maquette_2026-12-01_onboarding (version 1796125263-5894).
+
+## Premiers pas sur téléphone : logo à gauche, juste après la flèche de retour (Kevin, 1.12.2026)
+
+Sur les premiers pas (PremiersPas1 à 6, avec SansCV et les versions sombres), le logo jobA1 reste à gauche partout, comme dans l'onboarding de l'alerte : la flèche de retour est alignée sur le bord de la colonne, le logo suit 16 px après le dessin de la flèche, « Passer » est à droite. L'en-tête fait 56 px de haut, « jobA1 » est en 18 px, graisse 800. Référence : paquet jobA1_maquette_2026-12-01_logo_fuite (version 1796130324-8310), déposé dans docs/maquette/2026-12-01/logo-fuite/ ; ses planches PremiersPas remplacent celles du paquet « onboarding » du même jour.
