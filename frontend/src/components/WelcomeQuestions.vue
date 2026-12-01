@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, watch } from "vue";
 
 import AppIcon from "./AppIcon.vue";
-import { BASE_LANGUAGES, LEVELS, languageLabel, type CvLanguage, type Level } from "./ProfileCompletionForm.vue";
+import { BASE_LANGUAGES, LEVELS, languageLabel, shownCvLevel, type CvLanguage, type Level } from "./ProfileCompletionForm.vue";
 import type { CriteriaSources } from "./WelcomeCriteria.vue";
 
 // Premiers pas sur téléphone, une question par écran (§60 du LISEZMOI du 17.11, planches PremiersPas1Postes à
@@ -111,11 +111,12 @@ const initial: Row[] = BASE_LANGUAGES.map((l, pos) => ({ name: l.name, level: st
 for (const [name, level] of Object.entries(start)) if (!initial.some((r) => r.name === name)) initial.push({ name, level, added: false, pos: initial.length });
 let filledFromCv = false;
 for (const cv of props.cvLanguages) {
+  const level = shownCvLevel(cv.level);
   const row = initial.find((r) => r.name === cv.name);
-  if (!row) initial.push({ name: cv.name, level: cv.level, added: false, pos: initial.length });
-  else if (row.level === "unknown") row.level = cv.level;
+  if (!row) initial.push({ name: cv.name, level, added: false, pos: initial.length });
+  else if (row.level === "unknown") row.level = level;
   else continue;
-  filledFromCv = true;
+  if (level !== "unknown") filledFromCv = true;
 }
 const rows = ref<Row[]>([...initial.filter((r) => r.level !== "unknown"), ...initial.filter((r) => r.level === "unknown")]);
 // « Depuis ton CV » seulement si le CV a vraiment rempli une ligne.

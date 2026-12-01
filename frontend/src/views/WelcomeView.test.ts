@@ -250,17 +250,18 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     for (let i = 0; i < 2; i++) await click(wrapper, "welcome-continue");
     expect(question(wrapper)).toBe("Question 6 sur 6");
     const languages = wrapper.get("[data-test=languages]");
-    expect(languages.findAll("b").map((b) => b.text())).toEqual(["Français", "Allemand", "Anglais", "Portugais", "Italien"]);
+    // Anglais B1 : « Intermédiaire (B1-B2) » attend sa planche (Kevin, 1.12, 17 h) ; la ligne reste « Non renseigné ».
+    expect(languages.findAll("b").map((b) => b.text())).toEqual(["Français", "Allemand", "Portugais", "Italien", "Anglais"]);
     expect(wrapper.text()).toContain("Depuis ton CV");
     const level = (name: string) => (languages.get(`[data-test=level-${name}]`).element as HTMLSelectElement).value;
-    expect(["francais", "allemand", "anglais", "portugais", "italien"].map(level)).toEqual(["native", "notions", "intermediate", "native", "unknown"]);
-    expect(languages.get("[data-test=level-anglais]").text()).toContain("Intermédiaire (B1-B2)");
+    expect(["francais", "allemand", "anglais", "portugais", "italien"].map(level)).toEqual(["native", "notions", "unknown", "native", "unknown"]);
+    expect(languages.text()).not.toContain("Intermédiaire");
     await toOffers(wrapper);
     expect(calls("/api/criteria").at(-1)).toMatchObject({
-      language_levels: { francais: "native", allemand: "notions", italien: "unknown", anglais: "intermediate", portugais: "native" },
+      language_levels: { francais: "native", allemand: "notions", italien: "unknown", anglais: "unknown", portugais: "native" },
     });
     expect(wrapper.find("[data-test=welcome-defaults]").text()).toContain(
-      "Langues : français, portugais, anglais (B1-B2), allemand (notions)",
+      "Langues : français, portugais, allemand (notions)",
     );
   });
 

@@ -7,11 +7,12 @@ export type CvLanguage = { name: string; level: Exclude<Level, "unknown"> };
 export const LEVELS: { value: Level; label: string }[] = [
   { value: "unknown", label: "Non renseigné" },
   { value: "notions", label: "Notions" },
-  // Kevin, 1.12 : B1 ou B2. Convient à une offre qui demande B1-B2 ou de bonnes connaissances, pas « courant » ni C1.
-  { value: "intermediate", label: "Intermédiaire (B1-B2)" },
   { value: "fluent", label: "Courant" },
   { value: "native", label: "Langue maternelle" },
 ];
+// « Intermédiaire (B1-B2) » (Kevin, 1.12) : le serveur le connaît, mais il n'entre dans l'écran qu'avec sa planche
+// (Kevin, 1.12, 17 h). D'ici là, une langue que le CV donne à ce niveau reste « Non renseigné » : rien n'est écarté.
+export const shownCvLevel = (level: CvLanguage["level"]): Level => (LEVELS.some((l) => l.value === level) ? level : "unknown");
 export const BASE_LANGUAGES: { name: string; label: string }[] = [
   { name: "francais", label: "Français" },
   { name: "allemand", label: "Allemand" },
@@ -110,9 +111,10 @@ onMounted(async () => {
       if (!rows.some((r) => r.name === name)) rows.push({ name, level, added: false });
     }
     for (const cv of props.cvLanguages) {
+      const level = shownCvLevel(cv.level);
       const row = rows.find((r) => r.name === cv.name);
-      if (!row) rows.push({ name: cv.name, level: cv.level, added: false });
-      else if (row.level === "unknown") row.level = cv.level;
+      if (!row) rows.push({ name: cv.name, level, added: false });
+      else if (row.level === "unknown") row.level = level;
     }
     languages.value = rows;
   }
