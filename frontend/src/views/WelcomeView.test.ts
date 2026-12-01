@@ -689,7 +689,7 @@ describe("premiers pas sur ordinateur (MODIFICATIONS_9 §5, OnboardingOrdinateur
     expect(wrapper.findAll("[data-test=criteria-roles] li").map((li) => li.text())).toEqual(["DevOps", "SRE"]);
     expect(wrapper.get("[data-test=criteria-roles]").text()).toContain("Depuis ton CV");
     expect(wrapper.get("[data-test=criteria-roles-edit]").text()).toBe("Modifier");
-    expect(wrapper.get("[data-test=criteria-rate]").text()).toContain("80 à 100");
+    expect(wrapper.get("[data-test=criteria-rate]").text()).toContain("Dès 80");
     expect(wrapper.get("[data-illustration]").attributes("data-illustration")).toBe("lieux-carte");
     // La provenance (Kevin, 16.11, #806) : enregistrée ; jamais de pastille sur Lieu.
     expect(calls("/api/welcome").some((b) => JSON.stringify(b.sources) === JSON.stringify({ roles: "cv", places: "default", rate: "cv" }))).toBe(true);

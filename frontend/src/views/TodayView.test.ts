@@ -97,7 +97,7 @@ describe("Les premiers pas (docs/128)", () => {
     expect(cv.text()).toContain("Ton CV est lu");
     expect(cv.text()).toContain("12 compétences reprises");
     expect(cv.text()).toContain("Fait");
-    expect(list.find("[data-test=first-step-criteria]").text()).toContain("DevOps · Lausanne · 80 à 100 %");
+    expect(list.find("[data-test=first-step-criteria]").text()).toContain("DevOps · Lausanne · Dès 80 %");
     const alert = list.find("[data-test=first-step-alerts]");
     expect(alert.text()).toContain("Créer ta première alerte");
     expect(alert.text()).toContain("jobup : 2 minutes");
