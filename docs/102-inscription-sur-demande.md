@@ -16,7 +16,7 @@
 1. **Page de connexion** : sous le formulaire, « Pas encore de compte ? **Créer un compte** » (au lieu de « L'accès se fait sur invitation »).
 2. **Page « Créer un compte »** (`/inscription`), sur le modèle de la page d'invitation (`/acces/…`) :
    - l'identifiant (40 caractères au plus, unique) ;
-   - le mot de passe (12 caractères au moins), deux fois ;
+   - le mot de passe (15 caractères au moins), deux fois ;
    - **« Un mot pour l'exploitant »**, facultatif (300 caractères au plus) : qui tu es, comment tu as connu jobA1. Il t'aide à décider.
    - une case à cocher : « J'ai lu ce que deviennent mes données », avec le lien vers « Tes données » ;
    - le bouton « Envoyer ma demande ».
@@ -83,7 +83,7 @@
 
 ## Écarts
 
-- **La limite de 3 demandes par heure et par adresse compte tous les essais**, même refusés : sinon « identifiant déjà pris » permettrait de tester des identifiants en masse. La page vérifie donc, avant d'envoyer, l'identifiant, le mot de passe (12 caractères, deux fois le même), la case et la longueur du mot laissé.
+- **La limite de 3 demandes par heure et par adresse compte tous les essais**, même refusés : sinon « identifiant déjà pris » permettrait de tester des identifiants en masse. La page vérifie donc, avant d'envoyer, l'identifiant, le mot de passe (15 caractères, deux fois le même), la case et la longueur du mot laissé.
 - **Les demandes sont aussi fermées** quand la connexion est désactivée, et tant que l'exploitant n'a pas lancé `jobbot set-password` : sinon une installation neuve pourrait être prise par le premier venu. Pendant une maintenance, l'inscription répond 503 ; la connexion reste ouverte.
 - **Une demande réussie répond 204**, comme les autres routes de connexion.
 - **`approved_at` vaut la date du jour par défaut** : les invitations, `set-password` et la démo restent acceptés sans rien changer. L'inscription le force à vide.

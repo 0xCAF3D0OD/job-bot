@@ -111,7 +111,7 @@ Chaque PR est vérifiée avec deux comptes sur l'instance de test (jamais sur ta
 
 ## Écarts avec la livraison de 0.51.0
 
-- **Invitations** : Réglages, rubrique **Plateforme** (visible par toi seul) : « Inviter quelqu'un » montre une fois le lien `/acces/…`, valable 7 jours, à transmettre toi-même ; les invitations en attente se retirent. La page du lien demande l'identifiant (40 caractères au plus, pas déjà pris) et le mot de passe deux fois (12 caractères au moins), puis ouvre la session.
+- **Invitations** : Réglages, rubrique **Plateforme** (visible par toi seul) : « Inviter quelqu'un » montre une fois le lien `/acces/…`, valable 7 jours, à transmettre toi-même ; les invitations en attente se retirent. La page du lien demande l'identifiant (40 caractères au plus, pas déjà pris) et le mot de passe deux fois (15 caractères au moins), puis ouvre la session.
 - **Nouveau mot de passe** : « Lien de nouveau mot de passe » sur la ligne du compte, valable 24 h ; un nouveau lien remplace le précédent ; ses autres sessions sont fermées.
 - **Suspendre** : plus de connexion (« compte suspendu »), sessions fermées, plus de tâches ; ses données restent. **Supprimer** : il faut écrire son identifiant pour confirmer ; le compte, toutes ses lignes et son dossier de fichiers sont effacés. Ton compte ne se suspend ni ne se supprime.
 - **Ce que tu vois** : identifiant, création, dernière connexion, dépense de l'IA du mois sur son plafond, offres reçues ce mois. Les totaux viennent de deux fonctions de la base, qui ne rendent que ces chiffres.

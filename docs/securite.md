@@ -40,7 +40,7 @@ La séparation est faite **par la base elle-même** (PostgreSQL, sécurité au n
 - **Inscription sur demande** (depuis 0.73.0, docs/102) : n'importe qui demande un compte depuis la page de connexion ; le compte **attend la validation de l'exploitant**. Tant qu'il attend : ni connexion, ni session, ni tâche, ni profil, ni adresse de réception. Une connexion avant l'acceptation le dit seulement si le mot de passe est juste. Refuser efface le compte ; une demande sans réponse est effacée après 30 jours.
 - Garde-fous des demandes : 3 par heure depuis une même adresse IP, 20 en attente au plus, un champ piège invisible (rempli : ignorée en silence), pas de CAPTCHA. L'exploitant peut les fermer. La démo n'en a pas. Les journaux gardent l'identifiant et l'adresse IP, jamais le mot de passe ni le mot laissé.
 - L'exploitant **invite** aussi par un lien à usage unique (7 jours) : le compte invité est accepté d'office.
-- Mot de passe de **12 caractères au moins**. Après 5 essais ratés, une attente croissante.
+- Mot de passe de **15 caractères au moins** (un mot de passe plus court, choisi avant le 1.12.2026, reste valable jusqu'au prochain changement). Après 5 essais ratés, une attente croissante.
 - Une session dure 30 jours et se prolonge à l'usage, au plus 90 jours après la connexion. « Se déconnecter partout » ferme toutes les sessions du compte.
 - **Suspendre** un compte ferme ses sessions, révoque ses jetons d'extension, d'agenda et de Get'emAll et arrête ses tâches ; ses données sont gardées.
 - La connexion ne se désactive (`JOBBOT_AUTH_ENABLED=false`) que pour un essai sur son propre ordinateur, jamais sur une plateforme joignable par d'autres.

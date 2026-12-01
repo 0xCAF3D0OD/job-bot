@@ -78,7 +78,7 @@ sessions   token_hash PRIMARY, user_id, created_at, last_seen_at, expires_at, us
 - **Cookie `Secure`** partout sauf sur `localhost` (le tunnel est en HTTPS).
 - **Requêtes d'un autre site** : contrôle par l'en-tête `Sec-Fetch-Site` des navigateurs, à défaut par `Origin`.
 - **Limitation des essais** : en mémoire de l'API, par adresse et par identifiant ; remise à zéro au redémarrage.
-- **Mot de passe** : 12 caractères au moins ; changer de mot de passe ferme toutes les sessions.
+- **Mot de passe** : 15 caractères au moins (12 avant le 1.12.2026 ; un mot de passe plus ancien reste valable jusqu'au prochain changement) ; changer de mot de passe ferme toutes les sessions.
 - **`JOBBOT_AUTH_ENABLED=false`** rouvre tout, seulement pour un essai local (les tests l'utilisent).
 - **Migration 0029**.
 - **Essai réel** (base de test, compte d'essai) : sans connexion, `/candidatures` mène à la connexion puis y revient ; l'API refuse `/api/orp` (401) et sert `/api/news` ; « Se déconnecter » ramène aux Actualités.
