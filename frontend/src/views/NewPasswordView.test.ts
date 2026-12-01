@@ -46,7 +46,7 @@ describe("NewPasswordView (planches MotDePasseNouveau et MotDePasseExpire du 1.1
     const { wrapper, router } = await mountPage();
     expect(wrapper.find("h1").text()).toBe("Nouveau mot de passe");
     expect(wrapper.find("label").text()).toBe("Nouveau mot de passe");
-    expect(wrapper.text()).toContain("Tes autres appareils seront déconnectés.");
+    expect(wrapper.find("[data-test=new-password-note]").text()).toBe("Tes autres appareils seront déconnectés");
     const submit = wrapper.find("[data-test=new-password-submit]");
     await wrapper.find("[data-test=new-password]").setValue("motdepasse");
     expect(wrapper.find("[data-test=new-password-count]").text()).toBe("10 sur 15");
