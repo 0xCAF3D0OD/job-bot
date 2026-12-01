@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onMounted, ref, watch } from "vue";
 
+import { alertsDigest } from "../alertsDigest";
 import { api } from "../api/client";
 import { dateInList } from "../dates";
 import { plural } from "../format";
@@ -50,7 +51,9 @@ async function loadDetails(): Promise<void> {
   ]);
   const cvs = (docs.data ?? []).filter((doc) => doc.kind !== "certificate").map((doc) => doc.uploaded_at).sort();
   cvDate.value = cvs.length ? dateInList(cvs[cvs.length - 1]!) : null;
-  searches.value = alerts.data ? alerts.data.searches.filter((search) => search.active).length : null;
+  // Même compte que Candidatures et Mes alertes (alertsDigest) : une recherche dont l'alerte est créée ou reçue, pas les
+  // recherches seulement proposées (audit du 1.12.2026, bug 11 : « 4 recherches suivies » sur un compte sans alerte).
+  searches.value = alerts.data ? alertsDigest(alerts.data).active : null;
   operatorEmail.value = privacy.data?.contact?.match(/[\w.+-]+@[\w-]+\.[\w.-]+/)?.[0] ?? null;
 }
 

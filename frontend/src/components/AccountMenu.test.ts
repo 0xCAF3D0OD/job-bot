@@ -14,7 +14,17 @@ const GET = vi.fn(async (path: string) => {
   if (path === "/api/identity") return { data: { name: "Kevin Di Nocera", email: "kevin@example.ch" } };
   if (path === "/api/profile-image") return { data: { avatar: null } };
   if (path === "/api/documents") return { data: [{ kind: "cv", uploaded_at: "2026-11-02T08:00:00Z" }] };
-  if (path === "/api/alert-searches") return { data: { searches: [{ active: true }, { active: true }, { active: false }] } };
+  if (path === "/api/alert-searches") return {
+      data: {
+        // Une alerte créée, une reçue, une recherche seulement proposée et une retirée : 2 suivies (audit du 1.12, bug 11).
+        searches: [
+          { active: true, cells: [{ status: "created", created_at: "2026-11-30T08:00:00Z" }] },
+          { active: true, cells: [{ status: "received", received_at: "2026-11-30T08:00:00Z" }] },
+          { active: true, cells: [{ status: "todo", created_at: null }] },
+          { active: false, cells: [{ status: "received", received_at: "2026-11-30T08:00:00Z" }] },
+        ],
+      },
+    };
   if (path === "/api/inbox") return { data: { unread: 0, items: [] } };
   return { data: undefined };
 });
