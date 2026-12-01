@@ -113,6 +113,16 @@ async function submit(): Promise<void> {
           <h1 class="login-title forgot-title">
             Nouveau mot de passe
           </h1>
+          <!-- Paquet etats_email_v2 du 1.12 : une pastille sous le titre ; planche MotDePasseNouveauFuite : sans elle pendant l'alerte. -->
+          <p
+            v-if="!error"
+            class="auth-pill-row"
+          >
+            <span
+              class="auth-pill"
+              data-test="new-password-note"
+            >Tes autres appareils seront déconnectés</span>
+          </p>
           <form
             class="forgot-form"
             data-test="new-password-form"
@@ -177,14 +187,6 @@ async function submit(): Promise<void> {
               Enregistrer
             </button>
           </form>
-          <!-- Planche MotDePasseNouveauFuite : sans cette note pendant l'alerte. -->
-          <p
-            v-if="!error"
-            class="new-password-note"
-          >
-            <AppIcon name="info" />
-            Tes autres appareils seront déconnectés.
-          </p>
         </template>
         <template v-else>
           <AppIcon
