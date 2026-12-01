@@ -30,6 +30,10 @@
   --card-line: #CFCBC1;
   /* Pastille neutre posée sur le fond beige (volets, feuilles ; Kevin 16.11) : blanc et trait --card-line ; sombre #2C2722. */
   --pill-on-bg: #FFFFFF;
+  /* Score sobre (Kevin, 01.12) : pastilles neutres des cartes de liste, trait et ombre des cartes de liste téléphone. */
+  --chip-soft: #F1EFE9;
+  --list-card-line: #ECE9E1;
+  --list-card-shadow: 0 1px 2px rgba(27, 31, 42, 0.04), 0 4px 12px rgba(27, 31, 42, 0.04);
   /* « Complétons ton profil » (maquettes OnboardingProfil du 10 novembre) : champ désactivé (Fin, « J’y travaille
      encore »), texte d’attente (« Non renseigné »), icône du fichier illisible, phrase d’introduction. */
   --field-disabled-bg: #F2F0EB;
@@ -257,6 +261,9 @@
      claires que le fond ; le bleu reste sur les boutons pleins et s'éclaircit pour les traits et les liens. */
   :root:not([data-theme="light"]) {
     --row-sep: #38322B;
+    --chip-soft: #2C2722;
+    --list-card-line: #38322B;
+    --list-card-shadow: none;
     --avatar-badge-line: #3A352E;
     --avatar-initials: #AEBDFF;
     --logout-text: #FF9A85;
@@ -339,6 +346,9 @@
 }
 :root[data-theme="dark"] {
   --row-sep: #38322B;
+  --chip-soft: #2C2722;
+  --list-card-line: #38322B;
+  --list-card-shadow: none;
   --avatar-badge-line: #3A352E;
   --avatar-initials: #AEBDFF;
   --logout-text: #FF9A85;
@@ -604,6 +614,9 @@ button.small { padding: var(--space-2) var(--space-4); font-size: var(--font-sma
   .offer-day { position: sticky; top: var(--topbar-tab-h); z-index: 2; margin: var(--space-2) 0 0; background: var(--band); }
   .offer-day-title { padding: var(--space-2) 0; }
   .offer-day-count { font-size: var(--font-small); }
+  /* Score sobre (Kevin, 01.12, point 5) : dans Offres, le compteur à côté du jour en 16 px, poids normal (Envoyées garde
+     13 px gras, planche Envoyees). */
+  [data-test="offer-day"] .offer-day-count { font-size: var(--font-body); font-weight: var(--weight-regular); }
 }
 /* La feuille « Filtres » des Offres aère ses groupes. */
 .filter-sheet, .practice-feedback, .training-groups { display: grid; gap: var(--space-5); }

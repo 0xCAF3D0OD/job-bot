@@ -103,9 +103,9 @@ describe("Candidatures sur téléphone, étape 5d (docs/139, C6 et C9)", () => {
 
   // Kevin, 15.11 : sans note, le cercle vide en pointillés (48 px) à la place de l'anneau, comme sur ordinateur (§21) ;
   // les puces qui ne tiennent pas sur la ligne passent dans « +N », jamais coupées (planche Candidatures).
-  it("sans note : le cercle vide, et les puces de trop dans « +N »", async () => {
+  it("sans note : le carré « ? », et les puces de trop dans « +N »", async () => {
     const rect = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-      const right = this.classList.contains("list-card-chips") ? 200 : ([...(this.parentElement?.children ?? [])].indexOf(this) + 1) * 80;
+      const right = this.classList.contains("list-card-chips") ? 150 : ([...(this.parentElement?.children ?? [])].indexOf(this) + 1) * 80;
       return { right } as DOMRect;
     });
     try {
@@ -113,7 +113,8 @@ describe("Candidatures sur téléphone, étape 5d (docs/139, C6 et C9)", () => {
       await flushPromises();
       const card = host.find("[data-test=offer]");
       const score = card.find("[data-test=score]");
-      expect(score.classes()).toContain("score-unrated");
+      expect(score.classes()).toContain("unrated");
+      expect(score.text()).toBe("?");
       expect(score.attributes("aria-label")).toBe("Pas encore notée");
       const chips = card.findAll("[data-test=offer-chip]").map((c) => c.text());
       expect(chips).toHaveLength(2);
