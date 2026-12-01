@@ -161,10 +161,10 @@ export function orpDueDay(month: string, due?: string | null): string {
   const [year, m] = month.split("-").map(Number);
   return DAY_MONTH().format(new Date(year ?? 2000, m ?? 1, ORP_DEADLINE_DAY));
 }
-/** « Encore 9 d’ici le 5 décembre » (§10.3, §11) ; « Objectif du mois atteint » une fois l'objectif tenu. */
+/** « Encore 9 d’ici le 5 décembre » (§10.3, §11) ; « Objectif atteint » une fois l’objectif tenu (Kevin, 01.12.2026). */
 export function orpLeftLine(count: number, target: number, month: string, due?: string | null): string {
   const left = target - count;
-  return left > 0 ? `Encore ${left} d’ici le ${orpDueDay(month, due)}` : "Objectif du mois atteint";
+  return left > 0 ? `Encore ${left} d’ici le ${orpDueDay(month, due)}` : "Objectif atteint";
 }
 
 /** Le moyen d'une recherche après le poste, sur les cartes de l'ordinateur : « formulaire en ligne » pour
