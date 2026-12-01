@@ -1633,8 +1633,12 @@ async function finish(to: string): Promise<void> {
    bleu de button.link) ; la flèche de retour 24 px, trait 2,2, couleur du texte. */
 .welcome-top .welcome-later { font-size: var(--font-label); font-weight: var(--weight-bold); color: var(--text); }
 .welcome-blue .welcome-top .welcome-later { color: var(--on-primary); }
-.welcome-top .icon-button { color: inherit; }
-.welcome-top .icon-button .icon { --welcome-back-icon: 24px; width: var(--welcome-back-icon); height: var(--welcome-back-icon); stroke-width: var(--icon-stroke); }
+/* Paquet jobA1_maquette_2026-12-01_logo_fuite (Kevin, 1.12) : le logo à gauche, 16 px après le dessin de la flèche, et la
+   flèche alignée sur le bord de la colonne ; l'en-tête fait 56 px depuis le haut ; « jobA1 » en 18 px, graisse 800. La cible reste de 44 px : ses marges retirent le vide autour du dessin. */
+.welcome-top { min-height: calc(var(--space-12) + var(--space-2)); margin-top: calc(-1 * var(--space-2)); --welcome-back-icon: 24px; --welcome-back-pad: calc((var(--target-min) - var(--welcome-back-icon)) / 2); }
+.welcome-top .icon-button { color: inherit; margin-inline-start: calc(-1 * var(--welcome-back-pad)); margin-inline-end: calc(var(--space-4) - var(--welcome-back-pad) - var(--space-1)); }
+.welcome-top .welcome-brand { font-size: var(--font-title); font-weight: var(--weight-heavy); }
+.welcome-top .icon-button .icon { width: var(--welcome-back-icon); height: var(--welcome-back-icon); stroke-width: var(--icon-stroke); }
 .welcome-progress { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-1); padding-top: var(--space-2); }
 /* La barre glisse (docs/mouvement.md) : le segment se remplit de gauche à droite, en transformation seulement. */
 .welcome-progress span { position: relative; overflow: hidden; height: 5px; border-radius: var(--radius-pill); background: var(--line); }
