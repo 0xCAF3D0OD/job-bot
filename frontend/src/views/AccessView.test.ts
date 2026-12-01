@@ -42,7 +42,7 @@ describe("lien d’invitation (docs/65 §2, planche Acces du 1.12.2026)", () => 
     const { wrapper, router } = await mountAccess();
     expect(wrapper.find("h1").text()).toBe("Ton compte jobA1");
     expect(wrapper.text()).toContain("Choisis un identifiant et un mot de passe.");
-    expect(wrapper.find("[data-test=access-until]").text()).toMatch(/^Ce lien marche jusqu’au \d+ décembre\.$/);
+    expect(wrapper.find("[data-test=access-until]").text()).toMatch(/^Lien valable jusqu’au \d+ décembre$/);
     expect(wrapper.find("[data-test=access-privacy]").text()).toContain("Ce que jobA1 garde sur toi");
     expect(wrapper.text()).not.toContain("Encore une fois");
     expect(wrapper.findAll("input[type=password]")).toHaveLength(1);

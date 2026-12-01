@@ -118,12 +118,12 @@ async function submit(): Promise<void> {
           <p class="forgot-sub">
             Choisis un identifiant et un mot de passe.
           </p>
-          <p
-            class="access-until"
-            data-test="access-until"
-          >
-            <AppIcon name="clock" />
-            Ce lien marche {{ untilDay(expires) }}.
+          <!-- Paquet etats_email_v2 du 1.12 : la date du lien en pastille sous la phrase. -->
+          <p class="auth-pill-row">
+            <span
+              class="auth-pill"
+              data-test="access-until"
+            >Lien valable {{ untilDay(expires) }}</span>
           </p>
           <form
             class="forgot-form"
