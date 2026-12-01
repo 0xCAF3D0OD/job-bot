@@ -1561,7 +1561,14 @@ Paquet : `docs/maquette/2026-12-01/score-sobre/` (jobA1_maquette_2026-12-01_scor
 
 Une PR par page touchée, avec les captures planche | app en 390×844 et 1440×900, clair et sombre.
 
-Le texte de la décision prime sur le dessin des planches (règle des maquettes, CLAUDE.md) : certaines planches colorent encore 76 et 84 en vert, 54 et 60 en gris, et nomment le carré « Proche : 92 sur 100 » ; on suit les seuils 85 / 50 et le nom « Note : N sur 100 ».
+Le texte de la décision prime sur le dessin des planches (règle des maquettes, CLAUDE.md) : certaines planches nomment encore le carré « Proche : 92 sur 100 » ; on suit le nom « Note : N sur 100 ». Les seuils : voir les précisions ci-dessous.
+
+### Précisions de Kevin, 01.12.2026 (fin d'après-midi)
+
+1. Échelle : 75 et + vert (85 et + = « Très proche »), 50 à 74 orange, moins de 50 gris. Le « 85 / 84 » du point 1 était faux ; la planche Système est corrigée (version 1796139581-7580). Une planche qui montre un 50 à 74 en gris est une erreur de planche : on suit l'échelle, sans écart à signaler.
+2. Pastilles : « Offre expirée » et « Retirée » gardent l'orange (avertissement : elles changent ce qu'on peut faire). « À vérifier » passe en neutre, comme « Top du jour », « Gardée », « Provisoire », « Ajoutée par toi » et « Agence ».
+3. « ? » des offres non notées : texte #596070 (4,5:1), bordure pointillée #D5D1C7 (décorative). Sombre : texte #ABA398, bordure #4A443C.
+4. Logos : aucun cadre ni fond, sur téléphone et sur ordinateur. Les initiales sans logo deviennent du texte gris (#596070, 17 px, 800 ; sombre #ABA398), sans carré coloré, sur les deux formats. Cette décision passe avant les planches ordinateur qui gardent encore le carré.
 
 ## Premiers pas sur téléphone : marges de la barre du bas comme la planche (Kevin, 1.12.2026, 15 h 54)
 
