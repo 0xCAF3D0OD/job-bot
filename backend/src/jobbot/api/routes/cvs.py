@@ -21,7 +21,7 @@ from jobbot.letters.document import Identity
 from jobbot.letters.pdf import Template, cv_to_pdf
 from jobbot.letters.service import load_identity
 from jobbot.llm import cv as cv_llm
-from jobbot.llm import cv_reasons
+from jobbot.llm import cv_reasons, cv_translate
 from jobbot.llm.scoring import InvalidScore, ProfileChunkData
 from jobbot.log import get_logger
 from jobbot.runtime import Runtime
@@ -164,6 +164,20 @@ def _eligible(chunks: list[ProfileChunkData]) -> dict[int, ProfileChunkData]:
     return {c.id: c for c in chunks if c.kind in cv_llm.CV_KINDS}
 
 
+def _translations(
+    content: dict[str, Any], language: str, chunks: dict[int, ProfileChunkData]
+) -> dict[int, tuple[str, str]]:
+    """Les traductions de la version encore valables : même langue, bloc inchangé depuis."""
+    if content.get("translations_language") != language:
+        return {}
+    found: dict[int, tuple[str, str]] = {}
+    for key, value in (content.get("translations") or {}).items():
+        chunk = chunks.get(int(key))
+        if chunk is not None and cv_translate.fingerprint(chunk) == value.get("hash"):
+            found[chunk.id] = (value["title"], value["content"])
+    return found
+
+
 def _document(draft: Draft, chunks: dict[int, ProfileChunkData], identity: Identity) -> CvDocument:
     content = draft.content
     return assemble_cv(
@@ -174,6 +188,7 @@ def _document(draft: Draft, chunks: dict[int, ProfileChunkData], identity: Ident
         headline=content.get("headline", ""),
         summary=content.get("summary", ""),
         keywords=content.get("keywords", []),
+        translations=_translations(content, draft.language, chunks),
     )
 
 
@@ -246,6 +261,35 @@ async def list_cvs(request: Request, offer_id: int) -> list[CvOut]:
         return [await _render(session, d) for d in drafts]
 
 
+async def _translate(
+    runtime: Runtime,
+    offer_id: int,
+    chunks: list[ProfileChunkData],
+    language: Language,
+    previous: dict[str, Any] | None,
+    rate: Decimal,
+) -> dict[str, Any]:
+    eligible = list(_eligible(chunks).values())
+    known = cv_translate.reusable(previous, eligible, language)
+    todo = [
+        c
+        for c in eligible
+        if str(c.id) not in known and cv_translate.needs_translation(c, language)
+    ]
+    if todo:
+        settings = runtime.settings
+        params = cv_translate.request_params(
+            settings.llm_model, settings.llm_writing_effort, todo, language
+        )
+        raw = await writing.call(runtime, params, offer_id=offer_id, kind=DraftKind.CV, rate=rate)
+        try:
+            known |= cv_translate.parse_output(raw.text, todo)
+        except InvalidScore:
+            raise writing.unusable() from None
+        log.info("cv_translated", offer_id=offer_id, blocks=len(todo), language=language)
+    return {"translations": known, "translations_language": language}
+
+
 EMPTY_REQUEST = "Dis-moi ce que tu veux changer dans ton CV."
 
 
@@ -295,6 +339,16 @@ async def write_cv(request: Request, offer_id: int, body: CvRequest) -> CvOut:
         raise writing.unusable() from None
 
     content = output.model_dump(exclude={"language"})
+    # Le CV en entier dans sa langue (Kevin, 30.11) : les blocs écrits dans une autre langue sont
+    # traduits, une fois ; une version suivante reprend les traductions des blocs inchangés.
+    content |= await _translate(
+        runtime,
+        offer_id,
+        ctx.chunks,
+        output.language,
+        ctx.previous or await _latest_content(runtime, offer_id),
+        ctx.rate,
+    )
     # Le résumé d'avant l'adaptation, pour « Annuler ce changement » sur Profil (Kevin, 19.11) ;
     # une retouche le garde (edit_cv ne le retire pas).
     content["origin_summary"] = (ctx.previous or {}).get("summary", "")
@@ -318,6 +372,10 @@ async def write_cv(request: Request, offer_id: int, body: CvRequest) -> CvOut:
             prompt_version=cv_llm.PROMPT_VERSION,
         )
         out = await _render(session, draft)
+    left = cv_translate.document_foreign(out.document)
+    if left:
+        # Le nombre seulement : le texte du CV ne va pas dans le journal (J-1).
+        log.warning("cv_translation_incomplete", offer_id=offer_id, sentences=len(left))
     # Préparée avant sa note, ou offre écartée qu'on prépare : la note part maintenant (A2).
     await scoring_service.score_if_unscored(runtime, offer_id)
     log.info("cv_written", offer_id=offer_id, version=out.version, blocks=len(out.chunk_ids))

@@ -51,7 +51,8 @@ const { phone } = usePhone();
 const { phone: wide } = usePhone("(min-width: 1024px)");
 // Le mode concentration (PR 42) cache l'en-tête comme une page nue.
 const { focus } = useFocusMode();
-const bare = computed(() => focus.value || (!!route.meta.bare && !(route.name === "not-found" && wide.value && !phone.value && loggedIn.value)));
+// « Tes droits » (planche Droits) : sans en-tête sur téléphone seulement, l'en-tête complet sur ordinateur.
+const bare = computed(() => focus.value || (!!route.meta.barePhone && phone.value) || (!!route.meta.bare && !(route.name === "not-found" && wide.value && !phone.value && loggedIn.value)));
 const footer = computed(() => !bare.value && (!phone.value || !loggedIn.value || route.path === "/compte"));
 // Un changement de page ferme le panneau ou le menu ouvert (docs/143, D24).
 watch(() => route.fullPath, () => closeAllLayers());

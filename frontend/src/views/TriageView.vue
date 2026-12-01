@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { useRouter } from "vue-router";
 
 import AppIcon from "../components/AppIcon.vue";
+import "../components/bottom-bar.css";
 import CompanyLogo from "../components/CompanyLogo.vue";
 import EmptyState from "../components/EmptyState.vue";
 import LoadingBlocks from "../components/LoadingBlocks.vue";
@@ -351,16 +352,18 @@ onMounted(load);
           data-test="triage-count"
         >{{ handTitle }}</span>
       </p>
+      <!-- Sur téléphone, la barre du bas commune (bottom-bar.css, Kevin 30.11.2026) : le compteur au-dessus, aligné à
+           gauche ; « Écarter » à contour, « Garder » en plein. -->
       <footer
         ref="foot"
-        class="tri-foot"
+        :class="['tri-foot', { 'bottom-bar': phone }]"
       >
         <UndoToast
           ref="toast"
           bar
         />
         <p
-          class="tri-counter"
+          class="tri-counter bb-note"
           data-test="triage-counter"
         >
           <i
@@ -374,7 +377,7 @@ onMounted(load);
         <div class="tri-actions">
           <button
             type="button"
-            class="tri-dismiss"
+            class="tri-dismiss bb-alt"
             aria-keyshortcuts="ArrowLeft"
             :title="`Écarter (${KEY_LEFT})`"
             data-test="triage-dismiss"
@@ -384,7 +387,7 @@ onMounted(load);
           </button>
           <button
             type="button"
-            class="primary tri-keep"
+            class="primary tri-keep bb-main"
             aria-keyshortcuts="ArrowRight"
             :title="`Garder (${KEY_RIGHT})`"
             data-test="triage-keep"
@@ -485,7 +488,12 @@ onMounted(load);
 .tri-phone .tri-quote p { font-size: var(--t-15); line-height: var(--t-25); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .tri-phone .tri-points { gap: var(--space-2); margin-top: var(--space-3); }
 .tri-phone .tri-signet { right: var(--t-18); top: calc(-1 * var(--t-14p)); }
-.tri-phone .tri-foot { position: sticky; bottom: 0; z-index: 4; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4) var(--space-5) max(var(--t-28), env(safe-area-inset-bottom)); border-top: 1px solid var(--tri-rule); background: var(--bg); }
+/* La barre du bas commune (bottom-bar.css) : les boutons en sont les enfants directs ; « Écarter » à contour, large comme
+   son texte, « Garder » prend le reste ; 48 px ; le compteur « 1 sur 3 » au-dessus, 13 px gris, à gauche. */
+.tri-phone .tri-actions { display: contents; }
+.tri-phone .tri-actions button { min-height: var(--bb-h); font-size: var(--font-body); }
+.tri-phone .tri-dismiss { flex: none; padding: 0 var(--space-5); border: var(--bb-line) solid var(--action); color: var(--primary-text); font-size: var(--font-label); }
+.tri-phone .tri-counter { justify-content: flex-start; }
 .tri-phone .tri-toast { position: absolute; left: var(--space-5); right: var(--space-5); bottom: calc(100% + var(--space-4)); }
 
 /* La carte qui part : 250 ms au plus (§1). */

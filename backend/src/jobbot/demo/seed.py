@@ -105,6 +105,15 @@ async def _profile(session: AsyncSession) -> tuple[Profile, dict[str, int]]:
         **data.IDENTITY,
         "orp_monthly_target": data.ORP_TARGET,
         "welcome": {"done": True, "trade": data.TRADE, "roles": list(data.ROLES)},
+        # « Tes droits » (§72r) : la situation fictive de la planche Droits (312 jours, 70 %).
+        "droits_situation": {
+            "inscription": "2026-04-01",
+            "mois": "18_21",
+            "age": "25_54",
+            "enfants": False,
+            "gain": 6850,
+            "touchees": 88,
+        },
     }.items():
         session.add(Setting(key=key, value=value))
     await save_criteria(

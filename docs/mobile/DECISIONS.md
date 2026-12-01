@@ -1309,6 +1309,27 @@ D'après la barre de la planche Offre, pour toutes les barres du bas d'action du
 - « Annuler ce changement » existe aussi sur Profil. Le brouillon du CV garde le résumé de la version de départ (`origin_summary`, sans migration) : « Avant » cite l'ancien texte, « Annuler » le remet. Sans résumé de départ (première version), « Annuler » retire le résumé du CV adapté.
 - Une expérience déplacée a pour titre « Expérience chez <entreprise> », l'entreprise tirée du titre du bloc ; « Expériences » si on ne la trouve pas.
 
+## Tes droits (§72r, §72t, §72v) : décisions de Kevin du 19.11.2026
+
+- Page « Tes droits » dans Compte › Mon parcours (première ligne, balance orange, « {n} jours restants ») et dans le
+  menu du compte sur ordinateur. Puce « Mes droits au chômage » dans l'Assistant.
+- Le contenu juridique vit seulement dans docs/droits/regles.md, avec une source et une date de vérification par
+  règle. Un chiffre qui manque s'affiche « À compléter » et mène à Ta situation ; jamais de chiffre deviné.
+- Ta situation est gardée dans le compte, jamais envoyée à l'IA : l'Assistant écrit `{{clé}}`, le serveur met le
+  chiffre à l'affichage. Taux de 80 % avec enfants à charge ou un gain assuré jusqu'à 3 797 francs, sinon 70 %.
+  Vacances : disponibles = acquises moins prises ; sans les jours pris, « {n} jours acquis ».
+- 55 ans et plus : signaler un droit possible à plus d'indemnités près de l'âge AVS et renvoyer à l'ORP, sans calcul.
+  Rente AI de 40 % et plus : seulement dans les règles de l'Assistant.
+- « Jusqu'au » devient « Fin estimée » partout ; aide « La date exacte est sur la décision de ta caisse ». Vacances
+  annoncées « 14 jours avant » partout. Opposition : « Par écrit et signée, dans les 30 jours ».
+- Ordinateur (13 h 07) : Ta situation et les détails s'ouvrent dans l'îlot à droite, la page reste derrière.
+- Actions des détails (13 h 13), sans nouvelle planche : vacances, formation et arrêt ouvrent la feuille « Message
+  prêt » (destinataire : le conseiller du profil, sinon « ta conseillère ou ton conseiller » ; champs à compléter
+  surlignés ; « Copier » plein). « Préparer ma lettre » : brouillon d'opposition, « Copier », « Télécharger en PDF »
+  créé sur l'appareil, pastille « À signer, dans les 30 jours ». « Déclarer un gain » : le formulaire IPA sur Job-Room,
+  vérifié dans docs/droits avec sa source (art. 29 al. 2 OACI). « Ajouter un justificatif » : rangé dans Documents,
+  privé, jamais envoyé à l'IA. « Une question » ouvre l'Assistant avec la question à compléter.
+
 ## Sélection multiple des offres (Kevin, 19.11.2026, 13 h 29)
 
 Planches §72q (planches_72l_72q.zip) : CandidaturesSelection, CandidaturesOrdinateurSelection (+Sombre), Candidatures et CandidaturesOrdinateurAucuneOuverte (+Sombre) pour l'entrée.
@@ -1359,6 +1380,14 @@ nouvelle PR qui compense son poids. Les limites ne bougent pas.
 - jobA1 répond en ligne, au-dessus du champ : « Dis-moi ce que tu veux changer dans ton CV. », avec trois puces d'exemple : « Raccourcir le résumé », « Mettre Kubernetes en avant », « Passer en anglais ». Une puce lance la demande ; « Passer en anglais » prépare le CV en anglais.
 - Sur ordinateur, ces trois puces prennent la place des retouches proposées, le temps de la réponse.
 - Une version n'est créée que si la demande contient un vrai changement. Est vide une demande sans aucun mot, faite seulement de salutations, de politesses ou de mots de remplissage, ou d'un seul mot de deux lettres au plus.
+
+## Réglages de l'ordinateur rangés comme ReglagesOutils (Kevin, 30.11.2026)
+
+Sur la page Réglages de l'ordinateur, l'ancien bloc « Recherche et outils » est remplacé par le rangement de la planche
+ReglagesOutils : un groupe Recherche (Objectif ORP, Sites suivis, Collecter maintenant avec « Lancer » à contour) et un
+groupe Outils (IA, Agenda, Formule, Administration), icônes bleues. Rien n'est retiré : Rythme reste dans Recherche, le
+choix du profil d'essai reste sous Outils. Administration et État du service ne s'affichent que pour un compte
+administrateur (exploitant).
 
 ## Coordonnées avant la lettre : seulement s'il en manque une (Kevin, 30.11.2026, 14 h 27)
 

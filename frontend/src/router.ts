@@ -245,6 +245,10 @@ export const routes: RouteRecordRaw[] = [
     beforeEnter: (to) =>
       globalThis.matchMedia?.(PHONE_QUERY).matches !== false ? true : { path: "/candidatures/suivi", query: { candidature: String(to.params.id), retour: "1" } },
   },
+  // « Tes droits » (§72r, §72t, §72v ; plan validé par Kevin le 19.11) : une page du Compte. Sur téléphone, sans
+  // en-tête (planche Droits : retour et titre), chaque détail et Ta situation en sous-page ; sur ordinateur, sous
+  // l'en-tête, le détail dans l'îlot à droite.
+  { path: "/compte/droits/:sujet?", name: "droits", component: () => import("./views/DroitsView.vue"), meta: { barePhone: true } },
   { path: "/bilan/orp/candidature/:id", name: "orp-fiche", component: () => import("./views/OrpFicheView.vue"), meta: { bare: true } },
   {
     // Le Bilan (docs/42, docs/126 §1) : ce qui marche, puis Formations.
@@ -383,6 +387,7 @@ const PAGE_TITLES: Record<string, string> = {
   "orp-meeting": "Rendez-vous ORP",
   "orp-fiche": "Pour l’ORP",
   "faire-le-point": "Faire le point",
+  droits: "Tes droits",
   preparation: "Préparer",
   trainings: "Formations",
   profile: "Profil",

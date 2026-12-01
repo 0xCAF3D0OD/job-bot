@@ -470,7 +470,7 @@ onMounted(() => void load());
           title-id="cv-card-title"
           :name="doc?.name"
           :options="SHEET_LANGUAGE_OPTIONS"
-          language-label="Langue du titre et du résumé"
+          language-label="Langue du CV"
         />
         <!-- Téléphone, CV prêt (§37 du 16.11, planche MaCandidatureCV) : la rangée d'outils sous les étapes,
              « Changements · N », la loupe et « Modèle » (la feuille Mise en page et langue). La recherche la remplace. -->
@@ -517,7 +517,7 @@ onMounted(() => void load());
               title-id="cv-card-title"
               :name="doc?.name"
               :options="SHEET_LANGUAGE_OPTIONS"
-              language-label="Langue du titre et du résumé"
+              language-label="Langue du CV"
             />
           </div>
           <DocSearch
@@ -981,7 +981,7 @@ onMounted(() => void load());
         </h2>
         <FormField
           v-slot="f"
-          label="Langue du titre et du résumé"
+          label="Langue du CV"
         >
           <select
             :id="f.id"

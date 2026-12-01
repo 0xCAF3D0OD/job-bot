@@ -838,3 +838,11 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.624 | Téléphone : la fiche « Pour l'ORP » passe sur la barre du bas commune (48 px, 12 px 16 px, phrase « Déclarée … » au-dessus) | livrée |
 | 1.6.625 | Candidatures : « N recherches suivies » donne le même nombre que Mes alertes e-mail (les recherches dont une alerte existe) | livrée |
 | 1.6.626 | Téléphone : Faire le point passe sur la barre du bas commune (fond de la page, Enregistrer en 48 px, 12 px 16 px) | livrée |
+| 1.6.627 | « Tes droits » : jours d'indemnités restants, taux, fin estimée, ce que tu peux avoir et ce que tu dois faire, selon des règles sourcées et datées (docs/droits), avec Ta situation gardée dans ton compte et jamais envoyée à l'IA | livrée en partie ; « Ajouter un justificatif » et l'export PDF arrivent par leurs propres PR |
+| 1.6.628 | Réglages de l’ordinateur : Recherche et Outils rangés comme sur téléphone (planche ReglagesOutils), icônes bleues ; État du service réservé à l’exploitant. | livrée |
+| 1.6.629 | Téléphone : Entraînement passe sur la barre du bas commune (« Passer » à contour à gauche, « Envoyer la réponse » en plein, 48 px) | livrée |
+| 1.6.630 | Téléphone : Complétons ton profil passe sur la barre du bas commune (« Plus tard » à contour à gauche, « Continuer » en plein) | livrée |
+| 1.6.631 | Téléphone : Relances passe sur la barre du bas commune (« Passer » à contour, « Relancer » en plein) ; « Classer sans réponse » va dans le menu ⋯ de la carte | livrée |
+| 1.6.632 | Téléphone : le tri des offres passe sur la barre du bas commune (« Écarter » à contour, « Garder » en plein, compteur au-dessus à gauche) | livrée |
+| 1.6.633 | Téléphone : Autoriser Get'emAll passe sur la barre du bas commune (phrase au-dessus, « Refuser » à contour, « Autoriser » en plein) | livrée |
+| 1.6.634 | Téléphone : la barre des premiers pas s'aligne sur la barre commune (12 px 16 px, trait du haut) et son bouton est noir de 56 px à toutes les étapes | livrée |
