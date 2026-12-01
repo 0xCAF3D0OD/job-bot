@@ -139,10 +139,9 @@ describe("IdentityForm", () => {
       "camille@example.ch",
     ]);
     expect(put).not.toHaveBeenCalled();
-    // Le bloc compte les champs réellement repris, chacun porte « Du CV » (PR 23) ; le nom saisi n'en a pas.
+    // L'encart doux suffit : plus de marque « Du CV » à côté des libellés (planches du 1.12, décision de Kevin).
     expect(wrapper.find("[data-test=identity-from-cv]").text()).toBe("Pré-rempli depuis ton CV · Vérifie avant d’enregistrer.");
-    const badges = () => wrapper.findAll(".form-field-badge").map((b) => b.element.closest("label")?.textContent?.replace("Du CV", "").trim());
-    expect(badges()).toEqual(["E-mail", "Rue et numéro", "NPA", "Localité"]);
+    expect(wrapper.find(".form-field-badge").exists()).toBe(false);
     // Une marque part dès que la valeur proposée est effacée.
     await wrapper.find("[data-test=identity-city]").setValue("");
     expect(wrapper.find("[data-test=identity-from-cv]").text()).toBe("Pré-rempli depuis ton CV · Vérifie avant d’enregistrer.");
@@ -292,7 +291,7 @@ describe("IdentityForm, « Pour les formulaires de candidature » (récapitulati
     const bar = section.find("[role=progressbar]");
     expect([bar.attributes("aria-valuenow"), bar.attributes("aria-valuemax")]).toEqual(["4", "5"]);
     expect(bar.findAll("span.on")).toHaveLength(4);
-    expect(section.text()).toContain("jobA1 te les donne prêtes à copier quand un formulaire les demande.");
+    expect(section.text()).not.toContain("jobA1 te les donne prêtes à copier");
     const rows = section.findAll("li button");
     expect(rows.map((r) => r.find(".identity-answer-label").text())).toEqual([
       "Profil LinkedIn", "Permis de travail", "Disponible dès", "Délai de préavis", "Prétentions salariales", "Site ou portfolio",

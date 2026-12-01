@@ -1,0 +1,1 @@
+- Page Coordonnées refaite d'après les planches du 1.12.2026 (téléphone et ordinateur) : champs posés sur le fond, sans carte ; plus de jauge « Profil · n sur 5 » (elle reste dans Mon profil) ni de marques « Du CV » ; « Pour les formulaires de candidature » en titre, sans phrase d'explication ; sur ordinateur, colonne de 880 et retour « Mon profil ».
