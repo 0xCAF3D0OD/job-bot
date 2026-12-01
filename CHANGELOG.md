@@ -880,3 +880,5 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.666 | Premiers pas sur téléphone : question 3 « À partir de quel taux ? » et titre des questions à la hauteur de la planche | livrée |
 | 1.6.667 | Score sobre : le carré de note ScoreTile (sans page encore), le paquet de maquette du 01.12 et la décision de Kevin | livrée |
 | 1.6.668 | Candidatures › Offres : le carré de note à la place de l'anneau, pastilles neutres, logos sans cadre, cartes téléphone plus sobres, « +N » qui n'étire plus la rangée | livrée |
+| 1.6.669 | Accueil téléphone : le carré de note à la place de l'anneau dans Top du jour et les offres à trier | livrée |
+| 1.6.670 | Score sobre : échelle des couleurs 75 / 50 (vert dès 75), « À vérifier » en pastille neutre, pointillés du « ? » en #4A443C en sombre | livrée |
