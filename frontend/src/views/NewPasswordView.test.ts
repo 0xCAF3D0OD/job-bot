@@ -85,6 +85,23 @@ describe("NewPasswordView (planches MotDePasseNouveau et MotDePasseExpire du 1.1
     expect(document.activeElement?.id).toBe("new-password-title");
   });
 
+  it("mot de passe dans des fuites connues : champ en rouge et alerte (planche MotDePasseNouveauFuite)", async () => {
+    link("forgot");
+    POST.mockResolvedValue({
+      response: { ok: false, status: 422 },
+      error: { detail: "ce mot de passe circule déjà dans des fuites connues. Choisis-en un autre" },
+    });
+    const { wrapper } = await mountPage();
+    await wrapper.find("[data-test=new-password]").setValue("motdepasse12345");
+    await wrapper.find("[data-test=new-password-form]").trigger("submit");
+    await flushPromises();
+    const alert = wrapper.find("[data-test=new-password-error]");
+    expect(alert.attributes("role")).toBe("alert");
+    expect(alert.text()).toBe("Ce mot de passe circule déjà dans des fuites connues. Choisis-en un autre.");
+    expect(wrapper.find("[data-test=new-password]").attributes("aria-invalid")).toBe("true");
+    expect(wrapper.text()).not.toContain("Tes autres appareils");
+  });
+
   it("une invitation ou un lien de l’exploitant garde sa page", async () => {
     link("invite");
     const { router } = await mountPage();

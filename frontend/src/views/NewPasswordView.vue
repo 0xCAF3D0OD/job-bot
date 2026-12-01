@@ -161,7 +161,7 @@ async function submit(): Promise<void> {
             <p
               v-if="error"
               id="new-password-error"
-              class="login-field-error new-password-error"
+              class="auth-alert"
               role="alert"
               data-test="new-password-error"
             >
@@ -177,7 +177,11 @@ async function submit(): Promise<void> {
               Enregistrer
             </button>
           </form>
-          <p class="new-password-note">
+          <!-- Planche MotDePasseNouveauFuite : sans cette note pendant l'alerte. -->
+          <p
+            v-if="!error"
+            class="new-password-note"
+          >
             <AppIcon name="info" />
             Tes autres appareils seront déconnectés.
           </p>
