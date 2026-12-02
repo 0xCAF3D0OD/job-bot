@@ -132,9 +132,11 @@ function fillJobRoom(data) {
     const report = { form: false, filled: [], todo: [] };
     if (!byId("company.name")) return report;
     report.form = true;
+    let first = null;
     const done = (el, label) => {
       mark(el, FILLED);
       report.filled.push(label);
+      first ??= el;
     };
     const todo = (el, label, value) => {
       if (el) mark(el, TODO);
@@ -206,6 +208,13 @@ function fillJobRoom(data) {
     const result = radio(data.result);
     if (result && choose(result)) done(result, RESULTS[data.result]);
     else todo(null, "Résultat", RESULTS[data.result] || "");
+
+    // Maquette du 1.12 (ExtJobRoom) : la page défile jusqu'au bloc rempli et lui donne le focus,
+    // sans rien valider ni envoyer. « Sauvegarder » reste le tien.
+    if (first) {
+      first.scrollIntoView({ block: "center" });
+      first.focus({ preventScroll: true });
+    }
 
     return report;
   }

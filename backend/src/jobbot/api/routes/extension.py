@@ -272,11 +272,28 @@ class JobRoomItem(BaseModel):
     orp_month: str
 
 
+class JobRoomMonthItem(BaseModel):
+    id: int
+    company: str
+    job_title: str
+    sent_at: date
+    declared: bool
+
+
+class JobRoomMonth(BaseModel):
+    """Un mois ORP qui a encore des candidatures à déclarer, avec toutes ses candidatures :
+    la fenêtre de Job-Room compte « N sur M » (maquette du 1.12, ExtJobRoom)."""
+
+    month: str
+    items: list[JobRoomMonthItem]
+
+
 class JobRoomList(BaseModel):
     """Les candidatures à déclarer : du mois précédent et du mois en cours, les plus anciennes
-    d'abord."""
+    d'abord. `months` : les mêmes mois, chacun avec toutes ses candidatures (extension 0.66)."""
 
     items: list[JobRoomItem]
+    months: list[JobRoomMonth] = []
 
 
 class JobRoomFillOut(BaseModel):
@@ -298,26 +315,53 @@ class JobRoomFillOut(BaseModel):
     result: str
 
 
+# Candidatures de deux mois au plus : bien au-delà de l'objectif ORP, et la réponse reste bornée.
+JOB_ROOM_LIMIT = 200
+
+
 async def _to_declare(request: Request) -> JobRoomList:
     since = shift_month(f"{local_today():%Y-%m}", -1)
     async with _runtime(request).sessionmaker() as session:
-        rows = await session.scalars(
-            select(Application)
-            .where(Application.job_room_at.is_(None), Application.orp_month >= since)
-            .order_by(Application.sent_at, Application.id)
+        # Deux mois au plus, bornés : seulement les champs que la fenêtre affiche (X-4).
+        rows = list(
+            await session.scalars(
+                select(Application)
+                .where(Application.orp_month >= since)
+                .order_by(Application.orp_month, Application.sent_at, Application.id)
+                .limit(JOB_ROOM_LIMIT)
+            )
         )
-        return JobRoomList(
-            items=[
-                JobRoomItem(
-                    id=a.id,
-                    company=a.company,
-                    job_title=a.job_title,
-                    sent_at=a.sent_at,
-                    orp_month=a.orp_month,
-                )
-                for a in rows
-            ]
-        )
+    open_months = sorted({a.orp_month for a in rows if a.job_room_at is None})
+    return JobRoomList(
+        items=[
+            JobRoomItem(
+                id=a.id,
+                company=a.company,
+                job_title=a.job_title,
+                sent_at=a.sent_at,
+                orp_month=a.orp_month,
+            )
+            for a in sorted(rows, key=lambda a: (a.sent_at, a.id))
+            if a.job_room_at is None
+        ],
+        months=[
+            JobRoomMonth(
+                month=month,
+                items=[
+                    JobRoomMonthItem(
+                        id=a.id,
+                        company=a.company,
+                        job_title=a.job_title,
+                        sent_at=a.sent_at,
+                        declared=a.job_room_at is not None,
+                    )
+                    for a in rows
+                    if a.orp_month == month
+                ],
+            )
+            for month in open_months
+        ],
+    )
 
 
 @router.get("/job-room", operation_id="extensionJobRoomList")

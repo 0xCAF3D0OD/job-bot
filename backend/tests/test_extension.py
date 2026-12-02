@@ -292,9 +292,20 @@ async def test_job_room_list_fill_and_declared(
     # Connexion obligatoire : sans jeton, rien.
     assert (await secured.get("/api/extension/job-room")).status_code == 401
 
-    listed = (await client.get("/api/extension/job-room", headers=auth)).json()["items"]
+    body = (await client.get("/api/extension/job-room", headers=auth)).json()
+    listed = body["items"]
     assert [i["company"] for i in listed] == ["Alpha SA", "Beta SA", "Delta SA"]
     first = listed[0]["id"]
+    # Par mois, le plus ancien d'abord, avec toutes ses candidatures (ExtJobRoom, 1.12).
+    assert [m["month"] for m in body["months"]] == ["2026-10", "2026-11"]
+    assert [i["company"] for i in body["months"][0]["items"]] == ["Alpha SA", "Beta SA"]
+    assert set(body["months"][0]["items"][0]) == {
+        "id",
+        "company",
+        "job_title",
+        "sent_at",
+        "declared",
+    }
 
     values = (
         await client.get(f"/api/extension/applications/{first}/job-room", headers=auth)
@@ -315,6 +326,17 @@ async def test_job_room_list_fill_and_declared(
 
     left = await client.put(f"/api/extension/applications/{first}/job-room", headers=auth)
     assert [i["company"] for i in left.json()["items"]] == ["Beta SA", "Delta SA"]
+    october = left.json()["months"][0]
+    assert [(i["company"], i["declared"]) for i in october["items"]] == [
+        ("Alpha SA", True),
+        ("Beta SA", False),
+    ]
+    # Un mois sans rien à déclarer n'est plus proposé.
+    await client.put(
+        f"/api/extension/applications/{october['items'][1]['id']}/job-room", headers=auth
+    )
+    after = (await client.get("/api/extension/job-room", headers=auth)).json()
+    assert [m["month"] for m in after["months"]] == ["2026-11"]
     async with runtime.sessionmaker() as session:
         declared = await session.get(Application, first)
         assert declared is not None and declared.job_room_at is not None
