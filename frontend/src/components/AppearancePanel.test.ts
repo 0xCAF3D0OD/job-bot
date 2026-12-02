@@ -12,24 +12,26 @@ afterEach(() => useTheme().setTheme("auto"));
 
 describe("Apparence", () => {
   it("Auto par défaut ; Sombre et Clair posent data-theme et sont retenus ; Auto les enlève", async () => {
-    // LISEZMOI §56 (17.11) : sur ordinateur, « Apparence » et sa valeur ouvrent un menu (Clair, Sombre, Auto).
+    // Planche ReglagesOrdinateur du 2.12 (décision de Kevin du 2.12, point 3) : sur ordinateur, « Clair / Sombre / Auto »
+    // dans la ligne, un groupe de boutons radio.
     const wrapper = mount(AppearancePanel, { attachTo: document.body });
-    const value = () => wrapper.get("[data-test=appearance-menu]").text();
-    expect(value()).toBe("Auto");
+    const group = wrapper.get("[data-test=appearance-menu]");
+    expect(group.attributes("role")).toBe("radiogroup");
+    expect(group.attributes("aria-label")).toBe("Apparence");
+    expect(group.findAll("[role=radio]").map((b) => b.text())).toEqual(["Clair", "Sombre", "Auto"]);
+    const checked = () => group.findAll("[role=radio]").find((b) => b.attributes("aria-checked") === "true")?.text();
+    expect(checked()).toBe("Auto");
     expect(document.documentElement.dataset.theme).toBeUndefined();
-    await wrapper.get("[data-test=appearance-menu]").trigger("click");
-    expect(wrapper.findAll("[role=menuitemradio]").map((b) => b.text())).toEqual(["Clair", "Sombre", "Auto"]);
 
     await wrapper.find("[data-test=theme-dark]").trigger("click");
-    expect(value()).toBe("Sombre");
+    expect(checked()).toBe("Sombre");
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(localStorage.getItem("jobA1-theme")).toBe("dark");
 
-    await wrapper.get("[data-test=appearance-menu]").trigger("click");
-    await wrapper.find("[data-test=theme-light]").trigger("click");
+    // Les flèches déplacent le choix (WAI-ARIA, radiogroup) : de Sombre à Clair.
+    await wrapper.find("[data-test=theme-dark]").trigger("keydown", { key: "ArrowLeft" });
     expect(document.documentElement.dataset.theme).toBe("light");
 
-    await wrapper.get("[data-test=appearance-menu]").trigger("click");
     await wrapper.find("[data-test=theme-auto]").trigger("click");
     expect(document.documentElement.dataset.theme).toBeUndefined();
     expect(localStorage.getItem("jobA1-theme")).toBe("auto");

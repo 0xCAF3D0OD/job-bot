@@ -6,12 +6,13 @@ export type CvLanguage = { name: string; level: Exclude<Level, "unknown"> };
 
 export const LEVELS: { value: Level; label: string }[] = [
   { value: "unknown", label: "Non renseigné" },
-  { value: "notions", label: "Notions" },
-  { value: "fluent", label: "Courant" },
+  // Équivalents du cadre européen (planche PremiersPas6Langues, lot 4 du 2.12) ; « Intermédiaire » revient avec elle.
+  { value: "notions", label: "Notions (A1-A2)" },
+  { value: "intermediate", label: "Intermédiaire (B1-B2)" },
+  { value: "fluent", label: "Courant (C1-C2)" },
   { value: "native", label: "Langue maternelle" },
 ];
-// « Intermédiaire (B1-B2) » (Kevin, 1.12) : le serveur le connaît, mais il n'entre dans l'écran qu'avec sa planche
-// (Kevin, 1.12, 17 h). D'ici là, une langue que le CV donne à ce niveau reste « Non renseigné » : rien n'est écarté.
+// Un niveau lu dans le CV s'affiche tel quel ; un niveau inconnu de la liste reste « Non renseigné ».
 export const shownCvLevel = (level: CvLanguage["level"]): Level => (LEVELS.some((l) => l.value === level) ? level : "unknown");
 export const BASE_LANGUAGES: { name: string; label: string }[] = [
   { name: "francais", label: "Français" },
