@@ -1,28 +1,45 @@
-# Paquet jobA1_maquette_2026-12-02_offres_vides
+# Paquet jobA1_maquette_2026-12-02_offres_vides (version 3)
 
-À ranger dans docs/maquette/2026-12-02/. Planches : CandidaturesVide et CandidaturesOrdinateurVide, avec leur version Sombre. Chacune a deux états :
+À ranger dans docs/maquette/2026-12-02/. Ce paquet remplace les deux versions précédentes.
 
-- sans alerte (par défaut) ;
-- v = alertes : au moins une alerte créée, mais aucune offre.
+## Correction importante
 
-Les captures des deux états sont dans captures/ : `_sansalerte` et `_alertes`.
+Les versions précédentes ajoutaient un état « v = alertes » à CandidaturesVide. Cet état existait déjà, dans la planche CandidaturesVideAlertes. Il est donc retiré de CandidaturesVide, et la nouvelle structure est reportée dans CandidaturesVideAlertes.
 
-## Ce qui change
+## CandidaturesVide (aucune alerte), téléphone et ordinateur
 
-1. **Un seul bouton principal** sous la pastille :
-   - sans alerte : « Créer mes alertes » ;
-   - avec des alertes : « Collecter maintenant ».
-   - Taille :
-     - téléphone : même largeur que la carte (342 px), les bords sont alignés ;
-     - ordinateur : largeur du texte, centré.
-2. **État « alertes »** : pas de pastille. Le titre devient « Tes offres arrivent demain à 7 h », avec l'heure réelle de la prochaine collecte (« aujourd'hui à … » si elle a lieu le jour même). Sans alerte, le titre « Pas encore d'offre » et sa pastille ne changent pas.
-3. **Titre « Autres pistes »** et une carte, avec des lignes de 56 px séparées par un trait, une icône colorée sans cadre, et un chevron ou ↗ :
-   - téléphone : Ajouter une offre, Voir les offres sur Google Emplois ↗, Faire une candidature spontanée ;
-   - ordinateur : seulement les deux dernières, parce que « + Ajouter » est déjà dans l'en-tête. Sur ordinateur, ce sont 2 tuiles côte à côte et non une carte :
-     - grille de 2 colonnes sur 720 px au plus, centrée, 16 px d'écart ;
-     - tuiles de 64 px de haut, texte sur une seule ligne ;
-     - le titre « Autres pistes » est aligné sur le bord gauche des tuiles.
-4. **Ordinateur, état « alertes »** : sous « Mes alertes e-mail », le nombre réel de recherches suivies.
-5. **Ce qui ne change pas :**
-   - « Collecter maintenant » reste dans les Réglages ;
-   - la liste des offres n'a pas de bouton permanent.
+- Titre « Pas encore d'offre » et pastille « Offres collectées chaque jour ».
+- Un seul bouton principal : « Créer mes alertes ».
+- Titre « Autres pistes », puis :
+  - téléphone : une carte de 3 lignes, Ajouter une offre, Voir les offres sur Google Emplois ↗, Faire une candidature spontanée ;
+  - ordinateur : 2 tuiles côte à côte, les deux dernières pistes. « + Ajouter » est déjà dans l'en-tête.
+
+## CandidaturesVideAlertes (alertes créées, aucune offre encore)
+
+- Pas de pastille. Le titre porte l'heure de la prochaine collecte : « Tes offres arrivent ce soir à 18 h ».
+  - Si elle a lieu le jour même : « Tes offres arrivent à 18 h » ou « ce soir à 18 h ». N'utilise pas « aujourd'hui à … », qui fait passer le titre sur deux lignes à 390 px.
+  - Si elle a lieu le lendemain : « Tes offres arrivent demain à 7 h ».
+- Bouton principal : « Collecter maintenant », la même action que dans les Réglages.
+- « Autres pistes » : la même carte (téléphone) ou les mêmes tuiles (ordinateur) que CandidaturesVide.
+- « Voir mes alertes » est retiré. Il faisait doublon avec « Alertes » (téléphone) et « Mes alertes e-mail » (ordinateur), dans l'en-tête.
+
+## Autres pastilles retirées (ordinateur, 31 planches)
+
+La pastille sous le texte d'attente du panneau de droite répétait le titre. Elle est retirée sous :
+
+- « Choisis une offre » (« Son détail s'affiche ici ») ;
+- « Choisis une candidature » (« Suivi, relances et documents s'affichent ici ») ;
+- « Choisis un rendez-vous » (« Préparation et feuille ORP s'affichent ici »).
+
+Le titre seul suffit. La capture CandidaturesOrdinateurAucuneOuverte montre le résultat.
+
+## Titre raccourci
+
+« Pas encore de candidature envoyée » devient « Aucune candidature envoyée », pour EnvoyeesVide et EnvoyeesOrdinateurVide. Le titre tient sur une ligne sur téléphone. La pastille « Objectif ORP » reste, parce qu'elle apporte une information.
+
+## Pastilles gardées, parce qu'elles disent autre chose que le titre
+
+- RendezVousVide : « jobA1 prépare ta feuille la veille ».
+- BilanTropTot : « Il se remplit avec tes candidatures ».
+- BilanFormationsVide : « Garde-en une avec son signet ».
+- BilanErreur : « Tes candidatures ne sont pas touchées ».

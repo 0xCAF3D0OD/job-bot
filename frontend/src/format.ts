@@ -352,11 +352,12 @@ export function dailyPace(count: number, target: number | null | undefined, mont
 export function triageTags(offer: Offer): string[] {
   return [offer.employment_type ?? "", rateText(offer.rate_min, offer.rate_max), remoteText(offer) ?? ""].filter(Boolean);
 }
-/** La prochaine collecte, dans le titre de Candidatures vide (LISEZMOI du 2.12 mis à jour) : « aujourd’hui à 19 h »,
- *  « demain à 7 h ». L'heure vient du serveur, jamais inventée. */
+/** La prochaine collecte, dans le titre de CandidaturesVideAlertes (paquet du 2.12, version 3) : « ce soir à 18 h »
+ *  ou « à 15 h » le jour même (jamais « aujourd’hui à … », qui fait passer le titre sur deux lignes à 390 px),
+ *  « demain à 7 h » le lendemain. L'heure vient du serveur, jamais inventée. */
 export function collectWhen(iso: string, now: Date = new Date()): string {
   const at = new Date(iso);
   const hour = Number(at.toLocaleString("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: ZURICH }));
-  const today = dayKey(now.toISOString()) === dayKey(iso);
-  return `${today ? "aujourd’hui" : "demain"} à ${hour} h`;
+  if (dayKey(now.toISOString()) !== dayKey(iso)) return `demain à ${hour} h`;
+  return hour >= 18 ? `ce soir à ${hour} h` : `à ${hour} h`;
 }

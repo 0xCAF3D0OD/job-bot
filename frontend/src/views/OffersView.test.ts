@@ -188,14 +188,19 @@ describe("OffersView", () => {
     await empty.get("[data-test=offers-none-collect]").trigger("click");
     await flushPromises();
     expect(POST).toHaveBeenCalledWith("/api/alerts/refresh");
-    expect(wrapper.get("[data-test=offers-none-collect-status]").text()).toContain("Collecte lancée");
-    // Sans heure connue (planificateur arrêté) : pas d'heure inventée.
+    // Pendant la collecte : « Collecte en cours… », désactivé, annoncé (réponse de Kevin du 2.12).
+    const busy = wrapper.get("[data-test=offers-none-collect]");
+    expect(busy.text()).toBe("Collecte en cours…");
+    expect(busy.attributes()).toMatchObject({ disabled: "", "aria-busy": "true" });
+    expect(wrapper.get("[data-test=offers-none-collect-status]").text()).toBe("Collecte en cours…");
+    wrapper.unmount();
+    // Sans heure connue (planificateur arrêté) : « bientôt », sans pastille ; jamais d'heure inventée.
     const unknown = await mountAt("/offres", { followedSearches: ref(3), nextCollectAt: ref(null) });
-    expect(unknown.find("[data-test=offers-none-yet] h2").text()).toBe("Pas encore d’offre");
-    expect(unknown.find("[data-test=offers-none-yet] [data-test=empty-pill]").text()).toBe("En attente des premières offres");
-    // Le jour même : « aujourd’hui à … ».
+    expect(unknown.find("[data-test=offers-none-yet] h2").text()).toBe("Tes offres arrivent bientôt");
+    expect(unknown.find("[data-test=offers-none-yet] [data-test=empty-pill]").exists()).toBe(false);
+    // Le jour même : « ce soir à … », jamais « aujourd’hui à … » (version 3).
     const today = await mountAt("/offres", { followedSearches: ref(3), nextCollectAt: ref("2026-11-16T18:00:00Z") });
-    expect(today.find("[data-test=offers-none-yet] h2").text()).toBe("Tes offres arrivent aujourd’hui à 19 h");
+    expect(today.find("[data-test=offers-none-yet] h2").text()).toBe("Tes offres arrivent ce soir à 19 h");
     vi.useRealTimers();
   });
 

@@ -19,7 +19,7 @@ import type SpontaneousFormType from "../components/SpontaneousForm.vue";
 import type ManualOfferFormType from "../components/ManualOfferForm.vue";
 import FirstOffers from "../components/FirstOffers.vue";
 import { usePhone } from "../composables/usePhone";
-import { useCollect } from "../composables/useCollect";
+import { useCollectWatch } from "../composables/useCollectWatch";
 import OfferFilterSheet from "../components/OfferFilterSheet.vue";
 import OfferFilterPanel from "../components/OfferFilterPanel.vue";
 import BottomSheet from "../components/BottomSheet.vue";
@@ -140,22 +140,26 @@ const noneYet = computed(() => !loading.value && !failed.value && items.value.le
 // Rien encore (décision de Kevin du 15.11, b) : ni recherche, ni filtres, ni « + » tant qu'aucune offre n'est arrivée.
 // Pendant le premier chargement, les outils restent (Kevin, 30.11.2026 : le squelette à la taille de la page finale).
 const bare = computed(() => firstLoaded.value && noOffersYet.value && !failed.value && items.value.length === 0);
-// Au moins une recherche suivie (LISEZMOI du 2.12 mis à jour, point 2) : pas de pastille, le titre dit l'heure de la
+// Au moins une recherche suivie (CandidaturesVideAlertes, paquet du 2.12, version 3) : pas de pastille, le titre dit l'heure de la
 // prochaine collecte que le serveur calcule d'après sa planification (« Tes offres arrivent demain à 7 h »). Sans heure
 // (planificateur arrêté), le titre de l'état sans alerte et la pastille « En attente des premières offres » : jamais une
 // heure inventée. Sans alerte : « Pas encore d'offre » et « Offres collectées chaque jour ».
 const followedSearches = inject<Ref<number | null>>("followedSearches", ref(null));
 const alertsReady = computed(() => (followedSearches.value ?? 0) > 0);
 const nextCollectAt = inject<Ref<string | null>>("nextCollectAt", ref(null));
-const noneTitle = computed(() =>
-  alertsReady.value && nextCollectAt.value ? `Tes offres arrivent ${collectWhen(nextCollectAt.value)}` : "Pas encore d’offre",
-);
-const nonePill = computed(() => {
-  if (!alertsReady.value) return "Offres collectées chaque jour";
-  return nextCollectAt.value ? undefined : "En attente des premières offres";
+const noneTitle = computed(() => {
+  if (!alertsReady.value) return "Pas encore d’offre";
+  // Heure inconnue (réponse de Kevin du 2.12) : « bientôt », jamais d'heure inventée.
+  return `Tes offres arrivent ${nextCollectAt.value ? collectWhen(nextCollectAt.value) : "bientôt"}`;
 });
-// « Collecter maintenant » (planches du 2.12) : le même lancement que dans les Réglages.
-const { running: collecting, message: collectMessage, collectNow } = useCollect();
+// Sans alerte seulement : « Offres collectées chaque jour ». Avec des alertes, pas de pastille (CandidaturesVideAlertes).
+const nonePill = computed(() => (alertsReady.value ? undefined : "Offres collectées chaque jour"));
+// « Collecter maintenant » (CandidaturesVideAlertes ; réponse de Kevin du 2.12) : le même lancement que dans les
+// Réglages, suivi jusqu'à la fin ; la liste se relit, ou la barre noire dit ce qui s'est passé.
+const { collecting, bar: collectBar, collect: collectNow, retry: collectRetry, holdBar: holdCollectBar } = useCollectWatch(async () => {
+  await load();
+  return items.value.length > 0;
+});
 // Candidatures vide, avec ou sans alerte (§22 du 15.11) : la ligne Google Emplois dans « Autres pistes » (planches du 2.12).
 // « Masquer » sur Aujourd'hui ne le cache pas (Kevin, 15.11) ; le serveur ne l'envoie que sans offre et avec un métier.
 const googleLink = ref<GoogleJobs | null>(null);
@@ -1088,17 +1092,17 @@ const LOADING_DESK: LoadingRow[] = [
               >
                 <AppIcon name="bell" />Créer mes alertes
               </RouterLink>
-              <!-- Le même lancement que « Collecter maintenant » des Réglages (useCollect). -->
+              <!-- Le même lancement que « Collecter maintenant » des Réglages, suivi jusqu'à la fin (useCollectWatch). -->
               <button
                 v-else
                 type="button"
                 class="primary"
+                :disabled="collecting"
                 :aria-busy="collecting || undefined"
-                :aria-disabled="collecting || undefined"
                 data-test="offers-none-collect"
-                @click="collecting || collectNow()"
+                @click="collectNow()"
               >
-                <AppIcon name="refresh" />Collecter maintenant
+                <AppIcon name="refresh" />{{ collecting ? "Collecte en cours…" : "Collecter maintenant" }}
               </button>
             </template>
             <span
@@ -1106,7 +1110,7 @@ const LOADING_DESK: LoadingRow[] = [
               class="visually-hidden"
               role="status"
               data-test="offers-none-collect-status"
-            >{{ collecting ? "Relève en cours…" : collectMessage }}</span>
+            >{{ collecting ? "Collecte en cours…" : "" }}</span>
             <!-- Autres pistes : lignes de 56 px séparées d’un trait, icône colorée sans cadre, chevron ou flèche en biais.
                  Sur ordinateur, « + Ajouter » est déjà dans l’en-tête : la ligne « Ajouter une offre » n’y est pas. -->
             <section
@@ -1474,6 +1478,29 @@ const LOADING_DESK: LoadingRow[] = [
     @submit="saveApplication"
     @close="applying = null"
   />
+  <!-- La fin de « Collecter maintenant » (réponse de Kevin du 2.12) : la barre noire des bandeaux (undo-toast), 6 s,
+       arrêtée sous la souris ou le focus ; « Réessayer » relance la collecte après un échec. -->
+  <div
+    v-if="collectBar"
+    class="toast undo-toast"
+    role="status"
+    data-test="offers-collect-bar"
+    @mouseenter="holdCollectBar(true)"
+    @mouseleave="holdCollectBar(false)"
+    @focusin="holdCollectBar(true)"
+    @focusout="holdCollectBar(false)"
+  >
+    <span>{{ collectBar.text }}</span>
+    <button
+      v-if="collectBar.retry"
+      type="button"
+      class="link"
+      data-test="offers-collect-retry"
+      @click="collectRetry"
+    >
+      Réessayer
+    </button>
+  </div>
   <BottomSheet
     v-if="!phone && (manualOpen || spontaneousOpen)"
     open

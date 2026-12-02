@@ -89,12 +89,12 @@ describe("L’échéance ORP en toutes lettres (MODIFICATIONS du 9 novembre, §1
   });
 });
 
-describe("collectWhen (planches du 2.12)", () => {
+describe("collectWhen (paquet du 2.12, version 3)", () => {
   const now = new Date("2026-11-16T12:30:00Z"); // 13 h 30 en Suisse
-  it("le jour même : aujourd’hui", () => {
-    expect(collectWhen("2026-11-16T14:00:00Z", now)).toBe("aujourd’hui à 15 h");
-    expect(collectWhen("2026-11-16T18:00:00Z", now)).toBe("aujourd’hui à 19 h");
-    expect(collectWhen("2026-11-16T06:00:00Z", new Date("2026-11-16T05:00:00Z"))).toBe("aujourd’hui à 7 h");
+  it("le jour même : « ce soir à … » dès 18 h, sinon « à … »", () => {
+    expect(collectWhen("2026-11-16T14:00:00Z", now)).toBe("à 15 h");
+    expect(collectWhen("2026-11-16T18:00:00Z", now)).toBe("ce soir à 19 h");
+    expect(collectWhen("2026-11-16T06:00:00Z", new Date("2026-11-16T05:00:00Z"))).toBe("à 7 h");
   });
   it("le lendemain : demain", () => {
     expect(collectWhen("2026-11-17T06:00:00Z", now)).toBe("demain à 7 h");
