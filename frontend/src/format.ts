@@ -112,6 +112,14 @@ export const SCORE_VERY_CLOSE = 85;
 export const SCORE_CLOSE = 75;
 export const SCORE_DIG = 50;
 
+// Ton de la tuile de score (lot 5 du 02.12) : la seule règle des couleurs de tuile, partout. 75 et + « high » (vert),
+// 50 à 74 « mid » (orange), moins de 50 « low » (gris). La note est arrondie et bornée avant.
+export type TileTone = "high" | "mid" | "low";
+export function tileTone(score: number): TileTone {
+  const value = Math.max(0, Math.min(100, Math.round(score)));
+  return value >= SCORE_CLOSE ? "high" : value >= SCORE_DIG ? "mid" : "low";
+}
+
 // La note en mots (docs/121 §C.5), sur ces seuils.
 export type ScoreTone = "very-close" | "close" | "dig" | "far";
 export function scoreWord(score: number): { word: string; mood: "ravi" | "content" | "attentif" | "neutre"; tone: ScoreTone } {

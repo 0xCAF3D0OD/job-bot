@@ -131,6 +131,14 @@
   /* Score sobre (Kevin, 01.12) : le carré de note posé sur une feuille colorée de l'Accueil (planche AccueilV2). */
   --tile-high-on-sheet: #BFE3CF;
   --tile-mid-on-sheet: #F8D9B5;
+  /* Tuiles de score (lot 5 du 02.12, docs/maquette/2026-12-02) : une seule échelle, la couleur ne dépend que du score
+     (75 et +, 50 à 74, moins de 50) et du thème. ScoreTile seul les lit. */
+  --tile-high-bg: #E3F3EA;
+  --tile-high-fg: #17734A;
+  --tile-mid-bg: #FCEEDD;
+  --tile-mid-fg: #A8540E;
+  --tile-low-bg: #ECEEF2;
+  --tile-low-fg: #596070;
   --warning: #A8540E;
   --warning-soft: #FCEEDD;
   --info-soft-bg: #EDE6D6;
@@ -331,6 +339,12 @@
     --success-soft: #1C3527;
     --tile-high-on-sheet: #2C4A39;
     --tile-mid-on-sheet: #4A3628;
+    --tile-high-bg: #1F3A2C;
+    --tile-high-fg: #62D497;
+    --tile-mid-bg: #3A2A1C;
+    --tile-mid-fg: #F2A766;
+    --tile-low-bg: #2E2A26;
+    --tile-low-fg: #ABA398;
     --warning: #F2A766;
     --score-dig: #F2A766;
     --warning-soft: #3A2A1C;
@@ -419,6 +433,12 @@
   --success-soft: #1C3527;
   --tile-high-on-sheet: #2C4A39;
   --tile-mid-on-sheet: #4A3628;
+  --tile-high-bg: #1F3A2C;
+  --tile-high-fg: #62D497;
+  --tile-mid-bg: #3A2A1C;
+  --tile-mid-fg: #F2A766;
+  --tile-low-bg: #2E2A26;
+  --tile-low-fg: #ABA398;
   --warning: #F2A766;
   --score-dig: #F2A766;
   --warning-soft: #3A2A1C;
