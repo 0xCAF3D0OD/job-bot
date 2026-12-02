@@ -408,7 +408,7 @@ const PAGE_TITLES: Record<string, string> = {
   access: "Accès",
   signup: "Demander un compte",
   discover: "La plateforme",
-  privacy: "Données personnelles",
+  privacy: "Protection des données",
   accessibility: "Accessibilité",
   terms: "Conditions d’utilisation",
   about: "À propos",

@@ -30,7 +30,7 @@ onMounted(async () => {
 
 <template>
   <PageHero
-    title="Données personnelles"
+    title="Protection des données"
   />
   <section class="band">
     <div class="container narrow privacy-page">

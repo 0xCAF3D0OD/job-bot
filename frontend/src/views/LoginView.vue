@@ -257,7 +257,7 @@ onMounted(async () => {
           </p>
           <p class="login-foot login-foot-small">
             <RouterLink to="/tes-donnees">
-              Données personnelles
+              Protection des données
             </RouterLink>
           </p>
         </template>

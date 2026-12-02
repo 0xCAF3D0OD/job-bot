@@ -34,7 +34,7 @@ onMounted(async () => {
         <li>jobA1 ne postule jamais à ta place et ne se connecte pas à tes comptes sur les sites d’emploi.</li>
         <li>
           <RouterLink to="/tes-donnees">
-            Données personnelles
+            Protection des données
           </RouterLink> : ce qui est gardé, et pour combien de temps.
         </li>
       </ul>
