@@ -1,0 +1,1 @@
+Trier les offres : le carré de la note remplace l'anneau (téléphone, éventail de l'ordinateur et petit éventail d'Aujourd'hui) ; sur le téléphone, le logo n'a plus de cadre et les initiales sont en gris.
