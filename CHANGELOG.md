@@ -884,3 +884,4 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.670 | Score sobre : échelle des couleurs 75 / 50 (vert dès 75), « À vérifier » en pastille neutre, pointillés du « ? » en #4A443C en sombre | livrée |
 | 1.6.671 | Recherche préparée : elle reprend tes postes tels que tu les as écrits et suit tes changements tant qu'aucune alerte n'existe | livrée |
 | 1.6.672 | Extension : annonce, alerte jobup et code de secours redessinés d'après la maquette du 1.12, mode sombre des planches | livrée |
+| 1.6.673 | Fiche d'une offre : le carré de note à la place de l'anneau (compatibilité, feuille Compatibilité), « Provisoire » en pastille neutre | livrée |
