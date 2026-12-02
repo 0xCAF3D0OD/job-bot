@@ -1874,7 +1874,12 @@ export interface paths {
         /** List Documents */
         get: operations["listDocuments"];
         put?: never;
-        /** Upload Document */
+        /**
+         * Upload Document
+         * @description `replaces` : « Remplacer ton CV ? » (bug 8). Le nouveau CV est lu tout de suite ; l'ancien
+         *     n'est effacé qu'après cette lecture réussie (`profile/replace.py`). Un nouveau CV sans texte
+         *     lisible est refusé et rien ne change.
+         */
         post: operations["uploadDocument"];
         delete?: never;
         options?: never;
@@ -5964,6 +5969,8 @@ export interface components {
             found?: {
                 [key: string]: number;
             } | null;
+            /** Replaces Id */
+            replaces_id?: number | null;
         };
         /** DocumentText */
         DocumentText: {
@@ -14166,7 +14173,9 @@ export interface operations {
     };
     uploadDocument: {
         parameters: {
-            query?: never;
+            query?: {
+                replaces?: number | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -14209,14 +14218,12 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Validation Error */
+            /** @description Nouveau CV sans texte lisible : l'ancien est gardé */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
+                content?: never;
             };
         };
     };

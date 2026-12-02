@@ -4969,10 +4969,10 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/DocumentOut"
                   },
-                  "type": "array",
                   "title": "Response Listdocuments"
                 }
               }
@@ -4985,16 +4985,35 @@
           "profile"
         ],
         "summary": "Upload Document",
+        "description": "`replaces` : « Remplacer ton CV ? » (bug 8). Le nouveau CV est lu tout de suite ; l'ancien\nn'est effacé qu'après cette lecture réussie (`profile/replace.py`). Un nouveau CV sans texte\nlisible est refusé et rien ne change.",
         "operationId": "uploadDocument",
+        "parameters": [
+          {
+            "name": "replaces",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Replaces"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "multipart/form-data": {
               "schema": {
                 "$ref": "#/components/schemas/Body_uploadDocument"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "201": {
@@ -5024,14 +5043,7 @@
             "description": "Refusé"
           },
           "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
+            "description": "Nouveau CV sans texte lisible : l'ancien est gardé"
           }
         }
       }
@@ -16738,6 +16750,17 @@
               }
             ],
             "title": "Found"
+          },
+          "replaces_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replaces Id"
           }
         },
         "type": "object",

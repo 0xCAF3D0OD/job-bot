@@ -76,8 +76,8 @@ async def test_every_link_between_accounts_includes_the_account() -> None:
     personal = set(policies.PERSONAL)
     links = [(t, p, d) for t, p, d in rows if t in personal and p in personal]
     # dont la lecture d'un certificat (docs/87), la correction d'une note et son bloc (docs/114), et
-    # la lettre d'une affirmation « Pas vrai »
-    assert len(links) == 25
+    # la lettre d'une affirmation « Pas vrai », et le CV qu'un nouveau CV remplace (bug 8)
+    assert len(links) == 26
     for table, parent, definition in links:
         assert definition.startswith("FOREIGN KEY (user_id, "), (table, definition)
         assert f"REFERENCES {parent}(user_id, id)" in definition, (table, definition)

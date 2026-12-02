@@ -1,4 +1,5 @@
 from collections.abc import AsyncIterator, Callable, Iterator
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -20,9 +21,11 @@ from jobbot.db.models import (
     Source,
 )
 from jobbot.mail.imap import FetchedEmail, MailboxError
+from jobbot.mail.message import ParsedEmail
 from jobbot.runtime import Runtime
 from jobbot.settings import Settings
 from jobbot.sources import registry as sources
+from jobbot.sources.base import ParsedAlert
 from jobbot.worker.jobs import JOBS, execute
 from jobbot.worker.tasks.collect import next_collect
 
@@ -550,3 +553,55 @@ async def test_alert_of_a_removed_search_is_ignored(
     assert titles == {"Poste 2", "Poste 3"}
     async with admin_engine().begin() as conn:
         await conn.execute(text("TRUNCATE alert_searches CASCADE"))
+
+
+@dataclass
+class _FixedParser(LineParser):
+    """La version corrigée : enlève le tiret du titre et lit l'entreprise sur la même ligne."""
+
+    def parse(self, email: ParsedEmail) -> ParsedAlert:
+        alert = super().parse(email)
+        offers = [
+            replace(
+                o, title=o.title.lstrip("- "), company="Fondation Le Marronnier", location="Lutry"
+            )
+            for o in alert.offers
+        ]
+        return replace(alert, offers=offers)
+
+
+async def test_reparse_corrects_offers_read_wrong(
+    collect_runtime: Runtime, mailbox: FakeMailbox, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Variante à tiret (2.12) : les offres créées par l'alerte mal lue sont corrigées par la
+    relecture ; à l'essai, elles sont seulement comptées."""
+    monkeypatch.setattr(sources, "PARSERS", [LineParser(source=Source.JOBUP, domain="jobup.ch")])
+    mailbox.add(
+        make_email(
+            message_id="<tiret@jobup.ch>",
+            sender="noreply@jobup.ch",
+            received_at=T0,
+            offers=[("- Infirmier-ère", "Pied de page", "", "https://j/1", "J1")],
+        ),
+        "<tiret@jobup.ch>",
+    )
+    await service.collect(collect_runtime)
+    fixed = _FixedParser(source=Source.JOBUP, domain="jobup.ch", version="test-2")
+    monkeypatch.setattr(sources, "PARSERS", [fixed])
+
+    trial = await service.reparse(collect_runtime, dry_run=True)
+    assert (trial.updated, trial.corrected) == (1, 1)
+    async with collect_runtime.sessionmaker() as session:
+        assert await session.scalar(select(Offer.title)) == "- Infirmier-ère"
+
+    applied = await service.reparse(collect_runtime)
+    assert (applied.updated, applied.corrected, applied.new_offers) == (1, 1, 0)
+    async with collect_runtime.sessionmaker() as session:
+        offer = await session.scalar(select(Offer))
+    assert offer is not None
+    assert (offer.title, offer.company, offer.location) == (
+        "Infirmier-ère",
+        "Fondation Le Marronnier",
+        "Lutry",
+    )
+    assert await _count(collect_runtime, Offer) == 1
