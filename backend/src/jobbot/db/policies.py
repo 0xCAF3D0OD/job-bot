@@ -81,7 +81,8 @@ TECHNICAL = (
     "procrastinate_jobs",
     "procrastinate_periodic_defers",
     "procrastinate_workers",
-    # Le total par jour de « export_droits » (§72s) : ni compte, ni contenu.
+    # Les totaux par jour (« export_droits », §72s ; « onglet_sans_id », « onglet_refus », bug 7) :
+    # ni compte, ni contenu.
     "usage_counts",
 )
 

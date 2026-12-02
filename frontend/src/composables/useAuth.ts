@@ -1,6 +1,8 @@
 import { computed, ref } from "vue";
 
+import { setAccountTag } from "../api/accountTag";
 import { api, PROFILE_KEY, type Me } from "../api/client";
+import { announce } from "./useTabSignal";
 
 // Connexion (docs/18 §1) : état partagé par le routeur, la barre du haut et les pages.
 const me = ref<Me | null>(null);
@@ -22,6 +24,8 @@ export function useAuth() {
       try {
         const { data } = await api.GET("/api/auth/me");
         me.value = data ?? { authenticated: false, username: null, setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done", demo: false, orp_followed: true };
+        // Le compte affiché par cet onglet (bug 7) : il part avec chaque écriture.
+        setAccountTag(me.value.account_tag);
       } finally {
         loading = null;
       }
@@ -33,6 +37,8 @@ export function useAuth() {
     const { error, response } = await api.POST("/api/auth/login", { body: { username, password } });
     if (response.ok) {
       await load(true);
+      // Les autres onglets vérifient le compte connecté (bug 7, point B).
+      announce("connexion");
       return null;
     }
     const detail = (error as { detail?: unknown } | undefined)?.detail;
@@ -45,6 +51,7 @@ export function useAuth() {
       if (everywhere) await api.POST("/api/auth/logout-all");
       else await api.POST("/api/auth/logout");
     } finally {
+      announce("deconnexion");
       me.value = { authenticated: false, username: null, setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done", demo: false, orp_followed: true };
       // Le profil d'essai choisi appartient à ce compte : le suivant repart du sien.
       try {
