@@ -16,6 +16,12 @@ sa ligne, entre le titre et l'entreprise :
     https://www.jobup.ch/fr/emplois/detail/<uuid>/?hash=…
     Berner Fachhochschule BFH, Bienne
 
+Une autre variante (décembre 2026) met le titre, l'entreprise et le lieu sur une seule ligne,
+précédée d'un tiret, puis le lien seul :
+
+    - Infirmier-ère, Fondation Le Marronnier, Lutry
+    https://www.jobup.ch/fr/emplois/detail/<uuid>/?…
+
 Leur libellé est le poste de l'alerte (« Enseignant »), pour la rattacher à sa recherche. La
 section « A ne pas manquer ! » qui suit liste des offres sans rapport avec la recherche : elle
 est ignorée.
@@ -67,7 +73,7 @@ def _company_location(line: str) -> tuple[str | None, str | None]:
 
 class JobupParser:
     source = Source.JOBUP
-    version = "jobup-2"
+    version = "jobup-3"
 
     def matches(self, email: ParsedEmail) -> bool:
         return email.sender_domain in _SENDER_DOMAINS
@@ -94,9 +100,16 @@ class JobupParser:
                     continue
                 title = lines[index - 1]
                 following = lines[index + 1] if index + 1 < len(lines) else ""
-            company, location = (
-                _company_location(following) if not _is_link(following) else (None, None)
-            )
+            if _BULLET.match(title):
+                # « - Titre, Entreprise, Lieu » : tout est sur la ligne du tiret ; la ligne qui suit
+                # le lien est l'offre suivante, ou le pied de l'e-mail.
+                title, company, location = _bullet(title)
+            else:
+                company, location = (
+                    _company_location(following)
+                    if not _is_link(following) and not _BULLET.match(following)
+                    else (None, None)
+                )
             job_id = match.group("id").lower()
             offers.append(
                 RawOffer(
@@ -128,6 +141,20 @@ class JobupParser:
         return ParsedAlert(
             alert_label=label, offers=offers, recommended=recommended, announced=announced
         )
+
+
+_BULLET = re.compile(r"^-\s+\S")
+
+
+def _bullet(line: str) -> tuple[str, str | None, str | None]:
+    """« - Infirmier-ère, Fondation Le Marronnier, Lutry » : le lieu après la dernière virgule,
+    l'entreprise avant ; le titre peut lui-même contenir des virgules."""
+    parts = line.lstrip("-").strip().rsplit(", ", 2)
+    if len(parts) == 3:
+        return parts[0].strip(), parts[1].strip() or None, parts[2].strip() or None
+    if len(parts) == 2:
+        return parts[0].strip(), parts[1].strip() or None, None
+    return parts[0].strip(), None, None
 
 
 def _is_title(line: str) -> bool:

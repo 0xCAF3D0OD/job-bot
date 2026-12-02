@@ -574,6 +574,9 @@ class ReparseResult:
     # compte (comptées aussi à blanc, sans rien écrire).
     found: int = 0
     already: int = 0
+    # Offres créées par une alerte relue dont le titre, l'entreprise ou le lieu étaient mal lus
+    # (analyseur corrigé) : remises d'aplomb.
+    corrected: int = 0
 
 
 async def reparse(
@@ -624,6 +627,9 @@ async def reparse(
                 continue
             result.updated += 1
             result.found += len(alert.offers)
+            result.corrected += await _correct_offers(
+                session, search.id, new_source, alert.offers, write=not dry_run
+            )
             if dry_run:
                 # Rien n'est écrit : l'alerte n'a pas été touchée ; on compte seulement les offres
                 # déjà présentes (Kevin, 2.12 : des chiffres, ni objet ni titre).
@@ -654,6 +660,51 @@ async def reparse(
         missing_raw=result.missing_raw,
     )
     return result
+
+
+async def _correct_offers(
+    session: AsyncSession, search_id: int, source: str, offers: list[RawOffer], *, write: bool
+) -> int:
+    """Les offres que cette alerte a créées (première vue), retrouvées par leur identifiant sur le
+    site, dont le titre, l'entreprise ou le lieu diffèrent de la nouvelle lecture : corrigées si
+    `write`, comptées sinon. Une offre vue d'abord ailleurs n'est pas touchée."""
+    corrected = 0
+    for raw in offers:
+        if not raw.external_id:
+            continue
+        offer = await session.scalar(
+            select(Offer)
+            .join(OfferLink, OfferLink.offer_id == Offer.id)
+            .join(OfferSighting, OfferSighting.offer_id == Offer.id)
+            .where(
+                OfferLink.source == source,
+                OfferLink.external_id == raw.external_id,
+                OfferSighting.search_id == search_id,
+                OfferSighting.is_first.is_(True),
+            )
+        )
+        title = raw.title.strip()
+        if offer is None or (offer.title, offer.company, offer.location) == (
+            title,
+            raw.company,
+            raw.location,
+        ):
+            continue
+        corrected += 1
+        if not write:
+            continue
+        norm = normalize_offer(title, raw.company, raw.location)
+        taken = await session.scalar(
+            select(Offer.id).where(Offer.fingerprint == norm.fingerprint, Offer.id != offer.id)
+        )
+        if taken is None:
+            offer.fingerprint = norm.fingerprint
+        offer.title, offer.company, offer.location = title, raw.company, raw.location
+        offer.rate_min, offer.rate_max = norm.rate_min, norm.rate_max
+        offer.canton = canton_of(raw.location)
+        point = _point(raw.location)
+        offer.latitude, offer.longitude = point["latitude"], point["longitude"]
+    return corrected
 
 
 async def reparse_all(
