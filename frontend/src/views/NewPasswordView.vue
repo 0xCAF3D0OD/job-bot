@@ -7,12 +7,16 @@ import { api } from "../api/client";
 import AppIcon from "../components/AppIcon.vue";
 import AuthIllustration from "../components/AuthIllustration.vue";
 import BrandMark from "../components/BrandMark.vue";
+import PrivacyLink from "../components/PrivacyLink.vue";
 import { useAuth } from "../composables/useAuth";
+import { usePhone } from "../composables/usePhone";
 
 // « Nouveau mot de passe », ouvert par le lien de « Mot de passe oublié » (planches MotDePasseNouveau et
 // MotDePasseExpire du 1.12.2026, téléphone et ordinateur, clair et sombre ; décisions de Kevin du 1.12) : 15
 // caractères au moins, un compteur, « Enregistrer » désactivé avant 15. Le serveur ferme ensuite les autres
 // sessions et ouvre celle-ci. Un lien expiré, déjà utilisé ou inconnu montre « Ce lien a expiré ».
+// Sur téléphone, le lien « Protection des données » ferme la colonne (Kevin, 02.12).
+const { phone } = usePhone();
 const MIN = 15;
 const MAX = 200;
 
@@ -220,6 +224,10 @@ async function submit(): Promise<void> {
             </RouterLink>
           </p>
         </template>
+        <PrivacyLink
+          v-if="phone"
+          :after="state === 'form' ? 'button' : 'link'"
+        />
       </main>
     </div>
   </section>

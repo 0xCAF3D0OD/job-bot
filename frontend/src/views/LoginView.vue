@@ -10,6 +10,7 @@ import AuthIllustration from "../components/AuthIllustration.vue";
 import BrandMark from "../components/BrandMark.vue";
 import HoverNote from "../components/HoverNote.vue";
 import SocialSignIn from "../components/SocialSignIn.vue";
+import PrivacyLink from "../components/PrivacyLink.vue";
 import { useAuth } from "../composables/useAuth";
 import { knownProviders, oauthMessage, type Provider } from "../oauthText";
 
@@ -255,11 +256,7 @@ onMounted(async () => {
               Pas encore de compte ? L’accès se fait sur invitation.
             </template>
           </p>
-          <p class="login-foot login-foot-small">
-            <RouterLink to="/tes-donnees">
-              Protection des données
-            </RouterLink>
-          </p>
+          <PrivacyLink />
         </template>
       </div>
     </div>
