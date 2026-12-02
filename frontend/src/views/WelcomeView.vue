@@ -16,6 +16,7 @@ import LoadingBlocks from "../components/LoadingBlocks.vue";
 // Les écrans de chargement (§53) : chargés à la demande, seulement quand un CV se lit.
 const LoadingSteps = defineAsyncComponent(() => import("../components/LoadingSteps.vue"));
 import TroupeScene from "../components/TroupeScene.vue";
+import OnboardingSteps from "../components/OnboardingSteps.vue";
 import ScoreTile from "../components/ScoreTile.vue";
 import ProfileCompletionForm, { languageLabel, type Level } from "../components/ProfileCompletionForm.vue";
 import { useAssistant } from "../composables/useAssistant";
@@ -722,21 +723,7 @@ async function finish(to: string): Promise<void> {
         class="wdk-step"
         data-test="welcome-eyebrow"
       >Étape {{ step }} sur 4</span>
-      <span
-        class="wdk-bars"
-        role="progressbar"
-        :aria-label="`Étape ${step} sur 4`"
-        aria-valuemin="1"
-        aria-valuemax="4"
-        :aria-valuenow="step"
-        data-test="welcome-dots"
-      >
-        <span
-          v-for="i in 4"
-          :key="i"
-          :class="{ on: i <= step, current: i === step }"
-        />
-      </span>
+      <OnboardingSteps :step="step" />
     </header>
     <div class="wdk-grid">
       <Transition
@@ -1747,17 +1734,13 @@ async function finish(to: string): Promise<void> {
 /* Premiers pas sur ordinateur (MODIFICATIONS_9 §5.1, maquettes OnboardingOrdinateur…) : en-tête et grille sur 1 080 px,
    640 px de contenu, 80 px, la scène de 360 px à 48 px sous le haut ; boutons 32 px sous le dernier bloc. Valeurs de la
    maquette ramenées sur la grille de 4 (6 → 8 entre les traits, 6 → 4 sous la valeur d’un critère). */
-.wdk { --wdk-w: 1080px; --wdk-col: 640px; --wdk-scene: 360px; --wdk-gap: 80px; --wdk-top: 76px; --wdk-bar: 8px; --wdk-bar-on: 28px;
+.wdk { --wdk-w: 1080px; --wdk-col: 640px; --wdk-scene: 360px; --wdk-gap: 80px; --wdk-top: 76px; --wdk-bar: 8px;
   --wdk-13: 13px; --wdk-16: 16px; --wdk-40: 40px; --wdk-48: 48px; --wdk-18: 18px; --wdk-28: 28px; --wdk-22: 22px; --wdk-20: 20px; --wdk-24: 24px;
   --wdk-52: 52px; --wdk-pad: 18.5px; --wdk-row-pad: 14.5px; --wdk-orp-pad: 10.5px; --wdk-72: 72px; --wdk-56: 56px; --wdk-44: 44px; --wdk-radius-logo: 10px;
   min-height: 100dvh; background: var(--bg); color: var(--text); }
 .wdk-top { box-sizing: border-box; display: flex; align-items: center; gap: var(--space-4); width: min(var(--wdk-w), 100% - 2 * var(--space-6)); height: var(--wdk-top); margin: 0 auto; }
 .wdk-top .welcome-brand { flex: 1; font-size: var(--font-section); font-weight: var(--weight-heavy); }
 .wdk-step { font-size: var(--font-small); font-weight: var(--weight-bold); color: var(--text-secondary); }
-.wdk-bars { display: flex; align-items: center; gap: var(--space-2); }
-.wdk-bars span { width: var(--wdk-bar); height: var(--wdk-bar); border-radius: var(--radius-pill); background: var(--line-strong); transition: width var(--motion-progress); }
-.wdk-bars span.on { background: var(--primary-graphic); }
-.wdk-bars span.current { width: var(--wdk-bar-on); }
 .wdk-grid { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, var(--wdk-col)) var(--wdk-scene); column-gap: var(--wdk-gap); justify-content: space-between; width: min(var(--wdk-w), 100% - 2 * var(--space-6)); margin: 0 auto; padding-top: var(--wdk-40); }
 .wdk-col { display: flex; flex-direction: column; min-width: 0; }
 /* Le surtitre des planches OnboardingOrdinateur* (.cap, planches_72_a_72k) : 15/16, gras, à l’encre, sans capitales. */
