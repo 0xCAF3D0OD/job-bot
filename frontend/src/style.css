@@ -2749,8 +2749,6 @@ button.icon-only:focus-visible::after { transition-delay: 0s, 0s; }
    dans la couleur de « À creuser » (--score-dig).
    Règle réunie plus haut avec « .disclosure-row:has(.disclosure-text) », même style (allègement du 16.11). */
 .match-head { display: flex; align-items: center; gap: var(--space-3); }
-.match-head .score-ring-wrap { padding: 0; }
-.match-head .score-ring.large { width: 4rem; height: 4rem; }
 .match-title, .detail-post-head h3 { margin: 0; font-size: var(--font-title); font-weight: var(--weight-bold); line-height: var(--leading-tight); }
 .match-title.is-very-close, .match-title.is-close { color: var(--ok-text); }
 .match-title.is-dig { color: var(--score-dig); }
@@ -2762,7 +2760,8 @@ button.icon-only:focus-visible::after { transition-delay: 0s, 0s; }
 .match-lines .ok .icon, .bilan-card-state.ok, .composer-counter-ok { color: var(--success); }
 .match-lines .gap .icon { color: var(--score-dig); }
 /* Note provisoire (maquette OffreProvisoire) : pastille, arc pâli, bande pêche pleine largeur, confirmation. */
-.provisional-pill { padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill); background: var(--peach-soft); color: var(--peach-text); font-size: var(--font-caption); font-weight: var(--weight-bold); }
+/* « Provisoire » : pastille neutre (score sobre, Kevin le 01.12, point 3, planche OffreProvisoire), le carré est la seule couleur. */
+.provisional-pill { padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill); background: var(--chip-soft); color: var(--text-lead); font-size: var(--font-caption); font-weight: var(--weight-semibold); }
 /* Lecture automatique de l'annonce complète (prompt du 10 novembre, PR 13 ; OffreProvisoire). « jobA1 lit l'annonce
    complète… » en 15/20 gris, l'indicateur de 18 px (anneau --line, arc --primary) qui tourne, sauf si le mouvement est
    réduit ; 8 px entre les deux (10 dans la maquette, sur la grille de 4). */
