@@ -41,10 +41,13 @@ class Language(StrEnum):
 
 class LanguageLevel(StrEnum):
     """Niveau d'une langue (prompt du 10 novembre, PR 17). « Non renseigné » n'écarte jamais une
-    offre ; « Notions » l'écarte si elle exige la langue couramment (décision de Kevin, 10.11)."""
+    offre ; « Notions » l'écarte si elle exige la langue couramment (décision de Kevin, 10.11).
+    « Intermédiaire (B1-B2) » (Kevin, 1.12) : l'écarte seulement si elle demande la langue
+    courante ou en C1/C2, pas si elle demande B1-B2 ou de bonnes connaissances."""
 
     UNKNOWN = "unknown"
     NOTIONS = "notions"
+    INTERMEDIATE = "intermediate"
     FLUENT = "fluent"
     NATIVE = "native"
 
@@ -71,22 +74,33 @@ class Criteria:
             if level is LanguageLevel.NOTIONS and name in known
         )
 
+    @property
+    def intermediate_languages(self) -> tuple[Language, ...]:
+        """Langues que le filtre sait lire et que tu parles au niveau B1-B2."""
+        known = {lang.value: lang for lang in Language}
+        return tuple(
+            known[name]
+            for name, level in self.language_levels
+            if level is LanguageLevel.INTERMEDIATE and name in known
+        )
+
     def level_of(self, language: Language) -> LanguageLevel:
         return dict(self.language_levels).get(language.value, LanguageLevel.UNKNOWN)
 
     def digest(self) -> str:
         """Empreinte des prérequis : une évaluation faite avec d'autres prérequis est périmée."""
-        payload = json.dumps(
-            {
-                "locations": sorted(self.locations),
-                "remote_policy": self.remote_policy.value,
-                "min_rate": self.min_rate,
-                "excluded_types": sorted(self.excluded_types),
-                "banned_words": sorted(self.banned_words),
-                "unspoken_languages": sorted(self.unspoken_languages),
-            },
-            sort_keys=True,
-        )
+        fields: dict[str, object] = {
+            "locations": sorted(self.locations),
+            "remote_policy": self.remote_policy.value,
+            "min_rate": self.min_rate,
+            "excluded_types": sorted(self.excluded_types),
+            "banned_words": sorted(self.banned_words),
+            "unspoken_languages": sorted(self.unspoken_languages),
+        }
+        # Ajouté seulement s'il sert : les empreintes déjà calculées restent valables.
+        if self.intermediate_languages:
+            fields["intermediate_languages"] = sorted(self.intermediate_languages)
+        payload = json.dumps(fields, sort_keys=True)
         return hashlib.sha256(payload.encode()).hexdigest()[:16]
 
 
@@ -119,6 +133,12 @@ REQUIREMENT_WORDS = (
     "courant", "couramment", "indispensable", "requis", "obligatoire", "exige", "parfait",
     "maternelle", "fluent", "fluency", "native", "mandatory", "required", "fliessend",
     "fliessende", "zwingend", "verhandlungssicher", "muttersprache", "sehr gute", "c1", "c2",
+)  # fmt: skip
+# Ceux qui demandent plus que B1-B2 : ils écartent une langue au niveau intermédiaire. « requis »
+# ou « indispensable » seuls n'en sont pas : « anglais B2 requis » lui convient (Kevin, 1.12).
+FLUENT_WORDS = (
+    "courant", "couramment", "parfait", "maternelle", "fluent", "fluency", "native",
+    "fliessend", "fliessende", "verhandlungssicher", "muttersprache", "sehr gute", "c1", "c2",
 )  # fmt: skip
 
 _REMOTE = re.compile(r"\b(home office|teletravail|remote|full remote|homeoffice)\b")
@@ -263,6 +283,9 @@ def evaluate(
     for language in criteria.unspoken_languages:
         if phrase := _language_requirement(text, language):
             reasons.append(Reason("language", f"Langue : {language.value} exigé (« {phrase} »)"))
+    for language in criteria.intermediate_languages:
+        if phrase := _language_requirement(text, language, FLUENT_WORDS):
+            reasons.append(Reason("language", f"Langue : {language.value} exigé (« {phrase} »)"))
 
     return Evaluation(passed=not reasons, reasons=reasons)
 
@@ -278,12 +301,14 @@ def languages_to_check(text: str, criteria: Criteria) -> list[Language]:
     ]
 
 
-def _language_requirement(text: str, language: Language) -> str | None:
+def _language_requirement(
+    text: str, language: Language, required: tuple[str, ...] = REQUIREMENT_WORDS
+) -> str | None:
     """Phrase qui exige la langue, si le texte en contient une : le nom de la langue et un
     mot d'exigence à moins de trois mots l'un de l'autre."""
     words = text.split()
     names = {normalize_text(n) for n in LANGUAGE_NAMES[language]}
-    requirements = [normalize_text(w).split() for w in REQUIREMENT_WORDS]
+    requirements = [normalize_text(w).split() for w in required]
     for index, word in enumerate(words):
         if word not in names:
             continue
