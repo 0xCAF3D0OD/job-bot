@@ -50,6 +50,9 @@ async def test_no_orp_hides_it_and_a_target_brings_it_back(api: AsyncClient) -> 
     response = await api.put("/api/settings", json={**settings, "orp_monthly_target": 10})
     assert response.status_code == 200
     assert await followed(api) == (True, True)
-    await api.put("/api/welcome", json={"goal": "orp"})
+    # Effacer l'objectif, c'est ne plus être inscrit (ligne « Suivi ORP » du profil, 2.12).
     await api.put("/api/settings", json={**settings, "orp_monthly_target": None})
-    assert await followed(api) == (True, True)
+    assert await followed(api) == (False, False)
+    # Enregistrer d'autres réglages ne change rien.
+    await api.put("/api/settings", json={**settings, "orp_monthly_target": None, "orp_due_day": 6})
+    assert await followed(api) == (False, False)
