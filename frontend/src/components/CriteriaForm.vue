@@ -53,6 +53,8 @@ const languageRows = computed(() => {
   const names = [...BASE_LANGUAGES.map((l) => l.name), ...Object.keys(form.value.language_levels).filter((n) => !BASE_LANGUAGES.some((l) => l.name === n))];
   return names.map((name) => ({ name, label: languageLabel(name) }));
 });
+// « notions (A1-A2) » : seule la première lettre passe en minuscule, le niveau européen reste en capitales.
+const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
 const levelLabel = (level: Level): string => LEVELS.find((l) => l.value === level)?.label ?? "Non renseigné";
 function setLevel(name: string, level: Level): void {
   form.value = { ...form.value, language_levels: { ...form.value.language_levels, [name]: level } };
@@ -113,7 +115,7 @@ const summary = computed(() => {
   if (f.banned_words.length) rows.push({ key: "mots", label: "Mots interdits dans le titre", short: "Mots interdits", value: f.banned_words.join(", "), items: f.banned_words });
   const langs = Object.entries(f.language_levels)
     .filter(([, level]) => level !== "unknown")
-    .map(([name, level]) => `${languageLabel(name)} : ${levelLabel(level as Level).toLowerCase()}`);
+    .map(([name, level]) => `${languageLabel(name)} : ${lowerFirst(levelLabel(level as Level))}`);
   rows.push({ key: "langues", label: "Langues", value: langs.length ? langs.join(", ") : "non renseignées", items: langs.length ? langs : ["Non renseignées"] });
   return rows;
 });
