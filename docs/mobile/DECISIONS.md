@@ -1719,6 +1719,17 @@ Tests demandés : une alerte déjà créée n'est jamais effacée ; une proposit
 
 Précision (Kevin, 02.12.2026, 11 h 46) : les étapes à venir sont dessinées sur les planches OnboardingOrdinateur* « Étape 3 sur 4 » (paquet code_attente du 02.12) : point gris de 12 px #DCD8CE (sombre #4A443C), trait pointillé 6 px plein / 4 px vide de la même couleur. Pas le gris des anciennes barres.
 
+## Tri des offres et « Tout est prêt » sur téléphone après l'alerte en pile (Kevin, 2.12.2026, 11 h 07)
+
+Option A.
+
+1. PR de l'alerte en pile : après « J'ai validé l'alerte », Accueil direct (AccueilAlerteCreee). Le tri d'onboarding et « Tout est prêt » restent dans le code, sans entrée.
+2. PR suivante, à annoncer avant de coder :
+   - retirer l'écran « Tout est prêt » : il fait doublon avec l'Accueil « C'est prêt » ;
+   - tri des offres : retirer seulement l'entrée depuis l'onboarding. Le composant reste, et la ligne « Garder tes premières offres » de l'Accueil y mène quand les offres existent ;
+   - ligne des valeurs par défaut avec « Modifier dans Compte » : à retirer seulement si Compte affiche déjà chacune de ces valeurs. L'annonce les liste, avec l'endroit où chacune apparaît dans Compte. S'il en manque une, on s'arrête et Kevin décide ;
+   - captures avant | après à 390×844, en clair et en sombre.
+
 ## Administration sur ordinateur : une page à onglets (Kevin, 02.12.2026, 11 h 10)
 
 Paquet de référence : `docs/maquette/2026-12-02/administration/` (jobA1_maquette_2026-12-02_admin), planches
@@ -1804,6 +1815,26 @@ pour l'ORP), et non le formulaire « Ajouter une offre » dessiné dans le lot 3
 
 La planche corrigée vient du lot 4 (jobA1_maquette_2026-12-02_lot4) et remplace celle du lot 3 dans docs/maquette/2026-12-02/.
 
+## Fin des premiers pas : code expiré dans la pile, Accueil après l'alerte, reprise après « Passer » (Kevin, 2.12.2026, 11 h 25)
+
+Paquet jobA1_maquette_2026-12-02_lot4, repris dans jobA1_maquette_2026-12-02_alerte_pile_complet (docs/maquette/2026-12-02/alerte-pile/, lire LISEZMOI.md d'abord).
+
+1. Code expiré dans la pile : OnboardingAlertePile3Expire et OnboardingOrdinateurAlertePile3Expire (+ Sombre). Cases vides en pointillés, encart orange, « Rouvrir jobup », « J'ai validé l'alerte » désactivé jusqu'au nouveau code. Remplace les anciens CodeExpire. Changement de style seul.
+2. Après « J'ai validé l'alerte » : redirection vers l'Accueil, état `v = 'alerte'` (déjà prévu dans AccueilNouveau). Planche AccueilAlerteCreee : titre « C'est prêt, … », « Dès la prochaine collecte ».
+3. Reprise après « Passer » : AccueilReprendreAlerte. Le bouton « Reprendre · étape N sur 3 » rouvre la pile à l'étape enregistrée (voir 2026-12-02-1140-etape-pile-alerte.md).
+4. Langues : PremiersPas6Langues avec « Courant (C1-C2) », « Intermédiaire (B1-B2) », « Notions (A1-A2) ». Remet l'option Intermédiaire retirée dans la PR 1006, avec ce libellé. Changement de style seul.
+5. AjouterRechercheOrpTel : version corrigée (formulaire de candidature), elle remplace celle du lot3.
+
+Les points 2 et 3 vont dans la PR de l'alerte en pile.
+
+## Alerte en pile : l'étape atteinte est gardée côté serveur (Kevin, 2.12.2026, 11 h 40)
+
+- Champ nullable, entier de 1 à 3 : l'étape la plus avancée atteinte dans la pile de l'alerte jobup. Revenir en arrière ou toucher « Modifier » sur une bande ne le fait pas baisser.
+- Effacé (null) quand « J'ai validé l'alerte » réussit. Inchangé quand la personne touche « Passer ».
+- « Reprendre · étape N sur 3 » rouvre la pile à N. Si N = 3 et que le code a expiré, ouvrir l'état OnboardingAlertePile3Expire.
+- Effacé avec le compte. La PR cite les règles de docs/regles-securite-donnees.md (R-1).
+- Tests : avancer de 1 à 3 ; « Modifier » ne fait pas baisser la valeur ; « Passer » garde la valeur ; la validation efface la valeur ; reprise avec un code expiré.
+
 ## Bilan › ORP, PR 1027 : réponses de Kevin (02.12.2026, 11 h 45)
 
 - « Exporter le formulaire (PDF) » quitte la feuille « Autres exports » sur téléphone : le bouton « Exporter » sous la
@@ -1811,6 +1842,23 @@ La planche corrigée vient du lot 4 (jobA1_maquette_2026-12-02_lot4) et remplace
 - La feuille courte « Ajouter une recherche » sans Mode, Adresse ni Contact : accepté, parce qu'une recherche à qui il
   manque une information du formulaire ORP affiche « Infos à compléter » dans la liste « À déclarer à l'ORP ».
 - Après l'ajout depuis le Bilan : retour au Bilan.
+
+## Alerte en pile : la poignée du téléphone (Kevin, 2.12.2026, 11 h 45)
+
+1. Étape 1 : pas de poignée (planches OnboardingAlertePile1 et Sombre mises à jour). L'élément garde sa place (visibility:hidden, aria-hidden) pour que « 1 sur 3 » reste à la même hauteur qu'aux étapes 2 et 3. Pas de glissement possible à l'étape 1 : pas de bouton sans action.
+2. Étapes 2 et 3 : glisser vers le bas d'au moins 80 px, ou d'un geste rapide, ramène à l'étape précédente, comme « Modifier ». Un glissement plus court remet la carte en place. Pendant le glissement : pas de défilement de la page, pas de tirer-pour-rafraîchir.
+3. La poignée est un `<button>` nommé « Revenir à l'étape précédente ». Zone tactile : toute la largeur de la carte sur au moins 24 px de haut (WCAG 2.5.8). La barre grise visible ne change pas.
+4. Après le retour : le focus va sur le titre de l'étape rouverte (WCAG 2.4.3) ; une région aria-live annonce « Étape N sur 3 ».
+5. prefers-reduced-motion : retour en fondu.
+6. L'étape enregistrée sur le serveur ne baisse pas. Rien ne change sur ordinateur.
+7. Tests : glissement de 79 px (la carte revient en place) ; de 80 px (retour) ; geste rapide (retour) ; bouton au clavier (retour) ; l'étape 1 n'a pas de bouton ; le focus et l'annonce après le retour ; la valeur du serveur ne baisse pas.
+
+## Alerte en pile : éléments de main hors planche (Kevin, 2.12.2026, 11 h 46)
+
+- Pastille « Reçu à … · valable N minutes » sous le code : à retirer.
+- Carte « Terminer mon accueil » sur l'Accueil : à retirer, doublon de « Reprendre · étape N sur 3 ».
+- Attente du code : dessinée (paquet jobA1_maquette_2026-12-02_code_attente, état « attente » de OnboardingAlertePile3Expire et OnboardingOrdinateurAlertePile3Expire). « J'ai validé l'alerte » est désactivé pendant l'attente. Pas d'encart, et un message invisible role="status" « En attente du code de jobup. ».
+- « Créer un compte jobup » : l'adresse jobup.ch/u/login est gardée en attendant que Kevin la vérifie.
 
 ## Contact affiché et responsable du traitement (Kevin, 02.12.2026, 11 h 50)
 
@@ -1857,3 +1905,52 @@ de la boîte dans la même collecte (plus d'attente de 7 jours), sans ligne en b
 compteur est `guest_rejected_daily` dans les réglages de la plateforme : une date et un nombre,
 30 jours. Activation : `JOBBOT_ALERT_DOMAIN=joba1.ch` (le domaine seul) au lieu de
 `alertes@joba1.ch`.
+
+## Responsable du traitement et contact affiché : modifier dans l'onglet Plateforme (Kevin, 02.12.2026, 11 h 58)
+
+- Accord sur la séparation annoncée le 02.12 à 11 h 50 (points 1, 2, 3 et 5 du plan) : deux clés,
+  `responsable_traitement` (obligatoire) et `contact_affiche` (facultatif) ; la migration 0102 recopie le texte
+  actuel dans les deux ; la page « Protection des données » affiche le responsable ; l'aide et les liens « Une
+  question » affichent le contact, ou le responsable s'il est vide.
+- Point 4, planche AdministrationOrdinateurPlateformeModifier (lot 6, avec sa version Sombre) :
+  - « Modifier » remplace la valeur par un champ de 440 px dans la ligne, avec le focus et le texte actuel. À droite :
+    « Annuler » à contour, « Enregistrer » plein, de la largeur de leur texte. La ligne garde 60 px.
+  - Un seul champ ouvert à la fois : ouvrir l'autre ligne annule le premier.
+  - Échap = Annuler. Entrée = Enregistrer. Après l'enregistrement, le focus revient sur « Modifier » de la même ligne,
+    et la valeur affichée est mise à jour.
+  - Responsable vide : « Enregistrer » ne part pas, et l'état « Obligatoire » s'affiche dans le champ, à droite.
+  - Contact vide : accepté, le repli sur le responsable s'applique.
+  - Tout autre état non dessiné : s'arrêter et demander.
+
+## Remplacer ton CV : ce que fait le serveur (bug 8, 2.12.2026)
+
+Accord de Kevin du 2.12.2026, 11 h 06, sur les cinq points annoncés, avec ses ajouts.
+
+1. Les postes (expériences) et les blocs repris de l'ancien CV sont remplacés par ceux du nouveau. Ce que la personne a ajouté ou modifié elle-même est gardé : un bloc sans document, un bloc ajouté en corrigeant une note, un bloc repris du CV puis modifié ou mis de côté.
+2. L'ancien document est effacé, fichier et texte.
+3. Les lettres et les CV déjà envoyés gardent leur copie.
+4. La note des offres est refaite.
+5. La PR cite les règles d'effacement et R-1, avec un test qui vérifie que l'ancien fichier a disparu.
+
+Ajouts de Kevin :
+
+- **Transaction** : l'ancien document n'est effacé qu'après la lecture réussie du nouveau. En cas d'échec, rien ne change et une erreur s'affiche.
+  - Le nouveau CV est lu tout de suite après le dépôt.
+  - Un nouveau CV sans texte lisible est refusé au dépôt, et l'ancien reste.
+  - Si la lecture par l'IA échoue, le nouveau est retiré, l'ancien reste entier, et la cloche le dit.
+  - Sans IA configurée, la lecture du texte suffit : l'ancien document est effacé et ses blocs restent, puisque rien ne les remplace.
+- **Sauvegardes** : la copie de l'ancien CV dans les sauvegardes va dans les « Écarts connus » (§14 de docs/regles-securite-donnees.md), avec leur durée de conservation : au plus 6 mois.
+- **Textes** : le texte de ProfilTelRemplacerCV et de ProfilOrdinateurRemplacerCV correspond à ces cinq points.
+- **Tests** :
+  - l'ancien fichier et l'ancien texte ont disparu ;
+  - les ajouts manuels sont gardés ;
+  - les copies envoyées sont intactes ;
+  - un échec de lecture laisse l'ancien CV intact.
+
+## Administration › Plateforme : états non dessinés (Kevin, 02.12.2026, 12 h 46)
+
+- « Voir la page », à droite du titre de la section « Page « Protection des données » » : gardé, avec ↗, s'ouvre
+  dans un nouvel onglet, avec un aria-label.
+- Contact affiché vide : « Non renseigné » en gris (#596070, sombre #ABA398) à la place de la valeur.
+- Échec d'enregistrement : le message d'erreur sous la ligne, comme les autres réglages de la page.
+- Texte trop long : coupé par « … », avec le texte complet dans title et dans le champ en édition.
