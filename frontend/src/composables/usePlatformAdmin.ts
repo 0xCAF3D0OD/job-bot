@@ -341,6 +341,12 @@ export function usePlatformAdmin() {
       ? `Faite ${dateWithTime(backup.last_at)}, ${size(backup.last_size)} · ${kept}`
       : `Pas encore de sauvegarde : la première se fait dans l’heure. ${kept}`;
   });
+  // « Onglets désynchronisés » (bug 7, décision du 2.12, point A) : les totaux du jour, sans donnée de compte.
+  const tabsLine = computed(() => {
+    const missing = platform.value?.tabs?.missing ?? 0;
+    return `Aujourd’hui, tous comptes confondus : ${plural(missing, "écriture sans identifiant d’onglet", "écritures sans identifiant d’onglet", "aucune écriture sans identifiant d’onglet")}.`;
+  });
+  const tabsRefused = computed(() => plural(platform.value?.tabs?.refused ?? 0, "refus", "refus"));
   const backupTest = computed(() => {
     const backup = platform.value?.backup;
     if (!backup?.test_at) return { text: "Pas encore d’essai : il se fait chaque dimanche.", state: "À venir", tone: "neutral" } as const;
@@ -401,6 +407,8 @@ export function usePlatformAdmin() {
     backupLate,
     backupLast,
     backupTest,
+    tabsLine,
+    tabsRefused,
   };
 }
 

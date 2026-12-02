@@ -6,7 +6,7 @@ Le schéma public est recréé au début de la session, puis les migrations sont
 
 import os
 from collections.abc import AsyncIterator, Iterator
-from datetime import datetime
+from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -18,6 +18,7 @@ from sqlalchemy.pool import NullPool
 from jobbot import accounts
 from jobbot.api.app import create_app
 from jobbot.api.routes import trainings as trainings_routes
+from jobbot.auth import tabs
 from jobbot.db.schema import upgrade
 from jobbot.rhythm import service as rhythm
 from jobbot.runtime import Runtime
@@ -80,6 +81,15 @@ RHYTHM_NOW = datetime(2026, 10, 20, 10, 0, tzinfo=ZoneInfo("Europe/Zurich"))
 @pytest.fixture(autouse=True)
 def rhythm_clock(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(rhythm, "now", lambda: RHYTHM_NOW)
+
+
+@pytest.fixture(autouse=True)
+def tab_header_optional(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Les tests écrivent sans l'en-tête X-JobA1-Compte : l'exception reste ouverte pour eux, quelle
+    que soit la date du jour (bug 7). test_onglets.py règle lui-même la date de fin."""
+    monkeypatch.setattr(tabs, "REQUIRED_FROM", date.max)
+    # Plusieurs tests vident platform_settings : le sel de la migration 0105 est fixé ici.
+    monkeypatch.setattr(tabs, "_salt", "sel-des-tests")
 
 
 @pytest.fixture(autouse=True)

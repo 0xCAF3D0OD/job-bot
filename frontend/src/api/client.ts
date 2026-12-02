@@ -1,5 +1,6 @@
 import createClient from "openapi-fetch";
 
+import { ACCOUNT_CHANGED_EVENT, ACCOUNT_HEADER, shownAccountTag } from "./accountTag";
 import type { components, paths } from "./schema";
 
 // Chemin relatif : aucune URL d'API n'est figée dans le build.
@@ -36,6 +37,10 @@ export const BACKGROUND = { headers: { [BACKGROUND_HEADER]: "1" } };
 export const QUIET_HEADER = "X-Jobbot-Quiet";
 export const QUIET = { headers: { [QUIET_HEADER]: "1" } };
 
+// Le compte que cet onglet affiche (bug 7) : voir accountTag.ts.
+export { ACCOUNT_CHANGED_EVENT, ACCOUNT_HEADER, accountHeaders, setAccountTag, shownAccountTag } from "./accountTag";
+const SAFE = new Set(["GET", "HEAD", "OPTIONS"]);
+
 function maintenance(message: string | null = null): void {
   globalThis.dispatchEvent?.(new CustomEvent(MAINTENANCE_EVENT, { detail: message }));
 }
@@ -44,6 +49,8 @@ api.use({
   onRequest({ request }) {
     const profile = storedProfile();
     if (profile) request.headers.set(PROFILE_HEADER, profile);
+    const tag = shownAccountTag();
+    if (tag && !SAFE.has(request.method)) request.headers.set(ACCOUNT_HEADER, tag);
     return request;
   },
   async onResponse({ request, response }) {
@@ -62,6 +69,10 @@ api.use({
         // Un 503 de l'API sans « maintenance » (IA indisponible…) reste une erreur de la page.
         maintenance(body?.message ?? null);
       }
+    }
+    if (response.status === 409) {
+      const body = (await response.clone().json().catch(() => null)) as { detail?: string } | null;
+      if (body?.detail === "compte_change") globalThis.dispatchEvent?.(new Event(ACCOUNT_CHANGED_EVENT));
     }
     if (response.status === 403) {
       const body = (await response.clone().json().catch(() => null)) as { demo?: boolean; detail?: string } | null;

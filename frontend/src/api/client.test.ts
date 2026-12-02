@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { api, BACKGROUND, DEMO_REFUSED_EVENT, MAINTENANCE_EVENT, MAINTENANCE_READ_EVENT, PROFILE_HEADER, PROFILE_KEY, UNAUTHORIZED_EVENT } from "./client";
+import { ACCOUNT_CHANGED_EVENT, ACCOUNT_HEADER, api, BACKGROUND, DEMO_REFUSED_EVENT, MAINTENANCE_EVENT, MAINTENANCE_READ_EVENT, PROFILE_HEADER, PROFILE_KEY, setAccountTag, UNAUTHORIZED_EVENT } from "./client";
 
 afterEach(() => {
   localStorage.clear();
@@ -114,5 +114,28 @@ describe("écriture de la page elle-même (docs/81)", () => {
     await api.POST("/api/inbox/read-all", respond(503, refusal));
     expect(read).toHaveBeenCalledTimes(1);
     window.removeEventListener(MAINTENANCE_READ_EVENT, read);
+  });
+});
+
+describe("compte de l’onglet (bug 7, décision du 2.12, point A)", () => {
+  afterEach(() => setAccountTag(null));
+
+  it("chaque écriture porte l’identifiant du compte affiché, jamais une lecture", async () => {
+    const fetch = vi.fn(() => Promise.resolve(new Response("{}", { headers: { "Content-Type": "application/json" } })));
+    setAccountTag("abc123");
+    await api.GET("/api/profiles", { fetch });
+    await api.PUT("/api/settings", { body: {} as never, fetch });
+    const sent = fetch.mock.calls.map((call) => (call as unknown as [Request])[0].headers.get(ACCOUNT_HEADER));
+    expect(sent).toEqual([null, "abc123"]);
+  });
+
+  it("un 409 « compte_change » prévient l’onglet ; un autre 409 non", async () => {
+    const listener = vi.fn();
+    window.addEventListener(ACCOUNT_CHANGED_EVENT, listener);
+    await api.PUT("/api/settings", { body: {} as never, ...respond(409, { detail: "compte_change" }) });
+    expect(listener).toHaveBeenCalledTimes(1);
+    await api.PUT("/api/settings", { body: {} as never, ...respond(409, { detail: "déjà pris" }) });
+    expect(listener).toHaveBeenCalledTimes(1);
+    window.removeEventListener(ACCOUNT_CHANGED_EVENT, listener);
   });
 });

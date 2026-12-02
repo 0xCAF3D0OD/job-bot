@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func
 
 from jobbot import accounts, welcome
-from jobbot.auth import address, forgot, links, passwords, service, signup
+from jobbot.auth import address, forgot, links, passwords, service, signup, tabs
 from jobbot.auth.middleware import cookie_token, session_cookie
 from jobbot.db.models import User
 from jobbot.log import get_logger
@@ -66,6 +66,9 @@ class Me(BaseModel):
     # Suivi par un ORP (Kevin, 1.12, bug 21) : sinon, les blocs ORP d'Aujourd'hui et du Bilan
     # sont cachés et Tes droits montre son état vide.
     orp_followed: bool = True
+    # L'identifiant opaque du compte (bug 7, décision du 2.12) : l'onglet le renvoie dans
+    # l'en-tête X-JobA1-Compte de chaque écriture ; un autre compte connecté entre-temps → 409.
+    account_tag: str | None = None
     # Démo publique (docs/72) : bande « Démo », écritures refusées.
     demo: bool = False
     # Adresse d'une démo en ligne, proposée par « La plateforme ».
@@ -89,6 +92,7 @@ async def me(request: Request) -> Me:
             welcome.status(await welcome.state(session)) if found is not None else "done"
         )
         followed = await orp_service.followed(session) if found is not None else True
+        tag = await tabs.account_tag(session, found.user_id) if found is not None else None
     demo_url = runtime.settings.demo_url
     if runtime.settings.demo:
         return Me(
@@ -117,6 +121,7 @@ async def me(request: Request) -> Me:
         is_owner=found is not None and found.user_id == owner,
         welcome=welcome_status,
         orp_followed=followed,
+        account_tag=tag,
         demo_url=demo_url,
     )
 

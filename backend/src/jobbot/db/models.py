@@ -1136,7 +1136,8 @@ class AccountLink(Base):
 
 
 class UsageCount(Base):
-    """Un total par jour d'un événement de l'interface (« export_droits », §72s), rien d'autre."""
+    """Un total par jour d'un événement : « export_droits » (§72s), « onglet_sans_id » et
+    « onglet_refus » (bug 7, migration 0105). Rien d'autre."""
 
     __tablename__ = "usage_counts"
 

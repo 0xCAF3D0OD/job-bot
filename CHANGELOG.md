@@ -916,3 +916,6 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.702 | L'alerte jobup des premiers pas en pile de 3 étapes, barre à points, code expiré, Accueil « C'est prêt » et reprise à l'étape gardée | livrée |
 | 1.6.703 | Remplacer son CV efface l’ancien après la lecture réussie du nouveau, garde ses ajouts et refait la note des offres. | livrée |
 | 1.6.704 | Les alertes jobup à tiret (« - Titre, Entreprise, Lieu ») sont lues sans tiret ni décalage ; « jobbot reparse » corrige les offres déjà créées de travers | livrée |
+| 1.6.705 | Un onglet resté sur un autre compte ne peut plus rien enregistrer : une barre propose de recharger la page, et le serveur refuse l'écriture. | livrée |
+| 1.6.706 | Offres vides : un seul bouton principal (Créer mes alertes ou Collecter maintenant, suivi jusqu'à la fin de la collecte), l'heure de la prochaine collecte dans le titre et « Autres pistes », d'après les planches du 2.12 (version 3) | livrée |
+| 1.6.707 | Les migrations du responsable du traitement (0102) et du remplacement de CV (0104) se suivent de nouveau, la base n'a plus deux têtes. | livrée |
