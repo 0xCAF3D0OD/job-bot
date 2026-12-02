@@ -1,7 +1,11 @@
 // Le carré de la note (décision de Kevin du 01.12.2026, docs/decisions/2026-12-01-1515-score-sobre.md).
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 
+import { tileTone } from "../format";
 import ScoreTile from "./ScoreTile.vue";
 
 const mounted = (props: Record<string, unknown>) => mount(ScoreTile, { props: { score: null, ...props } });
@@ -49,5 +53,34 @@ describe("ScoreTile", () => {
   it("note provisoire ou ancienne : dit dans le nom", () => {
     expect(named({ score: 68, provisional: true }).attributes("aria-label")).toBe("Note : 68 sur 100, note provisoire");
     expect(named({ score: 68, stale: true }).attributes("aria-label")).toBe("Note : 68 sur 100, calculée avec un ancien profil");
+  });
+
+  it("une seule échelle, clair et sombre : 49, 50, 74 et 75 donnent les couleurs du tableau du lot 5 (02.12)", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/style.css"), "utf8");
+    const sfc = readFileSync(resolve(process.cwd(), "src/components/ScoreTile.vue"), "utf8");
+    const tokens = (block: string) =>
+      Object.fromEntries([...block.matchAll(/--(tile-(?:high|mid|low)-(?:bg|fg)):\s*(#[0-9A-Fa-f]{6})\s*;/g)].map((m) => [m[1]!, m[2]!.toUpperCase()]));
+    const blockAt = (start: number) => css.slice(start, css.indexOf("}\n}", start) + 1 || undefined);
+    const light = tokens(css.slice(css.indexOf(":root {"), css.indexOf("}", css.indexOf(":root {"))));
+    const darkMedia = tokens(blockAt(css.indexOf("@media (prefers-color-scheme: dark)")));
+    const darkForced = tokens(css.slice(css.indexOf(':root[data-theme="dark"] {'), css.indexOf("}", css.indexOf(':root[data-theme="dark"] {'))));
+    // Le ton de la tuile mène à ses jetons, sans couleur écrite dans le composant.
+    const uses = (tone: string) => {
+      const rule = tone === "high" ? sfc.match(/\.score-tile \{[^}]*\}/)![0] : sfc.match(new RegExp(`\\.score-tile\\.${tone} \\{[^}]*\\}`))![0];
+      return { bg: rule.match(/--tile-bg: var\(--([\w-]+)\)/)![1]!, fg: rule.match(/--tile-fg: var\(--([\w-]+)\)/)![1]! };
+    };
+    const table = {
+      high: { light: ["#E3F3EA", "#17734A"], dark: ["#1F3A2C", "#62D497"] },
+      mid: { light: ["#FCEEDD", "#A8540E"], dark: ["#3A2A1C", "#F2A766"] },
+      low: { light: ["#ECEEF2", "#596070"], dark: ["#2E2A26", "#ABA398"] },
+    } as const;
+    const expected = { 49: "low", 50: "mid", 74: "mid", 75: "high" } as const;
+    for (const [score, tone] of Object.entries(expected)) {
+      expect(tileTone(Number(score))).toBe(tone);
+      expect(tile({ score: Number(score) }).classes()).toContain(tone);
+      const { bg, fg } = uses(tone);
+      expect([light[bg], light[fg]], `${score} en clair`).toEqual([...table[tone].light]);
+      for (const dark of [darkMedia, darkForced]) expect([dark[bg], dark[fg]], `${score} en sombre`).toEqual([...table[tone].dark]);
+    }
   });
 });

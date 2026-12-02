@@ -6,6 +6,7 @@ import { createMemoryHistory, createRouter } from "vue-router";
 
 import DroitsView from "./DroitsView.vue";
 import { useAssistant } from "../composables/useAssistant";
+import { useAuth } from "../composables/useAuth";
 
 const phone = ref(true);
 vi.mock("../composables/usePhone", () => ({ usePhone: () => ({ phone }) }));
@@ -102,6 +103,17 @@ async function mountView(path = "/compte/droits", data: object = page(), advisor
 }
 
 describe("DroitsView", () => {
+  it("sans ORP (bug 21 de l’audit du 1.12) : l’état vide commun, sans export ni appel", async () => {
+    useAuth().me.value = { authenticated: true, username: "marc", setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done", orp_followed: false, demo: false };
+    GET.mockClear();
+    const { wrapper } = await mountView();
+    expect(wrapper.get("[data-test=droits-sans-orp]").text()).toContain("Ces droits concernent les personnes inscrites à l’ORP");
+    expect(wrapper.find("[data-test=droits-export-open]").exists()).toBe(false);
+    expect(GET).not.toHaveBeenCalledWith("/api/droits");
+    wrapper.unmount();
+    useAuth().me.value = null;
+  });
+
   it("la carte du haut, ce que tu peux avoir, ce que tu dois faire, l'opposition et la source", async () => {
     const { wrapper } = await mountView();
     expect(wrapper.find("h1").text()).toBe("Tes droits");

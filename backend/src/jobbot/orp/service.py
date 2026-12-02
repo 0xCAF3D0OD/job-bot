@@ -27,6 +27,17 @@ async def load_target(session: AsyncSession) -> int | None:
     return int(value) if value else None
 
 
+async def followed(session: AsyncSession) -> bool:
+    """Suivi par un ORP (Kevin, 1.12, audit de l'onboarding, bug 21) : non seulement si l'accueil
+    a reçu « Non » et qu'aucun objectif ORP n'est réglé. Un compte qui n'a pas répondu reste suivi :
+    rien ne disparaît pour lui."""
+    from jobbot import welcome
+
+    if (await welcome.state(session)).get("goal") != "job":
+        return True
+    return await load_target(session) is not None
+
+
 @dataclass(frozen=True)
 class MonthCounts:
     count: int

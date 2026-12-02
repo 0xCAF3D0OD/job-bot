@@ -131,6 +131,14 @@
   /* Score sobre (Kevin, 01.12) : le carré de note posé sur une feuille colorée de l'Accueil (planche AccueilV2). */
   --tile-high-on-sheet: #BFE3CF;
   --tile-mid-on-sheet: #F8D9B5;
+  /* Tuiles de score (lot 5 du 02.12, docs/maquette/2026-12-02) : une seule échelle, la couleur ne dépend que du score
+     (75 et +, 50 à 74, moins de 50) et du thème. ScoreTile seul les lit. */
+  --tile-high-bg: #E3F3EA;
+  --tile-high-fg: #17734A;
+  --tile-mid-bg: #FCEEDD;
+  --tile-mid-fg: #A8540E;
+  --tile-low-bg: #ECEEF2;
+  --tile-low-fg: #596070;
   --warning: #A8540E;
   --warning-soft: #FCEEDD;
   --info-soft-bg: #EDE6D6;
@@ -331,6 +339,12 @@
     --success-soft: #1C3527;
     --tile-high-on-sheet: #2C4A39;
     --tile-mid-on-sheet: #4A3628;
+    --tile-high-bg: #1F3A2C;
+    --tile-high-fg: #62D497;
+    --tile-mid-bg: #3A2A1C;
+    --tile-mid-fg: #F2A766;
+    --tile-low-bg: #2E2A26;
+    --tile-low-fg: #ABA398;
     --warning: #F2A766;
     --score-dig: #F2A766;
     --warning-soft: #3A2A1C;
@@ -419,6 +433,12 @@
   --success-soft: #1C3527;
   --tile-high-on-sheet: #2C4A39;
   --tile-mid-on-sheet: #4A3628;
+  --tile-high-bg: #1F3A2C;
+  --tile-high-fg: #62D497;
+  --tile-mid-bg: #3A2A1C;
+  --tile-mid-fg: #F2A766;
+  --tile-low-bg: #2E2A26;
+  --tile-low-fg: #ABA398;
   --warning: #F2A766;
   --score-dig: #F2A766;
   --warning-soft: #3A2A1C;
@@ -4414,6 +4434,18 @@ button.orp-export { justify-content: center; min-height: var(--btn-primary); bor
 .composer.composer-stacked .composer-input { display: block; width: 100%; min-height: var(--space-6); max-height: calc(6 * var(--space-6)); margin: 0; padding: 0; font-size: var(--font-body); line-height: var(--space-6); }
 .composer-stacked .composer-files { padding: 0; }
 .composer-stacked-bar { margin: 0 calc(-1 * var(--space-3)) calc(-1 * var(--space-1)); padding: 0; }
+/* Accord avant la première dictée (planches AssistantDictee, AssistantDicteeSombre, AssistantOrdinateurDictee du 2.12) :
+   encart doux #EDE6D6 / texte #5E5341 (sombre #2C2722 / #CFC6B8, --info-soft-*), 14 px 16 px, rayon 16 ; micro de 18 px
+   à 10 px du texte (14 px, interligne 20) ; boutons de 40 px arrondis à 20, largeur du texte, 15 px gras, à 8 px l'un de
+   l'autre et 12 px sous le texte : « Annuler » à contour bleu sur fond transparent, « Dicter » plein. L'ordinateur en
+   sombre n'a pas de planche : mêmes couleurs que AssistantDicteeSombre (variables communes). */
+.composer-consent { --consent-pad-y: 14px; --consent-r: 16px; --consent-gap: 10px; --consent-icon: 18px; --consent-line: 20px; --consent-btn-h: 40px; --consent-btn-r: 20px; padding: var(--consent-pad-y) var(--space-4); border-radius: var(--consent-r); background: var(--info-soft-bg); color: var(--info-soft-text); font-size: var(--font-small); line-height: var(--consent-line); }
+.composer-consent-text { display: flex; gap: var(--consent-gap); margin: 0; }
+.composer-consent-text .icon { flex: none; width: var(--consent-icon); height: var(--consent-icon); margin-top: 1px; stroke-width: 2; color: var(--info-soft-text); }
+.composer-consent-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-3); }
+.composer-consent-actions button { height: var(--consent-btn-h); min-height: var(--consent-btn-h); padding: 0 var(--space-4); border-radius: var(--consent-btn-r); font: inherit; font-size: var(--font-label); font-weight: var(--weight-bold); line-height: var(--leading-none); cursor: pointer; }
+.composer-consent-actions .composer-consent-cancel { border: var(--action-line) solid var(--primary-graphic); background: transparent; color: var(--primary-text); }
+.composer-consent-actions .composer-consent-ok { border: 0; background: var(--action); color: var(--on-action); }
 .composer-send.composer-send-round { background: transparent; color: var(--on-action); }
 .composer-send-dot { display: inline-flex; align-items: center; justify-content: center; width: var(--composer-send-dot); height: var(--composer-send-dot); border-radius: var(--radius-pill); background: var(--action); }
 .composer-send-round .composer-send-dot .icon { width: 18px; height: 18px; }

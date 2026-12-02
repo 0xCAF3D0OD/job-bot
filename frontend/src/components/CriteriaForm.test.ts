@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import CriteriaView from "./CriteriaForm.vue";
 import HoverNote from "./HoverNote.vue";
+import { useAuth } from "../composables/useAuth";
 
 const GET = vi.fn();
 const PUT = vi.fn();
@@ -184,7 +185,9 @@ describe("CriteriaView sous 600 px (planche « Structure téléphone »)", () =>
     // de la valeur en gras, cercle à flèche.
     const summary = wrapper.find("[data-test=criteria-summary]");
     const labels = summary.findAll(".criteria-row-label").map((t) => t.text());
-    expect(labels).toEqual(["Lieux", "Télétravail complet", "Taux d’activité", "Types d’offres exclus", "Langues"]);
+    expect(labels).toEqual(["Lieux", "Télétravail complet", "Taux d’activité", "Types d’offres exclus", "Langues", "Suivi ORP"]);
+    // « Suivi ORP » (bug 21, planches ProfilTelOrp et ProfilOrdinateurOrp) : sans objectif réglé, « Inscrit ».
+    expect(summary.find("[data-test=criteria-row-orp] .criteria-row-value").text()).toBe("Inscrit");
     expect(summary.find("[data-test=criteria-row-taux] .criteria-row-value").text()).toBe("80 % au moins");
     expect(summary.find(".grouped-value").exists()).toBe(false);
 
@@ -201,5 +204,34 @@ describe("CriteriaView sous 600 px (planche « Structure téléphone »)", () =>
     expect(wrapper.find("[data-test=criteria-form]").exists()).toBe(true);
     expect(document.activeElement?.id).toBe("min_rate");
     wrapper.unmount();
+  });
+});
+
+describe("Suivi ORP dans « Ce que je cherche » (bug 21, planches ProfilTelOrp et ProfilOrdinateurOrp)", () => {
+  async function orpRow(target: number | null, followed: boolean): Promise<string> {
+    useAuth().me.value = { authenticated: true, username: "lea", setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done", orp_followed: followed, demo: false };
+    GET.mockImplementation((path: string) =>
+      Promise.resolve(
+        path === "/api/criteria"
+          ? { data: { criteria: { locations: ["VD"] }, keywords, saved_at: "2026-10-20T10:00:00Z" } }
+          : path === "/api/settings"
+            ? { data: { orp_monthly_target: target } }
+            : { data: { received: 0, retained: 0, reasons: [] } },
+      ),
+    );
+    const wrapper = mount(CriteriaView, { global: { stubs: { RouterLink: { props: ["to"], template: "<a :data-to=\"JSON.stringify(to)\"><slot /></a>" } } } });
+    await flushPromises();
+    const row = wrapper.get("[data-test=criteria-row-orp]");
+    expect(JSON.parse(row.attributes("data-to")!)).toEqual({ path: "/reglages", query: { rubrique: "recherche" } });
+    const text = row.get(".criteria-row-value").text();
+    wrapper.unmount();
+    useAuth().me.value = null;
+    return text;
+  }
+
+  it("inscrit avec un objectif, inscrit sans objectif, pas inscrit", async () => {
+    expect(await orpRow(10, true)).toBe("Inscrit · 10 recherches par mois");
+    expect(await orpRow(null, true)).toBe("Inscrit");
+    expect(await orpRow(null, false)).toBe("Pas inscrit");
   });
 });

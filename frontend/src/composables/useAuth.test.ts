@@ -17,7 +17,7 @@ describe("Déconnexion : rien du compte ne reste à l’écran ni en mémoire", 
     POST.mockResolvedValue({ response: { ok: true } });
     const to = vi.spyOn(leave, "to").mockImplementation(() => undefined);
     const { me, loggedIn, logout } = useAuth();
-    me.value = { authenticated: true, username: "kevin", setup_needed: false, auth_enabled: true, is_owner: true, welcome: "done", demo: false };
+    me.value = { authenticated: true, username: "kevin", setup_needed: false, auth_enabled: true, is_owner: true, welcome: "done", orp_followed: true, demo: false };
 
     await logout();
 
@@ -39,7 +39,7 @@ describe("Déconnexion : rien du compte ne reste à l’écran ni en mémoire", 
     POST.mockRejectedValue(new TypeError("Failed to fetch"));
     const to = vi.spyOn(leave, "to").mockImplementation(() => undefined);
     const { me, loggedIn, logout } = useAuth();
-    me.value = { authenticated: true, username: "kevin", setup_needed: false, auth_enabled: true, is_owner: true, welcome: "done", demo: false };
+    me.value = { authenticated: true, username: "kevin", setup_needed: false, auth_enabled: true, is_owner: true, welcome: "done", orp_followed: true, demo: false };
 
     await expect(logout()).rejects.toThrow();
 

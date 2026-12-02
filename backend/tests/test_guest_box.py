@@ -317,3 +317,57 @@ async def test_guest_address_without_owner_box(tmp_path: Path) -> None:
         async with admin_engine().begin() as conn:
             await conn.execute(text("DELETE FROM users WHERE username = 'amy-boite'"))
         await rt.dispose()
+
+
+async def test_reparse_reads_the_alerts_of_every_account(
+    rt: Runtime,
+    boxes: tuple[FakeMailbox, FakeGuestBox],
+    account: int,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Un analyseur corrigé relit aussi les alertes des invités, rangées dans leur compte, et
+    pas seulement celles de l'exploitant (Laurent, 2.12 : sa « Job Alerte » jobup restait vide)."""
+    from jobbot.db.models import Source
+    from jobbot.sources import registry as sources
+
+    from .emails import LineParser
+
+    _, guest_box = boxes
+    amy = await _amy(rt)
+    monkeypatch.setattr(sources, "PARSERS", [])
+    guest_box.add(
+        make_email(
+            message_id="<alerte@x>",
+            sender="noreply@jobup.ch",
+            received_at=NOW,
+            offers=[("Enseignant", "École", "Bienne", "https://j/1", "J1")],
+            to="alertes+amy-fictif02@example.ch",
+        ),
+        "<alerte@x>",
+    )
+    with accounts.use(None):
+        await service.collect(rt)
+
+    monkeypatch.setattr(sources, "PARSERS", [LineParser(source=Source.JOBUP, domain="jobup.ch")])
+    # À blanc d'abord (Kevin, 2.12) : les offres trouvées, rien d'écrit.
+    with accounts.use(None):
+        preview, none = await service.reparse_all(rt, dry_run=True)
+    assert (preview.updated, preview.new_offers, none) == (1, 0, set())
+    assert [[o.title for o in offers] for _, offers in preview.preview] == [["Enseignant"]]
+    with accounts.use(amy):
+        async with rt.sessionmaker() as session:
+            assert (await session.scalar(select(Search.parse_status))) == "unrecognized"
+
+    with accounts.use(None):
+        result, touched = await service.reparse_all(rt)
+    assert (result.updated, result.new_offers) == (1, 1)
+    assert touched == {amy}
+    with accounts.use(amy):
+        async with rt.sessionmaker() as session:
+            search = await session.scalar(select(Search))
+    assert search is not None and (search.parse_status, search.new_offers_count) == ("parsed", 1)
+    assert account not in touched
+    # Relancée : rien de plus, aucun doublon.
+    with accounts.use(None):
+        again, _ = await service.reparse_all(rt)
+    assert (again.updated, again.new_offers) == (0, 0)

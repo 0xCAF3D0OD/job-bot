@@ -21,6 +21,7 @@ from jobbot.db.models import (
     AlertSetup,
     Offer,
     OfferStatus,
+    ParseStatus,
     Search,
     Setting,
     Site,
@@ -221,6 +222,10 @@ class Cell:
     status: str  # received | created | pending | todo
     received_at: datetime | None
     created_at: datetime | None
+    # « Reçue, aucune offre lue » (Kevin, 2.12) : les e-mails de cette alerte sont arrivés, mais
+    # aucun n'a donné d'offre (format inconnu de l'analyseur). None : rien reçu. L'écran garde
+    # son affichage en attendant la planche.
+    offers_read: bool | None = None
 
 
 def _received(searches: list[Search], site: str, terms: str) -> datetime | None:
@@ -230,6 +235,19 @@ def _received(searches: list[Search], site: str, terms: str) -> datetime | None:
         if row.source == site and _matches(terms, row.alert_label, row.subject):
             latest = max(latest, row.received_at) if latest else row.received_at
     return latest
+
+
+def _offers_read(searches: list[Search], site: str, terms: str) -> bool | None:
+    """Une alerte de ce site pour ces mots a-t-elle donné au moins une offre ? None : aucune
+    alerte reçue."""
+    matching = [
+        row
+        for row in searches
+        if row.source == site and _matches(terms, row.alert_label, row.subject)
+    ]
+    if not matching:
+        return None
+    return any(row.parse_status == ParseStatus.PARSED for row in matching)
 
 
 def _matches(terms: str, label: str | None, subject: str | None) -> bool:
@@ -281,6 +299,7 @@ async def cells(session: AsyncSession, search: AlertSearch, sites: list[Site]) -
                 status,
                 received,
                 created,
+                _offers_read(journal, site.slug, search.terms),
             )
         )
     return found

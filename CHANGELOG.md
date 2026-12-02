@@ -897,3 +897,7 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.683 | Mois ORP : « Objectif atteint » au lieu de « Objectif du mois atteint » (Bilan › ORP, Bilan du téléphone) | livrée |
 | 1.6.684 | Les captures d'une PR s'affichent en images dans un commentaire « Captures de la PR », tenu à jour à chaque envoi | livrée |
 | 1.6.685 | Retrait de l'ancien anneau de la note (ScoreRing et ses styles) : le carré l'a remplacé partout ; CSS commun allégé d'environ 300 octets. | livrée |
+| 1.6.686 | L'accord avant la première dictée devient un encart doux dans la zone de saisie, avec « Annuler » puis « Dicter » (planches AssistantDictee du 2.12) | livrée |
+| 1.6.687 | Les vraies « Job Alerte » de jobup sont lues : leurs offres arrivent, et « jobbot reparse » relit les alertes de tous les comptes | livrée |
+| 1.6.688 | Sans suivi ORP, Aujourd'hui, Bilan et Tes droits n'affichent plus rien de l'ORP, et le profil montre « Suivi ORP : Pas inscrit » ou « Inscrit · 10 recherches par mois ». | livrée |
+| 1.6.689 | Tuiles de score : une seule échelle (75 et + vert, 50 à 74 orange, moins de 50 gris) lue dans des jetons dédiés, fond vert sombre #1F3A2C (lot 5 du 02.12) ; paquet du lot 5 rangé dans docs/maquette/2026-12-02/. | livrée |
