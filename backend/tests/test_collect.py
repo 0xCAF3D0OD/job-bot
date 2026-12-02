@@ -605,3 +605,73 @@ async def test_reparse_corrects_offers_read_wrong(
         "Lutry",
     )
     assert await _count(collect_runtime, Offer) == 1
+
+
+async def _failed_alert(
+    runtime: Runtime, mailbox: FakeMailbox, monkeypatch: pytest.MonkeyPatch
+) -> int:
+    """Une alerte jobup dont l'analyseur lève une erreur : « Pas pu être lu »."""
+    broken = LineParser(source=Source.JOBUP, domain="jobup.ch", fail=True)
+    monkeypatch.setattr(sources, "PARSERS", [broken])
+    mailbox.add(
+        make_email(
+            message_id="<err@jobup.ch>",
+            sender="alerts@jobup.ch",
+            received_at=T0,
+            offers=[("Admin", "Acme", "Lausanne", "https://j/1", "J1")],
+        ),
+        "<err@jobup.ch>",
+    )
+    await service.collect(runtime)
+    async with runtime.sessionmaker() as session:
+        search = await session.scalar(select(Search))
+    assert search is not None and search.parse_status == "failed"
+    return search.id
+
+
+async def test_retry_reads_an_alert_in_error(
+    collect_runtime: Runtime,
+    imap_settings: Settings,
+    mailbox: FakeMailbox,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """« Réessayer » (Kevin, 2.12) : l'alerte en erreur relue avec succès prend son nouvel état ;
+    deux relectures ne créent aucun doublon."""
+    search_id = await _failed_alert(collect_runtime, mailbox, monkeypatch)
+    fixed = LineParser(source=Source.JOBUP, domain="jobup.ch", version="test-2")
+    monkeypatch.setattr(sources, "PARSERS", [fixed])
+    app = create_app(imap_settings, collect_runtime)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as api:
+        first = await api.post(f"/api/searches/{search_id}/reread")
+        assert first.status_code == 200
+        body = first.json()
+        assert (body["parse_status"], body["results_count"], body["new_offers_count"]) == (
+            "parsed",
+            1,
+            1,
+        )
+        # Déjà lue : rien à relire.
+        assert (await api.post(f"/api/searches/{search_id}/reread")).status_code == 409
+        assert (await api.post("/api/searches/999999/reread")).status_code == 404
+    # La même relecture relancée (jobbot reparse) : sans effet.
+    again = await service.reparse(collect_runtime, search_id=search_id)
+    assert (again.updated, again.new_offers) == (0, 0)
+    assert await _count(collect_runtime, Offer) == 1
+
+
+async def test_retry_keeps_an_alert_still_unreadable(
+    collect_runtime: Runtime,
+    imap_settings: Settings,
+    mailbox: FakeMailbox,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """L'échec persiste : l'alerte reste « Pas pu être lu », sans offre ; la relance ne change
+    rien."""
+    search_id = await _failed_alert(collect_runtime, mailbox, monkeypatch)
+    app = create_app(imap_settings, collect_runtime)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as api:
+        for _ in range(2):
+            reply = await api.post(f"/api/searches/{search_id}/reread")
+            assert reply.status_code == 200
+            assert (reply.json()["parse_status"], reply.json()["results_count"]) == ("failed", 0)
+    assert await _count(collect_runtime, Offer) == 0

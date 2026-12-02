@@ -2,7 +2,6 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 
-import { useCollect } from "../composables/useCollect";
 import ReceivedAlertsView from "./ReceivedAlertsView.vue";
 
 const phone = vi.hoisted(() => ({ value: false }));
@@ -131,41 +130,49 @@ describe("Alertes reçues, ordinateur (AlertesRecuesOrdinateur)", () => {
     expect(wrapper.find("[data-test=received-detail]").exists()).toBe(false);
   });
 
-  it("« Réessayer » relance la relecture de Réglages, puis recharge la liste", async () => {
+  it("« Réessayer » relit l'alerte : « Relecture… » désactivé, puis la ligne prend son nouvel état", async () => {
     mockApi(rows([{ parse_status: "failed", results_count: 0, new_offers_count: 0 }]));
-    POST.mockResolvedValue({ data: { examined: 1, updated: 1, new_offers: 2 } });
+    let answer: (value: unknown) => void = () => {};
+    POST.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     const wrapper = await mountView();
-    const before = GET.mock.calls.filter(([path]) => path === "/api/searches").length;
+    await wrapper.find("[data-test=received-retry]").trigger("click");
+    const busy = wrapper.find("[data-test=received-retry]");
+    expect(busy.text()).toBe("Relecture…");
+    expect(busy.attributes("disabled")).toBeDefined();
+    expect(POST).toHaveBeenCalledWith("/api/searches/{search_id}/reread", { params: { path: { search_id: 1 } } });
+    answer({ data: { ...search, id: 1, parse_status: "parsed", results_count: 3, new_offers_count: 2 } });
+    await flushPromises();
+    const line = wrapper.find("[data-test=received-row]");
+    expect(line.find("[data-test=received-state]").text()).toBe("Lu");
+    expect(line.find("[data-test=received-offers]").text()).toBe("3");
+    expect(wrapper.find("[data-test=received-retry]").exists()).toBe(false);
+    expect(wrapper.text()).not.toContain("Toujours illisible");
+  });
+
+  it("l'échec persiste : la ligne reste « Pas pu être lu » et la barre noire dit « Toujours illisible »", async () => {
+    mockApi(rows([{ parse_status: "unrecognized", results_count: 0, new_offers_count: 0 }]));
+    POST.mockResolvedValue({ data: { ...search, id: 1, parse_status: "unrecognized", results_count: 0, new_offers_count: 0 } });
+    const wrapper = await mountView();
     await wrapper.find("[data-test=received-retry]").trigger("click");
     await flushPromises();
-    expect(POST).toHaveBeenCalledWith("/api/sites/reread");
-    expect(GET.mock.calls.filter(([path]) => path === "/api/searches").length).toBe(before + 1);
-    expect(wrapper.text()).toContain("1 alerte relue, 2 nouvelles offres.");
+    expect(wrapper.find("[data-test=received-state]").text()).toBe("Pas pu être lu");
+    expect(wrapper.find("[data-test=received-retry]").text()).toBe("Réessayer");
+    expect(wrapper.text()).toContain("Toujours illisible");
+  });
+
+  it("ni filtres ni « Collecter maintenant » (Kevin, 2.12)", async () => {
+    mockApi();
+    const wrapper = await mountView();
+    expect(wrapper.find("[data-test=filter-source]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=filter-status]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=collect]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=received-more]").exists()).toBe(false);
   });
 
   it("les recommandations hors métier, comptées à part (docs/116 §3)", async () => {
     mockApi(rows([{ off_topic_count: 4 }]));
     const wrapper = await mountView();
     expect(wrapper.find("[data-test=off-topic]").text()).toBe("(+ 4 hors métier, écartées)");
-  });
-
-  it("garde les filtres de l'ancien journal et les transmet à l'API (point 7)", async () => {
-    mockApi();
-    const wrapper = await mountView();
-    await wrapper.find("[data-test=filter-source]").setValue("indeed");
-    await flushPromises();
-    const lastCall = GET.mock.calls.filter(([path]) => path === "/api/searches").at(-1);
-    expect(lastCall?.[1]).toMatchObject({ params: { query: { source: "indeed", offset: 0 } } });
-  });
-
-  it("garde « Collecter maintenant »", async () => {
-    mockApi();
-    POST.mockResolvedValue({ response: { status: 202 }, data: { result: "queued" } });
-    const wrapper = await mountView();
-    await wrapper.find("[data-test=collect]").trigger("click");
-    await flushPromises();
-    expect(POST).toHaveBeenCalledWith("/api/alerts/refresh");
-    expect(useCollect().message.value).toContain("Collecte lancée");
   });
 
   it("« Afficher plus (n) » charge la suite sur place et met le focus sur la première alerte ajoutée", async () => {

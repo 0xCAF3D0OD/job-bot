@@ -585,8 +585,11 @@ async def reparse(
     source: str | None = None,
     parse_status: ParseStatus | None = None,
     dry_run: bool = False,
+    search_id: int | None = None,
 ) -> ReparseResult:
     """Réanalyse les copies brutes stockées, sans retourner dans la boîte.
+
+    `search_id` : une seule alerte (« Réessayer » d'Alertes reçues, Kevin 2.12), mêmes garde-fous.
 
     Ne touche que les alertes dont le résultat change : analyseur nouveau ou corrigé
     (version différente), ou alerte jusqu'ici non reconnue ou en échec. Les offres déjà
@@ -607,6 +610,8 @@ async def reparse(
         query = query.where(Search.source == source)
     if parse_status is not None:
         query = query.where(Search.parse_status == parse_status)
+    if search_id is not None:
+        query = query.where(Search.id == search_id)
     async with runtime.sessionmaker() as session:
         ids = list(await session.scalars(query))
 

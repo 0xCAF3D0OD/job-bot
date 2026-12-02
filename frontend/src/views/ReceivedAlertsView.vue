@@ -1,29 +1,26 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
 
-import { api, type ParseStatus, type Search, type SearchDetail as Detail, type Source } from "../api/client";
+import { api, type Search, type SearchDetail as Detail } from "../api/client";
 import AppIcon from "../components/AppIcon.vue";
-import AppToast from "../components/AppToast.vue";
-import BusyButton from "../components/BusyButton.vue";
 import SearchDetail from "../components/SearchDetail.vue";
 import ShowMore from "../components/ShowMore.vue";
-import { useCollect } from "../composables/useCollect";
 import { usePageReady } from "../composables/usePageTransition";
 import { usePhone } from "../composables/usePhone";
-import { dayGroup, receivedAt, receivedOn } from "../dates";
-import { parseStatusLabel, plural, SITE_NAMES, sourceLabel } from "../format";
+import { UNDO_MS } from "../composables/useUndo";
+import { dayGroup } from "../dates";
+import { receivedAt, receivedOn } from "../receivedDates";
+import { plural, sourceLabel } from "../format";
 
 // Alertes reçues (planches AlertesRecues et AlertesRecuesOrdinateur du lot 6, Kevin 02.12.2026,
 // docs/decisions/2026-12-02-1630-alertes-recues.md) : une page ouverte depuis Mes alertes e-mail. Téléphone : les
 // alertes par groupe (« Cette semaine », « Plus tôt »), une ligne par e-mail avec ce que jobA1 en a lu. Ordinateur :
 // le tableau Site, Reçue le, Offres, Nouvelles, État. Le chevron › ouvre le détail de l'ancien journal (point 5).
-// Gardés de l'ancien journal, hors planche, en attendant la décision de Kevin (point 7) : les filtres Site et Analyse,
-// « Collecter maintenant », le nombre d'alertes et « Afficher plus ».
+// Décisions de Kevin à la relecture (docs/decisions/2026-12-02-2100-relecture-erreurs.md) : ni filtres ni
+// « Collecter maintenant » ; « Afficher plus » seulement au bas de la liste (sous « Plus tôt »), s'il reste des alertes.
 const PAGE_SIZE = 10;
 
 const { phone } = usePhone();
-const source = ref<Source | "">("");
-const parseStatus = ref<ParseStatus | "">("");
 const items = ref<Search[]>([]);
 const total = ref(0);
 const loading = ref(false);
@@ -32,8 +29,7 @@ const failed = ref(false);
 const opened = ref<Detail | null>(null);
 // L'adresse de chaque site (« Ouvrir jobup ↗ »), lue dans les sites suivis.
 const siteUrls = ref<Record<string, string>>({});
-const { running: collecting, collectNow } = useCollect();
-usePageReady("received-alerts", () => loaded.value);
+usePageReady("alerts", () => loaded.value);
 
 async function load(append = false): Promise<void> {
   loading.value = true;
@@ -42,8 +38,6 @@ async function load(append = false): Promise<void> {
     const { data } = await api.GET("/api/searches", {
       params: {
         query: {
-          source: source.value || undefined,
-          parse_status: parseStatus.value || undefined,
           limit: PAGE_SIZE,
           offset: append ? items.value.length : 0,
         },
@@ -84,22 +78,37 @@ async function toggle(search: Search): Promise<void> {
   opened.value = data ?? null;
 }
 
-// « Réessayer » relance la relecture de Réglages (point 3) : les alertes non reconnues sont relues, puis la liste
-// se recharge. Le résultat, dans la bulle habituelle, avec les mots de Réglages.
-const rereading = ref(false);
+// « Réessayer » relit cette alerte (Kevin, 02.12.2026 : la relecture de `jobbot reparse`, alertes en erreur comprises).
+// Pendant la relecture, « Relecture… », désactivé ; ensuite la ligne prend son nouvel état ; encore illisible, la
+// barre noire « Toujours illisible ».
+const rereading = ref<number | null>(null);
+// La barre noire des bandeaux (undo-toast, comme la fin de « Collecter maintenant » sur Offres) : 6 s, arrêtée sous la
+// souris ou le focus.
 const toast = ref("");
-async function reread(): Promise<void> {
-  if (rereading.value) return;
-  rereading.value = true;
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
+function holdToast(hold: boolean): void {
+  clearTimeout(toastTimer);
+  if (!hold) toastTimer = setTimeout(() => (toast.value = ""), UNDO_MS);
+}
+function showToast(text: string): void {
+  toast.value = text;
+  holdToast(false);
+}
+onUnmounted(() => clearTimeout(toastTimer));
+async function reread(search: Search): Promise<void> {
+  if (rereading.value !== null) return;
+  rereading.value = search.id;
   try {
-    const { data } = await api.POST("/api/sites/reread");
-    toast.value = data
-      ? `${plural(data.updated, "alerte relue", "alertes relues")}, ${plural(data.new_offers, "nouvelle offre", "nouvelles offres", "aucune nouvelle offre")}.`
-      : "La relecture a échoué.";
-    opened.value = null;
-    await load();
+    const { data } = await api.POST("/api/searches/{search_id}/reread", { params: { path: { search_id: search.id } } });
+    if (!data) {
+      // Déjà lue ailleurs (409) ou serveur injoignable : la liste montre l'état réel.
+      await load();
+      return;
+    }
+    items.value = items.value.map((item) => (item.id === data.id ? data : item));
+    if (state(data) === "unreadable") showToast("Toujours illisible");
   } finally {
-    rereading.value = false;
+    rereading.value = null;
   }
 }
 
@@ -134,10 +143,6 @@ const groups = computed(() => {
   return [...found].map(([name, rows]) => ({ name, rows }));
 });
 
-watch([source, parseStatus], () => {
-  opened.value = null;
-  void load();
-});
 onMounted(() => {
   void load();
   void loadSites();
@@ -174,55 +179,6 @@ onMounted(() => {
       </RouterLink>
       <h1>Alertes reçues</h1>
     </header>
-
-    <!-- Hors planche, gardé de l'ancien journal (point 7) : les filtres et « Collecter maintenant ». -->
-    <div
-      class="toolbar received-toolbar"
-      data-test="received-toolbar"
-    >
-      <div class="filters">
-        <label>
-          Site
-          <select
-            v-model="source"
-            class="field-compact"
-            data-test="filter-source"
-          >
-            <option value="">Tous</option>
-            <option
-              v-for="(label, key) in SITE_NAMES"
-              :key="key"
-              :value="key"
-            >{{ label }}</option>
-          </select>
-        </label>
-        <label>
-          Analyse
-          <select
-            v-model="parseStatus"
-            class="field-compact"
-            data-test="filter-status"
-          >
-            <option value="">Toutes</option>
-            <option
-              v-for="(label, key) in parseStatusLabel"
-              :key="key"
-              :value="key"
-            >{{ label }}</option>
-          </select>
-        </label>
-        <span class="count">{{ plural(total, "alerte", "alertes") }}</span>
-      </div>
-      <BusyButton
-        class="secondary small"
-        :busy="collecting"
-        busy-label="Collecte…"
-        data-test="collect"
-        @click="collectNow"
-      >
-        Collecter maintenant
-      </BusyButton>
-    </div>
 
     <p
       v-if="failed"
@@ -386,11 +342,11 @@ onMounted(() => {
                   v-if="state(item) === 'unreadable'"
                   type="button"
                   class="received-action"
-                  :aria-busy="rereading"
+                  :disabled="rereading === item.id"
                   data-test="received-retry"
-                  @click="reread"
+                  @click="reread(item)"
                 >
-                  Réessayer
+                  {{ rereading === item.id ? "Relecture…" : "Réessayer" }}
                 </button>
                 <a
                   v-else-if="state(item) === 'empty' && siteUrls[item.source]"
@@ -437,25 +393,29 @@ onMounted(() => {
       test-id="received-more"
       @update:model-value="more"
     />
-    <AppToast
+    <div
       v-if="toast"
-      :message="toast"
-      @close="toast = ''"
-    />
+      class="toast undo-toast"
+      role="status"
+      data-test="received-toast"
+      @mouseenter="holdToast(true)"
+      @mouseleave="holdToast(false)"
+      @focusin="holdToast(true)"
+      @focusout="holdToast(false)"
+    >
+      <span>{{ toast }}</span>
+    </div>
   </section>
 </template>
 
 <style>
 /* Alertes reçues : valeurs du HTML des planches AlertesRecues et AlertesRecuesOrdinateur (lot 6, 02.12.2026). */
 .received-page { --rec-2: 2px; --rec-3: 3px; --rec-10: 10px; --rec-13: 0.8125rem; --rec-14: 14px; --rec-15: 0.9375rem; --rec-18: 18px; --rec-19: 19px; --rec-20: 20px; --rec-22: 22px; --rec-56: 56px; --rec-64: 64px; --rec-24: 24px; --rec-28: 28px; --rec-pill: 13px; }
-.received-page .received-toolbar { margin: 0; }
-.received-page .received-toolbar .count { display: flex; align-items: center; min-height: var(--target-min); }
 
 /* Téléphone : retour de 44 px et titre de 22 ; titres de groupe de 18 ; cartes à 16 px des bords. */
 .jobs-band > .jobs-body.received-phone { display: flex; flex-direction: column; gap: var(--space-3); padding: 0 var(--space-4) var(--space-6); }
 .received-head-phone { min-height: 52px; margin-left: calc(-1 * var(--rec-10)); }
 .received-head-phone h1 { font-size: var(--rec-22); line-height: var(--rec-28); }
-.received-phone .received-toolbar { padding: 0 var(--space-1); }
 .received-groups { display: flex; flex-direction: column; }
 .received-group { margin: var(--rec-22) var(--space-1) var(--rec-10); font-size: var(--font-title); line-height: var(--rec-24); font-weight: var(--weight-heavy); }
 .received-group:first-child { margin-top: var(--space-2); }
@@ -485,6 +445,7 @@ onMounted(() => {
 .received-pill { display: inline-flex; padding: var(--rec-3) var(--rec-10); border-radius: var(--rec-pill); background: var(--neutral-soft); color: var(--text-secondary); font-size: var(--rec-13); font-weight: var(--weight-bold); white-space: nowrap; }
 .received-pill.danger { background: var(--danger-soft); color: var(--danger); }
 .received-action { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--target-min); padding: 0 var(--space-1); border: 0; background: transparent; color: var(--primary-text); font: inherit; font-size: var(--rec-15); font-weight: var(--weight-bold); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.received-action:disabled { cursor: default; color: var(--text-secondary); }
 .received-action .icon { width: var(--rec-14); height: var(--rec-14); }
 .received-open { display: inline-flex; align-items: center; justify-content: center; width: var(--target-min); height: var(--target-min); border: 0; background: transparent; color: var(--text-secondary); cursor: pointer; }
 .received-open .icon { width: var(--rec-18); height: var(--rec-18); }

@@ -106,24 +106,6 @@ export function dayGroup(value: string | Date, now: Date = new Date()): string {
   return days < 7 ? "Cette semaine" : "Plus tôt";
 }
 
-/** Une alerte reçue, sur téléphone (planche AlertesRecues, 02.12.2026) : « Aujourd’hui, 7 h 12 », « Hier, 18 h 05 »,
- * sinon le jour : « Lundi 16 nov. » (avec l'année, une autre année). */
-export function receivedOn(value: string | Date, now: Date = new Date()): string {
-  const date = toDate(value);
-  const days = calendarDays(date, now);
-  if (days <= 0) return `Aujourd’hui, ${timeOfDay(date)}`;
-  if (days === 1) return `Hier, ${timeOfDay(date)}`;
-  const options = { weekday: "long", day: "numeric", month: "short", timeZone: ZONE } as const;
-  const text = clean(dateFormat(zoned(date).year === zoned(now).year ? options : { ...options, year: "numeric" }).format(date)).replace(",", "");
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-/** Une alerte reçue, sur ordinateur (planche AlertesRecuesOrdinateur) : « 18 nov., 7 h 12 », toujours la date. */
-export function receivedAt(value: string | Date, now: Date = new Date()): string {
-  const date = toDate(value);
-  return `${clean((zoned(date).year === zoned(now).year ? dayMonth : dayMonthYear)().format(date))}, ${timeOfDay(date)}`;
-}
-
 /** L'heure d'une notification, à droite de son titre : « 9 h 12 » aujourd'hui, « Hier », sinon « 30 oct. ». */
 export function timeInList(value: string | Date, now: Date = new Date()): string {
   const days = calendarDays(toDate(value), now);

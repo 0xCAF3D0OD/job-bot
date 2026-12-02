@@ -3698,6 +3698,52 @@
         }
       }
     },
+    "/api/searches/{search_id}/reread": {
+      "post": {
+        "tags": [
+          "collect"
+        ],
+        "summary": "Reread Search",
+        "description": "« Réessayer » (Kevin, 02.12.2026, docs/decisions/2026-12-02-2100-relecture-erreurs.md) :\nrelit une alerte « Pas pu être lu » avec la relecture de `jobbot reparse`. Sans doublon, sans\neffet si on la relance, hors de la limite de la personne (lecture d'alerte, comme la\ncollecte). Renvoie l'alerte dans son nouvel état ; encore illisible, elle reste telle quelle.",
+        "operationId": "rereadSearch",
+        "parameters": [
+          {
+            "name": "search_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Search Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "l'alerte a déjà été lue"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/searches/{search_id}": {
       "get": {
         "tags": [
