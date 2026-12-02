@@ -1,8 +1,8 @@
 """Le responsable du traitement et le contact affiché, séparés (décision de Kevin du 2.12.2026,
 11 h 50)
 
-Revision ID: 0101
-Revises: 0100
+Revision ID: 0102
+Revises: 0101
 Create Date: 2026-12-02
 
 Les mentions de la page « Protection des données » tenaient dans un seul texte, la clé
@@ -25,8 +25,8 @@ from collections.abc import Sequence
 
 from alembic import op
 
-revision: str = "0101"
-down_revision: str | None = "0100"
+revision: str = "0102"
+down_revision: str | None = "0101"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

@@ -240,8 +240,8 @@ async def test_privacy_responsable_required(mentions: Runtime, body: dict[str, s
 
 
 async def test_migration_copies_the_old_text_into_both_fields(mentions: Runtime) -> None:
-    """0101 : le texte unique est recopié dans les deux clés ; relancée, la copie ne change rien."""
-    migration = importlib.import_module("jobbot.db.migrations.versions.0101_responsable_traitement")
+    """0102 : le texte unique est recopié dans les deux clés ; relancée, la copie ne change rien."""
+    migration = importlib.import_module("jobbot.db.migrations.versions.0102_responsable_traitement")
     async with mentions.engine.begin() as conn:
         await conn.execute(text("DELETE FROM platform_settings"))
         await conn.execute(

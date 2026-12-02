@@ -45,7 +45,7 @@ LEFT_OUT = {"user_id", "token_hash"}
 # Les mentions de la page « Protection des données » (décision de Kevin du 2.12.2026, 11 h 50) :
 # le responsable du traitement (nLPD art. 19 al. 2 : nom et adresse de contact, obligatoire) et le
 # contact affiché dans l'aide et les liens « Une question » (facultatif : sinon le responsable).
-# L'ancienne clé « privacy_contact » n'est plus lue ; la migration 0101 l'a recopiée dans les deux.
+# L'ancienne clé « privacy_contact » n'est plus lue ; la migration 0102 l'a recopiée dans les deux.
 RESPONSABLE_KEY = "responsable_traitement"
 CONTACT_KEY = "contact_affiche"
 
