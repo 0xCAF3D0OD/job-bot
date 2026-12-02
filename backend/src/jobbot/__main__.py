@@ -239,7 +239,8 @@ def cmd_reparse(args: argparse.Namespace) -> int:
                     f"compte {account} : "
                     f"{plural(result.updated, 'alerte relue', 'alertes relues')}, "
                     f"{plural(result.found, 'offre trouvée', 'offres trouvées')}, "
-                    f"{plural(result.already, 'déjà présente', 'déjà présentes')}"
+                    f"{plural(result.already, 'déjà présente', 'déjà présentes')}, "
+                    f"{plural(result.corrected, 'à corriger', 'à corriger')}"
                 )
             updated = sum(r.updated for r in results.values())
             examined = sum(r.examined for r in results.values())
@@ -258,9 +259,11 @@ def cmd_reparse(args: argparse.Namespace) -> int:
                 with accounts.use(account):
                     await execute(runtime, FILTER_JOB)
             new = sum(r.new_offers for r in results.values())
+            corrected = sum(r.corrected for r in results.values())
             print(
                 f"Appliqué : {plural(updated, 'alerte relue', 'alertes relues')}, "
                 f"{plural(new, 'nouvelle offre', 'nouvelles offres')}, "
+                f"{plural(corrected, 'offre corrigée', 'offres corrigées')}, "
                 f"{plural(len(touched), 'compte filtré', 'comptes filtrés')}, "
                 f"{plural(missing, 'copie manquante', 'copies manquantes')}."
             )
