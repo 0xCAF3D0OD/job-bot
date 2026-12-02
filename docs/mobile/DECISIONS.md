@@ -1815,6 +1815,35 @@ pour l'ORP), et non le formulaire « Ajouter une offre » dessiné dans le lot 3
 
 La planche corrigée vient du lot 4 (jobA1_maquette_2026-12-02_lot4) et remplace celle du lot 3 dans docs/maquette/2026-12-02/.
 
+## Compte changé dans un autre onglet (Kevin, 2.12.2026)
+
+Décision de Kevin du 2.12.2026 (bug 7 de l'audit de l'onboarding du 1.12 ; planches AccueilCompteChange et
+AujourdhuiOrdinateurCompteChange du lot 3, docs/maquette/2026-12-02/). Les quatre points de l'annonce sont validés,
+avec ces ajouts.
+
+A. Protection côté serveur. Chaque écriture de l'application envoie, dans l'en-tête `X-JobA1-Compte`, l'identifiant
+   opaque du compte affiché par l'onglet (donné par /api/auth/me). S'il diffère du compte connecté, le serveur
+   répond 409 « compte_change », rien n'est écrit, et l'onglet montre sa barre.
+   - Une écriture sans identifiant passe encore pendant 14 jours après la mise en production, pour l'application
+     web. Mise en production prévue le 3.12.2026, donc l'identifiant devient obligatoire le **17.12.2026**
+     (`jobbot.auth.tabs.REQUIRED_FROM`). Si la mise en production a lieu plus tard, la date avance d'autant.
+   - L'extension garde l'exception jusqu'à sa prochaine version, qui enverra aussi l'identifiant.
+   - Deux totaux par jour, sans donnée personnelle : les écritures sans identifiant et les refus 409. Ils
+     s'affichent dans Administration › Plateforme, sous « Sauvegardes », sur une ligne « Onglets désynchronisés »
+     du même style que « Dépense du mois ». Pas de nouveau tableau.
+   - La PR cite C-1, C-2 et R-1 et contient le test Léa / Antonio, plus un test « identifiant absent après la
+     date de fin → 409 ».
+B. Signal entre onglets : BroadcastChannel, avec l'événement « storage » en secours. Le message ne porte que le
+   type d'événement (connexion, déconnexion), aucune donnée du compte. L'onglet relit /api/auth/me et compare.
+C. Textes de la barre :
+   - compte changé : « Ton compte a changé dans un autre onglet. » · « Recharger » ;
+   - déconnexion : « Tu t'es déconnecté dans un autre onglet. » · « Se reconnecter ».
+   role="alert", sans prendre le focus, atteignable au clavier. Elle reste jusqu'au rechargement, et jamais en même
+   temps qu'un autre message.
+D. Saisie en cours : les enregistrements sont bloqués, le texte tapé reste affiché et n'est jamais effacé.
+
+La page Administration est en refonte dans un autre fil : la ligne est posée sur la page telle qu'elle est sur main.
+
 ## Fin des premiers pas : code expiré dans la pile, Accueil après l'alerte, reprise après « Passer » (Kevin, 2.12.2026, 11 h 25)
 
 Paquet jobA1_maquette_2026-12-02_lot4, repris dans jobA1_maquette_2026-12-02_alerte_pile_complet (docs/maquette/2026-12-02/alerte-pile/, lire LISEZMOI.md d'abord).
@@ -1954,3 +1983,10 @@ Ajouts de Kevin :
 - Contact affiché vide : « Non renseigné » en gris (#596070, sombre #ABA398) à la place de la valeur.
 - Échec d'enregistrement : le message d'erreur sous la ligne, comme les autres réglages de la page.
 - Texte trop long : coupé par « … », avec le texte complet dans title et dans le champ en édition.
+
+## Offres vides : titre de CandidaturesVideAlertes et retour de « Collecter maintenant » (Kevin, 2.12.2026, 16 h 10)
+
+- L'écran « alertes créées, aucune offre » est la planche CandidaturesVideAlertes (paquet du 2.12, version 3), pas un état de CandidaturesVide.
+- Titre sans pastille, avec l'heure de la prochaine collecte : « Tes offres arrivent ce soir à 18 h » ou « à 18 h » le jour même, jamais « aujourd'hui à … » (deux lignes à 390 px) ; « demain à 7 h » le lendemain. Heure inconnue : « Tes offres arrivent bientôt », jamais d'heure inventée. Le titre tient sur une ligne à 390 px (« bientôt », « ce soir à 18 h », « demain à 23 h »).
+- « Voir mes alertes » est retiré de cet écran : doublon avec l'en-tête.
+- « Collecter maintenant » : pendant la collecte, le bouton dit « Collecte en cours… » et il est désactivé (aria-busy, annonce aux lecteurs d'écran) ; si des offres arrivent, la liste se remplit, sans message ; aucune offre : barre noire « Aucune nouvelle offre pour l'instant » ; échec : barre noire « La collecte n'a pas abouti » avec « Réessayer ». Même composant que les autres barres noires.
