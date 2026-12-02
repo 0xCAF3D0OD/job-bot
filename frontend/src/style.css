@@ -3362,10 +3362,11 @@ main:focus { outline: none; }
   .segmented > :is(a, button) { transition: none; }
 }
 /* Apparence dans la ligne (planches ReglagesOrdinateur et ReglagesOrdinateurSombre du 2.12, décision de Kevin du
-   2.12, point 3) : « Clair / Sombre / Auto » à la place du menu. Rail --surface-muted de 3 px, rayon 12, 2 px entre les
-   choix ; choix de 36 px, 0 14 px, rayon 9, 14 px ; l'actif sur --segment-on-bg (blanc, sombre #3A342D), sans bord,
-   ombre légère, texte --text gras ; les autres --text-tertiary demi-gras. */
-.segmented.appearance-switch { --seg-pad: 3px; --seg-r: 12px; --seg-gap: 2px; --seg-h: 36px; --seg-pad-x: 14px; --seg-in-r: 9px; flex: none; flex-wrap: nowrap; gap: var(--seg-gap); padding: var(--seg-pad); border-radius: var(--seg-r); }
+   2.12, point 3) : « Clair / Sombre / Auto » à la place du menu. Rail --surface-muted, rayon 12 ; choix de 36 px,
+   14 px, rayon concentrique ; l'actif sur --segment-on-bg (blanc, sombre #3A342D), sans bord, ombre légère, texte
+   --text gras ; les autres --text-tertiary demi-gras. Mesures ramenées à la grille de 4 (audit-grille) : rail de 4 px
+   au lieu de 3, aucun écart au lieu de 2, choix de 0 16 px au lieu de 0 14 (même largeur à 4 px près). */
+.segmented.appearance-switch { --seg-pad: 4px; --seg-r: 12px; --seg-gap: 0; --seg-h: 36px; --seg-pad-x: 16px; --seg-in-r: 8px; flex: none; flex-wrap: nowrap; gap: var(--seg-gap); padding: var(--seg-pad); border-radius: var(--seg-r); }
 .segmented.appearance-switch > button { min-height: var(--seg-h); padding: 0 var(--seg-pad-x); border: 0; border-radius: var(--seg-in-r); font-size: var(--font-small); }
 .segmented.appearance-switch > button[aria-checked="true"] { background: var(--segment-on-bg); box-shadow: 0 1px 2px var(--segment-on-shadow); }
 
