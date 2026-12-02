@@ -8,7 +8,8 @@ Create Date: 2026-12-02
 - `documents.replaces_id` : le CV que ce nouveau document remplacera quand sa lecture aura
   réussi. Tant que la lecture n'a pas réussi, l'ancien document reste entier ; si elle échoue,
   le nouveau est retiré et rien ne change. Vide une fois le remplacement fait. Même compte que
-  le document (RLS de `documents`) ; l'ancien effacé, la colonne repasse à NULL.
+  le document : la clé comprend le compte (docs/78 §3.3), la base refuse un document d'un
+  autre compte ; l'ancien effacé, la colonne seule repasse à NULL.
 
 Retour arrière : la colonne est retirée ; un remplacement en attente n'aura pas lieu, les deux
 documents restent.
@@ -26,14 +27,11 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    op.add_column(
-        "documents",
-        sa.Column(
-            "replaces_id",
-            sa.BigInteger(),
-            sa.ForeignKey("documents.id", ondelete="SET NULL"),
-            nullable=True,
-        ),
+    op.add_column("documents", sa.Column("replaces_id", sa.BigInteger(), nullable=True))
+    op.execute(
+        "alter table documents add constraint documents_replaces_id_fkey "
+        "foreign key (user_id, replaces_id) references documents (user_id, id) "
+        "on delete set null (replaces_id)"
     )
 
 
