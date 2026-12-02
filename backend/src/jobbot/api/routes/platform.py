@@ -16,10 +16,18 @@ from sqlalchemy import delete, func, select, text, update
 from jobbot import accounts, backup, platform
 from jobbot.api.deletions import record_deletion
 from jobbot.api.owner import require_owner
-from jobbot.auth import links, signup
+from jobbot.auth import links, signup, tabs
 from jobbot.auth.service import end_all_sessions
 from jobbot.db.base import connected_as_admin
-from jobbot.db.models import AccountLink, CalendarToken, ExtensionToken, PartnerLink, User
+from jobbot.db.models import (
+    AccountLink,
+    CalendarToken,
+    ExtensionToken,
+    PartnerLink,
+    UsageCount,
+    User,
+)
+from jobbot.followups.service import local_today
 from jobbot.log import get_logger
 from jobbot.runtime import Runtime
 
@@ -112,6 +120,13 @@ MILESTONE_COLUMNS = (
 )
 
 
+class TabsOut(BaseModel):
+    """« Onglets désynchronisés » (bug 7) : les totaux du jour, tous comptes confondus."""
+
+    missing: int = 0
+    refused: int = 0
+
+
 class PlatformOut(BaseModel):
     # Les comptes acceptés ; les demandes en attente sont à part.
     accounts: list[AccountOut]
@@ -125,6 +140,7 @@ class PlatformOut(BaseModel):
     # L'API se connecte à la base en administrateur (docs/78 §3.1) : à corriger dans les réglages.
     database_admin: bool = False
     backup: BackupOut | None = None
+    tabs: TabsOut = TabsOut()
     first_steps: FirstStepsStats | None = None
     milestones: list[MilestonesOut] = []
     # Un test utilisateurs en cours : les dates s'enregistrent (gardées jusqu'à sa fin).
@@ -196,6 +212,13 @@ async def get_platform(request: Request) -> PlatformOut:
         spend = await session.scalar(select(func.platform_month_spend(start))) or 0
         database_admin = await connected_as_admin(session)
         saved_status = await platform.get(session, backup.STATUS_KEY, {})
+        tab_rows = await session.execute(
+            select(UsageCount.event, UsageCount.count).where(
+                UsageCount.day == local_today(),
+                UsageCount.event.in_([tabs.MISSING, tabs.REFUSED]),
+            )
+        )
+        tab_counts = {str(event): int(amount) for event, amount in tab_rows.all()}
         progress = list(
             await session.execute(
                 text("select created_at, reached, first_sent_at from first_steps_progress(:since)"),
@@ -248,6 +271,9 @@ async def get_platform(request: Request) -> PlatformOut:
         auth_enabled=runtime.settings.auth_enabled,
         database_admin=database_admin,
         backup=_backup(runtime, saved_status if isinstance(saved_status, dict) else {}),
+        tabs=TabsOut(
+            missing=tab_counts.get(tabs.MISSING, 0), refused=tab_counts.get(tabs.REFUSED, 0)
+        ),
         first_steps=FirstStepsStats(
             accounts=len(progress),
             sent_within_week=sum(
