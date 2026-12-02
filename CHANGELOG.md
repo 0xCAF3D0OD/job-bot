@@ -911,3 +911,4 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.697 | Remplacer un CV demande d'abord confirmation : une feuille sur téléphone, une fenêtre sur ordinateur, avec le nom du nouveau fichier. | livrée |
 | 1.6.698 | Alertes : adresse d'invité sans « + » (nom-code@joba1.ch), pour Indeed ; tout e-mail sans code connu est retiré de la boîte des invités, seul un compteur par jour reste | livrée, pas encore activée : catch-all Infomaniak puis JOBBOT_ALERT_DOMAIN=joba1.ch, après confirmation de Kevin |
 | 1.6.699 | Premiers pas sur ordinateur : l'en-tête montre les étapes en points reliés, un seul composant pour tous les écrans ; le profil affiche « Étape 1 sur 4 » | livrée |
+| 1.6.700 | Quand les critères changent après une première alerte, la page Alertes le dit et « Mettre à jour » refait les recherches proposées sans toucher aux alertes créées. | livrée |
