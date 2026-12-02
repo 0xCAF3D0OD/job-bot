@@ -915,3 +915,4 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.701 | Le responsable du traitement et le contact affiché sont deux champs séparés, modifiables dans Administration › Plateforme | livrée |
 | 1.6.702 | L'alerte jobup des premiers pas en pile de 3 étapes, barre à points, code expiré, Accueil « C'est prêt » et reprise à l'étape gardée | livrée |
 | 1.6.703 | Remplacer son CV efface l’ancien après la lecture réussie du nouveau, garde ses ajouts et refait la note des offres. | livrée |
+| 1.6.704 | Les alertes jobup à tiret (« - Titre, Entreprise, Lieu ») sont lues sans tiret ni décalage ; « jobbot reparse » corrige les offres déjà créées de travers | livrée |
