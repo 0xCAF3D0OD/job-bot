@@ -78,12 +78,12 @@ describe("cityOnly et remoteText court (cartes du téléphone)", () => {
 });
 
 describe("L’échéance ORP en toutes lettres (MODIFICATIONS du 9 novembre, §11)", () => {
-  it("celle du serveur, sinon le 5 du mois suivant ; « Objectif du mois atteint » une fois tenu", () => {
+  it("celle du serveur, sinon le 5 du mois suivant ; « Objectif atteint » une fois tenu", () => {
     expect(orpDueDay("2026-11")).toBe("5 décembre");
     expect(orpDueDay("2026-12")).toBe("5 janvier");
     expect(orpDueDay("2026-11", "2026-12-07")).toBe("7 décembre");
     expect(orpLeftLine(4, 13, "2026-11", "2026-12-07")).toBe("Encore 9 d’ici le 7 décembre");
-    expect(orpLeftLine(13, 13, "2026-11")).toBe("Objectif du mois atteint");
+    expect(orpLeftLine(13, 13, "2026-11")).toBe("Objectif atteint");
     expect(orpChannel("Électronique")).toBe("formulaire en ligne");
     expect(orpChannel("LinkedIn")).toBe("LinkedIn");
   });
