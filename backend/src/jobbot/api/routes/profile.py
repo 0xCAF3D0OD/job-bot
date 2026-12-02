@@ -26,7 +26,7 @@ from jobbot.core.extract import (
 from jobbot.db.models import ChunkKind, Document, ProfileChunk
 from jobbot.llm import proposals
 from jobbot.log import get_logger
-from jobbot.profile import reading
+from jobbot.profile import reading, replace
 from jobbot.runtime import Runtime
 from jobbot.worker.queue import enqueue
 from jobbot.worker.tasks.cv_read import CV_READ_JOB
@@ -54,6 +54,8 @@ class DocumentOut(BaseModel):
     read_state: str | None = None
     read_at: datetime | None = None
     found: dict[str, int] | None = None
+    # « Remplacer ton CV ? » (bug 8) : le CV que celui-ci remplacera quand sa lecture aura réussi.
+    replaces_id: int | None = None
 
 
 def _document_out(
@@ -157,11 +159,18 @@ async def list_documents(request: Request) -> list[DocumentOut]:
         200: {"description": "Document déjà déposé : le même, remis en tête", "model": DocumentOut},
         409: {"description": "Document déjà déposé"},
         415: {"description": "Refusé"},
+        422: {"description": "Nouveau CV sans texte lisible : l'ancien est gardé"},
     },
 )
 async def upload_document(
-    request: Request, response: Response, file: Annotated[UploadFile, File()]
+    request: Request,
+    response: Response,
+    file: Annotated[UploadFile, File()],
+    replaces: int | None = None,
 ) -> DocumentOut:
+    """`replaces` : « Remplacer ton CV ? » (bug 8). Le nouveau CV est lu tout de suite ; l'ancien
+    n'est effacé qu'après cette lecture réussie (`profile/replace.py`). Un nouveau CV sans texte
+    lisible est refusé et rien ne change."""
     runtime = _runtime(request)
     data = await file.read(MAX_SIZE + 1)
     filename = (file.filename or "document").rsplit("/", 1)[-1][:200]
@@ -169,6 +178,13 @@ async def upload_document(
         extracted = extract(filename, data)
     except UnsupportedDocument as exc:
         raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, str(exc)) from None
+    if replaces is not None:
+        await _get_document(runtime, replaces)
+        if extracted.status != TextStatus.OK or not extracted.text.strip():
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
+                "le texte de ce CV n'est pas lisible (PDF scanné ?) : ton CV actuel est gardé",
+            )
 
     digest = hashlib.sha256(data).hexdigest()
     # Le même fichier redéposé (test du 10 novembre) : plus de refus. Le document existant revient,
@@ -209,14 +225,32 @@ async def upload_document(
                 storage_key=key,
                 text_status=extracted.status,
                 extracted_text=extracted.text,
+                replaces_id=replaces,
             )
+            reads = replaces is not None and runtime.settings.llm_configured
+            if reads:
+                document.read_state = reading.READING
+                document.read_started_at = datetime.now(UTC)
             session.add(document)
             await session.flush()
-            out = DocumentOut.model_validate(document)
+            out = _document_out(document, 0, None)
     except IntegrityError:
         runtime.storage.delete(key)
         raise HTTPException(status.HTTP_409_CONFLICT, "ce document est déjà déposé") from None
-    log.info("document_uploaded", document_id=out.id, size=out.size, text_status=out.text_status)
+    log.info(
+        "document_uploaded",
+        document_id=out.id,
+        size=out.size,
+        text_status=out.text_status,
+        replaces=replaces,
+    )
+    if reads:
+        await enqueue(runtime.settings, CV_READ_JOB)
+    elif replaces is not None:
+        # Sans IA : le texte lu suffit ; l'ancien document est effacé, ses blocs restent.
+        old_key = await replace.apply(runtime, out.id, [], keep_blocks=True)
+        if old_key is not None:
+            runtime.storage.delete(old_key)
     return out
 
 

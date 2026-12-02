@@ -447,6 +447,9 @@ class Document(Base):
     read_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     read_result: Mapped[Any] = mapped_column(JSONB, nullable=True)
+    # « Remplacer ton CV ? » (bug 8, 0101) : le CV que celui-ci remplacera quand sa lecture
+    # aura réussi ; vide une fois le remplacement fait, ou s'il n'y en a pas.
+    replaces_id: Mapped[int | None] = mapped_column(ForeignKey("documents.id", ondelete="SET NULL"))
 
 
 class ScoreCorrection(Base):
