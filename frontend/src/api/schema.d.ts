@@ -7497,6 +7497,11 @@ export interface components {
              */
             welcome: "pending" | "postponed" | "done";
             /**
+             * Orp Followed
+             * @default true
+             */
+            orp_followed: boolean;
+            /**
              * Demo
              * @default false
              */
@@ -9744,6 +9749,11 @@ export interface components {
              */
             orp_meetings_to_note: number;
             rhythm?: components["schemas"]["RhythmWeek"] | null;
+            /**
+             * Orp Followed
+             * @default true
+             */
+            orp_followed: boolean;
         };
         /** TokenCreated */
         TokenCreated: {

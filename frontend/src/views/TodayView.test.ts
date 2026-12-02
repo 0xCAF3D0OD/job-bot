@@ -142,6 +142,14 @@ describe("Les premiers pas (docs/128)", () => {
     expect(wrapper.find("[data-test=orp-month]").exists()).toBe(true);
   });
 
+  it("sans ORP (bug 21 de l’audit du 1.12) : ni bande ORP, ni justificatifs à remettre", async () => {
+    mockGet(today({ orp_followed: false, orp_due_month: null, orp_due_date: null }));
+    const wrapper = await mountView();
+    expect(wrapper.find("[data-test=orp-month]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=orp-due]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=orp-urgent]").exists()).toBe(false);
+  });
+
   it("aucune offre encore : la carte Google Emplois sous les premiers pas, sans « en retard » (§22 du 15.11)", async () => {
     const url = "https://www.google.com/search?q=Comptable+emploi+Sion&udm=8";
     GET.mockImplementation((path: string) =>

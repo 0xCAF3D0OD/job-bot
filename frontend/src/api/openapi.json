@@ -21641,6 +21641,11 @@
             "title": "Welcome",
             "default": "done"
           },
+          "orp_followed": {
+            "type": "boolean",
+            "title": "Orp Followed",
+            "default": true
+          },
           "demo": {
             "type": "boolean",
             "title": "Demo",
@@ -28201,6 +28206,11 @@
                 "type": "null"
               }
             ]
+          },
+          "orp_followed": {
+            "type": "boolean",
+            "title": "Orp Followed",
+            "default": true
           }
         },
         "type": "object",
