@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 
 import { api, type Chunk, type DocumentOut } from "../api/client";
 import type { components } from "../api/schema";
@@ -76,9 +76,10 @@ function pickFile(): void {
   fileInputs.find((input) => input.isConnected)?.click();
 }
 
-// « Remplacer » dépose le nouveau CV ; l'ancien reste dans « Documents et certificats », rien n'est effacé.
 // Quand un CV existe déjà, « Remplacer ton CV ? » demande d'abord confirmation (bug 8, planches ProfilTelRemplacerCV et
-// ProfilOrdinateurRemplacerCV) ; « Annuler » ne dépose rien.
+// ProfilOrdinateurRemplacerCV) ; « Annuler » ne dépose rien. « Remplacer » dépose le nouveau CV avec l'ancien à
+// remplacer (décision de Kevin du 2.12, docs/decisions/2026-12-02-1210-remplacer-cv.md) : le serveur le lit tout de
+// suite et n'efface l'ancien qu'après cette lecture réussie ; si elle échoue, rien ne change et la page le dit.
 const pending = ref<File | null>(null);
 function onFile(event: Event): void {
   const input = event.target as HTMLInputElement;
@@ -91,13 +92,14 @@ function onFile(event: Event): void {
 function confirmReplace(): void {
   const file = pending.value;
   pending.value = null;
-  if (file) void upload(file);
+  if (file) void upload(file, cv.value?.id);
 }
-async function upload(file: File): Promise<void> {
+async function upload(file: File, replaces?: number): Promise<void> {
   uploading.value = true;
   message.value = "";
   try {
     const { data, error, response } = await api.POST("/api/documents", {
+      params: { query: replaces ? { replaces } : {} },
       body: { file: "" },
       bodySerializer: () => {
         const form = new FormData();
@@ -120,6 +122,15 @@ async function upload(file: File): Promise<void> {
     uploading.value = false;
   }
 }
+
+// Le remplacement fait sur le serveur (bug 8) : les éléments repris du nouveau CV remplacent ceux de l'ancien.
+const replacing = computed(() => documents.value.some((d) => d.replaces_id));
+watch(replacing, (now, before) => {
+  if (before && !now) void api.GET("/api/profile-chunks").then((r) => (chunks.value = r.data ?? chunks.value));
+});
+const notice = computed(
+  () => message.value || (reading.replaceFailed.value ? "Ton nouveau CV n’a pas pu être lu : ton CV actuel est gardé." : ""),
+);
 
 // Compétences trouvées : les blocs « Compétence » actifs, ceux que la note des offres lit.
 const skills = computed(() => chunks.value.filter((c) => c.kind === "competence" && c.active));
@@ -310,11 +321,12 @@ async function onSaved(): Promise<void> {
           </div>
         </div>
         <p
-          v-if="message"
+          v-if="notice"
           class="muted"
           role="status"
+          data-test="profile-cv-message"
         >
-          {{ message }}
+          {{ notice }}
         </p>
       </section>
 

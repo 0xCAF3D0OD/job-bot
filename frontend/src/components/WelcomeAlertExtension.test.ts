@@ -6,35 +6,40 @@ import { useJobA1Extension } from "../composables/useJobA1Extension";
 import WelcomeAlertExtension from "./WelcomeAlertExtension.vue";
 
 const PROPS = { searchLabel: "DevOps · Lausanne", url: "https://www.jobup.ch/fr/emplois/?term=DevOps" };
-const current = (w: ReturnType<typeof mount>) => w.findAll("li.wa-step").findIndex((li) => li.attributes("aria-current") === "step") + 1;
+const marks = (w: ReturnType<typeof mount>) =>
+  w.get("[data-test=welcome-ext-track]").findAll("li").map((li) => li.classes().find((c) => ["done", "now", "next"].includes(c)));
 
-describe("Crée ton alerte avec l’extension (section 42 du paquet du 16.11)", () => {
-  it("extension absente : 3 étapes, la première mène à la boutique", () => {
+describe("L’alerte avec l’extension, en pile (planches OnboardingOrdinateurAlerteExtPile*, 2.12.2026)", () => {
+  it("extension absente : « 1 sur 3 », installer l’extension mène à la boutique", () => {
     const wrapper = mount(WelcomeAlertExtension, { props: { ...PROPS, installed: false, progress: null } });
-    expect(wrapper.findAll("li.wa-step")).toHaveLength(3);
-    expect(current(wrapper)).toBe(1);
+    expect(wrapper.get("[data-test=welcome-ext-count]").text()).toBe("1 sur 3");
+    expect(wrapper.get("h2").text()).toBe("Installe l’extension jobA1");
     const install = wrapper.get("[data-test=welcome-ext-install]");
     expect(install.text()).toContain("Installer l’extension");
     expect(install.attributes("target")).toBe("_blank");
     expect(wrapper.find("[data-test=welcome-ext-open]").exists()).toBe(false);
   });
 
-  it("extension installée : 2 étapes ; ouvrir jobup lance le suivi en direct", async () => {
+  it("extension installée : « 1 sur 2 », ouvrir jobup lance le suivi en direct « 2 sur 2 »", async () => {
     const wrapper = mount(WelcomeAlertExtension, { props: { ...PROPS, installed: true, progress: null } });
-    expect(wrapper.findAll("li.wa-step")).toHaveLength(2);
+    expect(wrapper.get("[data-test=welcome-ext-count]").text()).toBe("1 sur 2");
     expect(wrapper.find("[data-test=welcome-ext-track]").exists()).toBe(false);
     await wrapper.get("[data-test=welcome-ext-open]").trigger("click");
-    expect(current(wrapper)).toBe(2);
+    expect(wrapper.get("[data-test=welcome-ext-count]").text()).toBe("2 sur 2");
+    expect(wrapper.get("[data-test=welcome-ext-band]").text()).toContain("Ouvre jobup");
     expect(wrapper.find("[data-test=welcome-ext-reopen]").exists()).toBe(true);
-    const track = wrapper.get("[data-test=welcome-ext-track]");
-    expect(track.attributes("role")).toBe("status");
-    expect(track.findAll("li").map((li) => li.classes().find((c) => ["done", "now", "next"].includes(c)))).toEqual(["now", "next", "next", "next"]);
+    expect(wrapper.find("[data-test=welcome-ext-open]").exists()).toBe(false);
+    expect(wrapper.get("[data-test=welcome-ext-track]").attributes("role")).toBe("status");
+    expect(marks(wrapper)).toEqual(["now", "next", "next", "next"]);
     await wrapper.setProps({ progress: "code-pasted" });
-    const items = wrapper.get("[data-test=welcome-ext-track]").findAll("li");
-    expect(items.map((li) => li.classes().find((c) => ["done", "now", "next"].includes(c)))).toEqual(["done", "done", "done", "now"]);
-    expect(items[3]!.text()).toContain("En attente de ta confirmation sur jobup");
+    expect(marks(wrapper)).toEqual(["done", "done", "done", "now"]);
+    expect(wrapper.get("[data-test=welcome-ext-track]").findAll("li")[3]!.text()).toContain("Confirme sur jobup");
     await wrapper.setProps({ progress: "fallback" });
     expect(wrapper.get("[data-test=welcome-ext-track]").text()).toContain("Le code est dans la fenêtre de l’extension");
+    await wrapper.get("[data-test=welcome-back]").trigger("click");
+    await wrapper.get("[data-test=welcome-alert-later]").trigger("click");
+    expect(wrapper.emitted("back")).toHaveLength(1);
+    expect(wrapper.emitted("later")).toHaveLength(1);
   });
 });
 

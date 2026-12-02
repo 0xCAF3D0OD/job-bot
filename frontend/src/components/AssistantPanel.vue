@@ -3,6 +3,7 @@ import SceneIllustration from "./SceneIllustration.vue";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
+import { ACCOUNT_CHANGED_EVENT, accountHeaders } from "../api/accountTag";
 import { api, type ChatAction, PROFILE_HEADER, storedProfile, UNAUTHORIZED_EVENT } from "../api/client";
 import { dateInList } from "../dates";
 import type { components } from "../api/schema";
@@ -268,6 +269,7 @@ async function send(text: string = draft.value): Promise<void> {
   const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "text/event-stream" };
   const profile = storedProfile();
   if (profile) headers[PROFILE_HEADER] = profile;
+  Object.assign(headers, accountHeaders());
   try {
     const response = await fetch("/api/assistant/messages", {
       method: "POST",
@@ -282,6 +284,7 @@ async function send(text: string = draft.value): Promise<void> {
       }),
     });
     if (response.status === 401) globalThis.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    if (response.status === 409) globalThis.dispatchEvent(new Event(ACCOUNT_CHANGED_EVENT));
     if (!response.ok || !response.body) {
       const detail = (await response.json().catch(() => null)) as { detail?: unknown } | null;
       reply.content = typeof detail?.detail === "string" ? detail.detail : "L’assistant ne répond pas, réessaie.";

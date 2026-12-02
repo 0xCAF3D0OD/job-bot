@@ -197,8 +197,9 @@ const reachedSub = computed(() => {
 // Un compte sans offre encore (§22 du 15.11, AujourdhuiOrdinateurNouveau) : « Bienvenue, / tes offres arrivent
 // bientôt » à la main, premiers pas ouverts ou fermés.
 const newcomer = computed(() => today.value?.has_offers === false);
+const alertReady = computed(() => !!today.value?.first_steps.some((s) => s.key === "alerts" && s.done));
 const newcomerSub = computed(() =>
-  today.value?.first_steps.some((s) => s.key === "alerts" && s.done)
+  alertReady.value
     ? "Ton alerte est créée. La prochaine collecte t’apporte tes premières offres."
     : "Crée ta première alerte\u202f: jobA1 s’occupe du reste.",
 );
@@ -318,7 +319,8 @@ const deskLater = computed(() => deskTasks.value.later);
 const phoneTitle = computed<HomeTitle>(() => {
   const late = lateCatch.value;
   if (late) return { lines: [{ text: late.hand, tone: "late" }, ...(late.then ? [{ text: late.then, tone: "blue" as const }] : [])], lead: "", hand: "", sub: late.sub };
-  if (newcomer.value) return { lines: [{ text: "Bienvenue,", tone: "late" }, { text: "tes offres arrivent bientôt", tone: "blue" }], lead: "", hand: "", sub: newcomerSub.value };
+  // L'alerte créée (AccueilAlerteCreee, Kevin, 2.12.2026) : « C'est prêt, » au lieu de « Bienvenue, ».
+  if (newcomer.value) return { lines: [{ text: alertReady.value ? "C’est prêt," : "Bienvenue,", tone: "late" }, { text: "tes offres arrivent bientôt", tone: "blue" }], lead: "", hand: "", sub: newcomerSub.value };
   if (goalReached.value) return { lines: [{ text: "Objectif du mois atteint,", tone: "reached" }, { text: "la suite est en plus", tone: "blue" }], lead: "", hand: "", sub: reachedSub.value };
   const h = heading.value;
   if (!h.lead && h.hand) return { lines: [{ text: h.hand, tone: "blue" }], lead: "", hand: "", sub: h.sub };
@@ -493,9 +495,11 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
     :reminder="reminder"
     @orp-check="markOrp"
   >
-    <!-- Les premiers pas et l'accueil reporté restent en tête tant qu'ils existent (A9). -->
+    <!-- Les premiers pas et l'accueil reporté restent en tête tant qu'ils existent (A9). « Premiers pas » affichés : c'est
+         elle qui sert à reprendre, « Terminer mon accueil » ferait doublon (Kevin, 2.12.2026). Sans elle (fermée), la carte
+         reste, en attendant sa planche. -->
     <RouterLink
-      v-if="me?.welcome === 'postponed'"
+      v-if="me?.welcome === 'postponed' && !starting"
       to="/bienvenue"
       class="notice today-welcome"
       data-test="finish-welcome"
@@ -509,6 +513,7 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
       :has-offers="today.has_offers ?? true"
       :offer-id="today.first_steps_offer_id ?? null"
       :pick-ready="!rhythmPaused && best.length > 0"
+      :alert-step="today.first_steps_alert_step ?? null"
       phone
       @dismiss="dismissSteps"
     />
@@ -642,9 +647,9 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
         />
       </section>
 
-      <!-- Accueil remis à plus tard (docs/66 §4) : le reprendre d'un clic. -->
+      <!-- Accueil remis à plus tard (docs/66 §4) : le reprendre d'un clic, seulement sans « Premiers pas » (Kevin, 2.12.2026). -->
       <RouterLink
-        v-if="me?.welcome === 'postponed'"
+        v-if="me?.welcome === 'postponed' && !starting"
         to="/bienvenue"
         class="notice today-welcome"
         data-test="finish-welcome"

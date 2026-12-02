@@ -19,6 +19,7 @@ import type SpontaneousFormType from "../components/SpontaneousForm.vue";
 import type ManualOfferFormType from "../components/ManualOfferForm.vue";
 import FirstOffers from "../components/FirstOffers.vue";
 import { usePhone } from "../composables/usePhone";
+import { useCollectWatch } from "../composables/useCollectWatch";
 import OfferFilterSheet from "../components/OfferFilterSheet.vue";
 import OfferFilterPanel from "../components/OfferFilterPanel.vue";
 import BottomSheet from "../components/BottomSheet.vue";
@@ -139,20 +140,27 @@ const noneYet = computed(() => !loading.value && !failed.value && items.value.le
 // Rien encore (décision de Kevin du 15.11, b) : ni recherche, ni filtres, ni « + » tant qu'aucune offre n'est arrivée.
 // Pendant le premier chargement, les outils restent (Kevin, 30.11.2026 : le squelette à la taille de la page finale).
 const bare = computed(() => firstLoaded.value && noOffersYet.value && !failed.value && items.value.length === 0);
-// Au moins une recherche suivie (§41 du 16.11, CandidaturesVideAlertes) : « Tes premières offres arrivent bientôt », une
-// phrase, et la pastille avec la prochaine collecte que le serveur calcule d'après sa planification. Sans heure (planificateur
-// arrêté), la pastille dit seulement « En attente des premières offres » : jamais une heure inventée.
+// Au moins une recherche suivie (CandidaturesVideAlertes, paquet du 2.12, version 3) : pas de pastille, le titre dit l'heure de la
+// prochaine collecte que le serveur calcule d'après sa planification (« Tes offres arrivent demain à 7 h »). Sans heure
+// (planificateur arrêté), le titre de l'état sans alerte et la pastille « En attente des premières offres » : jamais une
+// heure inventée. Sans alerte : « Pas encore d'offre » et « Offres collectées chaque jour ».
 const followedSearches = inject<Ref<number | null>>("followedSearches", ref(null));
 const alertsReady = computed(() => (followedSearches.value ?? 0) > 0);
 const nextCollectAt = inject<Ref<string | null>>("nextCollectAt", ref(null));
-const nonePill = computed(() => {
-  if (!alertsReady.value) return "Offres collectées chaque jour";
-  if (!nextCollectAt.value) return "En attente des premières offres";
-  const when = collectWhen(nextCollectAt.value);
-  // Téléphone : sans « En attente des premières offres », pour tenir sur une ligne.
-  return phone.value ? `Prochaine vérification ${when}` : `En attente des premières offres · prochaine vérification ${when}`;
+const noneTitle = computed(() => {
+  if (!alertsReady.value) return "Pas encore d’offre";
+  // Heure inconnue (réponse de Kevin du 2.12) : « bientôt », jamais d'heure inventée.
+  return `Tes offres arrivent ${nextCollectAt.value ? collectWhen(nextCollectAt.value) : "bientôt"}`;
 });
-// Candidatures vide, avec ou sans alerte (§22 du 15.11) : le lien Google Emplois sous les boutons, pas de carte.
+// Sans alerte seulement : « Offres collectées chaque jour ». Avec des alertes, pas de pastille (CandidaturesVideAlertes).
+const nonePill = computed(() => (alertsReady.value ? undefined : "Offres collectées chaque jour"));
+// « Collecter maintenant » (CandidaturesVideAlertes ; réponse de Kevin du 2.12) : le même lancement que dans les
+// Réglages, suivi jusqu'à la fin ; la liste se relit, ou la barre noire dit ce qui s'est passé.
+const { collecting, bar: collectBar, collect: collectNow, retry: collectRetry, holdBar: holdCollectBar } = useCollectWatch(async () => {
+  await load();
+  return items.value.length > 0;
+});
+// Candidatures vide, avec ou sans alerte (§22 du 15.11) : la ligne Google Emplois dans « Autres pistes » (planches du 2.12).
 // « Masquer » sur Aujourd'hui ne le cache pas (Kevin, 15.11) ; le serveur ne l'envoie que sans offre et avec un métier.
 const googleLink = ref<GoogleJobs | null>(null);
 watch(
@@ -1064,73 +1072,95 @@ const LOADING_DESK: LoadingRow[] = [
             v-else-if="loading && !items.length"
             :rows="phone ? LOADING_PHONE : LOADING_DESK"
           />
-          <!-- Un compte neuf, sans filtre (docs/128 §3) : pourquoi c'est vide, et quoi faire. -->
-          <!-- En attente de la première collecte : les 4 personnages du logo (scène « aucune-offre », §15). -->
-          <!-- Un compte neuf, sans offre ni filtre (§13 du 15 novembre, CandidaturesVide / CandidaturesOrdinateurVide) :
-               l’état vide commun, centré sur toute la largeur ; la phrase devient la pastille. Plus de phrase sous le
-               titre avec des alertes (CandidaturesVideAlertes, Kevin, 18.11, §72g). -->
+          <!-- Un compte neuf, sans offre ni filtre (planches CandidaturesVide et CandidaturesOrdinateurVide du 2.12) : les
+               4 personnages du logo, « Pas encore d’offre », la pastille, un seul bouton principal (« Créer mes alertes »
+               sans alerte, « Collecter maintenant » avec des alertes), puis « Autres pistes » en carte. -->
           <EmptyState
             v-else-if="noneYet"
             scene="aucune-offre"
-            :title="alertsReady ? 'Tes premières offres arrivent bientôt' : 'Pas encore d’offre'"
+            :title="noneTitle"
             :pill="nonePill"
+            class="offers-none"
             data-test="offers-none-yet"
           >
             <template #actions>
-              <template v-if="alertsReady">
-                <button
-                  type="button"
-                  class="primary"
-                  data-test="offers-none-add"
-                  @click="manualOpen = true"
-                >
-                  <AppIcon name="plus" />Ajouter une offre
-                </button>
-                <RouterLink
-                  to="/candidatures/alertes"
-                  class="button-link secondary"
-                  data-test="offers-none-alerts"
-                >
-                  <AppIcon name="bell" />Voir mes alertes
-                </RouterLink>
-              </template>
-              <template v-else>
-                <RouterLink
-                  to="/candidatures/alertes"
-                  class="button-link primary-link"
-                  data-test="offers-none-alerts"
-                >
-                  <AppIcon name="bell" />Créer mes alertes
-                </RouterLink>
-                <button
-                  type="button"
-                  class="secondary"
-                  data-test="offers-none-add"
-                  @click="manualOpen = true"
-                >
-                  <AppIcon name="plus" />Ajouter une offre
-                </button>
-              </template>
+              <RouterLink
+                v-if="!alertsReady"
+                to="/candidatures/alertes"
+                class="button-link primary-link"
+                data-test="offers-none-alerts"
+              >
+                <AppIcon name="bell" />Créer mes alertes
+              </RouterLink>
+              <!-- Le même lancement que « Collecter maintenant » des Réglages, suivi jusqu'à la fin (useCollectWatch). -->
+              <button
+                v-else
+                type="button"
+                class="primary"
+                :disabled="collecting"
+                :aria-busy="collecting || undefined"
+                data-test="offers-none-collect"
+                @click="collectNow()"
+              >
+                <AppIcon name="refresh" />{{ collecting ? "Collecte en cours…" : "Collecter maintenant" }}
+              </button>
             </template>
-            <a
-              v-if="googleLink"
-              :href="googleLink.url"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="link"
-              aria-label="Voir les offres sur Google Emplois (nouvel onglet)"
-              data-test="offers-none-google"
-            >Voir les offres sur Google Emplois<AppIcon name="trend" /></a>
-            <!-- Retiré une fois les alertes prêtes (§41 du 16.11) : la candidature spontanée reste dans « Ajouter ». -->
-            <button
-              v-if="!alertsReady"
-              type="button"
-              class="link"
-              data-test="offers-none-spontaneous"
-              @click="spontaneousOpen = true"
+            <span
+              v-if="alertsReady"
+              class="visually-hidden"
+              role="status"
+              data-test="offers-none-collect-status"
+            >{{ collecting ? "Collecte en cours…" : "" }}</span>
+            <!-- Autres pistes : lignes de 56 px séparées d’un trait, icône colorée sans cadre, chevron ou flèche en biais.
+                 Sur ordinateur, « + Ajouter » est déjà dans l’en-tête : la ligne « Ajouter une offre » n’y est pas. -->
+            <section
+              class="offers-none-more"
+              aria-labelledby="offers-none-more-title"
             >
-              Faire une candidature spontanée<AppIcon name="chevron" />
-            </button>
+              <h3 id="offers-none-more-title">
+                Autres pistes
+              </h3>
+              <div class="offers-none-card">
+                <button
+                  v-if="!wide"
+                  type="button"
+                  class="offers-none-row"
+                  data-test="offers-none-add"
+                  @click="manualOpen = true"
+                >
+                  <AppIcon
+                    name="plus"
+                    class="offers-none-lead lead-add"
+                  /><span>Ajouter une offre</span><AppIcon name="chevron" />
+                </button>
+                <a
+                  v-if="googleLink"
+                  :href="googleLink.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="offers-none-row"
+                  aria-label="Voir les offres sur Google Emplois (nouvel onglet)"
+                  data-test="offers-none-google"
+                ><AppIcon
+                  name="search"
+                  class="offers-none-lead lead-google"
+                /><span>Voir les offres sur Google Emplois</span><AppIcon
+                  name="trend"
+                  class="offers-none-out"
+                /></a>
+                <button
+                  type="button"
+                  class="offers-none-row"
+                  data-test="offers-none-spontaneous"
+                  @click="spontaneousOpen = true"
+                >
+                  <AppIcon
+                    name="send"
+                    class="offers-none-lead lead-spontaneous"
+                  /><span>Faire une candidature spontanée</span><AppIcon name="chevron" />
+                </button>
+              </div>
+            </section>
           </EmptyState>
           <!-- Tout est examiné (1.6.50) : pas de bande, pas de bouton ; les nouvelles viennent seules. -->
           <FaceState
@@ -1429,8 +1459,6 @@ const LOADING_DESK: LoadingRow[] = [
               data-test="choose-detail"
               scene="choisis-offre"
               title="Choisis une offre"
-              pill="Son détail s’affiche ici"
-              pill-icon="arrow-left"
               :width="340"
               :desktop-width="340"
             />
@@ -1448,6 +1476,29 @@ const LOADING_DESK: LoadingRow[] = [
     @submit="saveApplication"
     @close="applying = null"
   />
+  <!-- La fin de « Collecter maintenant » (réponse de Kevin du 2.12) : la barre noire des bandeaux (undo-toast), 6 s,
+       arrêtée sous la souris ou le focus ; « Réessayer » relance la collecte après un échec. -->
+  <div
+    v-if="collectBar"
+    class="toast undo-toast"
+    role="status"
+    data-test="offers-collect-bar"
+    @mouseenter="holdCollectBar(true)"
+    @mouseleave="holdCollectBar(false)"
+    @focusin="holdCollectBar(true)"
+    @focusout="holdCollectBar(false)"
+  >
+    <span>{{ collectBar.text }}</span>
+    <button
+      v-if="collectBar.retry"
+      type="button"
+      class="link"
+      data-test="offers-collect-retry"
+      @click="collectRetry"
+    >
+      Réessayer
+    </button>
+  </div>
   <BottomSheet
     v-if="!phone && (manualOpen || spontaneousOpen)"
     open
@@ -1641,6 +1692,39 @@ const LOADING_DESK: LoadingRow[] = [
 .offers-empty-spontaneous { --empty-420: 420px; --empty-15: 15px; display: grid; justify-items: center; gap: var(--space-1); width: min(var(--empty-420), 100%); margin: var(--space-8) auto 0; padding-top: var(--space-8); border-top: 1px solid var(--line); }
 .offers-empty-spontaneous p { margin: 0; font-size: var(--empty-15); color: var(--text-secondary); }
 .offers-empty-spontaneous .link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--target-min); font-size: var(--empty-15); font-weight: var(--weight-bold); color: var(--primary-text); }
+/* Pas encore d’offre (planches CandidaturesVide et CandidaturesOrdinateurVide du 2.12) : un seul bouton principal, de la
+   largeur de la carte sur téléphone (342 px, bords alignés), de la largeur du texte et centré sur ordinateur ; puis
+   « Autres pistes » 16/22 700, 12 px au-dessus de la carte, à 28 px du bouton. Téléphone : une carte, lignes de 56 px,
+   16 px de côté, séparées d’un trait, icône de 22 sans cadre à 16 px du texte (14 sur la planche, grille de 4), texte
+   15/600, chevron de 18 ou flèche en biais de 16. Ordinateur : 2 tuiles côte à côte de 64 px, sur 720 px au plus, 16 px
+   d’écart, à 32 px du bouton, texte sur une ligne ; 16 px de côté (18 sur la planche, grille de 4). */
+.offers-none { --none-w: 342px; --none-28: 28px; --none-22: 22px; --none-56: 56px; --none-18: 18px; --none-16: 16px; }
+.offers-none :deep(.empty-state-actions) { max-width: var(--none-w); }
+.offers-none-more { width: 100%; max-width: var(--none-w); margin-top: var(--none-28); text-align: left; }
+.offers-none-more h3 { margin: 0 0 var(--space-3); font-size: var(--font-body); line-height: var(--none-22); font-weight: var(--weight-bold); color: var(--text); }
+.offers-none-card { overflow: hidden; border: 1.5px solid var(--card-line); border-radius: var(--radius-card); background: var(--surface); }
+.offers-none-row {
+  display: flex; align-items: center; gap: var(--space-4); width: 100%; min-height: var(--none-56); box-sizing: border-box; margin: 0;
+  padding: 0 var(--space-4); border: 0; border-radius: 0; background: none; color: var(--text); font: inherit;
+  font-size: var(--font-label); font-weight: var(--weight-semibold); text-align: left; text-decoration: none; cursor: pointer;
+}
+.offers-none-row + .offers-none-row { border-top: 1px solid var(--list-card-line); }
+.offers-none-row > span { flex: 1; min-width: 0; }
+.offers-none-row > .icon { flex: none; width: var(--none-18); height: var(--none-18); color: var(--text-secondary); }
+.offers-none-row > .offers-none-lead { width: var(--none-22); height: var(--none-22); }
+.offers-none-row > .offers-none-out { width: var(--none-16); height: var(--none-16); }
+.offers-none-row > .lead-add { color: var(--primary-graphic); }
+.offers-none-row > .lead-google { color: var(--success); }
+.offers-none-row > .lead-spontaneous { color: var(--icon-peach); }
+@media (min-width: 1024px) {
+  .offers-none { --none-w: 720px; --none-64: 64px; }
+  .offers-none :deep(.empty-state-actions) { max-width: none; }
+  .offers-none :deep(.empty-state-actions) > * { min-height: var(--btn-secondary); }
+  .offers-none-more { margin-top: var(--space-8); }
+  .offers-none-card { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); overflow: visible; border: 0; border-radius: 0; background: none; }
+  .offers-none-row { min-height: var(--none-64); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); background: var(--surface); white-space: nowrap; }
+  .offers-none-row + .offers-none-row { border-top: 1.5px solid var(--card-line); }
+}
 .add-sheet :deep(.sheet-actions > .primary) { --add-52: 52px; flex: 1 1 auto; justify-content: center; min-height: var(--add-52); border-radius: var(--radius-pill); font-weight: var(--weight-bold); }
 .offer-flash :deep(.list-card) { outline: 3px solid var(--accent); outline-offset: 2px; }
 </style>

@@ -19,7 +19,7 @@ const {
   platform, MILESTONES, endingTest, setUserTest, elapsed, stoppedAt, failed, link, total, caps, signupOpen, money,
   invite, accountItems, withdraw, confirming, typedName, confirmPending, confirmMessage, savedRow, rowErrors,
   saveCap, savePlan, saveTotal, approve, refuse, saveSignup, mentions, saveMentions, accountLine, requestLine,
-  linkLine, backupLate, backupLast, backupTest,
+  linkLine, backupLate, backupLast, backupTest, tabsLine, tabsRefused,
 } = usePlatformAdmin();
 </script>
 
@@ -435,18 +435,27 @@ const {
           </StatusPill>
         </SettingRow>
       </template>
+      <!-- Bug 7 (décision du 2.12, point A) : les totaux du jour, sans donnée de compte ; ligne de « Dépense du mois ». -->
+      <SettingRow
+        title="Onglets désynchronisés"
+        :description="tabsLine"
+        data-test="platform-tabs"
+      >
+        <strong>{{ tabsRefused }}</strong>
+      </SettingRow>
     </SettingCard>
 
-    <!-- Les mentions publiques (docs/65 §6) : enregistrées quand on quitte le champ ; la page en action
-         à droite de sa ligne, jamais en lien dans la phrase. -->
+    <!-- Les mentions publiques (docs/65 §6) : le responsable du traitement (décision du 2.12.2026, 11 h 50),
+         enregistré quand on quitte le champ ; la page en action à droite de sa ligne, jamais en lien dans la phrase.
+         Le contact affiché ne se change que depuis l’ordinateur (Administration › Plateforme). -->
     <SettingCard
       class="platform-card platform-mentions"
       data-test="platform-mentions"
     >
       <SettingRow
         v-slot="c"
-        title="Mentions de la page « Protection des données »"
-        description="Responsable, contact, hébergement. Publiques, même sans compte."
+        title="Responsable du traitement"
+        description="Nom et adresse de contact (nLPD art. 19 al. 2). Publics, même sans compte."
         :saved="savedRow === 'mentions'"
         :error="rowErrors.mentions"
         wide

@@ -1874,7 +1874,12 @@ export interface paths {
         /** List Documents */
         get: operations["listDocuments"];
         put?: never;
-        /** Upload Document */
+        /**
+         * Upload Document
+         * @description `replaces` : « Remplacer ton CV ? » (bug 8). Le nouveau CV est lu tout de suite ; l'ancien
+         *     n'est effacé qu'après cette lecture réussie (`profile/replace.py`). Un nouveau CV sans texte
+         *     lisible est refusé et rien ne change.
+         */
         post: operations["uploadDocument"];
         delete?: never;
         options?: never;
@@ -5960,6 +5965,8 @@ export interface components {
             found?: {
                 [key: string]: number;
             } | null;
+            /** Replaces Id */
+            replaces_id?: number | null;
         };
         /** DocumentText */
         DocumentText: {
@@ -7527,6 +7534,8 @@ export interface components {
              * @default true
              */
             orp_followed: boolean;
+            /** Account Tag */
+            account_tag?: string | null;
             /**
              * Demo
              * @default false
@@ -8454,6 +8463,13 @@ export interface components {
              */
             database_admin: boolean;
             backup?: components["schemas"]["BackupOut"] | null;
+            /**
+             * @default {
+             *       "missing": 0,
+             *       "refused": 0
+             *     }
+             */
+            tabs: components["schemas"]["TabsOut"];
             first_steps?: components["schemas"]["FirstStepsStats"] | null;
             /**
              * Milestones
@@ -8677,6 +8693,10 @@ export interface components {
              * @default false
              */
             billing: boolean;
+            /** Responsable Traitement */
+            responsable_traitement?: string | null;
+            /** Contact Affiche */
+            contact_affiche?: string | null;
             /** Contact */
             contact: string | null;
             /**
@@ -8692,8 +8712,13 @@ export interface components {
         };
         /** PrivacyIn */
         PrivacyIn: {
-            /** Contact */
-            contact: string;
+            /** Responsable Traitement */
+            responsable_traitement: string;
+            /**
+             * Contact Affiche
+             * @default
+             */
+            contact_affiche: string;
         };
         /**
          * ProfileBlockIn
@@ -9651,6 +9676,22 @@ export interface components {
             added: number;
         };
         /**
+         * TabsOut
+         * @description « Onglets désynchronisés » (bug 7) : les totaux du jour, tous comptes confondus.
+         */
+        TabsOut: {
+            /**
+             * Missing
+             * @default 0
+             */
+            missing: number;
+            /**
+             * Refused
+             * @default 0
+             */
+            refused: number;
+        };
+        /**
          * TextStatus
          * @enum {string}
          */
@@ -9704,6 +9745,8 @@ export interface components {
              * @default false
              */
             first_steps_finished: boolean;
+            /** First Steps Alert Step */
+            first_steps_alert_step?: number | null;
             first_application?: components["schemas"]["FirstApplicationOut"] | null;
             google_jobs?: components["schemas"]["GoogleJobsOut"] | null;
             /** To Review */
@@ -10095,6 +10138,8 @@ export interface components {
             postponed?: boolean | null;
             /** Done */
             done?: boolean | null;
+            /** Alert Step */
+            alert_step?: number | null;
         };
         /** WelcomeOut */
         WelcomeOut: {
@@ -10115,6 +10160,8 @@ export interface components {
             sources?: {
                 [key: string]: "cv" | "user" | "default";
             };
+            /** Alert Step */
+            alert_step?: number | null;
         };
         /** WorkerStatus */
         WorkerStatus: {
@@ -14147,7 +14194,9 @@ export interface operations {
     };
     uploadDocument: {
         parameters: {
-            query?: never;
+            query?: {
+                replaces?: number | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -14190,14 +14239,12 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Validation Error */
+            /** @description Nouveau CV sans texte lisible : l'ancien est gardé */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
+                content?: never;
             };
         };
     };

@@ -92,3 +92,31 @@ def test_job_alert_offers_and_label() -> None:
     assert alert.offers[0].url == (
         "https://www.jobup.ch/fr/emplois/detail/9d3c75cf-e004-4721-b4eb-be62c4a1b236/"
     )
+
+
+def test_dash_lines_carry_title_company_and_place() -> None:
+    """Variante à tiret (2.12) : « - Titre, Entreprise, Lieu » puis le lien seul. Ni tiret dans
+    le titre, ni l'offre suivante (ou le pied de l'e-mail) prise pour l'entreprise."""
+    from email.message import EmailMessage
+
+    msg = EmailMessage()
+    msg["From"] = "Job Alerte jobup.ch <noreply@jobup.ch>"
+    msg["To"] = "alertes@example.com"
+    msg["Subject"] = "8 nouvelles offres d'emploi trouvées"
+    msg["Message-ID"] = "<tiret@example.invalid>"
+    msg["Date"] = "Wed, 02 Dec 2026 12:00:00 +0000"
+    msg.set_content(
+        "8 opportunités d'emploi pour Infirmier\n\n"
+        "- Infirmier-ère, Fondation Le Marronnier, Lutry\n"
+        "https://www.jobup.ch/fr/emplois/detail/11111111-1111-1111-1111-111111111111/?uid=x\n"
+        "- INFIRMIER F/D A 100%, ValJob Delémont, Bienne\n"
+        "https://www.jobup.ch/fr/emplois/detail/22222222-2222-2222-2222-222222222222/?uid=x\n"
+        "Vous pouvez modifier vos paramètres de notification à tout moment.\n"
+    )
+    email = parse_email(msg.as_bytes(), fallback_received=datetime.now(UTC))
+    alert = JobupParser().parse(email)
+    assert alert.alert_label == "Infirmier"
+    assert [(o.title, o.company, o.location) for o in alert.offers] == [
+        ("Infirmier-ère", "Fondation Le Marronnier", "Lutry"),
+        ("INFIRMIER F/D A 100%", "ValJob Delémont", "Bienne"),
+    ]

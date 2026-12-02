@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from "vue";
 
 import AppIcon from "./AppIcon.vue";
+import OnboardingDots from "./OnboardingDots.vue";
 import { BASE_LANGUAGES, LEVELS, languageLabel, shownCvLevel, type CvLanguage, type Level } from "./ProfileCompletionForm.vue";
 import type { CriteriaSources } from "./WelcomeCriteria.vue";
 
@@ -148,20 +149,12 @@ defineExpose({
 
 <template>
   <div class="wq">
-    <div
-      class="wq-bar"
-      role="progressbar"
-      :aria-label="`Question ${question} sur 6`"
-      aria-valuemin="1"
-      aria-valuemax="6"
-      :aria-valuenow="question"
-    >
-      <span
-        v-for="i in 6"
-        :key="i"
-        :class="{ done: i <= question }"
-      />
-    </div>
+    <!-- Une seule barre pour tout le parcours (paquet alerte_pile_complet du 2.12) : 7 points, les 6 questions puis l'alerte. -->
+    <OnboardingDots
+      class="wq-dots"
+      :current="question"
+      :total="7"
+    />
     <Transition
       name="motion-step"
       mode="out-in"
@@ -176,7 +169,7 @@ defineExpose({
           class="wq-count"
           aria-hidden="true"
         >
-          Question {{ question }} sur 6
+          Étape {{ question }} sur 7
         </p>
         <h1
           class="wq-title"
@@ -448,13 +441,10 @@ defineExpose({
 .wq {
   --wq-2: 2px; --wq-3: 3px; --wq-6: 6px; --wq-10: 10px; --wq-13: 13px; --wq-14: 14px; --wq-15: 15px; --wq-16: 16px; --wq-17: 17px; --wq-18: 18px; --wq-20: 20px; --wq-22: 22px; --wq-26: 26px; --wq-32: 32px; --wq-48: 48px;
   display: flex; flex-direction: column; flex: 1; padding: 0 var(--space-1); }
-.wq-bar { display: flex; gap: var(--wq-6); padding-top: var(--wq-6); }
-.wq-bar span { position: relative; overflow: hidden; flex: 1; height: 5px; border-radius: var(--wq-3); background: var(--line); }
-.wq-bar span::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--primary-graphic); transform: scaleX(0); transform-origin: left; transition: transform var(--motion-progress); }
-.wq-bar span.done::after { transform: none; }
+.wq-dots { margin-top: var(--space-1); }
 .wq-screen { display: flex; flex-direction: column; }
-/* « Question N sur 6 » : interligne normal comme la planche (15 px), sinon le titre descend de 4,5 px. */
-.wq-count { margin: var(--wq-14) 0 0; font-size: var(--wq-13); line-height: normal; font-weight: var(--weight-bold); color: var(--text-secondary); }
+/* « Étape N sur 7 » 9 px sous les points (PremiersPas*, 2.12) : interligne normal comme la planche. */
+.wq-count { --wq-9: 9px; margin: var(--wq-9) 0 0; font-size: var(--wq-13); line-height: normal; font-weight: var(--weight-bold); color: var(--text-secondary); }
 .wq-title { margin: var(--space-2) 0 var(--wq-6); font-size: var(--wq-26); line-height: var(--wq-32); font-weight: var(--weight-heavy); }
 .wq-title:focus { outline: none; }
 .wq-help { margin: 0 0 var(--wq-18); font-size: var(--wq-15); line-height: var(--wq-22); color: var(--text-secondary); }
