@@ -4,6 +4,7 @@ import { onMounted, ref } from "vue";
 import AppIcon from "./AppIcon.vue";
 import "./bottom-bar.css";
 import BrandMark from "./BrandMark.vue";
+import OnboardingSteps from "./OnboardingSteps.vue";
 import ProfileCompletionForm, { type Level } from "./ProfileCompletionForm.vue";
 
 // « Complétons ton profil » (prompt du 10 novembre, PR 17 ; maquettes OnboardingProfil et OnboardingOrdinateurProfil,
@@ -55,11 +56,8 @@ const LEAD_NO_CV =
       class="wdk-top"
     >
       <span class="welcome-brand"><BrandMark :size="28" />jobA1</span>
-      <span class="wdk-step">Étape 1 sur 3</span>
-      <span
-        class="wdk-bars"
-        aria-hidden="true"
-      ><span class="on current" /><span /><span /></span>
+      <span class="wdk-step">Étape 1 sur 4</span>
+      <OnboardingSteps :step="1" />
     </header>
     <header
       v-else

@@ -88,7 +88,7 @@ def tab_header_optional(monkeypatch: pytest.MonkeyPatch) -> None:
     """Les tests écrivent sans l'en-tête X-JobA1-Compte : l'exception reste ouverte pour eux, quelle
     que soit la date du jour (bug 7). test_onglets.py règle lui-même la date de fin."""
     monkeypatch.setattr(tabs, "REQUIRED_FROM", date.max)
-    # Plusieurs tests vident platform_settings : le sel de la migration 0101 est fixé ici.
+    # Plusieurs tests vident platform_settings : le sel de la migration 0102 est fixé ici.
     monkeypatch.setattr(tabs, "_salt", "sel-des-tests")
 
 

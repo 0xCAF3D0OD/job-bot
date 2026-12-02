@@ -44,10 +44,10 @@ onMounted(async () => {
         <li>En arrêtant Plus, tu ne perds rien : tes lettres, tes CV, tes notes et ton suivi restent.</li>
       </ul>
 
-      <h2>Données personnelles</h2>
+      <h2>Protection des données</h2>
       <p>
         <RouterLink to="/tes-donnees">
-          Données personnelles
+          Protection des données
         </RouterLink> : ce que jobA1 garde, pourquoi et combien de temps. Tu peux tout exporter et supprimer ton compte à tout moment.
       </p>
 

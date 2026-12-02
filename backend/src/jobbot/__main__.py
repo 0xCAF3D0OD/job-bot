@@ -7,7 +7,9 @@ run-job NOM  exécute une tâche une fois ; code retour 0 (succès) ou 1 (échec
 check        valide la configuration et la connexion à la base
 openapi      écrit le schéma OpenAPI de l'API sur la sortie standard (sans base)
 imap-sample  copie les derniers e-mails de la boîte dans <stockage>/samples (lecture seule)
-reparse      réanalyse les copies brutes stockées (après un analyseur nouveau ou corrigé)
+reparse      réanalyse les copies brutes stockées (après un analyseur nouveau ou corrigé) ;
+             à l'essai sans --appliquer
+alertes-sans-offre  alertes reçues sans offre lue, par site puis par compte (--jours, 14)
 anonymize-sample ID…  fait des jeux de test anonymisés à partir d'alertes stockées
 set-password crée le compte de connexion ou change son mot de passe (saisie masquée)
 getemall-tester IDENTIFIANT  marque un compte testeur de Get'emAll (--retirer : l'inverse)
@@ -23,6 +25,7 @@ import argparse
 import asyncio
 import json
 import sys
+from datetime import UTC, datetime, timedelta
 
 from jobbot.core.plural import plural
 from jobbot.log import configure_logging, get_logger
@@ -199,6 +202,7 @@ def cmd_reparse(args: argparse.Namespace) -> int:
     from jobbot.runtime import Runtime
     from jobbot.worker import tasks as _tasks  # noqa: F401  (enregistre les tâches)
     from jobbot.worker.jobs import execute
+    from jobbot.worker.tasks.backup import read_status
     from jobbot.worker.tasks.filter import FILTER_JOB
 
     settings = _settings()
@@ -208,43 +212,108 @@ def cmd_reparse(args: argparse.Namespace) -> int:
         # e-mails des invités sont rangés dans leur propre compte.
         runtime = Runtime.create(settings, "worker")
         try:
-            status = ParseStatus.UNRECOGNIZED if args.unrecognized else None
-            dry_run = not args.appliquer
-            result, touched = await reparse_all(
-                runtime, source=args.source or None, parse_status=status, dry_run=dry_run
-            )
-            if dry_run:
-                # À blanc (Kevin, 2.12) : les offres trouvées, rien n'est écrit.
-                for subject, offers in result.preview:
+            if args.appliquer:
+                # Écrire dans tous les comptes : seulement avec une sauvegarde de moins de 24 h
+                # (Kevin, 2.12), pour pouvoir revenir en arrière.
+                last = backup_age(await read_status(runtime), datetime.now(UTC))
+                if last is None:
                     print(
-                        f"• {subject or '(sans objet)'} : {plural(len(offers), 'offre', 'offres')}"
+                        "Refusé : aucune sauvegarde de moins de 24 h. Lance d'abord une "
+                        "sauvegarde (Réglages, Administration), puis relance.",
+                        file=sys.stderr,
                     )
-                    for offer in offers:
-                        where = ", ".join(part for part in (offer.company, offer.location) if part)
-                        print(f"    - {offer.title}" + (f" ({where})" if where else ""))
-                relues = plural(result.updated, "alerte serait relue", "alertes seraient relues")
+                    return 1
+                print(f"Dernière sauvegarde : il y a {last}.")
+            status = ParseStatus.UNRECOGNIZED if args.unrecognized else None
+            results = await reparse_all(
+                runtime,
+                source=args.source or None,
+                parse_status=status,
+                dry_run=not args.appliquer,
+            )
+            # Un numéro de compte et des chiffres, jamais d'adresse ni de nom (R-1, J-1).
+            for account, result in sorted(results.items()):
+                if not result.updated:
+                    continue
                 print(
-                    f"À blanc : {relues} sur {result.examined}. "
+                    f"compte {account} : "
+                    f"{plural(result.updated, 'alerte relue', 'alertes relues')}, "
+                    f"{plural(result.found, 'offre trouvée', 'offres trouvées')}, "
+                    f"{plural(result.already, 'déjà présente', 'déjà présentes')}"
+                )
+            updated = sum(r.updated for r in results.values())
+            examined = sum(r.examined for r in results.values())
+            missing = sum(r.missing_raw for r in results.values())
+            if not args.appliquer:
+                print(
+                    f"Essai : {updated} sur {plural(examined, 'alerte', 'alertes')} à relire, "
+                    f"{plural(missing, 'copie manquante', 'copies manquantes')}. "
                     "Rien n'est écrit ; relance avec --appliquer."
                 )
                 return 0
             # Les nouvelles offres passent par le filtre de leur compte, comme après une
             # collecte ; la lecture des pages et la note suivent aux tâches planifiées.
-            for account in sorted(touched):
+            touched = sorted(a for a, r in results.items() if r.new_offers)
+            for account in touched:
                 with accounts.use(account):
                     await execute(runtime, FILTER_JOB)
+            new = sum(r.new_offers for r in results.values())
+            print(
+                f"Appliqué : {plural(updated, 'alerte relue', 'alertes relues')}, "
+                f"{plural(new, 'nouvelle offre', 'nouvelles offres')}, "
+                f"{plural(len(touched), 'compte filtré', 'comptes filtrés')}, "
+                f"{plural(missing, 'copie manquante', 'copies manquantes')}."
+            )
         finally:
             await runtime.dispose()
-        print(
-            f"{plural(result.examined, 'alerte examinée', 'alertes examinées')}, "
-            f"{plural(result.updated, 'mise à jour', 'mises à jour')}, "
-            f"{plural(result.new_offers, 'nouvelle offre', 'nouvelles offres')}, "
-            f"{plural(result.missing_raw, 'copie manquante', 'copies manquantes')}, "
-            f"{plural(len(touched), 'compte filtré', 'comptes filtrés')}"
-        )
         return 0
 
     return asyncio.run(run())
+
+
+def backup_age(status: dict[str, object], now: datetime) -> str | None:
+    """L'âge de la dernière sauvegarde réussie, en clair (« 3 h »), si elle a moins de 24 h."""
+    from jobbot import backup
+
+    last = backup._when(status.get("last_at"))
+    if last is None or now - last > timedelta(hours=24):
+        return None
+    hours = int((now - last).total_seconds() // 3600)
+    return f"{hours} h" if hours else "moins d'une heure"
+
+
+def cmd_empty_alerts(args: argparse.Namespace) -> int:
+    """Les alertes reçues sans aucune offre lue, par site puis par compte (Kevin, 2.12, option 2 :
+    une commande, sans écran ni migration). Un numéro de compte et des chiffres (C-3, R-1)."""
+    from collections import Counter
+
+    from jobbot.collect.service import empty_alerts
+    from jobbot.runtime import Runtime
+
+    settings = _settings()
+
+    async def run() -> dict[int, dict[str, int]]:
+        runtime = Runtime.create(settings, "worker")
+        try:
+            return await empty_alerts(runtime, args.jours)
+        finally:
+            await runtime.dispose()
+
+    counts = asyncio.run(run())
+    if not counts:
+        print(f"Aucune alerte reçue sans offre lue ces {args.jours} derniers jours.")
+        return 0
+    by_site: Counter[str] = Counter()
+    for sites in counts.values():
+        by_site.update(sites)
+    print(f"Alertes reçues sans offre lue, {args.jours} derniers jours :")
+    for site, count in sorted(by_site.items()):
+        print(f"  {site} : {count}")
+    print("Par compte :")
+    for account, sites in sorted(counts.items()):
+        detail = ", ".join(f"{site} {count}" for site, count in sorted(sites.items()))
+        print(f"  compte {account} : {detail}")
+    return 0
 
 
 def cmd_score_compare(args: argparse.Namespace) -> int:
@@ -831,6 +900,11 @@ def main(argv: list[str] | None = None) -> int:
     sample = sub.add_parser("imap-sample", help="copie des e-mails pour écrire les analyseurs")
     sample.add_argument("--limit", type=int, default=30)
     sample.set_defaults(func=cmd_imap_sample)
+    empty = sub.add_parser(
+        "alertes-sans-offre", help="alertes reçues sans offre lue, par site et par compte"
+    )
+    empty.add_argument("--jours", type=int, default=14, help="période, en jours (14 par défaut)")
+    empty.set_defaults(func=cmd_empty_alerts)
     reparse = sub.add_parser("reparse", help="réanalyse les copies brutes stockées")
     reparse.add_argument("--source", help="identifiant du site (jobup, indeed, jobsch, linkedin…)")
     reparse.add_argument(

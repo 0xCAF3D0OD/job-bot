@@ -68,6 +68,10 @@ describe("Profil ordinateur, page unique (PR 9b, décision de Kevin du 10 novemb
     Object.defineProperty(input.element, "files", { value: [new File(["x"], "CV_2.pdf")], configurable: true });
     await input.trigger("change");
     await flushPromises();
+    // Un CV existe : « Remplacer ton CV ? » d'abord (bug 8).
+    expect(POST).not.toHaveBeenCalled();
+    await wrapper.get("[data-test=replace-cv-confirm]").trigger("click");
+    await flushPromises();
     expect(wrapper.get("[data-test=profile-cv-line]").text()).toBe("Déposé à l’instant · pas encore lu");
     expect(wrapper.find("[data-test=cv-state-nouveau]").text()).toContain("Nouveau CV déposé");
     expect(wrapper.find("[data-test=cv-later]").exists()).toBe(true);
@@ -76,12 +80,50 @@ describe("Profil ordinateur, page unique (PR 9b, décision de Kevin du 10 novemb
     Object.defineProperty(input.element, "files", { value: [new File(["x"], "CV_2.pdf")], configurable: true });
     await input.trigger("change");
     await flushPromises();
+    await wrapper.get("[data-test=replace-cv-confirm]").trigger("click");
+    await flushPromises();
     expect(wrapper.find("[data-test=cv-state-jamais]").text()).toContain("jamais été lu");
     expect(wrapper.get("[data-test=cv-close]").attributes("aria-label")).toBe("Fermer le message");
     await wrapper.get("[data-test=cv-close]").trigger("click");
     expect(wrapper.find("[data-test=cv-state-jamais]").exists()).toBe(false);
     expect(wrapper.find("[data-test=cv-state-relire]").exists()).toBe(true);
     (DATA["/api/documents"] as unknown[]).shift();
+  });
+
+  it("« Remplacer ton CV ? » (bug 8) : le nom du nouveau fichier ; « Annuler » ne dépose rien ; ordre des boutons", async () => {
+    const wrapper = await mountPage();
+    const input = wrapper.get("[data-test=profile-cv-input]");
+    Object.defineProperty(input.element, "files", { value: [new File(["x"], "CV_decembre.pdf")], configurable: true });
+    await input.trigger("change");
+    await flushPromises();
+    const dialog = wrapper.get("[data-test=replace-cv]");
+    expect(dialog.get("h2").text()).toBe("Remplacer ton CV ?");
+    expect(dialog.text()).toContain("Tes candidatures déjà envoyées gardent l’ancien.");
+    expect(dialog.get("[data-test=replace-cv-file]").text()).toBe("CV_decembre.pdf");
+    expect(dialog.attributes("aria-labelledby")).toBe("rcv-title");
+    // Ordinateur : « Annuler » puis « Remplacer », sans croix.
+    expect(dialog.findAll("button").map((b) => b.text())).toEqual(["Annuler", "Remplacer"]);
+    await wrapper.get("[data-test=replace-cv-cancel]").trigger("click");
+    await flushPromises();
+    expect(POST).not.toHaveBeenCalled();
+    expect(wrapper.get("[data-test=replace-cv]").attributes("open")).toBeUndefined();
+  });
+
+  it("sans CV, « Déposer mon CV » dépose tout de suite, sans confirmation", async () => {
+    const saved = DATA["/api/documents"];
+    DATA["/api/documents"] = [];
+    try {
+      const wrapper = await mountPage();
+      const fresh = { id: 8, filename: "CV.pdf", doc_type: "pdf", size: 1000, text_status: "ok", uploaded_at: "2026-11-10T10:00:00Z", chunk_count: 0, kind: null, read_state: null, read_at: null, found: null };
+      POST.mockResolvedValue({ data: fresh, response: { status: 201 } });
+      const input = wrapper.get("[data-test=profile-cv-input]");
+      Object.defineProperty(input.element, "files", { value: [new File(["x"], "CV.pdf")], configurable: true });
+      await input.trigger("change");
+      await flushPromises();
+      expect(POST).toHaveBeenCalledTimes(1);
+    } finally {
+      DATA["/api/documents"] = saved;
+    }
   });
 
   it("CV jamais lu (PR 21) : ligne orange « pas encore lu » et bloc « Relire mon CV » sous un filet, dans une zone annoncée", async () => {

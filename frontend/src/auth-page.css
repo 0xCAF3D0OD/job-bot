@@ -31,8 +31,6 @@
 .login-submit { margin-top: var(--space-1); width: 100%; height: var(--btn-primary); justify-content: center; border-radius: var(--radius-pill); font-size: var(--font-title); font-weight: var(--weight-bold); }
 .login-foot { margin: var(--space-5) 0 0; text-align: center; font-size: var(--font-body); color: var(--text-tertiary); }
 .login-foot a { color: var(--primary-text); font-weight: var(--weight-bold); }
-.login-foot-small { margin-top: var(--space-2); font-size: var(--font-small); }
-.login-foot-small a { color: var(--text-tertiary); font-weight: var(--weight-regular); }
 .login-main .auth-setup { margin-top: var(--space-5); }
 
 /* Maquette Connexion, ordinateur (1440 px) : l'illustration à gauche sur la carte, la connexion à droite (600 px). */

@@ -7,11 +7,15 @@ import { api } from "../api/client";
 import AppIcon from "../components/AppIcon.vue";
 import AuthIllustration from "../components/AuthIllustration.vue";
 import BrandMark from "../components/BrandMark.vue";
+import PrivacyLink from "../components/PrivacyLink.vue";
+import { usePhone } from "../composables/usePhone";
 
 // Page ouverte depuis l'e-mail « Confirme ton adresse » (planches AdresseConfirmee et AdresseLienExpire du 1.12.2026,
 // téléphone et ordinateur, clair et sombre ; décisions de Kevin du 1.12) : le lien confirme l'adresse dès l'ouverture.
 // Un lien expiré, déjà utilisé, inconnu, ou dont l'adresse a changé depuis, montre « Ce lien a expiré » ; un nouveau
 // lien se demande depuis Coordonnées (« Envoyer le lien »), qui demande la connexion.
+// Sur téléphone, le lien « Protection des données » ferme la colonne (Kevin, 02.12).
+const { phone } = usePhone();
 const COORDINATES = "/profil?onglet=coordonnees";
 
 const route = useRoute();
@@ -110,6 +114,10 @@ onMounted(async () => {
             </RouterLink>
           </p>
         </template>
+        <PrivacyLink
+          v-if="phone"
+          :after="state === 'confirmed' ? 'button' : 'link'"
+        />
       </main>
     </div>
   </section>

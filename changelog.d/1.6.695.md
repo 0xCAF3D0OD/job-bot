@@ -1,0 +1,1 @@
+Bilan › ORP sur téléphone : « Exporter » et « + Ajouter une recherche » sous la carte du mois ; un mois ancien pas encore remis montre l'encart orange « Pas encore remis à l'ORP » (« Déjà remis » lance le compte à rebours) ; « + Ajouter une recherche » ouvre une feuille courte (Entreprise, Poste, « Envoyée le »).

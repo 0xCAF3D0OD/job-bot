@@ -1,7 +1,7 @@
 """La boîte des invités (docs/113) : à part de celle de l'exploitant, vidée après copie."""
 
 import asyncio
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Callable, Collection
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
@@ -35,12 +35,22 @@ class FakeGuestBox(FakeMailbox):
     def __init__(self) -> None:
         super().__init__()
         self.cleaned: list[str] = []
+        self.rejected: list[str] = []
 
-    def clean(self, *, known: Callable[[set[str]], set[str]], before: date) -> int:
+    def clean(
+        self,
+        *,
+        known: Callable[[set[str]], set[str]],
+        before: date,
+        rejected: Collection[int] = (),
+    ) -> int:
         copied = known({mid for mid, _ in self.emails})
+        # Les uid de la fausse boîte sont les rangs, à partir de 1 (FakeMailbox.fetch_since).
+        dropped = {mid for i, (mid, _) in enumerate(self.emails, 1) if i in set(rejected)}
         self.cleaned += sorted(copied)
-        self.emails = [(mid, raw) for mid, raw in self.emails if mid not in copied]
-        return len(copied)
+        self.rejected += sorted(dropped)
+        self.emails = [(m, raw) for m, raw in self.emails if m not in copied | dropped]
+        return len(copied | dropped)
 
 
 @pytest.fixture
@@ -57,7 +67,10 @@ async def rt(tmp_path: Path) -> AsyncIterator[Runtime]:
     async with admin_engine().begin() as conn:
         await conn.execute(text("TRUNCATE searches, offers, job_runs CASCADE"))
         await conn.execute(
-            text("DELETE FROM platform_settings WHERE key IN ('guest_box_failures', 'fast_reads')")
+            text(
+                "DELETE FROM platform_settings WHERE key IN "
+                "('guest_box_failures', 'fast_reads', 'guest_rejected_daily')"
+            )
         )
     yield runtime
     async with admin_engine().begin() as conn:
@@ -116,10 +129,12 @@ async def test_guest_box_is_separate_and_emptied(
     assert (result.fetched, result.new_searches, result.unrouted) == (3, 2, 1)
     assert await _messages(rt, amy) == ["<amy@x>"]
     assert await _messages(rt, account) == ["<kevin@x>"]
-    # La boîte des invités est vidée de ce qui est copié ; l'e-mail sans compte attend
-    # (supprimé après 7 jours). La boîte de l'exploitant, elle, n'a pas de « clean ».
+    # La boîte des invités est vidée de ce qui est copié ; l'e-mail sans code connu est
+    # rejeté tout de suite (décision de Kevin du 2.12). La boîte de l'exploitant, elle, n'a
+    # pas de « clean ».
     assert guest_box.cleaned == ["<amy@x>"]
-    assert [mid for mid, _ in guest_box.emails] == ["<perdu@x>"]
+    assert guest_box.rejected == ["<perdu@x>"]
+    assert guest_box.emails == []
     assert [mid for mid, _ in owner_box.emails] == ["<kevin@x>"]
 
 
@@ -349,25 +364,60 @@ async def test_reparse_reads_the_alerts_of_every_account(
         await service.collect(rt)
 
     monkeypatch.setattr(sources, "PARSERS", [LineParser(source=Source.JOBUP, domain="jobup.ch")])
-    # À blanc d'abord (Kevin, 2.12) : les offres trouvées, rien d'écrit.
+    # À blanc d'abord (Kevin, 2.12) : des chiffres par compte, rien d'écrit.
     with accounts.use(None):
-        preview, none = await service.reparse_all(rt, dry_run=True)
-    assert (preview.updated, preview.new_offers, none) == (1, 0, set())
-    assert [[o.title for o in offers] for _, offers in preview.preview] == [["Enseignant"]]
+        preview = await service.reparse_all(rt, dry_run=True)
+    assert (preview[amy].updated, preview[amy].found, preview[amy].already) == (1, 1, 0)
+    assert preview[amy].new_offers == 0 and preview[account].updated == 0
     with accounts.use(amy):
         async with rt.sessionmaker() as session:
             assert (await session.scalar(select(Search.parse_status))) == "unrecognized"
 
     with accounts.use(None):
-        result, touched = await service.reparse_all(rt)
-    assert (result.updated, result.new_offers) == (1, 1)
-    assert touched == {amy}
+        results = await service.reparse_all(rt)
+    assert (results[amy].updated, results[amy].new_offers, results[amy].already) == (1, 1, 0)
+    assert {a for a, r in results.items() if r.new_offers} == {amy}
     with accounts.use(amy):
         async with rt.sessionmaker() as session:
             search = await session.scalar(select(Search))
     assert search is not None and (search.parse_status, search.new_offers_count) == ("parsed", 1)
-    assert account not in touched
     # Relancée : rien de plus, aucun doublon.
     with accounts.use(None):
-        again, _ = await service.reparse_all(rt)
-    assert (again.updated, again.new_offers) == (0, 0)
+        again = await service.reparse_all(rt)
+    assert sum(r.updated + r.new_offers for r in again.values()) == 0
+
+
+def test_reparse_needs_a_recent_backup() -> None:
+    """--appliquer écrit dans tous les comptes : seulement avec une sauvegarde de moins de 24 h
+    (Kevin, 2.12)."""
+    from jobbot.__main__ import backup_age
+
+    now = datetime(2026, 12, 2, 12, 0, tzinfo=UTC)
+    assert backup_age({}, now) is None
+    assert backup_age({"last_at": (now - timedelta(hours=25)).isoformat()}, now) is None
+    assert backup_age({"last_at": (now - timedelta(hours=3)).isoformat()}, now) == "3 h"
+    assert backup_age({"last_at": now.isoformat()}, now) == "moins d'une heure"
+
+
+async def test_empty_alerts_per_account(
+    rt: Runtime, boxes: tuple[FakeMailbox, FakeGuestBox], account: int
+) -> None:
+    """« jobbot alertes-sans-offre » (Kevin, 2.12, option 2) : les alertes reçues sans offre lue,
+    par compte et par site, lues compte par compte ; seulement des chiffres."""
+    _, guest_box = boxes
+    amy = await _amy(rt)
+    guest_box.add(
+        make_email(
+            message_id="<vide@x>",
+            sender="noreply@jobup.ch",
+            received_at=NOW,
+            subject="10 nouvelles offres d'emploi trouvées",
+            to="alertes+amy-fictif02@example.ch",
+        ),
+        "<vide@x>",
+    )
+    with accounts.use(None):
+        await service.collect(rt)
+        counts = await service.empty_alerts(rt)
+    assert counts == {amy: {"jobup": 1}}
+    assert account not in counts

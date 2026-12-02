@@ -453,7 +453,7 @@ const {
     >
       <SettingRow
         v-slot="c"
-        title="Mentions de la page « Données personnelles »"
+        title="Mentions de la page « Protection des données »"
         description="Responsable, contact, hébergement. Publiques, même sans compte."
         :saved="savedRow === 'mentions'"
         :error="rowErrors.mentions"
@@ -472,7 +472,7 @@ const {
         />
       </SettingRow>
       <SettingRow
-        title="Page « Données personnelles »"
+        title="Page « Protection des données »"
         description="Ce que voient les visiteurs, avec tes mentions."
       >
         <RouterLink

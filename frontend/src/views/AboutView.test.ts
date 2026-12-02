@@ -26,8 +26,13 @@ describe("À propos et le pied de page", () => {
     expect(wrapper.find("[data-test=about-contact]").text()).toBe("contact@joba1.ch");
     expect(wrapper.find("a[href='https://github.com/0xCAF3D0OD/job-bot']").exists()).toBe(true);
     // L'attribution des numéros postaux (issue 468, Kevin 18.11).
-    expect(wrapper.find("[data-test=about-geonames]").text()).toContain("Données : GeoNames (geonames.org)");
+    expect(wrapper.find("[data-test=about-geonames]").text()).toContain("numéros postaux suisses de GeoNames (geonames.org");
     expect(wrapper.find("[data-test=about-geonames]").text()).toContain("CC BY 4.0");
+    // En haut, les liens venus du pied de page sur téléphone et la version (planche APropos, Kevin 02.12).
+    expect(wrapper.find("[data-test=about-terms]").attributes("href")).toBe("/conditions");
+    expect(wrapper.find("[data-test=about-accessibility]").attributes("href")).toBe("/accessibilite");
+    expect(wrapper.find("[data-test=about-version]").text()).toMatch(/^Version, (\d+\.\d+\.\d+|dev) · \S+ \d{4}$/);
+    expect(text).toMatch(/Protection des données\s+: ce qui est gardé/);
     expect(PUBLIC_ROUTES.has("about")).toBe(true);
     expect(pageTitle("about")).toBe("À propos · jobA1");
   });

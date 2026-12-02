@@ -1,8 +1,8 @@
 """Les compteurs « Onglets désynchronisés » (bug 7 ; décision de Kevin du 2.12.2026,
 docs/decisions/2026-12-02-1120-signal-onglets.md)
 
-Revision ID: 0101
-Revises: 0100
+Revision ID: 0102
+Revises: 0101
 Create Date: 2026-12-02
 
 `usage_counts` accepte deux événements de plus : `onglet_sans_id` (une écriture arrivée sans
@@ -21,8 +21,8 @@ from collections.abc import Sequence
 
 from alembic import op
 
-revision: str = "0101"
-down_revision: str | None = "0100"
+revision: str = "0102"
+down_revision: str | None = "0101"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

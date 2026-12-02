@@ -1653,6 +1653,72 @@ absentes de Bilan › ORP :
 « Objectif atteint » partout (texte commun `orpLeftLine` : Accueil et Bilan › ORP), au lieu de « Objectif du mois
 atteint ».
 
+## Liens légaux sur téléphone (Kevin, 02.12.2026, 10 h 15)
+
+- Téléphone : plus de pied de page, nulle part.
+- Téléphone, Compte › « Confidentialité et aide », dans cet ordre : Mes données, L'IA et tes données, Protection des données (nouvelle), À propos de jobA1 (nouvelle), Aide. Même style de ligne que les autres (icône 22 px, chevron).
+- Nouvelle page « À propos de jobA1 » (planche APropos) : Conditions d'utilisation ›, Accessibilité ›, Version (sans chevron).
+- Pages sans connexion sur téléphone : seul le lien « Protection des données » reste en bas. Cette page renvoie vers Conditions d'utilisation, Accessibilité et À propos.
+- « Données personnelles » devient « Protection des données » partout, téléphone et ordinateur (même lien, même page).
+- Ordinateur : le pied de page ne change pas, sauf ce libellé.
+- Si la création de compte vaut acceptation des Conditions d'utilisation, la page de création de compte garde un lien direct vers elles.
+- Planches : docs/maquette/2026-12-02/ (Compte, CompteSombre, CompteImage, APropos, AProposSombre, Connexion, ConnexionSombre, ConnexionOrdinateur, ConnexionOrdinateurSombre).
+
+## À propos, dictée, Apparence, Administration (Kevin, 02.12.2026, 10 h 50)
+
+Paquet : docs/maquette/2026-12-02/ (jobA1_maquette_2026-12-02_lot2, LISEZMOI_LOT2.md).
+
+1. /a-propos (planches APropos, AProposSombre) : en haut, Conditions d'utilisation ›, Accessibilité ›, Version. Ensuite le texte actuel, chaque section dans sa carte. Mention GeoNames et CC BY 4.0 en encart doux tout en bas (obligatoire). Lien « Données personnelles » renommé « Protection des données ». Pas de case « J'accepte » à l'inscription : le signaler dans la PR.
+2. Accord avant la première dictée (planches AssistantDictee, AssistantDicteeSombre, AssistantOrdinateurDictee), style seul : encart doux dans la zone de saisie, pas de carte imbriquée ; boutons arrondis à 20 px, largeur du texte, « Annuler » (contour) puis « Dicter » (plein), même ordre que la demande du navigateur ; affiché seulement avant la première dictée. L'ordinateur en sombre n'a pas de planche : reprendre les couleurs de AssistantDicteeSombre et le signaler dans la PR.
+3. Apparence sur ordinateur (référence ReglagesOrdinateur) : sélecteur « Clair / Sombre / Auto » dans la ligne (role="radiogroup") à la place de la petite fenêtre. Style seul.
+4. Administration (AdministrationOrdinateur et sa version sombre) : refonte de page avec onglets, recherche, filtres et pagination. Changement de parcours : l'annoncer en 5 lignes et attendre l'accord. Ne rien retirer de PlatformPanel : les sections absentes de l'onglet « Comptes » vont dans Invitations, Suivi et Plateforme, dont les planches ne sont pas encore dessinées (s'arrêter et les demander).
+5. Alerte avec l'extension en pile (OnboardingOrdinateurAlerteExtPile*) : à joindre à la PR B de l'alerte en pile.
+
+## Bugs 7, 8, 9, 21 et Bilan › ORP (Kevin, 02.12.2026, 11 h 05)
+
+Paquet jobA1_maquette_2026-12-02_lot3, rangé dans docs/maquette/2026-12-02/ (lire LISEZMOI_lot3.md d’abord).
+
+1. Bug 8 « Remplacer ton CV ? » : ProfilTelRemplacerCV (feuille du bas) et ProfilOrdinateurRemplacerCV (fenêtre de
+   480 px). Pas de croix.
+2. Bug 9, critères changés : encart orange (AlertesTelCriteres, AlertesOrdinateurCriteres).
+3. Bug 7, compte changé dans un autre onglet : barre noire persistante avec « Recharger » (AccueilCompteChange,
+   AujourdhuiOrdinateurCompteChange). Jamais en même temps qu'un autre message.
+4. Bug 21 : pas de nouvelle ligne dans Compte. La ligne « Suivi ORP » du profil affiche « Inscrit · objectif » ou
+   « Pas inscrit » (ProfilTelOrp, ProfilOrdinateurOrp).
+5. Bilan › ORP, suite de la PR 1009 :
+   - #4 OrpMoisActions : « Exporter » et « + Ajouter une recherche » sous la carte du mois, sur téléphone.
+   - #3 OrpMoisAncien : encart orange « Pas encore remis à l'ORP », avec « Déjà remis » et « Exporter (PDF) », puis
+     « + Ajouter une recherche » (à la place de « Compléter »). « Annuler la remise » = compte à rebours existant
+     (OrpRemisV2).
+   - #5 AjouterRechercheOrpTel : voir docs/decisions/2026-12-02-1120-ajouter-recherche-telephone.md (remplace ce
+     point : la planche du lot 3 dessinait le formulaire d'offre).
+   Rien n'est retiré de la logique d'ApplicationsView.
+
+Styles seuls, sauf la barre persistante du bug 7, qui dépend d'un signal entre onglets : si ce signal n'existe pas
+encore, l'annoncer en 5 lignes avant de coder.
+
+## Tes critères ont changé : « Mettre à jour » les alertes (bug 9, 2.12.2026)
+
+Accord de Kevin du 2.12.2026, 11 h 06, sur les cinq points annoncés.
+
+1. La page Alertes sait quand les critères ont changé : une alerte existe, et les postes ou les lieux ne donnent plus les recherches proposées la dernière fois.
+2. Les planches AlertesTelCriteres et AlertesOrdinateurCriteres montrent alors l'encart orange « Tes critères ont changé, pas encore tes alertes. » :
+   - téléphone : bouton « Mettre à jour » ;
+   - ordinateur : bouton « Mettre à jour les alertes ».
+3. « Mettre à jour » réutilise exactement la règle de génération des recherches de la première alerte, sans nouvelle combinaison de poste et de lieu. Les nouvelles recherches passent « À créer ».
+4. Une recherche dont l'alerte est déjà créée ou reçue sur un site n'est jamais effacée. Une proposition jamais créée est retirée. Une recherche ajoutée ou modifiée par la personne reste.
+5. L'encart disparaît, puis revient au changement suivant.
+
+Tests demandés : une alerte déjà créée n'est jamais effacée ; une proposition jamais créée est retirée ; un ajout manuel est gardé ; l'encart orange disparaît, puis revient au changement suivant. La PR cite R-1.
+
+## En-tête des premiers pas sur ordinateur : points reliés (Kevin, 02.12.2026, 11 h 06)
+
+- L'indicateur d'étapes de l'en-tête des écrans OnboardingOrdinateur* suit la planche OnboardingOrdinateurEtape3 du lot 5 (docs/maquette/2026-12-02) : des points reliés par des traits, au lieu des barres.
+- Un seul composant commun pour tous ces écrans (frontend/src/components/OnboardingSteps.vue), dans sa propre PR, avec une capture de chaque écran OnboardingOrdinateur* à 1440×900, en clair et en sombre.
+- Les planches plus anciennes (barres) ne font plus foi pour cet indicateur.
+
+Précision (Kevin, 02.12.2026, 11 h 46) : les étapes à venir sont dessinées sur les planches OnboardingOrdinateur* « Étape 3 sur 4 » (paquet code_attente du 02.12) : point gris de 12 px #DCD8CE (sombre #4A443C), trait pointillé 6 px plein / 4 px vide de la même couleur. Pas le gris des anciennes barres.
+
 ## Administration sur ordinateur : une page à onglets (Kevin, 02.12.2026, 11 h 10)
 
 Paquet de référence : `docs/maquette/2026-12-02/administration/` (jobA1_maquette_2026-12-02_admin), planches
@@ -1702,6 +1768,50 @@ par défaut, `--appliquer` pour écrire, dans chaque compte) ; 4 côté serveur 
 site d'une alerte, `empty` des sites suivis), l'Administration (tous les comptes) attend une fonction de base, donc
 une migration, à annoncer à part.
 
+### Ajouts de Kevin à la PR #1020 (02.12.2026, 11 h 49)
+
+1. **Nombre d'offres annoncé** : « N nouvelles offres » extrait de l'e-mail jobup et gardé à côté des offres lues
+   (`searches.announced_count`, null si l'e-mail n'annonce rien). Il sert à l'état « 2 sur 10 » de la planche
+   AlertesRecues. La section « A ne pas manquer » reste ignorée.
+2. **Planches AlertesRecues** (téléphone et ordinateur, clair et sombre) : lues < annoncées, « 2 sur 10 · 2
+   nouvelles » au téléphone, « 2 sur 10 » avec « sur 10 » en gris (#596070, sombre #ABA398) à l'ordinateur ;
+   « Aucune offre lue » en texte neutre au téléphone, pastille neutre (#ECEEF2 / #596070, sombre #2E2A26 / #ABA398)
+   et « Ouvrir jobup ↗ » à la place du chevron à l'ordinateur ; annoncées inconnu : affichage actuel. PR
+   d'interface à part, après la fusion de #1020.
+3. **Relecture sur tous les comptes** : l'essai n'affiche qu'un numéro de compte et des chiffres (alertes, offres
+   trouvées, offres déjà présentes), jamais d'adresse ni de nom (R-1) ; `--appliquer` refuse de tourner sans
+   sauvegarde de moins de 24 h.
+4. **Administration** : l'annonce à part explique pourquoi il faut une migration plutôt qu'une requête réservée à
+   l'administrateur.
+
+### Administration, « aucune offre lue » (Kevin, 02.12.2026, 12 h 06)
+
+Option 2 : une commande, sans migration et sans écran. `jobbot alertes-sans-offre` affiche, sur 14 jours, le
+nombre d'alertes reçues sans offre lue par site, puis par compte avec son numéro. Seulement des chiffres (C-3,
+R-1). Si on en a besoin souvent, on passera à l'option 1 (fonction de base et écran), avec une planche d'abord.
+
+## « + Ajouter une recherche » sur téléphone (Kevin, 02.12.2026, 11 h 20)
+
+Choix A : le formulaire de candidature, comme sur ordinateur (entreprise, poste, date d'envoi ; compte tout de suite
+pour l'ORP), et non le formulaire « Ajouter une offre » dessiné dans le lot 3. Planche AjouterRechercheOrpTel corrigée
+(+ Sombre) :
+
+- Titre « Ajouter une recherche ».
+- Champs Entreprise, Poste, « Envoyée le » (aujourd'hui par défaut).
+- Encart doux : « Compte tout de suite pour ton mois ORP. Garde un justificatif : capture de l'annonce ou e-mail de
+  confirmation. »
+- Bouton « Ajouter la recherche », en bas, sur toute la largeur.
+
+La planche corrigée vient du lot 4 (jobA1_maquette_2026-12-02_lot4) et remplace celle du lot 3 dans docs/maquette/2026-12-02/.
+
+## Bilan › ORP, PR 1027 : réponses de Kevin (02.12.2026, 11 h 45)
+
+- « Exporter le formulaire (PDF) » quitte la feuille « Autres exports » sur téléphone : le bouton « Exporter » sous la
+  carte du mois le porte.
+- La feuille courte « Ajouter une recherche » sans Mode, Adresse ni Contact : accepté, parce qu'une recherche à qui il
+  manque une information du formulaire ORP affiche « Infos à compléter » dans la liste « À déclarer à l'ORP ».
+- Après l'ajout depuis le Bilan : retour au Bilan.
+
 ## Contact affiché et responsable du traitement (Kevin, 02.12.2026, 11 h 50)
 
 - La planche AdministrationOrdinateurPlateforme dessine deux champs, « Contact affiché » et « Responsable du
@@ -1713,3 +1823,37 @@ une migration, à annoncer à part.
   migration copie le texte actuel dans les deux champs, sans rien perdre, et peut être relancée sans effet ; la page
   « Protection des données » affiche le responsable ; les liens d'aide ou de contact affichent le contact affiché, ou
   le responsable s'il est vide ; l'onglet Plateforme passe aux deux champs de la planche.
+
+## Adresse d'alerte sans « + », pour tous les sites (Kevin, 02.12.2026, 11 h 55)
+
+Constat : Indeed retire tout ce qui suit le « + ». Sur sa page d'inscription, l'adresse collée
+`alertes+leam-93ad0ekx@joba1.ch` devient `alertes@joba1.ch` (capture du 19.11, 15 h 57). Son code
+n'était rangé chez personne, et le compte Indeed créé était le même pour tous.
+
+Option B, pour tous les sites :
+
+1. Les nouveaux invités reçoivent `nom-code@joba1.ch`, pour tous les sites. Les adresses
+   `alertes+nom-code@joba1.ch` déjà données restent acceptées.
+2. Planches mises à jour, l'adresse affichée devient `kevin-0mwdr89t@joba1.ch` :
+   OnboardingAlertePile2, OnboardingOrdinateurAlertePile2 et AlertesOrdinateurSite, avec leur
+   version Sombre.
+3. Catch-all :
+   - n'accepte que les adresses qui correspondent à un code existant (format `nom-code` et
+     ancien format `alertes+nom-code`) ;
+   - tout autre e-mail est rejeté sans être enregistré ni journalisé en clair : ni expéditeur, ni
+     objet, ni contenu. Seul un compteur journalier est gardé (docs/regles-securite-donnees.md,
+     J-1, V-4) ;
+   - le code reste assez long et aléatoire pour qu'on ne puisse pas le deviner (au moins 8
+     caractères, comme aujourd'hui).
+4. Tests : `nom-code` reçu et rangé sur le bon compte ; `alertes+nom-code` toujours rangé sur le
+   bon compte ; adresse inconnue rejetée, sans aucune donnée gardée ; code Indeed reçu sur le bon
+   compte.
+5. Kevin vérifie que joba1.ch a un Service Mail chez Infomaniak (pas l'offre Starter) et crée le
+   catch-all vers `alertes@`. Rien n'est activé en production avant sa confirmation.
+
+Mise en œuvre : le catch-all lui-même accepte tout (Infomaniak ne filtre pas) ; le rejet se fait à
+la collecte. Un e-mail de la boîte des invités dont l'adresse ne correspond à aucun code est retiré
+de la boîte dans la même collecte (plus d'attente de 7 jours), sans ligne en base ni copie. Le
+compteur est `guest_rejected_daily` dans les réglages de la plateforme : une date et un nombre,
+30 jours. Activation : `JOBBOT_ALERT_DOMAIN=joba1.ch` (le domaine seul) au lieu de
+`alertes@joba1.ch`.

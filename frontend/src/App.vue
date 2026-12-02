@@ -48,8 +48,8 @@ useAutoGrow();
 const { me, loggedIn, load, expired } = useAuth();
 // Compte changé ou déconnecté dans un autre onglet (bug 7) : la barre reste, les autres messages se taisent.
 const { change: tabChange, start: startTabSignal, stop: stopTabSignal } = useTabSignal();
-// Le pied de page (docs/126 §4) : sur téléphone connecté, les maquettes n'en ont pas ; il reste en bas du
-// Compte, à un onglet de chaque page (nLPD : facile à trouver).
+// Le pied de page (docs/126 §4) : ordinateur seulement. Sur téléphone, ses liens sont dans Compte › « Confidentialité
+// et aide » et, sans connexion, le lien « Protection des données » en bas des pages (Kevin, 02.12).
 const { phone } = usePhone();
 // Page introuvable sur ordinateur, connecté (maquette du 8 novembre, PageIntrouvableOrdinateur) : l'en-tête complet.
 const { phone: wide } = usePhone("(min-width: 1024px)");
@@ -57,7 +57,7 @@ const { phone: wide } = usePhone("(min-width: 1024px)");
 const { focus } = useFocusMode();
 // « Tes droits » (planche Droits) : sans en-tête sur téléphone seulement, l'en-tête complet sur ordinateur.
 const bare = computed(() => focus.value || (!!route.meta.barePhone && phone.value) || (!!route.meta.bare && !(route.name === "not-found" && wide.value && !phone.value && loggedIn.value)));
-const footer = computed(() => !bare.value && (!phone.value || !loggedIn.value || route.path === "/compte"));
+const footer = computed(() => !bare.value && !phone.value);
 // Un changement de page ferme le panneau ou le menu ouvert (docs/143, D24).
 watch(() => route.fullPath, () => closeAllLayers());
 function skipToContent(): void {
