@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
 
 import AppIcon from "./AppIcon.vue";
-import InlineConfirm from "./InlineConfirm.vue";
 import { useDismissLayer } from "../composables/useDismissLayer";
 import { acceptDictation, dictationAccepted, DICTATION_ALLOWED, type ComposerAttachment, type ComposerItem } from "../composer";
 
@@ -71,6 +70,13 @@ function speech(): (new () => { lang: string; onresult: ((e: { results: ArrayLik
 // Le premier appui demande l'accord (O-4) : la phrase dit où part la voix ; « Annuler » ne dicte rien.
 const asking = ref(false);
 const listening = ref(false);
+// Le focus va sur « Annuler » quand l'encart s'ouvre : Entrée ne lance pas la dictée par mégarde.
+const consentCancel = ref<HTMLButtonElement | null>(null);
+watch(asking, async (open) => {
+  if (!open) return;
+  await nextTick();
+  consentCancel.value?.focus({ preventScroll: true });
+});
 function dictate(): void {
   if (!dictationAccepted()) {
     asking.value = true;
@@ -203,16 +209,6 @@ defineExpose({ focus: () => area.value?.focus() });
         </span>
       </button>
     </div>
-    <InlineConfirm
-      v-if="asking"
-      message="La dictée passe par ton navigateur : Chrome envoie ta voix à Google, Safari à Apple, pour l’écrire en texte. jobA1 ne reçoit que le texte."
-      confirm-label="Accepter et dicter"
-      cancel-label="Annuler"
-      :danger="false"
-      data-test="composer-mic-consent"
-      @confirm="acceptAndDictate"
-      @cancel="asking = false"
-    />
     <ul
       v-if="attachments.length"
       class="composer-files"
@@ -236,6 +232,42 @@ defineExpose({ focus: () => area.value?.focus() });
         </button>
       </li>
     </ul>
+    <!-- Accord avant la première dictée (planches AssistantDictee, AssistantDicteeSombre, AssistantOrdinateurDictee du
+         2.12, décision de Kevin du 2.12) : un encart doux dans la zone de saisie, jamais une carte dans la carte ; le
+         micro et la phrase, puis « Annuler » (contour) et « Dicter » (plein), dans l’ordre de la demande du navigateur
+         qui suit (« Bloquer », « Autoriser »). Affiché seulement avant la première dictée. -->
+    <div
+      v-if="asking"
+      class="composer-consent"
+      role="group"
+      aria-label="Avant la première dictée"
+      data-test="composer-mic-consent"
+      @keydown.esc="asking = false"
+    >
+      <p class="composer-consent-text">
+        <AppIcon name="mic" />
+        <span>La dictée passe par ton navigateur : Chrome envoie ta voix à Google, Safari à Apple, pour l’écrire. jobA1 ne reçoit que le texte.</span>
+      </p>
+      <div class="composer-consent-actions">
+        <button
+          ref="consentCancel"
+          type="button"
+          class="composer-consent-cancel"
+          data-test="inline-confirm-no"
+          @click="asking = false"
+        >
+          Annuler
+        </button>
+        <button
+          type="button"
+          class="composer-consent-ok"
+          data-test="inline-confirm-yes"
+          @click="acceptAndDictate"
+        >
+          Dicter
+        </button>
+      </div>
+    </div>
     <div class="composer-row">
       <button
         v-if="plusItems.length && !multi && !stacked"
