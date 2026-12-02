@@ -5,6 +5,7 @@ Middleware ASGI : il lit le cookie, rattache le compte à la requête (`request.
 renvoie 401 sur une route réservée et prolonge le cookie quand la session l'est.
 """
 
+import hmac
 import json
 import re
 from http.cookies import SimpleCookie
@@ -14,7 +15,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from jobbot import accounts, demo
-from jobbot.auth import service
+from jobbot.auth import service, tabs
 from jobbot.db.base import read_only
 from jobbot.extension import service as extension_service
 from jobbot.log import get_logger
@@ -201,6 +202,14 @@ class AuthMiddleware:
             if not is_public(method, path):
                 await _json(send, 401, "connexion requise")
                 return
+        if (
+            found is not None
+            and method not in SAFE_METHODS
+            and not path.startswith("/api/auth/")
+            and not await self._same_account(runtime, found.user_id, headers)
+        ):
+            await _json(send, 409, tabs.DETAIL)
+            return
         cookie = (
             session_cookie(token, headers).encode() if found and found.renewed and token else None
         )
@@ -219,6 +228,28 @@ class AuthMiddleware:
 
         with accounts.use(account):
             await self.app(scope, receive, send_with_cookie)
+
+    async def _same_account(self, runtime: Any, user_id: int, headers: dict[str, str]) -> bool:
+        """L'onglet écrit-il bien pour le compte connecté ? (bug 7, décision du 2.12, point A)
+
+        L'identifiant de l'en-tête doit être celui du compte du cookie. Sans identifiant,
+        l'écriture passe jusqu'à la date de fin de l'exception, puis elle est refusée. Chaque
+        écriture sans identifiant et chaque refus ajoutent 1 au total du jour, sans rien du
+        compte. Les routes /api/auth/ (connexion, déconnexion) et celles de l'extension ne
+        passent pas ici."""
+        sent = headers.get(tabs.HEADER, "").strip()
+        async with runtime.sessionmaker.begin() as session:
+            if not sent:
+                await tabs.count(session, tabs.MISSING)
+                if not tabs.required():
+                    return True
+            elif (expected := await tabs.account_tag(session, user_id)) and hmac.compare_digest(
+                sent, expected
+            ):
+                return True
+            await tabs.count(session, tabs.REFUSED)
+        log.info("tab_account_refused", missing=not sent)
+        return False
 
     async def _demo(self, scope: Scope, receive: Receive, send: Send, method: str) -> None:
         """Démo publique (docs/72) : sans connexion, sur le compte fictif, en lecture seule.

@@ -7501,6 +7501,8 @@ export interface components {
              * @default true
              */
             orp_followed: boolean;
+            /** Account Tag */
+            account_tag?: string | null;
             /**
              * Demo
              * @default false
@@ -8428,6 +8430,13 @@ export interface components {
              */
             database_admin: boolean;
             backup?: components["schemas"]["BackupOut"] | null;
+            /**
+             * @default {
+             *       "missing": 0,
+             *       "refused": 0
+             *     }
+             */
+            tabs: components["schemas"]["TabsOut"];
             first_steps?: components["schemas"]["FirstStepsStats"] | null;
             /**
              * Milestones
@@ -9619,6 +9628,22 @@ export interface components {
         SuggestResult: {
             /** Added */
             added: number;
+        };
+        /**
+         * TabsOut
+         * @description « Onglets désynchronisés » (bug 7) : les totaux du jour, tous comptes confondus.
+         */
+        TabsOut: {
+            /**
+             * Missing
+             * @default 0
+             */
+            missing: number;
+            /**
+             * Refused
+             * @default 0
+             */
+            refused: number;
         };
         /**
          * TextStatus

@@ -326,6 +326,11 @@ const backupLast = computed(() => {
     ? `Faite ${dateWithTime(backup.last_at)}, ${size(backup.last_size)} · ${kept}`
     : `Pas encore de sauvegarde : la première se fait dans l’heure. ${kept}`;
 });
+// « Onglets désynchronisés » (bug 7) : les écritures du jour arrivées sans l'identifiant du compte de l'onglet.
+const tabsLine = computed(() => {
+  const missing = platform.value?.tabs?.missing ?? 0;
+  return `Aujourd’hui, tous comptes confondus : ${plural(missing, "écriture sans identifiant d’onglet", "écritures sans identifiant d’onglet", "aucune écriture sans identifiant d’onglet")}.`;
+});
 const backupTest = computed(() => {
   const backup = platform.value?.backup;
   if (!backup?.test_at) return { text: "Pas encore d’essai : il se fait chaque dimanche.", state: "À venir", tone: "neutral" } as const;
@@ -754,6 +759,15 @@ function size(bytes: number | null | undefined): string {
           </StatusPill>
         </SettingRow>
       </template>
+      <!-- Bug 7 (décision du 2.12, point A) : les totaux du jour, sans aucune donnée de compte. Même ligne que
+           « Dépense du mois ». À reprendre dans la refonte de la page Administration. -->
+      <SettingRow
+        title="Onglets désynchronisés"
+        :description="tabsLine"
+        data-test="platform-tabs"
+      >
+        <strong>{{ plural(platform.tabs?.refused ?? 0, "refus", "refus") }}</strong>
+      </SettingRow>
     </SettingCard>
 
     <!-- Les mentions publiques (docs/65 §6) : enregistrées quand on quitte le champ ; la page en action

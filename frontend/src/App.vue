@@ -16,7 +16,9 @@ import PageTransition from "./components/PageTransition.vue";
 import DismissLayer from "./components/DismissLayer.vue";
 import { closeAllLayers } from "./composables/useDismissLayer";
 import MaintenanceOverlay from "./components/MaintenanceOverlay.vue";
+import AccountChangedBar from "./components/AccountChangedBar.vue";
 import { LOGIN_PATH, leave, useAuth } from "./composables/useAuth";
+import { useTabSignal } from "./composables/useTabSignal";
 import { useCollect } from "./composables/useCollect";
 import { useAutoGrow } from "./composables/useAutoGrow";
 import { useFocusMode } from "./composables/useFocusMode";
@@ -44,6 +46,8 @@ const route = useRoute();
 useFileDownloads();
 useAutoGrow();
 const { me, loggedIn, load, expired } = useAuth();
+// Compte changé ou déconnecté dans un autre onglet (bug 7) : la barre reste, les autres messages se taisent.
+const { change: tabChange, start: startTabSignal, stop: stopTabSignal } = useTabSignal();
 // Le pied de page (docs/126 §4) : sur téléphone connecté, les maquettes n'en ont pas ; il reste en bas du
 // Compte, à un onglet de chaque page (nLPD : facile à trouver).
 const { phone } = usePhone();
@@ -63,6 +67,9 @@ function skipToContent(): void {
 // Session finie (expirée, ou fermée depuis un autre onglet) : la page est rechargée sur la connexion, pour que
 // rien du compte ne reste en mémoire ni à l'écran (incident du 2026-11-09).
 function onUnauthorized(): void {
+  // Déconnecté depuis un autre onglet (bug 7, point C) : la barre « Se reconnecter » le dit, la page reste
+  // affichée avec ce qui était tapé (point D).
+  if (tabChange.value === "deconnexion") return;
   expired();
   if (!PUBLIC_ROUTES.has(String(route.name))) {
     leave.to(`${LOGIN_PATH}?suite=${encodeURIComponent(route.fullPath)}`);
@@ -86,12 +93,14 @@ onMounted(async () => {
   window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
   window.addEventListener(DEMO_REFUSED_EVENT, onDemoRefused);
   window.addEventListener("pageshow", onPageShow);
+  startTabSignal();
   await load();
 });
 onUnmounted(() => {
   window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
   window.removeEventListener(DEMO_REFUSED_EVENT, onDemoRefused);
   window.removeEventListener("pageshow", onPageShow);
+  stopTabSignal();
 });
 </script>
 
@@ -137,15 +146,15 @@ onUnmounted(() => {
     </RouterLink>
   </div>
   <!-- Le bandeau « Annuler » (docs/108 §1). -->
-  <UndoToast />
+  <UndoToast v-if="!tabChange" />
   <AppToast
-    v-if="demoRefused"
+    v-if="demoRefused && !tabChange"
     :message="demoRefused"
     data-test="demo-refused"
     @close="demoRefused = ''"
   />
   <AppToast
-    v-if="message"
+    v-if="message && !tabChange"
     :message="message"
     :error="failed"
     @close="message = ''"
@@ -168,7 +177,7 @@ onUnmounted(() => {
     Maintenance : tu peux consulter, pas encore enregistrer.{{ maintenanceMessage ? ` ${maintenanceMessage}` : "" }}
   </p>
   <AppToast
-    v-if="maintenanceRefused"
+    v-if="maintenanceRefused && !tabChange"
     :message="maintenanceRefused"
     data-test="maintenance-refused"
     @close="maintenanceRefused = ''"
@@ -191,4 +200,8 @@ onUnmounted(() => {
   <DismissLayer />
   <PageTransition />
   <AssistantLauncher v-if="loggedIn && !bare" />
+  <AccountChangedBar
+    v-if="tabChange"
+    :change="tabChange"
+  />
 </template>
