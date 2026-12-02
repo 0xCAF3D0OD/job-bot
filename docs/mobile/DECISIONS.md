@@ -1697,6 +1697,14 @@ Paquet jobA1_maquette_2026-12-02_lot3, rangé dans docs/maquette/2026-12-02/ (li
 Styles seuls, sauf la barre persistante du bug 7, qui dépend d'un signal entre onglets : si ce signal n'existe pas
 encore, l'annoncer en 5 lignes avant de coder.
 
+## En-tête des premiers pas sur ordinateur : points reliés (Kevin, 02.12.2026, 11 h 06)
+
+- L'indicateur d'étapes de l'en-tête des écrans OnboardingOrdinateur* suit la planche OnboardingOrdinateurEtape3 du lot 5 (docs/maquette/2026-12-02) : des points reliés par des traits, au lieu des barres.
+- Un seul composant commun pour tous ces écrans (frontend/src/components/OnboardingSteps.vue), dans sa propre PR, avec une capture de chaque écran OnboardingOrdinateur* à 1440×900, en clair et en sombre.
+- Les planches plus anciennes (barres) ne font plus foi pour cet indicateur.
+
+Précision (Kevin, 02.12.2026, 11 h 46) : les étapes à venir sont dessinées sur les planches OnboardingOrdinateur* « Étape 3 sur 4 » (paquet code_attente du 02.12) : point gris de 12 px #DCD8CE (sombre #4A443C), trait pointillé 6 px plein / 4 px vide de la même couleur. Pas le gris des anciennes barres.
+
 ## Administration sur ordinateur : une page à onglets (Kevin, 02.12.2026, 11 h 10)
 
 Paquet de référence : `docs/maquette/2026-12-02/administration/` (jobA1_maquette_2026-12-02_admin), planches
@@ -1801,3 +1809,37 @@ La planche corrigée vient du lot 4 (jobA1_maquette_2026-12-02_lot4) et remplace
   migration copie le texte actuel dans les deux champs, sans rien perdre, et peut être relancée sans effet ; la page
   « Protection des données » affiche le responsable ; les liens d'aide ou de contact affichent le contact affiché, ou
   le responsable s'il est vide ; l'onglet Plateforme passe aux deux champs de la planche.
+
+## Adresse d'alerte sans « + », pour tous les sites (Kevin, 02.12.2026, 11 h 55)
+
+Constat : Indeed retire tout ce qui suit le « + ». Sur sa page d'inscription, l'adresse collée
+`alertes+leam-93ad0ekx@joba1.ch` devient `alertes@joba1.ch` (capture du 19.11, 15 h 57). Son code
+n'était rangé chez personne, et le compte Indeed créé était le même pour tous.
+
+Option B, pour tous les sites :
+
+1. Les nouveaux invités reçoivent `nom-code@joba1.ch`, pour tous les sites. Les adresses
+   `alertes+nom-code@joba1.ch` déjà données restent acceptées.
+2. Planches mises à jour, l'adresse affichée devient `kevin-0mwdr89t@joba1.ch` :
+   OnboardingAlertePile2, OnboardingOrdinateurAlertePile2 et AlertesOrdinateurSite, avec leur
+   version Sombre.
+3. Catch-all :
+   - n'accepte que les adresses qui correspondent à un code existant (format `nom-code` et
+     ancien format `alertes+nom-code`) ;
+   - tout autre e-mail est rejeté sans être enregistré ni journalisé en clair : ni expéditeur, ni
+     objet, ni contenu. Seul un compteur journalier est gardé (docs/regles-securite-donnees.md,
+     J-1, V-4) ;
+   - le code reste assez long et aléatoire pour qu'on ne puisse pas le deviner (au moins 8
+     caractères, comme aujourd'hui).
+4. Tests : `nom-code` reçu et rangé sur le bon compte ; `alertes+nom-code` toujours rangé sur le
+   bon compte ; adresse inconnue rejetée, sans aucune donnée gardée ; code Indeed reçu sur le bon
+   compte.
+5. Kevin vérifie que joba1.ch a un Service Mail chez Infomaniak (pas l'offre Starter) et crée le
+   catch-all vers `alertes@`. Rien n'est activé en production avant sa confirmation.
+
+Mise en œuvre : le catch-all lui-même accepte tout (Infomaniak ne filtre pas) ; le rejet se fait à
+la collecte. Un e-mail de la boîte des invités dont l'adresse ne correspond à aucun code est retiré
+de la boîte dans la même collecte (plus d'attente de 7 jours), sans ligne en base ni copie. Le
+compteur est `guest_rejected_daily` dans les réglages de la plateforme : une date et un nombre,
+30 jours. Activation : `JOBBOT_ALERT_DOMAIN=joba1.ch` (le domaine seul) au lieu de
+`alertes@joba1.ch`.
