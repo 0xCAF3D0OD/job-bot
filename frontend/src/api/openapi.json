@@ -11832,6 +11832,17 @@
             ],
             "title": "Created At"
           },
+          "offers_read": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offers Read"
+          },
           "remote_url": {
             "anyOf": [
               {
@@ -27561,6 +27572,11 @@
           "unrecognized": {
             "type": "integer",
             "title": "Unrecognized"
+          },
+          "empty": {
+            "type": "integer",
+            "title": "Empty",
+            "default": 0
           }
         },
         "type": "object",

@@ -529,6 +529,8 @@ class ReparseResult:
     updated: int = 0
     new_offers: int = 0
     missing_raw: int = 0
+    # À blanc : ce qui serait relu, alerte par alerte (objet, offres trouvées), sans rien écrire.
+    preview: list[tuple[str | None, list[RawOffer]]] = field(default_factory=list)
 
 
 async def reparse(
@@ -536,6 +538,7 @@ async def reparse(
     *,
     source: str | None = None,
     parse_status: ParseStatus | None = None,
+    dry_run: bool = False,
 ) -> ReparseResult:
     """Réanalyse les copies brutes stockées, sans retourner dans la boîte.
 
@@ -576,6 +579,11 @@ async def reparse(
             unchanged = version == search.parser_version and status == search.parse_status
             if unchanged or (version is None and status == ParseStatus.UNRECOGNIZED):
                 continue
+            if dry_run:
+                # Rien n'est écrit : l'alerte n'a pas encore été touchée.
+                result.updated += 1
+                result.preview.append((search.subject, alert.offers))
+                continue
             search.source = new_source
             search.parse_status = status
             search.parser_version = version
@@ -597,6 +605,35 @@ async def reparse(
         missing_raw=result.missing_raw,
     )
     return result
+
+
+async def reparse_all(
+    runtime: Runtime,
+    *,
+    source: str | None = None,
+    parse_status: ParseStatus | None = None,
+    dry_run: bool = False,
+) -> tuple[ReparseResult, set[int]]:
+    """`reparse` dans chaque compte actif : chaque e-mail est rangé dans le compte de son
+    adresse (docs/65 §3), et la base ne montre à un compte que ses alertes. Renvoie le total et
+    les comptes qui ont reçu de nouvelles offres, dont le filtre doit tourner."""
+    async with runtime.sessionmaker() as session:
+        account_ids = await accounts.account_ids(session)
+    total = ReparseResult()
+    touched: set[int] = set()
+    for account in account_ids:
+        with accounts.use(account):
+            result = await reparse(
+                runtime, source=source, parse_status=parse_status, dry_run=dry_run
+            )
+        total.examined += result.examined
+        total.updated += result.updated
+        total.new_offers += result.new_offers
+        total.missing_raw += result.missing_raw
+        total.preview += result.preview
+        if result.new_offers:
+            touched.add(account)
+    return total, touched
 
 
 def _point(location: str | None) -> dict[str, float | None]:

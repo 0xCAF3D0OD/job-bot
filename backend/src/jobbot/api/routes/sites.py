@@ -46,6 +46,9 @@ class SiteOut(BaseModel):
     last_alert_at: datetime | None
     # Alertes non reconnues reçues de ce site, que « Relire » peut traiter.
     unrecognized: int
+    # Alertes reçues de ce site sans aucune offre lue (Kevin, 2.12 : « Reçue, aucune offre
+    # lue ») : un format que l'analyseur ne connaît pas. Pas encore affiché (planche à venir).
+    empty: int = 0
 
 
 class SiteIn(BaseModel):
@@ -146,6 +149,15 @@ async def _list(runtime: Runtime) -> list[SiteOut]:
                 )
             ).all()
         )
+        empty = dict(
+            (
+                await session.execute(
+                    select(Search.source, func.count())
+                    .where(received_alert(), Search.parse_status != ParseStatus.PARSED)
+                    .group_by(Search.source)
+                )
+            ).all()
+        )
     async with runtime.sessionmaker() as session:
         paused = await paused_site_ids(session)
     return [
@@ -161,6 +173,7 @@ async def _list(runtime: Runtime) -> list[SiteOut]:
             alerts=stats.get(s.slug, (0, None))[0],
             last_alert_at=stats.get(s.slug, (0, None))[1],
             unrecognized=unrecognized.get(s.slug, 0),
+            empty=empty.get(s.slug, 0),
         )
         for s in sites
     ]

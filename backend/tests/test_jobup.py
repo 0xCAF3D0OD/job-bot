@@ -62,3 +62,30 @@ def test_anonymize_masks_jwt_but_keeps_offer_uuid() -> None:
     )
     jwt = "https://www.jobup.ch/fr/desabonner/eyJ0eXAiOiJKV1Qi.eyJ1c2VyX2lkIjoi.acx1N9sDc6wE0Sn"
     assert anonymize_url(jwt) == "https://www.jobup.ch/fr/desabonner/x"
+
+
+def test_job_alert_offers_and_label() -> None:
+    """Une vraie « Job Alerte » (décembre 2026) : le lien seul entre titre et entreprise, le poste
+    de l'alerte pour libellé, et la section « A ne pas manquer ! » ignorée."""
+    email = load("jobup-3.eml")
+    assert isinstance(find_parser(email), JobupParser)
+    alert = JobupParser().parse(email)
+    assert alert.alert_label == "Enseignant"
+    assert alert.recommended is False
+    assert [(o.title, o.company, o.location, o.external_id) for o in alert.offers] == [
+        (
+            "Enseignant ou enseignante en génie électrique",
+            "Berner Fachhochschule BFH",
+            "Bienne",
+            "9d3c75cf-e004-4721-b4eb-be62c4a1b236",
+        ),
+        (
+            "Maître d'hôtel - 100% - Pôle Entreprise",
+            "Eldora SA",
+            "Genève",
+            "0e4e18ea-72ad-4523-bd40-0c34ac1ce5b5",
+        ),
+    ]
+    assert alert.offers[0].url == (
+        "https://www.jobup.ch/fr/emplois/detail/9d3c75cf-e004-4721-b4eb-be62c4a1b236/"
+    )
