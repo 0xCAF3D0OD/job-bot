@@ -914,3 +914,4 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.700 | Quand les critères changent après une première alerte, la page Alertes le dit et « Mettre à jour » refait les recherches proposées sans toucher aux alertes créées. | livrée |
 | 1.6.701 | Le responsable du traitement et le contact affiché sont deux champs séparés, modifiables dans Administration › Plateforme | livrée |
 | 1.6.702 | L'alerte jobup des premiers pas en pile de 3 étapes, barre à points, code expiré, Accueil « C'est prêt » et reprise à l'étape gardée | livrée |
+| 1.6.703 | Remplacer son CV efface l’ancien après la lecture réussie du nouveau, garde ses ajouts et refait la note des offres. | livrée |
