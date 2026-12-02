@@ -1805,19 +1805,20 @@ async function finish(to: string): Promise<void> {
 .wdk-link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--wdk-44); padding: 0; border: 0; background: none; color: var(--primary-text); font: inherit; font-size: var(--font-label); font-weight: var(--weight-bold); cursor: pointer; }
 .wdk-link .icon { width: var(--wdk-18); height: var(--wdk-18); }
 .wdk-back { height: var(--wdk-52); min-height: var(--wdk-52); padding: 0 var(--space-6); border-radius: var(--radius-pill); font-size: var(--font-body); }
-/* OnboardingOrdinateurEtape3 (lot 5 du 02.12) : une carte de 1,5 px, rangées 14 / 18 px séparées par un trait d’1 px
-   (#ECE9E1, sombre #38322B), tuile de note de 48 px, la phrase « Les suivantes arrivent… » en dernière rangée. */
-.wdk-offers { --wdk-14: 14px; --wdk-2: 2px; --wdk-sep: 1px;
+/* OnboardingOrdinateurEtape3 (lot 5 du 02.12) : une carte de 1,5 px, rangées séparées par un trait d’1 px (#ECE9E1,
+   sombre #38322B), tuile de note de 48 px, la phrase « Les suivantes arrivent… » en dernière rangée. Valeurs de la
+   planche ramenées sur la grille de 4 (audit-grille) : rangées 14 / 18 → 16 / 20 px, 2 → 0 px sous le titre. */
+.wdk-offers { --wdk-sep: 1px;
   box-sizing: border-box; margin: var(--wdk-28) 0 0; background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); overflow: hidden; }
 .wdk-offers-list { margin: 0; padding: 0; list-style: none; }
-.wdk-offer { display: flex; align-items: center; gap: var(--space-4); padding: var(--wdk-14) var(--wdk-18); }
+.wdk-offer { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); }
 .wdk-offer + .wdk-offer, .wdk-offers-note { border-top: var(--wdk-sep) solid var(--list-card-line); }
 .wdk-offer-logo { flex: none; display: grid; place-items: center; width: var(--wdk-44); height: var(--wdk-44); border-radius: var(--wdk-radius-logo); background: var(--text); color: var(--surface); font-size: var(--font-label); font-weight: var(--weight-bold); }
 .wdk-offer-text { flex: 1; min-width: 0; }
 .wdk-offer-text > b { display: block; font-size: var(--font-body); line-height: var(--wdk-22); }
-.wdk-offer-text > span { display: block; margin-top: var(--wdk-2); font-size: var(--font-small); line-height: var(--wdk-20); color: var(--text-secondary); }
+.wdk-offer-text > span { display: block; margin-top: 0; font-size: var(--font-small); line-height: var(--wdk-20); color: var(--text-secondary); }
 .wdk-offer-score { --tile: var(--wdk-48); }
-.wdk-offers-note { margin: 0; padding: var(--wdk-14) var(--wdk-18); font-size: var(--font-small); line-height: var(--wdk-20); color: var(--text-secondary); }
+.wdk-offers-note { margin: 0; padding: var(--space-4) var(--space-5); font-size: var(--font-small); line-height: var(--wdk-20); color: var(--text-secondary); }
 .wdk-small { height: var(--wdk-40); min-height: var(--wdk-40); padding: 0 var(--space-4); border-radius: var(--radius-pill); font-size: var(--font-label); }
 .wdk-offer-done { font-size: var(--font-label); font-weight: var(--weight-bold); color: var(--text-secondary); }
 /* L'alerte sur ordinateur (section 41) : pied à droite « Plus tard » puis « J'ai créé l'alerte », 24 px entre eux. */
