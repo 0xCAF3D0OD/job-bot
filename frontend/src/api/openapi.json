@@ -7523,7 +7523,7 @@
           "orp"
         ],
         "summary": "Submit Month",
-        "description": "« Marquer comme remis » : la remise est datée, les modifications repartent de zéro.",
+        "description": "« Marquer comme remis » : la remise est datée, les modifications repartent de zéro.\n\n`sent_on` : la date d'envoi choisie à la dernière étape de la remise en pile (Kevin, 02.12.2026,\ndocs/decisions/2026-12-02-1215-remise-orp-pile.md), entre le 1er du mois remis et aujourd'hui.\nSans elle, la remise est datée de maintenant, comme « Déjà remis ».",
         "operationId": "submitOrpMonth",
         "parameters": [
           {
@@ -7534,6 +7534,23 @@
               "type": "string",
               "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
               "title": "Month"
+            }
+          },
+          {
+            "name": "sent_on",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sent On"
             }
           }
         ],

@@ -7,7 +7,7 @@ dans Job-Room, à la main ou avec l'extension (docs/70), et les enregistre lui-m
 from datetime import UTC, date, datetime, time
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Path, Query, Request, Response, status
+from fastapi import APIRouter, HTTPException, Path, Query, Request, Response, status
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
@@ -271,10 +271,29 @@ async def mark_exported(request: Request, month: Month) -> None:
 @router.put(
     "/{month}/submission", operation_id="submitOrpMonth", status_code=status.HTTP_204_NO_CONTENT
 )
-async def submit_month(request: Request, month: Month) -> None:
-    """« Marquer comme remis » : la remise est datée, les modifications repartent de zéro."""
+async def submit_month(
+    request: Request,
+    month: Month,
+    sent_on: Annotated[date | None, Query()] = None,
+) -> None:
+    """« Marquer comme remis » : la remise est datée, les modifications repartent de zéro.
+
+    `sent_on` : la date d'envoi choisie à la dernière étape de la remise en pile (Kevin, 02.12.2026,
+    docs/decisions/2026-12-02-1215-remise-orp-pile.md), entre le 1er du mois remis et aujourd'hui.
+    Sans elle, la remise est datée de maintenant, comme « Déjà remis ».
+    """
+    submitted_at = datetime.now(UTC)
+    if sent_on is not None:
+        first = date(int(month[:4]), int(month[5:]), 1)
+        if not first <= sent_on <= _today():
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                "Choisis une date entre le 1er du mois remis et aujourd'hui.",
+            )
+        # Midi UTC : le jour reste le même en Suisse, été comme hiver.
+        submitted_at = datetime.combine(sent_on, time(12), tzinfo=UTC)
     async with _runtime(request).sessionmaker.begin() as session:
-        await _touch(session, month, submitted_at=datetime.now(UTC), changed_after_submit=False)
+        await _touch(session, month, submitted_at=submitted_at, changed_after_submit=False)
 
 
 @router.delete(

@@ -2791,6 +2791,10 @@ export interface paths {
         /**
          * Submit Month
          * @description « Marquer comme remis » : la remise est datée, les modifications repartent de zéro.
+         *
+         *     `sent_on` : la date d'envoi choisie à la dernière étape de la remise en pile (Kevin, 02.12.2026,
+         *     docs/decisions/2026-12-02-1215-remise-orp-pile.md), entre le 1er du mois remis et aujourd'hui.
+         *     Sans elle, la remise est datée de maintenant, comme « Déjà remis ».
          */
         put: operations["submitOrpMonth"];
         post?: never;
@@ -16068,7 +16072,9 @@ export interface operations {
     };
     submitOrpMonth: {
         parameters: {
-            query?: never;
+            query?: {
+                sent_on?: string | null;
+            };
             header?: never;
             path: {
                 month: string;
