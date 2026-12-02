@@ -35,6 +35,7 @@ from jobbot.db.models import (
     Search,
     SiteReader,
     Source,
+    received_alert,
 )
 from jobbot.llm import alert as alert_llm
 from jobbot.log import get_logger
@@ -312,6 +313,7 @@ async def ingest_email(
                 error=error,
                 results_count=len(offers),
                 off_topic_count=len(alert.offers) - len(offers),
+                announced_count=alert.announced,
                 job_run_id=run_id,
                 confirm_url=confirm,
                 confirmed_at=confirmed_at,
@@ -529,8 +531,10 @@ class ReparseResult:
     updated: int = 0
     new_offers: int = 0
     missing_raw: int = 0
-    # À blanc : ce qui serait relu, alerte par alerte (objet, offres trouvées), sans rien écrire.
-    preview: list[tuple[str | None, list[RawOffer]]] = field(default_factory=list)
+    # Les offres trouvées dans les alertes relues, et parmi elles celles déjà présentes dans le
+    # compte (comptées aussi à blanc, sans rien écrire).
+    found: int = 0
+    already: int = 0
 
 
 async def reparse(
@@ -579,10 +583,15 @@ async def reparse(
             unchanged = version == search.parser_version and status == search.parse_status
             if unchanged or (version is None and status == ParseStatus.UNRECOGNIZED):
                 continue
+            result.updated += 1
+            result.found += len(alert.offers)
             if dry_run:
-                # Rien n'est écrit : l'alerte n'a pas encore été touchée.
-                result.updated += 1
-                result.preview.append((search.subject, alert.offers))
+                # Rien n'est écrit : l'alerte n'a pas été touchée ; on compte seulement les offres
+                # déjà présentes (Kevin, 2.12 : des chiffres, ni objet ni titre).
+                for found in alert.offers:
+                    norm = normalize_offer(found.title, found.company, found.location)
+                    if await _find_offer(session, new_source, found, norm.fingerprint) is not None:
+                        result.already += 1
                 continue
             search.source = new_source
             search.parse_status = status
@@ -590,13 +599,14 @@ async def reparse(
             search.alert_label = alert.alert_label
             search.error = error
             search.results_count = len(alert.offers)
+            search.announced_count = alert.announced
             # Relue avec des offres : c'était une alerte, pas un message du site (docs/112).
             if alert.offers and search.kind == "message":
                 search.kind = None
             created = await ingest_offers(session, search, new_source, alert.offers)
             search.new_offers_count += created
-            result.updated += 1
             result.new_offers += created
+            result.already += len(alert.offers) - created
     log.info(
         "reparse_finished",
         examined=result.examined,
@@ -613,27 +623,46 @@ async def reparse_all(
     source: str | None = None,
     parse_status: ParseStatus | None = None,
     dry_run: bool = False,
-) -> tuple[ReparseResult, set[int]]:
+) -> dict[int, ReparseResult]:
     """`reparse` dans chaque compte actif : chaque e-mail est rangé dans le compte de son
-    adresse (docs/65 §3), et la base ne montre à un compte que ses alertes. Renvoie le total et
-    les comptes qui ont reçu de nouvelles offres, dont le filtre doit tourner."""
+    adresse (docs/65 §3), et la base ne montre à un compte que ses alertes. Renvoie le résultat
+    de chaque compte, par son numéro."""
     async with runtime.sessionmaker() as session:
         account_ids = await accounts.account_ids(session)
-    total = ReparseResult()
-    touched: set[int] = set()
+    results: dict[int, ReparseResult] = {}
     for account in account_ids:
         with accounts.use(account):
-            result = await reparse(
+            results[account] = await reparse(
                 runtime, source=source, parse_status=parse_status, dry_run=dry_run
             )
-        total.examined += result.examined
-        total.updated += result.updated
-        total.new_offers += result.new_offers
-        total.missing_raw += result.missing_raw
-        total.preview += result.preview
-        if result.new_offers:
-            touched.add(account)
-    return total, touched
+    return results
+
+
+async def empty_alerts(runtime: Runtime, days: int = 14) -> dict[int, dict[str, int]]:
+    """Les alertes reçues sans aucune offre lue (Kevin, 2.12 : « Reçue, aucune offre lue »), par
+    compte puis par site, sur `days` jours. Des chiffres seulement. Chaque compte est lu sous sa
+    propre séparation (C-3, C-6) : aucun accès propriétaire, aucune migration."""
+    since = datetime.now(UTC) - timedelta(days=days)
+    async with runtime.sessionmaker() as session:
+        account_ids = await accounts.account_ids(session)
+    counts: dict[int, dict[str, int]] = {}
+    for account in account_ids:
+        with accounts.use(account):
+            async with runtime.sessionmaker() as session:
+                rows = (
+                    await session.execute(
+                        select(Search.source, func.count())
+                        .where(
+                            received_alert(),
+                            Search.parse_status != ParseStatus.PARSED,
+                            Search.received_at >= since,
+                        )
+                        .group_by(Search.source)
+                    )
+                ).all()
+        if rows:
+            counts[account] = {source: int(count) for source, count in rows}
+    return counts
 
 
 def _point(location: str | None) -> dict[str, float | None]:

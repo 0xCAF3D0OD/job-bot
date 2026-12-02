@@ -140,6 +140,9 @@ class Search(Base):
     raw_purged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Recommandations écartées, hors métier (docs/116 §3).
     off_topic_count: Mapped[int] = mapped_column(default=0, server_default="0")
+    # Le nombre d'offres que l'e-mail annonce (« 10 nouvelles offres »), null s'il n'en dit rien :
+    # « 2 sur 10 » à côté de results_count (Kevin, 2.12).
+    announced_count: Mapped[int | None]
     # Un site demande de confirmer l'alerte (docs/65 §3) : son lien, et quand c'est fait.
     confirm_url: Mapped[str | None] = mapped_column(Text)
     confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
