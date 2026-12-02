@@ -892,3 +892,5 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.678 | Trier les offres : le carré de la note remplace l'anneau (téléphone, éventail de l'ordinateur et petit éventail d'Aujourd'hui) ; sur le téléphone, le logo n'a plus de cadre et les initiales sont en gris. | livrée |
 | 1.6.679 | Bilan › ORP : justificatifs remis, « Annuler · 10 s » avec sa barre, puis le mois dans « Mois précédents » (Remis le …, Annuler la remise) | livrée |
 | 1.6.680 | Préparer (ordinateur) : le carré de la note remplace l'anneau à côté des étapes. | livrée |
+| 1.6.681 | Bienvenue (tri des premières offres, téléphone) : le carré de la note remplace l'anneau, le mot reste dessous. | livrée |
+| 1.6.682 | La plateforme : la maquette des offres montre le carré de la note à la place de l'anneau. | livrée |
