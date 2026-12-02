@@ -1442,6 +1442,12 @@ Choix de l'option « garder la page vue + squelette direct », avec les précisi
 
 Dans le menu du compte sur ordinateur, la ligne « Tes droits » n'a pas de sous-texte. Elle prend « {n} jours restants » à droite seulement si les autres entrées du menu ont une valeur à droite, comme le Compte sur téléphone ; ce n'est pas le cas aujourd'hui, donc le titre reste seul.
 
+## Recherche préparée : le 1er poste tel qu'écrit, recalculée tant qu'aucune alerte n'existe (Kevin, 1.12.2026, 10 h 40 et 10 h 45)
+
+Amende docs/121 §A et §B. La recherche préparée (alerte jobup et autres sites, Google Emplois, « Ta recherche » sur Alertes) reprend les postes choisis, tels que la personne les a écrits, le premier d'abord, avec chacun de ses lieux. C'est ce texte qui est copié dans le site : la personne doit y reconnaître ses mots. Sans poste, le métier de l'accueil tel qu'écrit. Les recherches de référence du métier (la liste de docs/121, ou celles demandées à l'IA pour un métier hors liste) restent internes (note, filtres, regroupement) : jamais montrées ni copiées.
+
+Tant qu'aucune alerte n'existe (aucun « J'ai créé l'alerte », aucun e-mail d'alerte reçu), les recherches proposées sont recalculées à chaque changement de postes ou de lieux. Une recherche que la personne a ajoutée ou modifiée reste. Une fois une alerte créée, rien ne change en silence : un bandeau « Tes critères ont changé · Mettre à jour l'alerte › » est prévu (il attend sa planche).
+
 ## Premiers pas : l'ORP n'est jamais choisi d'avance (Kevin, 1.12.2026, 10 h 40 et 11 h 44)
 
 Téléphone (PremiersPas4Orp) : la question devient « Suivi par un ORP ? ». Ni Oui ni Non n'est présélectionné, et « Continuer » reste désactivé tant qu'il n'y a pas de choix.
