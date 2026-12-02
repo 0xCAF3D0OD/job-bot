@@ -1,7 +1,7 @@
 """Les compteurs « Onglets désynchronisés » (bug 7 ; décision de Kevin du 2.12.2026,
 docs/decisions/2026-12-02-1120-signal-onglets.md)
 
-Revision ID: 0102
+Revision ID: 0103
 Revises: 0101
 Create Date: 2026-12-02
 
@@ -21,7 +21,7 @@ from collections.abc import Sequence
 
 from alembic import op
 
-revision: str = "0102"
+revision: str = "0103"
 down_revision: str | None = "0101"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None

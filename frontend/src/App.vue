@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 
 import AppFooter from "./components/AppFooter.vue";
@@ -16,7 +16,6 @@ import PageTransition from "./components/PageTransition.vue";
 import DismissLayer from "./components/DismissLayer.vue";
 import { closeAllLayers } from "./composables/useDismissLayer";
 import MaintenanceOverlay from "./components/MaintenanceOverlay.vue";
-import AccountChangedBar from "./components/AccountChangedBar.vue";
 import { LOGIN_PATH, leave, useAuth } from "./composables/useAuth";
 import { useTabSignal } from "./composables/useTabSignal";
 import { useCollect } from "./composables/useCollect";
@@ -27,6 +26,9 @@ import { useMaintenance } from "./composables/useMaintenance";
 import { usePhone } from "./composables/usePhone";
 import { useProfiles } from "./composables/useProfiles";
 import { PUBLIC_ROUTES } from "./router";
+
+// La barre « compte changé » (bug 7) : rare, chargée seulement quand elle s'affiche (poids, issue #797).
+const AccountChangedBar = defineAsyncComponent(() => import("./components/AccountChangedBar.vue"));
 
 const { message, failed } = useCollect();
 // Maintenance (docs/79) : la page d'attente, et le rappel à l'exploitant qui passe quand même.
