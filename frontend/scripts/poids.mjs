@@ -56,6 +56,7 @@ export const LIMITS = {
   "js-formations": 117_500,
   "js-fiche-orp": 98_200,
   "js-entrainement": 99_900,
+  "js-remise-orp": 93_000, // nouvelle page (02.12) : sa mesure + 5 %, même règle que les autres
   "js-faire-le-point": 84_100, // nouvelle page (18.11) : sa mesure + 5 %, même règle que les autres
   "js-notifications": 98_500,
   "js-compte": 97_500,
@@ -109,6 +110,7 @@ export const LIMITS = {
   "css-formations": 60_900,
   "css-fiche-orp": 61_500,
   "css-entrainement": 61_000,
+  "css-remise-orp": 57_300,
   "css-faire-le-point": 54_300,
   "css-notifications": 62_200,
   "css-compte": 60_300,
@@ -205,6 +207,8 @@ export const PAGES = {
   entrainement: ["views/PracticeView.vue"],
   // « Faire le point » en page entière (planche FairePoint, accord de Kevin du 18.11.2026).
   "faire-le-point": ["views/FairePointView.vue"],
+  // « Remettre octobre » en pile sur téléphone (Kevin, 02.12.2026, décision 2026-12-02-1215).
+  "remise-orp": ["views/OrpRemiseView.vue"],
   notifications: ["views/NotificationsView.vue"],
   compte: ["views/AccountView.vue"],
   droits: ["views/DroitsView.vue"], // Compte › Tes droits
