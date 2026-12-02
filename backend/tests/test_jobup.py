@@ -25,6 +25,7 @@ def test_counts_and_label(name: str, count: int) -> None:
     alert = JobupParser().parse(email)
     assert len(alert.offers) == count
     assert alert.alert_label == "Recommandations jobup"
+    assert alert.announced is None
 
 
 def test_offer_fields_and_neutral_link() -> None:
@@ -72,6 +73,8 @@ def test_job_alert_offers_and_label() -> None:
     alert = JobupParser().parse(email)
     assert alert.alert_label == "Enseignant"
     assert alert.recommended is False
+    # « 10 nouvelles offres » annoncées, 2 dans l'e-mail (Kevin, 2.12 : « 2 sur 10 »).
+    assert (alert.announced, len(alert.offers)) == (10, 2)
     assert [(o.title, o.company, o.location, o.external_id) for o in alert.offers] == [
         (
             "Enseignant ou enseignante en génie électrique",

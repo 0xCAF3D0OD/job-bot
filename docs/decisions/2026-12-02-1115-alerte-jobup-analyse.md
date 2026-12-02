@@ -21,3 +21,19 @@ anonymisé) ; 1 donc sans objet, l'analyseur dédié étant en place dès cette 
 par défaut, `--appliquer` pour écrire, dans chaque compte) ; 4 côté serveur pour Alertes (`offers_read` de chaque
 site d'une alerte, `empty` des sites suivis), l'Administration (tous les comptes) attend une fonction de base, donc
 une migration, à annoncer à part.
+
+### Ajouts de Kevin à la PR #1020 (02.12.2026, 11 h 49)
+
+1. **Nombre d'offres annoncé** : « N nouvelles offres » extrait de l'e-mail jobup et gardé à côté des offres lues
+   (`searches.announced_count`, null si l'e-mail n'annonce rien). Il sert à l'état « 2 sur 10 » de la planche
+   AlertesRecues. La section « A ne pas manquer » reste ignorée.
+2. **Planches AlertesRecues** (téléphone et ordinateur, clair et sombre) : lues < annoncées, « 2 sur 10 · 2
+   nouvelles » au téléphone, « 2 sur 10 » avec « sur 10 » en gris (#596070, sombre #ABA398) à l'ordinateur ;
+   « Aucune offre lue » en texte neutre au téléphone, pastille neutre (#ECEEF2 / #596070, sombre #2E2A26 / #ABA398)
+   et « Ouvrir jobup ↗ » à la place du chevron à l'ordinateur ; annoncées inconnu : affichage actuel. PR
+   d'interface à part, après la fusion de #1020.
+3. **Relecture sur tous les comptes** : l'essai n'affiche qu'un numéro de compte et des chiffres (alertes, offres
+   trouvées, offres déjà présentes), jamais d'adresse ni de nom (R-1) ; `--appliquer` refuse de tourner sans
+   sauvegarde de moins de 24 h.
+4. **Administration** : l'annonce à part explique pourquoi il faut une migration plutôt qu'une requête réservée à
+   l'administrateur.

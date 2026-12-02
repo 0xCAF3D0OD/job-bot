@@ -349,25 +349,36 @@ async def test_reparse_reads_the_alerts_of_every_account(
         await service.collect(rt)
 
     monkeypatch.setattr(sources, "PARSERS", [LineParser(source=Source.JOBUP, domain="jobup.ch")])
-    # À blanc d'abord (Kevin, 2.12) : les offres trouvées, rien d'écrit.
+    # À blanc d'abord (Kevin, 2.12) : des chiffres par compte, rien d'écrit.
     with accounts.use(None):
-        preview, none = await service.reparse_all(rt, dry_run=True)
-    assert (preview.updated, preview.new_offers, none) == (1, 0, set())
-    assert [[o.title for o in offers] for _, offers in preview.preview] == [["Enseignant"]]
+        preview = await service.reparse_all(rt, dry_run=True)
+    assert (preview[amy].updated, preview[amy].found, preview[amy].already) == (1, 1, 0)
+    assert preview[amy].new_offers == 0 and preview[account].updated == 0
     with accounts.use(amy):
         async with rt.sessionmaker() as session:
             assert (await session.scalar(select(Search.parse_status))) == "unrecognized"
 
     with accounts.use(None):
-        result, touched = await service.reparse_all(rt)
-    assert (result.updated, result.new_offers) == (1, 1)
-    assert touched == {amy}
+        results = await service.reparse_all(rt)
+    assert (results[amy].updated, results[amy].new_offers, results[amy].already) == (1, 1, 0)
+    assert {a for a, r in results.items() if r.new_offers} == {amy}
     with accounts.use(amy):
         async with rt.sessionmaker() as session:
             search = await session.scalar(select(Search))
     assert search is not None and (search.parse_status, search.new_offers_count) == ("parsed", 1)
-    assert account not in touched
     # Relancée : rien de plus, aucun doublon.
     with accounts.use(None):
-        again, _ = await service.reparse_all(rt)
-    assert (again.updated, again.new_offers) == (0, 0)
+        again = await service.reparse_all(rt)
+    assert sum(r.updated + r.new_offers for r in again.values()) == 0
+
+
+def test_reparse_needs_a_recent_backup() -> None:
+    """--appliquer écrit dans tous les comptes : seulement avec une sauvegarde de moins de 24 h
+    (Kevin, 2.12)."""
+    from jobbot.__main__ import backup_age
+
+    now = datetime(2026, 12, 2, 12, 0, tzinfo=UTC)
+    assert backup_age({}, now) is None
+    assert backup_age({"last_at": (now - timedelta(hours=25)).isoformat()}, now) is None
+    assert backup_age({"last_at": (now - timedelta(hours=3)).isoformat()}, now) == "3 h"
+    assert backup_age({"last_at": now.isoformat()}, now) == "moins d'une heure"

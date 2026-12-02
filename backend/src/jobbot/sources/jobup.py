@@ -46,6 +46,10 @@ _OFFER_URL = re.compile(
 _RECOMMENDATIONS = re.compile(r"suggestions d'offres|recommandons", re.IGNORECASE)
 # « 10 opportunités d'emploi pour Enseignant » : le poste de l'alerte.
 _ALERT_TITLE = re.compile(r"^\d+\s+opportunités? d'emploi pour\s+(?P<label>.+)$", re.IGNORECASE)
+# « 10 nouvelles offres d'emploi trouvées » (objet), « 10 opportunités d'emploi pour … » (texte).
+_ANNOUNCED = re.compile(
+    r"^(?P<count>\d+)\s+(?:nouvelles?\s+offres?|opportunités?)\s+d'emploi", re.IGNORECASE
+)
 # Après ce titre, des offres mises en avant par jobup, hors de la recherche.
 _PROMOTED = re.compile(r"^a ne pas manquer", re.IGNORECASE)
 
@@ -113,7 +117,17 @@ class JobupParser:
             label = "Recommandations jobup"
         else:
             label = email.subject
-        return ParsedAlert(alert_label=label, offers=offers, recommended=recommended)
+        announced = next(
+            (
+                int(m.group("count"))
+                for m in map(_ANNOUNCED.match, [email.subject or "", *lines[:3]])
+                if m
+            ),
+            None,
+        )
+        return ParsedAlert(
+            alert_label=label, offers=offers, recommended=recommended, announced=announced
+        )
 
 
 def _is_title(line: str) -> bool:

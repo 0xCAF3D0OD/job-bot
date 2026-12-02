@@ -8999,6 +8999,8 @@ export interface components {
              * @default 0
              */
             off_topic_count: number;
+            /** Announced Count */
+            announced_count?: number | null;
             /**
              * Collected At
              * Format: date-time
@@ -9231,6 +9233,8 @@ export interface components {
              * @default 0
              */
             off_topic_count: number;
+            /** Announced Count */
+            announced_count?: number | null;
             /**
              * Collected At
              * Format: date-time

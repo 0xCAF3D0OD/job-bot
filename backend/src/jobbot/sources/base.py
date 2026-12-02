@@ -28,6 +28,9 @@ class ParsedAlert:
     # Des offres que le site recommande, pas celles de la recherche de la personne : gardées
     # seulement si elles parlent de son métier (docs/116 §3).
     recommended: bool = False
+    # Le nombre d'offres que l'e-mail annonce, s'il en annonce un (Kevin, 2.12) : il peut dépasser
+    # celles qu'il contient vraiment.
+    announced: int | None = None
 
 
 class Parser(Protocol):

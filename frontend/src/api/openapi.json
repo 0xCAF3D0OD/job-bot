@@ -26004,6 +26004,17 @@
             "title": "Off Topic Count",
             "default": 0
           },
+          "announced_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Announced Count"
+          },
           "collected_at": {
             "type": "string",
             "format": "date-time",
@@ -26808,6 +26819,17 @@
             "type": "integer",
             "title": "Off Topic Count",
             "default": 0
+          },
+          "announced_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Announced Count"
           },
           "collected_at": {
             "type": "string",
