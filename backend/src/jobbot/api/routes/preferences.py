@@ -10,6 +10,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 
 from jobbot import accounts
+from jobbot.alerts import service as alerts_service
 from jobbot.core.filter import (
     CONTRACT_KEYWORDS,
     LANGUAGE_NAMES,
@@ -180,6 +181,9 @@ async def put_criteria(request: Request, body: CriteriaIn) -> CriteriaOut:
     )
     async with runtime.sessionmaker.begin() as session:
         await save_criteria(session, criteria)
+        # Les recherches proposées suivent les lieux tant qu'aucune alerte n'existe (bug 9).
+        if not runtime.settings.demo:
+            await alerts_service.propose(session)
         saved_at = await session.scalar(select(func.min(Criterion.updated_at)))
     # Toutes les offres écartées sont réévaluées tout de suite, pour dire combien reviennent.
     result = await run_filter(runtime)
