@@ -638,12 +638,12 @@ const LOADING_DESK: LoadingRow[] = [
 .alerts-phone .alerts-criteria-button { padding: 0 var(--crit-14); }
 /* La ligne « Alertes reçues » (lot 6) : 64 px, titre de 16, phrase de 13, chevron de 18 ; téléphone : filet de 1 px
    (#E5E2D9) et 16 px de côté ; ordinateur : filet de 1,5 px (#CFCBC1) et 18 px de côté. */
-.alerts-received-link { --rec-2: 2px; --rec-10: 10px; --rec-13: 0.8125rem; --rec-18: 18px; --rec-64: 64px; display: flex; align-items: center; gap: var(--space-3); min-height: var(--rec-64); padding: var(--rec-10) var(--rec-18); background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--rec-18); color: var(--text); text-decoration: none; }
-.alerts-phone .alerts-received-link { padding: var(--rec-10) var(--space-4); border: 1px solid var(--line); }
+.alerts-received-link { --rec-13: 0.8125rem; --rec-18: 18px; --rec-64: 64px; display: flex; align-items: center; gap: var(--space-3); min-height: var(--rec-64); padding: var(--space-2) var(--rec-18); background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--rec-18); color: var(--text); text-decoration: none; }
+.alerts-phone .alerts-received-link { padding: var(--space-2) var(--space-4); border: 1px solid var(--line); }
 /* Le pas de la page (32 px sur ordinateur, 16 sur téléphone) au-dessus de la ligne, comme sur les planches. */
 .alerts-section:has(+ .alerts-received-link) { margin-bottom: 0; }
 .alerts-received-text { flex: 1; min-width: 0; }
 .alerts-received-title { display: block; font-size: var(--font-body); font-weight: var(--weight-semibold); }
-.alerts-received-sub { display: block; margin-top: var(--rec-2); font-size: var(--rec-13); color: var(--text-secondary); }
+.alerts-received-sub { display: block; margin-top: var(--space-1); font-size: var(--rec-13); color: var(--text-secondary); }
 .alerts-received-link .icon { flex: none; width: var(--rec-18); height: var(--rec-18); color: var(--text-secondary); }
 </style>
