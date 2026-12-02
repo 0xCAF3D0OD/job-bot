@@ -40,6 +40,12 @@ function home(props: Partial<InstanceType<typeof HomePhone>["$props"]> = {}) {
 }
 
 describe("L’Accueil du téléphone (AccueilV2, §40 du 17.11)", () => {
+  it("sans ORP (bug 21 de l’audit du 1.12) : pas de feuille ORP, les autres montent d’un cran", () => {
+    const view = home({ noOrp: true });
+    expect(view.findAll("section").map((s) => s.attributes("data-test"))).toEqual(["home-todo", "home-top", "home-band-offers"]);
+    expect(view.get("[data-test=home-top]").attributes("style")).toContain("--home-rank: 1");
+  });
+
   it("le titre à la main, puis À faire, ORP, Top du jour et les offres à trier, dans cet ordre", () => {
     const view = home();
     const title = view.get("[data-test=home-title]");

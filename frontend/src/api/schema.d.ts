@@ -4436,6 +4436,8 @@ export interface components {
             received_at: string | null;
             /** Created At */
             created_at: string | null;
+            /** Offers Read */
+            offers_read?: boolean | null;
             /** Remote Url */
             remote_url?: string | null;
         };
@@ -7495,6 +7497,11 @@ export interface components {
              */
             welcome: "pending" | "postponed" | "done";
             /**
+             * Orp Followed
+             * @default true
+             */
+            orp_followed: boolean;
+            /**
              * Demo
              * @default false
              */
@@ -9534,6 +9541,11 @@ export interface components {
             last_alert_at: string | null;
             /** Unrecognized */
             unrecognized: number;
+            /**
+             * Empty
+             * @default 0
+             */
+            empty: number;
         };
         /**
          * SiteSuggestion
@@ -9746,6 +9758,11 @@ export interface components {
              */
             orp_meetings_to_note: number;
             rhythm?: components["schemas"]["RhythmWeek"] | null;
+            /**
+             * Orp Followed
+             * @default true
+             */
+            orp_followed: boolean;
         };
         /** TokenCreated */
         TokenCreated: {

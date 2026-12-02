@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 
-from jobbot import accounts
+from jobbot import accounts, welcome
 from jobbot.alerts import service as alerts_service
 from jobbot.core.filter import (
     CONTRACT_KEYWORDS,
@@ -24,6 +24,7 @@ from jobbot.core.filter import (
 from jobbot.db.models import Criterion, Setting
 from jobbot.filtering.service import load_criteria, run_filter, save_criteria
 from jobbot.notify import service as notify_service
+from jobbot.orp import service as orp_service
 from jobbot.rhythm.service import DEFAULT_DAYS, DEFAULT_HOUR
 from jobbot.runtime import Runtime
 from jobbot.scoring import service as scoring_service
@@ -225,6 +226,13 @@ async def put_settings(request: Request, body: SettingsModel) -> SettingsModel:
         if not await accounts.is_owner(session):
             # Fixé par l'exploitant : un compte invité ne le change pas.
             values.pop("llm_monthly_budget_chf")
+        # « Suivi ORP » (Kevin, 2.12, bug 21) : régler un objectif ORP, c'est être inscrit ;
+        # l'effacer, ne plus l'être. Seul un changement compte : le reste des réglages
+        # s'enregistre avec la valeur déjà là.
+        before = await orp_service.load_target(session)
+        target = values.get("orp_monthly_target")
+        if bool(target) != bool(before):
+            await welcome.save(session, {"goal": "orp" if target else "job"})
         for key, value in values.items():
             await session.execute(
                 insert(Setting)

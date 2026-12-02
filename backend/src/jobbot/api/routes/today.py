@@ -30,6 +30,7 @@ from jobbot.insights import service as insights_service
 from jobbot.notify import interviews as interview_reminders
 from jobbot.orp import meeting as orp_meeting
 from jobbot.orp import outcome as orp_outcome
+from jobbot.orp import service as orp_service
 from jobbot.orp.service import load_canton, load_due_day
 from jobbot.rhythm import service as rhythm
 from jobbot.runtime import Runtime
@@ -206,6 +207,8 @@ class TodayOut(BaseModel):
     orp_meetings_to_note: int = 0
     # Ta semaine (docs/86) : la part de l'objectif, et si aujourd'hui est un jour de recherche.
     rhythm: RhythmWeek | None = None
+    # Suivi par un ORP (Kevin, 1.12, bug 21) : sinon, ni bande ORP, ni justificatifs à remettre.
+    orp_followed: bool = True
 
 
 class FirstStepsIn(BaseModel):
@@ -403,6 +406,7 @@ async def get_today(request: Request) -> TodayOut:
         first_sent = (
             await first_steps_service.first_application(session) if steps.just_finished else None
         )
+        followed = await orp_service.followed(session)
         meeting = await orp_meeting.next_meeting(session, datetime.now(UTC))
         orp_meetings_to_note = await _meetings_to_note(session, meeting, datetime.now(UTC))
         this_week = await rhythm.week(session, rhythm.local_today())
@@ -444,8 +448,9 @@ async def get_today(request: Request) -> TodayOut:
         month_due_date=due_date(month, due_day, canton),
         to_follow_up=to_follow_up,
         follow_ups=follow_ups,
-        orp_due_month=due_month,
-        orp_due_date=due_date(due_month, due_day, canton) if due_month else None,
+        orp_due_month=due_month if followed else None,
+        orp_due_date=due_date(due_month, due_day, canton) if due_month and followed else None,
+        orp_followed=followed,
         last_collect_at=last_collect_at,
         next_collect_at=next_collect(datetime.now(UTC))
         if runtime.settings.scheduler_enabled

@@ -21,7 +21,7 @@ export function useAuth() {
     loading ??= (async () => {
       try {
         const { data } = await api.GET("/api/auth/me");
-        me.value = data ?? { authenticated: false, username: null, setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done", demo: false };
+        me.value = data ?? { authenticated: false, username: null, setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done", demo: false, orp_followed: true };
       } finally {
         loading = null;
       }
@@ -45,7 +45,7 @@ export function useAuth() {
       if (everywhere) await api.POST("/api/auth/logout-all");
       else await api.POST("/api/auth/logout");
     } finally {
-      me.value = { authenticated: false, username: null, setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done", demo: false };
+      me.value = { authenticated: false, username: null, setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done", demo: false, orp_followed: true };
       // Le profil d'essai choisi appartient à ce compte : le suivant repart du sien.
       try {
         globalThis.localStorage?.removeItem(PROFILE_KEY);

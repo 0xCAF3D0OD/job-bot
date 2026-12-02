@@ -4,6 +4,7 @@ import { computed, onActivated, onDeactivated, onMounted, onUnmounted, ref } fro
 import { api, type OrpMonth } from "../api/client";
 import type { components } from "../api/schema";
 import AppIcon from "./AppIcon.vue";
+import { useAuth } from "../composables/useAuth";
 import { usePageReady } from "../composables/usePageTransition";
 import { onReturn } from "../composables/useReturn";
 import { formatMonth, orpLeftLine, shiftMonth } from "../format";
@@ -87,6 +88,9 @@ const trainingWidth = computed(() => {
   return m?.modules_total ? `${Math.round(((m.modules_done ?? 0) / m.modules_total) * 100)}%` : "0%";
 });
 
+const { me } = useAuth();
+const orpFollowed = computed(() => me.value?.orp_followed !== false);
+
 async function load(): Promise<void> {
   failed.value = false;
   try {
@@ -165,10 +169,12 @@ onReturn(load);
 
 <template>
   <div
-    class="bilan-stack"
+    :class="['bilan-stack', { 'bilan-stack-no-orp': !orpFollowed }]"
     data-test="bilan-stack"
   >
+    <!-- Sans ORP (Kevin, 1.12, bug 21 de l'audit) : pas de feuille ORP. -->
     <section
+      v-if="orpFollowed"
       :ref="(el) => (sheets[0] = el as HTMLElement)"
       :class="['bilan-sheet', 'bilan-sheet-orp', { covered: covered[0] }]"
       aria-labelledby="bilan-sheet-orp"
@@ -338,12 +344,15 @@ onReturn(load);
 }
 .bilan-sheet + .bilan-sheet { margin-top: var(--sheet-overlap); }
 .bilan-sheet-results { top: calc(var(--header-h) + 64px); z-index: 2; background: var(--sheet-results); }
+/* Sans la feuille ORP, les deux autres montent d'un cran. */
+.bilan-stack-no-orp .bilan-sheet-results { top: var(--header-h); }
 /* La dernière feuille va jusqu'en bas de la page, sous la barre du bas, et remplit l'écran : les trois peuvent
    s'empiler en haut, et rien ne les pousse au bout du défilement (la page n'a plus de marge sous les feuilles). */
 .bilan-sheet-trainings {
   top: calc(var(--header-h) + 128px); z-index: 3; min-height: calc(100dvh - var(--header-h) - 128px); background: var(--sheet-trainings);
   padding-bottom: calc(var(--tabbar-h) + var(--space-12) + env(safe-area-inset-bottom));
 }
+.bilan-stack-no-orp .bilan-sheet-trainings { top: calc(var(--header-h) + 64px); min-height: calc(100dvh - var(--header-h) - 64px); }
 :root:has(.bilan-stack) main { padding-bottom: 0; }
 .bilan-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 0 var(--space-6) var(--space-3); }
 .bilan-sheet-orp .bilan-sheet-head { margin-bottom: var(--space-3); }

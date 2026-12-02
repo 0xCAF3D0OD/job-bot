@@ -534,6 +534,8 @@ async function confirmCriteria(): Promise<void> {
     saving.push(api.PUT("/api/settings", { body: settings.value }));
   }
   saving.push(remember({ step: 4, goal: orp.value ? "orp" : "job", roles: picked.value, ...(picked.value[0] ? { trade: picked.value[0] } : {}) }));
+  // Les blocs ORP d'Aujourd'hui et du Bilan suivent la réponse (bug 21), sans recharger le compte.
+  if (me.value) me.value = { ...me.value, orp_followed: !!orp.value };
   step.value = 3;
   await Promise.all(saving);
   await loadAlerts();

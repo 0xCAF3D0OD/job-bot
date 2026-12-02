@@ -1652,3 +1652,64 @@ absentes de Bilan › ORP :
 
 « Objectif atteint » partout (texte commun `orpLeftLine` : Accueil et Bilan › ORP), au lieu de « Objectif du mois
 atteint ».
+
+## Administration sur ordinateur : une page à onglets (Kevin, 02.12.2026, 11 h 10)
+
+Paquet de référence : `docs/maquette/2026-12-02/administration/` (jobA1_maquette_2026-12-02_admin), planches
+AdministrationOrdinateur, AdministrationOrdinateurInvitations, AdministrationOrdinateurSuivi,
+AdministrationOrdinateurPlateforme et AdministrationOrdinateurSansConnexion, en clair et en sombre.
+
+- Sur ordinateur, l'administration devient une page à elle, `/administration`, réservée au propriétaire, avec
+  quatre onglets : Comptes, Invitations, Suivi, Plateforme (`?onglet=`). L'ancienne adresse
+  `/reglages?rubrique=plateforme` y mène, et l'entrée « Administration » des Réglages reste.
+- Comptes : demandes en attente en haut, recherche, filtres Tous, Essentiel, Plus, Suspendus avec leur nombre, tri par
+  dernière connexion, tableau à lignes de 60 px, pages de 25. Tout se calcule dans le navigateur avec ce que renvoie
+  déjà `/api/platform`.
+- Formule et plafond se changent dans la ligne ; le « ⋯ » garde nouveau mot de passe, suspendre ou réactiver, supprimer,
+  avec les confirmations actuelles. L'IA du mois passe en orange au-delà de 80 % du plafond ; un compte suspendu a
+  une pastille neutre « Suspendu ».
+- Chaque demande montre le « mot pour l'exploitant » à la place d'un e-mail : le serveur ne garde pas d'e-mail et
+  aucun n'est ajouté.
+- Invitations : l'interrupteur « Accepter les demandes de compte », « Inviter quelqu'un », les invitations en cours.
+- Suivi : Premiers pas et Test utilisateurs ; les profils d'essai vont aussi dans Suivi.
+- Plateforme : sauvegardes, IA (plafond total, dépense du mois), page « Protection des données ». Le message
+  « accès à la base » est un encart orange en haut de cet onglet.
+- « Connexion désactivée » : encart orange entre le titre et les onglets, visible quel que soit l'onglet.
+- Téléphone : la rubrique Administration des Réglages ne change pas.
+- Rien ne change côté serveur.
+
+## Alerte jobup sans offre lue (Kevin, 02.12.2026, 11 h 15)
+
+Constat (compte d'essai, 2.12) : la vraie « Job Alerte » jobup arrivait bien, mais l'analyseur, écrit sur les
+« Suggestions d'offres », n'y lisait aucune offre. L'alerte s'affichait « Active · reçue hier » avec une liste vide.
+Accord de Kevin, avec ses conditions :
+
+1. **Secours IA quand l'analyseur jobup ne trouve aucune offre** : seulement pour un e-mail jobup avec 0 offre
+   extraite ; avant l'appel, retirer l'adresse jobA1, le nom, les liens de désinscription et tout identifiant
+   personnel (« Tes coordonnées ne partent jamais à l'IA ») ; hors du plafond IA de la personne, dans le plafond
+   total de la plateforme ; retiré quand l'analyseur dédié (3) est en place.
+2. **Commande de relecture** : à blanc d'abord (affiche les offres trouvées, n'écrit rien), puis application.
+   Idempotente : aucun doublon si on la relance.
+3. **Analyseur dédié aux alertes jobup, sans IA**, écrit sur une alerte transférée en .eml. L'exemple rangé dans les
+   tests est anonymisé (nom, adresse, liens personnels).
+4. **Un e-mail sans aucune offre lue ne compte plus comme « reçue »** : nouvel état « Reçue, aucune offre lue »,
+   visible dans Alertes et dans Administration. Planche à venir : l'affichage n'est pas inventé, l'état est gardé
+   côté serveur en attendant.
+
+Application (PR « Lire les vraies alertes jobup ») : 3 livré (analyseur `jobup-2`, exemple `jobup-3.eml`
+anonymisé) ; 1 donc sans objet, l'analyseur dédié étant en place dès cette PR ; 2 livré (`jobbot reparse` à blanc
+par défaut, `--appliquer` pour écrire, dans chaque compte) ; 4 côté serveur pour Alertes (`offers_read` de chaque
+site d'une alerte, `empty` des sites suivis), l'Administration (tous les comptes) attend une fonction de base, donc
+une migration, à annoncer à part.
+
+## Contact affiché et responsable du traitement (Kevin, 02.12.2026, 11 h 50)
+
+- La planche AdministrationOrdinateurPlateforme dessine deux champs, « Contact affiché » et « Responsable du
+  traitement ». Le serveur n'en garde qu'un (`/api/privacy`, `contact`).
+- Un seul champ en attendant la séparation côté serveur : il porte le responsable du traitement (information
+  obligatoire, nLPD art. 19 al. 2). Son libellé dans l'onglet Plateforme est « Responsable du traitement ».
+- La séparation viendra dans une PR à part, après la page Administration, annoncée d'abord en 5 lignes :
+  `responsable_traitement` (obligatoire : nom et adresse de contact) et `contact_affiche` (facultatif) ; la
+  migration copie le texte actuel dans les deux champs, sans rien perdre, et peut être relancée sans effet ; la page
+  « Protection des données » affiche le responsable ; les liens d'aide ou de contact affichent le contact affiché, ou
+  le responsable s'il est vide ; l'onglet Plateforme passe aux deux champs de la planche.

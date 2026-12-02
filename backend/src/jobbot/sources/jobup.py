@@ -7,6 +7,19 @@ entités HTML (&amp;, &#039;) doivent être décodées. Chaque offre tient sur d
     IT System Engineer - https://www.jobup.ch/fr/emplois/detail/<uuid>/?utm_source=…
     Michael Page Switzerland, Genève
 
+Les vraies « Job Alerte » (décembre 2026, expéditeur noreply@jobup.ch) mettent le lien seul sur
+sa ligne, entre le titre et l'entreprise :
+
+    10 opportunités d'emploi pour Enseignant
+    …
+    Enseignant ou enseignante en génie électrique
+    https://www.jobup.ch/fr/emplois/detail/<uuid>/?hash=…
+    Berner Fachhochschule BFH, Bienne
+
+Leur libellé est le poste de l'alerte (« Enseignant »), pour la rattacher à sa recherche. La
+section « A ne pas manquer ! » qui suit liste des offres sans rapport avec la recherche : elle
+est ignorée.
+
 L'identifiant de l'offre est l'UUID du lien ; les paramètres (dont l'identifiant du compte)
 sont abandonnés au profit d'un lien neutre.
 """
@@ -24,7 +37,17 @@ _OFFER_LINE = re.compile(
     r"(?:emplois|jobs)/detail/(?P<id>[0-9a-f-]{36})/?\S*)$",
     re.IGNORECASE,
 )
+# Le lien seul sur sa ligne (Job Alerte).
+_OFFER_URL = re.compile(
+    r"^(?P<url>https?://(?P<host>(?:www\.)?jobup\.ch)/(?P<lang>[a-z]{2})/"
+    r"(?:emplois|jobs)/detail/(?P<id>[0-9a-f-]{36})/?\S*)$",
+    re.IGNORECASE,
+)
 _RECOMMENDATIONS = re.compile(r"suggestions d'offres|recommandons", re.IGNORECASE)
+# « 10 opportunités d'emploi pour Enseignant » : le poste de l'alerte.
+_ALERT_TITLE = re.compile(r"^\d+\s+opportunités? d'emploi pour\s+(?P<label>.+)$", re.IGNORECASE)
+# Après ce titre, des offres mises en avant par jobup, hors de la recherche.
+_PROMOTED = re.compile(r"^a ne pas manquer", re.IGNORECASE)
 
 
 def _company_location(line: str) -> tuple[str | None, str | None]:
@@ -40,7 +63,7 @@ def _company_location(line: str) -> tuple[str | None, str | None]:
 
 class JobupParser:
     source = Source.JOBUP
-    version = "jobup-1"
+    version = "jobup-2"
 
     def matches(self, email: ParsedEmail) -> bool:
         return email.sender_domain in _SENDER_DOMAINS
@@ -55,17 +78,25 @@ class JobupParser:
 
         offers: list[RawOffer] = []
         for index, line in enumerate(lines):
+            if _PROMOTED.match(line):
+                break
             match = _OFFER_LINE.match(line)
-            if not match:
-                continue
-            following = lines[index + 1] if index + 1 < len(lines) else ""
+            if match:
+                title = match.group("title")
+                following = lines[index + 1] if index + 1 < len(lines) else ""
+            else:
+                match = _OFFER_URL.match(line)
+                if not match or index == 0 or not _is_title(lines[index - 1]):
+                    continue
+                title = lines[index - 1]
+                following = lines[index + 1] if index + 1 < len(lines) else ""
             company, location = (
-                _company_location(following) if not _OFFER_LINE.match(following) else (None, None)
+                _company_location(following) if not _is_link(following) else (None, None)
             )
             job_id = match.group("id").lower()
             offers.append(
                 RawOffer(
-                    title=match.group("title").strip(),
+                    title=title.strip(),
                     company=company,
                     location=location,
                     url=f"https://www.jobup.ch/{match.group('lang')}/emplois/detail/{job_id}/",
@@ -75,5 +106,20 @@ class JobupParser:
 
         text = " ".join(lines[:3])
         recommended = bool(_RECOMMENDATIONS.search(text))
-        label = "Recommandations jobup" if recommended else email.subject
+        alert_title = next((m for m in map(_ALERT_TITLE.match, lines[:3]) if m), None)
+        if alert_title:
+            label = alert_title.group("label").strip()
+        elif recommended:
+            label = "Recommandations jobup"
+        else:
+            label = email.subject
         return ParsedAlert(alert_label=label, offers=offers, recommended=recommended)
+
+
+def _is_title(line: str) -> bool:
+    # Ni un lien, ni un filet « ------ ».
+    return not _is_link(line) and bool(line.strip("-"))
+
+
+def _is_link(line: str) -> bool:
+    return bool(_OFFER_LINE.match(line) or _OFFER_URL.match(line) or "://" in line)

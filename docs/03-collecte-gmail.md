@@ -196,7 +196,7 @@ La PR **a** peut avancer pendant que les premières alertes arrivent.
 - **Jeux de test** : seule la partie texte est gardée, avec des en-têtes réduits au minimum.
 - **Stockage en local** : `JOBBOT_STORAGE_PATH=../data`, car les commandes tournent depuis `backend/`.
 - **Expéditeurs confirmés** : `donotreply@jobalert.indeed.com`, `candidat@jobup.ch` et `candidat@my.jobup.ch`.
-- **jobup** : les e-mails reçus sont des « Suggestions d'offres d'emploi » (recommandations d'après les offres consultées), pas des alertes de recherche. Ils sont analysés (libellé « Recommandations jobup »). Une vraie alerte jobup aura sans doute un autre format : elle apparaîtra « sans offre » ou « non reconnue » dans le Journal, et il faudra une deuxième variante de l'analyseur.
+- **jobup** : les e-mails reçus sont des « Suggestions d'offres d'emploi » (recommandations d'après les offres consultées), pas des alertes de recherche. Ils sont analysés (libellé « Recommandations jobup »). Une vraie alerte jobup aura sans doute un autre format : elle apparaîtra « sans offre » ou « non reconnue » dans le Journal, et il faudra une deuxième variante de l'analyseur. C'est fait le 2026-12-02 (analyseur `jobup-2`) : la « Job Alerte » met le lien seul sur sa ligne, entre le titre et l'entreprise ; son libellé est le poste de l'alerte, et la section « A ne pas manquer ! » (offres hors recherche) est ignorée. `jobbot reparse` relit les alertes de chaque compte, puis passe les nouvelles offres au filtre.
 - **Taux décimal** (« 26,25 % ») : ignoré, ce n'est pas un taux d'activité standard.
 
 ## Complément 0.83.0 — la boîte des invités

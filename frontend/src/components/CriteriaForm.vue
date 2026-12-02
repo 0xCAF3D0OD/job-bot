@@ -9,6 +9,7 @@ import HoverNote from "./HoverNote.vue";
 import { BASE_LANGUAGES, LEVELS, languageLabel, type Level } from "./ProfileCompletionForm.vue";
 import TagInput from "./TagInput.vue";
 import { placeLabel } from "../cantons";
+import { useAuth } from "../composables/useAuth";
 import { plural } from "../format";
 
 import AppIcon from "./AppIcon.vue";
@@ -52,6 +53,8 @@ const languageRows = computed(() => {
   const names = [...BASE_LANGUAGES.map((l) => l.name), ...Object.keys(form.value.language_levels).filter((n) => !BASE_LANGUAGES.some((l) => l.name === n))];
   return names.map((name) => ({ name, label: languageLabel(name) }));
 });
+// « notions (A1-A2) » : seule la première lettre passe en minuscule, le niveau européen reste en capitales.
+const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
 const levelLabel = (level: Level): string => LEVELS.find((l) => l.value === level)?.label ?? "Non renseigné";
 function setLevel(name: string, level: Level): void {
   form.value = { ...form.value, language_levels: { ...form.value.language_levels, [name]: level } };
@@ -84,6 +87,16 @@ const languagesHelp = computed(() => {
 // en toutes lettres (n° 24).
 // Chaque critère : sa valeur en phrase (le résumé sur ordinateur, les lecteurs d'écran) et ses éléments, montrés
 // en pastilles sur téléphone (le premier, puis « +N »), sous un titre court qui tient sur une ligne (`short`).
+// « Suivi ORP » (Kevin, 2.12, bug 21 ; planches ProfilTelOrp, ProfilOrdinateurOrp) : « Inscrit · 10 recherches par
+// mois » ou « Pas inscrit ». La ligne mène à l'objectif ORP des Réglages : le régler, c'est être inscrit.
+const { me } = useAuth();
+const orpTarget = ref<number | null>(null);
+const orpLine = computed(() => {
+  if (me.value?.orp_followed === false) return "Pas inscrit";
+  return orpTarget.value ? `Inscrit · ${plural(orpTarget.value, "recherche", "recherches")} par mois` : "Inscrit";
+});
+const ORP_SETTINGS = { path: "/reglages", query: { rubrique: "recherche" } };
+
 const summary = computed(() => {
   const f = form.value;
   // Liste vide : « Toute la Suisse » (section 43 du 17.11), comme dans les premiers pas, les alertes et l’extension.
@@ -102,7 +115,7 @@ const summary = computed(() => {
   if (f.banned_words.length) rows.push({ key: "mots", label: "Mots interdits dans le titre", short: "Mots interdits", value: f.banned_words.join(", "), items: f.banned_words });
   const langs = Object.entries(f.language_levels)
     .filter(([, level]) => level !== "unknown")
-    .map(([name, level]) => `${languageLabel(name)} : ${levelLabel(level as Level).toLowerCase()}`);
+    .map(([name, level]) => `${languageLabel(name)} : ${lowerFirst(levelLabel(level as Level))}`);
   rows.push({ key: "langues", label: "Langues", value: langs.length ? langs.join(", ") : "non renseignées", items: langs.length ? langs : ["Non renseignées"] });
   return rows;
 });
@@ -175,7 +188,12 @@ async function save(): Promise<void> {
   }
 }
 
-onMounted(() => void load());
+onMounted(() => {
+  void load();
+  void api.GET("/api/settings").then(({ data }) => {
+    orpTarget.value = data?.orp_monthly_target ?? null;
+  }).catch(() => undefined);
+});
 </script>
 
 <template>
@@ -232,6 +250,22 @@ onMounted(() => void load());
                 aria-hidden="true"
               ><AppIcon name="chevron" /></span>
             </button>
+          </li>
+          <li>
+            <RouterLink
+              class="criteria-row"
+              :to="ORP_SETTINGS"
+              data-test="criteria-row-orp"
+            >
+              <span class="criteria-row-text">
+                <span class="criteria-row-label">Suivi ORP</span>
+                <span class="criteria-row-value">{{ orpLine }}</span>
+              </span>
+              <span
+                class="list-chevron"
+                aria-hidden="true"
+              ><AppIcon name="chevron" /></span>
+            </RouterLink>
           </li>
         </ul>
         <p

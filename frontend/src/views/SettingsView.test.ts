@@ -311,7 +311,7 @@ describe("SettingsView, comptes (docs/65)", () => {
 
   async function as(isOwner: boolean): Promise<void> {
     const { useAuth } = await import("../composables/useAuth");
-    useAuth().me.value = { authenticated: true, username: "camille", setup_needed: false, auth_enabled: true, is_owner: isOwner, welcome: "done", demo: false };
+    useAuth().me.value = { authenticated: true, username: "camille", setup_needed: false, auth_enabled: true, is_owner: isOwner, welcome: "done", orp_followed: true, demo: false };
   }
 
   it("Mes données : des cartes de réglages, « Se déconnecter partout » à droite de sa ligne (1.6.67)", async () => {

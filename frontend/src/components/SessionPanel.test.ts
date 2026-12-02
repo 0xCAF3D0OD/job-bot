@@ -16,7 +16,7 @@ afterEach(() => {
   useAuth().me.value = null;
 });
 
-const ME = { authenticated: true, username: "camille", setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done" as const, demo: false };
+const ME = { authenticated: true, username: "camille", setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done" as const, orp_followed: true, demo: false };
 
 async function mountPanel(over: Partial<typeof ME> = {}) {
   useAuth().me.value = { ...ME, ...over };

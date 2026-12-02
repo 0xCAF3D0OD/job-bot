@@ -11832,6 +11832,17 @@
             ],
             "title": "Created At"
           },
+          "offers_read": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offers Read"
+          },
           "remote_url": {
             "anyOf": [
               {
@@ -21630,6 +21641,11 @@
             "title": "Welcome",
             "default": "done"
           },
+          "orp_followed": {
+            "type": "boolean",
+            "title": "Orp Followed",
+            "default": true
+          },
           "demo": {
             "type": "boolean",
             "title": "Demo",
@@ -27590,6 +27606,11 @@
           "unrecognized": {
             "type": "integer",
             "title": "Unrecognized"
+          },
+          "empty": {
+            "type": "integer",
+            "title": "Empty",
+            "default": 0
           }
         },
         "type": "object",
@@ -28214,6 +28235,11 @@
                 "type": "null"
               }
             ]
+          },
+          "orp_followed": {
+            "type": "boolean",
+            "title": "Orp Followed",
+            "default": true
           }
         },
         "type": "object",
