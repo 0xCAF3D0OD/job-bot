@@ -1,6 +1,6 @@
 import { nextTick, ref } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
-import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createMemoryHistory, createRouter, type Router } from "vue-router";
 
 import { fromQuery, toQuery } from "../composables/useOfferFilters";
@@ -97,6 +97,12 @@ function lastQuery(): Record<string, unknown> {
   const call = GET.mock.calls.filter((c) => c[0] === "/api/offers").at(-1);
   return (call?.[1] as { params: { query: Record<string, unknown> } }).params.query;
 }
+
+// L'état « Pas encore d'offre » et le suivi de la collecte sont chargés à part (limite de poids) : déjà chargés ici.
+beforeAll(async () => {
+  await import("../components/OffersNone.vue");
+  await import("../composables/useCollectWatch");
+});
 
 beforeEach(() => {
   sessionStorage.clear();
