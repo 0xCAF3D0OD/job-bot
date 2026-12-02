@@ -10,6 +10,8 @@ RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 # La vérification des types lit aussi les fichiers de l'extension (tests du remplissage).
 COPY extension/ /app/extension/
+# La ligne « Version » de À propos lit le dernier numéro de l'historique (vite.config.ts, appVersion).
+COPY CHANGELOG.md /app/CHANGELOG.md
 RUN npm run build
 
 # --- Le serveur ----------------------------------------------------------------------------

@@ -10,7 +10,13 @@ const apiTarget = process.env.JOBBOT_DEV_API_URL ?? "http://127.0.0.1:8000";
 // La version de l'app, pour la ligne « Version » de À propos (planche APropos du 02.12) : le dernier numéro de
 // CHANGELOG.md et le mois de la compilation, connus au build, sans appel au serveur.
 function appVersion(): string {
-  const versions = [...readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8").matchAll(/^\| (\d+\.\d+\.\d+) \|/gm)];
+  let changelog = "";
+  try {
+    changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
+  } catch {
+    // Construit sans l'historique (copie partielle du dépôt) : « dev ».
+  }
+  const versions = [...changelog.matchAll(/^\| (\d+\.\d+\.\d+) \|/gm)];
   const month = new Intl.DateTimeFormat("fr-CH", { month: "long", year: "numeric", timeZone: "Europe/Zurich" }).format(new Date());
   return `${versions.at(-1)?.[1] ?? "dev"} · ${month}`;
 }
