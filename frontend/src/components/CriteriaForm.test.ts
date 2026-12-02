@@ -102,7 +102,7 @@ describe("CriteriaForm, déjà saisis", () => {
       ["Taux d’activité", "80 % au moins"],
       ["Types d’offres exclus", "Stages"],
       // « Langues » avec les niveaux (PR 17), plus « Langues non parlées ».
-      ["Langues", "Français\u202f: langue maternelle, Allemand\u202f: notions"],
+      ["Langues", "Français\u202f: langue maternelle, Allemand\u202f: notions (A1-A2)"],
     ]);
     // À droite, le chevron de liste (§49 du 17.11), décoratif.
     for (const row of summary.findAll("button.criteria-row")) {
