@@ -9702,6 +9702,28 @@
         }
       }
     },
+    "/api/alert-searches/update-searches": {
+      "post": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "Update Searches",
+        "description": "« Mettre à jour » (bug 9) : les recherches proposées suivent de nouveau les postes et les\nlieux, avec la règle d'avant la première alerte. Une alerte déjà créée n'est jamais effacée.",
+        "operationId": "updateAlertSearchesFromCriteria",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertsPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/alert-searches": {
       "get": {
         "tags": [
@@ -12088,6 +12110,11 @@
           "guest_mailbox": {
             "type": "boolean",
             "title": "Guest Mailbox",
+            "default": false
+          },
+          "criteria_changed": {
+            "type": "boolean",
+            "title": "Criteria Changed",
             "default": false
           }
         },
