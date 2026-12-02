@@ -6986,11 +6986,43 @@ export interface components {
         /**
          * JobRoomList
          * @description Les candidatures à déclarer : du mois précédent et du mois en cours, les plus anciennes
-         *     d'abord.
+         *     d'abord. `months` : les mêmes mois, chacun avec toutes ses candidatures (extension 0.66).
          */
         JobRoomList: {
             /** Items */
             items: components["schemas"]["JobRoomItem"][];
+            /**
+             * Months
+             * @default []
+             */
+            months: components["schemas"]["JobRoomMonth"][];
+        };
+        /**
+         * JobRoomMonth
+         * @description Un mois ORP qui a encore des candidatures à déclarer, avec toutes ses candidatures :
+         *     la fenêtre de Job-Room compte « N sur M » (maquette du 1.12, ExtJobRoom).
+         */
+        JobRoomMonth: {
+            /** Month */
+            month: string;
+            /** Items */
+            items: components["schemas"]["JobRoomMonthItem"][];
+        };
+        /** JobRoomMonthItem */
+        JobRoomMonthItem: {
+            /** Id */
+            id: number;
+            /** Company */
+            company: string;
+            /** Job Title */
+            job_title: string;
+            /**
+             * Sent At
+             * Format: date
+             */
+            sent_at: string;
+            /** Declared */
+            declared: boolean;
         };
         /** JobRunOut */
         JobRunOut: {
@@ -7069,9 +7101,11 @@ export interface components {
          * LanguageLevel
          * @description Niveau d'une langue (prompt du 10 novembre, PR 17). « Non renseigné » n'écarte jamais une
          *     offre ; « Notions » l'écarte si elle exige la langue couramment (décision de Kevin, 10.11).
+         *     « Intermédiaire (B1-B2) » (Kevin, 1.12) : l'écarte seulement si elle demande la langue
+         *     courante ou en C1/C2, pas si elle demande B1-B2 ou de bonnes connaissances.
          * @enum {string}
          */
-        LanguageLevel: "unknown" | "notions" | "fluent" | "native";
+        LanguageLevel: "unknown" | "notions" | "intermediate" | "fluent" | "native";
         /**
          * LastCodeOut
          * @description Le dernier code d'un site (section 15 du paquet du 15.11) : le code, l'heure, la durée.
@@ -9940,9 +9974,22 @@ export interface components {
             /** Min Rate */
             min_rate: number | null;
             /** Languages */
-            languages: string[];
+            languages: components["schemas"]["UnderstoodLanguage"][];
             /** Remote */
             remote: ("remote" | "onsite") | null;
+        };
+        /**
+         * UnderstoodLanguage
+         * @description Une langue du CV et son niveau (« portugais », « native »).
+         */
+        UnderstoodLanguage: {
+            /** Name */
+            name: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "native" | "fluent" | "intermediate" | "notions";
         };
         /**
          * UpcomingInterview

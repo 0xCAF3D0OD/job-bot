@@ -20090,6 +20090,14 @@
             },
             "type": "array",
             "title": "Items"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/JobRoomMonth"
+            },
+            "type": "array",
+            "title": "Months",
+            "default": []
           }
         },
         "type": "object",
@@ -20097,7 +20105,63 @@
           "items"
         ],
         "title": "JobRoomList",
-        "description": "Les candidatures à déclarer : du mois précédent et du mois en cours, les plus anciennes\nd'abord."
+        "description": "Les candidatures à déclarer : du mois précédent et du mois en cours, les plus anciennes\nd'abord. `months` : les mêmes mois, chacun avec toutes ses candidatures (extension 0.66)."
+      },
+      "JobRoomMonth": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "title": "Month"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/JobRoomMonthItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "items"
+        ],
+        "title": "JobRoomMonth",
+        "description": "Un mois ORP qui a encore des candidatures à déclarer, avec toutes ses candidatures :\nla fenêtre de Job-Room compte « N sur M » (maquette du 1.12, ExtJobRoom)."
+      },
+      "JobRoomMonthItem": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "company": {
+            "type": "string",
+            "title": "Company"
+          },
+          "job_title": {
+            "type": "string",
+            "title": "Job Title"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date",
+            "title": "Sent At"
+          },
+          "declared": {
+            "type": "boolean",
+            "title": "Declared"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "company",
+          "job_title",
+          "sent_at",
+          "declared"
+        ],
+        "title": "JobRoomMonthItem"
       },
       "JobRunOut": {
         "properties": {
@@ -20320,11 +20384,12 @@
         "enum": [
           "unknown",
           "notions",
+          "intermediate",
           "fluent",
           "native"
         ],
         "title": "LanguageLevel",
-        "description": "Niveau d'une langue (prompt du 10 novembre, PR 17). « Non renseigné » n'écarte jamais une\noffre ; « Notions » l'écarte si elle exige la langue couramment (décision de Kevin, 10.11)."
+        "description": "Niveau d'une langue (prompt du 10 novembre, PR 17). « Non renseigné » n'écarte jamais une\noffre ; « Notions » l'écarte si elle exige la langue couramment (décision de Kevin, 10.11).\n« Intermédiaire (B1-B2) » (Kevin, 1.12) : l'écarte seulement si elle demande la langue\ncourante ou en C1/C2, pas si elle demande B1-B2 ou de bonnes connaissances."
       },
       "LastCodeOut": {
         "properties": {
@@ -28856,7 +28921,7 @@
           },
           "languages": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/UnderstoodLanguage"
             },
             "type": "array",
             "title": "Languages"
@@ -28887,6 +28952,31 @@
         ],
         "title": "Understanding",
         "description": "Le CV lu à l'accueil (docs/121 §A) : les blocs proposés, et ce que le CV dit de la\nrecherche (postes, taux, langues, télétravail), seulement s'il le dit."
+      },
+      "UnderstoodLanguage": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "native",
+              "fluent",
+              "intermediate",
+              "notions"
+            ],
+            "title": "Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "level"
+        ],
+        "title": "UnderstoodLanguage",
+        "description": "Une langue du CV et son niveau (« portugais », « native »)."
       },
       "UpcomingInterview": {
         "properties": {

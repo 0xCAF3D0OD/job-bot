@@ -59,16 +59,24 @@ describe("routes réservées (docs/18 §1)", () => {
     // Rubrique Candidatures (docs/19 §2) : /candidatures ouvre les Offres, anciens liens redirigés.
     await router.push("/candidatures");
     expect(router.currentRoute.value.name).toBe("offers");
+    // Plus de page « Suivi ORP » (Kevin, 01.12.2026) : Bilan › ORP, le mois demandé déplié.
     await router.push("/orp?mois=2026-09");
-    expect(router.currentRoute.value.fullPath).toBe("/bilan/orp?mois=2026-09");
+    expect(router.currentRoute.value.fullPath).toBe("/bilan?vue=orp&orp=2026-09&tout=1");
     await router.push("/offres/12/preparer");
     expect(router.currentRoute.value.name).toBe("preparation");
     await router.push("/candidatures?mois=2026-08");
-    expect(router.currentRoute.value.fullPath).toBe("/bilan/orp?mois=2026-08");
-    // Envoyées : un mois ou un jour mène au Suivi ORP ; une candidature ou une recherche reste (B9).
+    expect(router.currentRoute.value.fullPath).toBe("/bilan?vue=orp&orp=2026-08&tout=1");
+    // Envoyées : un mois ou un jour mène à Bilan › ORP ; une candidature ou une recherche reste (B9).
     await router.push("/candidatures/suivi?mois=2026-07&jour=2026-07-02");
-    expect(router.currentRoute.value.name).toBe("orp-month");
-    expect(router.currentRoute.value.query.jour).toBe("2026-07-02");
+    expect(router.currentRoute.value.name).toBe("bilan-orp");
+    expect(router.currentRoute.value.query).toEqual({ vue: "orp", orp: "2026-07", tout: "1" });
+    // L'ancienne adresse du Suivi ORP : une candidature et « Ajouter une recherche » s'ouvrent dans Envoyées.
+    await router.push("/bilan/orp?mois=2026-07&candidature=4");
+    expect(router.currentRoute.value.fullPath).toBe("/candidatures/suivi?candidature=4");
+    await router.push("/bilan/orp?ajouter=1");
+    expect(router.currentRoute.value.fullPath).toBe("/candidatures/suivi?ajouter=1");
+    await router.push("/bilan/orp");
+    expect(router.currentRoute.value.fullPath).toBe("/bilan?vue=orp");
     await router.push("/candidatures/suivi?candidature=4&mois=2026-07");
     expect(router.currentRoute.value.name).toBe("applications");
     // Journal des recherches devenu l'onglet Alertes (docs/20 §1).

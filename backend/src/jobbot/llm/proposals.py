@@ -19,9 +19,9 @@ INSTRUCTIONS = (
     resources.files("jobbot.llm").joinpath("prompts/propose-chunks-v1.md").read_text("utf-8")
 )
 # Le CV lu à l'accueil (docs/121 §A) : les blocs, et ce que le CV dit de la recherche.
-UNDERSTAND_VERSION = "cv-understand-v1"
+UNDERSTAND_VERSION = "cv-understand-v2"
 UNDERSTAND_INSTRUCTIONS = INSTRUCTIONS + (
-    resources.files("jobbot.llm").joinpath("prompts/cv-understand-v1.md").read_text("utf-8")
+    resources.files("jobbot.llm").joinpath("prompts/cv-understand-v2.md").read_text("utf-8")
 )
 MAX_DOCUMENT_CHARS = 30_000
 MAX_TOKENS = 8_000
@@ -71,7 +71,12 @@ OUTPUT_SCHEMA: dict[str, Any] = {
 }
 
 
-LANGUAGES = ("allemand", "italien", "anglais")
+# Les niveaux que le CV peut donner (audit du 1.12, bug 5) ; « Non renseigné » n'en est pas un.
+CV_LEVELS = ("native", "fluent", "intermediate", "notions")
+# Les noms des langues de base tels que le filtre les enregistre (sans accent ni cédille).
+BASE_NAMES = {"français": "francais", "francais": "francais", "allemand": "allemand",
+              "italien": "italien", "anglais": "anglais"}  # fmt: skip
+MAX_LANGUAGES = 8
 
 UNDERSTOOD_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -80,7 +85,18 @@ UNDERSTOOD_SCHEMA: dict[str, Any] = {
         # Valeur absente = null, écrit avec anyOf comme `duplicate_of` : l'API des sorties
         # structurées refusait (400) les types multiples et le null mêlé à un enum.
         "min_rate": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
-        "languages": {"type": "array", "items": {"type": "string", "enum": list(LANGUAGES)}},
+        "languages": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string"},
+                    "level": {"type": "string", "enum": list(CV_LEVELS)},
+                },
+                "required": ["name", "level"],
+                "additionalProperties": False,
+            },
+        },
         "remote": {"anyOf": [{"type": "string", "enum": ["remote", "onsite"]}, {"type": "null"}]},
     },
     "required": ["roles", "min_rate", "languages", "remote"],
@@ -93,12 +109,19 @@ UNDERSTAND_SCHEMA: dict[str, Any] = {
 }
 
 
+class UnderstoodLanguage(BaseModel):
+    """Une langue du CV et son niveau (« portugais », « native »)."""
+
+    name: str
+    level: Literal["native", "fluent", "intermediate", "notions"]
+
+
 class Understood(BaseModel):
     """Ce que le CV dit de la recherche, seulement s'il le dit (docs/121 §A)."""
 
     roles: list[str] = Field(default_factory=list)
     min_rate: int | None = None
-    languages: list[str] = Field(default_factory=list)
+    languages: list[UnderstoodLanguage] = Field(default_factory=list)
     remote: Literal["remote", "onsite"] | None = None
 
 
@@ -179,5 +202,12 @@ def parse_understood(text: str) -> Understood:
     roles = [scrub(r.strip(), head=False)[:80] for r in found.roles if r.strip()]
     roles = list(dict.fromkeys(roles))[:3]
     rate = found.min_rate if found.min_rate is not None and 10 <= found.min_rate <= 100 else None
-    languages = [lang for lang in LANGUAGES if lang in found.languages]
-    return Understood(roles=roles, min_rate=rate, languages=languages, remote=found.remote)
+    languages: dict[str, UnderstoodLanguage] = {}
+    for lang in found.languages:
+        name = " ".join(lang.name.split()).casefold()[:40]
+        name = BASE_NAMES.get(name, name)
+        if name and name not in languages and len(languages) < MAX_LANGUAGES:
+            languages[name] = UnderstoodLanguage(name=name, level=lang.level)
+    return Understood(
+        roles=roles, min_rate=rate, languages=list(languages.values()), remote=found.remote
+    )

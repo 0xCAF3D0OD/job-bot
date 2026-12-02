@@ -84,7 +84,7 @@ describe("L’Accueil du téléphone (AccueilV2, §40 du 17.11)", () => {
   it("Top du jour et les offres à trier : note, point « pas encore vue », raison surlignée, « Trier les offres »", () => {
     const view = home();
     expect(view.findAll("[data-test=home-top-offer]")).toHaveLength(1);
-    expect(view.get("[data-test=home-top-offer] [data-test=score]").attributes("aria-label")).toBe("Très proche : 92 sur 100");
+    expect(view.get("[data-test=home-top-offer] [data-test=score]").attributes("aria-label")).toBe("Note : 92 sur 100");
     expect(view.get("#home-sort-title").text()).toBe("1 offre à trier");
     const row = view.get("[data-test=home-card]");
     expect(row.find("[aria-label='Pas encore vue']").exists()).toBe(true);

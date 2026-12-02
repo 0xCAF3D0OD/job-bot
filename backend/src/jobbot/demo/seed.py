@@ -609,16 +609,16 @@ async def _around(session: AsyncSession, profile: Profile, today: date) -> None:
         [
             Notification(
                 kind="offers",
-                title="3 nouvelles offres pour toi",
-                message="La meilleure : Senior Platform Engineer chez Démo Data SA, très proche.",
+                title="3 nouvelles offres",
+                message="Démo Data SA en tête",
                 link="/candidatures/offres",
                 created_at=_at(today, 7, 45),
             ),
             Notification(
                 kind="follow_up",
-                # Le texte d'une relance dans la cloche (§10.9) : le titre seul.
-                title="1 candidature sans réponse depuis 10 jours",
-                message="",
+                # Deux lignes dans la cloche (Kevin, 01.12.2026, partie D).
+                title="1 relance à faire",
+                message="Sans réponse depuis 10 jours",
                 link="/candidatures/suivi",
                 created_at=_at(today - timedelta(days=1), 9),
             ),

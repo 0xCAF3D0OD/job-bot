@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppIcon from "./AppIcon.vue";
-import ScoreRing from "./ScoreRing.vue";
+import ScoreTile from "./ScoreTile.vue";
 
 // Un bout de la plateforme, en arrière-plan d'une scène de la présentation (docs/67, complément) :
 // dessiné ici, aux couleurs du thème, avec des exemples inventés ; jamais une capture.
@@ -53,8 +53,8 @@ const TITLES: Record<MockKind, string> = {
         :key="offer[1]"
         class="dmock-row"
       >
-        <!-- La note comme dans l'application : un cercle qui se remplit (docs/73), plus une pastille. -->
-        <ScoreRing :score="Number(offer[0])" />
+        <!-- La note comme dans l'application : le carré (décision de Kevin du 01.12.2026), plus un cercle. -->
+        <ScoreTile :score="Number(offer[0])" />
         <span class="dmock-grow"><strong>{{ offer[1] }}</strong><small>{{ offer[2] }}</small></span>
       </div>
     </div>

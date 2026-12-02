@@ -175,7 +175,14 @@ async def test_understand_cv_at_welcome(api: AsyncClient, fake: FakeClient) -> N
     answer["understood"] = {
         "roles": ["Ingénieur DevOps", "Ingénieur DevOps", "SRE", "Admin cloud", "Architecte"],
         "min_rate": 5,
-        "languages": ["anglais", "klingon"],
+        # La ligne Langues du CV de Léa (audit du 1.12, bug 5), plus le portugais d'Antonio.
+        "languages": [
+            {"name": "Français", "level": "native"},
+            {"name": "allemand", "level": "notions"},
+            {"name": " Anglais ", "level": "intermediate"},
+            {"name": "portugais", "level": "native"},
+            {"name": "français", "level": "fluent"},
+        ],
         "remote": "remote",
     }
     fake.response = RawResult(
@@ -187,7 +194,12 @@ async def test_understand_cv_at_welcome(api: AsyncClient, fake: FakeClient) -> N
     body = response.json()
     assert body["roles"] == ["Ingénieur DevOps", "SRE", "Admin cloud"]
     assert body["min_rate"] is None
-    assert body["languages"] == ["anglais"]
+    assert body["languages"] == [
+        {"name": "francais", "level": "native"},
+        {"name": "allemand", "level": "notions"},
+        {"name": "anglais", "level": "intermediate"},
+        {"name": "portugais", "level": "native"},
+    ]
     assert body["remote"] == "remote"
     assert [c["title"] for c in body["chunks"]] == ["Stage DevOps — Acme (2024-2025)"]
     # Les consignes de l'accueil, et toujours sans coordonnées.

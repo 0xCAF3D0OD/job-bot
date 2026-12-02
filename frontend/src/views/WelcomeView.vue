@@ -16,7 +16,7 @@ import LoadingBlocks from "../components/LoadingBlocks.vue";
 // Les écrans de chargement (§53) : chargés à la demande, seulement quand un CV se lit.
 const LoadingSteps = defineAsyncComponent(() => import("../components/LoadingSteps.vue"));
 import TroupeScene from "../components/TroupeScene.vue";
-import ScoreRing from "../components/ScoreRing.vue";
+import ScoreTile from "../components/ScoreTile.vue";
 import ProfileCompletionForm, { languageLabel, type Level } from "../components/ProfileCompletionForm.vue";
 import { useAssistant } from "../composables/useAssistant";
 import { useAuth } from "../composables/useAuth";
@@ -507,7 +507,7 @@ function saveChunks(): void {
   }
 }
 
-// Les langues que le CV mentionne : « Courant » au départ, à corriger à l'étape 2 (PR 17).
+// Les langues que le CV mentionne, au niveau qu'il donne (audit du 1.12, bug 5), à corriger à la question des langues.
 const cvLanguages = computed(() => understanding.value?.languages ?? []);
 
 // « Continuer » (« Voir mes offres » avant l'étape de l'alerte) : les critères, les réglages et les postes partent
@@ -649,7 +649,8 @@ const sortSummary = computed(() => {
   if (!offers.value.length) return "Tes premières offres arrivent après la prochaine collecte.";
   return parts.length ? `${parts.join(", ")}.` : "";
 });
-const LEVEL_RANK = ["native", "fluent", "notions"];
+const LEVEL_RANK = ["native", "fluent", "intermediate", "notions"];
+const LEVEL_NOTE: Record<string, string> = { intermediate: " (B1-B2)", notions: " (notions)" };
 // Toutes les langues renseignées, « (notions) » après celles au niveau Notions (audit du 1.12.2026, bug 17 : l'allemand
 // en Notions manquait).
 const spokenLanguages = computed(() =>
@@ -657,7 +658,7 @@ const spokenLanguages = computed(() =>
     .filter(([, level]) => level !== "unknown")
     // La langue maternelle d'abord, puis Courant, puis Notions (sort garde l'ordre enregistré à niveau égal).
     .sort(([, a], [, b]) => LEVEL_RANK.indexOf(a) - LEVEL_RANK.indexOf(b))
-    .map(([name, level]) => `${languageLabel(name).toLowerCase()}${level === "notions" ? " (notions)" : ""}`)
+    .map(([name, level]) => `${languageLabel(name).toLowerCase()}${LEVEL_NOTE[level] ?? ""}`)
     .join(", "),
 );
 // Ce qui a été réglé et les valeurs par défaut (O1), en une ligne. Le taux est celui choisi à la question 3 (audit du
@@ -1420,10 +1421,15 @@ async function finish(to: string): Promise<void> {
                 >
                   <div class="welcome-offer-head">
                     <CompanyLogo :offer="current" />
-                    <ScoreRing
-                      :score="current.score ?? null"
-                      worded
-                    />
+                    <!-- Le carré de la note (décision de Kevin du 01.12.2026) et le mot dessous, comme l'ancien anneau. -->
+                    <span class="welcome-offer-score">
+                      <ScoreTile :score="current.score ?? null" />
+                      <span
+                        v-if="current.score != null"
+                        :class="['welcome-offer-word', `tone-${scoreWord(current.score).tone}`]"
+                        aria-hidden="true"
+                      >{{ scoreWord(current.score).word }}</span>
+                    </span>
                   </div>
                   <p class="welcome-offer-title">
                     <strong>{{ current.title }}</strong>
@@ -1693,6 +1699,9 @@ async function finish(to: string): Promise<void> {
 .welcome-langs + .wdk-foot { margin-top: var(--space-2); }
 .welcome-offer { display: grid; gap: var(--space-3); padding: var(--space-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: 0 10px 30px rgba(27, 31, 42, 0.10); }
 .welcome-offer-head { display: flex; align-items: flex-start; justify-content: space-between; }
+.welcome-offer-score { display: inline-grid; justify-items: center; gap: var(--space-1); font-size: var(--font-caption); font-weight: var(--weight-bold); color: var(--ok-text); }
+.welcome-offer-word.tone-dig { color: var(--score-dig); }
+.welcome-offer-word.tone-far { color: var(--text-secondary); }
 .welcome-offer-title { display: grid; gap: var(--space-1); margin: 0; }
 .welcome-offer-title strong { font-size: var(--title-sub); line-height: var(--leading-tight); font-weight: var(--weight-bold); }
 .welcome-offer-title span { color: var(--text-secondary); }

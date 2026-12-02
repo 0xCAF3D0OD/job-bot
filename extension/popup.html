@@ -82,12 +82,11 @@
             <span class="label">Annonce sur cette page</span>
             <span id="an-title" class="title-md"></span>
             <span id="an-meta" class="meta"></span>
+            <span class="card-foot">jobA1 lit le texte de cette annonce, rien d’autre, et refait sa note.</span>
           </div>
-          <p class="body">jobA1 lira le texte complet de l’annonce et refera sa note.</p>
           <p id="an-error" class="error" role="alert" hidden></p>
           <div class="actions">
             <button id="an-send" class="primary" type="button">Envoyer à jobA1</button>
-            <p class="foot">Seul le texte de cette annonce est envoyé.</p>
           </div>
         </div>
         <div id="an-confirm" class="stack" hidden>
@@ -141,10 +140,10 @@
         <ol id="aj-steps" class="aj-steps">
           <li id="aj-1"><span class="aj-num" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>1</span></span><div class="aj-text"><b id="aj-1-title">Formulaire rempli</b><span id="aj-summary" class="aj-sub"></span></div></li>
           <li id="aj-2"><span class="aj-num" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>2</span></span><div class="aj-text"><b id="aj-2-title">Clique sur « Créer l’alerte » sur jobup</b><span id="aj-2-sub" class="aj-sub">Vérifie d’abord le formulaire. jobA1 ne valide jamais à ta place.</span></div></li>
-          <li id="aj-3"><span class="aj-num" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>3</span></span><div class="aj-text"><b id="aj-3-title">Code de confirmation</b><span id="aj-3-sub" class="aj-sub">jobA1 le collera dans jobup.</span><div id="aj-wait" class="aj-note" role="status" hidden><span class="spin" aria-hidden="true"></span><span><b>En attente du code.</b> Il arrive dans ta boîte jobA1, puis jobA1 le colle dans jobup.</span></div><div id="aj-warn" class="aj-note warn" role="status" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/></svg><span>jobA1 n’a pas trouvé le champ du code sur jobup.</span></div><div id="aj-code" class="aj-code" hidden></div><button id="aj-copy-code" class="aj-copy" type="button" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg><span id="aj-copy-label">Copier le code</span></button></div></li>
+          <li id="aj-3"><span class="aj-num" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>3</span></span><div class="aj-text"><b id="aj-3-title">Code de confirmation</b><span id="aj-3-sub" class="aj-sub">jobA1 le collera dans jobup.</span><div id="aj-wait" class="aj-note" role="status" hidden><span class="spin" aria-hidden="true"></span><span><b>En attente du code.</b> Il arrive dans ta boîte jobA1, puis jobA1 le colle dans jobup.</span></div><span id="aj-warn" class="aj-sub aj-warn" role="status" hidden>jobA1 n’a pas trouvé le champ sur jobup.</span><div id="aj-code" class="aj-code" hidden></div><button id="aj-copy-code" class="aj-copy" type="button" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg><span id="aj-copy-label">Copier le code</span></button></div></li>
           <li id="aj-4"><span class="aj-num" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>4</span></span><div class="aj-text"><b id="aj-4-title">Valide le code sur jobup</b><span id="aj-4-sub" class="aj-sub">Clique sur « Confirmer » sur jobup.</span></div></li>
         </ol>
-        <p id="aj-empty" class="note" hidden>Le champ e-mail est vide ? <button id="aj-copy-address" class="link" type="button">Copier l’adresse jobA1</button></p>
+        <button id="aj-copy-address" class="text-link start aj-address" type="button" hidden>Copier l’adresse jobA1</button>
         <p id="aj-error" class="error" role="alert" hidden></p>
         <div id="aj-done" class="aj-done" role="status" hidden>
           <span class="aj-done-mark" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
@@ -275,18 +274,26 @@
         </div>
       </section>
 
-      <!-- Sur le formulaire de Job-Room (docs/70). -->
+      <!-- Sur Job-Room (docs/70) : ExtJobRoom et ExtJobRoomFin, maquette du 1.12. jobA1 remplit une
+           recherche à la fois ; « Sauvegarder » et l'envoi du formulaire restent sur Job-Room. -->
       <section id="job-room" class="state" hidden>
-        <p class="label">Job-Room · candidatures à déclarer</p>
-        <select id="jr-choices" aria-label="Candidature à déclarer" hidden></select>
-        <div id="jr-report" hidden></div>
-        <p id="jr-message" class="note" role="status" hidden></p>
-        <p id="jr-error" class="error" role="alert" hidden></p>
-        <div class="actions">
-          <button id="jr-fill" class="primary" type="button" disabled>Remplir dans Job-Room</button>
-          <button id="jr-declared" class="secondary" type="button" hidden>C'est déclaré</button>
-          <p class="foot">Rien n'est enregistré à ta place.</p>
+        <div id="jr-run" class="jr-run" hidden>
+          <div class="jr-count">
+            <div class="jr-count-row"><b id="jr-month"></b><b id="jr-ratio"></b></div>
+            <div id="jr-bar" class="jr-bar" role="progressbar" aria-valuemin="0" aria-label="Recherches remplies"><div id="jr-bar-fill"></div></div>
+          </div>
+          <ol id="jr-list" class="jr-list"></ol>
+          <p id="jr-message" class="note" role="status" hidden></p>
+          <p id="jr-error" class="error" role="alert" hidden></p>
+          <button id="jr-fill" class="primary jr-next" type="button"></button>
         </div>
+        <div id="jr-end" class="jr-end" role="status" hidden>
+          <span class="aj-done-mark" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+          <b id="jr-end-title" class="jr-end-title"></b>
+          <span class="body">Il reste à sauvegarder et envoyer dans Job-Room.</span>
+        </div>
+        <button id="jr-bilan" class="primary jr-next" type="button" hidden>Ouvrir le bilan ORP</button>
+        <p id="jr-empty" class="note" role="status" hidden></p>
       </section>
 
       <!-- Sur la page d'un site qui demande un code de vérification (docs/112). -->

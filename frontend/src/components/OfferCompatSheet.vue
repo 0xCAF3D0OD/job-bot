@@ -4,11 +4,11 @@ import { computed, nextTick, ref, useId } from "vue";
 import { dateInSentence } from "../dates";
 import AppIcon from "./AppIcon.vue";
 import BottomSheet from "./BottomSheet.vue";
-import ScoreRing from "./ScoreRing.vue";
+import ScoreTile from "./ScoreTile.vue";
 
 // La feuille « Compatibilité » du détail d'une offre sur téléphone (MODIFICATIONS du 8 novembre au soir, §10.1, 3 bis ;
 // maquettes OffreCompatibilite et OffreCompatibiliteSombre) : le même composant que Filtres (BottomSheet). En haut,
-// le rappel (anneau, verdict, « poste · entreprise ») ; puis deux familles, « Points forts · n » et « À vérifier · n »,
+// le rappel (carré de la note, verdict, « poste · entreprise ») ; puis deux familles, « Points forts · n » et « À vérifier · n »,
 // en cascade (§2.10) : l'icône de 24 px de chaque critère commence sous le titre de sa famille, 16 px avant le texte,
 // le libellé au-dessus de la valeur ; la valeur d'un point à vérifier est aussi orange (WCAG 1.4.1). Une famille vide
 // n'est pas affichée. Données : un point s'écrit « Critère : valeur » ; sans deux-points, la phrase entière est la
@@ -117,12 +117,10 @@ const families = computed(() =>
     @close="$emit('close')"
   >
     <div class="compat-sum">
-      <ScoreRing
+      <ScoreTile
         :score="score"
         :provisional="provisional"
         :stale="stale"
-        large
-        bare
       />
       <div class="compat-sum-text">
         <b :class="['compat-verdict', `is-${tone}`]">{{ verdict }}</b>
@@ -268,7 +266,7 @@ const families = computed(() =>
    en capitales ; critères 12 px au-dessus et en dessous, trait dessous, icône 24 à 8 px du haut ; libellé 13/16,
    valeur 15/20 700 ; lien de bas de 56 px. */
 .compat-sum { --compat-sum-gap: 20px; --compat-ring: 56px; display: flex; align-items: center; gap: var(--space-4); padding-bottom: var(--compat-sum-gap); border-bottom: 1px solid var(--line-soft); }
-.compat-sum .score-ring.large { flex: none; width: var(--compat-ring); height: var(--compat-ring); margin: 0; }
+.compat-sum { --tile: var(--compat-ring); }
 .compat-sum-text { min-width: 0; }
 .compat-verdict { display: block; font-size: var(--font-title); line-height: var(--space-6); }
 .compat-verdict.is-very-close, .compat-verdict.is-close { color: var(--success); }

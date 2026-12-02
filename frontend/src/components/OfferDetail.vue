@@ -21,7 +21,7 @@ import CopyField from "./CopyField.vue";
 import MoreMenu, { type MoreMenuItem } from "./MoreMenu.vue";
 import type { CompatPoint, TipAction } from "./OfferCompatSheet.vue";
 import OfferTextNotice from "./OfferTextNotice.vue";
-import ScoreRing from "./ScoreRing.vue";
+import ScoreTile from "./ScoreTile.vue";
 import GapFill from "./GapFill.vue";
 import ScoreCorrection from "./ScoreCorrection.vue";
 import StatusPill from "./StatusPill.vue";
@@ -1437,33 +1437,13 @@ watch(
           data-test="section-for-you"
         >
           <div :class="['match-head', { 'match-head-alone': columns && !scored }]">
-            <ScoreRing
-              v-if="scored"
-              :score="offer.score ?? null"
+            <!-- Score sobre (Kevin, 01.12) : le carré de la note, ou le carré « ? » en pointillés tant qu'elle n'est pas faite. -->
+            <ScoreTile
+              v-if="scored || unrated"
+              :score="scored ? (offer.score ?? null) : null"
               :stale="offer.score_stale"
               :provisional="provisional"
-              large
-              bare
             />
-            <svg
-              v-else-if="unrated"
-              class="match-unrated"
-              viewBox="0 0 100 100"
-              aria-hidden="true"
-              focusable="false"
-              data-test="match-unrated"
-            ><circle
-              cx="50"
-              cy="50"
-              r="42"
-              fill="none"
-              stroke-width="9"
-              stroke-dasharray="12 9.99"
-            /><path
-              d="M38 50H62"
-              stroke-width="9"
-              stroke-linecap="round"
-            /></svg>
             <div>
               <div class="match-title-row">
                 <h3
@@ -2068,9 +2048,8 @@ watch(
    + 16 ici), au lieu de 8. */
 /* « Pas encore notée » (planche OffreNonNotee du 18.11) : l'anneau pointillé des cartes (60 px), puis sous un trait,
    « Noter maintenant » tonal pleine largeur (52 px) et la pastille grise centrée, 10 px dessous. */
-.match-unrated { flex: none; width: 60px; height: 60px; }
-.match-unrated circle { stroke: var(--linked-line); }
-.match-unrated path { stroke: var(--unrated-dash); }
+/* Le carré de la note dans « Compatibilité » : 64 px, la taille de l'ancien anneau (score sobre, Kevin le 01.12). */
+.match-head { --match-tile: 64px; --tile: var(--match-tile); }
 /* « Noter maintenant » (planche OffreNonNotee du §72, Kevin le 18.11) : sous un trait, la ligne lien bleue 15 px grasse,
    chevron de 20 px à droite, puis la pastille alignée à gauche sur le texte. La planche met 14 + 4 px au-dessus du lien
    de 44 px et 2 px sous lui ; ici 16 px et un lien de 48 px, même position du texte et de la pastille, sur la grille de 4. */
@@ -2198,7 +2177,7 @@ watch(
   .offer-blocks .detail-offer .status-line { margin-top: var(--ob-gap); }
   .offer-blocks .match-card, .offer-blocks .expired-card { display: block; }
   .offer-blocks .match-head { gap: var(--ob-gap); padding: 0; }
-  .offer-blocks .match-head .score-ring.large { width: var(--ob-56); height: var(--ob-56); }
+  .offer-blocks .match-head { --tile: var(--ob-56); }
   .offer-blocks .match-title { font-size: var(--font-title); line-height: var(--ob-24); font-weight: var(--weight-bold); }
   .offer-blocks .match-sub { margin-top: var(--space-1); font-size: var(--font-small); line-height: var(--ob-21); color: var(--text-secondary); }
   /* « Voir la compatibilité » (prompt du 10 novembre, PR 15 ; libellé du 15.11) : toute la ligne est le bouton, le texte au même retrait que

@@ -22,6 +22,7 @@ import { onReturn } from "../composables/useReturn";
 import { usePhone } from "../composables/usePhone";
 import { formatMonth, ofMonth, orpChannel, orpLeftLine, plural, shiftMonth } from "../format";
 import { dateText, meetingsToNote, pastTitle, timeAndPlace } from "../rendezVous";
+import { dateInSentence } from "../dates";
 import { isNetworkError } from "../network";
 
 // Bilan › ORP (docs/139 étape 8a, maquette Explorer ; B3 à B6, Kevin, 2026-11-04). De haut en bas :
@@ -49,7 +50,9 @@ const viewMonth = computed(() => {
 const phoneOrp = computed((): Record<string, string> => (phone.value ? { vue: "orp" } : {}));
 const viewingPast = computed(() => viewMonth.value !== thisMonth());
 // La carte des justificatifs reçoit le mois précédent chargé ici : elle s'affiche avec la page, sans la décaler.
-const proofMonth = computed(() => (viewingPast.value ? undefined : previous.value));
+// Un mois passé regardé depuis « Mois précédents » : sa propre carte, remis compris, avec « Annuler la remise »
+// (Kevin, 01.12.2026, partie F).
+const proofMonth = computed(() => (viewingPast.value ? current.value : previous.value));
 const expanded = computed(() => route.query.tout === "1");
 const PAST_MONTHS = 6;
 const monthItems = computed<MoreMenuItem[]>(() => {
@@ -59,7 +62,9 @@ const monthItems = computed<MoreMenuItem[]>(() => {
   for (let i = 1; i <= PAST_MONTHS; i += 1) {
     const month = shiftMonth(thisMonth(), -i);
     // Le mois dont les justificatifs restent à remettre porte « À remettre » (planche BilanOrdinateurMoisPrecedents).
-    const note = previous.value?.month === month && previous.value.state === "a_remettre" ? "À remettre" : undefined;
+    // Une fois remis : « Remis le 10 novembre » (Kevin, 01.12.2026, partie F).
+    const prev = previous.value?.month === month ? previous.value : null;
+    const note = prev?.state === "a_remettre" ? "À remettre" : prev?.state === "remis" && prev.submitted_at ? `Remis ${dateInSentence(prev.submitted_at)}` : undefined;
     if (month !== viewMonth.value) items.push({ label: capitalMonth(month), test: `orp-month-${month}`, icon: "calendar", run: go(month), note });
   }
   return items;
@@ -197,10 +202,23 @@ const phoneExportItems = computed<MoreMenuItem[]>(() => [
   { label: "Exporter le formulaire (PDF)", test: "orp-export", icon: "download", run: () => void sheet.value?.printPdf() },
   ...exportItems.value,
 ]);
+// La feuille fermée rend son entrée d'historique (history.back(), asynchrone) : un mois choisi n'est ouvert qu'après,
+// sinon ce retour annule aussitôt la navigation (« Mois précédents › novembre » restait sur le mois en cours).
 function runItem(item: MoreMenuItem): void {
+  const sheetEntry = !!(window.history.state as Record<string, unknown> | null)?.sheet;
   monthsOpen.value = false;
   exportsOpen.value = false;
-  item.run?.();
+  const run = item.run;
+  if (!run) return;
+  if (!sheetEntry) return run();
+  let done = false;
+  const go = (): void => {
+    if (done) return;
+    done = true;
+    run();
+  };
+  window.addEventListener("popstate", () => setTimeout(go), { once: true });
+  setTimeout(go, 400);
 }
 
 function thisMonth(): string {
@@ -268,6 +286,7 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
         <OrpProofCard
           wide
           :month="proofMonth"
+          :review="viewingPast"
           @changed="load()"
         />
         <RouterLink
@@ -562,6 +581,7 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
           <!-- Les justificatifs du mois passé, en tâche à cocher (§58 du 17.11, planche Orp). -->
           <OrpProofCard
             :month="proofMonth"
+            :review="viewingPast"
             @changed="load()"
           />
           <RouterLink
@@ -710,7 +730,7 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
               >
                 <AppIcon name="calendar" /><span>{{ item.label }}</span><span
                   v-if="item.note"
-                  class="orp-phone-chip todo"
+                  :class="['orp-phone-chip', item.note.startsWith('Remis') ? 'ok' : 'todo']"
                 >{{ item.note }}</span>
               </button>
             </li>

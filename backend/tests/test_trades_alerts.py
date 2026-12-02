@@ -91,15 +91,41 @@ async def _terms(runtime: Runtime, trade: str, roles: list[str]) -> list[str]:
     return [s["terms"] for s in page["searches"]]
 
 
-async def test_searches_from_the_trade_and_the_cv(guest: Runtime) -> None:
-    """Le métier de la liste donne ses recherches, puis les postes gardés depuis le CV."""
+async def test_searches_are_the_roles_as_written(guest: Runtime) -> None:
+    """Les postes choisis, tels qu'écrits, le premier d'abord (Kevin, 1.12, bug 24) : les
+    recherches de référence du métier ne sont ni montrées ni copiées."""
     terms = await _terms(guest, "Communicante", ["Responsable communication", "Communication"])
-    assert terms == [
-        "chargé de communication",
-        "communication",
-        "relations publiques",
-        "Responsable communication",
-    ]
+    assert terms == ["Responsable communication", "Communication"]
+    # Sans poste, le métier tel qu'écrit.
+    assert await _terms(guest, "Communicante", []) == ["Communicante"]
+
+
+async def test_searches_follow_the_roles_until_an_alert_exists(guest: Runtime) -> None:
+    """Bug 9 : recalculées à chaque changement tant qu'aucune alerte n'existe ; une recherche
+    ajoutée par la personne reste ; après « J'ai créé l'alerte », plus rien ne change."""
+    app = create_app(guest.settings, guest)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://localhost") as api:
+        await api.post("/api/auth/login", json={"username": "lea-metier", "password": PASSWORD})
+        await api.put("/api/welcome", json={"trade": "Vendeuse", "roles": ["Employée de commerce"]})
+        page = (await api.get("/api/alert-searches")).json()
+        assert [s["terms"] for s in page["searches"]] == ["Employée de commerce"]
+        mine = await api.post("/api/alert-searches", json={"terms": "caissière"})
+        assert mine.status_code < 300
+        await api.put("/api/welcome", json={"roles": ["Magasinier cariste", "Chauffeur-livreur"]})
+        page = (await api.get("/api/alert-searches")).json()
+        assert [s["terms"] for s in page["searches"]] == [
+            "caissière",
+            "Magasinier cariste",
+            "Chauffeur-livreur",
+        ]
+        first = next(s for s in page["searches"] if s["terms"] == "Magasinier cariste")
+        site = page["sites"][0]["slug"]
+        done = await api.put(f"/api/alert-searches/{first['id']}/sites/{site}")
+        assert done.status_code < 300, done.text
+        await api.put("/api/welcome", json={"roles": ["Comptable"]})
+        page = (await api.get("/api/alert-searches")).json()
+        assert "Comptable" not in [s["terms"] for s in page["searches"]]
+        assert "Magasinier cariste" in [s["terms"] for s in page["searches"]]
 
 
 async def test_unknown_trade_asks_the_ai_once(
@@ -107,7 +133,8 @@ async def test_unknown_trade_asks_the_ai_once(
 ) -> None:
     fake = FakeClient(json.dumps({"searches": ["astronaute", "ingénieur spatial"]}))
     monkeypatch.setattr(scoring_service, "make_client", lambda _settings: fake)
-    assert await _terms(guest, "Astronaute", []) == ["astronaute", "ingénieur spatial"]
+    # Les recherches de l'IA restent internes : la recherche montrée est le métier tel qu'écrit.
+    assert await _terms(guest, "Astronaute", []) == ["Astronaute"]
     # Seul le nom du métier part à l'IA.
     assert fake.params[0]["messages"][0]["content"] == "<metier>Astronaute</metier>"
     await _terms(guest, "Astronaute", [])

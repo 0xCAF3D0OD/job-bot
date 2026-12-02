@@ -1,6 +1,6 @@
 // Remplissage de Job-Room par l'extension (extension/fill-job-room.js, docs/70 §4, §5). Le
 // formulaire est reconstruit à partir du relevé du formulaire réel (extension/fixtures/).
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import releve from "../../extension/fixtures/job-room-formulaire.json";
 
@@ -13,6 +13,8 @@ const PLACES = ["1000 Lausanne", "1003 Lausanne", "1211 Genève 3", "1212 Grand-
 
 beforeAll(async () => {
   globalThis.CSS ??= { escape: (v: string) => v } as typeof CSS;
+  // jsdom ne fait pas défiler : on note seulement l'appel.
+  window.HTMLElement.prototype.scrollIntoView = vi.fn();
   // @ts-expect-error script de l'extension, sans types (passé tel quel aux pages)
   await import("../../extension/fill-job-room.js");
   fillJobRoom = (globalThis as unknown as { jobbotFillJobRoom: typeof fillJobRoom }).jobbotFillJobRoom;
@@ -126,6 +128,9 @@ describe("remplissage de Job-Room", () => {
     expect(report.todo).toEqual([]);
     expect(report.filled).toContain("NPA / Lieu");
     expect(input("company.name").style.outline).toContain("solid");
+    // Maquette du 1.12 : la page défile jusqu'au bloc rempli, qui prend le focus ; rien n'est envoyé.
+    expect(input("global.date").scrollIntoView).toHaveBeenCalledWith({ block: "center" });
+    expect(document.activeElement).toBe(input("global.date"));
   });
 
   it("garde ce qui est déjà saisi, sauf la date, et liste ce qui reste à faire", { timeout: 10_000 }, async () => {

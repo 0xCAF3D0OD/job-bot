@@ -61,12 +61,12 @@ describe("OfferDetail, annonce complète lue automatiquement (prompt du 10 novem
     POST.mockResolvedValue({ data: { saved: false, problem: "lent", paste: false, retry: true } });
   });
 
-  it("en lecture : pastille « Provisoire », anneau pâli, sous-titre « en attendant l’annonce complète »", async () => {
+  it("en lecture : pastille « Provisoire », note dite provisoire, sous-titre « en attendant l’annonce complète »", async () => {
     const wrapper = await mountDetail(offer({ text_reading: "reading" }));
     expect(wrapper.find("[data-test=provisional]").text()).toBe("Provisoire");
-    const ring = wrapper.find("[data-test=section-for-you] [data-test=score]");
-    expect(ring.classes()).toContain("provisional");
-    expect(ring.attributes("aria-label")).toBe("À creuser : 61 sur 100, note provisoire");
+    // Score sobre (Kevin, 01.12) : le carré garde sa couleur, la pastille « Provisoire » et son nom le disent.
+    const tile = wrapper.find("[data-test=section-for-you] [data-test=score]");
+    expect(tile.attributes("aria-label")).toBe("Note : 61 sur 100, note provisoire");
     expect(wrapper.find("[data-test=match-sub]").text()).toBe("Calculée sur l’extrait de l’alerte, en attendant l’annonce complète.");
     expect(wrapper.find("[data-test=match-lines]").text()).not.toContain("Exigences");
   });

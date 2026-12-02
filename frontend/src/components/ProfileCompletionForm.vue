@@ -1,6 +1,8 @@
 <script lang="ts">
 export type CompletionSection = "experiences" | "languages" | "identity";
-export type Level = "unknown" | "notions" | "fluent" | "native";
+export type Level = "unknown" | "notions" | "intermediate" | "fluent" | "native";
+// Une langue lue dans le CV, avec son niveau (audit du 1.12, bug 5).
+export type CvLanguage = { name: string; level: Exclude<Level, "unknown"> };
 
 export const LEVELS: { value: Level; label: string }[] = [
   { value: "unknown", label: "Non renseigné" },
@@ -8,6 +10,9 @@ export const LEVELS: { value: Level; label: string }[] = [
   { value: "fluent", label: "Courant" },
   { value: "native", label: "Langue maternelle" },
 ];
+// « Intermédiaire (B1-B2) » (Kevin, 1.12) : le serveur le connaît, mais il n'entre dans l'écran qu'avec sa planche
+// (Kevin, 1.12, 17 h). D'ici là, une langue que le CV donne à ce niveau reste « Non renseigné » : rien n'est écarté.
+export const shownCvLevel = (level: CvLanguage["level"]): Level => (LEVELS.some((l) => l.value === level) ? level : "unknown");
 export const BASE_LANGUAGES: { name: string; label: string }[] = [
   { name: "francais", label: "Français" },
   { name: "allemand", label: "Allemand" },
@@ -59,7 +64,7 @@ const props = withDefaults(
     // Le CV importé : ses coordonnées repérées sur le serveur, sans IA, remplissent les champs encore vides.
     documentId?: number | null;
     // Les langues que le CV mentionne (lecture réussie) : « Courant », à corriger.
-    cvLanguages?: string[];
+    cvLanguages?: CvLanguage[];
     // Les niveaux partent avec les autres critères (étape 2 des premiers pas) : `save()` ne les envoie pas.
     languagesOnly?: boolean;
   }>(),
@@ -105,9 +110,11 @@ onMounted(async () => {
     for (const [name, level] of Object.entries(levels)) {
       if (!rows.some((r) => r.name === name)) rows.push({ name, level, added: false });
     }
-    for (const name of props.cvLanguages) {
-      const row = rows.find((r) => r.name === name);
-      if (row && row.level === "unknown") row.level = "fluent";
+    for (const cv of props.cvLanguages) {
+      const level = shownCvLevel(cv.level);
+      const row = rows.find((r) => r.name === cv.name);
+      if (!row) rows.push({ name: cv.name, level, added: false });
+      else if (row.level === "unknown") row.level = level;
     }
     languages.value = rows;
   }

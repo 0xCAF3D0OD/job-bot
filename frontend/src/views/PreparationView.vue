@@ -28,7 +28,7 @@ import SegmentedControl from "../components/SegmentedControl.vue";
 import DocSearch from "../components/DocSearch.vue";
 import CompanyLogo from "../components/CompanyLogo.vue";
 import IconButton from "../components/IconButton.vue";
-import ScoreRing from "../components/ScoreRing.vue";
+import ScoreTile from "../components/ScoreTile.vue";
 import StepTabs, { type Step } from "../components/StepTabs.vue";
 import { firstGoal, forgetGoal } from "../composables/useGoalMoment";
 import { usePhone } from "../composables/usePhone";
@@ -1013,7 +1013,7 @@ onMounted(() => void load());
         {{ companyPlace(offer.company, offer.location, true) }}
       </p>
     </div>
-    <!-- La note (§9, maquette du 14 novembre) : l’anneau de 48 seul, avec ses séparations (§1), qui ouvre le volet
+    <!-- La note (§9, maquette du 14 novembre ; carré depuis la décision du 01.12) : le carré de 48 seul, avec ses séparations (§1), qui ouvre le volet
          Compatibilité. Plus de verdict ni de « Voir la compatibilité » à côté : ils sont sur la carte de l’offre. -->
     <button
       v-if="offer && verdict && offer.score !== null && offer.score !== undefined"
@@ -1024,10 +1024,9 @@ onMounted(() => void load());
       data-test="prep-score"
       @click="compatOpen = true"
     >
-      <ScoreRing
+      <ScoreTile
         :score="offer.score"
         :stale="offer.score_stale"
-        bare
       />
     </button>
     <StepTabs
@@ -2254,7 +2253,7 @@ onMounted(() => void load());
 .prep-desk-title p { margin: 0; font-size: var(--font-label); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* La note (§9) : l'anneau de 48 seul, cliquable ; zone de 48 (cible au moins 44). */
 .prep-desk-score { flex: none; display: flex; align-items: center; justify-content: center; min-width: var(--prep-48); min-height: var(--prep-48); padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text); font: inherit; cursor: pointer; }
-.prep-desk-score .score-ring { width: var(--prep-48); height: var(--prep-48); }
+.prep-desk-score { --tile: var(--prep-48); }
 .prep-desk-head > .step-tabs { flex: none; width: auto; }
 
 .prep-layout.prep-desk { --prep-15: 15px; --prep-64: 64px; --prep-card: 18.5px; --prep-sheet: 560px; --prep-40: 40px; --prep-360: 360px; --prep-24: 24px; --prep-20: 20px; --prep-28: 28px; --prep-52: 52px; --prep-48: 48px; grid-template-columns: minmax(0, 1fr) var(--prep-360); gap: var(--prep-24); }

@@ -188,10 +188,10 @@ describe("OfferDetail, l’essentiel en haut (docs/21 §5)", () => {
     // Les étiquettes : seulement ce qui est connu, et la date sans « il y a » (dates.ts).
     const tags = wrapper.findAll("[data-test=offer-tags] li").map((li) => li.text());
     expect(tags).toEqual(["80–100 %", "Contrat non précisé", "Télétravail 2 j", "Reçue le 5 octobre"]);
-    // Le mot en titre, le chiffre seul dans l'anneau (D12, maquette Offre).
+    // Le mot en titre, le chiffre seul dans le carré (D12 ; score sobre, Kevin le 01.12).
     expect(wrapper.find("[data-test=match-title]").text()).toBe("Très proche de ton profil");
     expect(wrapper.find("[data-test=match-sub]").text()).toBe("Selon ton profil et tes préférences");
-    expect(wrapper.find("[data-test=section-for-you] .score-ring").text()).toBe("88");
+    expect(wrapper.find("[data-test=section-for-you] .score-tile").text()).toBe("88");
     const lines = wrapper.findAll("[data-test=match-lines] li");
     expect(lines.map((li) => li.classes("ok"))).toEqual([true, true, true]);
     expect(lines[0]!.text()).toContain("Kubernetes");
@@ -604,10 +604,11 @@ describe("OfferDetail sur ordinateur, deux colonnes (lot 13.1)", () => {
     expect(line.get("[data-test=give-to-score]").attributes("aria-controls")).toBe("offer-give-zone");
   });
 
-  it("K2 (planche OffreNonNotee, 18.11) : cercle pointillé, « Noter maintenant », temps et formule ; limite du mois dite", async () => {
+  it("K2 (planche OffreNonNotee, 18.11 ; score sobre du 01.12) : carré pointillé « ? », « Noter maintenant », temps et formule ; limite du mois dite", async () => {
     // Téléphone : la planche n'a pas de version ordinateur (question posée à Kevin).
     const wrapper = await mountDetail(offer({ score: null }));
-    expect(wrapper.find("[data-test=match-unrated]").exists()).toBe(true);
+    expect(wrapper.get("[data-test=section-for-you] .score-tile").text()).toBe("?");
+    expect(wrapper.get("[data-test=section-for-you] [data-test=score]").attributes("aria-label")).toBe("Pas encore notée");
     expect(wrapper.get("[data-test=match-sub]").text()).toBe("jobA1 n’a pas encore comparé cette offre à ton profil.");
     const block = wrapper.get("[data-test=score-now-block]");
     expect(block.get("[data-test=score-now]").text()).toContain("Noter maintenant");

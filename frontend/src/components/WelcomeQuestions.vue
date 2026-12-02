@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, watch } from "vue";
 
 import AppIcon from "./AppIcon.vue";
-import { BASE_LANGUAGES, LEVELS, languageLabel, type Level } from "./ProfileCompletionForm.vue";
+import { BASE_LANGUAGES, LEVELS, languageLabel, shownCvLevel, type CvLanguage, type Level } from "./ProfileCompletionForm.vue";
 import type { CriteriaSources } from "./WelcomeCriteria.vue";
 
 // Premiers pas sur téléphone, une question par écran (§60 du LISEZMOI du 17.11, planches PremiersPas1Postes à
@@ -17,7 +17,7 @@ const props = defineProps<{
   // Le CV envoyé n'a pas pu être lu : la pastille orange remplace « Depuis ton CV » (Kevin, 17.11, 15 h 07).
   cvUnread: boolean;
   maxRoles: number;
-  cvLanguages: string[];
+  cvLanguages: CvLanguage[];
   savedLevels: Record<string, Level>;
 }>();
 const emit = defineEmits<{ edited: [key: keyof CriteriaSources] }>();
@@ -102,18 +102,25 @@ function chooseRate(min: number | null): void {
   emit("edited", "rate");
 }
 
-// 6. Langues : français, allemand, italien, anglais, puis celles déjà enregistrées ; celles du CV « Courant » au départ.
+// 6. Langues : français, allemand, italien, anglais, puis celles déjà enregistrées, puis celles que seul le CV cite ;
+// celles du CV au niveau qu'il donne (audit du 1.12, bug 5), sans écraser un niveau déjà choisi.
 // Les langues renseignées d'abord, comme sur la planche. Toucher une ligne ouvre le choix du niveau du téléphone.
 type Row = { name: string; level: Level; added: boolean; pos: number };
 const start = levels.value ?? props.savedLevels;
 const initial: Row[] = BASE_LANGUAGES.map((l, pos) => ({ name: l.name, level: start[l.name] ?? "unknown", added: false, pos }));
 for (const [name, level] of Object.entries(start)) if (!initial.some((r) => r.name === name)) initial.push({ name, level, added: false, pos: initial.length });
-for (const name of props.cvLanguages) {
-  const row = initial.find((r) => r.name === name);
-  if (row && row.level === "unknown") row.level = "fluent";
+let filledFromCv = false;
+for (const cv of props.cvLanguages) {
+  const level = shownCvLevel(cv.level);
+  const row = initial.find((r) => r.name === cv.name);
+  if (!row) initial.push({ name: cv.name, level, added: false, pos: initial.length });
+  else if (row.level === "unknown") row.level = level;
+  else continue;
+  if (level !== "unknown") filledFromCv = true;
 }
 const rows = ref<Row[]>([...initial.filter((r) => r.level !== "unknown"), ...initial.filter((r) => r.level === "unknown")]);
-const languagesFromCv = computed(() => props.cvLanguages.length > 0);
+// « Depuis ton CV » seulement si le CV a vraiment rempli une ligne.
+const languagesFromCv = filledFromCv;
 const levelLabel = (level: Level): string => LEVELS.find((l) => l.value === level)?.label ?? "";
 function syncLevels(): void {
   // Enregistrées dans l'ordre habituel (français, allemand, italien, anglais, puis les autres), seul l'affichage change.

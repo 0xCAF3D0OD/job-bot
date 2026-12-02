@@ -44,9 +44,9 @@ describe("La plateforme, en parcours (docs/67)", () => {
     const nodes = wrapper.findAll(".discover-node");
     expect(nodes.length).toBe(7);
     expect(nodes.every((n) => n.classes().includes("reached"))).toBe(true);
-    // La maquette des offres montre la note comme l'application : un cercle, plus de pastille.
+    // La maquette des offres montre la note comme l'application : le carré (décision du 01.12), plus de cercle.
     expect(wrapper.find(".dmock-score").exists()).toBe(false);
-    expect(wrapper.findAll(".dmock .score-ring").length).toBe(3);
+    expect(wrapper.findAll(".dmock .score-tile").length).toBe(3);
     // Sur téléphone, le personnage passe sous la maquette là où il cachait du texte (0.79.2).
     const below = wrapper.findAll(".discover-stage").map((stage) => stage.classes().includes("below"));
     expect(below).toEqual([false, true, false, false, true, true]);

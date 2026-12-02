@@ -86,14 +86,14 @@ async def test_due_then_eve_then_nothing_once_submitted(rt: Runtime, sent: list[
     await add(rt, date(2026, 9, 3))
     await add(rt, date(2026, 9, 10), address=None)
     assert await notify_orp(rt, date(2026, 10, 1)) == 1
-    assert sent[0].title == "Justificatifs de septembre à remettre avant le 5 octobre"
-    assert sent[0].message.startswith("2 candidatures, 1 ligne à compléter.")
+    # Deux lignes dans la cloche (Kevin, 01.12.2026, partie D).
+    assert sent[0].title == "Justificatifs de septembre"
+    assert sent[0].message == "Avant le 5 oct. · 1 ligne à compléter"
     assert sent[0].click and sent[0].click.endswith("/candidatures/suivi?mois=2026-09")
     assert await notify_orp(rt, date(2026, 10, 2)) == 0
     assert await notify_orp(rt, date(2026, 10, 4)) == 1
-    assert (
-        sent[1].title == "Demain : justificatifs de septembre à remettre" and sent[1].priority == 4
-    )
+    assert sent[1].title == "Justificatifs de septembre" and sent[1].priority == 4
+    assert sent[1].message == "Demain, 5 oct. · 1 ligne à compléter"
     assert await notify_orp(rt, date(2026, 10, 5)) == 0  # date limite passée
 
     # Mois de novembre : remis avant la date limite, aucun rappel de veille.
@@ -112,11 +112,11 @@ async def test_due_mentions_job_room_only_when_used(rt: Runtime, sent: list[Mess
     await add(rt, date(2026, 9, 10))
     assert await notify_orp(rt, date(2026, 10, 1)) == 1
     # Un chiffre, pas de consigne (§10.9).
-    assert sent[0].message == "2 candidatures."
+    assert sent[0].message == "Avant le 5 oct. · 2 candidatures"
 
     await add(rt, date(2026, 9, 17), job_room_at=date(2026, 9, 18))
     assert await notify_orp(rt, date(2026, 10, 4)) == 1
-    assert sent[1].message.startswith("3 candidatures, 2 à déclarer dans Job-Room.")
+    assert sent[1].message == "Demain, 5 oct. · 3 candidatures · 2 à déclarer dans Job-Room"
 
 
 async def test_due_day_setting_and_no_ntfy(rt: Runtime, sent: list[Message]) -> None:
@@ -125,7 +125,7 @@ async def test_due_day_setting_and_no_ntfy(rt: Runtime, sent: list[Message]) -> 
     await add(rt, date(2026, 9, 3))
     await notify_orp(rt, date(2026, 10, 1))
     # Le vendredi 9 octobre 2026 est ouvrable (un samedi 10 serait reporté au lundi 12).
-    assert sent[0].title.endswith("avant le 9 octobre")
+    assert sent[0].message.startswith("Avant le 9 oct. · ")
 
     # Sans ntfy : la veille de la date limite, l'alerte est dans la cloche seulement.
     silent = Runtime.create(make_settings())
@@ -155,7 +155,7 @@ async def test_deadline_moves_to_working_day_of_home_canton(
         session.add(Setting(key="identity_postcode", value="1204"))
     await add(rt, date(2024, 8, 12))
     await notify_orp(rt, date(2024, 9, 2))  # le 1er est un dimanche (jour de repos)
-    assert sent[0].title.endswith("avant le 6 septembre")
+    assert sent[0].message.startswith("Avant le 6 sept. · ")
 
 
 # Le jour de repos coupe les incitations, jamais les échéances obligatoires (Kevin, 15.11.2026) :
@@ -165,7 +165,7 @@ async def test_rest_day_deadline_tomorrow_is_sent(rt: Runtime, sent: list[Messag
     """Dimanche 4 octobre 2026, date limite de septembre le lundi 5 : la veille part."""
     await add(rt, date(2026, 9, 10))
     assert await notify_orp(rt, date(2026, 10, 4)) == 1
-    assert sent[0].title == "Demain : justificatifs de septembre à remettre"
+    assert sent[0].title == "Justificatifs de septembre" and sent[0].priority == 4
 
 
 async def test_rest_day_deadline_in_five_days_waits(rt: Runtime, sent: list[Message]) -> None:
@@ -179,4 +179,5 @@ async def test_rest_day_deadline_in_five_days_waits(rt: Runtime, sent: list[Mess
         bell = await session.scalars(select(Notification).where(Notification.kind == "orp_due"))
         assert bell.all() == []  # décalé, pas seulement muet : rien non plus dans la cloche
     assert await notify_orp(rt, date(2026, 11, 2)) == 1
-    assert sent[0].title == "Justificatifs d'octobre à remettre avant le 6 novembre"
+    assert sent[0].title == "Justificatifs d'octobre"
+    assert sent[0].message.startswith("Avant le 6 nov. · ")

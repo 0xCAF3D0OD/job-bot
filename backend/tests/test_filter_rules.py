@@ -162,6 +162,33 @@ def test_only_notions_excludes_a_language(level: LanguageLevel) -> None:
     assert rules(facts, Criteria()) == []
 
 
+@pytest.mark.parametrize(
+    ("snippet", "excluded"),
+    [
+        ("Allemand courant indispensable.", True),
+        ("Fluent German (C1) required.", True),
+        ("Allemand niveau B2 requis.", False),
+        ("Bonnes connaissances d'allemand indispensables.", False),
+        ("Allemand B1-B2 obligatoire.", False),
+    ],
+)
+def test_intermediate_is_enough_for_b1_b2(snippet: str, excluded: bool) -> None:
+    """Kevin, 1.12 : « Intermédiaire (B1-B2) » convient à B1-B2 ou « bonnes connaissances »,
+    pas à « courant » ni à C1."""
+    facts = OfferFacts("Vendeuse", snippet=snippet)
+    criteria = Criteria(language_levels=(("allemand", LanguageLevel.INTERMEDIATE),))
+    assert ("language" in rules(facts, criteria)) is excluded
+
+
+def test_intermediate_changes_the_digest_only_when_used() -> None:
+    assert (
+        Criteria().digest()
+        == Criteria(language_levels=(("anglais", LanguageLevel.FLUENT),)).digest()
+    )
+    intermediate = Criteria(language_levels=(("anglais", LanguageLevel.INTERMEDIATE),))
+    assert intermediate.digest() != Criteria().digest()
+
+
 def test_languages_to_check() -> None:
     text = (
         "L'anglais serait un atout pour ce poste. "

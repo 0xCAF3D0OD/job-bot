@@ -91,7 +91,7 @@ Ce qu'on ne fera pas : créer l'alerte à la place de la personne, se connecter 
 - **Les postes visés** : en pastilles, le métier de l'accueil n'y est pas répété ; gardés dans l'accueil (`roles`, 3 au plus) pour préparer les alertes (B).
 - **Les langues** : « En plus du français, quelles langues parles-tu au travail ? » (allemand, italien, anglais, aucune), préremplies par le CV ; elles remplissent le critère des langues non parlées. **Le télétravail** : « Sur place ou hybride » ou « Aussi à distance » (depuis la Suisse), prérempli si le CV le dit.
 - **Le taux** lu dans le CV ne remplace pas la réponse déjà donnée à l'accueil.
-- **Une seule lecture** : la route `POST /api/documents/{id}/understand` (consignes `propose-chunks-v1` + `cv-understand-v1`), comptée comme une proposition de blocs.
+- **Une seule lecture** : la route `POST /api/documents/{id}/understand` (consignes `propose-chunks-v1` + `cv-understand-v2`), comptée comme une proposition de blocs.
 - **Correction de la 0.90.1** : le repérage d'un nom en tête de document ne regarde plus que la **première ligne** (le poste écrit sous le nom, « Ingénieure DevOps », restait masqué) ; les réponses de l'IA (titres de blocs, postes) ne passent plus que par le retrait des contacts.
 
 ## Vérifié (0.91.0)
