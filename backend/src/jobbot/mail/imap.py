@@ -12,7 +12,7 @@ de ce qui est déjà copié dans jobA1 (`clean`) ; elle seule est créée « wri
 import imaplib
 import re
 import ssl
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Collection, Iterator
 from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from datetime import date
@@ -186,9 +186,17 @@ class ImapMailbox:
                     emails.append(FetchedEmail(uid=uid, raw=raw))
             return emails
 
-    def clean(self, *, known: Callable[[set[str]], set[str]], before: date) -> int:
+    def clean(
+        self,
+        *,
+        known: Callable[[set[str]], set[str]],
+        before: date,
+        rejected: Collection[int] = (),
+    ) -> int:
         """Boîte des invités (docs/113) : supprime les e-mails déjà copiés dans jobA1 (leur
-        Message-ID est connu) et ceux reçus avant `before` (sans compte). Renvoie le nombre."""
+        Message-ID est connu), ceux reçus avant `before` (sans compte) et ceux de `rejected`
+        (leur adresse ne correspond à aucun code, décision de Kevin du 2.12). Renvoie le
+        nombre."""
         if not self._writable:
             raise MailboxError("other", "cette boîte est en lecture seule")
         with self._session(write=True) as conn:
@@ -208,7 +216,12 @@ class ImapMailbox:
             copied = known(set(headers.values()))
             status, data = conn.uid("SEARCH", None, "BEFORE", imap_date(before))
             old = {int(u) for u in (data[0] or b"").split()} if status == "OK" else set()
-            doomed = sorted({uid for uid in uids if headers.get(uid) in copied} | old)
+            present = set(uids)
+            doomed = sorted(
+                {uid for uid in uids if headers.get(uid) in copied}
+                | old
+                | (set(rejected) & present)
+            )
             for uid in doomed:
                 conn.uid("STORE", str(uid), "+FLAGS.SILENT", "(\\Deleted)")
             if doomed:

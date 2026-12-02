@@ -117,6 +117,10 @@ Ton essai du 2026-10-21 avec le compte « amy » : le code de jobup, envoyé à 
 - **Une adresse déjà donnée à un site** (`amy-fictif02@joba1.ch`) ne reçoit rien tant qu'il n'y a pas de « catch-all » : la changer sur le site (l'adresse affichée dans jobA1 suit le réglage).
 - **Vérifié** : tests du réglage (adresse entière ou domaine), de l'adresse fabriquée, du routage de `alertes+nom-code@`, de l'affichage entier.
 
+## Décembre 2026 — L'adresse sans « + » (décision de Kevin du 2.12)
+
+Indeed retire le « + » : `alertes+nom-code@joba1.ch` devient `alertes@joba1.ch`, son code n'arrive chez personne. Retour au format `nom-code@joba1.ch` (`JOBBOT_ALERT_DOMAIN=joba1.ch`), avec un catch-all Infomaniak vers `alertes@` (Service Mail, pas Starter). Les adresses `alertes+…` déjà données restent acceptées. Tout e-mail sans code connu est retiré de la boîte des invités à la collecte ; seul un compteur par jour reste. Voir `docs/decisions/2026-12-02-1155-adresse-sans-plus.md`.
+
 ## 0.82.4 — La recherche publique de jobup coupée
 
 Ta question du 2026-10-21 : « est-ce qu'on est illégal ? », puis « lis les conditions d'utilisation de jobup ».

@@ -175,6 +175,23 @@ def test_guest_box_keeps_what_is_not_copied() -> None:
     assert ("select", '"INBOX"', True) in server.commands
 
 
+def test_guest_box_removes_rejected_at_once() -> None:
+    """Décision de Kevin du 2.12 : un e-mail dont l'adresse ne correspond à aucun code est
+    retiré tout de suite, même récent ; un uid absent de la boîte est ignoré."""
+    server = GuestIMAP({1: _raw("<a@x>"), 2: _raw("<inconnu@x>")}, set())
+    box = ImapMailbox(
+        host="mail.example.ch",
+        port=993,
+        user="alertes@example.ch",
+        password="bon",
+        folder="INBOX",
+        factory=server,
+        writable=True,
+    )
+    removed = box.clean(known=lambda _ids: set(), before=date(2026, 10, 14), rejected=[2, 9])
+    assert removed == 1 and server.deleted == [2] and server.expunged
+
+
 def test_owner_box_can_never_be_cleaned() -> None:
     server = ReadOnlyIMAP({1: _raw("<a@x>")})
     with pytest.raises(MailboxError):

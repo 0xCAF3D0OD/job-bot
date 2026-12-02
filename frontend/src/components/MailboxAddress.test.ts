@@ -21,6 +21,9 @@ describe("L’adresse des alertes (docs/104)", () => {
     // Sans « catch-all » (0.82.3) : la boîte du domaine, entière elle aussi.
     const box = mount(MailboxAddress, { props: { address: "alertes+amy-fictif02@joba1.ch", personal: true } });
     expect(box.find("[data-test=mailbox-address]").text()).toBe("alertes+amy-fictif02@joba1.ch");
+    // Sans « + » (décision de Kevin du 2.12, planches du lot 6) : entière.
+    const plain = mount(MailboxAddress, { props: { address: "kevin-0mwdr89t@joba1.ch", personal: true } });
+    expect(plain.find("[data-test=mailbox-address]").text()).toBe("kevin-0mwdr89t@joba1.ch");
     const owner = mount(MailboxAddress, { props: { address: "kevin.dinocera@gmail.com" } });
     expect(owner.find("[data-test=mailbox-address]").text()).toBe("kevin.dinocera@gmail.com");
   });

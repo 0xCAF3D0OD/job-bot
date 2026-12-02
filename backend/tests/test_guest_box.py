@@ -1,7 +1,7 @@
 """La boîte des invités (docs/113) : à part de celle de l'exploitant, vidée après copie."""
 
 import asyncio
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Callable, Collection
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
@@ -35,12 +35,22 @@ class FakeGuestBox(FakeMailbox):
     def __init__(self) -> None:
         super().__init__()
         self.cleaned: list[str] = []
+        self.rejected: list[str] = []
 
-    def clean(self, *, known: Callable[[set[str]], set[str]], before: date) -> int:
+    def clean(
+        self,
+        *,
+        known: Callable[[set[str]], set[str]],
+        before: date,
+        rejected: Collection[int] = (),
+    ) -> int:
         copied = known({mid for mid, _ in self.emails})
+        # Les uid de la fausse boîte sont les rangs, à partir de 1 (FakeMailbox.fetch_since).
+        dropped = {mid for i, (mid, _) in enumerate(self.emails, 1) if i in set(rejected)}
         self.cleaned += sorted(copied)
-        self.emails = [(mid, raw) for mid, raw in self.emails if mid not in copied]
-        return len(copied)
+        self.rejected += sorted(dropped)
+        self.emails = [(m, raw) for m, raw in self.emails if m not in copied | dropped]
+        return len(copied | dropped)
 
 
 @pytest.fixture
@@ -57,7 +67,10 @@ async def rt(tmp_path: Path) -> AsyncIterator[Runtime]:
     async with admin_engine().begin() as conn:
         await conn.execute(text("TRUNCATE searches, offers, job_runs CASCADE"))
         await conn.execute(
-            text("DELETE FROM platform_settings WHERE key IN ('guest_box_failures', 'fast_reads')")
+            text(
+                "DELETE FROM platform_settings WHERE key IN "
+                "('guest_box_failures', 'fast_reads', 'guest_rejected_daily')"
+            )
         )
     yield runtime
     async with admin_engine().begin() as conn:
@@ -116,10 +129,12 @@ async def test_guest_box_is_separate_and_emptied(
     assert (result.fetched, result.new_searches, result.unrouted) == (3, 2, 1)
     assert await _messages(rt, amy) == ["<amy@x>"]
     assert await _messages(rt, account) == ["<kevin@x>"]
-    # La boîte des invités est vidée de ce qui est copié ; l'e-mail sans compte attend
-    # (supprimé après 7 jours). La boîte de l'exploitant, elle, n'a pas de « clean ».
+    # La boîte des invités est vidée de ce qui est copié ; l'e-mail sans code connu est
+    # rejeté tout de suite (décision de Kevin du 2.12). La boîte de l'exploitant, elle, n'a
+    # pas de « clean ».
     assert guest_box.cleaned == ["<amy@x>"]
-    assert [mid for mid, _ in guest_box.emails] == ["<perdu@x>"]
+    assert guest_box.rejected == ["<perdu@x>"]
+    assert guest_box.emails == []
     assert [mid for mid, _ in owner_box.emails] == ["<kevin@x>"]
 
 
