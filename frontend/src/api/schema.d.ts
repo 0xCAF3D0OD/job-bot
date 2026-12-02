@@ -3678,6 +3678,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/alert-searches/update-searches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update Searches
+         * @description « Mettre à jour » (bug 9) : les recherches proposées suivent de nouveau les postes et les
+         *     lieux, avec la règle d'avant la première alerte. Une alerte déjà créée n'est jamais effacée.
+         */
+        post: operations["updateAlertSearchesFromCriteria"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/alert-searches": {
         parameters: {
             query?: never;
@@ -4523,6 +4544,11 @@ export interface components {
              * @default false
              */
             guest_mailbox: boolean;
+            /**
+             * Criteria Changed
+             * @default false
+             */
+            criteria_changed: boolean;
         };
         /**
          * AnnounceIn
@@ -9006,6 +9032,8 @@ export interface components {
              * @default 0
              */
             off_topic_count: number;
+            /** Announced Count */
+            announced_count?: number | null;
             /**
              * Collected At
              * Format: date-time
@@ -9238,6 +9266,8 @@ export interface components {
              * @default 0
              */
             off_topic_count: number;
+            /** Announced Count */
+            announced_count?: number | null;
             /**
              * Collected At
              * Format: date-time
@@ -17810,6 +17840,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateAlertSearchesFromCriteria: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertsPage"];
                 };
             };
         };

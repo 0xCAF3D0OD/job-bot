@@ -6,11 +6,15 @@ import { api } from "../api/client";
 import AppIcon from "../components/AppIcon.vue";
 import AuthIllustration from "../components/AuthIllustration.vue";
 import BrandMark from "../components/BrandMark.vue";
+import PrivacyLink from "../components/PrivacyLink.vue";
+import { usePhone } from "../composables/usePhone";
 
 // « Mot de passe oublié » (planches MotDePasseOublie et MotDePasseEnvoye du 1.12.2026, téléphone et ordinateur, clair et
 // sombre ; décision de Kevin du 1.12) : l'identifiant ou l'adresse e-mail, puis « Regarde tes e-mails ». Le serveur
 // répond pareil que le compte existe ou non : l'écran suivant ne dit donc jamais si un lien est parti. Sur
 // ordinateur, la page reprend celle de la connexion (l'illustration à gauche).
+// Sur téléphone, le lien « Protection des données » ferme la colonne (Kevin, 02.12).
+const { phone } = usePhone();
 const login = ref("");
 const sent = ref(false);
 const busy = ref(false);
@@ -152,6 +156,10 @@ async function request(): Promise<void> {
             </button>
           </p>
         </template>
+        <PrivacyLink
+          v-if="phone"
+          :after="'link'"
+        />
       </main>
     </div>
   </section>

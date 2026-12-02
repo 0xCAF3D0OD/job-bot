@@ -128,6 +128,54 @@ async def test_searches_follow_the_roles_until_an_alert_exists(guest: Runtime) -
         assert "Magasinier cariste" in [s["terms"] for s in page["searches"]]
 
 
+async def test_update_after_criteria_change(guest: Runtime) -> None:
+    """Bug 9 (accord de Kevin du 2.12) : une fois une alerte créée, un changement de postes
+    montre l'encart ; « Mettre à jour » applique la règle d'avant la première alerte. Une
+    alerte déjà créée n'est jamais effacée, une proposition jamais créée est retirée, un ajout
+    ou une modification de la personne reste ; l'encart disparaît puis revient au changement
+    suivant."""
+
+    def terms(page: dict[str, Any]) -> list[str]:
+        return [s["terms"] for s in page["searches"]]
+
+    app = create_app(guest.settings, guest)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://localhost") as api:
+        await api.post("/api/auth/login", json={"username": "lea-metier", "password": PASSWORD})
+        roles = ["Magasinier cariste", "Chauffeur-livreur", "Préparateur de commandes"]
+        await api.put("/api/welcome", json={"trade": "Logisticien", "roles": roles})
+        page = (await api.get("/api/alert-searches")).json()
+        assert terms(page) == roles and page["criteria_changed"] is False
+        assert (await api.post("/api/alert-searches", json={"terms": "cariste"})).status_code < 300
+        by_terms = {s["terms"]: s["id"] for s in page["searches"]}
+        edited = await api.patch(
+            f"/api/alert-searches/{by_terms['Chauffeur-livreur']}",
+            json={"terms": "Chauffeur poids lourd"},
+        )
+        assert edited.status_code < 300, edited.text
+        site = page["sites"][0]["slug"]
+        created = await api.put(
+            f"/api/alert-searches/{by_terms['Magasinier cariste']}/sites/{site}"
+        )
+        assert created.status_code < 300, created.text
+
+        await api.put("/api/welcome", json={"roles": ["Comptable"]})
+        page = (await api.get("/api/alert-searches")).json()
+        assert page["criteria_changed"] is True
+        assert "Comptable" not in terms(page)
+
+        page = (await api.post("/api/alert-searches/update-searches")).json()
+        assert page["criteria_changed"] is False
+        assert sorted(terms(page)) == sorted(
+            ["Magasinier cariste", "Chauffeur poids lourd", "cariste", "Comptable"]
+        )
+        # Rien ne bouge tant que les critères ne changent pas.
+        assert (await api.get("/api/alert-searches")).json()["criteria_changed"] is False
+        await api.put("/api/welcome", json={"roles": ["Comptable", "Aide-comptable"]})
+        page = (await api.get("/api/alert-searches")).json()
+        assert page["criteria_changed"] is True
+        assert "Aide-comptable" not in terms(page)
+
+
 async def test_unknown_trade_asks_the_ai_once(
     guest: Runtime, monkeypatch: pytest.MonkeyPatch
 ) -> None:

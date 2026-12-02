@@ -135,6 +135,31 @@ describe("Candidatures, onglet Suivi", () => {
     expect(opts.body).toMatchObject({ offer_id: null, company: "Beta Sàrl", job_title: "Platform engineer" });
     expect(wrapper.find("form.application-form").exists()).toBe(false);
   });
+
+  it("téléphone, « + Ajouter une recherche » du Bilan (Kevin, 02.12.2026, choix A) : la feuille, trois champs, l’encart", async () => {
+    mockApi(() => month({ count: 0 }), []);
+    POST.mockResolvedValue({ data: application });
+    vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("820px"), addEventListener() {}, removeEventListener() {} }));
+    const { wrapper, router } = await mountView("/candidatures/suivi?ajouter=1");
+    vi.unstubAllGlobals();
+    const sheet = wrapper.get("[data-test=search-sheet]");
+    expect(sheet.text()).toContain("Ajouter une recherche");
+    const form = sheet.get("form.application-search");
+    expect(form.findAll("label").map((l) => l.text())).toEqual(expect.arrayContaining(["Entreprise", "Poste"]));
+    expect(form.text()).toContain("Envoyée le");
+    expect(form.find("[data-test=method]").exists()).toBe(false);
+    expect(form.get("[data-test=search-note]").text()).toBe("Compte tout de suite pour ton mois ORP. Garde un justificatif : capture de l’annonce ou e-mail de confirmation.");
+    expect(sheet.get("[data-test=save-search]").text()).toBe("Ajouter la recherche");
+    await form.get("[data-test=company]").setValue("Beta Sàrl");
+    await form.get("[data-test=job-title]").setValue("Platform engineer");
+    await form.trigger("submit");
+    await flushPromises();
+    const [, opts] = POST.mock.calls[0] as [string, { body: Record<string, unknown> }];
+    expect(opts.body).toMatchObject({ offer_id: null, company: "Beta Sàrl", job_title: "Platform engineer", method: "electronique" });
+    expect(wrapper.find("[data-test=search-sheet]").exists()).toBe(false);
+    // Puis retour au Bilan (Kevin, 02.12.2026).
+    expect(router.currentRoute.value.fullPath).toBe("/bilan?vue=orp");
+  });
 });
 
 describe("Candidatures, onglet Preuves ORP", () => {

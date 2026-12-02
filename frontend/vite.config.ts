@@ -1,10 +1,25 @@
 /// <reference types="vitest/config" />
 import vue from "@vitejs/plugin-vue";
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 
 // Le frontend appelle l'API en chemin relatif (/api/...). En développement, Vite
 // relaie ces appels vers le backend ; en production, c'est le reverse proxy ou l'Ingress.
 const apiTarget = process.env.JOBBOT_DEV_API_URL ?? "http://127.0.0.1:8000";
+
+// La version de l'app, pour la ligne « Version » de À propos (planche APropos du 02.12) : le dernier numéro de
+// CHANGELOG.md et le mois de la compilation, connus au build, sans appel au serveur.
+function appVersion(): string {
+  let changelog = "";
+  try {
+    changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
+  } catch {
+    // Construit sans l'historique (copie partielle du dépôt) : « dev ».
+  }
+  const versions = [...changelog.matchAll(/^\| (\d+\.\d+\.\d+) \|/gm)];
+  const month = new Intl.DateTimeFormat("fr-CH", { month: "long", year: "numeric", timeZone: "Europe/Zurich" }).format(new Date());
+  return `${versions.at(-1)?.[1] ?? "dev"} · ${month}`;
+}
 
 export default defineConfig({
   plugins: [vue()],
@@ -12,7 +27,7 @@ export default defineConfig({
   // de l'app ni des bibliothèques chargées ne s'en sert, tous sont écrits avec setup (vérifié le 16.11, PR « Vue sans
   // Options API »). Gain : 1,65 Ko de JS gzip (Kevin, 16.11 : alléger avant de dépasser). Un composant écrit à
   // l'ancienne ne s'afficherait plus : écrire les composants en <script setup>. Les tests (vitest) n'en dépendent pas.
-  define: { __VUE_OPTIONS_API__: "false" },
+  define: { __VUE_OPTIONS_API__: "false", __APP_VERSION__: JSON.stringify(appVersion()) },
   // Le manifeste dit quels fichiers chaque page charge : le budget de poids le lit (docs/117 §3).
   build: {
     manifest: true,
