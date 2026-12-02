@@ -20,6 +20,7 @@ import OfferLine from "../components/OfferLine.vue";
 import ApplicationPanel from "../components/ApplicationPanel.vue";
 import SidePanel from "../components/SidePanel.vue";
 import ApplicationForm, { type ApplicationFormValue } from "../components/ApplicationForm.vue";
+import BottomSheet from "../components/BottomSheet.vue";
 import DisclosureRow from "../components/DisclosureRow.vue";
 // Le formulaire d'entretien ne s'ouvre qu'après un clic : chargé à la demande, comme l'Assistant (poids de Suivi, audit du 17.11).
 const InterviewForm = defineAsyncComponent(() => import("../components/InterviewForm.vue"));
@@ -274,6 +275,11 @@ function edit(application: Application): void {
   editing.value = { id: application.id, value: { ...application } };
 }
 
+// Ouvert depuis le Bilan sur téléphone : la feuille « Ajouter une recherche » (Kevin, 02.12.2026, choix A).
+const searchMode = ref(false);
+watch(editing, (value) => {
+  if (!value) searchMode.value = false;
+});
 function addManual(): void {
   error.value = "";
   editing.value = {
@@ -601,6 +607,7 @@ onMounted(() => {
   void load();
   if (route.query.ajouter === "1") {
     addManual();
+    searchMode.value = phone.value;
     const query = { ...route.query };
     delete query.ajouter;
     void router.replace({ query });
@@ -1255,8 +1262,39 @@ const LOADING_DESK: LoadingRow[] = [
     @remove="removeInterview"
     @close="interviewing = null"
   />
+  <!-- « + Ajouter une recherche » depuis le Bilan, sur téléphone (Kevin, 02.12.2026, choix A ; planche
+       AjouterRechercheOrpTel corrigée) : la feuille du bas, trois champs, l’encart doux et « Ajouter la recherche ». -->
+  <BottomSheet
+    v-if="editing && searchMode"
+    open
+    title="Ajouter une recherche"
+    class="search-sheet"
+    data-test="search-sheet"
+    @close="editing = null"
+  >
+    <ApplicationForm
+      search
+      form-id="add-search-form"
+      title="Ajouter une recherche"
+      :initial="editing.value"
+      :with-status="false"
+      :error="error"
+      @submit="save"
+      @close="editing = null"
+    />
+    <template #actions>
+      <button
+        type="submit"
+        form="add-search-form"
+        class="primary search-sheet-submit"
+        data-test="save-search"
+      >
+        Ajouter la recherche
+      </button>
+    </template>
+  </BottomSheet>
   <ApplicationForm
-    v-if="editing"
+    v-else-if="editing"
     :title="editing.id === null ? 'Ajouter une candidature' : 'Modifier la candidature'"
     :initial="editing.value"
     :with-status="editing.id !== null"

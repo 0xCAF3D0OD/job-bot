@@ -149,10 +149,18 @@ function openSearch(id: number): void {
 // barre et son chevron ; replié, les trois premières à déclarer ; déplié, toutes, puis les recherches du mois et
 // « Replier le mois » ; en bas, « Mois précédents » et « Autres exports », chacun dans sa feuille du bas.
 const PHONE_DECLARE = 3;
+// Un mois ancien regardé, avec des recherches, pas encore remis : l'encart orange (#3, planche OrpMoisAncien).
+const pastPending = computed(() => viewingPast.value && current.value?.state === "a_remettre" && current.value.count > 0);
+// « + Ajouter une recherche » : le même formulaire que sur ordinateur.
+function addSearch(): void {
+  void router.push({ path: "/candidatures/suivi", query: { ajouter: "1" } });
+}
 const phoneTitle = computed(() => (shownMonth.value ? `Mois ORP · ${formatMonth(shownMonth.value.month).split(" ")[0]!.toLowerCase()}` : ""));
 const phoneLine = computed(() => {
   const o = shownMonth.value;
   if (!o) return "";
+  // Mois ancien pas encore remis (planche OrpMoisAncien) : « Échéance passée le 5 novembre ».
+  if (pastPending.value && o.due_date && new Date(`${o.due_date}T23:59:59`).getTime() < Date.now()) return `Échéance passée ${dateInSentence(`${o.due_date}T12:00:00`)}`;
   return o.target ? orpLeftLine(o.count, o.target, o.month, o.due_date) : "Indique l’objectif fixé avec ton ORP dans les Réglages";
 });
 // « À déclarer à l'ORP » sur téléphone (§61 du 17.11, planche Orp) : un cercle à cocher par ligne. Cochée, la ligne
@@ -580,8 +588,8 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
         >
           <!-- Les justificatifs du mois passé, en tâche à cocher (§58 du 17.11, planche Orp). -->
           <OrpProofCard
+            v-if="!viewingPast"
             :month="proofMonth"
-            :review="viewingPast"
             @changed="load()"
           />
           <RouterLink
@@ -605,6 +613,39 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
               class="today-orp-chevron"
             />
           </RouterLink>
+          <!-- Mois ancien (Kevin, 02.12.2026, #3 ; planche OrpMoisAncien) : sous la carte du mois, l’encart orange
+               « Pas encore remis à l’ORP », ou, remis, « Annuler la remise ». -->
+          <OrpProofCard
+            v-if="viewingPast"
+            class="orp-phone-tight"
+            :month="proofMonth"
+            review
+            @changed="load()"
+          />
+          <!-- #4 (planche OrpMoisActions) : « Exporter » et « + Ajouter une recherche », à contour, de la largeur de leur
+               texte, comme sur ordinateur. Mois ancien pas encore remis : l’encart porte déjà l’export. -->
+          <div
+            class="orp-phone-actions orp-phone-tight"
+            data-test="orp-month-actions"
+          >
+            <button
+              v-if="!pastPending"
+              type="button"
+              class="secondary"
+              data-test="orp-month-export"
+              @click="sheet?.printPdf()"
+            >
+              <AppIcon name="download" />Exporter
+            </button>
+            <button
+              type="button"
+              class="secondary"
+              data-test="orp-add"
+              @click="addSearch"
+            >
+              <AppIcon name="plus" />Ajouter une recherche
+            </button>
+          </div>
 
           <section
             v-if="pending.length"
@@ -799,6 +840,12 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
 .orp-phone-chip { flex: none; padding: var(--space-1) var(--space-2); border-radius: var(--orp-chip-r); font-size: var(--font-caption); white-space: nowrap; }
 .orp-phone-chip.todo { background: var(--peach-soft); color: var(--peach-text); }
 .orp-phone-chip.ok { background: var(--success-soft); color: var(--success); }
+/* #3 et #4 (planches OrpMoisAncien et OrpMoisActions) : 16 px sous la carte du mois (14 sur la planche, mis sur la grille
+   de 4) ; boutons à contour de 44 px, icône 16, texte 15 gras, de la largeur de leur texte. */
+.orp-phone > .orp-phone-tight { margin-top: calc(var(--space-2) * -1); }
+.orp-phone-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.orp-phone-actions > button { gap: var(--space-2); height: var(--target-min); min-height: var(--target-min); padding: 0 var(--space-4); border: 1.5px solid var(--primary-graphic); border-radius: var(--radius-pill); background: transparent; color: var(--primary-text); font-size: var(--font-label); font-weight: var(--weight-bold); white-space: nowrap; }
+.orp-phone-actions > button > .icon { width: 16px; height: 16px; }
 .orp-phone-more { display: flex; gap: var(--space-2); }
 .orp-phone-more > button { flex: 1; min-width: 0; gap: var(--space-2); height: var(--target-min); padding: 0 var(--space-2); border: 1.5px solid var(--primary-graphic); border-radius: var(--radius-pill); background: var(--surface); color: var(--primary-text); font-size: var(--font-small); font-weight: var(--weight-bold); }
 /* À 320 px, les deux pilules gardent leur texte entier : l’icône part. */
