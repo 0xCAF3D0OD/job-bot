@@ -92,6 +92,8 @@
   --text: #1B1F2A;
   --text-secondary: #596070;
   --text-tertiary: #474C59;
+  /* Le lien « Protection des données » en bas des pages sans connexion (Kevin, 02.12) : #474C59, #ABA398 en sombre. */
+  --legal-link: #474C59;
   /* Le bleu : --primary pour les boutons pleins (texte --on-primary), --primary-graphic pour les traits, anneaux et
      icônes, --primary-text pour les liens et boutons texte ; en sombre, les trois diffèrent. */
   --primary: #2445C2;
@@ -321,6 +323,7 @@
     --text: #F3EEE6;
     --text-secondary: #ABA398;
     --text-tertiary: #C7BFB3;
+    --legal-link: #ABA398;
     --primary: #2445C2;
     --primary-graphic: #7D95FF;
     --action: #7D95FF;
@@ -417,6 +420,7 @@
   --text: #F3EEE6;
   --text-secondary: #ABA398;
   --text-tertiary: #C7BFB3;
+  --legal-link: #ABA398;
   --primary: #2445C2;
   --primary-graphic: #7D95FF;
   --action: #7D95FF;
