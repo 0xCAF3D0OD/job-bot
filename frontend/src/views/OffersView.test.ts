@@ -288,7 +288,8 @@ describe("OffersView", () => {
     expect(wrapper.find("[data-test=offer-detail]").exists()).toBe(false);
     const choose = wrapper.get("[data-test=choose-detail]");
     expect(choose.get("h2").text()).toBe("Choisis une offre");
-    expect(choose.get("[data-test=empty-pill]").text()).toBe("Son détail s’affiche ici");
+    // Le titre seul (paquet du 2.12, version 3) : plus de pastille sous « Choisis une offre ».
+    expect(choose.find("[data-test=empty-pill]").exists()).toBe(false);
     expect(wrapper.find("[aria-current=true]").exists()).toBe(false);
     await wrapper.get("[data-test=offer]").trigger("click");
     await flushPromises();

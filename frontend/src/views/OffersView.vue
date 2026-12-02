@@ -1459,8 +1459,6 @@ const LOADING_DESK: LoadingRow[] = [
               data-test="choose-detail"
               scene="choisis-offre"
               title="Choisis une offre"
-              pill="Son détail s’affiche ici"
-              pill-icon="arrow-left"
               :width="340"
               :desktop-width="340"
             />
