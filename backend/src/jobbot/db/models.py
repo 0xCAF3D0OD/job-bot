@@ -427,6 +427,16 @@ class Document(Base):
     """Document déposé par Kevin (CV, certificats…). Le fichier est dans le stockage."""
 
     __tablename__ = "documents"
+    __table_args__ = (
+        # Même compte que le document (docs/78 §3.3) ; la migration 0104 ne remet à NULL que
+        # replaces_id à l'effacement de l'ancien.
+        ForeignKeyConstraint(
+            ["user_id", "replaces_id"],
+            ["documents.user_id", "documents.id"],
+            name="documents_replaces_id_fkey",
+            ondelete="SET NULL",
+        ),
+    )
 
     user_id: Mapped[int] = account_column()
 
@@ -450,6 +460,9 @@ class Document(Base):
     read_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     read_result: Mapped[Any] = mapped_column(JSONB, nullable=True)
+    # « Remplacer ton CV ? » (bug 8, 0104) : le CV que celui-ci remplacera quand sa lecture
+    # aura réussi ; vide une fois le remplacement fait, ou s'il n'y en a pas.
+    replaces_id: Mapped[int | None] = mapped_column(BigInteger)
 
 
 class ScoreCorrection(Base):

@@ -263,22 +263,42 @@ export function usePlatformAdmin() {
     if (!ok) signupOpen.value = !wanted;
   }
 
-  // Les mentions de la page « Tes données » (docs/65 §6) : responsable, contact, hébergeur.
-  // Enregistrées quand on quitte le champ, comme les autres réglages.
+  // Les mentions de la page « Protection des données » (décision de Kevin du 2.12.2026, 11 h 50) : le responsable
+  // du traitement (nLPD art. 19 al. 2, obligatoire) et le contact affiché dans l'aide (facultatif : sinon le
+  // responsable). Le téléphone garde un seul champ, celui du responsable, enregistré quand on le quitte.
+  const responsable = ref("");
+  const contactAffiche = ref("");
   const mentions = ref("");
-  const storedMentions = ref("");
+
+  function showPrivacy(data: { responsable_traitement?: string | null; contact_affiche?: string | null }): void {
+    responsable.value = data.responsable_traitement ?? "";
+    contactAffiche.value = data.contact_affiche ?? "";
+    mentions.value = responsable.value;
+  }
 
   async function loadMentions(): Promise<void> {
     const { data } = await api.GET("/api/privacy");
-    mentions.value = data?.contact ?? "";
-    storedMentions.value = mentions.value;
+    if (data) showPrivacy(data);
+  }
+
+  // Enregistre un des deux champs, l'autre gardant sa valeur. Le responsable vide ne part pas (le serveur le refuse
+  // aussi) : à l'écran de le dire.
+  async function savePrivacy(row: string, field: "responsable" | "contact", value: string): Promise<boolean> {
+    const body = {
+      responsable_traitement: field === "responsable" ? value.trim() : responsable.value,
+      contact_affiche: field === "contact" ? value.trim() : contactAffiche.value,
+    };
+    if (!body.responsable_traitement) return false;
+    return persist(row, () => api.PUT("/api/privacy", { body }), showPrivacy);
   }
 
   async function saveMentions(): Promise<void> {
-    if (mentions.value.trim() === storedMentions.value.trim()) return clearError("mentions");
-    await persist("mentions", () => api.PUT("/api/privacy", { body: { contact: mentions.value } }), (data) => {
-      storedMentions.value = data.contact ?? "";
-    });
+    if (mentions.value.trim() === responsable.value.trim()) return clearError("mentions");
+    if (!mentions.value.trim()) {
+      rowErrors.value = { ...rowErrors.value, mentions: "Obligatoire." };
+      return;
+    }
+    await savePrivacy("mentions", "responsable", mentions.value);
   }
 
   onMounted(async () => {
@@ -378,6 +398,9 @@ export function usePlatformAdmin() {
     saveSignup,
     mentions,
     saveMentions,
+    responsable,
+    contactAffiche,
+    savePrivacy,
     accountLine,
     requestLine,
     linkLine,

@@ -12,7 +12,9 @@ import { api } from "../api/client";
 // - `relisten` (premiers pas) : un code périmé relance l'écoute, le nouveau code s'affiche tout seul.
 export type JobupCode = { code: string; received_at: string; valid_minutes: number };
 
-export function useJobupCode(options: { relisten?: boolean } = {}) {
+// - `resumeExpired` (pile de l'alerte rouverte à l'étape 3, Kevin, 2.12.2026) : au premier relevé, un dernier code déjà
+//   périmé montre tout de suite l'état « expiré » (OnboardingAlertePile3Expire) ; l'écoute continue.
+export function useJobupCode(options: { relisten?: boolean; resumeExpired?: boolean } = {}) {
   const state = ref<"waiting" | "received" | "expired">("waiting");
   const code = ref<JobupCode | null>(null);
   const copied = ref(false);
@@ -27,6 +29,7 @@ export function useJobupCode(options: { relisten?: boolean } = {}) {
   let asked = 0;
   let lateTimer = 0;
   let listening = false;
+  let first = !!options.resumeExpired;
   const ends = (c: JobupCode): number => Date.parse(c.received_at) + c.valid_minutes * 60_000;
 
   function stop(): void {
@@ -52,7 +55,12 @@ export function useJobupCode(options: { relisten?: boolean } = {}) {
     const { data } = await api.GET("/api/alert-searches/codes/last", { params: { query: { site: "jobup" } } });
     if (!listening || !data || data.received_at === seen) return;
     seen = data.received_at;
-    if (!(ends(data) > Date.now())) return;
+    if (!(ends(data) > Date.now())) {
+      if (first && state.value === "waiting") state.value = "expired";
+      first = false;
+      return;
+    }
+    first = false;
     code.value = data;
     state.value = "received";
     stop();

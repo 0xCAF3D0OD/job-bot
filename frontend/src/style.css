@@ -152,6 +152,16 @@
   --warning-box-bg: #FBF0DF;
   --warning-box-line: #EBCB9A;
   --warning-box-text: #8A4B0F;
+  /* L'alerte en pile des premiers pas (paquet alerte_pile_complet du 2.12.2026) : bandes des étapes faites (bleu, ambre),
+     gris des points à venir, de la poignée et des cases vides, coche verte, icône de l'étape 2, bouton éteint, ombre. */
+  --pile-band-1: #EEF1FC;
+  --pile-band-2: #FBF0E4;
+  --pile-mute: #DCD8CE;
+  --pile-ok: #17734A;
+  --pile-amber: #C26A2E;
+  --pile-off-bg: #E5E2D9;
+  --pile-off-text: #8A8F9C;
+  --pile-shadow: rgba(27, 31, 42, 0.06);
   --score-dig: #A8540E;
   /* L'anneau et la jauge de « Loin » : un gris froid plus clair que le mot (en --text-secondary), 3:1 au moins sur
      la carte (WCAG 1.4.11) et distinct du gris chaud d'« À creuser » (1,75:1 entre eux, et deux teintes). */
@@ -363,6 +373,14 @@
     --warning-box-bg: #3A281E;
     --warning-box-line: #6B4526;
     --warning-box-text: #FFB08A;
+    --pile-band-1: #1F2540;
+    --pile-band-2: #33261B;
+    --pile-mute: #4A443C;
+    --pile-ok: #5BBF8A;
+    --pile-amber: #E59A62;
+    --pile-off-bg: #2C2722;
+    --pile-off-text: #6E675E;
+    --pile-shadow: rgba(0, 0, 0, 0.35);
     --neutral-graphic: #6B707C;
     --neutral-soft: #2E2A26;
     --danger: #FF8A73;
@@ -461,6 +479,14 @@
   --warning-box-bg: #3A281E;
   --warning-box-line: #6B4526;
   --warning-box-text: #FFB08A;
+  --pile-band-1: #1F2540;
+  --pile-band-2: #33261B;
+  --pile-mute: #4A443C;
+  --pile-ok: #5BBF8A;
+  --pile-amber: #E59A62;
+  --pile-off-bg: #2C2722;
+  --pile-off-text: #6E675E;
+  --pile-shadow: rgba(0, 0, 0, 0.35);
   --neutral-graphic: #6B707C;
   --neutral-soft: #2E2A26;
   --danger: #FF8A73;
