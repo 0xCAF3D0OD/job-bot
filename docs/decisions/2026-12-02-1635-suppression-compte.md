@@ -22,3 +22,14 @@ docs/regles-securite-donnees.md qu'elle touche (R-1).
 
 Vérifier aussi que la page « Protection des données » annonce les sauvegardes (6 mois au plus) et les
 journaux qui ne gardent que le numéro du compte.
+
+### Précision : page « Protection des données » (Kevin, 02.12.2026, 20 h 56)
+
+Option A, correction de texte seule, sans changer la structure de la page :
+
+- la phrase « il ne revient que si toute la plateforme est restaurée » devient « Un compte supprimé reste dans les
+  sauvegardes jusqu'à 6 mois, mais il ne revient jamais, même si la plateforme est restaurée. Pour cela, jobA1 note
+  seulement le numéro du compte et la date de suppression, pendant 7 mois. » ;
+- au même endroit que les autres durées de conservation : « Les journaux ne gardent que le numéro de ton compte,
+  jamais tes données. » À vérifier dans le code ; un écart va au §14 de docs/regles-securite-donnees.md.
+- À fusionner avec la PR #1044 (ou après), jamais avant : la phrase sur la restauration n'est vraie qu'avec elle.
