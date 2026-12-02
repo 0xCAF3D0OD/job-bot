@@ -887,3 +887,13 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.673 | Fiche d'une offre : le carré de note à la place de l'anneau (compatibilité, feuille Compatibilité), « Provisoire » en pastille neutre | livrée |
 | 1.6.674 | Notifications sur deux lignes à hauteur fixe (titre, puis message · heure), titres de section en casse normale, et une nouvelle alerte « relances à faire » remplace la précédente non lue | livrée |
 | 1.6.675 | Langues : celles du CV reprises à leur niveau, le français et le portugais compris ; le niveau « Intermédiaire (B1-B2) » est prêt côté serveur (il convient aux offres demandant B1-B2, pas « courant » ni C1) | livrée en partie ; l'option « Intermédiaire (B1-B2) » attend sa planche |
+| 1.6.676 | Bilan › ORP : l'ancienne page « Suivi ORP » mène à Bilan › ORP, le mois demandé déplié, sur téléphone comme sur ordinateur | livrée |
+| 1.6.677 | Extension : remplissage de Job-Room recherche par recherche, avec le compteur du mois et l'écran de fin (maquette du 1.12) | livrée |
+| 1.6.678 | Trier les offres : le carré de la note remplace l'anneau (téléphone, éventail de l'ordinateur et petit éventail d'Aujourd'hui) ; sur le téléphone, le logo n'a plus de cadre et les initiales sont en gris. | livrée |
+| 1.6.679 | Bilan › ORP : justificatifs remis, « Annuler · 10 s » avec sa barre, puis le mois dans « Mois précédents » (Remis le …, Annuler la remise) | livrée |
+| 1.6.680 | Préparer (ordinateur) : le carré de la note remplace l'anneau à côté des étapes. | livrée |
+| 1.6.681 | Bienvenue (tri des premières offres, téléphone) : le carré de la note remplace l'anneau, le mot reste dessous. | livrée |
+| 1.6.682 | La plateforme : la maquette des offres montre le carré de la note à la place de l'anneau. | livrée |
+| 1.6.683 | Mois ORP : « Objectif atteint » au lieu de « Objectif du mois atteint » (Bilan › ORP, Bilan du téléphone) | livrée |
+| 1.6.684 | Les captures d'une PR s'affichent en images dans un commentaire « Captures de la PR », tenu à jour à chaque envoi | livrée |
+| 1.6.685 | Retrait de l'ancien anneau de la note (ScoreRing et ses styles) : le carré l'a remplacé partout ; CSS commun allégé d'environ 300 octets. | livrée |

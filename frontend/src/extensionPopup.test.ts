@@ -666,3 +666,116 @@ describe("transfert Gmail", () => {
     expect(step()).toBe("gm-start");
   });
 });
+
+describe("Job-Room (ExtJobRoom, ExtJobRoomFin, maquette du 1.12)", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const JR = "https://www.job-room.ch/work-efforts/create";
+  const item = (id: number, company: string, day: string, declared = false) => ({ id, company, job_title: "DevOps", sent_at: `2026-10-${day}`, declared });
+  const october = { month: "2026-10", items: [item(1, "Alpha SA", "02", true), item(2, "Beta SA", "16"), item(3, "Gamma SA", "22")] };
+  const november = { month: "2026-11", items: [item(4, "Delta SA", "02")].map((i) => ({ ...i, sent_at: "2026-11-02" })) };
+  const fillReport = (todo: unknown[] = []) => [{ frameId: 0, result: { form: true, filled: ["Date"], todo } }];
+  const jobRoomPage = (stored: Record<string, unknown> = {}, form = true): Page => ({
+    tab: { id: 7, url: JR },
+    stored: { ...linked, ...stored } as Record<string, string>,
+    api: {
+      "/api/extension/job-room": { items: [], months: [october, november] },
+      "/api/extension/applications/": { date: "16.10.2026", company: "Beta SA" },
+    },
+    scripts: { jobbotFillJobRoom: form ? fillReport() : [{ frameId: 0, result: { form: false, filled: [], todo: [] } }] },
+  });
+  const leaves = (el: Element): string[] => (el.children.length ? [...el.children].flatMap(leaves) : [el.textContent ?? ""]);
+  const rows = () => [...document.querySelectorAll("#jr-list > li")].map((li) => leaves(li).filter(Boolean).join(" "));
+
+  beforeEach(() => {
+    window.HTMLElement.prototype.scrollIntoView = vi.fn();
+    Object.assign(globalThis, { jobbotFillJobRoom: function jobbotFillJobRoom() {} });
+  });
+
+  it("le mois le plus ancien d’abord : « Octobre · 1 sur 3 », la barre, « Remplir la suivante · Beta SA »", async () => {
+    await openPopup(jobRoomPage());
+    expect(shownState()).toBe("job-room");
+    expect(document.getElementById("site-name")?.textContent).toBe("job-room.ch · Recherches d’emploi");
+    expect(text("jr-month")).toBe("Octobre");
+    expect(text("jr-ratio")).toBe("1 sur 3");
+    const bar = document.getElementById("jr-bar")!;
+    expect([bar.getAttribute("role"), bar.getAttribute("aria-valuenow"), bar.getAttribute("aria-valuemax")]).toEqual(["progressbar", "1", "3"]);
+    expect(rows()).toEqual(["1 remplie Voir", "2 Beta SA · DevOps 16 oct.", "3 Gamma SA · DevOps 22 oct."]);
+    expect(text("jr-fill")).toBe("Remplir la suivante · Beta SA");
+    // Rien n'est rempli ni lu dans la page avant le clic.
+    expect(injected).toHaveLength(0);
+  });
+
+  it("remplir : la ligne en cours, « Sauvegarder », le compteur, la mémoire du navigateur", async () => {
+    const page = jobRoomPage();
+    await openPopup(page);
+    click("jr-fill");
+    await new Promise((r) => setTimeout(r, 0));
+    expect(calls.map((c) => c.path)).toContain("/api/extension/applications/2/job-room");
+    const current = document.querySelector('#jr-list [aria-current="step"]')!;
+    expect(current.textContent).toContain("Beta SA · DevOps");
+    expect(current.textContent).toContain("Remplie. Vérifie puis clique « Sauvegarder » sur Job-Room.");
+    expect(current.scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
+    expect(text("jr-ratio")).toBe("2 sur 3");
+    expect(text("jr-fill")).toBe("Remplir la suivante · Gamma SA");
+    // Remplie n'est pas déclarée : aucun appel qui marque la candidature.
+    expect(calls.some((c) => c.init?.method === "PUT")).toBe(false);
+    const { chrome } = globalThis as unknown as { chrome: { storage: { local: { set: ReturnType<typeof vi.fn> } } } };
+    expect(chrome.storage.local.set).toHaveBeenCalledWith({ jobRoomFilled: [2] });
+  });
+
+  it("« Voir » déplie les remplies (aria-expanded) ; toucher une ligne remplie la remplit de nouveau", async () => {
+    await openPopup(jobRoomPage({ jobRoomFilled: [2] }));
+    expect(rows()[0]).toBe("2 remplies Voir");
+    const see = document.querySelector<HTMLButtonElement>(".jr-see")!;
+    expect(see.getAttribute("aria-expanded")).toBe("false");
+    see.click();
+    expect(document.querySelector(".jr-see")!.getAttribute("aria-expanded")).toBe("true");
+    const again = [...document.querySelectorAll<HTMLButtonElement>(".jr-again")];
+    expect(again.map((b) => b.getAttribute("aria-label"))).toEqual(["Remplir de nouveau : Alpha SA · DevOps", "Remplir de nouveau : Beta SA · DevOps"]);
+    again[1]!.click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(calls.map((c) => c.path)).toContain("/api/extension/applications/2/job-room");
+    expect(document.querySelector('#jr-list [aria-current="step"]')?.textContent).toContain("Beta SA");
+  });
+
+  it("pas de formulaire ouvert : le message, rien de marqué", async () => {
+    await openPopup(jobRoomPage({}, false));
+    click("jr-fill");
+    await new Promise((r) => setTimeout(r, 0));
+    expect(text("jr-message")).toBe("Ouvre dans Job-Room le formulaire pour saisir une recherche d'emploi, puis clique à nouveau.");
+    expect(document.querySelector('#jr-list [aria-current="step"]')).toBeNull();
+    expect(text("jr-fill")).toBe("Remplir la suivante · Beta SA");
+  });
+
+  it("ce qui reste à faire soi-même est gardé, avec « Copier »", async () => {
+    const page = jobRoomPage();
+    page.scripts.jobbotFillJobRoom = fillReport([{ label: "NPA / Lieu", value: "1000 Lausanne" }]);
+    await openPopup(page);
+    click("jr-fill");
+    await new Promise((r) => setTimeout(r, 0));
+    const current = document.querySelector('#jr-list [aria-current="step"]')!;
+    expect(current.textContent).toContain("NPA / Lieu : 1000 Lausanne");
+    expect(current.querySelector("button")?.textContent).toBe("Copier");
+  });
+
+  it("dernière remplie (ExtJobRoomFin) : « 3 sur 3 remplies », le rappel, « Ouvrir le bilan ORP »", async () => {
+    await openPopup(jobRoomPage({ jobRoomFilled: [2] }));
+    click("jr-fill");
+    await new Promise((r) => setTimeout(r, 0));
+    expect(visible("jr-run")).toBe(false);
+    expect(text("jr-end-title")).toBe("3 sur 3 remplies");
+    expect(document.getElementById("jr-end")?.textContent).toContain("Il reste à sauvegarder et envoyer dans Job-Room.");
+    click("jr-bilan");
+    const { chrome } = globalThis as unknown as { chrome: { tabs: { create: ReturnType<typeof vi.fn> } } };
+    expect(chrome.tabs.create).toHaveBeenCalledWith({ url: "https://joba1.exemple.ch/bilan/orp?mois=2026-10" });
+  });
+
+  it("rien à déclarer : « Tout est déclaré pour ce mois et le précédent. »", async () => {
+    const page = jobRoomPage();
+    page.api["/api/extension/job-room"] = { items: [], months: [] };
+    await openPopup(page);
+    expect(text("jr-empty")).toBe("Tout est déclaré pour ce mois et le précédent.");
+    expect(visible("jr-run")).toBe(false);
+  });
+});

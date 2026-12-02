@@ -7,7 +7,7 @@ import { buildExcerpt, matchedPassages, offerText, triagePoints } from "../offer
 import { displayTitle } from "../offerTitle";
 import AppIcon from "./AppIcon.vue";
 import CompanyLogo from "./CompanyLogo.vue";
-import ScoreRing from "./ScoreRing.vue";
+import ScoreTile from "./ScoreTile.vue";
 
 // L'éventail des offres à trier (maquette du 15 novembre, §12 et §20 ; planches TrierOffresOrdinateurV2, Deux, Une
 // et AujourdhuiOrdinateurV2) : jusqu'à 3 cartes de 320 × 430 px, celle du moment devant. 3 offres : −7°, 0°, 7°, les
@@ -149,10 +149,7 @@ const cards = computed(() => {
               pair
               class="fan-logo"
             />
-            <ScoreRing
-              :score="card.score"
-              bare
-            />
+            <ScoreTile :score="card.score" />
           </div>
           <div class="fan-notes">
             <p>
@@ -263,12 +260,11 @@ const cards = computed(() => {
 .fan-top { display: flex; justify-content: space-between; }
 .fan .fan-logo { width: 48px; height: 48px; border-radius: var(--fan-14); font-size: var(--font-label); font-weight: var(--weight-heavy); }
 .fan .fan-logo:not(.image) { background: rgb(0 0 0 / 18%); color: inherit; }
-/* L'anneau de note (ScoreRing) aux couleurs de la carte : piste sombre translucide, arc et chiffre dans l'encre de la
-   carte, graduations dans sa couleur de fond, 56 px. */
-/* La classe globale « .close » (bouton de fermeture) porte le même nom que la note « Proche » : marges remises à 0. */
-.fan :deep(.score-ring-wrap) { padding: 0; }
-.fan :deep(circle) { stroke-width: 10; }
-.fan :deep(.score-ring) { --ring: var(--fan-ink); --ring-soft: rgb(0 0 0 / 14%); --ring-gap: var(--fan-bg); width: 56px; height: 56px; padding: 0; font-size: var(--font-title); font-weight: var(--weight-heavy); }
+/* Le carré de la note aux couleurs de la carte (score sobre, Kevin le 01.12 ; planche TrierOffresOrdinateurV2) : 56 px,
+   fond dans l'encre de la carte, chiffre dans sa couleur (blanc et bleu sur la bleue, encre et orange ou jaune). */
+.fan { --fan-tile: 56px; --tile: var(--fan-tile); }
+.fan :deep(.score-tile) { --tile-bg: var(--fan-ink); --tile-fg: var(--fan-bg); }
+.fan :deep(.score-tile.unrated) { --tile-bg: transparent; --tile-fg: var(--fan-ink); border-color: currentColor; }
 /* 24 px au moins entre la dernière note et le poste, comme entre l'en-tête et les notes (Kevin, 16.11.2026). */
 .fan-notes { flex: auto; min-height: 0; margin-block: var(--space-6); font: var(--fan-22) / var(--fan-26) var(--font-hand); letter-spacing: 0.02em; opacity: 0.85; }
 /* Une hauteur en lignes entières : une note qui ne tient pas est coupée entre deux lignes, jamais au milieu. */

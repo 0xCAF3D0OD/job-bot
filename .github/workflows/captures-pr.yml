@@ -1,0 +1,96 @@
+# Les captures d'une PR, affichées en images dans un commentaire de la PR (2.12.2026).
+# Les corps de PR écrits depuis les sessions Claude dans le cloud passent par un filtre qui casse
+# tout lien d'image (« ! » retiré, adresse entourée de backticks) : la PR montrait `[](`` https://…png ``)`
+# au lieu de l'image. Ce workflow tourne sur GitHub, hors de ce filtre : à chaque envoi sur une PR,
+# il liste les images ajoutées ou modifiées sous docs/ et tient à jour UN commentaire
+# « Captures de la PR » qui les affiche, épinglées au dernier commit de la PR (raw.githubusercontent,
+# le dépôt est public). Le corps de la PR garde ses liens vers les dossiers de captures.
+name: Captures de la PR
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "docs/**/*.png"
+      - "docs/**/*.jpg"
+      - "docs/**/*.jpeg"
+      - "docs/**/*.gif"
+      - "docs/**/*.webp"
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: captures-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  captures:
+    name: Afficher les captures
+    # Une PR venue d'un fork n'a qu'un jeton en lecture : rien à faire.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Écrire le commentaire
+        run: |
+          set -euo pipefail
+          MARQUE='<!-- captures-pr -->'
+          : > fichiers.txt
+          page=1
+          while :; do
+            lot=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100&page=$page" \
+              --jq '.[] | select(.status != "removed") | .filename')
+            [ -z "$lot" ] && break
+            printf '%s\n' "$lot" >> fichiers.txt
+            page=$((page + 1))
+          done
+          grep -iE '^docs/.*\.(png|jpe?g|gif|webp)$' fichiers.txt | sort > images.txt || true
+          total=$(wc -l < images.txt)
+          if [ "$total" -eq 0 ]; then echo "Aucune image sous docs/."; exit 0; fi
+
+          {
+            echo "$MARQUE"
+            echo "## Captures de la PR"
+            echo
+            echo "Images ajoutées ou modifiées par la PR, au commit \`${SHA:0:7}\` (commentaire tenu à jour à chaque envoi)."
+            dossier=""
+            n=0
+            while IFS= read -r f; do
+              n=$((n + 1))
+              if [ "$n" -gt 60 ]; then
+                echo
+                echo "… et $((total - 60)) autres images, dans l'onglet « Files changed »."
+                break
+              fi
+              d=$(dirname "$f")
+              if [ "$d" != "$dossier" ]; then
+                dossier="$d"
+                echo
+                echo "### \`$d\`"
+              fi
+              nom=$(basename "$f")
+              chemin=$(printf '%s' "$f" | sed 's/ /%20/g')
+              echo
+              echo "**$nom**"
+              echo
+              echo "![$nom](https://raw.githubusercontent.com/$REPO/$SHA/$chemin)"
+            done < images.txt
+          } > corps.md
+
+          id=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" \
+            --jq "[.[] | select(.user.login == \"github-actions[bot]\") | select(.body | startswith(\"$MARQUE\"))][0].id // empty")
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@corps.md > /dev/null
+            echo "Commentaire $id mis à jour ($total images)."
+          else
+            gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@corps.md > /dev/null
+            echo "Commentaire créé ($total images)."
+          fi

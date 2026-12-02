@@ -244,7 +244,6 @@ async function start() {
     return;
   }
   if (isJobRoom(tab?.url)) {
-    view("job-room");
     await startJobRoom();
     return;
   }
@@ -940,10 +939,6 @@ async function sent() {
   }
 }
 
-// --- Job-Room (docs/70) ----------------------------------------------------------------
-
-let declaring = null;
-
 // --- Les codes des sites (docs/112) --------------------------------------------------------
 
 // Les pages de connexion où un site demande le code envoyé à l'adresse jobA1.
@@ -993,37 +988,70 @@ function isJobRoom(url) {
   }
 }
 
-function frenchDate(iso) {
-  const [year, month, day] = iso.split("-");
-  return `${day}.${month}.${year}`;
-}
+// La fenêtre de Job-Room (maquette du 1.12, ExtJobRoom et ExtJobRoomFin) : le mois le plus ancien
+// qui a des recherches à remplir, « N sur M », la liste dans une carte, puis « Remplir la suivante ».
+// « Remplie » n'est pas « déclarée » : jobA1 ne sait pas si tu as sauvegardé sur Job-Room. Les
+// recherches remplies (leurs seuls identifiants) restent dans ce navigateur ; la déclaration se
+// marque dans jobA1. La ligne en cours est retenue par onglet, le temps de la session : la fenêtre
+// se ferme dès que tu cliques dans Job-Room.
+const MONTH_NAMES = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+let jrMonths = [];
+let jrMonth = null;
+let jrCurrent = null;
+let jrFilled = new Set();
+let jrOpen = false;
+let jrTodo = [];
 
-function renderToDeclare(items) {
-  const select = $("jr-choices");
-  select.replaceChildren();
-  for (const item of items) {
-    const option = document.createElement("option");
-    option.value = String(item.id);
-    option.textContent = `${frenchDate(item.sent_at)} · ${item.company} — ${item.job_title}`;
-    select.append(option);
-  }
-  declaring = items[0]?.id ?? null;
-  // Coupé dans la liste s'il est long : en entier au survol.
-  select.title = select.selectedOptions[0]?.textContent ?? "";
-  show("jr-choices", items.length > 0);
-  $("jr-fill").disabled = !declaring;
-  if (!items.length) say("jr-message", "Tout est déclaré pour ce mois et le précédent.");
-}
+const monthName = (month) => MONTH_NAMES[Number(month.slice(5, 7)) - 1] || month;
+const shortDay = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("fr-CH", { day: "numeric", month: "short" });
+const jrDone = (item) => item.declared || jrFilled.has(item.id);
+const currentKey = () => `jobRoomCurrent-${tab?.id}`;
 
-async function startJobRoom() {
+async function loadJobRoomMemory() {
+  const { jobRoomFilled } = await chrome.storage.local.get(["jobRoomFilled"]);
+  jrFilled = new Set(Array.isArray(jobRoomFilled) ? jobRoomFilled.filter(Number.isInteger) : []);
   try {
-    const { items } = await (await call("/api/extension/job-room")).json();
-    renderToDeclare(items);
-  } catch (error) {
-    // Extension mise à jour par la boutique, plateforme d'avant la 0.57 (docs/71 §5).
-    if (error.status === 404) say("jr-error", "Mets ta plateforme jobA1 à jour (0.57 ou plus) pour remplir Job-Room.");
-    else say("jr-error", error.name === "TypeError" ? "Plateforme injoignable." : error.message);
+    const saved = (await chrome.storage.session.get(currentKey()))[currentKey()];
+    jrCurrent = Number.isInteger(saved) ? saved : null;
+  } catch {
+    jrCurrent = null;
   }
+}
+
+// Seuls les identifiants des mois encore ouverts sont gardés : la liste ne grandit pas.
+function saveJobRoomMemory() {
+  const known = new Set(jrMonths.flatMap((m) => m.items.map((i) => i.id)));
+  chrome.storage.local.set({ jobRoomFilled: [...jrFilled].filter((id) => known.has(id)) });
+  try {
+    chrome.storage.session.set({ [currentKey()]: jrCurrent }).catch(() => {});
+  } catch {
+    // Sans stockage de session : la ligne en cours n'est pas retrouvée à la réouverture.
+  }
+}
+
+function badge(content, kind) {
+  const span = document.createElement("span");
+  span.className = `jr-num ${kind}`;
+  span.setAttribute("aria-hidden", "true");
+  if (kind === "done") span.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  else span.textContent = String(content);
+  return span;
+}
+
+function itemText(item, dated) {
+  const box = document.createElement("div");
+  box.className = "jr-text";
+  const title = document.createElement("span");
+  title.className = "jr-title";
+  title.textContent = `${item.company} · ${item.job_title}`;
+  box.append(title);
+  if (dated) {
+    const date = document.createElement("span");
+    date.className = "jr-date";
+    date.textContent = shortDay(item.sent_at);
+    box.append(date);
+  }
+  return box;
 }
 
 function copyRow(label, value) {
@@ -1046,75 +1074,169 @@ function copyRow(label, value) {
   return row;
 }
 
-async function fillJobRoom() {
+function renderJobRoom() {
+  const items = jrMonth.items;
+  const total = items.length;
+  const doneCount = items.filter(jrDone).length;
+  const next = items.find((i) => !jrDone(i) && i.id !== jrCurrent);
+  if (!next && doneCount === total) {
+    showJobRoomEnd();
+    return;
+  }
+  show("jr-run");
+  show("jr-end", false);
+  show("jr-bilan", false);
+  $("jr-month").textContent = monthName(jrMonth.month);
+  $("jr-ratio").textContent = `${doneCount} sur ${total}`;
+  const bar = $("jr-bar");
+  bar.setAttribute("aria-valuenow", String(doneCount));
+  bar.setAttribute("aria-valuemax", String(total));
+  $("jr-bar-fill").style.width = `${total ? Math.round((doneCount / total) * 100) : 0}%`;
+
+  const list = $("jr-list");
+  list.replaceChildren();
+  const filled = items.filter((i) => jrDone(i) && i.id !== jrCurrent);
+  if (filled.length) {
+    const li = document.createElement("li");
+    li.className = "jr-group";
+    const label = document.createElement("b");
+    label.textContent = `${filled.length} ${filled.length > 1 ? "remplies" : "remplie"}`;
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "jr-see";
+    toggle.textContent = jrOpen ? "Masquer" : "Voir";
+    toggle.setAttribute("aria-expanded", String(jrOpen));
+    toggle.setAttribute("aria-controls", "jr-list");
+    toggle.addEventListener("click", () => {
+      jrOpen = !jrOpen;
+      renderJobRoom();
+      $("jr-list").querySelector(".jr-see")?.focus();
+    });
+    li.append(badge("", "done"), label, toggle);
+    list.append(li);
+    // Toucher une recherche remplie la rouvre et la remplit de nouveau.
+    if (jrOpen) {
+      for (const item of filled) {
+        const row = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "jr-row jr-again";
+        button.setAttribute("aria-label", `Remplir de nouveau : ${item.company} · ${item.job_title}`);
+        button.append(badge("", "done"), itemText(item, true));
+        button.addEventListener("click", () => fillJobRoom(item.id));
+        row.append(button);
+        list.append(row);
+      }
+    }
+  }
+  items.forEach((item, index) => {
+    if (item.id === jrCurrent) {
+      const li = document.createElement("li");
+      li.className = "jr-current";
+      li.setAttribute("aria-current", "step");
+      const text = itemText(item, false);
+      const sub = document.createElement("span");
+      sub.className = "jr-sub";
+      sub.textContent = "Remplie. Vérifie puis clique « Sauvegarder » sur Job-Room.";
+      text.append(sub);
+      // Ce que jobA1 n'a pas pu remplir, à faire toi-même (docs/70 §5) : en orange sur la page.
+      if (jrTodo.length) {
+        text.append(line("À faire toi-même (en orange) :", "jr-sub"));
+        for (const todo of jrTodo) text.append(copyRow(todo.label, todo.value));
+      }
+      li.append(badge(index + 1, "current"), text);
+      list.append(li);
+    } else if (!jrDone(item)) {
+      const li = document.createElement("li");
+      li.className = "jr-row";
+      li.append(badge(index + 1, "todo"), itemText(item, true));
+      list.append(li);
+    }
+  });
+  const fillButton = $("jr-fill");
+  fillButton.textContent = `Remplir la suivante · ${next.company}`;
+  fillButton.dataset.id = String(next.id);
+  fillButton.disabled = false;
+}
+
+function showJobRoomEnd() {
+  const total = jrMonth.items.length;
+  show("jr-run", false);
+  show("jr-end");
+  show("jr-bilan");
+  $("jr-end-title").textContent = `${total} sur ${total} remplies`;
+}
+
+async function startJobRoom() {
+  setSite(tab?.url, "job-room.ch · Recherches d’emploi");
+  view("job-room");
+  for (const id of ["jr-run", "jr-end", "jr-bilan", "jr-empty"]) show(id, false);
+  try {
+    const body = await (await call("/api/extension/job-room")).json();
+    jrMonths = Array.isArray(body.months) ? body.months : [];
+    await loadJobRoomMemory();
+    if (!jrMonths.length) {
+      say("jr-empty", "Tout est déclaré pour ce mois et le précédent.");
+      return;
+    }
+    // Le plus ancien mois qui a encore des recherches à remplir ; sinon, le dernier (fin).
+    jrMonth = jrMonths.find((m) => m.items.some((i) => !jrDone(i))) ?? jrMonths[jrMonths.length - 1];
+    if (!jrMonth.items.some((i) => i.id === jrCurrent)) jrCurrent = null;
+    renderJobRoom();
+    $("jr-list").querySelector('[aria-current="step"]')?.scrollIntoView({ block: "nearest" });
+  } catch (error) {
+    // Extension mise à jour par la boutique, plateforme d'avant la 0.57 (docs/71 §5).
+    if (error.status === 404) say("jr-empty", "Mets ta plateforme jobA1 à jour (0.57 ou plus) pour remplir Job-Room.");
+    else say("jr-empty", error.name === "TypeError" ? "Plateforme injoignable." : error.message);
+  }
+}
+
+async function fillJobRoom(id) {
   say("jr-error", "");
   say("jr-message", "");
-  $("jr-fill").disabled = true;
-  $("jr-fill").textContent = "Remplissage…";
+  const button = $("jr-fill");
+  button.disabled = true;
+  const label = button.textContent;
+  button.textContent = "Remplissage…";
   try {
-    const data = await (await call(`/api/extension/applications/${declaring}/job-room`)).json();
+    const data = await (await call(`/api/extension/applications/${id}/job-room`)).json();
     // Dans la page elle-même (« MAIN ») : depuis l'espace isolé de l'extension, Firefox ne
     // laisse pas Job-Room (Angular) voir la saisie ; les champs restaient vides (docs/70,
     // complément 0.57.1). Le script ne reçoit que la candidature à saisir.
-    const target = { tabId: tab.id };
     const [{ result: raw }] = await chrome.scripting.executeScript({
-      target,
+      target: { tabId: tab.id },
       world: "MAIN",
       func: globalThis.jobbotFillJobRoom,
       args: [data],
     });
     // Le rapport vient de la page : seulement des textes, en nombre borné.
     const text = (v) => (typeof v === "string" ? v.slice(0, 200) : "");
-    const result = raw && {
-      form: raw.form === true,
-      filled: (Array.isArray(raw.filled) ? raw.filled : []).map(text).slice(0, 40),
-      todo: (Array.isArray(raw.todo) ? raw.todo : []).slice(0, 40).map((t) => ({ label: text(t?.label), value: text(t?.value) })),
-    };
-    const report = $("jr-report");
-    report.replaceChildren();
-    if (!result?.form) {
+    if (raw?.form !== true) {
       say("jr-message", "Ouvre dans Job-Room le formulaire pour saisir une recherche d'emploi, puis clique à nouveau.");
-      show("jr-report", false);
+      button.textContent = label;
+      button.disabled = false;
       return;
     }
-    report.append(line(`${result.filled.length} réponse(s) remplie(s), encadrées en violet.`, "ok"));
-    if (result.todo.length) {
-      report.append(line("À faire toi-même (en orange) :"));
-      for (const item of result.todo) report.append(copyRow(item.label, item.value));
-    }
-    report.append(line("Vérifie tout, puis « Sauvegarder » dans Job-Room."));
-    show("jr-report");
-    show("jr-declared");
+    jrTodo = (Array.isArray(raw.todo) ? raw.todo : []).slice(0, 40).map((t) => ({ label: text(t?.label), value: text(t?.value) }));
+    jrFilled.add(id);
+    jrCurrent = id;
+    jrOpen = false;
+    saveJobRoomMemory();
+    renderJobRoom();
+    $("jr-list").querySelector('[aria-current="step"]')?.scrollIntoView({ block: "nearest" });
   } catch (error) {
     say("jr-error", error.message);
-  } finally {
-    $("jr-fill").disabled = !declaring;
-    $("jr-fill").textContent = "Remplir à nouveau";
+    button.textContent = label;
+    button.disabled = false;
   }
 }
 
-async function declared() {
-  say("jr-error", "");
-  try {
-    const { items } = await (await call(`/api/extension/applications/${declaring}/job-room`, { method: "PUT" })).json();
-    show("jr-declared", false);
-    show("jr-report", false);
-    $("jr-fill").textContent = "Remplir dans Job-Room";
-    renderToDeclare(items);
-    if (items.length) say("jr-message", "Déclarée. Ouvre une nouvelle saisie dans Job-Room pour la suivante.");
-  } catch (error) {
-    say("jr-error", error.message);
-  }
-}
-
-$("jr-fill").addEventListener("click", fillJobRoom);
-$("jr-declared").addEventListener("click", declared);
-$("jr-choices").addEventListener("change", (event) => {
-  declaring = Number(event.target.value) || null;
-  event.target.title = event.target.selectedOptions[0]?.textContent ?? "";
-  $("jr-fill").disabled = !declaring;
-  show("jr-declared", false);
-  show("jr-report", false);
+$("jr-fill").addEventListener("click", (event) => {
+  const id = Number(event.currentTarget.dataset.id);
+  if (id) fillJobRoom(id);
+});
+$("jr-bilan").addEventListener("click", () => {
+  if (config.base) chrome.tabs.create({ url: `${config.base}/bilan/orp?mois=${encodeURIComponent(jrMonth?.month ?? "")}` });
 });
 
 
