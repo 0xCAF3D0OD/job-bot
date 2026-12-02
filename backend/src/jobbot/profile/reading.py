@@ -21,9 +21,12 @@ from jobbot.llm.client import Refused
 from jobbot.llm.scoring import InvalidScore
 from jobbot.log import get_logger
 from jobbot.notify.service import Message, deliver
+from jobbot.profile import replace
 from jobbot.runtime import Runtime
 from jobbot.scoring import service as scoring_service
 from jobbot.scoring.service import account_problem, active_profile, budget_state, record_call
+from jobbot.worker.queue import enqueue
+from jobbot.worker.tasks.score import RESCORE_JOB
 
 log = get_logger(__name__)
 
@@ -138,9 +141,25 @@ async def read_pending(runtime: Runtime) -> int:
         try:
             found, _ = await propose(runtime, document_id)
         except ReadingFailed as exc:
+            log.info("cv_read_failed", document_id=document_id, status_code=exc.status_code)
+            # « Remplacer ton CV ? » : rien ne change, le nouveau est retiré (bug 8).
+            if await replace.cancel(runtime, document_id):
+                await deliver(
+                    runtime,
+                    Message(
+                        title="Ton nouveau CV n'a pas pu être lu",
+                        message="Ton nouveau CV n'a pas pu être lu : ton CV actuel est gardé",
+                    ),
+                    kind="cv_read",
+                    link="/profil",
+                )
+                continue
             state = UNREADABLE if exc.status_code == 422 else UNAVAILABLE
             await _finish(runtime, document_id, state=state, result=None)
-            log.info("cv_read_failed", document_id=document_id, status_code=exc.status_code)
+            continue
+        if await _replacing(runtime, document_id):
+            await _replace(runtime, document_id, found)
+            done += 1
             continue
         kept = [p.model_dump() for p in found]
         await _finish(runtime, document_id, state=DONE, result=kept)
@@ -174,3 +193,30 @@ async def _finish(
         document.read_result = result
         if state == DONE:
             document.read_at = datetime.now(UTC)
+
+
+async def _replacing(runtime: Runtime, document_id: int) -> bool:
+    async with runtime.sessionmaker() as session:
+        document = await session.get(Document, document_id)
+        return document is not None and document.replaces_id is not None
+
+
+async def _replace(runtime: Runtime, document_id: int, found: list[proposals.Proposal]) -> None:
+    """« Remplacer ton CV ? » : la lecture a réussi, le nouveau CV prend la place de l'ancien
+    (bug 8). Les éléments sont repris tout de suite : il n'y a rien à choisir."""
+    key = await replace.apply(runtime, document_id, found)
+    await _finish(runtime, document_id, state=DONE, result=None)
+    if key is not None:
+        runtime.storage.delete(key)
+    # La note des offres est refaite avec le nouveau profil.
+    if runtime.settings.llm_configured:
+        await enqueue(runtime.settings, RESCORE_JOB)
+    await deliver(
+        runtime,
+        Message(
+            title="Ton CV est remplacé",
+            message="Ton CV est remplacé : la note de tes offres est refaite",
+        ),
+        kind="cv_read",
+        link="/profil",
+    )
