@@ -1,0 +1,1 @@
+Tuiles de score : une seule échelle (75 et + vert, 50 à 74 orange, moins de 50 gris) lue dans des jetons dédiés, fond vert sombre #1F3A2C (lot 5 du 02.12) ; paquet du lot 5 rangé dans docs/maquette/2026-12-02/.

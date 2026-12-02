@@ -131,10 +131,21 @@
   /* Score sobre (Kevin, 01.12) : le carré de note posé sur une feuille colorée de l'Accueil (planche AccueilV2). */
   --tile-high-on-sheet: #BFE3CF;
   --tile-mid-on-sheet: #F8D9B5;
+  /* Tuiles de score (lot 5 du 02.12, docs/maquette/2026-12-02) : une seule échelle, la couleur ne dépend que du score
+     (75 et +, 50 à 74, moins de 50) et du thème. ScoreTile seul les lit. */
+  --tile-high-bg: #E3F3EA;
+  --tile-high-fg: #17734A;
+  --tile-mid-bg: #FCEEDD;
+  --tile-mid-fg: #A8540E;
+  --tile-low-bg: #ECEEF2;
+  --tile-low-fg: #596070;
   --warning: #A8540E;
   --warning-soft: #FCEEDD;
   --info-soft-bg: #EDE6D6;
   --info-soft-text: #5E5341;
+  /* Le choix actif du sélecteur Apparence (planche ReglagesOrdinateur du 2.12) : blanc, sombre #3A342D. */
+  --segment-on-bg: #FFFFFF;
+  --segment-on-shadow: rgb(27 31 42 / 12%);
   --warning-box-bg: #FBF0DF;
   --warning-box-line: #EBCB9A;
   --warning-box-text: #8A4B0F;
@@ -331,11 +342,19 @@
     --success-soft: #1C3527;
     --tile-high-on-sheet: #2C4A39;
     --tile-mid-on-sheet: #4A3628;
+    --tile-high-bg: #1F3A2C;
+    --tile-high-fg: #62D497;
+    --tile-mid-bg: #3A2A1C;
+    --tile-mid-fg: #F2A766;
+    --tile-low-bg: #2E2A26;
+    --tile-low-fg: #ABA398;
     --warning: #F2A766;
     --score-dig: #F2A766;
     --warning-soft: #3A2A1C;
     --info-soft-bg: #2C2722;
     --info-soft-text: #CFC6B8;
+    --segment-on-bg: #3A342D;
+    --segment-on-shadow: rgb(0 0 0 / 30%);
     --warning-box-bg: #3A281E;
     --warning-box-line: #6B4526;
     --warning-box-text: #FFB08A;
@@ -419,11 +438,19 @@
   --success-soft: #1C3527;
   --tile-high-on-sheet: #2C4A39;
   --tile-mid-on-sheet: #4A3628;
+  --tile-high-bg: #1F3A2C;
+  --tile-high-fg: #62D497;
+  --tile-mid-bg: #3A2A1C;
+  --tile-mid-fg: #F2A766;
+  --tile-low-bg: #2E2A26;
+  --tile-low-fg: #ABA398;
   --warning: #F2A766;
   --score-dig: #F2A766;
   --warning-soft: #3A2A1C;
   --info-soft-bg: #2C2722;
   --info-soft-text: #CFC6B8;
+  --segment-on-bg: #3A342D;
+  --segment-on-shadow: rgb(0 0 0 / 30%);
   --warning-box-bg: #3A281E;
   --warning-box-line: #6B4526;
   --warning-box-text: #FFB08A;
@@ -3354,6 +3381,14 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .segmented > :is(a, button) { transition: none; }
 }
+/* Apparence dans la ligne (planches ReglagesOrdinateur et ReglagesOrdinateurSombre du 2.12, décision de Kevin du
+   2.12, point 3) : « Clair / Sombre / Auto » à la place du menu. Rail --surface-muted, rayon 12 ; choix de 36 px,
+   14 px, rayon concentrique ; l'actif sur --segment-on-bg (blanc, sombre #3A342D), sans bord, ombre légère, texte
+   --text gras ; les autres --text-tertiary demi-gras. Mesures ramenées à la grille de 4 (audit-grille) : rail de 4 px
+   au lieu de 3, aucun écart au lieu de 2, choix de 0 16 px au lieu de 0 14 (même largeur à 4 px près). */
+.segmented.appearance-switch { --seg-pad: 4px; --seg-r: 12px; --seg-gap: 0; --seg-h: 36px; --seg-pad-x: 16px; --seg-in-r: 8px; flex: none; flex-wrap: nowrap; gap: var(--seg-gap); padding: var(--seg-pad); border-radius: var(--seg-r); }
+.segmented.appearance-switch > button { min-height: var(--seg-h); padding: 0 var(--seg-pad-x); border: 0; border-radius: var(--seg-in-r); font-size: var(--font-small); }
+.segmented.appearance-switch > button[aria-checked="true"] { background: var(--segment-on-bg); box-shadow: 0 1px 2px var(--segment-on-shadow); }
 
 /* --- En-tête (1.6.46, planche Figma « Planche · Revue 1.6.46 » ; sélection, 1.6.58, « Planche · 1. Sélection
    des onglets ») ---
