@@ -19,6 +19,7 @@ import PlaceholderView from "./views/PlaceholderView.vue";
 // Chaque page se charge quand on l'ouvre (docs/117 §3) : la connexion et Aujourd'hui ne
 // téléchargent plus Préparer, le Bilan ou les Réglages.
 const AlertsView = () => import("./views/AlertsView.vue");
+const ReceivedAlertsView = () => import("./views/ReceivedAlertsView.vue");
 const InsightsView = () => import("./views/InsightsView.vue");
 const BilanOrpView = () => import("./views/BilanOrpView.vue");
 const OrpMeetingView = () => import("./views/OrpMeetingView.vue");
@@ -207,6 +208,8 @@ export const routes: RouteRecordRaw[] = [
       { path: "preuves", redirect: (to) => ({ path: "/bilan/orp", query: to.query }) },
       // Mes alertes et alertes reçues (docs/20 §1) ; l'ancien « Journal des recherches ».
       { path: "alertes", name: "alerts", component: AlertsView, meta: { tab: "alertes" } },
+      // Alertes reçues (planches AlertesRecues, Kevin 02.12.2026) : une page ouverte depuis Mes alertes e-mail.
+      { path: "alertes/recues", name: "received-alerts", component: ReceivedAlertsView, meta: { tab: "alertes" } },
       { path: "journal", redirect: "/candidatures/alertes" },
       // Le Bilan est une entrée du menu (docs/126 §1) : les anciens liens y mènent, avec le mois.
       { path: "bilan", redirect: (to) => ({ path: "/bilan/resultats", query: to.query }) },

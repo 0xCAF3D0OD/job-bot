@@ -1,0 +1,1 @@
+Nouvelle page « Alertes reçues » (planches AlertesRecues du lot 6) : « 2 sur 10 », « Aucune offre lue », « Pas pu être lu » et « Réessayer » ; la ligne « Alertes reçues » remplace les 3 dernières alertes de Mes alertes e-mail

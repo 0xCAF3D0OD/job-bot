@@ -343,12 +343,18 @@ describe("Alertes, où vont les e-mails des sites (docs/113)", () => {
 });
 
 describe("Alertes, une colonne (planche « 6. Alertes »)", () => {
-  it("les recherches, puis les messages des sites, puis les alertes reçues", async () => {
+  it("les recherches, puis les messages des sites, puis la ligne « Alertes reçues » (lot 6, Kevin 2.12)", async () => {
     const received = [search(1, [cell("jobup", { status: "received", received_at: new Date().toISOString() })])];
     const wrapper = await mountView(page(received));
-    const order = wrapper.findAll("[data-test=alert-searches], .alerts-section").map((s) => s.attributes("data-test"));
-    expect(order).toEqual(["alert-searches", "site-mail", "received-alerts"]);
-    expect(wrapper.findAll(".alerts-section h2").map((h) => h.text())).toEqual(["Messages des sites", "Alertes reçues"]);
+    const order = wrapper
+      .findAll("[data-test=alert-searches], .alerts-section, [data-test=received-alerts-link]")
+      .map((s) => s.attributes("data-test"));
+    expect(order).toEqual(["alert-searches", "site-mail", "received-alerts-link"]);
+    expect(wrapper.findAll(".alerts-section h2").map((h) => h.text())).toEqual(["Messages des sites"]);
+    const link = wrapper.find("[data-test=received-alerts-link]");
+    expect(link.text()).toBe("Alertes reçuesLes e-mails d’alerte lus par jobA1");
+    // Pas d'aperçu : la page ne demande plus les dernières alertes.
+    expect(GET.mock.calls.some(([path]) => path === "/api/searches")).toBe(false);
   });
 });
 

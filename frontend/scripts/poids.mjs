@@ -48,6 +48,7 @@ export const LIMITS = {
   "js-suivi": 176_800,
   "js-alertes": 124_800,
   "js-alertes-ta-recherche": 124_800,
+  "js-alertes-recues": 124_800, // Alertes reçues (lot 6, Kevin 02.12.2026), sous-page des Alertes : la limite des Alertes
   "js-rendez-vous-orp": 134_700,
   "js-rendez-vous-nom": 134_700, // « Ton nom sur la feuille » (§70, 18.11), chargée à la demande : la limite de Rendez-vous
   "js-relances": 106_100,
@@ -101,6 +102,7 @@ export const LIMITS = {
   "css-suivi": 73_600,
   "css-alertes": 63_000,
   "css-alertes-ta-recherche": 63_000,
+  "css-alertes-recues": 63_000, // Alertes reçues, sous-page des Alertes : la limite des Alertes
   "css-rendez-vous-orp": 66_300,
   "css-rendez-vous-nom": 66_300, // « Ton nom sur la feuille » (§70, 18.11) : la limite de Rendez-vous
   "css-relances": 60_300,
@@ -195,6 +197,8 @@ export const PAGES = {
   // Alertes vides sur ordinateur avec l'écran « Ta recherche » et son volet, chargés à la demande (Kevin, 17.11) : le
   // pire cas garde les limites des Alertes, pour qu'ouvrir le volet ne coûte jamais plus que la page.
   "alertes-ta-recherche": ["views/JobsView.vue", "views/AlertsView.vue", "components/AlertsDeskStart.vue", "components/AlertsSearchPanel.vue"],
+  // Alertes reçues (planches AlertesRecues, Kevin 02.12.2026) : une page à elle, ouverte depuis Mes alertes e-mail.
+  "alertes-recues": ["views/JobsView.vue", "views/ReceivedAlertsView.vue"],
   "rendez-vous-orp": ["views/JobsView.vue", "views/OrpMeetingView.vue"],
   "rendez-vous-nom": ["views/JobsView.vue", "views/OrpMeetingView.vue", "components/FeuilleNomSheet.vue"],
   relances: ["views/FollowUpsView.vue"],
