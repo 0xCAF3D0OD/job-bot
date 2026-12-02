@@ -37,3 +37,9 @@ une migration, à annoncer à part.
    sauvegarde de moins de 24 h.
 4. **Administration** : l'annonce à part explique pourquoi il faut une migration plutôt qu'une requête réservée à
    l'administrateur.
+
+### Administration, « aucune offre lue » (Kevin, 02.12.2026, 12 h 06)
+
+Option 2 : une commande, sans migration et sans écran. `jobbot alertes-sans-offre` affiche, sur 14 jours, le
+nombre d'alertes reçues sans offre lue par site, puis par compte avec son numéro. Seulement des chiffres (C-3,
+R-1). Si on en a besoin souvent, on passera à l'option 1 (fonction de base et écran), avec une planche d'abord.

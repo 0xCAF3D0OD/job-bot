@@ -7,7 +7,9 @@ run-job NOM  exécute une tâche une fois ; code retour 0 (succès) ou 1 (échec
 check        valide la configuration et la connexion à la base
 openapi      écrit le schéma OpenAPI de l'API sur la sortie standard (sans base)
 imap-sample  copie les derniers e-mails de la boîte dans <stockage>/samples (lecture seule)
-reparse      réanalyse les copies brutes stockées (après un analyseur nouveau ou corrigé)
+reparse      réanalyse les copies brutes stockées (après un analyseur nouveau ou corrigé) ;
+             à l'essai sans --appliquer
+alertes-sans-offre  alertes reçues sans offre lue, par site puis par compte (--jours, 14)
 anonymize-sample ID…  fait des jeux de test anonymisés à partir d'alertes stockées
 set-password crée le compte de connexion ou change son mot de passe (saisie masquée)
 getemall-tester IDENTIFIANT  marque un compte testeur de Get'emAll (--retirer : l'inverse)
@@ -278,6 +280,40 @@ def backup_age(status: dict[str, object], now: datetime) -> str | None:
         return None
     hours = int((now - last).total_seconds() // 3600)
     return f"{hours} h" if hours else "moins d'une heure"
+
+
+def cmd_empty_alerts(args: argparse.Namespace) -> int:
+    """Les alertes reçues sans aucune offre lue, par site puis par compte (Kevin, 2.12, option 2 :
+    une commande, sans écran ni migration). Un numéro de compte et des chiffres (C-3, R-1)."""
+    from collections import Counter
+
+    from jobbot.collect.service import empty_alerts
+    from jobbot.runtime import Runtime
+
+    settings = _settings()
+
+    async def run() -> dict[int, dict[str, int]]:
+        runtime = Runtime.create(settings, "worker")
+        try:
+            return await empty_alerts(runtime, args.jours)
+        finally:
+            await runtime.dispose()
+
+    counts = asyncio.run(run())
+    if not counts:
+        print(f"Aucune alerte reçue sans offre lue ces {args.jours} derniers jours.")
+        return 0
+    by_site: Counter[str] = Counter()
+    for sites in counts.values():
+        by_site.update(sites)
+    print(f"Alertes reçues sans offre lue, {args.jours} derniers jours :")
+    for site, count in sorted(by_site.items()):
+        print(f"  {site} : {count}")
+    print("Par compte :")
+    for account, sites in sorted(counts.items()):
+        detail = ", ".join(f"{site} {count}" for site, count in sorted(sites.items()))
+        print(f"  compte {account} : {detail}")
+    return 0
 
 
 def cmd_score_compare(args: argparse.Namespace) -> int:
@@ -864,6 +900,11 @@ def main(argv: list[str] | None = None) -> int:
     sample = sub.add_parser("imap-sample", help="copie des e-mails pour écrire les analyseurs")
     sample.add_argument("--limit", type=int, default=30)
     sample.set_defaults(func=cmd_imap_sample)
+    empty = sub.add_parser(
+        "alertes-sans-offre", help="alertes reçues sans offre lue, par site et par compte"
+    )
+    empty.add_argument("--jours", type=int, default=14, help="période, en jours (14 par défaut)")
+    empty.set_defaults(func=cmd_empty_alerts)
     reparse = sub.add_parser("reparse", help="réanalyse les copies brutes stockées")
     reparse.add_argument("--source", help="identifiant du site (jobup, indeed, jobsch, linkedin…)")
     reparse.add_argument(

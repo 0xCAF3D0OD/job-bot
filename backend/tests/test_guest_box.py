@@ -382,3 +382,27 @@ def test_reparse_needs_a_recent_backup() -> None:
     assert backup_age({"last_at": (now - timedelta(hours=25)).isoformat()}, now) is None
     assert backup_age({"last_at": (now - timedelta(hours=3)).isoformat()}, now) == "3 h"
     assert backup_age({"last_at": now.isoformat()}, now) == "moins d'une heure"
+
+
+async def test_empty_alerts_per_account(
+    rt: Runtime, boxes: tuple[FakeMailbox, FakeGuestBox], account: int
+) -> None:
+    """« jobbot alertes-sans-offre » (Kevin, 2.12, option 2) : les alertes reçues sans offre lue,
+    par compte et par site, lues compte par compte ; seulement des chiffres."""
+    _, guest_box = boxes
+    amy = await _amy(rt)
+    guest_box.add(
+        make_email(
+            message_id="<vide@x>",
+            sender="noreply@jobup.ch",
+            received_at=NOW,
+            subject="10 nouvelles offres d'emploi trouvées",
+            to="alertes+amy-fictif02@example.ch",
+        ),
+        "<vide@x>",
+    )
+    with accounts.use(None):
+        await service.collect(rt)
+        counts = await service.empty_alerts(rt)
+    assert counts == {amy: {"jobup": 1}}
+    assert account not in counts

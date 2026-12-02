@@ -35,6 +35,7 @@ from jobbot.db.models import (
     Search,
     SiteReader,
     Source,
+    received_alert,
 )
 from jobbot.llm import alert as alert_llm
 from jobbot.log import get_logger
@@ -635,6 +636,33 @@ async def reparse_all(
                 runtime, source=source, parse_status=parse_status, dry_run=dry_run
             )
     return results
+
+
+async def empty_alerts(runtime: Runtime, days: int = 14) -> dict[int, dict[str, int]]:
+    """Les alertes reçues sans aucune offre lue (Kevin, 2.12 : « Reçue, aucune offre lue »), par
+    compte puis par site, sur `days` jours. Des chiffres seulement. Chaque compte est lu sous sa
+    propre séparation (C-3, C-6) : aucun accès propriétaire, aucune migration."""
+    since = datetime.now(UTC) - timedelta(days=days)
+    async with runtime.sessionmaker() as session:
+        account_ids = await accounts.account_ids(session)
+    counts: dict[int, dict[str, int]] = {}
+    for account in account_ids:
+        with accounts.use(account):
+            async with runtime.sessionmaker() as session:
+                rows = (
+                    await session.execute(
+                        select(Search.source, func.count())
+                        .where(
+                            received_alert(),
+                            Search.parse_status != ParseStatus.PARSED,
+                            Search.received_at >= since,
+                        )
+                        .group_by(Search.source)
+                    )
+                ).all()
+        if rows:
+            counts[account] = {source: int(count) for source, count in rows}
+    return counts
 
 
 def _point(location: str | None) -> dict[str, float | None]:
