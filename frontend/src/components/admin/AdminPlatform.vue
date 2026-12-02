@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, ref } from "vue";
 
+import { useRouter } from "vue-router";
+
+import AppIcon from "../AppIcon.vue";
 import { PLATFORM_ADMIN } from "../../composables/usePlatformAdmin";
 import { dateInList, dateWithTime } from "../../dates";
 
@@ -14,6 +17,8 @@ const {
 // Les deux mentions de la page « Protection des données » (planche AdministrationOrdinateurPlateformeModifier, lot 6
 // du 02.12.2026) : « Modifier » ouvre un champ de 440 px dans la ligne, un seul à la fois. Échap annule, Entrée
 // enregistre, puis le focus revient sur « Modifier ». Le responsable vide ne part pas : « Obligatoire » dans le champ.
+// « Voir la page » s'ouvre dans un nouvel onglet (Kevin, 02.12.2026, 12 h 46).
+const privacyHref = useRouter().resolve("/tes-donnees").href;
 type Field = "contact" | "responsable";
 const FIELDS: { key: Field; label: string }[] = [
   { key: "contact", label: "Contact affiché" },
@@ -222,13 +227,14 @@ const testDetail = computed(() => (backupTest.value.tone === "ok" ? "" : backupT
   >
     <div class="adm-section-head">
       <h2>Page « Protection des données »</h2>
-      <RouterLink
-        to="/tes-donnees"
+      <a
+        :href="privacyHref"
+        target="_blank"
+        rel="noopener"
         class="adm-head-link"
+        aria-label="Voir la page « Protection des données » (nouvel onglet)"
         data-test="see-privacy"
-      >
-        Voir la page
-      </RouterLink>
+      >Voir la page<AppIcon name="external" /></a>
     </div>
     <div class="adm-card">
       <template
@@ -288,7 +294,7 @@ const testDetail = computed(() => (backupTest.value.tone === "ok" ? "" : backupT
               class="adm-value adm-mention-value"
               :title="value(field.key) || undefined"
               data-test="mention-value"
-            >{{ value(field.key) }}</span>
+            >{{ value(field.key) || (field.key === "contact" ? "Non renseigné" : "") }}</span>
             <span
               v-if="savedRow === `privacy-${field.key}`"
               class="visually-hidden"
@@ -319,6 +325,9 @@ const testDetail = computed(() => (backupTest.value.tone === "ok" ? "" : backupT
 </template>
 
 <style>
+/* « Voir la page » ↗ : nouvel onglet. Contact vide : « Non renseigné » en gris (--text-secondary, Kevin 02.12.2026,
+   12 h 46). */
+.adm-head-link .icon { width: var(--adm-14); height: var(--adm-14); }
 /* Planche AdministrationOrdinateurPlateformeModifier : valeur à 14 px, champ de 440 × 40 px à bord de 2 px, rayon 10 px,
    puis « Annuler » et « Enregistrer » ; la ligne garde ses 60 px. */
 .adm-page { --adm-mention-w: 440px; --adm-mention-max: 520px; }
@@ -327,5 +336,5 @@ const testDetail = computed(() => (backupTest.value.tone === "ok" ? "" : backupT
 .adm-page .adm-mention-field input { flex: 1; width: 100%; min-width: 0; min-height: 0; height: auto; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: var(--adm-15); }
 .adm-page .adm-mention-field input:focus { outline: none; box-shadow: none; }
 .adm-mention-required { flex: none; font-size: var(--adm-14); font-weight: var(--weight-semibold); color: var(--danger); }
-.adm-head-link { min-height: var(--space-6); display: inline-flex; align-items: center; color: var(--primary-text); font-size: var(--adm-14); font-weight: var(--weight-bold); }
+.adm-head-link { min-height: var(--space-6); display: inline-flex; align-items: center; gap: var(--space-1); text-decoration: none; color: var(--primary-text); font-size: var(--adm-14); font-weight: var(--weight-bold); }
 </style>

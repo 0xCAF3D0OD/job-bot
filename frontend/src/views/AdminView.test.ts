@@ -24,7 +24,7 @@ const replace = vi.fn((to: { query: Record<string, string | undefined> }) => {
 });
 vi.mock("vue-router", () => ({
   useRoute: () => ({ get query() { return query.value; } }),
-  useRouter: () => ({ replace }),
+  useRouter: () => ({ replace, resolve: (to: string) => ({ href: to }) }),
 }));
 // Les profils d'essai ont leurs propres appels : hors de ce test.
 vi.mock("../components/ProfilesPanel.vue", () => ({ default: { template: "<div data-test='profiles' />" } }));
@@ -157,6 +157,9 @@ describe("Administration sur ordinateur (planches AdministrationOrdinateur, 02.1
     const wrapper = await page();
     const row = (key: string) => wrapper.find(`[data-test=privacy-${key}]`);
     expect(row("contact").find("[data-test=mention-value]").text()).toBe("contact@joba1.ch");
+    const see = wrapper.find("[data-test=see-privacy]");
+    expect(see.attributes()).toMatchObject({ href: "/tes-donnees", target: "_blank", rel: "noopener" });
+    expect(see.attributes("aria-label")).toContain("nouvel onglet");
     await row("contact").find("[data-test=mention-modify]").trigger("click");
     await flushPromises();
     // Ouvrir l'autre ligne annule la première.
@@ -205,7 +208,7 @@ describe("Administration sur ordinateur (planches AdministrationOrdinateur, 02.1
     expect(PUT).toHaveBeenCalledWith("/api/privacy", {
       body: { responsable_traitement: PRIVACY.responsable_traitement, contact_affiche: "" },
     });
-    expect(row("contact").find("[data-test=mention-value]").text()).toBe("");
+    expect(row("contact").find("[data-test=mention-value]").text()).toBe("Non renseigné");
     wrapper.unmount();
   });
 });
