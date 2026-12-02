@@ -76,6 +76,7 @@ export const LIMITS = {
   "js-bienvenue-etapes-telephone": 119_200,
   "js-getemall": 96_300,
   "js-assistant": 99_200, // la page Assistant du téléphone, mesure du 17.11 + 5 %
+  "js-compte-change": 85_700, // la barre « compte changé » (bug 7), mesure du 2.12 + 5 %
   "js-suivi-assistant": 176_800, // pire cas : les limites de Suivi d'avant l'allègement
   "js-suivi-entretien": 176_800, // Suivi avec le formulaire d'entretien ouvert : les limites de Suivi d'avant
   "js-extension": 95_600,
@@ -137,6 +138,7 @@ export const LIMITS = {
   "css-a-propos": 59_000,
   "css-introuvable": 60_000,
   "css-assistant": 53_600,
+  "css-compte-change": 55_000, // la barre « compte changé » (bug 7), mesure du 2.12 + 5 %
   "css-suivi-assistant": 73_600,
   "css-suivi-entretien": 73_600,
   images: 4_893_100,
@@ -258,6 +260,8 @@ export const PAGES = {
   // cas, Suivi (la page la plus lourde) avec le panneau ouvert, qui garde les limites de Suivi d'avant l'allègement :
   // ouvrir l'Assistant ne coûte jamais plus qu'avant.
   assistant: ["components/AssistantPanel.vue"],
+  // La barre « Ton compte a changé dans un autre onglet » (bug 7), chargée à part quand elle s'affiche.
+  "compte-change": ["components/AccountChangedBar.vue"],
   "suivi-assistant": ["views/JobsView.vue", "views/ApplicationsView.vue", "components/AssistantPanel.vue"],
   // Le formulaire d'entretien chargé à la demande (audit du 17.11) : Suivi avec le formulaire ouvert garde les limites
   // de Suivi, ouvrir le formulaire ne coûte jamais plus qu'avant.

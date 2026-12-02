@@ -168,42 +168,43 @@ describe("OffersView", () => {
     expect(filtered.find("[data-test=offers-reset]").classes()).toContain("link");
   });
 
-  it("compte neuf avec des recherches suivies : « Tes premières offres arrivent bientôt » (§41 du 16.11)", async () => {
+  it("compte neuf avec des recherches suivies : l’heure dans le titre et « Collecter maintenant », seul bouton principal (planches du 2.12)", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-16T12:30:00Z")); // 13 h 30 en Suisse
     const none = { to_review: 0, filtered_out: 0, later: 0, in_progress: 0, expired: 0, all: 0 };
     mockOffers({ data: { ...page([]).data, counts: none } });
-    const wrapper = await mountAt("/offres", { followedSearches: ref(3), nextCollectAt: ref("2026-11-16T18:00:00Z") });
+    const wrapper = await mountAt("/offres", { followedSearches: ref(3), nextCollectAt: ref("2026-11-17T06:00:00Z") });
     const empty = wrapper.find("[data-test=offers-none-yet]");
-    expect(empty.find("h2").text()).toBe("Tes premières offres arrivent bientôt");
-    // Plus de phrase sous le titre (Kevin, 18.11, §72g) : le titre et la pastille suffisent.
+    // L'heure vient du serveur (sa planification), dans le titre ; pas de pastille (LISEZMOI du 2.12 mis à jour).
+    expect(empty.find("h2").text()).toBe("Tes offres arrivent demain à 7 h");
     expect(empty.find("[data-test=empty-text]").exists()).toBe(false);
-    // L'heure vient du serveur (sa planification).
-    expect(empty.find("[data-test=empty-pill]").text()).toBe("En attente des premières offres · prochaine vérification ce soir vers 19 h");
-    expect(empty.find("[data-test=offers-none-add]").classes()).toContain("primary");
-    expect(empty.find("[data-test=offers-none-alerts]").text()).toBe("Voir mes alertes");
+    expect(empty.find("[data-test=empty-pill]").exists()).toBe(false);
+    // Un seul bouton principal : « Collecter maintenant », le même lancement que dans les Réglages.
+    const actions = empty.findAll(".empty-state-actions > *");
+    expect(actions.map((a) => a.text())).toEqual(["Collecter maintenant"]);
+    expect(actions[0]!.classes()).toContain("primary");
     expect(empty.text()).not.toContain("Créer mes alertes");
-    // La candidature spontanée quitte cet état ; elle reste dans « Ajouter ».
-    expect(empty.find("[data-test=offers-none-spontaneous]").exists()).toBe(false);
-    // Sans heure connue (planificateur arrêté) : pas d'heure inventée.
+    POST.mockResolvedValueOnce({ data: { result: "queued" }, response: { status: 202 } });
+    await empty.get("[data-test=offers-none-collect]").trigger("click");
+    await flushPromises();
+    expect(POST).toHaveBeenCalledWith("/api/alerts/refresh");
+    // Pendant la collecte : « Collecte en cours… », désactivé, annoncé (réponse de Kevin du 2.12).
+    const busy = wrapper.get("[data-test=offers-none-collect]");
+    expect(busy.text()).toBe("Collecte en cours…");
+    expect(busy.attributes()).toMatchObject({ disabled: "", "aria-busy": "true" });
+    expect(wrapper.get("[data-test=offers-none-collect-status]").text()).toBe("Collecte en cours…");
+    wrapper.unmount();
+    // Sans heure connue (planificateur arrêté) : « bientôt », sans pastille ; jamais d'heure inventée.
     const unknown = await mountAt("/offres", { followedSearches: ref(3), nextCollectAt: ref(null) });
-    expect(unknown.find("[data-test=offers-none-yet] [data-test=empty-pill]").text()).toBe("En attente des premières offres");
+    expect(unknown.find("[data-test=offers-none-yet] h2").text()).toBe("Tes offres arrivent bientôt");
+    expect(unknown.find("[data-test=offers-none-yet] [data-test=empty-pill]").exists()).toBe(false);
+    // Le jour même : « ce soir à … », jamais « aujourd’hui à … » (version 3).
+    const today = await mountAt("/offres", { followedSearches: ref(3), nextCollectAt: ref("2026-11-16T18:00:00Z") });
+    expect(today.find("[data-test=offers-none-yet] h2").text()).toBe("Tes offres arrivent ce soir à 19 h");
     vi.useRealTimers();
   });
 
-  it("compte neuf avec alertes, sur téléphone : la pastille tient sur une ligne (§41 du 16.11)", async () => {
-    vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("max-width"), addEventListener() {}, removeEventListener() {} }));
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-11-16T12:30:00Z"));
-    const none = { to_review: 0, filtered_out: 0, later: 0, in_progress: 0, expired: 0, all: 0 };
-    mockOffers({ data: { ...page([]).data, counts: none } });
-    const wrapper = await mountAt("/offres", { followedSearches: ref(3), nextCollectAt: ref("2026-11-16T18:00:00Z") });
-    expect(wrapper.find("[data-test=offers-none-yet] [data-test=empty-pill]").text()).toBe("Prochaine vérification ce soir vers 19 h");
-    vi.useRealTimers();
-    vi.unstubAllGlobals();
-  });
-
-  it("compte neuf : le lien Google Emplois sous les boutons, avec ou sans alerte (§22 du 15.11)", async () => {
+  it("compte neuf : « Autres pistes » en carte, avec ou sans alerte (planches du 2.12)", async () => {
     const none = { to_review: 0, filtered_out: 0, later: 0, in_progress: 0, expired: 0, all: 0 };
     const url = "https://www.google.com/search?q=Comptable+emploi+Sion&udm=8";
     GET.mockImplementation((path: string) =>
@@ -211,18 +212,33 @@ describe("OffersView", () => {
     );
     for (const followed of [0, 3]) {
       const wrapper = await mountAt("/offres", { followedSearches: ref(followed) });
-      const link = wrapper.get("[data-test=offers-none-yet] [data-test=offers-none-google]");
+      const more = wrapper.get("[data-test=offers-none-yet] .offers-none-more");
+      expect(more.get("h3").text()).toBe("Autres pistes");
+      // Hors ordinateur large, « Ajouter une offre » ouvre le formulaire, comme avant ; puis Google Emplois et la
+      // candidature spontanée.
+      expect(more.findAll(".offers-none-row").map((r) => r.attributes("data-test"))).toEqual(["offers-none-add", "offers-none-google", "offers-none-spontaneous"]);
+      const link = more.get("[data-test=offers-none-google]");
       expect(link.text()).toBe("Voir les offres sur Google Emplois");
       expect(link.attributes()).toMatchObject({ href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": "Voir les offres sur Google Emplois (nouvel onglet)" });
-      // Sans alerte, au-dessus de « Faire une candidature spontanée » ; avec alertes, le dernier lien (§41 du 16.11).
-      expect(link.element.nextElementSibling?.getAttribute("data-test") ?? null).toBe(followed ? null : "offers-none-spontaneous");
     }
-    // Sans métier, le serveur n'envoie rien : pas de lien.
+    // Sans métier, le serveur n'envoie rien : pas de ligne Google Emplois.
     GET.mockImplementation((path: string) =>
       Promise.resolve(path === "/api/google-jobs" ? { data: null } : { data: { ...page([]).data, counts: none } }),
     );
     const bare = await mountAt("/offres");
     expect(bare.find("[data-test=offers-none-google]").exists()).toBe(false);
+    expect(bare.find("[data-test=offers-none-spontaneous]").exists()).toBe(true);
+  });
+
+  it("compte neuf sur ordinateur large : pas de ligne « Ajouter une offre », « + Ajouter » est dans l’en-tête (planches du 2.12)", async () => {
+    vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("1024px"), addEventListener() {}, removeEventListener() {} }));
+    const none = { to_review: 0, filtered_out: 0, later: 0, in_progress: 0, expired: 0, all: 0 };
+    mockOffers({ data: { ...page([]).data, counts: none } });
+    const wrapper = await mountAt("/offres");
+    const empty = wrapper.get("[data-test=offers-none-yet]");
+    expect(empty.find("[data-test=offers-none-add]").exists()).toBe(false);
+    expect(empty.find("[data-test=offers-none-spontaneous]").exists()).toBe(true);
+    vi.unstubAllGlobals();
   });
 
   it("ordinateur large, aucune offre avec ces filtres (§2.7 du 9 novembre) : « Faire une candidature spontanée » ouvre « Ajouter »", async () => {
@@ -272,7 +288,8 @@ describe("OffersView", () => {
     expect(wrapper.find("[data-test=offer-detail]").exists()).toBe(false);
     const choose = wrapper.get("[data-test=choose-detail]");
     expect(choose.get("h2").text()).toBe("Choisis une offre");
-    expect(choose.get("[data-test=empty-pill]").text()).toBe("Son détail s’affiche ici");
+    // Le titre seul (paquet du 2.12, version 3) : plus de pastille sous « Choisis une offre ».
+    expect(choose.find("[data-test=empty-pill]").exists()).toBe(false);
     expect(wrapper.find("[aria-current=true]").exists()).toBe(false);
     await wrapper.get("[data-test=offer]").trigger("click");
     await flushPromises();

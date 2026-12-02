@@ -21713,6 +21713,17 @@
             "title": "Orp Followed",
             "default": true
           },
+          "account_tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Tag"
+          },
           "demo": {
             "type": "boolean",
             "title": "Demo",
@@ -24555,6 +24566,13 @@
                 "type": "null"
               }
             ]
+          },
+          "tabs": {
+            "$ref": "#/components/schemas/TabsOut",
+            "default": {
+              "missing": 0,
+              "refused": 0
+            }
           },
           "first_steps": {
             "anyOf": [
@@ -28019,6 +28037,23 @@
           "added"
         ],
         "title": "SuggestResult"
+      },
+      "TabsOut": {
+        "properties": {
+          "missing": {
+            "type": "integer",
+            "title": "Missing",
+            "default": 0
+          },
+          "refused": {
+            "type": "integer",
+            "title": "Refused",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "TabsOut",
+        "description": "« Onglets désynchronisés » (bug 7) : les totaux du jour, tous comptes confondus."
       },
       "TextStatus": {
         "type": "string",

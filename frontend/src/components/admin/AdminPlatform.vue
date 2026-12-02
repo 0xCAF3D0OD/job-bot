@@ -10,7 +10,7 @@ import { dateInList, dateWithTime } from "../../dates";
 // L'onglet Plateforme (planche AdministrationOrdinateurPlateforme, 02.12.2026) : les sauvegardes, l'IA de la
 // plateforme et la page « Protection des données ». Le message « accès à la base » en encart orange, en haut.
 const {
-  platform, backupLate, backupLast, backupTest, total, saveTotal, money, savedRow, rowErrors, responsable, contactAffiche,
+  platform, backupLate, backupLast, backupTest, tabsLine, tabsRefused, total, saveTotal, money, savedRow, rowErrors, responsable, contactAffiche,
   savePrivacy,
 } = inject(PLATFORM_ADMIN)!;
 
@@ -165,6 +165,17 @@ const testDetail = computed(() => (backupTest.value.tone === "ok" ? "" : backupT
           >{{ testState.text }}</span>
         </div>
       </template>
+      <!-- Bug 7 (décision du 2.12, point A) : même ligne que « Dépense du mois », sans nouveau tableau. -->
+      <div
+        class="adm-row"
+        data-test="platform-tabs"
+      >
+        <span class="adm-row-text">
+          <b>Onglets désynchronisés</b>
+          <span>{{ tabsLine }}</span>
+        </span>
+        <span class="adm-value strong">{{ tabsRefused }}</span>
+      </div>
     </div>
   </section>
 
