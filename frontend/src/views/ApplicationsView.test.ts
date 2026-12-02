@@ -140,7 +140,7 @@ describe("Candidatures, onglet Suivi", () => {
     mockApi(() => month({ count: 0 }), []);
     POST.mockResolvedValue({ data: application });
     vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("820px"), addEventListener() {}, removeEventListener() {} }));
-    const { wrapper } = await mountView("/candidatures/suivi?ajouter=1");
+    const { wrapper, router } = await mountView("/candidatures/suivi?ajouter=1");
     vi.unstubAllGlobals();
     const sheet = wrapper.get("[data-test=search-sheet]");
     expect(sheet.text()).toContain("Ajouter une recherche");
@@ -157,6 +157,8 @@ describe("Candidatures, onglet Suivi", () => {
     const [, opts] = POST.mock.calls[0] as [string, { body: Record<string, unknown> }];
     expect(opts.body).toMatchObject({ offer_id: null, company: "Beta Sàrl", job_title: "Platform engineer", method: "electronique" });
     expect(wrapper.find("[data-test=search-sheet]").exists()).toBe(false);
+    // Puis retour au Bilan (Kevin, 02.12.2026).
+    expect(router.currentRoute.value.fullPath).toBe("/bilan?vue=orp");
   });
 });
 

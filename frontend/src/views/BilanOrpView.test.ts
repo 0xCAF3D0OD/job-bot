@@ -118,12 +118,12 @@ describe("Bilan › ORP sur téléphone (§37 du 16.11, planches OrpMois, OrpMoi
     expect(push).toHaveBeenCalledWith({ path: "/bilan/orp", query: { mois: "2026-10", candidature: 1 } });
   });
 
-  it("« Autres exports » : le formulaire PDF, le CSV ; « Mois précédents » : les six derniers mois", async () => {
+  it("« Autres exports » : le CSV (le formulaire PDF est sous la carte du mois) ; « Mois précédents » : les six derniers mois", async () => {
     const wrapper = mountView(10);
     await flushPromises();
     await wrapper.find("[data-test=orp-exports]").trigger("click");
     const exportsSheet = wrapper.find("[data-test=orp-exports-sheet]");
-    expect(exportsSheet.findAll("li").map((l) => l.text())).toEqual(["Exporter le formulaire (PDF)", "Télécharger en CSV (Excel)"]);
+    expect(exportsSheet.findAll("li").map((l) => l.text())).toEqual(["Télécharger en CSV (Excel)"]);
     await wrapper.find("[data-test=orp-months]").trigger("click");
     expect(wrapper.find("[data-test=orp-months-sheet]").findAll("li")).toHaveLength(6);
   });

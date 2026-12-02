@@ -333,7 +333,14 @@ async function save(value: ApplicationFormValue): Promise<void> {
     return;
   }
   celebrateIf(editing.value.id ?? result.data.id, value.status, value.company);
+  // Ajoutée depuis le Bilan sur téléphone : retour au Bilan (Kevin, 02.12.2026, PR 1027), au mois qu'on regardait.
+  const backToBilan = searchMode.value;
   editing.value = null;
+  if (backToBilan) {
+    if (window.history.state?.back) router.back();
+    else void router.push({ path: "/bilan", query: { vue: "orp" } });
+    return;
+  }
   await load();
 }
 

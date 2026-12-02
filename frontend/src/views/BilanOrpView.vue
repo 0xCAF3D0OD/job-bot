@@ -206,10 +206,9 @@ const ficheTo = (row: Pending) => ({ path: `/bilan/orp/candidature/${row.applica
 const monthsOpen = ref(false);
 const exportsOpen = ref(false);
 // « Exporter le formulaire (PDF) » passe dans « Autres exports » sur téléphone (Kevin, 16.11, 14 h 06).
-const phoneExportItems = computed<MoreMenuItem[]>(() => [
-  { label: "Exporter le formulaire (PDF)", test: "orp-export", icon: "download", run: () => void sheet.value?.printPdf() },
-  ...exportItems.value,
-]);
+// « Exporter le formulaire (PDF) » quitte la feuille : le bouton « Exporter » sous la carte du mois le porte (Kevin,
+// 02.12.2026, PR 1027).
+const phoneExportItems = computed<MoreMenuItem[]>(() => exportItems.value);
 // La feuille fermée rend son entrée d'historique (history.back(), asynchrone) : un mois choisi n'est ouvert qu'après,
 // sinon ce retour annule aussitôt la navigation (« Mois précédents › novembre » restait sur le mois en cours).
 function runItem(item: MoreMenuItem): void {
