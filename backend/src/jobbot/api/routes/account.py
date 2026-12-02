@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import delete, func, select, text
 
 from jobbot import accounts, platform
+from jobbot.api.deletions import record_deletion
 from jobbot.api.owner import require_owner
 from jobbot.api.routes.auth import throttle
 from jobbot.auth import passwords
@@ -329,6 +330,7 @@ async def _announce_export(runtime: Runtime) -> None:
         403: {"description": "Mot de passe incorrect"},
         409: {"description": "Compte de l'exploitant"},
         429: {"description": "Trop d'essais"},
+        503: {"description": "Suppression non notée : rien n'est effacé"},
     },
 )
 async def delete_own_account(request: Request, body: DeleteIn, response: Response) -> None:
@@ -354,6 +356,8 @@ async def delete_own_account(request: Request, body: DeleteIn, response: Respons
             throttle.fail(key)
             raise HTTPException(status.HTTP_403_FORBIDDEN, "mot de passe incorrect")
     throttle.reset(key)
+    assert account is not None  # le compte vient d'être relu
+    record_deletion(runtime, account)
     async with runtime.sessionmaker.begin() as session:
         await session.execute(delete(User).where(User.id == account))
     runtime.storage.delete_folder(f"accounts/{account}")

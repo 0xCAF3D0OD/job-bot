@@ -878,6 +878,9 @@
           "404": {
             "description": "Compte"
           },
+          "503": {
+            "description": "Suppression non notée : rien n'est effacé"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1127,6 +1130,9 @@
           },
           "429": {
             "description": "Trop d'essais"
+          },
+          "503": {
+            "description": "Suppression non notée : rien n'est effacé"
           },
           "422": {
             "description": "Validation Error",

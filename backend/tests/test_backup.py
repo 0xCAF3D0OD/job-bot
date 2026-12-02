@@ -2,6 +2,8 @@
 chaque dimanche, restaurées pendant une maintenance."""
 
 import argparse
+import json
+import shutil
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -103,6 +105,86 @@ def test_save_try_and_restore(plateforme: Settings) -> None:
         assert conn.execute(
             "select has_table_privilege('jobbot_app', 'offers', 'select')"
         ).fetchone() == (True,)
+
+
+def test_restore_never_brings_back_a_deleted_account(plateforme: Settings) -> None:
+    """Décision de Kevin du 2.12.2026 : un compte supprimé après une sauvegarde ne revient pas
+    quand on la restaure, ni ses lignes ni ses fichiers ; son numéro n'est pas redonné."""
+    with psycopg.connect(libpq(SCRATCH)) as conn:
+        camille = conn.execute(
+            "insert into users (username, password_hash) values ('camille', 'x') returning id"
+        ).fetchone()[0]  # type: ignore[index]
+        conn.execute(
+            "insert into offers (user_id, fingerprint, title, first_seen_at, last_seen_at) "
+            "values (%s, 'camille', 'Poste de Camille', now(), now())",
+            (camille,),
+        )
+    folder = plateforme.storage_path / "accounts" / str(camille) / "documents"
+    folder.mkdir(parents=True)
+    (folder / "cv.pdf").write_bytes(b"%PDF-1.4 cv de camille")
+    older = backup.make_backup(plateforme, now=datetime.now(UTC) - timedelta(days=1))
+
+    # La suppression, comme la fait l'API : notée, puis effacée.
+    backup.record_deletion(plateforme, camille)
+    with psycopg.connect(libpq(SCRATCH)) as conn:
+        conn.execute("delete from users where id = %s", (camille,))
+    shutil.rmtree(plateforme.storage_path / "accounts" / str(camille))
+
+    backup.restore(plateforme, older.path)
+    assert _count(f"select count(*) from users where id = {camille}") == 0
+    assert _count(f"select count(*) from offers where user_id = {camille}") == 0
+    assert not (plateforme.storage_path / "accounts" / str(camille)).exists()
+    # Le reste de la plateforme est revenu.
+    assert _count("select count(*) from offers where fingerprint = 'sauvegarde'") == 1
+    assert (plateforme.storage_path / "documents" / "cv.pdf").exists()
+    # Le compte suivant prend un nouveau numéro.
+    with psycopg.connect(libpq(SCRATCH)) as conn:
+        after = conn.execute(
+            "insert into users (username, password_hash) values ('dora', 'x') returning id"
+        ).fetchone()[0]  # type: ignore[index]
+    assert after > camille
+
+
+def test_replay_spares_an_account_created_after_the_deletion(plateforme: Settings) -> None:
+    """Un numéro repris par un compte créé après la suppression n'est pas visé."""
+    with psycopg.connect(libpq(SCRATCH)) as conn:
+        reused = conn.execute(
+            "insert into users (username, password_hash, created_at) "
+            "values ('eli', 'x', now()) returning id"
+        ).fetchone()[0]  # type: ignore[index]
+    backup.record_deletion(plateforme, reused, now=datetime.now(UTC) - timedelta(days=3))
+    with psycopg.connect(libpq(SCRATCH)) as conn:
+        assert backup.replay_deletions(plateforme, conn) == 0
+    assert _count(f"select count(*) from users where id = {reused}") == 1
+
+
+def test_deletions_kept_as_long_as_the_backups(plateforme: Settings) -> None:
+    """Numéro et date seulement ; gardés 7 mois, ou tant qu'une sauvegarde est plus vieille."""
+    now = datetime(2026, 12, 2, 16, tzinfo=UTC)
+    backup.record_deletion(plateforme, 7, now=now - timedelta(days=300))
+    backup.record_deletion(plateforme, 8, now=now - timedelta(days=100))
+    backup.record_deletion(plateforme, 9, now=now)
+    assert set(backup.deletions(plateforme)) == {8, 9}
+    raw = (plateforme.backup_path / backup.DELETIONS).read_text()
+    assert set(json.loads(raw).values()) <= {
+        (now - timedelta(days=100)).isoformat(),
+        now.isoformat(),
+    }
+    assert (plateforme.backup_path / backup.DELETIONS).stat().st_mode & 0o777 == 0o600
+    # Une sauvegarde plus vieille que la suppression : l'entrée reste, même après 7 mois.
+    (plateforme.backup_path / "jobA1-2025-01-01-0300.jobA1backup").write_bytes(b"x")
+    backup.record_deletion(plateforme, 10, now=now - timedelta(days=400))
+    backup.record_deletion(plateforme, 11, now=now)
+    assert {10, 11} <= set(backup.deletions(plateforme))
+
+
+def test_restore_refused_when_the_deletions_are_unreadable(plateforme: Settings) -> None:
+    made = backup.make_backup(plateforme)
+    (plateforme.backup_path / backup.DELETIONS).write_text("abîmé")
+    with pytest.raises(backup.BackupError, match="suppressions illisible"):
+        backup.restore(plateforme, made.path)
+    # Rien n'a été touché.
+    assert _count("select count(*) from offers") == 1
 
 
 def test_restore_from_another_owner(plateforme: Settings) -> None:

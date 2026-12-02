@@ -10940,6 +10940,13 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
+            /** @description Suppression non notée : rien n'est effacé */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     updateAccount: {
@@ -11229,6 +11236,13 @@ export interface operations {
             };
             /** @description Trop d'essais */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Suppression non notée : rien n'est effacé */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select, text, update
 
 from jobbot import accounts, backup, platform
+from jobbot.api.deletions import record_deletion
 from jobbot.api.owner import require_owner
 from jobbot.auth import links, signup
 from jobbot.auth.service import end_all_sessions
@@ -386,7 +387,11 @@ async def update_account(request: Request, account_id: int, body: AccountChange)
 @router.delete(
     "/accounts/{account_id}",
     operation_id="deleteAccount",
-    responses={403: {"description": "Exploitant seul"}, 404: {"description": "Compte"}},
+    responses={
+        403: {"description": "Exploitant seul"},
+        404: {"description": "Compte"},
+        503: {"description": "Suppression non notée : rien n'est effacé"},
+    },
 )
 async def delete_account(request: Request, account_id: int) -> PlatformOut:
     """Le compte et toutes ses données, fichiers compris : rien n'est gardé. Sur une demande
@@ -394,6 +399,7 @@ async def delete_account(request: Request, account_id: int) -> PlatformOut:
     runtime = _runtime(request)
     await require_owner(runtime)
     await _other_account(runtime, account_id, pending_ok=True)
+    record_deletion(runtime, account_id)
     async with runtime.sessionmaker.begin() as session:
         await session.execute(delete(User).where(User.id == account_id))
     runtime.storage.delete_folder(f"accounts/{account_id}")

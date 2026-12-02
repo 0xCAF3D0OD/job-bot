@@ -42,14 +42,14 @@ Je conseille **iCloud Drive** (ou le service que tu utilises déjà), grâce au 
   | `jobbot backup` | une sauvegarde tout de suite (avant une opération délicate, par exemple) |
   | `jobbot backup --list` | les sauvegardes présentes, leur date et leur taille |
   | `jobbot restore <fichier> --essai` | l'essai de restauration, dans une base à part, sans rien toucher |
-  | `jobbot restore <fichier>` | la vraie restauration. Elle demande d'écrire « restaurer » au clavier, puis : maintenance complète, sauvegarde de l'état actuel (au cas où), base et fichiers remis, migrations, fin de maintenance. |
+  | `jobbot restore <fichier>` | la vraie restauration. Elle demande d'écrire « restaurer » au clavier, puis : maintenance complète, sauvegarde de l'état actuel (au cas où), base et fichiers remis, comptes supprimés depuis la sauvegarde effacés de nouveau (décision du 2.12.2026, `docs/exploitation.md`), migrations, fin de maintenance. |
 
 - **« La plateforme »** : la date de la dernière sauvegarde, et celle du dernier essai de restauration réussi.
 
 ## 5. Ce que ça change pour tes invités
 
 - La page « Confidentialité » dit que la plateforme est sauvegardée chaque nuit, chiffrée, et que les sauvegardes sont gardées **6 mois au plus**.
-- **Un compte supprimé reste dans les sauvegardes jusqu'à 6 mois**, puis disparaît avec elles. Il ne revient que si toute la plateforme est restaurée à une date antérieure. La loi sur la protection des données l'admet, à condition de le dire : c'est écrit sur cette page.
+- **Un compte supprimé reste dans les sauvegardes jusqu'à 6 mois**, puis disparaît avec elles. Il ne revient que si toute la plateforme est restaurée à une date antérieure. La loi sur la protection des données l'admet, à condition de le dire : c'est écrit sur cette page. *Depuis le 2.12.2026, il ne revient plus, même dans ce cas : la restauration l'efface de nouveau (`docs/exploitation.md`, « Sauvegardes automatiques »).*
 - `docs/securite.md` : les sauvegardes et la phrase secrète rejoignent les règles (§2 et §3), et la restauration rejoint ce qu'on fait en cas d'incident (§5).
 
 ## 6. Ce qu'on ne fait pas

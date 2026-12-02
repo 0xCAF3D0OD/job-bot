@@ -7,12 +7,13 @@ import json
 import zipfile
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 
-from jobbot import accounts
+from jobbot import accounts, backup
 from jobbot.api.app import create_app
 from jobbot.auth import passwords
 from jobbot.db.models import Application, Document, Offer, Search, User
@@ -25,8 +26,12 @@ NOW = datetime(2026, 10, 16, 9, tzinfo=UTC)
 
 
 @pytest.fixture
-async def secured(tmp_path: object) -> AsyncIterator[Runtime]:
-    runtime = Runtime.create(make_settings(auth_enabled=True, storage_path=tmp_path))
+async def secured(tmp_path: Path) -> AsyncIterator[Runtime]:
+    runtime = Runtime.create(
+        make_settings(
+            auth_enabled=True, storage_path=tmp_path, backup_path=tmp_path / "sauvegardes"
+        )
+    )
     yield runtime
     async with runtime.engine.begin() as conn:
         await conn.execute(text("DELETE FROM users WHERE username = 'camille-donnees'"))
@@ -161,6 +166,26 @@ async def test_guest_deletes_own_account(secured: Runtime, account: int) -> None
     async with secured.engine.begin() as conn:
         left = await conn.execute(text("select count(*) from users where id = :c"), {"c": camille})
         assert left.scalar() == 0
+    # Notée avant d'être effacée : une restauration ne la fera pas revenir.
+    assert camille in backup.deletions(secured.settings)
+
+
+async def test_deletion_refused_when_it_cannot_be_noted(secured: Runtime) -> None:
+    """Sans la note des suppressions, rien n'est effacé : sinon une restauration ferait
+    revenir le compte (décision de Kevin du 2.12.2026)."""
+    camille = await guest(secured)
+    await seed(secured, camille, "CAMILLE")
+    # Un fichier à la place du dossier des sauvegardes : la note ne peut pas s'écrire.
+    secured.settings.backup_path.write_text("pas un dossier")
+    async with client(secured) as api:
+        await login(api)
+        refused = await api.post("/api/account/delete", json={"password": PASSWORD})
+        assert refused.status_code == 503
+        assert "sauvegardes" not in refused.text
+    assert secured.storage.exists(f"accounts/{camille}/documents/cv.txt")
+    async with secured.engine.begin() as conn:
+        left = await conn.execute(text("select count(*) from users where id = :c"), {"c": camille})
+        assert left.scalar() == 1
 
 
 async def test_delete_limits_wrong_passwords(secured: Runtime) -> None:
