@@ -3,7 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
 
-import { handedMonth } from "../orpHandover";
+import { handedMonth } from "../components/OrpSheet.vue";
 import OrpRemiseView from "./OrpRemiseView.vue";
 
 const GET = vi.fn();
@@ -128,7 +128,7 @@ describe("OrpRemiseView", () => {
       await field.trigger("change");
       await wrapper.get("[data-test=dt-confirm]").trigger("click");
       await flushPromises();
-      if (wrapper.find("[data-test=dt-confirm]").exists()) await wrapper.get("[data-test=remise-picker] button").trigger("click");
+      if (wrapper.find("[data-test=dt-confirm]").exists()) await wrapper.get("[data-test=dt-back]").trigger("click");
       await flushPromises();
       expect(wrapper.get("[data-test=remise-date]").text()).not.toContain(day.startsWith("30") ? "30 septembre" : "11 novembre");
     }

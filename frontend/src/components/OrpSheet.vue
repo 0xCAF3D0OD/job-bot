@@ -1,3 +1,13 @@
+<script lang="ts">
+import { ref as shared } from "vue";
+
+// La remise ORP en pile (Kevin, 02.12.2026, décision 2026-12-02-1215) : le mois que l’écran « Remettre … » vient
+// d’enregistrer. De retour au Bilan, la carte de ce mois (OrpProofCard) le reprend une fois pour montrer « … est
+// remis ! » et son compte à rebours (OrpRemisV2), puis l’efface. Ici, parce que les deux chargent déjà cette feuille :
+// pas de bloc de plus à charger (limites de poids).
+export const handedMonth = shared<string | null>(null);
+</script>
+
 <script setup lang="ts">
 import { nextTick, ref } from "vue";
 

@@ -4,11 +4,10 @@ import { useRoute, useRouter } from "vue-router";
 
 import { api, type OrpMonth } from "../api/client";
 import AppIcon from "../components/AppIcon.vue";
-import DateTimePanel from "../components/DateTimePanel.vue";
-import OrpSheet from "../components/OrpSheet.vue";
+import DateField from "../components/DateField.vue";
+import OrpSheet, { handedMonth } from "../components/OrpSheet.vue";
 import { todayDay } from "../dates";
 import { formatMonth, ofMonth, plural } from "../format";
-import { handedMonth } from "../orpHandover";
 import "../components/pile.css";
 
 // « Remettre octobre » sur téléphone (Kevin, 02.12.2026, docs/decisions/2026-12-02-1215-remise-orp-pile.md ; planches
@@ -44,7 +43,6 @@ const lead = computed(() => `Tes ${plural(data.value?.count ?? 0, "recherche", "
 const today = todayDay();
 const first = computed(() => `${month}-01`);
 const sentOn = ref(today);
-const picking = ref(false);
 const dayMonth = new Intl.DateTimeFormat("fr-CH", { day: "numeric", month: "long", timeZone: "UTC" });
 const sentLabel = computed(() => dayMonth.format(new Date(`${sentOn.value}T12:00:00Z`)).replace(/^1 /, "1er "));
 
@@ -108,16 +106,6 @@ function primary(): void {
   else void handOver();
 }
 
-async function picked(value: { date: string }): Promise<void> {
-  sentOn.value = value.date;
-  await closePicker();
-}
-async function closePicker(): Promise<void> {
-  picking.value = false;
-  await nextTick();
-  document.querySelector<HTMLElement>("[data-test=remise-change]")?.focus();
-}
-
 // La poignée (étapes 2 et 3) : comme la pile de l'alerte (WelcomeAlertSteps).
 const DRAG_MIN = 80;
 const FLICK = 0.6; // px/ms
@@ -161,217 +149,216 @@ function onHandleClick(): void {
 </script>
 
 <template>
-  <DateTimePanel
-    v-if="picking"
-    :date="sentOn"
-    time=""
-    title="Date d’envoi"
-    :with-time="false"
+  <!-- « Changer » (étape 3) : le choix de date de DateField prend tout l’écran à la place de la pile, puis rend la main
+       à « Changer ». -->
+  <DateField
+    v-model="sentOn"
+    label="Date d’envoi"
     :min="first"
     :max="today"
-    full
     data-test="remise-picker"
-    @confirm="picked"
-    @cancel="closePicker"
-  />
-  <section
-    v-else
-    class="orp-remise"
-    aria-labelledby="orp-remise-title"
-    data-test="orp-remise"
-    :data-step="step"
   >
-    <header class="orp-remise-head">
-      <button
-        type="button"
-        class="orp-remise-back"
-        aria-label="Retour au Bilan"
-        data-test="orp-remise-back"
-        @click="back"
+    <template #trigger="{ open }">
+      <section
+        class="orp-remise"
+        aria-labelledby="orp-remise-title"
+        data-test="orp-remise"
+        :data-step="step"
       >
-        <AppIcon name="arrow-left" />
-      </button>
-      <b>Bilan · ORP</b>
-    </header>
-    <h1 id="orp-remise-title">
-      Remettre <span class="orp-remise-hand">{{ name }}</span>
-    </h1>
-    <span
-      class="visually-hidden"
-      role="status"
-    >{{ live }}</span>
-    <div class="wp orp-remise-pile">
-      <div class="wp-pile">
-        <div
-          v-for="(band, i) in BANDS.slice(0, step - 1)"
-          :key="band"
-          :class="['wp-band', `wp-band-${i + 1}`]"
-          :data-test="`remise-band-${i + 1}`"
-        >
-          <span
-            class="wp-ok"
-            aria-hidden="true"
-          ><AppIcon name="tick" /></span>
-          <b>{{ band }}</b><span class="visually-hidden"> : fait</span>
+        <header class="orp-remise-head">
           <button
             type="button"
-            class="wp-mod"
-            :data-test="`remise-edit-${i + 1}`"
-            @click="show(i + 1, true)"
+            class="orp-remise-back"
+            aria-label="Retour au Bilan"
+            data-test="orp-remise-back"
+            @click="back"
           >
-            Modifier<span class="visually-hidden"> « {{ band }} »</span>
+            <AppIcon name="arrow-left" />
           </button>
-        </div>
-        <section
-          class="wp-sheet"
-          :style="drag ? { transform: `translateY(${drag}px)` } : undefined"
-          :class="{ 'wp-dragging': drag > 0 }"
-          aria-labelledby="remise-step-title"
-          data-test="remise-sheet"
-        >
-          <button
-            v-if="step > 1"
-            type="button"
-            class="wp-handle"
-            aria-label="Revenir à l’étape précédente"
-            data-test="remise-handle"
-            @pointerdown="onDown"
-            @pointermove="onMove"
-            @pointerup="onUp"
-            @pointercancel="onCancel"
-            @click="onHandleClick"
-          >
-            <i aria-hidden="true" />
-          </button>
-          <span
-            v-else
-            class="wp-handle wp-handle-off"
-            aria-hidden="true"
-          ><i /></span>
-          <div class="wp-eyebrow">
-            <span data-test="remise-count">{{ step }} sur {{ STEPS }}</span>
-            <svg
-              v-if="step === 1"
-              class="wp-icon wp-icon-1"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            ><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
-            <svg
-              v-else-if="step === 2"
-              class="wp-icon wp-icon-2"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            ><path d="M21 3 10 14" /><path d="M21 3l-7 18-4-7-7-4z" /></svg>
-            <svg
-              v-else
-              class="wp-icon wp-icon-3"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            ><rect
-              x="3"
-              y="5"
-              width="18"
-              height="16"
-              rx="3"
-            /><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4" /></svg>
-          </div>
-
-          <template v-if="step === 1">
-            <h2
-              id="remise-step-title"
-              ref="title"
-              tabindex="-1"
-            >
-              Exporte le formulaire
-            </h2>
-            <p
-              class="wp-lead"
-              data-test="remise-lead"
-            >
-              {{ lead }}
-            </p>
-          </template>
-          <template v-else-if="step === 2">
-            <h2
-              id="remise-step-title"
-              ref="title"
-              tabindex="-1"
-            >
-              Envoie-le à l’ORP
-            </h2>
-            <p class="wp-lead">
-              Sur Job-Room, ou par e-mail à ton conseiller.
-            </p>
-            <a
-              :href="JOB_ROOM"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="wp-aid"
-              data-test="remise-job-room"
-            >Ouvrir Job-Room<AppIcon name="external" /><span class="visually-hidden"> (nouvel onglet)</span></a>
-          </template>
-          <template v-else>
-            <h2
-              id="remise-step-title"
-              ref="title"
-              tabindex="-1"
-            >
-              Confirme la date d’envoi
-            </h2>
-            <p class="wp-lead">
-              Elle apparaît dans ton suivi ORP.
-            </p>
+          <b>Bilan · ORP</b>
+        </header>
+        <h1 id="orp-remise-title">
+          Remettre <span class="orp-remise-hand">{{ name }}</span>
+        </h1>
+        <span
+          class="visually-hidden"
+          role="status"
+        >{{ live }}</span>
+        <div class="wp orp-remise-pile">
+          <div class="wp-pile">
             <div
-              class="orp-remise-date"
-              data-test="remise-date"
+              v-for="(band, i) in BANDS.slice(0, step - 1)"
+              :key="band"
+              :class="['wp-band', `wp-band-${i + 1}`]"
+              :data-test="`remise-band-${i + 1}`"
             >
-              <span><span class="orp-remise-date-label">Envoyé le</span> <b>{{ sentLabel }}</b></span>
+              <span
+                class="wp-ok"
+                aria-hidden="true"
+              ><AppIcon name="tick" /></span>
+              <b>{{ band }}</b><span class="visually-hidden"> : fait</span>
               <button
                 type="button"
-                data-test="remise-change"
-                @click="picking = true"
+                class="wp-mod"
+                :data-test="`remise-edit-${i + 1}`"
+                @click="show(i + 1, true)"
               >
-                Changer<span class="visually-hidden"> la date d’envoi</span>
+                Modifier<span class="visually-hidden"> « {{ band }} »</span>
               </button>
             </div>
-            <p
-              v-if="failed"
-              class="wp-expired"
-              role="alert"
-              data-test="remise-error"
+            <section
+              class="wp-sheet"
+              :style="drag ? { transform: `translateY(${drag}px)` } : undefined"
+              :class="{ 'wp-dragging': drag > 0 }"
+              aria-labelledby="remise-step-title"
+              data-test="remise-sheet"
             >
-              {{ failed }}
-            </p>
-          </template>
+              <button
+                v-if="step > 1"
+                type="button"
+                class="wp-handle"
+                aria-label="Revenir à l’étape précédente"
+                data-test="remise-handle"
+                @pointerdown="onDown"
+                @pointermove="onMove"
+                @pointerup="onUp"
+                @pointercancel="onCancel"
+                @click="onHandleClick"
+              >
+                <i aria-hidden="true" />
+              </button>
+              <span
+                v-else
+                class="wp-handle wp-handle-off"
+                aria-hidden="true"
+              ><i /></span>
+              <div class="wp-eyebrow">
+                <span data-test="remise-count">{{ step }} sur {{ STEPS }}</span>
+                <svg
+                  v-if="step === 1"
+                  class="wp-icon wp-icon-1"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                ><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+                <svg
+                  v-else-if="step === 2"
+                  class="wp-icon wp-icon-2"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                ><path d="M21 3 10 14" /><path d="M21 3l-7 18-4-7-7-4z" /></svg>
+                <svg
+                  v-else
+                  class="wp-icon wp-icon-3"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                ><rect
+                  x="3"
+                  y="5"
+                  width="18"
+                  height="16"
+                  rx="3"
+                /><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4" /></svg>
+              </div>
 
-          <div class="wp-actions">
-            <button
-              type="button"
-              class="wp-primary"
-              :aria-disabled="busy ? 'true' : undefined"
-              :data-test="`remise-primary-${step}`"
-              @click="primary"
-            >
               <template v-if="step === 1">
-                Exporter (PDF)<AppIcon name="download" />
+                <h2
+                  id="remise-step-title"
+                  ref="title"
+                  tabindex="-1"
+                >
+                  Exporte le formulaire
+                </h2>
+                <p
+                  class="wp-lead"
+                  data-test="remise-lead"
+                >
+                  {{ lead }}
+                </p>
+              </template>
+              <template v-else-if="step === 2">
+                <h2
+                  id="remise-step-title"
+                  ref="title"
+                  tabindex="-1"
+                >
+                  Envoie-le à l’ORP
+                </h2>
+                <p class="wp-lead">
+                  Sur Job-Room, ou par e-mail à ton conseiller.
+                </p>
+                <a
+                  :href="JOB_ROOM"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="wp-aid"
+                  data-test="remise-job-room"
+                >Ouvrir Job-Room<AppIcon name="external" /><span class="visually-hidden"> (nouvel onglet)</span></a>
               </template>
               <template v-else>
-                {{ step === 2 ? "Je l’ai envoyé" : `${Name} est remis` }}<span
-                  class="wp-guillemet"
-                  aria-hidden="true"
-                >»</span>
+                <h2
+                  id="remise-step-title"
+                  ref="title"
+                  tabindex="-1"
+                >
+                  Confirme la date d’envoi
+                </h2>
+                <p class="wp-lead">
+                  Elle apparaît dans ton suivi ORP.
+                </p>
+                <div
+                  class="orp-remise-date"
+                  data-test="remise-date"
+                >
+                  <span><span class="orp-remise-date-label">Envoyé le</span> <b>{{ sentLabel }}</b></span>
+                  <button
+                    type="button"
+                    data-test="remise-change"
+                    data-date-trigger
+                    @click="open"
+                  >
+                    Changer<span class="visually-hidden"> la date d’envoi</span>
+                  </button>
+                </div>
+                <p
+                  v-if="failed"
+                  class="wp-expired"
+                  role="alert"
+                  data-test="remise-error"
+                >
+                  {{ failed }}
+                </p>
               </template>
-            </button>
+
+              <div class="wp-actions">
+                <button
+                  type="button"
+                  class="wp-primary"
+                  :aria-disabled="busy ? 'true' : undefined"
+                  :data-test="`remise-primary-${step}`"
+                  @click="primary"
+                >
+                  <template v-if="step === 1">
+                    Exporter (PDF)<AppIcon name="download" />
+                  </template>
+                  <template v-else>
+                    {{ step === 2 ? "Je l’ai envoyé" : `${Name} est remis` }}<span
+                      class="wp-guillemet"
+                      aria-hidden="true"
+                    >»</span>
+                  </template>
+                </button>
+              </div>
+            </section>
           </div>
-        </section>
-      </div>
-    </div>
-    <OrpSheet
-      v-if="data"
-      ref="sheet"
-      :data="data"
-    />
-  </section>
+        </div>
+        <OrpSheet
+          v-if="data"
+          ref="sheet"
+          :data="data"
+        />
+      </section>
+    </template>
+  </DateField>
 </template>
 
 <style>

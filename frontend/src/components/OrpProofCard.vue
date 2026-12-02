@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { useRouter } from "vue-router";
 
 import { api, type OrpMonth } from "../api/client";
 import { dateInSentence } from "../dates";
 import { formatMonth, ofMonth, plural, shiftMonth } from "../format";
-import { handedMonth } from "../orpHandover";
 import AppIcon from "./AppIcon.vue";
 import BottomSheet from "./BottomSheet.vue";
-import OrpSheet from "./OrpSheet.vue";
+import OrpSheet, { handedMonth } from "./OrpSheet.vue";
 import TaskCheck from "./TaskCheck.vue";
 
 // « Justificatifs déjà remis à l'ORP » (récapitulatif du 11 novembre, PR 29 ; maquettes Orp et BilanOrdinateur) :
@@ -38,7 +36,6 @@ import TaskCheck from "./TaskCheck.vue";
 const props = defineProps<{ wide?: boolean; month?: OrpMonth | null; review?: boolean }>();
 const emit = defineEmits<{ changed: [month: OrpMonth] }>();
 
-const router = useRouter();
 const data = ref<OrpMonth | null>(props.month ?? null);
 const busy = ref(false);
 const failed = ref(false);
@@ -289,14 +286,13 @@ async function mark(submitted: boolean): Promise<void> {
         >
           Déjà remis
         </button>
-        <button
-          type="button"
-          class="primary"
+        <RouterLink
+          :to="`/bilan/remettre/${shown.month}`"
+          class="orp-late-go"
           data-test="orp-proof-handover"
-          @click="router.push(`/bilan/remettre/${shown.month}`)"
         >
           Remettre {{ monthName.toLowerCase() }}
-        </button>
+        </RouterLink>
       </div>
     </section>
     <section
@@ -505,7 +501,8 @@ button.orp-proof-undo, button.orp-proof-undo:hover:not(:disabled) { flex: none; 
 .orp-late h2 { margin: 0; font-size: inherit; line-height: inherit; font-weight: var(--weight-bold); }
 .orp-late p { margin: 0; }
 .orp-late-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-3); }
-.orp-late-actions button { gap: var(--space-2); height: var(--late-btn); min-height: var(--late-btn); padding: 0 var(--space-4); border-radius: var(--radius-pill); font-size: var(--font-small); font-weight: var(--weight-bold); white-space: nowrap; }
+.orp-late-go { display: inline-flex; align-items: center; border: 1px solid var(--action); background: var(--action); color: var(--on-action); text-decoration: none; }
+.orp-late-actions :is(button, a) { gap: var(--space-2); height: var(--late-btn); min-height: var(--late-btn); padding: 0 var(--space-4); border-radius: var(--radius-pill); font-size: var(--font-small); font-weight: var(--weight-bold); white-space: nowrap; }
 .orp-late-actions .icon { width: 16px; height: 16px; }
 button.orp-late-mark, button.orp-late-mark:hover:not(:disabled) { border: 1.5px solid var(--warning-box-text); background: transparent; color: var(--warning-box-text); box-shadow: none; }
 

@@ -1,12 +1,10 @@
 // « Justificatifs déjà remis à l'ORP » (récapitulatif du 11 novembre, PR 29 ; maquettes Orp et BilanOrdinateur).
-import { flushPromises, mount } from "@vue/test-utils";
+import { flushPromises, mount, RouterLinkStub } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { handedMonth } from "../orpHandover";
 import OrpProofCard from "./OrpProofCard.vue";
+import { handedMonth } from "./OrpSheet.vue";
 
-const push = vi.fn();
-vi.mock("vue-router", () => ({ useRouter: () => ({ push }) }));
 
 const GET = vi.fn();
 const PUT = vi.fn();
@@ -53,7 +51,7 @@ afterEach(() => {
 });
 
 async function mountCard(wide = false, review = false) {
-  const wrapper = mount(OrpProofCard, { props: { wide, review }, global: { stubs: { RouterLink: true } } });
+  const wrapper = mount(OrpProofCard, { props: { wide, review }, global: { stubs: { RouterLink: RouterLinkStub } } });
   await flushPromises();
   return wrapper;
 }
@@ -167,8 +165,7 @@ describe("OrpProofCard", () => {
     expect(wrapper.get("[data-test=orp-proof-line]").text()).toBe("Trois étapes : exporter, envoyer, confirmer.");
     // Remise en pile (décision 2026-12-02-1215) : « Remettre octobre » ouvre l’écran poussé.
     expect(wrapper.get("[data-test=orp-proof-handover]").text()).toBe("Remettre octobre");
-    await wrapper.get("[data-test=orp-proof-handover]").trigger("click");
-    expect(push).toHaveBeenCalledWith("/bilan/remettre/2026-10");
+    expect(wrapper.getComponent(RouterLinkStub).props("to")).toBe("/bilan/remettre/2026-10");
     await wrapper.get("[data-test=orp-proof-mark]").trigger("click");
     await flushPromises();
     expect(PUT).toHaveBeenCalledWith("/api/orp/{month}/submission", { params: { path: { month: "2026-10" } } });
