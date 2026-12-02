@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 
 import type { InboxItem } from "../api/client";
-import { timeInList } from "../dates";
+import { timeInCard } from "../dates";
 import { plural } from "../format";
 import { useDismissLayer } from "../composables/useDismissLayer";
 import { useInbox } from "../composables/useInbox";
@@ -34,11 +34,10 @@ const label = computed(() =>
   inbox.value.unread ? `Notifications, ${plural(inbox.value.unread, "nouvelle", "nouvelles")}` : "Notifications, aucune nouvelle",
 );
 
-// La ligne de détail : le message (sa première ligne) et l'heure, séparés par un point médian.
-function detail(item: InboxItem): string {
-  const text = item.message?.split("\n")[0] ?? "";
-  return [text, timeInList(item.created_at)].filter(Boolean).join(" · ");
-}
+// Deux lignes par notification (Kevin, 01.12.2026, partie D) : le titre, puis le message (sa première ligne) et
+// « · heure ». Le message se coupe par « … », l'heure jamais.
+// Pas de notificationLine ici : notificationKinds.ts entrerait dans le paquet de toutes les pages (poids).
+const line = (item: InboxItem) => item.message?.split("\n")[0]?.trim() ?? "";
 
 function select(item: InboxItem): void {
   layer.hide(false);
@@ -144,7 +143,7 @@ onUnmounted(() => clearInterval(timer));
                   />
                   <span class="bell-row-body">
                     <span class="bell-row-title">{{ item.title }}</span>
-                    <span class="bell-row-detail">{{ detail(item) }}</span>
+                    <span class="bell-row-detail"><span class="bell-row-text">{{ line(item) }}</span><span class="bell-row-time">{{ line(item) && " · " }}{{ timeInCard(item.created_at) }}</span></span>
                   </span>
                 </component>
               </li>

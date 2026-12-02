@@ -29,6 +29,11 @@ MONTHS = [
     "janvier", "février", "mars", "avril", "mai", "juin",
     "juillet", "août", "septembre", "octobre", "novembre", "décembre",
 ]  # fmt: skip
+# Comme Intl.DateTimeFormat("fr-CH", { month: "short" }) dans l'interface.
+SHORT_MONTHS = [
+    "janv.", "févr.", "mars", "avr.", "mai", "juin",
+    "juil.", "août", "sept.", "oct.", "nov.", "déc.",
+]  # fmt: skip
 
 
 def month_name(month: str) -> str:
@@ -40,8 +45,9 @@ def _of(name: str) -> str:
     return f"d'{name}" if name[0] in "aeiouy" else f"de {name}"
 
 
-def _long(day: date) -> str:
-    return f"{'1er' if day.day == 1 else day.day} {MONTHS[day.month - 1]}"
+def _short(day: date) -> str:
+    """« 7 déc. », « 1er mai » : le mois abrégé comme les dates de l'interface."""
+    return f"{'1er' if day.day == 1 else day.day} {SHORT_MONTHS[day.month - 1]}"
 
 
 def _last_day(month: str) -> date:
@@ -114,25 +120,31 @@ async def notify_orp(runtime: Runtime, today: date | None = None) -> int:
         async with runtime.sessionmaker() as session:
             now_due = await notify.deadline_reminder_due(session, deadline, today)
         if now_due and key not in previous_sent and (key == "eve" or "eve" not in previous_sent):
-            details = plural(prev_counts.count, "candidature", "candidatures")
+            # Deux lignes dans la cloche (Kevin, 01.12.2026, partie D) : « Justificatifs de
+            # novembre », « Avant le 7 déc. · 5 lignes à compléter ». Un chiffre, pas de consigne.
+            # La veille : « Demain, 7 déc. » ; le jour même : « Aujourd'hui » (Kevin, 01.12, 17 h).
+            if today == deadline:
+                details = ["Aujourd'hui"]
+            elif key == "eve":
+                details = [f"Demain, {_short(deadline)}"]
+            else:
+                details = [f"Avant le {_short(deadline)}"]
             if prev_counts.incomplete:
-                details += f", {plural(prev_counts.incomplete, 'ligne', 'lignes')} à compléter"
+                incomplete = prev_counts.incomplete
+                details.append(plural(incomplete, "ligne à compléter", "lignes à compléter"))
+            else:
+                details.append(plural(prev_counts.count, "candidature", "candidatures"))
             # Seulement si tu déclares dans Job-Room depuis jobA1 (au moins une déjà marquée) :
             # sinon (PDF remis à l'ORP), le compte serait toujours plein (docs/70 §6).
             if 0 < prev_counts.to_declare < prev_counts.count:
-                details += f", {prev_counts.to_declare} à déclarer dans Job-Room"
+                details.append(f"{prev_counts.to_declare} à déclarer dans Job-Room")
             of = _of(month_name(previous))
-            title = (
-                f"Demain : justificatifs {of} à remettre"
-                if key == "eve"
-                else f"Justificatifs {of} à remettre avant le {_long(deadline)}"
-            )
+            title = f"Justificatifs {of}"
             await notify.deliver(
                 runtime,
                 notify.Message(
                     title=title,
-                    # Un chiffre, pas de consigne (§10.9).
-                    message=details + ".",
+                    message=" · ".join(details),
                     priority=4 if key == "eve" else 3,
                     tags=["calendar"],
                     click=f"{base}/candidatures/suivi?mois={previous}",

@@ -8,8 +8,8 @@ const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "
 const item = (extra: Record<string, unknown> = {}) => ({
   id: 1,
   kind: "offers",
-  title: "5 nouvelles offres pour toi",
-  message: "La meilleure : Dev chez Infomaniak, proche.\n72 · Dev — Infomaniak",
+  title: "5 nouvelles offres",
+  message: "Infomaniak en tête\n72 · Dev — Infomaniak",
   link: "/candidatures/offres?tri=score",
   created_at: new Date().toISOString(),
   read_at: null,
@@ -24,7 +24,9 @@ describe("NotificationRow (ordinateur, NotificationsOrdinateur)", () => {
     expect(link.element.tagName).toBe("A");
     expect(link.attributes("href")).toBe("/candidatures/offres?tri=score");
     expect(wrapper.find("[data-test=unread-dot]").exists()).toBe(true);
-    expect(wrapper.get(".notif-row-text").text()).toBe("La meilleure : Dev chez Infomaniak, proche.");
+    expect(wrapper.get(".notif-row-text").text()).toBe(", Infomaniak en tête");
+    // Deux lignes (Kevin, 01.12.2026, partie D) : le sous-titre finit par « · heure ».
+    expect(wrapper.get(".notif-row-time").text()).toMatch(/^,\s+· \d\d:\d\d$/);
     expect(wrapper.get("[data-test=notification-action]").text()).toBe("Voir les offres");
     // Aucun élément interactif imbriqué (décision du 2026-11-04).
     expect(link.findAll("a, button")).toHaveLength(0);

@@ -263,7 +263,8 @@ onMounted(() => void refresh());
 .notifications-wide .notifications-group { gap: var(--notif-10); }
 .notifications-wide .notifications-group h2 { padding: 0 var(--space-1); font-size: var(--font-title); letter-spacing: normal; text-transform: none; color: var(--text); }
 .notifications-wide .notifications-settings { justify-content: flex-start; justify-self: start; gap: var(--space-1); min-height: var(--target-min); font-size: var(--font-label); }
-.notifications-families .notifications-group h2 { padding: 0; line-height: var(--space-4); letter-spacing: .06em; }
+/* Titres de section en casse normale (planche Notifications et décision de Kevin du 01.12.2026, D3) : 18 px, 800, encre. */
+.notifications-families .notifications-group h2 { padding: 0; font-size: var(--font-title); line-height: var(--space-4); font-weight: var(--weight-heavy); letter-spacing: normal; text-transform: none; color: var(--text); }
 .notifications-page:not(.notifications-wide) .notifications-settings { min-height: var(--btn-tertiary); color: var(--primary-text); font-size: var(--font-label); }
 @media (prefers-color-scheme: dark) {
 :root:not([data-theme="light"]) .notifications-sourire { filter: drop-shadow(0 0 1px var(--text)) drop-shadow(0 0 1px var(--text)); }

@@ -29,3 +29,10 @@ const KINDS: Record<string, Kind> = {
 export function notificationKind(kind: string): Kind {
   return KINDS[kind] ?? { action: null, icon: "file" };
 }
+
+/** Le sous-titre d'une notification (décision de Kevin du 01.12.2026, partie D) : une seule ligne, la première ligne
+ * du message puis « · heure » (« 09:02 » aujourd'hui, « Hier », sinon « 29 nov. »). Le texte se coupe par « … »,
+ * l'heure jamais : elles sont rendues dans deux éléments. */
+export function notificationLine(message: string | null | undefined): string {
+  return message?.split("\n")[0]?.trim() ?? "";
+}

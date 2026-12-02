@@ -3977,7 +3977,7 @@ main:focus { outline: none; }
 .form-field-badge { flex: none; display: inline-flex; align-items: center; height: var(--space-4); padding: 0 var(--space-2); border-radius: var(--space-2); background: var(--primary-soft); color: var(--primary-text); font-size: var(--ff-badge-size); font-weight: var(--weight-bold); }
 /* Le libellé vit dans le champ : seules les largeurs courtes (NPA, date) restent limitées, pour ne pas le couper. */
 /* L'erreur ne repose pas que sur le rouge (WCAG 1.4.1) : une icône devant, partout où .field-error sert. */
-.field-error, .notif-row-head { display: flex; align-items: flex-start; gap: var(--space-2); }
+.field-error { display: flex; align-items: flex-start; gap: var(--space-2); }
 .field-error::before {
   content: ""; flex: none; width: 1em; height: 1em; margin-top: 0.2em; background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6'/%3E%3C/svg%3E") center / contain no-repeat;
@@ -4314,7 +4314,6 @@ button.orp-export { justify-content: center; min-height: var(--btn-primary); bor
 .notif-row-action { justify-self: start; display: inline-flex; align-items: center; min-height: var(--btn-compact); margin-top: var(--space-1); padding: 0 var(--space-4); border-radius: var(--radius-pill); background: var(--primary-soft); color: var(--primary-text); font-size: var(--font-small); font-weight: var(--weight-bold); }
 /* L'icône du genre (N8) : la forme en couleur douce, le visage du 1 en bleu. */
 .notif-row-title { flex: 1; min-width: 0; font-size: var(--font-body); font-weight: var(--weight-semibold); line-height: var(--leading-tight); overflow-wrap: anywhere; }
-.notif-row-time { display: flex; flex: none; align-items: center; gap: var(--space-2); padding-top: var(--space-1); font-size: var(--font-caption); color: var(--text-secondary); }
 .notifications-settings { display: flex; align-items: center; justify-content: center; min-height: var(--btn-tertiary); font-weight: var(--weight-bold); text-decoration: none; }
 .notifications-empty { padding: var(--space-12) var(--space-6); }
 .bell-all { display: flex; align-items: center; justify-content: center; min-height: var(--target-min); font-weight: var(--weight-bold); text-decoration: none; }
@@ -4574,9 +4573,11 @@ button.orp-export { justify-content: center; min-height: var(--btn-primary); bor
 .bell-row:hover { background: var(--band); }
 .bell-row-dot, .notif-row-mark { flex: none; width: 8px; height: 8px; margin-top: var(--space-2); border-radius: var(--radius-pill); }
 .bell-row-body { flex: 1 1 auto; min-width: 0; display: grid; gap: calc(var(--space-1) / 2); }
-.bell-row-title { font-size: var(--font-label); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+.bell-row-title { min-width: 0; font-size: var(--font-label); font-weight: var(--weight-semibold); line-height: var(--leading-tight); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bell-row.unread .bell-row-title { font-weight: var(--weight-bold); }
-.bell-row-detail { font-size: var(--font-small); color: var(--text-secondary); }
+.bell-row-detail { display: flex; min-width: 0; font-size: var(--font-small); color: var(--text-secondary); white-space: nowrap; }
+.bell-row-text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bell-row-time { flex: none; white-space: pre; }
 .side-panel-modeless-foot:has(.bell-all) { padding: 0; }
 .side-panel-modeless-head .side-panel-close { flex: none; width: 44px; height: 44px; }
 .side-panel-modeless-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--space-2) 0; }
@@ -4684,10 +4685,7 @@ a.panel-row:hover { background: var(--band); }
 .notif-row.notif-row-plain { display: flex; gap: var(--notif-14); padding: var(--space-4) var(--space-5); background: var(--surface); }
 .notif-row-plain .notif-row-body { flex: 1; gap: 0; }
 .bell-row.unread .bell-row-dot, .notif-row-mark.on { background: var(--primary-graphic); }
-.notif-row-plain .notif-row-head { justify-content: space-between; gap: var(--space-3); }
 .notif-row-plain .notif-row-title { flex: 0 1 auto; font-weight: var(--notif-500); }
-.notif-row-plain .notif-row-time { padding-top: 0; font-size: var(--label-caps); }
-.notif-row-plain .notif-row-text { margin-top: var(--notif-3); color: var(--text-secondary); }
 .notif-row-plain .notif-row-action { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 0; margin-top: var(--notif-6); padding: 0; background: transparent; }
 .notif-row-plain .notif-row-action .icon { width: 1rem; height: 1rem; }
 
