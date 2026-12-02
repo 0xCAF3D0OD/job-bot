@@ -1591,6 +1591,19 @@ Le texte de la décision prime sur le dessin des planches (règle des maquettes,
 
 Le bouton du bas des premiers pas garde la décision du 30.11 : 56 px de haut, rayon 28 px. Ses marges suivent maintenant la planche : 16 px en haut, 20 px sur les côtés, 28 px en bas (plus la zone de sécurité). Sur ce point, cette décision remplace « marges comme la barre commune » du point 4 du 30.11. Les planches sont alignées (maquette version 1796136822-fd32) : PremiersPas1 à 6 (+SansCV) et OnboardingAlerte* téléphone, clair et sombre ; pas d'écart à signaler.
 
+## Justificatifs remis : « Annuler · 10 s », puis « Mois précédents » (Kevin, 01.12.2026, 16 h 46)
+
+Planches OrpRemisV2 et OrpRemisV2Sombre (maquette 1796139499-715e) ; accord de Kevin sur l'annonce en 5 lignes.
+
+- « Déjà remis » (ordinateur) ou le cercle de la tâche (téléphone) enregistre la remise tout de suite, comme avant.
+- Le bandeau « <mois> est remis ! » montre « Annuler · N s », de 10 à 1 (le « 8 s » de la planche est une image prise
+  pendant le décompte), et une barre de 4 px en bas qui se vide en 10 s (#1F7A4D à 55 % ; sombre #62D497).
+- Le compte à rebours se met en pause pendant le survol ou le focus (WCAG 2.2.1).
+- Une seule annonce, à l'apparition (role="status") : « <Mois> remis. Annuler disponible 10 secondes. »
+- À 0, le bandeau se replie (sans animation si prefers-reduced-motion) et le mois passe dans « Mois précédents »,
+  marqué « Remis le <date> ». Un mois remis ne revient plus en tête de Bilan › ORP.
+- L'annulation reste possible ensuite : « Mois précédents › <mois> › Annuler la remise », le même appel qu'« Annuler ».
+
 ## Notifications « relances à faire » remplacées (Kevin, 01.12.2026, 16 h 46)
 
 Partie D, point 4, du message « Réponses de Kevin, 01.12 (fin d'après-midi) », accord sur le plan en cinq lignes avec
@@ -1604,6 +1617,14 @@ deux précisions.
 - Titre « N relances à faire », sous-titre « Sans réponse depuis 10 jours · date » (deux lignes, partie D, point 1).
 - Le téléphone (ntfy) reçoit un seul envoi par nouveau lot et respecte l'interrupteur « Relances » des Réglages.
 - Pas de migration : seule la table des notifications du compte est touchée, sous la RLS (C-1, C-6).
+
+## Extension, remplissage de Job-Room (Kevin, 01.12.2026, 17 h)
+
+- Planches ExtJobRoom et ExtJobRoomFin (+Sombre), maquette version 1796139266-253a, avec ces précisions :
+- Sous-titre de la ligne en cours, avec le libellé réel de Job-Room : « Remplie. Vérifie puis clique « Sauvegarder » sur Job-Room. »
+- « Remplir la suivante » marque la ligne comme « remplie », pas « déclarée ». Le replié dit « ✓ N remplies ». Toucher une ligne remplie la rouvre et la remplit de nouveau.
+- Plusieurs mois avec des recherches à remplir : le plus ancien d'abord ; le compteur affiche ce mois (« Octobre · N sur M »).
+- L'écran de fin rappelle : « Il reste à sauvegarder et envoyer dans Job-Room. »
 
 ## Notifications sur deux lignes, précisions (Kevin, 01.12.2026, 17 h)
 
