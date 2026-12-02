@@ -10,6 +10,7 @@ import CvStateBlock from "./CvStateBlock.vue";
 import ProfileEditSheet from "./ProfileEditSheet.vue";
 import ProfileGauge from "./ProfileGauge.vue";
 import ProfileImage from "./ProfileImage.vue";
+import ReplaceCvDialog from "./ReplaceCvDialog.vue";
 import QueryLink from "./QueryLink.vue";
 import { cvSubtitle, useCvReading } from "../composables/useCvReading";
 import { useProfileImage } from "../composables/useProfileImage";
@@ -76,11 +77,23 @@ function pickFile(): void {
 }
 
 // « Remplacer » dépose le nouveau CV ; l'ancien reste dans « Documents et certificats », rien n'est effacé.
-async function onFile(event: Event): Promise<void> {
+// Quand un CV existe déjà, « Remplacer ton CV ? » demande d'abord confirmation (bug 8, planches ProfilTelRemplacerCV et
+// ProfilOrdinateurRemplacerCV) ; « Annuler » ne dépose rien.
+const pending = ref<File | null>(null);
+function onFile(event: Event): void {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0];
   input.value = "";
   if (!file || uploading.value) return;
+  if (cv.value) pending.value = file;
+  else void upload(file);
+}
+function confirmReplace(): void {
+  const file = pending.value;
+  pending.value = null;
+  if (file) void upload(file);
+}
+async function upload(file: File): Promise<void> {
   uploading.value = true;
   message.value = "";
   try {
@@ -399,6 +412,13 @@ async function onSaved(): Promise<void> {
         </ul>
       </section>
     </div>
+    <ReplaceCvDialog
+      :open="pending !== null"
+      :filename="pending?.name ?? ''"
+      :narrow="narrow"
+      @confirm="confirmReplace"
+      @cancel="pending = null"
+    />
   </div>
 </template>
 
