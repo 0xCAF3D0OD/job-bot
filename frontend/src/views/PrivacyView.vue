@@ -52,7 +52,6 @@ onMounted(async () => {
           Un compte supprimé reste dans les sauvegardes jusqu’à 6 mois, mais il ne revient jamais, même si la plateforme est restaurée.
           Pour cela, jobA1 note seulement le numéro du compte et la date de suppression, pendant 7 mois.
         </li>
-        <li>Les journaux ne gardent que le numéro de ton compte, jamais tes données.</li>
       </ul>
 
       <h2>Qui y a accès</h2>
