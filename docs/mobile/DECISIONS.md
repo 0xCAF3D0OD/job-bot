@@ -1653,6 +1653,50 @@ absentes de Bilan › ORP :
 « Objectif atteint » partout (texte commun `orpLeftLine` : Accueil et Bilan › ORP), au lieu de « Objectif du mois
 atteint ».
 
+## Liens légaux sur téléphone (Kevin, 02.12.2026, 10 h 15)
+
+- Téléphone : plus de pied de page, nulle part.
+- Téléphone, Compte › « Confidentialité et aide », dans cet ordre : Mes données, L'IA et tes données, Protection des données (nouvelle), À propos de jobA1 (nouvelle), Aide. Même style de ligne que les autres (icône 22 px, chevron).
+- Nouvelle page « À propos de jobA1 » (planche APropos) : Conditions d'utilisation ›, Accessibilité ›, Version (sans chevron).
+- Pages sans connexion sur téléphone : seul le lien « Protection des données » reste en bas. Cette page renvoie vers Conditions d'utilisation, Accessibilité et À propos.
+- « Données personnelles » devient « Protection des données » partout, téléphone et ordinateur (même lien, même page).
+- Ordinateur : le pied de page ne change pas, sauf ce libellé.
+- Si la création de compte vaut acceptation des Conditions d'utilisation, la page de création de compte garde un lien direct vers elles.
+- Planches : docs/maquette/2026-12-02/ (Compte, CompteSombre, CompteImage, APropos, AProposSombre, Connexion, ConnexionSombre, ConnexionOrdinateur, ConnexionOrdinateurSombre).
+
+## À propos, dictée, Apparence, Administration (Kevin, 02.12.2026, 10 h 50)
+
+Paquet : docs/maquette/2026-12-02/ (jobA1_maquette_2026-12-02_lot2, LISEZMOI_LOT2.md).
+
+1. /a-propos (planches APropos, AProposSombre) : en haut, Conditions d'utilisation ›, Accessibilité ›, Version. Ensuite le texte actuel, chaque section dans sa carte. Mention GeoNames et CC BY 4.0 en encart doux tout en bas (obligatoire). Lien « Données personnelles » renommé « Protection des données ». Pas de case « J'accepte » à l'inscription : le signaler dans la PR.
+2. Accord avant la première dictée (planches AssistantDictee, AssistantDicteeSombre, AssistantOrdinateurDictee), style seul : encart doux dans la zone de saisie, pas de carte imbriquée ; boutons arrondis à 20 px, largeur du texte, « Annuler » (contour) puis « Dicter » (plein), même ordre que la demande du navigateur ; affiché seulement avant la première dictée. L'ordinateur en sombre n'a pas de planche : reprendre les couleurs de AssistantDicteeSombre et le signaler dans la PR.
+3. Apparence sur ordinateur (référence ReglagesOrdinateur) : sélecteur « Clair / Sombre / Auto » dans la ligne (role="radiogroup") à la place de la petite fenêtre. Style seul.
+4. Administration (AdministrationOrdinateur et sa version sombre) : refonte de page avec onglets, recherche, filtres et pagination. Changement de parcours : l'annoncer en 5 lignes et attendre l'accord. Ne rien retirer de PlatformPanel : les sections absentes de l'onglet « Comptes » vont dans Invitations, Suivi et Plateforme, dont les planches ne sont pas encore dessinées (s'arrêter et les demander).
+5. Alerte avec l'extension en pile (OnboardingOrdinateurAlerteExtPile*) : à joindre à la PR B de l'alerte en pile.
+
+## Bugs 7, 8, 9, 21 et Bilan › ORP (Kevin, 02.12.2026, 11 h 05)
+
+Paquet jobA1_maquette_2026-12-02_lot3, rangé dans docs/maquette/2026-12-02/ (lire LISEZMOI_lot3.md d’abord).
+
+1. Bug 8 « Remplacer ton CV ? » : ProfilTelRemplacerCV (feuille du bas) et ProfilOrdinateurRemplacerCV (fenêtre de
+   480 px). Pas de croix.
+2. Bug 9, critères changés : encart orange (AlertesTelCriteres, AlertesOrdinateurCriteres).
+3. Bug 7, compte changé dans un autre onglet : barre noire persistante avec « Recharger » (AccueilCompteChange,
+   AujourdhuiOrdinateurCompteChange). Jamais en même temps qu'un autre message.
+4. Bug 21 : pas de nouvelle ligne dans Compte. La ligne « Suivi ORP » du profil affiche « Inscrit · objectif » ou
+   « Pas inscrit » (ProfilTelOrp, ProfilOrdinateurOrp).
+5. Bilan › ORP, suite de la PR 1009 :
+   - #4 OrpMoisActions : « Exporter » et « + Ajouter une recherche » sous la carte du mois, sur téléphone.
+   - #3 OrpMoisAncien : encart orange « Pas encore remis à l'ORP », avec « Déjà remis » et « Exporter (PDF) », puis
+     « + Ajouter une recherche » (à la place de « Compléter »). « Annuler la remise » = compte à rebours existant
+     (OrpRemisV2).
+   - #5 AjouterRechercheOrpTel : voir docs/decisions/2026-12-02-1120-ajouter-recherche-telephone.md (remplace ce
+     point : la planche du lot 3 dessinait le formulaire d'offre).
+   Rien n'est retiré de la logique d'ApplicationsView.
+
+Styles seuls, sauf la barre persistante du bug 7, qui dépend d'un signal entre onglets : si ce signal n'existe pas
+encore, l'annoncer en 5 lignes avant de coder.
+
 ## Administration sur ordinateur : une page à onglets (Kevin, 02.12.2026, 11 h 10)
 
 Paquet de référence : `docs/maquette/2026-12-02/administration/` (jobA1_maquette_2026-12-02_admin), planches
@@ -1723,6 +1767,28 @@ une migration, à annoncer à part.
 Option 2 : une commande, sans migration et sans écran. `jobbot alertes-sans-offre` affiche, sur 14 jours, le
 nombre d'alertes reçues sans offre lue par site, puis par compte avec son numéro. Seulement des chiffres (C-3,
 R-1). Si on en a besoin souvent, on passera à l'option 1 (fonction de base et écran), avec une planche d'abord.
+
+## « + Ajouter une recherche » sur téléphone (Kevin, 02.12.2026, 11 h 20)
+
+Choix A : le formulaire de candidature, comme sur ordinateur (entreprise, poste, date d'envoi ; compte tout de suite
+pour l'ORP), et non le formulaire « Ajouter une offre » dessiné dans le lot 3. Planche AjouterRechercheOrpTel corrigée
+(+ Sombre) :
+
+- Titre « Ajouter une recherche ».
+- Champs Entreprise, Poste, « Envoyée le » (aujourd'hui par défaut).
+- Encart doux : « Compte tout de suite pour ton mois ORP. Garde un justificatif : capture de l'annonce ou e-mail de
+  confirmation. »
+- Bouton « Ajouter la recherche », en bas, sur toute la largeur.
+
+La planche corrigée vient du lot 4 (jobA1_maquette_2026-12-02_lot4) et remplace celle du lot 3 dans docs/maquette/2026-12-02/.
+
+## Bilan › ORP, PR 1027 : réponses de Kevin (02.12.2026, 11 h 45)
+
+- « Exporter le formulaire (PDF) » quitte la feuille « Autres exports » sur téléphone : le bouton « Exporter » sous la
+  carte du mois le porte.
+- La feuille courte « Ajouter une recherche » sans Mode, Adresse ni Contact : accepté, parce qu'une recherche à qui il
+  manque une information du formulaire ORP affiche « Infos à compléter » dans la liste « À déclarer à l'ORP ».
+- Après l'ajout depuis le Bilan : retour au Bilan.
 
 ## Contact affiché et responsable du traitement (Kevin, 02.12.2026, 11 h 50)
 
