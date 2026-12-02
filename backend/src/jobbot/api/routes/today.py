@@ -9,6 +9,7 @@ from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from jobbot import first_steps as first_steps_service
+from jobbot import welcome
 from jobbot.alerts import service as alert_service
 from jobbot.api.routes.collect import count_pending
 from jobbot.contacts import service as contact_service
@@ -163,6 +164,9 @@ class TodayOut(BaseModel):
     first_steps_offer_id: int | None = None
     # Les cinq étapes faites, la réussite pas encore montrée : la carte de réussite.
     first_steps_finished: bool = False
+    # La pile de l'alerte commencée puis mise de côté (« Passer ») : l'étape la plus avancée, 1 à 3
+    # (Kevin, 2.12.2026, AccueilReprendreAlerte : « Reprendre · étape N sur 3 »).
+    first_steps_alert_step: int | None = None
     # Seulement avec `first_steps_finished` : la candidature que la carte de réussite nomme.
     first_application: FirstApplicationOut | None = None
     # Tant qu'aucune offre n'est arrivée et que la carte n'est pas masquée (docs/144, accord de
@@ -403,6 +407,7 @@ async def get_today(request: Request) -> TodayOut:
             else None
         )
         google_jobs = await alert_service.google_jobs(session, steps.has_offers)
+        alert_step = (await welcome.state(session)).get("alert_step")
         first_sent = (
             await first_steps_service.first_application(session) if steps.just_finished else None
         )
@@ -431,6 +436,9 @@ async def get_today(request: Request) -> TodayOut:
         has_offers=steps.has_offers,
         first_steps_offer_id=steps.offer_id,
         first_steps_finished=steps.just_finished,
+        first_steps_alert_step=(
+            alert_step if isinstance(alert_step, int) and 1 <= alert_step <= 3 else None
+        ),
         first_application=(
             FirstApplicationOut(
                 id=first_sent.id, company=first_sent.company, sent_at=first_sent.sent_at

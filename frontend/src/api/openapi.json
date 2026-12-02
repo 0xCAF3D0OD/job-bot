@@ -28063,6 +28063,17 @@
             "title": "First Steps Finished",
             "default": false
           },
+          "first_steps_alert_step": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Steps Alert Step"
+          },
           "first_application": {
             "anyOf": [
               {
@@ -29282,6 +29293,19 @@
               }
             ],
             "title": "Done"
+          },
+          "alert_step": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 3.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alert Step"
           }
         },
         "type": "object",
@@ -29354,6 +29378,17 @@
             },
             "type": "object",
             "title": "Sources"
+          },
+          "alert_step": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alert Step"
           }
         },
         "type": "object",

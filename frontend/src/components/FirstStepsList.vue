@@ -22,6 +22,8 @@ const props = defineProps<{
   // Des offres du jour sont à trier : « Garder » ouvre l'écran de tri.
   pickReady: boolean;
   phone?: boolean;
+  // La pile de l'alerte mise de côté par « Passer » : l'étape gardée (1 à 3).
+  alertStep?: number | null;
 }>();
 const emit = defineEmits<{ dismiss: [] }>();
 
@@ -38,7 +40,7 @@ function criteriaLine(): string {
 
 // Les textes de la planche et des compléments du §23 : un seul bouton, sur l'étape en cours (3 « Créer mon alerte »,
 // 4 « Trier mes offres », 5 « Préparer une candidature ») ; les étapes 1 et 2 n'en ont pas.
-type Row = { title: string; sub: string; action?: string; to?: RouteLocationRaw };
+type Row = { title: string; sub: string; action?: string; to?: RouteLocationRaw; resume?: boolean };
 function row(key: Key, done: boolean): Row {
   const skills = props.summary?.skills ?? 0;
   const rows: Record<Key, Row> = {
@@ -48,7 +50,10 @@ function row(key: Key, done: boolean): Row {
     criteria: done ? { title: "Tes critères sont réglés", sub: criteriaLine() } : { title: "Règle tes critères", sub: "Métier, lieu et taux" },
     alerts: done
       ? { title: "Ta première alerte est créée", sub: "jobup · chaque jour" }
-      : { title: "Créer ta première alerte", sub: "jobup : 2 minutes", action: "Créer mon alerte", to: { path: "/bienvenue", query: { etape: "alerte" } } },
+      : props.phone && props.alertStep
+        ? // AccueilReprendreAlerte (Kevin, 2.12.2026) : la pile se rouvre à l'étape gardée sur le serveur.
+          { title: "Créer ta première alerte", sub: "Ta place est gardée\u202f: il reste 1 minute", action: `Reprendre · étape ${props.alertStep} sur 3`, to: { path: "/bienvenue", query: { etape: "alerte" } }, resume: true }
+        : { title: "Créer ta première alerte", sub: "jobup : 2 minutes", action: "Créer mon alerte", to: { path: "/bienvenue", query: { etape: "alerte" } } },
     keep: {
       title: "Garder tes premières offres",
       // « 1 offre gardée », « 3 offres gardées » : le vrai nombre (Kevin, 16.11).
@@ -66,7 +71,9 @@ function row(key: Key, done: boolean): Row {
   const out = rows[key];
   if (!done && waiting(key)) {
     // Les trois premières faites sans offre : l'étape 4 dit quand la première arrive.
-    out.sub = key === "keep" && doneCount.value >= 3 ? "Ta première offre arrive après la prochaine collecte" : "Dès ta première offre";
+    // Téléphone (AccueilAlerteCreee, Kevin, 2.12.2026) : « Dès la prochaine collecte », raccourci pour tenir sur une ligne.
+    const after = props.phone ? "Dès la prochaine collecte" : "Ta première offre arrive après la prochaine collecte";
+    out.sub = key === "keep" && doneCount.value >= 3 ? after : "Dès ta première offre";
   }
   return out;
 }
@@ -136,7 +143,7 @@ const lines = computed(() =>
         <RouterLink
           v-if="line.current && line.action && phone"
           :to="line.to!"
-          class="button-link primary-link fs-go"
+          :class="['button-link', 'primary-link', 'fs-go', { 'fs-resume': line.resume }]"
           data-test="first-steps-action"
         >
           {{ line.action }}
@@ -176,4 +183,6 @@ const lines = computed(() =>
 .fs-phone li { padding: 0; border-radius: 0; }
 .fs-phone li + li { border-top: 1px solid var(--line); }
 .fs-phone .fs-go { display: flex; height: var(--btn-secondary); margin: var(--space-1) 0 var(--space-2); }
+/* « Reprendre · étape N sur 3 » (AccueilReprendreAlerte, 2.12) : 44 px, à la largeur du texte, sous le titre (48 px). */
+.fs-phone .fs-go.fs-resume { display: inline-flex; height: var(--target-min); margin-left: calc(var(--space-12)); padding: 0 var(--space-5); font-size: var(--font-label); }
 </style>

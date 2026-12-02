@@ -9704,6 +9704,8 @@ export interface components {
              * @default false
              */
             first_steps_finished: boolean;
+            /** First Steps Alert Step */
+            first_steps_alert_step?: number | null;
             first_application?: components["schemas"]["FirstApplicationOut"] | null;
             google_jobs?: components["schemas"]["GoogleJobsOut"] | null;
             /** To Review */
@@ -10095,6 +10097,8 @@ export interface components {
             postponed?: boolean | null;
             /** Done */
             done?: boolean | null;
+            /** Alert Step */
+            alert_step?: number | null;
         };
         /** WelcomeOut */
         WelcomeOut: {
@@ -10115,6 +10119,8 @@ export interface components {
             sources?: {
                 [key: string]: "cv" | "user" | "default";
             };
+            /** Alert Step */
+            alert_step?: number | null;
         };
         /** WorkerStatus */
         WorkerStatus: {
