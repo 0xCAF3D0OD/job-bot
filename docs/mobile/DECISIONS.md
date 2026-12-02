@@ -1442,6 +1442,17 @@ Choix de l'option « garder la page vue + squelette direct », avec les précisi
 
 Dans le menu du compte sur ordinateur, la ligne « Tes droits » n'a pas de sous-texte. Elle prend « {n} jours restants » à droite seulement si les autres entrées du menu ont une valeur à droite, comme le Compte sur téléphone ; ce n'est pas le cas aujourd'hui, donc le titre reste seul.
 
+## Langues : niveau « Intermédiaire (B1-B2) » et langues lues dans le CV (Kevin, 1.12.2026, 10 h 40)
+
+Kevin, en réponse à l'audit de l'onboarding du 1.12 (bug 5) :
+
+- Un niveau « Intermédiaire (B1-B2) » s'ajoute entre « Notions » et « Courant », partout où l'on choisit un niveau de langue.
+- Filtrage : il satisfait une offre qui demande B1-B2 ou « bonnes connaissances », pas une offre qui demande « courant » ou C1 (ni C2, « parfait », « langue maternelle », « fliessend », « verhandlungssicher », « sehr gute »). « Requis », « indispensable » ou « obligatoire » seuls ne l'écartent pas : « anglais B2 requis » lui convient.
+- La lecture du CV reprend toutes les langues citées, le français compris, chacune à son niveau (langue maternelle, courant, intermédiaire, notions) ; une langue hors de la liste de base (portugais) est ajoutée.
+- « Depuis ton CV » ne s'affiche que si le CV a réellement rempli une ligne.
+
+Précision de Kevin (1.12, 17 h) : la planche des langues sera mise à jour avec ce niveau ; l'option n'entre pas dans l'écran avant. D'ici là, le serveur connaît le niveau (filtre et lecture du CV), et une langue que le CV donne en B1-B2 reste « Non renseigné » à l'écran, ce qui n'écarte aucune offre.
+
 ## Recherche préparée : le 1er poste tel qu'écrit, recalculée tant qu'aucune alerte n'existe (Kevin, 1.12.2026, 10 h 40 et 10 h 45)
 
 Amende docs/121 §A et §B. La recherche préparée (alerte jobup et autres sites, Google Emplois, « Ta recherche » sur Alertes) reprend les postes choisis, tels que la personne les a écrits, le premier d'abord, avec chacun de ses lieux. C'est ce texte qui est copié dans le site : la personne doit y reconnaître ses mots. Sans poste, le métier de l'accueil tel qu'écrit. Les recherches de référence du métier (la liste de docs/121, ou celles demandées à l'IA pour un métier hors liste) restent internes (note, filtres, regroupement) : jamais montrées ni copiées.
@@ -1579,3 +1590,24 @@ Le texte de la décision prime sur le dessin des planches (règle des maquettes,
 ## Premiers pas sur téléphone : marges de la barre du bas comme la planche (Kevin, 1.12.2026, 15 h 54)
 
 Le bouton du bas des premiers pas garde la décision du 30.11 : 56 px de haut, rayon 28 px. Ses marges suivent maintenant la planche : 16 px en haut, 20 px sur les côtés, 28 px en bas (plus la zone de sécurité). Sur ce point, cette décision remplace « marges comme la barre commune » du point 4 du 30.11. Les planches sont alignées (maquette version 1796136822-fd32) : PremiersPas1 à 6 (+SansCV) et OnboardingAlerte* téléphone, clair et sombre ; pas d'écart à signaler.
+
+## Notifications « relances à faire » remplacées (Kevin, 01.12.2026, 16 h 46)
+
+Partie D, point 4, du message « Réponses de Kevin, 01.12 (fin d'après-midi) », accord sur le plan en cinq lignes avec
+deux précisions.
+
+- Une nouvelle notification « relances à faire » remplace la précédente du même type encore non lue : celle-ci est
+  effacée. Une notification déjà lue reste dans l'historique.
+- La nouvelle notification compte seulement les relances encore à faire : les nouvelles candidatures sans réponse
+  depuis 10 jours, plus celles déjà annoncées qui sont toujours en attente. Les candidatures déjà relancées et celles
+  qui ont reçu une réponse ne comptent pas.
+- Titre « N relances à faire », sous-titre « Sans réponse depuis 10 jours · date » (deux lignes, partie D, point 1).
+- Le téléphone (ntfy) reçoit un seul envoi par nouveau lot et respecte l'interrupteur « Relances » des Réglages.
+- Pas de migration : seule la table des notifications du compte est touchée, sous la RLS (C-1, C-6).
+
+## Notifications sur deux lignes, précisions (Kevin, 01.12.2026, 17 h)
+
+- Sur ordinateur, le libellé de l'action (« Compléter › », « Relancer › ») passe à droite de la ligne, centré : la
+  notification garde exactement deux lignes.
+- Justificatifs ORP : la veille de l'échéance, le sous-titre commence par « Demain, 7 déc. » (« Demain, 7 déc. · 5 lignes
+  à compléter ») ; le jour même, par « Aujourd'hui » ; sinon « Avant le 7 déc. ».
