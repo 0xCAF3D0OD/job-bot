@@ -8,7 +8,7 @@ plus, la requête est refusée (409 « compte_change ») et l'onglet montre sa b
 Rien n'est alors écrit dans le mauvais compte.
 
 L'identifiant est opaque : une empreinte HMAC du numéro du compte, avec un sel propre à
-l'installation (réglage commun `onglets_sel`, tiré au hasard par la migration 0103). Il ne révèle ni
+l'installation (réglage commun `onglets_sel`, tiré au hasard par la migration 0105). Il ne révèle ni
 le numéro ni le nom du compte, et ne sert qu'à cette comparaison.
 
 Une requête sans identifiant passe encore jusqu'à `REQUIRED_FROM` (14 jours après la mise en
@@ -49,7 +49,7 @@ _salt: str | None = None
 
 
 async def salt(session: AsyncSession) -> str | None:
-    """Le sel de l'installation, tiré par la migration 0103, lu une fois puis gardé en mémoire.
+    """Le sel de l'installation, tiré par la migration 0105, lu une fois puis gardé en mémoire.
     Absent (base mal migrée) : None, et aucun identifiant n'est donné ni accepté."""
     global _salt
     if _salt is None:
