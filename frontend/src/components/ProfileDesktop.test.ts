@@ -98,7 +98,10 @@ describe("Profil ordinateur, page unique (PR 9b, décision de Kevin du 10 novemb
     await flushPromises();
     const dialog = wrapper.get("[data-test=replace-cv]");
     expect(dialog.get("h2").text()).toBe("Remplacer ton CV ?");
-    expect(dialog.text()).toContain("Tes candidatures déjà envoyées gardent l’ancien.");
+    // Le texte suit la décision de Kevin du 2.12 (docs/decisions/2026-12-02-1210-remplacer-cv.md).
+    expect(dialog.text()).toContain(
+      "jobA1 lit le nouveau CV, puis efface l’ancien et refait la note de tes offres. Ce que tu as ajouté ou modifié reste ; tes candidatures déjà envoyées gardent l’ancien.",
+    );
     expect(dialog.get("[data-test=replace-cv-file]").text()).toBe("CV_decembre.pdf");
     expect(dialog.attributes("aria-labelledby")).toBe("rcv-title");
     // Ordinateur : « Annuler » puis « Remplacer », sans croix.
@@ -107,6 +110,30 @@ describe("Profil ordinateur, page unique (PR 9b, décision de Kevin du 10 novemb
     await flushPromises();
     expect(POST).not.toHaveBeenCalled();
     expect(wrapper.get("[data-test=replace-cv]").attributes("open")).toBeUndefined();
+  });
+
+  it("« Remplacer » envoie l'ancien CV à remplacer ; un échec de lecture garde l'ancien et le dit (bug 8, décision du 2.12)", async () => {
+    const wrapper = await mountPage();
+    const fresh = { id: 8, filename: "CV_3.pdf", doc_type: "pdf", size: 1000, text_status: "ok", uploaded_at: "2026-12-02T10:00:00Z", chunk_count: 0, kind: null, read_state: "reading", read_at: null, found: null, replaces_id: 2 };
+    POST.mockResolvedValue({ data: fresh, response: { status: 201 } });
+    DATA["/api/documents"] = [fresh, ...(DATA["/api/documents"] as unknown[])];
+    const input = wrapper.get("[data-test=profile-cv-input]");
+    Object.defineProperty(input.element, "files", { value: [new File(["x"], "CV_3.pdf")], configurable: true });
+    await input.trigger("change");
+    await flushPromises();
+    await wrapper.get("[data-test=replace-cv-confirm]").trigger("click");
+    await flushPromises();
+    expect(POST.mock.calls[0]?.[1]).toMatchObject({ params: { query: { replaces: 2 } } });
+    // La carte suit la lecture lancée par le serveur, sans « pas encore lu ».
+    expect(wrapper.get("[data-test=profile-cv-line]").text()).toBe("Lecture en cours");
+    expect(wrapper.find("[data-test=profile-cv-message]").exists()).toBe(false);
+    // La lecture a échoué : le serveur a retiré le nouveau, l'ancien revient.
+    DATA["/api/documents"] = (DATA["/api/documents"] as unknown[]).slice(1);
+    const { useCvReading } = await import("../composables/useCvReading");
+    await useCvReading().load();
+    await flushPromises();
+    expect(wrapper.get("[data-test=profile-cv-message]").text()).toBe("Ton nouveau CV n’a pas pu être lu : ton CV actuel est gardé.");
+    expect(wrapper.get("[data-test=profile-cv-line]").text()).not.toBe("Lecture en cours");
   });
 
   it("sans CV, « Déposer mon CV » dépose tout de suite, sans confirmation", async () => {

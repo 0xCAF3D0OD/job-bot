@@ -34,6 +34,9 @@ class WelcomeOut(BaseModel):
     # Les postes visés lus dans le CV et gardés à l'accueil (docs/121 §A) : pour les alertes.
     roles: list[str] = Field(default_factory=list)
     sources: dict[SourceKey, Source] = Field(default_factory=dict)
+    # L'étape la plus avancée atteinte dans la pile de l'alerte jobup (1 à 3), null sans pile
+    # commencée ou une fois l'alerte validée (Kevin, 2.12.2026, docs/decisions/…-etape-pile-alerte).
+    alert_step: int | None = None
 
 
 class WelcomeIn(BaseModel):
@@ -48,6 +51,9 @@ class WelcomeIn(BaseModel):
     # « Plus tard » : Aujourd'hui, avec « Terminer mon accueil » ; reprise à la connexion.
     postponed: bool | None = None
     done: bool | None = None
+    # La pile de l'alerte : une étape plus basse que celle gardée ne la fait pas baisser ;
+    # `null` explicite l'efface (« J'ai validé l'alerte » réussi).
+    alert_step: Annotated[int | None, Field(ge=1, le=3)] = None
 
 
 def _out(value: dict[str, object]) -> WelcomeOut:
@@ -56,7 +62,9 @@ def _out(value: dict[str, object]) -> WelcomeOut:
     step = value.get("step")
     roles = value.get("roles")
     sources = value.get("sources")
+    alert_step = value.get("alert_step")
     return WelcomeOut(
+        alert_step=alert_step if isinstance(alert_step, int) and 1 <= alert_step <= 3 else None,
         sources={
             k: v
             for k, v in (sources.items() if isinstance(sources, dict) else [])
@@ -80,7 +88,10 @@ async def get_welcome(request: Request) -> WelcomeOut:
 async def save_welcome(request: Request, body: WelcomeIn) -> WelcomeOut:
     runtime = _runtime(request)
     async with runtime.sessionmaker.begin() as session:
-        value = await welcome.save(session, body.model_dump(exclude_none=True))
+        changes = body.model_dump(exclude_none=True)
+        if "alert_step" in body.model_fields_set and body.alert_step is None:
+            changes["alert_step"] = None
+        value = await welcome.save(session, changes)
         # Les recherches proposées suivent les postes tant qu'aucune alerte n'existe (bug 9).
         if not runtime.settings.demo:
             await alerts_service.propose(session)

@@ -21,7 +21,8 @@ const getemall = ref(false);
 onMounted(async () => {
   await load();
   const { data } = await api.GET("/api/privacy");
-  contact.value = data?.contact ?? null;
+  // Le responsable du traitement (nLPD art. 19 al. 2), jamais le contact de l'aide.
+  contact.value = data?.responsable_traitement ?? null;
   guestMailbox.value = data?.guest_mailbox ?? false;
   billing.value = data?.billing ?? false;
   getemall.value = data?.getemall ?? false;

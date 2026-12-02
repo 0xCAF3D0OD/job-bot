@@ -912,3 +912,7 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.698 | Alertes : adresse d'invité sans « + » (nom-code@joba1.ch), pour Indeed ; tout e-mail sans code connu est retiré de la boîte des invités, seul un compteur par jour reste | livrée, pas encore activée : catch-all Infomaniak puis JOBBOT_ALERT_DOMAIN=joba1.ch, après confirmation de Kevin |
 | 1.6.699 | Premiers pas sur ordinateur : l'en-tête montre les étapes en points reliés, un seul composant pour tous les écrans ; le profil affiche « Étape 1 sur 4 » | livrée |
 | 1.6.700 | Quand les critères changent après une première alerte, la page Alertes le dit et « Mettre à jour » refait les recherches proposées sans toucher aux alertes créées. | livrée |
+| 1.6.701 | Le responsable du traitement et le contact affiché sont deux champs séparés, modifiables dans Administration › Plateforme | livrée |
+| 1.6.702 | L'alerte jobup des premiers pas en pile de 3 étapes, barre à points, code expiré, Accueil « C'est prêt » et reprise à l'étape gardée | livrée |
+| 1.6.703 | Remplacer son CV efface l’ancien après la lecture réussie du nouveau, garde ses ajouts et refait la note des offres. | livrée |
+| 1.6.704 | Les alertes jobup à tiret (« - Titre, Entreprise, Lieu ») sont lues sans tiret ni décalage ; « jobbot reparse » corrige les offres déjà créées de travers | livrée |

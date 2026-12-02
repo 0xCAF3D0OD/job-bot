@@ -15,6 +15,9 @@ const POLL_MS = 3000;
 
 const documents = ref<DocumentOut[] | null>(null);
 const notice = ref<{ kind: CvNotice; id: number } | null>(null);
+// « Remplacer ton CV ? » (bug 8, décision de Kevin du 2.12) : la lecture du nouveau CV a échoué, le serveur l'a
+// retiré et l'ancien est gardé. La page le dit jusqu'au prochain dépôt.
+const replaceFailed = ref(false);
 let timer: ReturnType<typeof setInterval> | undefined;
 
 // Mon CV : le dernier document déposé qui n'est pas un certificat de travail (il n'existe pas de type « CV »).
@@ -87,7 +90,11 @@ function follow(): void {
 async function load(): Promise<DocumentOut[]> {
   try {
     const { data } = await api.GET("/api/documents", QUIET);
-    if (Array.isArray(data)) documents.value = data;
+    if (Array.isArray(data)) {
+      const ids = new Set(data.map((d) => d.id));
+      if ((documents.value ?? []).some((d) => d.replaces_id && d.read_state === "reading" && !ids.has(d.id))) replaceFailed.value = true;
+      documents.value = data;
+    }
   } catch {
     // Hors ligne : on garde ce qu'on a, le prochain passage réessaie.
   }
@@ -126,9 +133,12 @@ async function chosen(id: number): Promise<void> {
 function deposited(doc: DocumentOut, same: boolean): void {
   replace(doc);
   documents.value = [doc, ...(documents.value ?? []).filter((d) => d.id !== doc.id)];
-  if (doc.text_status !== "ok") notice.value = null;
+  replaceFailed.value = false;
+  // Un CV qui en remplace un autre est lu tout de suite par le serveur : la carte suit la lecture.
+  if (doc.text_status !== "ok" || doc.read_state === "reading") notice.value = null;
   else if (!same) notice.value = { kind: "nouveau", id: doc.id };
   else notice.value = { kind: doc.chunk_count > 0 || doc.read_at ? "deja" : "jamais", id: doc.id };
+  follow();
 }
 
 function closeNotice(): void {
@@ -139,10 +149,11 @@ function closeNotice(): void {
 export function resetCvReading(): void {
   documents.value = null;
   notice.value = null;
+  replaceFailed.value = false;
   clearInterval(timer);
   timer = undefined;
 }
 
 export function useCvReading() {
-  return { documents, cv, notice, load, read, proposals, chosen, deposited, closeNotice, stateOf };
+  return { documents, cv, notice, replaceFailed, load, read, proposals, chosen, deposited, closeNotice, stateOf };
 }

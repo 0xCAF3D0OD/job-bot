@@ -1,6 +1,7 @@
 """Tes données (docs/65 §6) : l'export ne contient que le compte, la suppression efface tout,
 les mentions de l'exploitant sont publiques et ne se changent que par lui."""
 
+import importlib
 import io
 import json
 import zipfile
@@ -184,10 +185,16 @@ async def test_owner_cannot_delete_from_the_platform(runtime: Runtime) -> None:
 async def test_privacy_text_public_and_set_by_owner(runtime: Runtime, secured: Runtime) -> None:
     async with client(runtime) as owner:
         saved = await owner.put(
-            "/api/privacy", json={"contact": "Kevin, Lausanne. Hébergé chez moi."}
+            "/api/privacy",
+            json={
+                "responsable_traitement": " Kevin, Lausanne · kevin@exemple.ch ",
+                "contact_affiche": "aide@exemple.ch",
+            },
         )
         assert saved.json() == {
-            "contact": "Kevin, Lausanne. Hébergé chez moi.",
+            "responsable_traitement": "Kevin, Lausanne · kevin@exemple.ch",
+            "contact_affiche": "aide@exemple.ch",
+            "contact": "aide@exemple.ch",
             "guest_mailbox": False,
             "billing": False,
             "getemall": False,
@@ -195,9 +202,71 @@ async def test_privacy_text_public_and_set_by_owner(runtime: Runtime, secured: R
     await guest(secured)
     async with client(secured) as api:
         # Sans connexion : lisible.
-        assert (await api.get("/api/privacy")).json()["contact"].startswith("Kevin")
+        assert (await api.get("/api/privacy")).json()["responsable_traitement"].startswith("Kevin")
         await login(api)
-        assert (await api.put("/api/privacy", json={"contact": "autre"})).status_code == 403
+        refused = await api.put("/api/privacy", json={"responsable_traitement": "autre"})
+        assert refused.status_code == 403
+
+
+@pytest.fixture
+async def mentions(runtime: Runtime) -> AsyncIterator[Runtime]:
+    yield runtime
+    async with runtime.engine.begin() as conn:
+        await conn.execute(text("DELETE FROM platform_settings"))
+
+
+async def test_privacy_contact_falls_back_on_the_responsable(mentions: Runtime) -> None:
+    """Contact affiché vide : l'aide et les liens reprennent le responsable du traitement."""
+    async with client(mentions) as owner:
+        saved = await owner.put(
+            "/api/privacy",
+            json={"responsable_traitement": "Kevin, Lausanne", "contact_affiche": " "},
+        )
+        assert saved.json()["contact_affiche"] is None
+        assert saved.json()["contact"] == "Kevin, Lausanne"
+        # Le contact peut aussi être omis.
+        saved = await owner.put("/api/privacy", json={"responsable_traitement": "Kevin, Renens"})
+        assert saved.json()["contact"] == "Kevin, Renens"
+
+
+@pytest.mark.parametrize("body", [{"responsable_traitement": "   "}, {"contact_affiche": "aide"}])
+async def test_privacy_responsable_required(mentions: Runtime, body: dict[str, str]) -> None:
+    async with client(mentions) as owner:
+        await owner.put("/api/privacy", json={"responsable_traitement": "Kevin, Lausanne"})
+        assert (await owner.put("/api/privacy", json=body)).status_code == 422
+        # Rien n'a changé.
+        kept = (await owner.get("/api/privacy")).json()
+        assert kept["responsable_traitement"] == "Kevin, Lausanne"
+
+
+async def test_migration_copies_the_old_text_into_both_fields(mentions: Runtime) -> None:
+    """0102 : le texte unique est recopié dans les deux clés ; relancée, la copie ne change rien."""
+    migration = importlib.import_module("jobbot.db.migrations.versions.0102_responsable_traitement")
+    async with mentions.engine.begin() as conn:
+        await conn.execute(text("DELETE FROM platform_settings"))
+        await conn.execute(
+            text(
+                "INSERT INTO platform_settings (key, value) "
+                "VALUES ('privacy_contact', to_jsonb('Kevin, Renens · contact@exemple.ch'::text))"
+            )
+        )
+        for statement in migration.COPY:
+            await conn.execute(text(statement))
+    async with client(mentions) as owner:
+        copied = (await owner.get("/api/privacy")).json()
+        assert copied["responsable_traitement"] == "Kevin, Renens · contact@exemple.ch"
+        assert copied["contact_affiche"] == "Kevin, Renens · contact@exemple.ch"
+        await owner.put(
+            "/api/privacy", json={"responsable_traitement": "Kevin", "contact_affiche": "aide"}
+        )
+    async with mentions.engine.begin() as conn:
+        for statement in migration.COPY:
+            await conn.execute(text(statement))
+    async with client(mentions) as owner:
+        kept = (await owner.get("/api/privacy")).json()
+        assert (kept["responsable_traitement"], kept["contact_affiche"]) == ("Kevin", "aide")
+    async with mentions.engine.begin() as conn:
+        await conn.execute(text("DELETE FROM platform_settings"))
 
 
 async def test_debrief_in_export_and_gone_with_the_account(secured: Runtime, account: int) -> None:
