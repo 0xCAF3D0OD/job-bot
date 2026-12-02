@@ -4,10 +4,11 @@ import { computed, ref } from "vue";
 import { useTextSize, type TextSize } from "../composables/useTextSize";
 import { useTheme, type Theme } from "../composables/useTheme";
 import AppIcon from "./AppIcon.vue";
-import ChoiceMenu from "./ChoiceMenu.vue";
 import ChoicePanel from "./ChoicePanel.vue";
 import ChoiceSheet from "./ChoiceSheet.vue";
 import LanguagePanel from "./LanguagePanel.vue";
+import SegmentedControl from "./SegmentedControl.vue";
+import { radioKey } from "../radioKey";
 import { lang } from "../lang";
 import { LANGUAGES } from "../languages";
 
@@ -17,7 +18,9 @@ import { LANGUAGES } from "../languages";
 // du texte, la valeur et un chevron ; chacune ouvre son panneau à boutons radio.
 // LISEZMOI §56 du 17.11 (planches Reglages, ReglagesOrdinateur) : « Apparence » devient une ligne comme Langue et Taille
 // du texte, la valeur actuelle et un chevron, dans la même carte. Sur téléphone (`phone`), la ligne ouvre une feuille à
-// boutons radio (Clair, Sombre, Auto « Comme le téléphone ») ; sur ordinateur, un menu.
+// boutons radio (Clair, Sombre, Auto « Comme le téléphone »).
+// Planches ReglagesOrdinateur du 2.12 (décision de Kevin du 2.12, point 3) : sur ordinateur, le menu est remplacé par
+// un sélecteur « Clair / Sombre / Auto » dans la ligne, un groupe de boutons radio (role="radiogroup", flèches).
 const props = withDefaults(defineProps<{ detailed?: boolean; phone?: boolean }>(), { detailed: false, phone: false });
 const { theme, setTheme } = useTheme();
 const OPTIONS = [
@@ -74,18 +77,20 @@ const panel = ref<"" | "language" | "size" | "theme">("");
       </button>
       <div
         v-else
-        class="appearance-row choice-menu-row"
+        class="appearance-row"
         data-test="appearance-row"
       >
         <span
           id="appearance-title"
           class="rg-label"
         >Apparence</span>
-        <ChoiceMenu
+        <SegmentedControl
           v-model="model"
+          class="appearance-switch"
           label="Apparence"
-          :choices="OPTIONS"
-          test-id="appearance-menu"
+          :options="OPTIONS"
+          data-test="appearance-menu"
+          @keydown="radioKey"
         />
       </div>
       <template v-if="detailed">

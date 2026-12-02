@@ -46,7 +46,9 @@ async def api(runtime: Runtime, settings: Settings) -> AsyncIterator[AsyncClient
         await conn.execute(text("TRUNCATE criteria"))
 
 
-async def add_alert(runtime: Runtime, source: str, label: str, days_ago: int = 1) -> None:
+async def add_alert(
+    runtime: Runtime, source: str, label: str, days_ago: int = 1, parse_status: str = "parsed"
+) -> None:
     async with runtime.sessionmaker.begin() as session:
         session.add(
             Search(
@@ -56,7 +58,7 @@ async def add_alert(runtime: Runtime, source: str, label: str, days_ago: int = 1
                 subject=f"Nouvelles offres : {label}",
                 alert_label=label,
                 raw_key="emails/test.eml",
-                parse_status="parsed",
+                parse_status=parse_status,
             )
         )
 
@@ -165,12 +167,21 @@ async def test_status_and_crud(api: AsyncClient, runtime: Runtime) -> None:
         )
     assert (await api.get("/api/today")).json()["alerts_waiting"] == 1
 
+    # « Reçue, aucune offre lue » (Kevin, 2.12) : l'e-mail est arrivé, l'analyseur n'y a rien lu.
+    await add_alert(runtime, "jobup", "Ingénieur DevOps Lausanne", days_ago=2, parse_status="empty")
+    empty = (await api.get("/api/alert-searches")).json()
+    assert cell(empty, "jobup")["offers_read"] is False
+    assert (
+        next(s for s in (await api.get("/api/sites")).json() if s["slug"] == "jobup")["empty"] == 1
+    )
     await add_alert(runtime, "jobup", "Ingénieur DevOps Lausanne")
     await add_alert(runtime, "indeed", "Kubernetes")  # autre site, autres mots
     received = (await api.get("/api/alert-searches")).json()
     assert (
         cell(received, "jobup")["status"] == "received" and cell(received, "jobup")["received_at"]
     )
+    assert cell(received, "jobup")["offers_read"] is True
+    assert cell(received, "indeed")["offers_read"] is None
     assert cell(received, "indeed")["status"] == "todo"
     assert (await api.get("/api/today")).json()["alerts_waiting"] == 0
 

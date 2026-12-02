@@ -111,6 +111,8 @@ function settingsEntry(to: RouteLocationNormalized): RouteLocationRaw | true {
   if (to.query.rubrique === "compte") {
     return { path: "/reglages", query: { ...to.query, rubrique: to.query.fermer ? "donnees" : "formule" } };
   }
+  // L'Administration a sa page sur ordinateur (décision de Kevin du 02.12.2026) ; le téléphone garde la rubrique.
+  if (to.query.rubrique === "plateforme" && !globalThis.matchMedia?.(PHONE_QUERY).matches) return { path: "/administration" };
   if (to.query.rubrique) return true;
   const anchor = OLD_ANCHORS[to.hash.slice(1)];
   if (anchor) return { path: "/reglages", query: { rubrique: anchor } };
@@ -277,6 +279,9 @@ export const routes: RouteRecordRaw[] = [
   { path: "/notifications", name: "notifications", component: NotificationsView },
   // Diagnostic technique, sorti des Réglages (docs/21 §6).
   { path: "/reglages/diagnostic", name: "diagnostic", component: DiagnosticView },
+  // L'administration sur ordinateur (planches AdministrationOrdinateur*, décision de Kevin du 02.12.2026) : une page à
+  // onglets, à l'exploitant seulement ; sur téléphone, la rubrique Administration des Réglages.
+  { path: "/administration", name: "admin", component: () => import("./views/AdminView.vue") },
   // Connexion (docs/18 §1) : plein écran, son propre logo (maquette Connexion, 2026-11-05).
   { path: "/connexion", name: "login", component: LoginView, meta: { bare: true } },
   // Lien d'invitation ou de réinitialisation, transmis par l'exploitant (docs/65 §2).
@@ -372,6 +377,11 @@ router.beforeEach(async (to, from) => {
   if (to.name === "diagnostic" && loggedIn.value && me.value?.auth_enabled && !me.value.is_owner) {
     return { path: "/compte" };
   }
+  // L'Administration, à l'exploitant seulement ; sur téléphone, sa rubrique des Réglages.
+  if (to.name === "admin" && loggedIn.value) {
+    if (globalThis.matchMedia?.(PHONE_QUERY).matches) return { path: "/reglages", query: { rubrique: "plateforme" } };
+    if (me.value?.auth_enabled && !me.value.is_owner) return { path: "/aujourdhui" };
+  }
   // Les Réglages, à chaque passage, même quand seule la rubrique change (un ancien lien dans la page).
   if (to.name === "settings" && loggedIn.value) {
     const next = settingsEntry(to);
@@ -401,6 +411,7 @@ const PAGE_TITLES: Record<string, string> = {
   profile: "Profil",
   settings: "Réglages",
   diagnostic: "État du service",
+  admin: "Administration",
   login: "Connexion",
   forgot: "Mot de passe oublié",
   "new-password": "Nouveau mot de passe",
@@ -408,7 +419,7 @@ const PAGE_TITLES: Record<string, string> = {
   access: "Accès",
   signup: "Demander un compte",
   discover: "La plateforme",
-  privacy: "Données personnelles",
+  privacy: "Protection des données",
   accessibility: "Accessibilité",
   terms: "Conditions d’utilisation",
   about: "À propos",

@@ -144,4 +144,15 @@ describe("Accueil du téléphone après l’alerte des premiers pas (Kevin, 2.12
     expect(wrapper.find("[data-test=finish-welcome]").exists()).toBe(false);
     useAuth().me.value = null;
   });
+
+  it("accueil remis à plus tard avant l’alerte : « Premiers pas » sert à reprendre ; fermée, « Terminer mon accueil » reste", async () => {
+    useAuth().me.value = { authenticated: true, username: "lea", setup_needed: false, auth_enabled: true, welcome: "postponed" } as never;
+    let wrapper = await mountView(day({ has_offers: false, first_steps: steps(false) }));
+    expect(wrapper.text()).toContain("Premiers pas");
+    expect(wrapper.find("[data-test=finish-welcome]").exists()).toBe(false);
+    wrapper.unmount();
+    wrapper = await mountView(day({ has_offers: false, first_steps: steps(false), first_steps_dismissed: true }));
+    expect(wrapper.find("[data-test=finish-welcome]").exists()).toBe(true);
+    useAuth().me.value = null;
+  });
 });

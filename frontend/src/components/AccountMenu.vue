@@ -14,9 +14,12 @@ import { useTheme, type Theme } from "../composables/useTheme";
 import AppIcon from "./AppIcon.vue";
 import ProfileImage from "./ProfileImage.vue";
 import SidePanel from "./SidePanel.vue";
+import { radioKey } from "../radioKey";
 
-// Le menu « Apparence » (§56) ne se charge qu’à l’ouverture du panneau : il ne pèse pas sur le premier écran.
-const ChoiceMenu = defineAsyncComponent(() => import("./ChoiceMenu.vue"));
+// Le sélecteur « Apparence » ne se charge qu’à l’ouverture du panneau : il ne pèse pas sur le premier écran.
+// LISEZMOI du lot 2 du 2.12, §3 (décision de Kevin du 2.12, point 3) : « Clair / Sombre / Auto » dans la ligne, le
+// composant de ReglagesOrdinateur, appliqué au panneau « Mon compte » ; il remplace le menu.
+const SegmentedControl = defineAsyncComponent(() => import("./SegmentedControl.vue"));
 
 // Le panneau du compte (maquette du 8 novembre, docs/143, D24 ; remplace le menu « Compte, Se déconnecter » de
 // docs/89) : l'image choisie, en haut à droite de l'ordinateur, ouvre un panneau latéral non modal de 420 px.
@@ -190,15 +193,17 @@ watch(
         <h3 class="panel-eyebrow">
           Affichage
         </h3>
-        <!-- LISEZMOI §56 du 17.11 : « Apparence » et sa valeur, qui ouvre un menu (Clair, Sombre, Auto). -->
+        <!-- Lot 2 du 2.12, §3 : « Apparence » et le sélecteur Clair, Sombre, Auto dans la ligne (radiogroup). -->
         <div class="panel-row panel-row-static">
           <AppIcon name="moon" />
           <span class="panel-row-text panel-row-title">Apparence</span>
-          <ChoiceMenu
+          <SegmentedControl
             v-model="themeModel"
+            class="appearance-switch"
             label="Apparence"
-            :choices="THEMES"
-            test-id="account-theme"
+            :options="THEMES"
+            data-test="account-theme"
+            @keydown="radioKey"
           />
         </div>
         <h3 class="panel-eyebrow">

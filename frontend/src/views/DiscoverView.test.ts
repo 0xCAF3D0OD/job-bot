@@ -20,7 +20,7 @@ describe("La plateforme, en parcours (docs/67)", () => {
   });
 
   it("propose la démo quand son adresse est réglée, mais pas dans la démo elle-même (docs/72)", async () => {
-    const me = { authenticated: false, username: null, setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done" as const, demo: false, demo_url: "https://demo.exemple.ch" };
+    const me = { authenticated: false, username: null, setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done" as const, orp_followed: true, demo: false, demo_url: "https://demo.exemple.ch" };
     useAuth().me.value = me;
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/:any(.*)*", component: { template: "<div />" } }] });
     await router.push("/la-plateforme");

@@ -20,6 +20,7 @@ withDefaults(
     error?: string;
     // Une erreur dite ailleurs (sous le formulaire) : la pilule est seulement marquée.
     invalid?: boolean;
+    plain?: boolean;
   }>(),
   { title: "", min: undefined, max: "", optional: false, error: "", invalid: false },
 );
@@ -72,6 +73,7 @@ defineExpose({ focus });
         :date-label="label"
         :with-time="false"
         :compact="phone"
+        :plain="plain"
         :aria-invalid="error || invalid ? 'true' : undefined"
         @open="open = true"
       />

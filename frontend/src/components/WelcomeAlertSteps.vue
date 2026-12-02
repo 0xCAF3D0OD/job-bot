@@ -322,8 +322,8 @@ defineExpose({ step, previous });
           >
             <AppIcon name="info" />Toujours rien ? Vérifie que l’adresse est bien collée dans jobup.
           </p>
-          <!-- L'attente du code (planche Pile3Expire, état « attente », 2.12) : rien à l'écran, un message pour les
-               lecteurs d'écran. -->
+          <!-- L’attente du code (planche Pile3Expire, état « attente », 2.12) : rien à l’écran, un message pour les
+               lecteurs d’écran. -->
           <span
             v-if="!got && !expired"
             class="visually-hidden"

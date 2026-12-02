@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { useRoute } from "vue-router";
+import { computed, watchEffect } from "vue";
+import { useRoute, useRouter } from "vue-router";
 
 import BilanPhoneHome from "../components/BilanPhoneHome.vue";
 import KeptRouterView from "../components/KeptRouterView.vue";
 import PageHero from "../components/PageHero.vue";
 import FolderTabs, { type FolderTab } from "../components/FolderTabs.vue";
+import { useAuth } from "../composables/useAuth";
 import { usePhone } from "../composables/usePhone";
 import type { BilanTab } from "../router";
 
@@ -13,14 +14,22 @@ import type { BilanTab } from "../router";
 // améliorer ? ». Trois sous-onglets, sur téléphone et sur ordinateur (docs/139 étape 8 ; B1 et B2, Kevin,
 // 2026-11-04) : ORP, Résultats, Formations, en onglets « dossier » depuis le 17.11 (§47).
 const route = useRoute();
+const router = useRouter();
 const { phone } = usePhone();
+const { me } = useAuth();
 const tab = computed<BilanTab>(() => (route.meta.tab as BilanTab | undefined) ?? "orp");
+// Sans ORP (Kevin, 1.12, bug 21 de l'audit) : pas d'onglet ORP ; le Bilan s'ouvre sur les Résultats (sur téléphone,
+// l'accueil en feuilles reste, sans la feuille ORP).
+const orp = computed(() => me.value?.orp_followed !== false);
 
 // Sur téléphone, /bilan est l'accueil en feuilles empilées (§52 du 17.11, planche BilanAccueil) ; le détail ORP,
 // ouvert par sa feuille, est /bilan?vue=orp (ou un mois, ?orp=…, ou le mois déplié, ?tout=1).
 const home = computed(() => phone.value && tab.value === "orp" && !route.query.vue && !route.query.orp && !route.query.tout);
+watchEffect(() => {
+  if (!orp.value && tab.value === "orp" && !(phone.value && home.value)) void router.replace("/bilan/resultats");
+});
 const segments = computed<FolderTab[]>(() => [
-  { value: "orp", label: "ORP", to: phone.value ? { path: "/bilan", query: { vue: "orp" } } : "/bilan", test: "bilan-tab-orp" },
+  ...(orp.value ? [{ value: "orp", label: "ORP", to: phone.value ? { path: "/bilan", query: { vue: "orp" } } : "/bilan", test: "bilan-tab-orp" }] : []),
   // Le mois choisi dans les Résultats suit le lien de l'onglet.
   {
     value: "resultats",

@@ -265,18 +265,19 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     for (let i = 0; i < 2; i++) await click(wrapper, "welcome-continue");
     expect(question(wrapper)).toBe("Étape 6 sur 7");
     const languages = wrapper.get("[data-test=languages]");
-    // Anglais B1 : « Intermédiaire (B1-B2) » attend sa planche (Kevin, 1.12, 17 h) ; la ligne reste « Non renseigné ».
-    expect(languages.findAll("b").map((b) => b.text())).toEqual(["Français", "Allemand", "Portugais", "Italien", "Anglais"]);
+    // Anglais B1 : « Intermédiaire (B1-B2) », revenu avec la planche PremiersPas6Langues (lot 4 du 2.12).
+    expect(languages.findAll("b").map((b) => b.text())).toEqual(["Français", "Allemand", "Anglais", "Portugais", "Italien"]);
     expect(wrapper.text()).toContain("Depuis ton CV");
     const level = (name: string) => (languages.get(`[data-test=level-${name}]`).element as HTMLSelectElement).value;
-    expect(["francais", "allemand", "anglais", "portugais", "italien"].map(level)).toEqual(["native", "notions", "unknown", "native", "unknown"]);
-    expect(languages.text()).not.toContain("Intermédiaire");
+    expect(["francais", "allemand", "anglais", "portugais", "italien"].map(level)).toEqual(["native", "notions", "intermediate", "native", "unknown"]);
+    expect(languages.text()).toContain("Intermédiaire (B1-B2)");
+    expect(languages.text()).toContain("Notions (A1-A2)");
     await toOffers(wrapper);
     expect(calls("/api/criteria").at(-1)).toMatchObject({
-      language_levels: { francais: "native", allemand: "notions", italien: "unknown", anglais: "unknown", portugais: "native" },
+      language_levels: { francais: "native", allemand: "notions", italien: "unknown", anglais: "intermediate", portugais: "native" },
     });
     expect(wrapper.find("[data-test=welcome-defaults]").text()).toContain(
-      "Langues : français, portugais, allemand (notions)",
+      "Langues : français, portugais, anglais (B1-B2), allemand (notions)",
     );
   });
 
@@ -825,7 +826,8 @@ describe("premiers pas sur ordinateur (MODIFICATIONS_9 §5, OnboardingOrdinateur
     expect(wrapper.get("[data-test=target]").text()).toBe("11");
     await toOffers(wrapper, "welcome-criteria");
     expect(wrapper.get("[data-test=welcome-offers-title]").text()).toBe("1 offre pour toi");
-    expect(wrapper.get("[data-test=welcome-offer]").text()).toContain("Très proche · 88");
+    // Lot 5 du 02.12 (OnboardingOrdinateurEtape3) : la note passe dans la tuile de 48 px, le mot n'est plus écrit.
+    expect(wrapper.get("[data-test=welcome-offer] [data-test=score]").attributes("aria-label")).toBe("Note : 88 sur 100");
     await click(wrapper, "welcome-keep");
     await flushPromises();
     expect(PATCH).toHaveBeenCalledWith("/api/offers/{offer_id}/status", { params: { path: { offer_id: 7 } }, body: { status: "preparing" } });

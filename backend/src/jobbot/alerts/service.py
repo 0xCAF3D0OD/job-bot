@@ -21,6 +21,7 @@ from jobbot.db.models import (
     AlertSetup,
     Offer,
     OfferStatus,
+    ParseStatus,
     Search,
     Setting,
     Site,
@@ -172,29 +173,72 @@ async def propose(session: AsyncSession) -> None:
     """Les recherches proposées suivent les postes et les lieux tant qu'aucune alerte n'existe
     (Kevin, 1.12, bug 9) : à chaque changement, celles que jobA1 avait proposées et que la
     personne n'a ni modifiées ni retirées sont remplacées. Une recherche qu'elle a ajoutée ou
-    modifiée reste. Dès qu'une alerte existe, plus rien ne change ici."""
+    modifiée reste. Dès qu'une alerte existe, plus rien ne change ici : l'encart « Tes critères
+    ont changé » le dit, et « Mettre à jour » applique la même règle (`update_searches`)."""
     saved = await session.scalar(select(Setting.value).where(Setting.key == PROPOSED_KEY))
     if saved is not None and await alert_exists(session):
         return
     wanted = await _wanted(session)
     if isinstance(saved, dict) and saved.get("pairs") == [list(p) for p in wanted]:
         return
+    await _replace_proposed(session, saved, wanted, keep=set())
+
+
+async def criteria_changed(session: AsyncSession) -> bool:
+    """« Tes critères ont changé, pas encore tes alertes. » (bug 9, planches AlertesTelCriteres
+    et AlertesOrdinateurCriteres) : une alerte existe, et les postes ou les lieux ne donnent plus
+    les recherches proposées la dernière fois."""
+    saved = await session.scalar(select(Setting.value).where(Setting.key == PROPOSED_KEY))
+    if not isinstance(saved, dict) or not await alert_exists(session):
+        return False
+    return bool(saved.get("pairs") != [list(p) for p in await _wanted(session)])
+
+
+async def update_searches(session: AsyncSession) -> None:
+    """« Mettre à jour » (bug 9, accord de Kevin du 2.12) : exactement la règle d'avant la première
+    alerte (`propose`), sans autre combinaison de poste et de lieu. Une recherche dont l'alerte est déjà
+    créée ou reçue sur un site n'est jamais effacée ; une ajoutée ou modifiée par la personne
+    reste."""
+    saved = await session.scalar(select(Setting.value).where(Setting.key == PROPOSED_KEY))
+    # Ancien réglage (proposé une seule fois) : on ne sait pas lesquelles venaient de jobA1,
+    # aucune n'est retirée.
+    if not isinstance(saved, dict):
+        saved = {"pairs": [], "ids": []}
+    wanted = await _wanted(session)
+    sites = list(await session.scalars(select(Site).where(followed())))
+    keep: set[int] = set()
+    for search in await session.scalars(
+        select(AlertSearch).where(AlertSearch.removed_at.is_(None))
+    ):
+        if any(cell.status != "todo" for cell in await cells(session, search, sites)):
+            keep.add(search.id)
+    await _replace_proposed(session, saved, wanted, keep=keep)
+
+
+async def _replace_proposed(
+    session: AsyncSession, saved: object, wanted: list[tuple[str, str | None]], *, keep: set[int]
+) -> None:
+    """Les recherches proposées la dernière fois et restées telles quelles laissent la place
+    aux nouvelles ; celles de `keep` (une alerte s'y rattache) restent."""
     current = list(
         await session.scalars(
             select(AlertSearch).where(AlertSearch.removed_at.is_(None)).order_by(AlertSearch.id)
         )
     )
+    kept_ids: list[int] = []
     if isinstance(saved, dict):
         # Les recherches proposées la dernière fois, restées telles quelles.
         proposed = {(p[0], p[1]) for p in saved.get("pairs") or []}
         ids = set(saved.get("ids") or [])
-        stale = [s for s in current if s.id in ids and (s.terms, s.location) in proposed]
+        ours = [s for s in current if s.id in ids and (s.terms, s.location) in proposed]
+        kept_ids = [s.id for s in ours if s.id in keep]
+        stale = [s for s in ours if s.id not in keep]
     else:
         # Ancien réglage (True, proposé une seule fois) et aucune alerte : on ne sait pas
         # lesquelles venaient de jobA1, toutes l'étaient avant la première alerte.
-        stale = current if saved is not None else []
+        stale = [s for s in current if s.id not in keep] if saved is not None else []
     # Toutes les proposées repartent, pour que l'ordre suive celui des postes (le premier poste
-    # donne la première recherche) ; aucune alerte n'existe encore, rien ne s'y rattache.
+    # donne la première recherche) ; aucune alerte ne s'y rattache.
     for search in stale:
         await session.delete(search)
     present = {(s.terms, s.location) for s in current if s not in stale}
@@ -205,7 +249,7 @@ async def propose(session: AsyncSession) -> None:
             session.add(search)
             added.append(search)
     await session.flush()
-    value = {"pairs": [list(p) for p in wanted], "ids": [s.id for s in added]}
+    value = {"pairs": [list(p) for p in wanted], "ids": kept_ids + [s.id for s in added]}
     statement = insert(Setting).values(key=PROPOSED_KEY, value=value)
     await session.execute(
         statement.on_conflict_do_update(
@@ -221,6 +265,10 @@ class Cell:
     status: str  # received | created | pending | todo
     received_at: datetime | None
     created_at: datetime | None
+    # « Reçue, aucune offre lue » (Kevin, 2.12) : les e-mails de cette alerte sont arrivés, mais
+    # aucun n'a donné d'offre (format inconnu de l'analyseur). None : rien reçu. L'écran garde
+    # son affichage en attendant la planche.
+    offers_read: bool | None = None
 
 
 def _received(searches: list[Search], site: str, terms: str) -> datetime | None:
@@ -230,6 +278,19 @@ def _received(searches: list[Search], site: str, terms: str) -> datetime | None:
         if row.source == site and _matches(terms, row.alert_label, row.subject):
             latest = max(latest, row.received_at) if latest else row.received_at
     return latest
+
+
+def _offers_read(searches: list[Search], site: str, terms: str) -> bool | None:
+    """Une alerte de ce site pour ces mots a-t-elle donné au moins une offre ? None : aucune
+    alerte reçue."""
+    matching = [
+        row
+        for row in searches
+        if row.source == site and _matches(terms, row.alert_label, row.subject)
+    ]
+    if not matching:
+        return None
+    return any(row.parse_status == ParseStatus.PARSED for row in matching)
 
 
 def _matches(terms: str, label: str | None, subject: str | None) -> bool:
@@ -281,6 +342,7 @@ async def cells(session: AsyncSession, search: AlertSearch, sites: list[Site]) -
                 status,
                 received,
                 created,
+                _offers_read(journal, site.slug, search.terms),
             )
         )
     return found

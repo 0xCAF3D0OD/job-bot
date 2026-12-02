@@ -9702,6 +9702,28 @@
         }
       }
     },
+    "/api/alert-searches/update-searches": {
+      "post": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "Update Searches",
+        "description": "« Mettre à jour » (bug 9) : les recherches proposées suivent de nouveau les postes et les\nlieux, avec la règle d'avant la première alerte. Une alerte déjà créée n'est jamais effacée.",
+        "operationId": "updateAlertSearchesFromCriteria",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertsPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/alert-searches": {
       "get": {
         "tags": [
@@ -11832,6 +11854,17 @@
             ],
             "title": "Created At"
           },
+          "offers_read": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offers Read"
+          },
           "remote_url": {
             "anyOf": [
               {
@@ -12077,6 +12110,11 @@
           "guest_mailbox": {
             "type": "boolean",
             "title": "Guest Mailbox",
+            "default": false
+          },
+          "criteria_changed": {
+            "type": "boolean",
+            "title": "Criteria Changed",
             "default": false
           }
         },
@@ -21630,6 +21668,11 @@
             "title": "Welcome",
             "default": "done"
           },
+          "orp_followed": {
+            "type": "boolean",
+            "title": "Orp Followed",
+            "default": true
+          },
           "demo": {
             "type": "boolean",
             "title": "Demo",
@@ -25988,6 +26031,17 @@
             "title": "Off Topic Count",
             "default": 0
           },
+          "announced_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Announced Count"
+          },
           "collected_at": {
             "type": "string",
             "format": "date-time",
@@ -26793,6 +26847,17 @@
             "title": "Off Topic Count",
             "default": 0
           },
+          "announced_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Announced Count"
+          },
           "collected_at": {
             "type": "string",
             "format": "date-time",
@@ -27561,6 +27626,11 @@
           "unrecognized": {
             "type": "integer",
             "title": "Unrecognized"
+          },
+          "empty": {
+            "type": "integer",
+            "title": "Empty",
+            "default": 0
           }
         },
         "type": "object",
@@ -28196,6 +28266,11 @@
                 "type": "null"
               }
             ]
+          },
+          "orp_followed": {
+            "type": "boolean",
+            "title": "Orp Followed",
+            "default": true
           }
         },
         "type": "object",

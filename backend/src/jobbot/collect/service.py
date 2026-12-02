@@ -7,7 +7,7 @@ qu'une fois à une alerte. Relancer la collecte ne crée donc aucun doublon.
 import asyncio
 import hashlib
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from typing import Protocol
@@ -16,7 +16,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from jobbot import accounts
+from jobbot import accounts, platform
 from jobbot.alerts import service as alert_service
 from jobbot.collect import topic
 from jobbot.core.filter import canton_of
@@ -35,6 +35,7 @@ from jobbot.db.models import (
     Search,
     SiteReader,
     Source,
+    received_alert,
 )
 from jobbot.llm import alert as alert_llm
 from jobbot.log import get_logger
@@ -68,7 +69,13 @@ class Mailbox(Protocol):
 class GuestMailbox(Mailbox, Protocol):
     """La boîte des invités (docs/113) : lue comme l'autre, puis vidée de ce qui est copié."""
 
-    def clean(self, *, known: Callable[[set[str]], set[str]], before: date) -> int: ...
+    def clean(
+        self,
+        *,
+        known: Callable[[set[str]], set[str]],
+        before: date,
+        rejected: Collection[int] = (),
+    ) -> int: ...
 
 
 MailboxFactory = Callable[[Settings], Mailbox]
@@ -87,6 +94,9 @@ class CollectResult:
     accounts: set[int] = field(default_factory=set)
     # E-mails adressés à un code inconnu (compte supprimé) : pas rangés.
     unrouted: int = 0
+    # Boîte des invités : les e-mails sans code connu, retirés de la boîte à la fin de la
+    # collecte (décision de Kevin du 2.12, adresse sans « + » et catch-all).
+    rejected_uids: list[int] = field(default_factory=list)
     # Codes de vérification reçus (docs/112) : le relevé rapide s'arrête au premier.
     codes: int = 0
     # Les comptes qui ont reçu un code : le relevé rapide d'un compte s'arrête au sien.
@@ -312,6 +322,7 @@ async def ingest_email(
                 error=error,
                 results_count=len(offers),
                 off_topic_count=len(alert.offers) - len(offers),
+                announced_count=alert.announced,
                 job_run_id=run_id,
                 confirm_url=confirm,
                 confirmed_at=confirmed_at,
@@ -401,9 +412,30 @@ async def _warn_filter(runtime: Runtime) -> None:
     log.info("gmail_filter_warning")
 
 
-# Les e-mails sans compte (adresse inconnue, compte supprimé) quittent la boîte des invités
-# au bout de 7 jours (docs/113).
+# Les e-mails d'un compte suspendu quittent la boîte des invités au bout de 7 jours (docs/113).
 GUEST_UNROUTED_KEPT = timedelta(days=7)
+# Ceux qui ne correspondent à aucun code (catch-all de joba1.ch, décision de Kevin du 2.12) :
+# retirés de la boîte dès la collecte, sans copie ni journal de leur contenu. Seul le nombre
+# par jour est gardé, 30 jours.
+REJECTED_KEY = "guest_rejected_daily"
+REJECTED_KEPT_DAYS = 30
+
+
+async def _count_rejected(runtime: Runtime, count: int) -> None:
+    """Ajoute `count` au compteur du jour : une date et un nombre, rien d'autre."""
+    if not count:
+        return
+    today = datetime.now(UTC).date()
+    oldest = today - timedelta(days=REJECTED_KEPT_DAYS - 1)
+    async with runtime.sessionmaker.begin() as session:
+        value = await platform.get(session, REJECTED_KEY, {})
+        days = {
+            day: int(n)
+            for day, n in (value.items() if isinstance(value, dict) else [])
+            if isinstance(n, int) and day >= oldest.isoformat()
+        }
+        days[today.isoformat()] = days.get(today.isoformat(), 0) + count
+        await platform.put(session, REJECTED_KEY, days)
 
 
 async def collect(
@@ -428,7 +460,8 @@ async def collect(
         guest = guest_mailbox_factory(settings)
         try:
             await _collect_box(runtime, guest, run_id, result, guest=True)
-            await _clean_guest_box(runtime, guest)
+            await _clean_guest_box(runtime, guest, result.rejected_uids)
+            await _count_rejected(runtime, len(result.rejected_uids))
         except MailboxError as exc:
             result.errors.append(exc)
             # Ni adresse ni code : le type d'erreur seulement.
@@ -484,6 +517,9 @@ async def _collect_box(
         if account is None or account not in active:
             # Code inconnu (compte supprimé) ou compte suspendu : l'e-mail n'est pas rangé.
             result.unrouted += 1
+            # Aucun code connu, dans la boîte des invités : rejeté, retiré de la boîte.
+            if guest and account is None:
+                result.rejected_uids.append(fetched.uid)
             log.info("email_not_routed", suspended=account is not None, guest_box=guest)
             continue
         with accounts.use(account):
@@ -506,9 +542,12 @@ async def _collect_box(
     )
 
 
-async def _clean_guest_box(runtime: Runtime, mailbox: GuestMailbox) -> None:
-    """Vide la boîte des invités de ce qui est déjà copié dans un compte, et des e-mails sans
-    compte de plus de 7 jours : personne n'a de raison de les y lire (docs/113)."""
+async def _clean_guest_box(
+    runtime: Runtime, mailbox: GuestMailbox, rejected: Collection[int] = ()
+) -> None:
+    """Vide la boîte des invités de ce qui est déjà copié dans un compte, des e-mails sans
+    code connu (`rejected`, tout de suite) et de ceux d'un compte suspendu de plus de 7 jours :
+    personne n'a de raison de les y lire (docs/113)."""
     loop = asyncio.get_running_loop()
 
     def known(ids: set[str]) -> set[str]:
@@ -516,7 +555,9 @@ async def _clean_guest_box(runtime: Runtime, mailbox: GuestMailbox) -> None:
 
     before = (datetime.now(UTC) - GUEST_UNROUTED_KEPT).date()
     try:
-        removed = await asyncio.to_thread(mailbox.clean, known=known, before=before)
+        removed = await asyncio.to_thread(
+            mailbox.clean, known=known, before=before, rejected=rejected
+        )
     except MailboxError as exc:
         IMAP_ERRORS.labels(kind=exc.kind).inc()
         raise
@@ -529,6 +570,10 @@ class ReparseResult:
     updated: int = 0
     new_offers: int = 0
     missing_raw: int = 0
+    # Les offres trouvées dans les alertes relues, et parmi elles celles déjà présentes dans le
+    # compte (comptées aussi à blanc, sans rien écrire).
+    found: int = 0
+    already: int = 0
 
 
 async def reparse(
@@ -536,6 +581,7 @@ async def reparse(
     *,
     source: str | None = None,
     parse_status: ParseStatus | None = None,
+    dry_run: bool = False,
 ) -> ReparseResult:
     """Réanalyse les copies brutes stockées, sans retourner dans la boîte.
 
@@ -576,19 +622,30 @@ async def reparse(
             unchanged = version == search.parser_version and status == search.parse_status
             if unchanged or (version is None and status == ParseStatus.UNRECOGNIZED):
                 continue
+            result.updated += 1
+            result.found += len(alert.offers)
+            if dry_run:
+                # Rien n'est écrit : l'alerte n'a pas été touchée ; on compte seulement les offres
+                # déjà présentes (Kevin, 2.12 : des chiffres, ni objet ni titre).
+                for found in alert.offers:
+                    norm = normalize_offer(found.title, found.company, found.location)
+                    if await _find_offer(session, new_source, found, norm.fingerprint) is not None:
+                        result.already += 1
+                continue
             search.source = new_source
             search.parse_status = status
             search.parser_version = version
             search.alert_label = alert.alert_label
             search.error = error
             search.results_count = len(alert.offers)
+            search.announced_count = alert.announced
             # Relue avec des offres : c'était une alerte, pas un message du site (docs/112).
             if alert.offers and search.kind == "message":
                 search.kind = None
             created = await ingest_offers(session, search, new_source, alert.offers)
             search.new_offers_count += created
-            result.updated += 1
             result.new_offers += created
+            result.already += len(alert.offers) - created
     log.info(
         "reparse_finished",
         examined=result.examined,
@@ -597,6 +654,54 @@ async def reparse(
         missing_raw=result.missing_raw,
     )
     return result
+
+
+async def reparse_all(
+    runtime: Runtime,
+    *,
+    source: str | None = None,
+    parse_status: ParseStatus | None = None,
+    dry_run: bool = False,
+) -> dict[int, ReparseResult]:
+    """`reparse` dans chaque compte actif : chaque e-mail est rangé dans le compte de son
+    adresse (docs/65 §3), et la base ne montre à un compte que ses alertes. Renvoie le résultat
+    de chaque compte, par son numéro."""
+    async with runtime.sessionmaker() as session:
+        account_ids = await accounts.account_ids(session)
+    results: dict[int, ReparseResult] = {}
+    for account in account_ids:
+        with accounts.use(account):
+            results[account] = await reparse(
+                runtime, source=source, parse_status=parse_status, dry_run=dry_run
+            )
+    return results
+
+
+async def empty_alerts(runtime: Runtime, days: int = 14) -> dict[int, dict[str, int]]:
+    """Les alertes reçues sans aucune offre lue (Kevin, 2.12 : « Reçue, aucune offre lue »), par
+    compte puis par site, sur `days` jours. Des chiffres seulement. Chaque compte est lu sous sa
+    propre séparation (C-3, C-6) : aucun accès propriétaire, aucune migration."""
+    since = datetime.now(UTC) - timedelta(days=days)
+    async with runtime.sessionmaker() as session:
+        account_ids = await accounts.account_ids(session)
+    counts: dict[int, dict[str, int]] = {}
+    for account in account_ids:
+        with accounts.use(account):
+            async with runtime.sessionmaker() as session:
+                rows = (
+                    await session.execute(
+                        select(Search.source, func.count())
+                        .where(
+                            received_alert(),
+                            Search.parse_status != ParseStatus.PARSED,
+                            Search.received_at >= since,
+                        )
+                        .group_by(Search.source)
+                    )
+                ).all()
+        if rows:
+            counts[account] = {source: int(count) for source, count in rows}
+    return counts
 
 
 def _point(location: str | None) -> dict[str, float | None]:

@@ -897,3 +897,18 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.683 | Mois ORP : « Objectif atteint » au lieu de « Objectif du mois atteint » (Bilan › ORP, Bilan du téléphone) | livrée |
 | 1.6.684 | Les captures d'une PR s'affichent en images dans un commentaire « Captures de la PR », tenu à jour à chaque envoi | livrée |
 | 1.6.685 | Retrait de l'ancien anneau de la note (ScoreRing et ses styles) : le carré l'a remplacé partout ; CSS commun allégé d'environ 300 octets. | livrée |
+| 1.6.686 | L'accord avant la première dictée devient un encart doux dans la zone de saisie, avec « Annuler » puis « Dicter » (planches AssistantDictee du 2.12) | livrée |
+| 1.6.687 | Les vraies « Job Alerte » de jobup sont lues : leurs offres arrivent, et « jobbot reparse » relit les alertes de tous les comptes | livrée |
+| 1.6.688 | Sans suivi ORP, Aujourd'hui, Bilan et Tes droits n'affichent plus rien de l'ORP, et le profil montre « Suivi ORP : Pas inscrit » ou « Inscrit · 10 recherches par mois ». | livrée |
+| 1.6.689 | Tuiles de score : une seule échelle (75 et + vert, 50 à 74 orange, moins de 50 gris) lue dans des jetons dédiés, fond vert sombre #1F3A2C (lot 5 du 02.12) ; paquet du lot 5 rangé dans docs/maquette/2026-12-02/. | livrée |
+| 1.6.690 | Réglages sur ordinateur : l’Apparence se choisit dans la ligne, « Clair / Sombre / Auto » (planche ReglagesOrdinateur du 2.12) | livrée |
+| 1.6.691 | La page Administration sur ordinateur, avec ses onglets Comptes, Invitations, Suivi et Plateforme | livrée |
+| 1.6.692 | Les niveaux de langue affichent leur équivalent européen, et « Intermédiaire (B1-B2) » revient dans la liste. | livrée |
+| 1.6.693 | L'alerte jobup garde le nombre d'offres annoncé ; « jobbot reparse » montre d'abord un essai chiffré par compte et n'écrit qu'avec une sauvegarde de moins de 24 h ; « jobbot alertes-sans-offre » compte les alertes reçues sans offre lue | livrée |
+| 1.6.694 | Téléphone : plus de pied de page ; « Protection des données » et « À propos de jobA1 » dans Compte, page À propos en cartes avec Conditions, Accessibilité et Version ; « Données personnelles » devient « Protection des données » | livrée |
+| 1.6.695 | Bilan › ORP sur téléphone : « Exporter » et « + Ajouter une recherche » sous la carte du mois ; un mois ancien pas encore remis montre l'encart orange « Pas encore remis à l'ORP » (« Déjà remis » lance le compte à rebours) ; « + Ajouter une recherche » ouvre une feuille courte (Entreprise, Poste, « Envoyée le »). | livrée |
+| 1.6.696 | Premiers pas sur ordinateur, dernière étape : les 3 offres dans une seule carte, la note en tuile de 48 px, « Les suivantes arrivent… » en dernière ligne (OnboardingOrdinateurEtape3, lot 5 du 02.12) | livrée |
+| 1.6.697 | Remplacer un CV demande d'abord confirmation : une feuille sur téléphone, une fenêtre sur ordinateur, avec le nom du nouveau fichier. | livrée |
+| 1.6.698 | Alertes : adresse d'invité sans « + » (nom-code@joba1.ch), pour Indeed ; tout e-mail sans code connu est retiré de la boîte des invités, seul un compteur par jour reste | livrée, pas encore activée : catch-all Infomaniak puis JOBBOT_ALERT_DOMAIN=joba1.ch, après confirmation de Kevin |
+| 1.6.699 | Premiers pas sur ordinateur : l'en-tête montre les étapes en points reliés, un seul composant pour tous les écrans ; le profil affiche « Étape 1 sur 4 » | livrée |
+| 1.6.700 | Quand les critères changent après une première alerte, la page Alertes le dit et « Mettre à jour » refait les recherches proposées sans toucher aux alertes créées. | livrée |

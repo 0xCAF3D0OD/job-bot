@@ -409,3 +409,26 @@ describe("Alertes, depuis la recherche globale (série du 27.10, point 2)", () =
     }
   });
 });
+
+describe("Alertes, critères changés (bug 9, AlertesOrdinateurCriteres et AlertesTelCriteres du 2.12)", () => {
+  const received = () => page([search(1, [cell("jobup", { status: "received", received_at: new Date(Date.now() - DAY).toISOString() }), cell("linkedin")])]);
+
+  it("l'encart orange et « Mettre à jour les alertes » ; il disparaît une fois les alertes à jour", async () => {
+    const after = received();
+    POST.mockResolvedValue({ data: after });
+    const wrapper = await mountView({ ...received(), criteria_changed: true });
+    const box = wrapper.find("[data-test=alerts-criteria]");
+    expect(box.attributes("role")).toBe("status");
+    expect(box.text()).toContain("Tes critères ont changé, pas encore tes alertes.");
+    expect(wrapper.find("[data-test=alerts-criteria-update]").text()).toBe("Mettre à jour les alertes");
+    await wrapper.find("[data-test=alerts-criteria-update]").trigger("click");
+    await flushPromises();
+    expect(POST).toHaveBeenCalledWith("/api/alert-searches/update-searches");
+    expect(wrapper.find("[data-test=alerts-criteria]").exists()).toBe(false);
+  });
+
+  it("pas d'encart quand les critères n'ont pas changé", async () => {
+    const wrapper = await mountView(received());
+    expect(wrapper.find("[data-test=alerts-criteria]").exists()).toBe(false);
+  });
+});

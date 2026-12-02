@@ -476,6 +476,7 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
 <template>
   <HomePhone
     v-if="phone && today"
+    :no-orp="today.orp_followed === false"
     :name="firstName || null"
     :first-day="starting"
     :month="today.month"
@@ -494,10 +495,11 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
     :reminder="reminder"
     @orp-check="markOrp"
   >
-    <!-- Les premiers pas et l'accueil reporté restent en tête tant qu'ils existent (A9). Pile de l'alerte en cours :
-         « Reprendre · étape N sur 3 » suffit, la carte ferait doublon (Kevin, 2.12.2026, AccueilReprendreAlerte). -->
+    <!-- Les premiers pas et l'accueil reporté restent en tête tant qu'ils existent (A9). « Premiers pas » affichés : c'est
+         elle qui sert à reprendre, « Terminer mon accueil » ferait doublon (Kevin, 2.12.2026). Sans elle (fermée), la carte
+         reste, en attendant sa planche. -->
     <RouterLink
-      v-if="me?.welcome === 'postponed' && !today?.first_steps_alert_step"
+      v-if="me?.welcome === 'postponed' && !starting"
       to="/bienvenue"
       class="notice today-welcome"
       data-test="finish-welcome"
@@ -645,9 +647,9 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
         />
       </section>
 
-      <!-- Accueil remis à plus tard (docs/66 §4) : le reprendre d'un clic. -->
+      <!-- Accueil remis à plus tard (docs/66 §4) : le reprendre d'un clic, seulement sans « Premiers pas » (Kevin, 2.12.2026). -->
       <RouterLink
-        v-if="me?.welcome === 'postponed'"
+        v-if="me?.welcome === 'postponed' && !starting"
         to="/bienvenue"
         class="notice today-welcome"
         data-test="finish-welcome"
@@ -788,7 +790,9 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
     </div>
 
     <aside class="aj-side">
+      <!-- Sans ORP (Kevin, 1.12, bug 21 de l'audit) : pas de bande ORP. -->
       <section
+        v-if="today?.orp_followed !== false"
         class="aj-orp"
         aria-labelledby="aj-orp-title"
         data-test="orp-month"

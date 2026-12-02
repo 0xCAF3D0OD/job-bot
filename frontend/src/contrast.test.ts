@@ -250,7 +250,11 @@ describe("l’anneau de la note : « Loin » et « À creuser » (revue de la PR
     }
     // Le carré de la note (décision du 01.12) : « Loin » en gris secondaire sur fond neutre pâle.
     const tile = readFileSync(resolve(process.cwd(), "src/components/ScoreTile.vue"), "utf8");
-    expect(tile).toContain(".score-tile.low { --tile-fg: var(--text-secondary); --tile-bg: var(--neutral-soft); }");
+    expect(tile).toContain(".score-tile.low { --tile-fg: var(--tile-low-fg); --tile-bg: var(--tile-low-bg); }");
+    // Chaque tuile (lot 5 du 02.12) : chiffre lisible sur son fond, 4,5:1, en clair et en sombre.
+    for (const theme of [light, dark])
+      for (const tone of ["high", "mid", "low"])
+        expect(ratio(theme[`tile-${tone}-fg`]!, theme[`tile-${tone}-bg`]!)).toBeGreaterThanOrEqual(4.5);
     // La jauge de ScoreWord vit dans son composant (allègement du CSS commun, 14.11).
     const scoreWord = readFileSync(resolve(process.cwd(), "src/components/ScoreWord.vue"), "utf8");
     expect(scoreWord).toContain(".score-word.far .score-gauge { color: var(--neutral-graphic); }");

@@ -155,6 +155,8 @@ async function persist(row: string, patch: Partial<SettingsModel>): Promise<bool
       return false;
     }
     stored.value = { ...data };
+    // Un objectif ORP réglé rend le suivi ORP (bug 21) : Aujourd'hui, Bilan et Tes droits le relisent.
+    if ("orp_monthly_target" in patch) void load(true);
     for (const key of Object.keys(patch) as (keyof SettingsModel)[]) (form.value as Record<string, unknown>)[key] = data[key];
     clearError(row);
     savedRow.value = row;
@@ -310,7 +312,7 @@ const pauseTitle = computed(() => {
   const day = (value: string) => pauseShort.format(new Date(`${value}T12:00:00`));
   return until ? `Pause du ${day(from)} au ${day(until)}` : `Pause dès le ${day(from)}`;
 });
-const { me } = useAuth();
+const { me, load } = useAuth();
 // L'exploitant (docs/65) : la rubrique Plateforme, son plafond de l'IA, les profils d'essai.
 const owner = computed(() => Boolean(me.value?.is_owner));
 // La formule d'une personne invitée (docs/125).

@@ -155,6 +155,23 @@ describe("OrpProofCard", () => {
     expect(phone.emitted("changed")).toHaveLength(1);
   });
 
+  it("téléphone, mois ancien pas encore remis (#3, OrpMoisAncien) : l’encart orange, puis le compte à rebours", async () => {
+    const wrapper = await mountCard(false, true);
+    const card = wrapper.get("[data-test=orp-proof]");
+    expect(card.classes()).toContain("orp-late");
+    expect(wrapper.get("[data-test=orp-proof-title]").text()).toBe("Pas encore remis à l’ORP");
+    expect(wrapper.get("[data-test=orp-proof-line]").text()).toBe("Exporte le formulaire, envoie-le, puis confirme ici.");
+    expect(wrapper.get("[data-test=orp-proof-export]").text()).toBe("Exporter (PDF)");
+    await wrapper.get("[data-test=orp-proof-export]").trigger("click");
+    expect(printSheet).toHaveBeenCalled();
+    await wrapper.get("[data-test=orp-proof-mark]").trigger("click");
+    await flushPromises();
+    expect(PUT).toHaveBeenCalledWith("/api/orp/{month}/submission", { params: { path: { month: "2026-10" } } });
+    expect(wrapper.get("[data-test=orp-proof]").classes()).toContain("banner");
+    expect(wrapper.get("[data-test=orp-proof-undo]").text()).toBe("Annuler · 10 s");
+    expect(wrapper.emitted("changed")).toBeUndefined();
+  });
+
   it("téléphone (§58 du 17.11) : une tâche à cocher dans la section « En retard », jamais barrée", async () => {
     const wrapper = await mountCard();
     expect(wrapper.get("[data-test=orp-proof-title]").text()).toBe("En retard1");
