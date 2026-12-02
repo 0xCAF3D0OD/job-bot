@@ -1,0 +1,1 @@
+Offres vides : un seul bouton principal (Créer mes alertes ou Collecter maintenant, suivi jusqu'à la fin de la collecte), l'heure de la prochaine collecte dans le titre et « Autres pistes », d'après les planches du 2.12 (version 3)
