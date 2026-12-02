@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { useRouter } from "vue-router";
 
 import { api, type OrpMonth } from "../api/client";
 import { dateInSentence } from "../dates";
 import { formatMonth, ofMonth, plural, shiftMonth } from "../format";
+import { handedMonth } from "../orpHandover";
 import AppIcon from "./AppIcon.vue";
 import BottomSheet from "./BottomSheet.vue";
 import OrpSheet from "./OrpSheet.vue";
@@ -29,11 +31,14 @@ import TaskCheck from "./TaskCheck.vue";
 // précédents », marqué « Remis le … » : la carte ne revient que si on regarde ce mois (`review`), avec « Annuler la
 // remise » (même appel). Une seule annonce : « Octobre remis. Annuler disponible 10 secondes. »
 // Mois ancien (Kevin, 02.12.2026, #3) : « Déjà remis » y lance le même compte à rebours (OrpRemisV2).
+// Remise en pile (Kevin, 02.12.2026, décision 2026-12-02-1215) : « Remettre octobre » ouvre l'écran en pile
+// (OrpRemiseView) ; de retour avec le mois remis (`handedMonth`), le bandeau et son compte à rebours s'affichent ici.
 // `month` : le mois précédent déjà chargé par la page (Bilan › ORP). Donné, la carte arrive avec le reste de la page au
 // lieu de la pousser vers le bas après coup (squelette à la taille finale, Kevin 30.11.2026) ; absent, elle le charge.
 const props = defineProps<{ wide?: boolean; month?: OrpMonth | null; review?: boolean }>();
 const emit = defineEmits<{ changed: [month: OrpMonth] }>();
 
+const router = useRouter();
 const data = ref<OrpMonth | null>(props.month ?? null);
 const busy = ref(false);
 const failed = ref(false);
@@ -132,6 +137,18 @@ function markFromSheet(): void {
   sheetOpen.value = false;
   void mark(true);
 }
+
+// Retour de l'écran « Remettre … » : le mois vient d'être remis, une seule fois.
+watch(
+  data,
+  (d) => {
+    if (!d || d.state !== "remis" || handedMonth.value !== d.month) return;
+    handedMonth.value = null;
+    startCountdown();
+    announce.value = `${monthName.value} remis. Annuler disponible ${UNDO_SECONDS} secondes.`;
+  },
+  { immediate: true },
+);
 
 async function mark(submitted: boolean): Promise<void> {
   const d = shown.value;
@@ -253,7 +270,7 @@ async function mark(submitted: boolean): Promise<void> {
         Pas encore remis à l’ORP
       </h2>
       <p data-test="orp-proof-line">
-        Exporte le formulaire, envoie-le, puis confirme ici.
+        Trois étapes : exporter, envoyer, confirmer.
       </p>
       <p
         v-if="failed"
@@ -275,10 +292,10 @@ async function mark(submitted: boolean): Promise<void> {
         <button
           type="button"
           class="primary"
-          data-test="orp-proof-export"
-          @click="sheet?.printPdf()"
+          data-test="orp-proof-handover"
+          @click="router.push(`/bilan/remettre/${shown.month}`)"
         >
-          <AppIcon name="download" />Exporter (PDF)
+          Remettre {{ monthName.toLowerCase() }}
         </button>
       </div>
     </section>

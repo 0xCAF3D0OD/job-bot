@@ -1,0 +1,1 @@
+Bilan › ORP sur téléphone : « Remettre octobre » remplace « Exporter (PDF) » dans l'encart « Pas encore remis à l'ORP » et ouvre un écran en pile de trois étapes (exporter le formulaire, l'envoyer à l'ORP, confirmer la date d'envoi) ; la remise s'enregistre à la date choisie, puis le Bilan montre « octobre est remis ! » et « Annuler ».

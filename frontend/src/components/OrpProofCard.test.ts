@@ -2,7 +2,11 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { handedMonth } from "../orpHandover";
 import OrpProofCard from "./OrpProofCard.vue";
+
+const push = vi.fn();
+vi.mock("vue-router", () => ({ useRouter: () => ({ push }) }));
 
 const GET = vi.fn();
 const PUT = vi.fn();
@@ -160,16 +164,29 @@ describe("OrpProofCard", () => {
     const card = wrapper.get("[data-test=orp-proof]");
     expect(card.classes()).toContain("orp-late");
     expect(wrapper.get("[data-test=orp-proof-title]").text()).toBe("Pas encore remis à l’ORP");
-    expect(wrapper.get("[data-test=orp-proof-line]").text()).toBe("Exporte le formulaire, envoie-le, puis confirme ici.");
-    expect(wrapper.get("[data-test=orp-proof-export]").text()).toBe("Exporter (PDF)");
-    await wrapper.get("[data-test=orp-proof-export]").trigger("click");
-    expect(printSheet).toHaveBeenCalled();
+    expect(wrapper.get("[data-test=orp-proof-line]").text()).toBe("Trois étapes : exporter, envoyer, confirmer.");
+    // Remise en pile (décision 2026-12-02-1215) : « Remettre octobre » ouvre l’écran poussé.
+    expect(wrapper.get("[data-test=orp-proof-handover]").text()).toBe("Remettre octobre");
+    await wrapper.get("[data-test=orp-proof-handover]").trigger("click");
+    expect(push).toHaveBeenCalledWith("/bilan/remettre/2026-10");
     await wrapper.get("[data-test=orp-proof-mark]").trigger("click");
     await flushPromises();
     expect(PUT).toHaveBeenCalledWith("/api/orp/{month}/submission", { params: { path: { month: "2026-10" } } });
     expect(wrapper.get("[data-test=orp-proof]").classes()).toContain("banner");
     expect(wrapper.get("[data-test=orp-proof-undo]").text()).toBe("Annuler · 10 s");
     expect(wrapper.emitted("changed")).toBeUndefined();
+  });
+
+  it("retour de l’écran « Remettre octobre » : le bandeau OrpRemisV2 et son compte à rebours, une seule fois", async () => {
+    month = { ...october, state: "remis", submitted_at: "2026-11-03T12:00:00Z" };
+    handedMonth.value = "2026-10";
+    const wrapper = await mountCard(false, true);
+    expect(wrapper.get("[data-test=orp-proof]").classes()).toContain("banner");
+    expect(wrapper.get("[data-test=orp-proof-undo]").text()).toBe("Annuler · 10 s");
+    expect(wrapper.get("[data-test=orp-proof-announce]").text()).toBe("Octobre remis. Annuler disponible 10 secondes.");
+    expect(handedMonth.value).toBeNull();
+    const again = await mountCard(false, true);
+    expect(again.get("[data-test=orp-proof]").classes()).not.toContain("banner");
   });
 
   it("téléphone (§58 du 17.11) : une tâche à cocher dans la section « En retard », jamais barrée", async () => {
