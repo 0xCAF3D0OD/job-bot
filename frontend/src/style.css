@@ -23,6 +23,7 @@
   /* Maquette du 8 novembre (docs/143, D20) : bordure des champs au repos, de la barre de recherche et des
      séparateurs, texte désactivé (exempté de contraste, WCAG 1.4.3). */
   --line-strong: #D8D4CA;
+  --step-todo: #DCD8CE; /* étapes à venir des premiers pas sur ordinateur (OnboardingOrdinateur*AlertePile3Expire, 02.12) */
   /* Contour des boutons secondaires gris (« Plus de filtres », « Retirer l’accès », « Annuler », pastilles et boutons
      ronds ; planches du 15 novembre, Kevin 15.11) : #C9C5BA, sombre #4E473E. */
   --button-outline: #C9C5BA;
@@ -293,6 +294,7 @@
     --line: #38322B;
     --line-soft: #2C2722;
     --line-strong: #4E473E;
+    --step-todo: #4A443C; /* étapes à venir des premiers pas sur ordinateur (OnboardingOrdinateur*AlertePile3Expire, 02.12) */
     --button-outline: #4E473E;
     --card-line: #4E473E;
     --pill-on-bg: #2C2722;
@@ -390,6 +392,7 @@
   --line: #38322B;
   --line-soft: #2C2722;
   --line-strong: #4E473E;
+  --step-todo: #4A443C; /* étapes à venir des premiers pas sur ordinateur (OnboardingOrdinateur*AlertePile3Expire, 02.12) */
   --button-outline: #4E473E;
   --card-line: #4E473E;
   --pill-on-bg: #2C2722;
