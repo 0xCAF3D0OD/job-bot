@@ -25048,6 +25048,28 @@
             "title": "Billing",
             "default": false
           },
+          "responsable_traitement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsable Traitement"
+          },
+          "contact_affiche": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Affiche"
+          },
           "contact": {
             "anyOf": [
               {
@@ -25079,15 +25101,22 @@
       },
       "PrivacyIn": {
         "properties": {
-          "contact": {
+          "responsable_traitement": {
             "type": "string",
             "maxLength": 4000,
-            "title": "Contact"
+            "minLength": 1,
+            "title": "Responsable Traitement"
+          },
+          "contact_affiche": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Contact Affiche",
+            "default": ""
           }
         },
         "type": "object",
         "required": [
-          "contact"
+          "responsable_traitement"
         ],
         "title": "PrivacyIn"
       },

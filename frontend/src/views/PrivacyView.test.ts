@@ -8,12 +8,19 @@ const GET = vi.fn();
 vi.mock("../api/client", () => ({ api: { GET: (...a: unknown[]) => GET(...a) } }));
 afterEach(() => vi.resetAllMocks());
 
-async function mountPage(contact: string | null, guestMailbox = false, billing = false, getemall = false) {
+async function mountPage(responsable: string | null, guestMailbox = false, billing = false, getemall = false, contactAffiche: string | null = null) {
   GET.mockImplementation((path: string) =>
     Promise.resolve({
       data:
         path === "/api/privacy"
-          ? { contact, guest_mailbox: guestMailbox, billing, getemall }
+          ? {
+              responsable_traitement: responsable,
+              contact_affiche: contactAffiche,
+              contact: contactAffiche ?? responsable,
+              guest_mailbox: guestMailbox,
+              billing,
+              getemall,
+            }
           : { authenticated: false, username: null, setup_needed: false, auth_enabled: true, is_owner: false },
     }),
   );
@@ -30,6 +37,12 @@ describe("page Tes données (docs/65 §6)", () => {
     expect(wrapper.text()).toContain("Jamais tes coordonnées");
     expect(wrapper.text()).toContain("30 jours");
     expect(wrapper.find("[data-test=privacy-contact]").text()).toBe("Kevin, Lausanne");
+  });
+
+  it("affiche le responsable du traitement, pas le contact de l’aide (décision du 2.12.2026, 11 h 50)", async () => {
+    const wrapper = await mountPage("Kevin, Renens · kevin@exemple.ch", false, false, false, "aide@exemple.ch");
+    expect(wrapper.find("[data-test=privacy-contact]").text()).toBe("Kevin, Renens · kevin@exemple.ch");
+    expect(wrapper.text()).not.toContain("aide@exemple.ch");
   });
 
   it("les services des e-mails et des mots de passe fuités : Infomaniak et Have I Been Pwned (décision du 1.12.2026)", async () => {

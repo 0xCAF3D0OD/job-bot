@@ -14,7 +14,7 @@ from typing import Annotated, Any
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException, Request, Response, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import delete, func, select, text
 
 from jobbot import accounts, platform
@@ -42,7 +42,12 @@ log = get_logger(__name__)
 
 # Rien de ce qui sert à se connecter ou à joindre un service : empreintes de jetons.
 LEFT_OUT = {"user_id", "token_hash"}
-PRIVACY_KEY = "privacy_contact"
+# Les mentions de la page « Protection des données » (décision de Kevin du 2.12.2026, 11 h 50) :
+# le responsable du traitement (nLPD art. 19 al. 2 : nom et adresse de contact, obligatoire) et le
+# contact affiché dans l'aide et les liens « Une question » (facultatif : sinon le responsable).
+# L'ancienne clé « privacy_contact » n'est plus lue ; la migration 0101 l'a recopiée dans les deux.
+RESPONSABLE_KEY = "responsable_traitement"
+CONTACT_KEY = "contact_affiche"
 
 
 def _runtime(request: Request) -> Runtime:
@@ -68,6 +73,13 @@ class Privacy(BaseModel):
     # Le paiement de Plus est ouvert (docs/125 §6) : la page parle de Payrexx.
     billing: bool = False
 
+    # Nom et adresse de contact du responsable du traitement, affichés sur la page « Protection
+    # des données » (nLPD art. 19 al. 2).
+    responsable_traitement: str | None = None
+    # Le contact choisi par l'exploitant pour les questions, s'il en a écrit un.
+    contact_affiche: str | None = None
+    # Ce que montrent l'aide et les liens « Une question » : le contact affiché, sinon le
+    # responsable du traitement.
     contact: str | None
     # La boîte des invités est en place (docs/113) : les e-mails des sites n'arrivent plus
     # dans la boîte de l'exploitant.
@@ -83,7 +95,12 @@ class DeleteIn(BaseModel):
 
 
 class PrivacyIn(BaseModel):
-    contact: Annotated[str, Field(max_length=4000)]
+    # Obligatoire : un texte fait d'espaces est refusé comme un texte vide.
+    responsable_traitement: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)
+    ]
+    # Facultatif : vide, l'aide et les liens reprennent le responsable du traitement.
+    contact_affiche: Annotated[str, StringConstraints(strip_whitespace=True, max_length=4000)] = ""
 
 
 async def _count(session: Any, model: type) -> int:
@@ -349,9 +366,14 @@ async def delete_own_account(request: Request, body: DeleteIn, response: Respons
 async def get_privacy(request: Request) -> Privacy:
     """Public : la page « Tes données » se lit avant même d'accepter une invitation."""
     async with _runtime(request).sessionmaker() as session:
-        contact = await platform.get(session, PRIVACY_KEY)
+        responsable = await platform.get(session, RESPONSABLE_KEY)
+        contact = await platform.get(session, CONTACT_KEY)
+    responsable = str(responsable) if responsable else None
+    contact = str(contact) if contact else None
     return Privacy(
-        contact=str(contact) if contact else None,
+        responsable_traitement=responsable,
+        contact_affiche=contact,
+        contact=contact or responsable,
         guest_mailbox=_runtime(request).settings.guest_imap_configured,
         billing=_runtime(request).settings.billing_ready,
         getemall=_runtime(request).settings.getemall_ready,
@@ -367,5 +389,6 @@ async def save_privacy(request: Request, body: PrivacyIn) -> Privacy:
     runtime = _runtime(request)
     await require_owner(runtime)
     async with runtime.sessionmaker.begin() as session:
-        await platform.put(session, PRIVACY_KEY, body.contact.strip())
+        await platform.put(session, RESPONSABLE_KEY, body.responsable_traitement)
+        await platform.put(session, CONTACT_KEY, body.contact_affiche)
     return await get_privacy(request)
