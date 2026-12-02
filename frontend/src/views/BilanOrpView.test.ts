@@ -118,14 +118,36 @@ describe("Bilan › ORP sur téléphone (§37 du 16.11, planches OrpMois, OrpMoi
     expect(push).toHaveBeenCalledWith({ path: "/bilan/orp", query: { mois: "2026-10", candidature: 1 } });
   });
 
-  it("« Autres exports » : le formulaire PDF, le CSV ; « Mois précédents » : les six derniers mois", async () => {
+  it("« Autres exports » : le CSV (le formulaire PDF est sous la carte du mois) ; « Mois précédents » : les six derniers mois", async () => {
     const wrapper = mountView(10);
     await flushPromises();
     await wrapper.find("[data-test=orp-exports]").trigger("click");
     const exportsSheet = wrapper.find("[data-test=orp-exports-sheet]");
-    expect(exportsSheet.findAll("li").map((l) => l.text())).toEqual(["Exporter le formulaire (PDF)", "Télécharger en CSV (Excel)"]);
+    expect(exportsSheet.findAll("li").map((l) => l.text())).toEqual(["Télécharger en CSV (Excel)"]);
     await wrapper.find("[data-test=orp-months]").trigger("click");
     expect(wrapper.find("[data-test=orp-months-sheet]").findAll("li")).toHaveLength(6);
+  });
+
+  it("#4 (OrpMoisActions) : « Exporter » et « + Ajouter une recherche » sous la carte du mois", async () => {
+    const wrapper = mountView(10);
+    await flushPromises();
+    const actions = wrapper.get("[data-test=orp-month-actions]");
+    expect(actions.findAll("button").map((b) => b.text())).toEqual(["Exporter", "Ajouter une recherche"]);
+    await actions.get("[data-test=orp-add]").trigger("click");
+    expect(push).toHaveBeenCalledWith({ path: "/candidatures/suivi", query: { ajouter: "1" } });
+  });
+
+  it("#3 (OrpMoisAncien) : mois ancien pas encore remis, « Échéance passée », l’encart orange sous la carte", async () => {
+    route.query = { vue: "orp", orp: "2026-10" };
+    const wrapper = mountWith({ ...month(10), state: "a_remettre", due_date: "2026-11-05", submitted_at: null } as never);
+    await flushPromises();
+    expect(wrapper.get("[data-test=orp-goal] [data-test=month-left]").text()).toBe("Échéance passée le 5 novembre");
+    const late = wrapper.get("[data-test=orp-proof]");
+    expect(late.classes()).toContain("orp-late");
+    // Sous la carte du mois, puis « + Ajouter une recherche » seul : l'encart porte déjà l'export.
+    const order = [...wrapper.get("[data-test=orp-phone]").element.children].map((el) => el.getAttribute("data-test") ?? el.className);
+    expect(order.indexOf("orp-goal")).toBeLessThan(order.findIndex((c) => c.includes("orp-proof")));
+    expect(wrapper.get("[data-test=orp-month-actions]").findAll("button").map((b) => b.text())).toEqual(["Ajouter une recherche"]);
   });
 
   it("sans objectif saisi : la phrase des Réglages, pas de « 0 sur 0 » ni de barre", async () => {

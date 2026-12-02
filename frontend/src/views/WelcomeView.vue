@@ -16,6 +16,7 @@ import LoadingBlocks from "../components/LoadingBlocks.vue";
 // Les écrans de chargement (§53) : chargés à la demande, seulement quand un CV se lit.
 const LoadingSteps = defineAsyncComponent(() => import("../components/LoadingSteps.vue"));
 import TroupeScene from "../components/TroupeScene.vue";
+import OnboardingSteps from "../components/OnboardingSteps.vue";
 import ScoreTile from "../components/ScoreTile.vue";
 import ProfileCompletionForm, { languageLabel, type Level } from "../components/ProfileCompletionForm.vue";
 import { useAssistant } from "../composables/useAssistant";
@@ -722,21 +723,7 @@ async function finish(to: string): Promise<void> {
         class="wdk-step"
         data-test="welcome-eyebrow"
       >Étape {{ step }} sur 4</span>
-      <span
-        class="wdk-bars"
-        role="progressbar"
-        :aria-label="`Étape ${step} sur 4`"
-        aria-valuemin="1"
-        aria-valuemax="4"
-        :aria-valuenow="step"
-        data-test="welcome-dots"
-      >
-        <span
-          v-for="i in 4"
-          :key="i"
-          :class="{ on: i <= step, current: i === step }"
-        />
-      </span>
+      <OnboardingSteps :step="step" />
     </header>
     <div class="wdk-grid">
       <Transition
@@ -1058,66 +1045,72 @@ async function finish(to: string): Promise<void> {
             <p class="wdk-lead">
               {{ offers.length ? "Les meilleures offres de la semaine. Garde ou écarte." : "jobA1 lit les offres chaque nuit. Les premières qui te correspondent t’attendront dans Candidatures." }}
             </p>
-            <ul
+            <!-- OnboardingOrdinateurEtape3 (lot 5 du 02.12) : une seule carte, les offres séparées par des traits, la note
+                 dans une tuile de 48 px avant « Écarter » et « Garder », « Les suivantes arrivent… » en dernière ligne. -->
+            <div
               v-if="offers.length"
               class="wdk-offers"
             >
-              <li
-                v-for="offer in offers"
-                :key="offer.id"
-                class="wdk-card wdk-offer"
-                data-test="welcome-offer"
-              >
-                <span
-                  class="wdk-offer-logo"
-                  aria-hidden="true"
-                >{{ initials(offer.company) }}</span>
-                <span class="wdk-offer-text">
-                  <b>{{ displayTitle(offer.title, offer) }}</b>
-                  <span>{{ companyPlace(offer.company || "Entreprise non indiquée", offer.location) }}<template v-if="offer.score != null"> · <b :class="`tone-${scoreWord(offer.score).tone}`">{{ scoreWord(offer.score).word }} · {{ Math.round(offer.score) }}</b></template></span>
-                </span>
-                <template v-if="decided[offer.id]">
+              <ul class="wdk-offers-list">
+                <li
+                  v-for="offer in offers"
+                  :key="offer.id"
+                  class="wdk-offer"
+                  data-test="welcome-offer"
+                >
                   <span
-                    class="wdk-offer-done"
-                    role="status"
-                  >{{ decided[offer.id] === "keep" ? "Gardée" : "Écartée" }}</span>
-                  <button
-                    type="button"
-                    class="link"
-                    data-test="undo-status"
-                    @click="undoOffer(offer)"
-                  >
-                    Annuler
-                  </button>
-                </template>
-                <template v-else>
-                  <button
-                    type="button"
-                    class="secondary wdk-small"
-                    :aria-label="`Écarter ${displayTitle(offer.title, offer)}`"
-                    data-test="welcome-dismiss"
-                    @click="decideOffer(offer, 'dismiss')"
-                  >
-                    Écarter
-                  </button>
-                  <button
-                    type="button"
-                    class="secondary wdk-small"
-                    :aria-label="`Garder ${displayTitle(offer.title, offer)}`"
-                    data-test="welcome-keep"
-                    @click="decideOffer(offer, 'keep')"
-                  >
-                    Garder
-                  </button>
-                </template>
-              </li>
-            </ul>
-            <p
-              v-if="offers.length"
-              class="wdk-note"
-            >
-              Les suivantes arrivent chaque matin, triées de la même façon.
-            </p>
+                    class="wdk-offer-logo"
+                    aria-hidden="true"
+                  >{{ initials(offer.company) }}</span>
+                  <span class="wdk-offer-text">
+                    <b>{{ displayTitle(offer.title, offer) }}</b>
+                    <span>{{ companyPlace(offer.company || "Entreprise non indiquée", offer.location) }}</span>
+                  </span>
+                  <ScoreTile
+                    v-if="offer.score != null"
+                    class="wdk-offer-score"
+                    :score="offer.score"
+                  />
+                  <template v-if="decided[offer.id]">
+                    <span
+                      class="wdk-offer-done"
+                      role="status"
+                    >{{ decided[offer.id] === "keep" ? "Gardée" : "Écartée" }}</span>
+                    <button
+                      type="button"
+                      class="link"
+                      data-test="undo-status"
+                      @click="undoOffer(offer)"
+                    >
+                      Annuler
+                    </button>
+                  </template>
+                  <template v-else>
+                    <button
+                      type="button"
+                      class="secondary wdk-small"
+                      :aria-label="`Écarter ${displayTitle(offer.title, offer)}`"
+                      data-test="welcome-dismiss"
+                      @click="decideOffer(offer, 'dismiss')"
+                    >
+                      Écarter
+                    </button>
+                    <button
+                      type="button"
+                      class="secondary wdk-small"
+                      :aria-label="`Garder ${displayTitle(offer.title, offer)}`"
+                      data-test="welcome-keep"
+                      @click="decideOffer(offer, 'keep')"
+                    >
+                      Garder
+                    </button>
+                  </template>
+                </li>
+              </ul>
+              <p class="wdk-offers-note">
+                Les suivantes arrivent chaque matin, triées de la même façon.
+              </p>
+            </div>
             <div class="wdk-foot">
               <button
                 type="button"
@@ -1747,17 +1740,13 @@ async function finish(to: string): Promise<void> {
 /* Premiers pas sur ordinateur (MODIFICATIONS_9 §5.1, maquettes OnboardingOrdinateur…) : en-tête et grille sur 1 080 px,
    640 px de contenu, 80 px, la scène de 360 px à 48 px sous le haut ; boutons 32 px sous le dernier bloc. Valeurs de la
    maquette ramenées sur la grille de 4 (6 → 8 entre les traits, 6 → 4 sous la valeur d’un critère). */
-.wdk { --wdk-w: 1080px; --wdk-col: 640px; --wdk-scene: 360px; --wdk-gap: 80px; --wdk-top: 76px; --wdk-bar: 8px; --wdk-bar-on: 28px;
+.wdk { --wdk-w: 1080px; --wdk-col: 640px; --wdk-scene: 360px; --wdk-gap: 80px; --wdk-top: 76px; --wdk-bar: 8px;
   --wdk-13: 13px; --wdk-16: 16px; --wdk-40: 40px; --wdk-48: 48px; --wdk-18: 18px; --wdk-28: 28px; --wdk-22: 22px; --wdk-20: 20px; --wdk-24: 24px;
   --wdk-52: 52px; --wdk-pad: 18.5px; --wdk-row-pad: 14.5px; --wdk-orp-pad: 10.5px; --wdk-72: 72px; --wdk-56: 56px; --wdk-44: 44px; --wdk-radius-logo: 10px;
   min-height: 100dvh; background: var(--bg); color: var(--text); }
 .wdk-top { box-sizing: border-box; display: flex; align-items: center; gap: var(--space-4); width: min(var(--wdk-w), 100% - 2 * var(--space-6)); height: var(--wdk-top); margin: 0 auto; }
 .wdk-top .welcome-brand { flex: 1; font-size: var(--font-section); font-weight: var(--weight-heavy); }
 .wdk-step { font-size: var(--font-small); font-weight: var(--weight-bold); color: var(--text-secondary); }
-.wdk-bars { display: flex; align-items: center; gap: var(--space-2); }
-.wdk-bars span { width: var(--wdk-bar); height: var(--wdk-bar); border-radius: var(--radius-pill); background: var(--line-strong); transition: width var(--motion-progress); }
-.wdk-bars span.on { background: var(--primary-graphic); }
-.wdk-bars span.current { width: var(--wdk-bar-on); }
 .wdk-grid { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, var(--wdk-col)) var(--wdk-scene); column-gap: var(--wdk-gap); justify-content: space-between; width: min(var(--wdk-w), 100% - 2 * var(--space-6)); margin: 0 auto; padding-top: var(--wdk-40); }
 .wdk-col { display: flex; flex-direction: column; min-width: 0; }
 /* Le surtitre des planches OnboardingOrdinateur* (.cap, planches_72_a_72k) : 15/16, gras, à l’encre, sans capitales. */
@@ -1801,14 +1790,20 @@ async function finish(to: string): Promise<void> {
 .wdk-link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--wdk-44); padding: 0; border: 0; background: none; color: var(--primary-text); font: inherit; font-size: var(--font-label); font-weight: var(--weight-bold); cursor: pointer; }
 .wdk-link .icon { width: var(--wdk-18); height: var(--wdk-18); }
 .wdk-back { height: var(--wdk-52); min-height: var(--wdk-52); padding: 0 var(--space-6); border-radius: var(--radius-pill); font-size: var(--font-body); }
-.wdk-offers { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--wdk-28) 0 0; padding: 0; list-style: none; }
-.wdk-offer { display: flex; align-items: center; gap: var(--space-4); padding-top: var(--wdk-row-pad); padding-bottom: var(--wdk-row-pad); }
+/* OnboardingOrdinateurEtape3 (lot 5 du 02.12) : une carte de 1,5 px, rangées séparées par un trait d’1 px (#ECE9E1,
+   sombre #38322B), tuile de note de 48 px, la phrase « Les suivantes arrivent… » en dernière rangée. Valeurs de la
+   planche ramenées sur la grille de 4 (audit-grille) : rangées 14 / 18 → 16 / 20 px, 2 → 0 px sous le titre. */
+.wdk-offers { --wdk-sep: 1px;
+  box-sizing: border-box; margin: var(--wdk-28) 0 0; background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); overflow: hidden; }
+.wdk-offers-list { margin: 0; padding: 0; list-style: none; }
+.wdk-offer { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); }
+.wdk-offer + .wdk-offer, .wdk-offers-note { border-top: var(--wdk-sep) solid var(--list-card-line); }
 .wdk-offer-logo { flex: none; display: grid; place-items: center; width: var(--wdk-44); height: var(--wdk-44); border-radius: var(--wdk-radius-logo); background: var(--text); color: var(--surface); font-size: var(--font-label); font-weight: var(--weight-bold); }
 .wdk-offer-text { flex: 1; min-width: 0; }
 .wdk-offer-text > b { display: block; font-size: var(--font-body); line-height: var(--wdk-22); }
-.wdk-offer-text > span { display: block; margin-top: var(--space-1); font-size: var(--font-small); line-height: var(--wdk-20); color: var(--text-secondary); }
-.wdk-offer-text .tone-very-close, .wdk-offer-text .tone-close { color: var(--success); }
-.wdk-offer-text .tone-dig { color: var(--peach-text); }
+.wdk-offer-text > span { display: block; margin-top: 0; font-size: var(--font-small); line-height: var(--wdk-20); color: var(--text-secondary); }
+.wdk-offer-score { --tile: var(--wdk-48); }
+.wdk-offers-note { margin: 0; padding: var(--space-4) var(--space-5); font-size: var(--font-small); line-height: var(--wdk-20); color: var(--text-secondary); }
 .wdk-small { height: var(--wdk-40); min-height: var(--wdk-40); padding: 0 var(--space-4); border-radius: var(--radius-pill); font-size: var(--font-label); }
 .wdk-offer-done { font-size: var(--font-label); font-weight: var(--weight-bold); color: var(--text-secondary); }
 /* L'alerte sur ordinateur (section 41) : pied à droite « Plus tard » puis « J'ai créé l'alerte », 24 px entre eux. */

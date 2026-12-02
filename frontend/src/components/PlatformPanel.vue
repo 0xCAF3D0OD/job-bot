@@ -465,7 +465,7 @@ const {
         />
       </SettingRow>
       <SettingRow
-        title="Page « Données personnelles »"
+        title="Page « Protection des données »"
         description="Ce que voient les visiteurs, avec tes mentions."
       >
         <RouterLink

@@ -92,6 +92,9 @@ class AlertsPage(BaseModel):
     codes: list[SiteCodeOut] = []
     # Les e-mails des sites arrivent dans la boîte des invités, à part (docs/113).
     guest_mailbox: bool = False
+    # « Tes critères ont changé, pas encore tes alertes. » (bug 9) : une alerte existe et les
+    # postes ou les lieux ne donnent plus les recherches proposées la dernière fois.
+    criteria_changed: bool = False
 
 
 class AlertSearchIn(BaseModel):
@@ -125,6 +128,7 @@ async def _page(runtime: Runtime) -> AlertsPage:
         if not settings.demo:
             await service.propose(session)
             await session.flush()
+        changed = not settings.demo and await service.criteria_changed(session)
         sites = list(await session.scalars(select(Site).where(followed()).order_by(Site.id)))
         searches = list(
             await session.scalars(
@@ -147,6 +151,7 @@ async def _page(runtime: Runtime) -> AlertsPage:
 
     codes = await site_codes.current(runtime)
     return AlertsPage(
+        criteria_changed=changed,
         codes=[SiteCodeOut(**c.__dict__) for c in codes],
         guest_mailbox=settings.guest_imap_configured and not owner,
         mailbox=address,
@@ -197,6 +202,17 @@ async def mark_confirmed(request: Request, search_id: int) -> AlertsPage:
         if search is None or search.confirm_url is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "e-mail introuvable")
         search.confirmed_at = datetime.now(UTC)
+    return await _page(runtime)
+
+
+@router.post("/update-searches", operation_id="updateAlertSearchesFromCriteria")
+async def update_searches(request: Request) -> AlertsPage:
+    """« Mettre à jour » (bug 9) : les recherches proposées suivent de nouveau les postes et les
+    lieux, avec la règle d'avant la première alerte. Une alerte déjà créée n'est jamais effacée."""
+    runtime = _runtime(request)
+    if not runtime.settings.demo:
+        async with runtime.sessionmaker.begin() as session:
+            await service.update_searches(session)
     return await _page(runtime)
 
 

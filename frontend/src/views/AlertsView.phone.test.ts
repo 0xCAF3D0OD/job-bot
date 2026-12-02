@@ -86,3 +86,12 @@ describe("Alertes sur téléphone : le pas à pas inchangé", () => {
     expect(wrapper.find("[data-test=alerts-wizard]").text()).toContain("Crée l’alerte sur LinkedIn");
   });
 });
+
+describe("Alertes sur téléphone, critères changés (bug 9, AlertesTelCriteres du 2.12)", () => {
+  it("l'encart « Mettre à jour » passe avant la bande d'action", async () => {
+    const data = page([search(1, [cell("jobup", { status: "created", created_at: new Date().toISOString() })])]);
+    const wrapper = await mountView({ ...data, criteria_changed: true });
+    expect(wrapper.find("[data-test=alerts-criteria-update]").text()).toBe("Mettre à jour");
+    expect(wrapper.find("[data-test=alerts-banner]").exists()).toBe(false);
+  });
+});

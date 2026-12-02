@@ -68,6 +68,8 @@ export const ICONS = {
   "alert-circle": circle(12, 12, 9) + path("M12 7v6M12 16.5v.5"),
   // Information (Kevin, 17.11) : cercle de rayon 9, trait de y = 11 à 16, point à y = 8. Le cercle « ! » reste aux alertes.
   info: circle(12, 12, 9) + path("M12 11v5M12 7.75v.5"),
+  // Protection des données (planche Compte du 02.12) : la feuille et son cadenas.
+  "file-lock": path("M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z") + path("M14 2v5h5") + '<rect x="9" y="12" width="6" height="5" rx="1"/>' + path("M10 12v-1.5a2 2 0 0 1 4 0V12"),
   "x-circle": circle(12, 12, 8.5) + path("M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"),
   star: path("M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"),
   trend: path("M7 17L17 7M9 7h8v8"),
