@@ -433,7 +433,8 @@ describe("l’alerte jobup suivie (section 42)", () => {
     expect(text("aj-2-title")).toBe("Clique sur « Créer l’alerte » sur jobup");
     expect(text("aj-2-sub")).toBe("Vérifie d’abord le formulaire. jobA1 ne valide jamais à ta place.");
     expect(text("aj-3-sub")).toBe("jobA1 le collera dans jobup.");
-    expect(visible("aj-empty")).toBe(false);
+    // Planche ExtAlerte (1.12) : le lien seul, toujours à l'étape 2.
+    expect(visible("aj-copy-address")).toBe(true);
     expect(alertCalls()).toEqual([null, "kevin.k3x@alertes.joba1.ch"]);
     expect(runtime().sendMessage).toHaveBeenCalledWith({ type: "alert-track", tabId: 1, summary: "DevOps · Lausanne, adresse jobA1", emailEmpty: false });
     // Aucun bouton plein : rien à valider dans la fenêtre.
@@ -449,7 +450,7 @@ describe("l’alerte jobup suivie (section 42)", () => {
 
   it("champ e-mail resté vide : « Copier l’adresse jobA1 »", async () => {
     await openPopup(flowPage(null, JOBUP, false));
-    expect(visible("aj-empty")).toBe(true);
+    expect(visible("aj-copy-address")).toBe(true);
     await click("aj-copy-address");
     expect(clipboard).toEqual(["kevin.k3x@alertes.joba1.ch"]);
   });

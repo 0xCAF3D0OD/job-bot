@@ -22,6 +22,7 @@
   --primary-graphic: #2445C2;
   --primary-text: #1A3496;
   --primary-soft: #E8ECFB;
+  --primary-fill: #2445C2;
   --on-primary: #FFFFFF;
   --spark: #E8B48A;
   --success: #17734A;
@@ -54,6 +55,9 @@
     --text-secondary: #ABA398;
     --text-tertiary: #C7BFB3;
     --primary: #2445C2;
+    /* Planches Ext*Sombre du 1.12 : bouton plein #7D95FF, texte #171411. */
+    --primary-fill: #7D95FF;
+    --on-primary: #171411;
     --primary-graphic: #7D95FF;
     --primary-text: #AEBDFF;
     --primary-soft: #232B45;
@@ -162,6 +166,8 @@ main {
 .card .title-md { overflow-wrap: anywhere; }
 .title-sm { font-size: 16px; font-weight: 800; line-height: 21px; }
 .meta { color: var(--text-secondary); }
+/* ExtAnnonce (1.12) : la phrase sur ce qui est lu, dans la carte, sous un trait. */
+.card-foot { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--surface-muted); color: var(--text-tertiary); }
 
 .lead { display: flex; gap: 12px; align-items: flex-start; }
 .lead-mark { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; color: var(--success); }
@@ -185,7 +191,7 @@ button.primary {
   height: 48px;
   border: 0;
   border-radius: 24px;
-  background: var(--primary);
+  background: var(--primary-fill);
   color: var(--on-primary);
   font-size: 16px;
   font-weight: 700;
@@ -214,7 +220,6 @@ button.secondary {
   font-weight: 700;
   text-decoration: none;
 }
-button.link { padding: 0; border: 0; background: transparent; color: var(--primary-text); font-weight: 700; }
 a { color: var(--primary-text); }
 :focus-visible { outline: 2px solid var(--primary-graphic); outline-offset: 2px; }
 
@@ -289,12 +294,13 @@ main:has(> #alerte-jobup:not([hidden])) .site { line-height: 15px; }
 .aj-sub { display: block; margin-top: 1px; font-size: 13px; line-height: 18px; color: var(--text-secondary); }
 .aj-note { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; font-size: 13px; line-height: 18px; color: var(--text-step); }
 .aj-note .spin { flex: none; border-color: var(--outline); border-top-color: var(--primary-graphic); }
-.aj-note.warn { color: var(--warning-text); }
-.aj-note svg { flex: none; }
 .aj-code { display: flex; gap: 5px; margin-top: 8px; }
 .aj-code span { display: flex; align-items: center; justify-content: center; width: 30px; height: 38px; border: 1.5px solid var(--success); border-radius: 8px; background: var(--surface); font-size: 17px; font-weight: 800; }
-.aj-copy { display: inline-flex; align-items: center; gap: 6px; height: 40px; margin-top: 8px; padding: 0 14px; border: 0; border-radius: 20px; background: var(--primary-soft); color: var(--primary-text); font-size: 14px; font-weight: 700; }
-#aj-empty .link { font-size: 13px; text-decoration: underline; }
+/* ExtAlerteCodeSecours (1.12) : sous-titre gris sans icône, « Copier le code » en contour. */
+.aj-sub.aj-warn { margin-top: 2px; }
+.aj-copy { display: inline-flex; align-items: center; gap: 6px; height: 40px; margin-top: 8px; padding: 0 14px; border: 1.5px solid var(--primary-graphic); border-radius: 20px; background: transparent; color: var(--primary-text); font-size: 14px; font-weight: 700; }
+/* ExtAlerte (1.12) : seulement le lien, cible de 44 px. */
+.text-link.aj-address { font-size: 14px; }
 .aj-done { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 0 12px; text-align: center; }
 .aj-done-mark { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 28px; background: var(--success); color: var(--surface); }
 .aj-primary { display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 24px; background: var(--primary-graphic); color: var(--on-graphic); font-size: 16px; font-weight: 700; text-decoration: none; }

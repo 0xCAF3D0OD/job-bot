@@ -7,7 +7,7 @@ import type { Offer } from "../api/client";
 import { dateInSentence } from "../dates";
 import AppIcon from "./AppIcon.vue";
 import OrpBar from "./OrpBar.vue";
-import ScoreRing from "./ScoreRing.vue";
+import ScoreTile from "./ScoreTile.vue";
 import TaskCheck from "./TaskCheck.vue";
 import TroupeScene from "./TroupeScene.vue";
 import { HOME_SCENE } from "../troupe";
@@ -339,10 +339,7 @@ const sheetStyle = (key: Sheet) => ({ "--home-rank": String(rank.value[key] ?? 0
               <b>{{ displayTitle(offer.title, offer) }}</b>
               <span class="home-row-sub">{{ where(offer) }}</span>
             </span>
-            <ScoreRing
-              :score="offer.score ?? null"
-              bare
-            />
+            <ScoreTile :score="offer.score ?? null" />
             <AppIcon name="chevron" />
           </RouterLink>
         </li>
@@ -384,10 +381,7 @@ const sheetStyle = (key: Sheet) => ({ "--home-rank": String(rank.value[key] ?? 0
               <b>{{ displayTitle(offer.title, offer) }}</b>
               <span class="home-row-sub home-row-why"><span class="home-row-cut">{{ where(offer) }}{{ where(offer) && reason(offer) ? " ·" : "" }}</span><mark v-if="reason(offer)">{{ reason(offer) }}</mark></span>
             </span>
-            <ScoreRing
-              :score="offer.score ?? null"
-              bare
-            />
+            <ScoreTile :score="offer.score ?? null" />
             <AppIcon name="chevron" />
           </RouterLink>
         </li>
@@ -492,10 +486,11 @@ const sheetStyle = (key: Sheet) => ({ "--home-rank": String(rank.value[key] ?? 0
 .home-sort .home-row-sub { color: var(--text-secondary); }
 .home-row-sub mark { padding: 0 var(--space-1); border-radius: var(--radius-sm); background: var(--home-mark); color: var(--text); }
 .home-row > .icon { flex: none; color: var(--text-lead); }
-/* La note : 44 px, toujours à la même place. Sans le « padding: 0 », la règle globale « .close » (bouton Fermer)
-   décalait de 8 px les notes « Proche ». */
-.home-offer .score-ring-wrap { flex: none; width: 2.75rem; padding: 0; }
-.home-offer .score-ring { width: 2.75rem; height: 2.75rem; }
+/* La note : le carré de 44 px (score sobre, Kevin le 01.12), toujours à la même place. Sur les feuilles colorées (Top du
+   jour vert, offres à trier pêche), un fond un ton plus soutenu pour que le carré se détache (planche AccueilV2). */
+.home-offer { --tile: 2.75rem; }
+.home-offer .score-tile.high { --tile-bg: var(--tile-high-on-sheet); }
+.home-offer .score-tile.mid { --tile-bg: var(--tile-mid-on-sheet); }
 .home-top .home-row-sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* Le numéro : rond de 32 px gris, 15 px gras. */
 .home-num { flex: none; display: grid; place-items: center; width: var(--space-8); height: var(--space-8); border-radius: 50%; background: var(--surface-muted); color: var(--text); font-size: var(--font-label); font-weight: var(--weight-bold); }

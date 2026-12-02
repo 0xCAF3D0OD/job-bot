@@ -113,7 +113,7 @@ describe("Candidatures sur téléphone, étape 5d (docs/139, C6 et C9)", () => {
       await flushPromises();
       const card = host.find("[data-test=offer]");
       const score = card.find("[data-test=score]");
-      expect(score.classes()).toContain("unrated");
+      expect(score.find(".score-tile").classes()).toContain("unrated");
       expect(score.text()).toBe("?");
       expect(score.attributes("aria-label")).toBe("Pas encore notée");
       const chips = card.findAll("[data-test=offer-chip]").map((c) => c.text());
