@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 
+import { useAuth } from "../composables/useAuth";
 import TodayView from "./TodayView.vue";
 
 const GET = vi.fn();
@@ -132,11 +133,15 @@ describe("Accueil du téléphone après l’alerte des premiers pas (Kevin, 2.12
   });
 
   it("l’alerte mise de côté à l’étape 2 : « Reprendre · étape 2 sur 3 » rouvre la pile", async () => {
+    useAuth().me.value = { authenticated: true, username: "lea", setup_needed: false, auth_enabled: true, welcome: "postponed" } as never;
     const wrapper = await mountView(day({ has_offers: false, first_steps: steps(false), first_steps_alert_step: 2 }));
     expect(wrapper.find("[data-test=home-title]").text()).toContain("Bienvenue,");
     const resume = wrapper.findAll("a").find((a) => a.text().startsWith("Reprendre"));
     expect(resume?.text()).toBe("Reprendre · étape 2 sur 3");
     expect(resume?.attributes("href")).toBe("/bienvenue?etape=alerte");
     expect(wrapper.text()).toContain("Ta place est gardée : il reste 1 minute");
+    // « Terminer mon accueil » ferait doublon avec « Reprendre » (Kevin, 2.12.2026).
+    expect(wrapper.find("[data-test=finish-welcome]").exists()).toBe(false);
+    useAuth().me.value = null;
   });
 });

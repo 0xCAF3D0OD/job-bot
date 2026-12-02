@@ -64,6 +64,9 @@ const OFFER = {
   keywords_asks: [],
 };
 
+// Un code de jobup reçu à l'instant : « J'ai validé l'alerte » ne s'allume qu'avec lui.
+const fresh = () => ({ code: "482913", received_at: new Date().toISOString(), valid_minutes: 10 });
+
 const ALERTS = {
   mailbox: "lea+0mwdr89t@alertes.joba1.ch",
   sites: [{ slug: "jobup", name: "jobup" }],
@@ -77,7 +80,7 @@ type State = { status: string; step: number; goal: string | null; trade: string 
 
 async function mountWelcome(
   state: State = { status: "pending", step: 1, goal: null, trade: null },
-  options: { offers?: unknown[]; realTransition?: boolean; path?: string } = {},
+  options: { offers?: unknown[]; realTransition?: boolean; path?: string; code?: unknown } = {},
 ) {
   GET.mockImplementation((path: string) =>
     Promise.resolve({
@@ -93,7 +96,7 @@ async function mountWelcome(
                 : path === "/api/alert-searches"
                   ? ALERTS
                   : path === "/api/alert-searches/codes/last"
-                    ? null
+                    ? (options.code ?? null)
                     : {},
     }),
   );
@@ -613,7 +616,7 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
   });
 
   it("l’alerte en pile (étape 7 sur 7) : la première recherche, l’adresse, le code ; « J’ai validé l’alerte » note jobup et mène à l’Accueil", async () => {
-    const { wrapper, router } = await mountWelcome({ status: "pending", step: 3, goal: null, trade: null }, { offers: [OFFER] });
+    const { wrapper, router } = await mountWelcome({ status: "pending", step: 3, goal: null, trade: null }, { offers: [OFFER], code: fresh() });
     await throughQuestions(wrapper);
     expect(calls("/api/welcome").at(-1)).toMatchObject({ step: 4 });
     expect(wrapper.get("[data-test=onboarding-dots]").attributes("aria-label")).toBe("Étape 7 sur 7");
@@ -667,7 +670,7 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
 
   it("l’alerte rouverte depuis Aujourd’hui : la flèche et « J’ai validé l’alerte » y ramènent", async () => {
     for (const test of ["welcome-back", "welcome-alert-done"]) {
-      const { wrapper, router } = await mountWelcome({ status: "done", step: 9, goal: "job", trade: null, alert_step: 3 }, { path: "/bienvenue?etape=alerte" });
+      const { wrapper, router } = await mountWelcome({ status: "done", step: 9, goal: "job", trade: null, alert_step: 3 }, { path: "/bienvenue?etape=alerte", code: fresh() });
       expect(wrapper.find("[data-test=welcome-alert]").exists()).toBe(true);
       await click(wrapper, test);
       expect(router.currentRoute.value.path).toBe("/aujourdhui");
@@ -678,7 +681,7 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
 
   it("l’alerte ouverte depuis la page Alertes vide (AlertesVide, §72c) : les mêmes boutons ramènent aux Alertes", async () => {
     for (const test of ["welcome-back", "welcome-alert-done"]) {
-      const { wrapper, router } = await mountWelcome({ status: "done", step: 9, goal: "job", trade: null, alert_step: 3 }, { path: "/bienvenue?etape=alerte&retour=alertes" });
+      const { wrapper, router } = await mountWelcome({ status: "done", step: 9, goal: "job", trade: null, alert_step: 3 }, { path: "/bienvenue?etape=alerte&retour=alertes", code: fresh() });
       await click(wrapper, test);
       expect(router.currentRoute.value.path).toBe("/candidatures/alertes");
       wrapper.unmount();

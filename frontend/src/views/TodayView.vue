@@ -494,9 +494,10 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
     :reminder="reminder"
     @orp-check="markOrp"
   >
-    <!-- Les premiers pas et l'accueil reporté restent en tête tant qu'ils existent (A9). -->
+    <!-- Les premiers pas et l'accueil reporté restent en tête tant qu'ils existent (A9). Pile de l'alerte en cours :
+         « Reprendre · étape N sur 3 » suffit, la carte ferait doublon (Kevin, 2.12.2026, AccueilReprendreAlerte). -->
     <RouterLink
-      v-if="me?.welcome === 'postponed'"
+      v-if="me?.welcome === 'postponed' && !today?.first_steps_alert_step"
       to="/bienvenue"
       class="notice today-welcome"
       data-test="finish-welcome"

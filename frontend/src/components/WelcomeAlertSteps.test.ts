@@ -52,7 +52,18 @@ describe("L’alerte jobup en pile (paquet alerte_pile_complet du 2.12.2026)", (
     expect(count(wrapper)).toBe("3 sur 3");
     expect(wrapper.findAll("[data-test^=welcome-alert-band]")).toHaveLength(2);
     expect(wrapper.emitted("reached")?.at(-1)).toEqual([3]);
-    expect(wrapper.get("[data-test=code-waiting]").attributes("role")).toBe("status");
+    // L'attente du code (planche Pile3Expire, état « attente ») : pas d'encart, un message pour les lecteurs d'écran,
+    // « J'ai validé l'alerte » éteint.
+    const waiting = wrapper.get("[data-test=code-waiting]");
+    expect(waiting.attributes("role")).toBe("status");
+    expect(waiting.classes()).toContain("visually-hidden");
+    expect(waiting.text()).toBe("En attente du code de jobup.");
+    expect(wrapper.find(".wp-note").exists()).toBe(false);
+    expect(cells(wrapper)).toBe("······");
+    expect(done(wrapper).attributes("aria-disabled")).toBe("true");
+    await done(wrapper).trigger("click");
+    expect(wrapper.emitted("validated")).toBeUndefined();
+    expect(wrapper.get("[data-test=wizard-reopen]").text()).toContain("Rouvrir jobup");
   });
 
   it("étape 3 : le code dans 6 cases en lecture seule ; « J’ai validé l’alerte » le dit au parent", async () => {
@@ -63,6 +74,7 @@ describe("L’alerte jobup en pile (paquet alerte_pile_complet du 2.12.2026)", (
     expect(cells(wrapper)).toBe("482913");
     expect(wrapper.find("input").exists()).toBe(false);
     expect(wrapper.emitted("update:received")?.at(-1)).toEqual([true]);
+    expect(wrapper.find("[data-test=code-box-received]").exists()).toBe(false);
     expect(done(wrapper).attributes("aria-disabled")).toBeUndefined();
     await done(wrapper).trigger("click");
     expect(wrapper.emitted("validated")).toHaveLength(1);

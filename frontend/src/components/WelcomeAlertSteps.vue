@@ -2,7 +2,6 @@
 import { computed, nextTick, ref, watch } from "vue";
 
 import { useJobupCode } from "../composables/useJobupCode";
-import { timeOfDay } from "../dates";
 import AppIcon from "./AppIcon.vue";
 import "./pile.css";
 
@@ -78,7 +77,8 @@ function copyAndReopen(): void {
   copy();
 }
 
-const primaryOff = computed(() => step.value === 3 && expired.value);
+// « J'ai validé l'alerte » s'allume seulement avec un code (attente et code expiré : éteint, Kevin, 2.12.2026).
+const primaryOff = computed(() => step.value === 3 && !got.value);
 function primary(): void {
   if (step.value === 2) created();
   else if (step.value === 3 && !primaryOff.value && !props.busy) emit("validated");
@@ -298,11 +298,6 @@ defineExpose({ step, previous });
               :key="d"
             >{{ got ? digit : "·" }}</span>
           </div>
-          <span
-            v-if="got && code"
-            class="wp-received"
-            data-test="code-box-received"
-          ><AppIcon name="tick" />Reçu à {{ timeOfDay(code.received_at) }} · valable {{ code.valid_minutes }} minutes</span>
           <p
             v-if="expired"
             class="wp-expired"
@@ -320,21 +315,21 @@ defineExpose({ step, previous });
             <AppIcon name="alert-circle" />La boîte jobA1 ne répond pas. On réessaie dans 1 minute.
           </p>
           <p
-            v-else-if="!got"
+            v-else-if="!got && late"
             class="wp-note"
             role="status"
-            data-test="code-waiting"
+            data-test="code-late"
           >
-            <svg
-              class="wp-spinner"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            ><circle
-              cx="12"
-              cy="12"
-              r="9"
-            /><path d="M12 3a9 9 0 0 1 9 9" /></svg>{{ late ? "Toujours rien ? Vérifie que l’adresse est bien collée dans jobup." : "Il s’affiche ici dès que jobup l’envoie." }}
+            <AppIcon name="info" />Toujours rien ? Vérifie que l’adresse est bien collée dans jobup.
           </p>
+          <!-- L'attente du code (planche Pile3Expire, état « attente », 2.12) : rien à l'écran, un message pour les
+               lecteurs d'écran. -->
+          <span
+            v-if="!got && !expired"
+            class="visually-hidden"
+            role="status"
+            data-test="code-waiting"
+          >En attente du code de jobup.</span>
           <a
             v-if="got && url"
             :href="url"
