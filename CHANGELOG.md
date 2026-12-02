@@ -904,3 +904,4 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.690 | Réglages sur ordinateur : l’Apparence se choisit dans la ligne, « Clair / Sombre / Auto » (planche ReglagesOrdinateur du 2.12) | livrée |
 | 1.6.691 | La page Administration sur ordinateur, avec ses onglets Comptes, Invitations, Suivi et Plateforme | livrée |
 | 1.6.692 | Les niveaux de langue affichent leur équivalent européen, et « Intermédiaire (B1-B2) » revient dans la liste. | livrée |
+| 1.6.693 | L'alerte jobup garde le nombre d'offres annoncé ; « jobbot reparse » montre d'abord un essai chiffré par compte et n'écrit qu'avec une sauvegarde de moins de 24 h ; « jobbot alertes-sans-offre » compte les alertes reçues sans offre lue | livrée |
