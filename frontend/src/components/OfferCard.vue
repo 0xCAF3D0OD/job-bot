@@ -206,7 +206,6 @@ watch([chips, phone], () => void fit());
 .list-card-offer .list-card-logo.image img { width: var(--logo-img); height: var(--logo-img); }
 @media (min-width: 1024px) {
   .list-card-offer { --tile: 2.5rem; }
-  .list-card[aria-current="true"] { --ring-gap: var(--selected-bg); }
 }
 /* Téléphone (planche Candidatures du 01.12) : 20 px de marge, trait de 1 px #ECE9E1 (#38322B en sombre), coins de 20 px,
    ombre très légère en clair ; le carré en haut à droite ; les pastilles sur toute la largeur dessous, à 8 px, 6 px

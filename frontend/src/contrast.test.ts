@@ -248,7 +248,9 @@ describe("l’anneau de la note : « Loin » et « À creuser » (revue de la PR
       expect(ratio(theme["neutral-graphic"]!, theme["score-dig"]!)).toBeGreaterThanOrEqual(1.5);
       expect(ratio(theme["text-secondary"]!, theme.surface!)).toBeGreaterThanOrEqual(4.5);
     }
-    expect(css).toContain(".score-ring.far { --ring: var(--neutral-graphic); --ring-text: var(--text-secondary); }");
+    // Le carré de la note (décision du 01.12) : « Loin » en gris secondaire sur fond neutre pâle.
+    const tile = readFileSync(resolve(process.cwd(), "src/components/ScoreTile.vue"), "utf8");
+    expect(tile).toContain(".score-tile.low { --tile-fg: var(--text-secondary); --tile-bg: var(--neutral-soft); }");
     // La jauge de ScoreWord vit dans son composant (allègement du CSS commun, 14.11).
     const scoreWord = readFileSync(resolve(process.cwd(), "src/components/ScoreWord.vue"), "utf8");
     expect(scoreWord).toContain(".score-word.far .score-gauge { color: var(--neutral-graphic); }");
