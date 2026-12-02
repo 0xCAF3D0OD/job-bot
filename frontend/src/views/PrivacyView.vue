@@ -221,6 +221,16 @@ onMounted(async () => {
       >
         L’exploitant de la plateforme n’a pas encore indiqué ses coordonnées.
       </p>
+      <!-- Sans connexion sur téléphone, plus de pied de page : cette page mène à À propos (Kevin, 02.12). -->
+      <p>
+        <RouterLink
+          to="/a-propos"
+          class="link"
+          data-test="privacy-about"
+        >
+          À propos de jobA1
+        </RouterLink>
+      </p>
 
       <h2>Accessibilité</h2>
       <p>
