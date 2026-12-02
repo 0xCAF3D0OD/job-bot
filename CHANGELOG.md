@@ -894,3 +894,5 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.680 | Préparer (ordinateur) : le carré de la note remplace l'anneau à côté des étapes. | livrée |
 | 1.6.681 | Bienvenue (tri des premières offres, téléphone) : le carré de la note remplace l'anneau, le mot reste dessous. | livrée |
 | 1.6.682 | La plateforme : la maquette des offres montre le carré de la note à la place de l'anneau. | livrée |
+| 1.6.683 | Mois ORP : « Objectif atteint » au lieu de « Objectif du mois atteint » (Bilan › ORP, Bilan du téléphone) | livrée |
+| 1.6.684 | Les captures d'une PR s'affichent en images dans un commentaire « Captures de la PR », tenu à jour à chaque envoi | livrée |
