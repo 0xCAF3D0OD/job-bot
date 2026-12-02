@@ -8677,6 +8677,10 @@ export interface components {
              * @default false
              */
             billing: boolean;
+            /** Responsable Traitement */
+            responsable_traitement?: string | null;
+            /** Contact Affiche */
+            contact_affiche?: string | null;
             /** Contact */
             contact: string | null;
             /**
@@ -8692,8 +8696,13 @@ export interface components {
         };
         /** PrivacyIn */
         PrivacyIn: {
-            /** Contact */
-            contact: string;
+            /** Responsable Traitement */
+            responsable_traitement: string;
+            /**
+             * Contact Affiche
+             * @default
+             */
+            contact_affiche: string;
         };
         /**
          * ProfileBlockIn

@@ -24,7 +24,7 @@ const replace = vi.fn((to: { query: Record<string, string | undefined> }) => {
 });
 vi.mock("vue-router", () => ({
   useRoute: () => ({ get query() { return query.value; } }),
-  useRouter: () => ({ replace }),
+  useRouter: () => ({ replace, resolve: (to: string) => ({ href: to }) }),
 }));
 // Les profils d'essai ont leurs propres appels : hors de ce test.
 vi.mock("../components/ProfilesPanel.vue", () => ({ default: { template: "<div data-test='profiles' />" } }));
@@ -71,11 +71,23 @@ const PLATFORM = {
   user_test_open: true,
 };
 
+const PRIVACY = {
+  responsable_traitement: "Kevin Di Nocera, Avenue du Temple 8, 1020 Renens",
+  contact_affiche: "contact@joba1.ch",
+  contact: "contact@joba1.ch",
+  guest_mailbox: false,
+  billing: false,
+  getemall: false,
+};
+
 async function page(data: Record<string, unknown> = {}) {
   GET.mockImplementation((path: string) =>
-    Promise.resolve({ data: path === "/api/privacy" ? { contact: "contact@joba1.ch" } : { ...PLATFORM, ...data } }),
+    Promise.resolve({ data: path === "/api/privacy" ? { ...PRIVACY } : { ...PLATFORM, ...data } }),
   );
-  const wrapper = mount(AdminView, { global: { stubs: { RouterLink: { template: "<a><slot /></a>" } } } });
+  const wrapper = mount(AdminView, {
+    attachTo: document.body,
+    global: { stubs: { RouterLink: { template: "<a><slot /></a>" } } },
+  });
   await flushPromises();
   return wrapper;
 }
@@ -135,5 +147,68 @@ describe("Administration sur ordinateur (planches AdministrationOrdinateur, 02.1
     await wrapper.find("[data-test=invite]").trigger("click");
     await flushPromises();
     expect(wrapper.find("[data-test=platform-link]").text()).toContain("/acces/abc");
+  });
+
+  it("Plateforme : « Modifier » ouvre un seul champ ; Entrée enregistre, le focus revient sur « Modifier »", async () => {
+    query.value = { onglet: "plateforme" };
+    PUT.mockImplementation((_path: string, { body }: { body: Record<string, string> }) =>
+      Promise.resolve({ data: { ...PRIVACY, ...body, contact: body.contact_affiche || body.responsable_traitement } }),
+    );
+    const wrapper = await page();
+    const row = (key: string) => wrapper.find(`[data-test=privacy-${key}]`);
+    expect(row("contact").find("[data-test=mention-value]").text()).toBe("contact@joba1.ch");
+    const see = wrapper.find("[data-test=see-privacy]");
+    expect(see.attributes()).toMatchObject({ href: "/tes-donnees", target: "_blank", rel: "noopener" });
+    expect(see.attributes("aria-label")).toContain("nouvel onglet");
+    await row("contact").find("[data-test=mention-modify]").trigger("click");
+    await flushPromises();
+    // Ouvrir l'autre ligne annule la première.
+    await row("responsable").find("[data-test=mention-modify]").trigger("click");
+    await flushPromises();
+    expect(wrapper.findAll("[data-test=mention-input]")).toHaveLength(1);
+    expect(row("contact").find("[data-test=mention-value]").exists()).toBe(true);
+    const input = row("responsable").find("input");
+    expect(document.activeElement).toBe(input.element);
+    expect((input.element as HTMLInputElement).value).toBe(PRIVACY.responsable_traitement);
+    await input.setValue("Kevin Di Nocera, Rue du Lac 1, 1020 Renens");
+    await input.trigger("keydown", { key: "Enter" });
+    await flushPromises();
+    expect(PUT).toHaveBeenCalledWith("/api/privacy", {
+      body: { responsable_traitement: "Kevin Di Nocera, Rue du Lac 1, 1020 Renens", contact_affiche: "contact@joba1.ch" },
+    });
+    expect(row("responsable").find("[data-test=mention-value]").text()).toBe("Kevin Di Nocera, Rue du Lac 1, 1020 Renens");
+    expect(document.activeElement).toBe(row("responsable").find("[data-test=mention-modify]").element);
+    wrapper.unmount();
+  });
+
+  it("Plateforme : responsable vide, « Obligatoire » et rien ne part ; contact vide accepté ; Échap annule", async () => {
+    query.value = { onglet: "plateforme" };
+    PUT.mockImplementation((_path: string, { body }: { body: Record<string, string> }) =>
+      Promise.resolve({ data: { ...PRIVACY, ...body, contact_affiche: body.contact_affiche || null } }),
+    );
+    const wrapper = await page();
+    const row = (key: string) => wrapper.find(`[data-test=privacy-${key}]`);
+    await row("responsable").find("[data-test=mention-modify]").trigger("click");
+    await flushPromises();
+    await row("responsable").find("input").setValue("  ");
+    await row("responsable").find("[data-test=mention-save]").trigger("click");
+    await flushPromises();
+    expect(PUT).not.toHaveBeenCalled();
+    expect(row("responsable").find("[data-test=mention-required]").text()).toBe("Obligatoire");
+    await row("responsable").find("input").trigger("keydown", { key: "Escape" });
+    await flushPromises();
+    expect(row("responsable").find("[data-test=mention-value]").text()).toBe(PRIVACY.responsable_traitement);
+    expect(document.activeElement).toBe(row("responsable").find("[data-test=mention-modify]").element);
+
+    await row("contact").find("[data-test=mention-modify]").trigger("click");
+    await flushPromises();
+    await row("contact").find("input").setValue("");
+    await row("contact").find("input").trigger("keydown", { key: "Enter" });
+    await flushPromises();
+    expect(PUT).toHaveBeenCalledWith("/api/privacy", {
+      body: { responsable_traitement: PRIVACY.responsable_traitement, contact_affiche: "" },
+    });
+    expect(row("contact").find("[data-test=mention-value]").text()).toBe("Non renseigné");
+    wrapper.unmount();
   });
 });
