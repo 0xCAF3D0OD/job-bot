@@ -102,6 +102,7 @@ async def test_pages_reserved_until_login(rt: Runtime) -> None:
             "auth_enabled": True,
             "is_owner": False,
             "welcome": "done",
+            "orp_followed": True,
             "demo": False,
             "demo_url": None,
         }

@@ -2,6 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useAuth } from "../composables/useAuth";
 import BilanPhoneHome from "./BilanPhoneHome.vue";
 
 const GET = vi.fn();
@@ -37,6 +38,15 @@ function mountHome({ lateMonth = true, emptyMonth = false, responses = 3, traini
 }
 
 describe("Bilan sur téléphone, feuilles empilées (§52, planche BilanAccueil)", () => {
+  it("sans ORP (bug 21 de l’audit du 1.12) : Résultats et Formations seulement", async () => {
+    useAuth().me.value = { authenticated: true, username: "marc", setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done", orp_followed: false, demo: false };
+    const wrapper = mountHome();
+    await flushPromises();
+    expect(wrapper.findAll("h2").map((h) => h.text())).toEqual(["Résultats", "Formations"]);
+    expect(wrapper.get("[data-test=bilan-stack]").classes()).toContain("bilan-stack-no-orp");
+    useAuth().me.value = null;
+  });
+
   it("trois feuilles, chacune avec son lien vers le détail : ORP, Résultats, Formations", async () => {
     const wrapper = mountHome();
     await flushPromises();

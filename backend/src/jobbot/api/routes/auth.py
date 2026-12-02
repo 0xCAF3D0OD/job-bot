@@ -14,6 +14,7 @@ from jobbot.auth.middleware import cookie_token, session_cookie
 from jobbot.db.models import User
 from jobbot.log import get_logger
 from jobbot.notify import service as notify
+from jobbot.orp import service as orp_service
 from jobbot.profiles.service import main_profile
 from jobbot.runtime import Runtime
 
@@ -62,6 +63,9 @@ class Me(BaseModel):
     is_owner: bool = False
     # L'accueil après la première connexion (docs/66) : à faire, remis à plus tard, fait.
     welcome: Literal["pending", "postponed", "done"] = "done"
+    # Suivi par un ORP (Kevin, 1.12, bug 21) : sinon, les blocs ORP d'Aujourd'hui et du Bilan
+    # sont cachés et Tes droits montre son état vide.
+    orp_followed: bool = True
     # Démo publique (docs/72) : bande « Démo », écritures refusées.
     demo: bool = False
     # Adresse d'une démo en ligne, proposée par « La plateforme ».
@@ -84,6 +88,7 @@ async def me(request: Request) -> Me:
         welcome_status = (
             welcome.status(await welcome.state(session)) if found is not None else "done"
         )
+        followed = await orp_service.followed(session) if found is not None else True
     demo_url = runtime.settings.demo_url
     if runtime.settings.demo:
         return Me(
@@ -111,6 +116,7 @@ async def me(request: Request) -> Me:
         auth_enabled=True,
         is_owner=found is not None and found.user_id == owner,
         welcome=welcome_status,
+        orp_followed=followed,
         demo_url=demo_url,
     )
 
