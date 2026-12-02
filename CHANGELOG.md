@@ -890,3 +890,5 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.676 | Bilan › ORP : l'ancienne page « Suivi ORP » mène à Bilan › ORP, le mois demandé déplié, sur téléphone comme sur ordinateur | livrée |
 | 1.6.677 | Extension : remplissage de Job-Room recherche par recherche, avec le compteur du mois et l'écran de fin (maquette du 1.12) | livrée |
 | 1.6.678 | Trier les offres : le carré de la note remplace l'anneau (téléphone, éventail de l'ordinateur et petit éventail d'Aujourd'hui) ; sur le téléphone, le logo n'a plus de cadre et les initiales sont en gris. | livrée |
+| 1.6.679 | Bilan › ORP : justificatifs remis, « Annuler · 10 s » avec sa barre, puis le mois dans « Mois précédents » (Remis le …, Annuler la remise) | livrée |
+| 1.6.680 | Préparer (ordinateur) : le carré de la note remplace l'anneau à côté des étapes. | livrée |
