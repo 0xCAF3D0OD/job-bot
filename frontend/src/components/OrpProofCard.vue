@@ -28,6 +28,7 @@ import TaskCheck from "./TaskCheck.vue";
 // focus (WCAG 2.2.1). À 0, le bandeau se replie (sans animation si reduced-motion) et le mois passe dans « Mois
 // précédents », marqué « Remis le … » : la carte ne revient que si on regarde ce mois (`review`), avec « Annuler la
 // remise » (même appel). Une seule annonce : « Octobre remis. Annuler disponible 10 secondes. »
+// Mois ancien (Kevin, 02.12.2026, #3) : « Déjà remis » y lance le même compte à rebours (OrpRemisV2).
 // `month` : le mois précédent déjà chargé par la page (Bilan › ORP). Donné, la carte arrive avec le reste de la page au
 // lieu de la pousser vers le bas après coup (squelette à la taille finale, Kevin 30.11.2026) ; absent, elle le charge.
 const props = defineProps<{ wide?: boolean; month?: OrpMonth | null; review?: boolean }>();
@@ -142,7 +143,7 @@ async function mark(submitted: boolean): Promise<void> {
     const { error } = submitted ? await api.PUT("/api/orp/{month}/submission", params) : await api.DELETE("/api/orp/{month}/submission", params);
     if (error !== undefined) throw new Error();
     await load(d.month);
-    if (submitted && !props.review) {
+    if (submitted) {
       startCountdown();
       announce.value = `${monthName.value} remis. Annuler disponible ${UNDO_SECONDS} secondes.`;
       return;
@@ -235,6 +236,51 @@ async function mark(submitted: boolean): Promise<void> {
         aria-hidden="true"
         data-test="orp-proof-drain"
       />
+    </section>
+    <!-- Téléphone, mois ancien pas encore remis (Kevin, 02.12.2026, #3 ; planches OrpMoisAncien et OrpMoisAncienSombre) :
+         sous la carte du mois, l’encart orange, « Déjà remis » à contour et « Exporter (PDF) » plein. -->
+    <section
+      v-else-if="shown && !wide && review && !done"
+      class="orp-late"
+      role="status"
+      aria-labelledby="orp-late-title"
+      data-test="orp-proof"
+    >
+      <h2
+        id="orp-late-title"
+        data-test="orp-proof-title"
+      >
+        Pas encore remis à l’ORP
+      </h2>
+      <p data-test="orp-proof-line">
+        Exporte le formulaire, envoie-le, puis confirme ici.
+      </p>
+      <p
+        v-if="failed"
+        class="orp-task-error"
+        role="alert"
+      >
+        Rien n’a été enregistré. Réessaie.
+      </p>
+      <div class="orp-late-actions">
+        <button
+          type="button"
+          class="orp-late-mark"
+          :disabled="busy"
+          data-test="orp-proof-mark"
+          @click="mark(true)"
+        >
+          Déjà remis
+        </button>
+        <button
+          type="button"
+          class="primary"
+          data-test="orp-proof-export"
+          @click="sheet?.printPdf()"
+        >
+          <AppIcon name="download" />Exporter (PDF)
+        </button>
+      </div>
     </section>
     <section
       v-else-if="shown && !wide"
@@ -435,6 +481,16 @@ button.orp-proof-undo, button.orp-proof-undo:hover:not(:disabled) { flex: none; 
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .orp-proof-card.banner { background: var(--success-soft); } }
 :root[data-theme="dark"] .orp-proof-card.banner { background: var(--success-soft); }
 @media screen { .orp-proof > .orp-sheet-tab { display: none; } }
+
+/* Téléphone, mois ancien pas encore remis (#3, planches OrpMoisAncien et OrpMoisAncienSombre) : encart 14/16, rayon 16,
+   filet de 1 px, texte 14/20 ; boutons de 40 px alignés à droite, 12 px sous le texte, 8 px entre eux. */
+.orp-late { --late-btn: 40px; padding: calc(var(--space-3) + var(--space-1) / 2) var(--space-4); border: 1px solid var(--warning-box-line); border-radius: var(--space-4); background: var(--warning-box-bg); color: var(--warning-box-text); font-size: var(--font-small); line-height: var(--space-5); }
+.orp-late h2 { margin: 0; font-size: inherit; line-height: inherit; font-weight: var(--weight-bold); }
+.orp-late p { margin: 0; }
+.orp-late-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-3); }
+.orp-late-actions button { gap: var(--space-2); height: var(--late-btn); min-height: var(--late-btn); padding: 0 var(--space-4); border-radius: var(--radius-pill); font-size: var(--font-small); font-weight: var(--weight-bold); white-space: nowrap; }
+.orp-late-actions .icon { width: 16px; height: 16px; }
+button.orp-late-mark, button.orp-late-mark:hover:not(:disabled) { border: 1.5px solid var(--warning-box-text); background: transparent; color: var(--warning-box-text); box-shadow: none; }
 
 /* Téléphone (§58 du 17.11, planches Orp et OrpSombre) : titre 18/24 800 et badge de 22 px ; ligne-tâche de 76 px,
    blanche, filet de 1,5 px, rayon 18 ; nom 16/22 gras, ligne 14/20 brun. Mis sur la grille de 4 : 12 px sous le titre

@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 
 import AppIcon from "./AppIcon.vue";
-import { clockLabel, longDate, shortDate } from "../dates";
+import { clockLabel, dayLabel, longDate, shortDate } from "../dates";
 
 // Les déclencheurs date et heure en pilule (maquette du 8 novembre, docs/143, D26) : 52 px, bordure 1,5 px
 // --field-border, icône bleue, valeur en toutes lettres, chevron. Un clic ouvre le sélecteur (DateTimePanel), qui
@@ -19,6 +19,8 @@ const props = withDefaults(
     // Champ à contour et libellé flottant, comme les autres champs (maquette RendezVous du 10 novembre au soir,
     // fenêtre du bas) : 56 px, rayon 12, le libellé dans le champ tant qu'il est vide, chevron à droite, sans icône.
     outlined?: boolean;
+    // « 2 décembre 2026 » et le calendrier à droite (planche AjouterRechercheOrpTel du 02.12).
+    plain?: boolean;
   }>(),
   { open: "", compact: false, dateLabel: "Date", timeLabel: "Heure", withTime: true, outlined: false },
 );
@@ -51,7 +53,7 @@ onUnmounted(() => observer?.disconnect());
 // nomme déjà le champ, et « Choisir une heure » ne tiendrait pas à 360 px.
 const empty = (long: string) => (props.compact ? "Choisir" : long);
 const dateText = computed(() =>
-  props.date ? (props.compact || narrow.value ? shortDate(props.date) : longDate(props.date)) : empty("Choisir une date"),
+  props.date ? (props.plain ? dayLabel(props.date) : props.compact || narrow.value ? shortDate(props.date) : longDate(props.date)) : empty("Choisir une date"),
 );
 const timeText = computed(() => (props.time ? clockLabel(props.time) : empty("Choisir une heure")));
 </script>
@@ -76,10 +78,17 @@ const timeText = computed(() => (props.time ? clockLabel(props.time) : empty("Ch
         data-test="dt-date"
         @click="emit('open', 'date')"
       >
-        <AppIcon name="calendar" />
+        <AppIcon
+          v-if="!plain"
+          name="calendar"
+        />
         <span class="dt-pill-value">{{ dateText }}</span>
         <AppIcon
-          v-if="!compact || outlined"
+          v-if="plain"
+          name="calendar"
+        />
+        <AppIcon
+          v-else-if="!compact || outlined"
           name="chevron-down"
         />
       </button>

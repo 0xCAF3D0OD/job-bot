@@ -18,6 +18,11 @@ const props = defineProps<{
   error?: string;
   // Ouvert depuis « Il manque l’adresse de l’entreprise » (écran de fin, §8) : le curseur va dans l’adresse.
   focusAddress?: boolean;
+  // « + Ajouter une recherche » depuis le Bilan, sur téléphone (Kevin, 02.12.2026, choix A ; planche
+  // AjouterRechercheOrpTel corrigée) : dans la feuille du bas de la page, Entreprise, Poste et « Envoyée le » seulement,
+  // l'encart doux, et le bouton de la feuille. Le reste se complète ensuite depuis la fiche (« Infos à compléter »).
+  search?: boolean;
+  formId?: string;
 }>();
 const emit = defineEmits<{ submit: [value: ApplicationFormValue]; close: [] }>();
 
@@ -69,12 +74,80 @@ async function submit(): Promise<void> {
   // La date est une pilule (DateField) : le curseur va sur son bouton.
   (invalid?.matches(".dt-field") ? invalid.querySelector<HTMLElement>("button") : invalid)?.focus();
 }
+// « Ajouter une recherche » (planche du lot 4) : Entreprise et Poste, avec leur exemple.
+const SEARCH_FIELDS = [
+  { key: "company", label: "Entreprise", example: "Ex. Infomaniak", autocomplete: "organization", test: "company" },
+  { key: "job_title", label: "Poste", example: "Ex. Ingénieur DevOps", autocomplete: "off", test: "job-title" },
+] as const;
 // Les dates passées seulement (DateField, lot 10).
 const today = todayDay();
 </script>
 
 <template>
+  <form
+    v-if="search"
+    :id="formId"
+    ref="formEl"
+    class="application-search"
+    data-test="application-form"
+    novalidate
+    @submit.prevent="submit"
+  >
+    <!-- Planche du lot 4 : le libellé au-dessus et un exemple en gris dans le champ (pas le libellé flottant de FormField). -->
+    <div
+      v-for="f in SEARCH_FIELDS"
+      :key="f.key"
+      class="search-field"
+    >
+      <label :for="`search-${f.key}`">{{ f.label }}</label>
+      <input
+        :id="`search-${f.key}`"
+        v-model="form[f.key]"
+        type="text"
+        required
+        :autocomplete="f.autocomplete"
+        :placeholder="f.example"
+        :aria-describedby="errors[f.key] ? `search-${f.key}-error` : undefined"
+        :aria-invalid="errors[f.key] ? true : undefined"
+        :data-test="f.test"
+        @blur="check(f.key)"
+        @input="clearIfFixed(f.key)"
+      >
+      <p
+        v-if="errors[f.key]"
+        :id="`search-${f.key}-error`"
+        class="field-error"
+        data-test="field-error"
+      >
+        {{ errors[f.key] }}
+      </p>
+    </div>
+    <DateField
+      plain
+      :model-value="form.sent_at"
+      label="Envoyée le"
+      :min="null"
+      :max="today"
+      :error="errors.sent_at"
+      data-test="sent-at"
+      @update:model-value="form.sent_at = $event ?? ''; clearIfFixed('sent_at')"
+    />
+    <p
+      class="application-search-note"
+      data-test="search-note"
+    >
+      Compte tout de suite pour ton mois ORP. Garde un justificatif : capture de l’annonce ou e-mail de confirmation.
+    </p>
+    <p
+      v-if="error"
+      class="notice error"
+      role="alert"
+    >
+      {{ error }}
+    </p>
+  </form>
   <div
+    v-else
     class="overlay"
     @click.self="emit('close')"
   >
@@ -352,3 +425,21 @@ const today = todayDay();
     </form>
   </div>
 </template>
+
+<style>
+/* « Ajouter une recherche » sur téléphone (Kevin, 02.12.2026, choix A ; planche AjouterRechercheOrpTel du lot 4) : libellés
+   au-dessus des champs (14 px, 600, 6 px), champs de 52 px, rayon 16, filet --card-line, exemple en gris ; la date
+   « 2 décembre 2026 » avec le calendrier à droite ; puis l'encart doux 12/16, rayon 16, texte 14/20 (--info-soft). */
+.application-search { --ff-h: 52px; --ff-radius: var(--space-4); --ff-pad-x: var(--space-4); display: grid; gap: calc(var(--space-3) + var(--space-1) / 2); }
+.search-field { display: grid; gap: calc(var(--space-1) * 1.5); }
+.search-field > label { margin-left: calc(var(--space-1) / 2); font-size: var(--font-small); line-height: var(--space-5); font-weight: var(--weight-semibold); color: var(--text); }
+.search-field > input { box-sizing: border-box; width: 100%; height: var(--ff-h); padding: 0 var(--ff-pad-x); border: 1.5px solid var(--card-line); border-radius: var(--ff-radius); background: var(--surface); font-size: var(--font-body); }
+.search-field > input::placeholder { color: var(--text-secondary); }
+.search-field > input[aria-invalid="true"] { border-color: var(--down-text); }
+.application-search .dt-field-label { margin-left: calc(var(--space-1) / 2); font-weight: var(--weight-semibold); }
+.application-search .dt-pill { width: 100%; border-color: var(--card-line); border-radius: var(--space-4); }
+.application-search .dt-pill > .icon:last-child { width: 20px; height: 20px; color: var(--text-secondary); }
+.application-search-note { margin: calc(var(--space-1) / 2) 0 0; padding: var(--space-3) var(--space-4); border-radius: var(--space-4); background: var(--info-soft-bg); color: var(--info-soft-text); font-size: var(--font-small); line-height: var(--space-5); }
+/* Le bouton de la feuille (même planche) : 56 px, rayon 28, sur toute la largeur, encre (#1B1F2A, sombre #F3EEE6). */
+.search-sheet .search-sheet-submit, .search-sheet .search-sheet-submit:hover:not(:disabled) { --submit-h: 56px; --submit-font: 1.0625rem; width: 100%; height: var(--submit-h); min-height: var(--submit-h); border: 0; border-radius: var(--radius-pill); background: var(--text); color: var(--on-action); font-size: var(--submit-font); font-weight: var(--weight-bold); }
+</style>
