@@ -36,6 +36,9 @@ class AlertCell(BaseModel):
     status: Literal["received", "created", "pending", "todo"]
     received_at: datetime | None
     created_at: datetime | None
+    # « Reçue, aucune offre lue » (Kevin, 2.12) : false quand les e-mails de l'alerte sont arrivés
+    # sans qu'aucune offre soit lue ; null sans e-mail reçu. Pas encore affiché (planche à venir).
+    offers_read: bool | None = None
     # Même recherche en télétravail (docs/26 §5), si tu l'acceptes et si le site le permet.
     remote_url: str | None = None
 

@@ -194,25 +194,53 @@ def cmd_imap_sample(args: argparse.Namespace) -> int:
 
 def cmd_reparse(args: argparse.Namespace) -> int:
     from jobbot import accounts
-    from jobbot.collect.service import reparse
+    from jobbot.collect.service import reparse_all
     from jobbot.db.models import ParseStatus
     from jobbot.runtime import Runtime
+    from jobbot.worker import tasks as _tasks  # noqa: F401  (enregistre les tâches)
+    from jobbot.worker.jobs import execute
+    from jobbot.worker.tasks.filter import FILTER_JOB
 
     settings = _settings()
 
     async def run() -> int:
-        runtime = Runtime.create(settings)
+        # Comme la collecte, avec l'accès du worker (docs/78 §3.1), dans chaque compte : les
+        # e-mails des invités sont rangés dans leur propre compte.
+        runtime = Runtime.create(settings, "worker")
         try:
-            await accounts.act_as_owner(runtime.sessionmaker)
             status = ParseStatus.UNRECOGNIZED if args.unrecognized else None
-            result = await reparse(runtime, source=args.source or None, parse_status=status)
+            dry_run = not args.appliquer
+            result, touched = await reparse_all(
+                runtime, source=args.source or None, parse_status=status, dry_run=dry_run
+            )
+            if dry_run:
+                # À blanc (Kevin, 2.12) : les offres trouvées, rien n'est écrit.
+                for subject, offers in result.preview:
+                    print(
+                        f"• {subject or '(sans objet)'} : {plural(len(offers), 'offre', 'offres')}"
+                    )
+                    for offer in offers:
+                        where = ", ".join(part for part in (offer.company, offer.location) if part)
+                        print(f"    - {offer.title}" + (f" ({where})" if where else ""))
+                relues = plural(result.updated, "alerte serait relue", "alertes seraient relues")
+                print(
+                    f"À blanc : {relues} sur {result.examined}. "
+                    "Rien n'est écrit ; relance avec --appliquer."
+                )
+                return 0
+            # Les nouvelles offres passent par le filtre de leur compte, comme après une
+            # collecte ; la lecture des pages et la note suivent aux tâches planifiées.
+            for account in sorted(touched):
+                with accounts.use(account):
+                    await execute(runtime, FILTER_JOB)
         finally:
             await runtime.dispose()
         print(
             f"{plural(result.examined, 'alerte examinée', 'alertes examinées')}, "
             f"{plural(result.updated, 'mise à jour', 'mises à jour')}, "
             f"{plural(result.new_offers, 'nouvelle offre', 'nouvelles offres')}, "
-            f"{plural(result.missing_raw, 'copie manquante', 'copies manquantes')}"
+            f"{plural(result.missing_raw, 'copie manquante', 'copies manquantes')}, "
+            f"{plural(len(touched), 'compte filtré', 'comptes filtrés')}"
         )
         return 0
 
@@ -807,6 +835,11 @@ def main(argv: list[str] | None = None) -> int:
     reparse.add_argument("--source", help="identifiant du site (jobup, indeed, jobsch, linkedin…)")
     reparse.add_argument(
         "--unrecognized", action="store_true", help="seulement les alertes non reconnues"
+    )
+    reparse.add_argument(
+        "--appliquer",
+        action="store_true",
+        help="écrit le résultat ; sans cette option, la relecture est à blanc (rien n'est écrit)",
     )
     reparse.set_defaults(func=cmd_reparse)
     compare_cmd = sub.add_parser(
