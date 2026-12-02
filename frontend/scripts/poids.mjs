@@ -63,6 +63,7 @@ export const LIMITS = {
   "js-profil": 135_800,
   "js-reglages": 137_800,
   "js-diagnostic": 98_000,
+  "js-administration": 105_500, // nouvelle page (02.12) : sa mesure + 5 %, même règle que les autres
   "js-connexion": 100_000,
   "js-mot-de-passe-oublie": 100_000, // page sœur de la connexion (planches du 1.12.2026) : la limite de la connexion
   "js-nouveau-mot-de-passe": 100_000, // page sœur de la connexion (planches du 1.12.2026) : la limite de la connexion
@@ -115,6 +116,7 @@ export const LIMITS = {
   "css-profil": 64_300,
   "css-reglages": 61_600,
   "css-diagnostic": 59_000,
+  "css-administration": 57_500, // nouvelle page (02.12) : sa mesure + 5 %
   "css-connexion": 60_900,
   "css-mot-de-passe-oublie": 60_900, // page sœur de la connexion : la limite de la connexion
   "css-nouveau-mot-de-passe": 60_900, // page sœur de la connexion : la limite de la connexion
@@ -210,6 +212,8 @@ export const PAGES = {
   profil: ["views/ProfileView.vue", "components/LoadingSteps.vue"],
   reglages: ["views/SettingsView.vue"],
   diagnostic: ["views/DiagnosticView.vue"],
+  // L'administration sur ordinateur (planches AdministrationOrdinateur*, 02.12.2026).
+  administration: ["views/AdminView.vue"],
   connexion: ["views/LoginView.vue"],
   "mot-de-passe-oublie": ["views/ForgotPasswordView.vue"],
   "nouveau-mot-de-passe": ["views/NewPasswordView.vue"],
