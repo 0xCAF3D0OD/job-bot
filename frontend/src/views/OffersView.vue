@@ -140,17 +140,19 @@ const noneYet = computed(() => !loading.value && !failed.value && items.value.le
 // Rien encore (décision de Kevin du 15.11, b) : ni recherche, ni filtres, ni « + » tant qu'aucune offre n'est arrivée.
 // Pendant le premier chargement, les outils restent (Kevin, 30.11.2026 : le squelette à la taille de la page finale).
 const bare = computed(() => firstLoaded.value && noOffersYet.value && !failed.value && items.value.length === 0);
-// Au moins une recherche suivie (§41 du 16.11, CandidaturesVideAlertes) : « Tes premières offres arrivent bientôt », une
-// phrase, et la pastille avec la prochaine collecte que le serveur calcule d'après sa planification. Sans heure (planificateur
-// arrêté), la pastille dit seulement « En attente des premières offres » : jamais une heure inventée.
+// Au moins une recherche suivie (LISEZMOI du 2.12 mis à jour, point 2) : pas de pastille, le titre dit l'heure de la
+// prochaine collecte que le serveur calcule d'après sa planification (« Tes offres arrivent demain à 7 h »). Sans heure
+// (planificateur arrêté), le titre de l'état sans alerte et la pastille « En attente des premières offres » : jamais une
+// heure inventée. Sans alerte : « Pas encore d'offre » et « Offres collectées chaque jour ».
 const followedSearches = inject<Ref<number | null>>("followedSearches", ref(null));
 const alertsReady = computed(() => (followedSearches.value ?? 0) > 0);
 const nextCollectAt = inject<Ref<string | null>>("nextCollectAt", ref(null));
+const noneTitle = computed(() =>
+  alertsReady.value && nextCollectAt.value ? `Tes offres arrivent ${collectWhen(nextCollectAt.value)}` : "Pas encore d’offre",
+);
 const nonePill = computed(() => {
   if (!alertsReady.value) return "Offres collectées chaque jour";
-  if (!nextCollectAt.value) return "En attente des premières offres";
-  // Planches du 2.12 : « Prochaine collecte demain à 7 h », téléphone et ordinateur.
-  return `Prochaine collecte ${collectWhen(nextCollectAt.value)}`;
+  return nextCollectAt.value ? undefined : "En attente des premières offres";
 });
 // « Collecter maintenant » (planches du 2.12) : le même lancement que dans les Réglages.
 const { running: collecting, message: collectMessage, collectNow } = useCollect();
@@ -1072,7 +1074,7 @@ const LOADING_DESK: LoadingRow[] = [
           <EmptyState
             v-else-if="noneYet"
             scene="aucune-offre"
-            title="Pas encore d’offre"
+            :title="noneTitle"
             :pill="nonePill"
             class="offers-none"
             data-test="offers-none-yet"
@@ -1667,13 +1669,14 @@ const LOADING_DESK: LoadingRow[] = [
 .offers-empty-spontaneous .link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--target-min); font-size: var(--empty-15); font-weight: var(--weight-bold); color: var(--primary-text); }
 /* Pas encore d’offre (planches CandidaturesVide et CandidaturesOrdinateurVide du 2.12) : un seul bouton principal, de la
    largeur de la carte sur téléphone (342 px, bords alignés), de la largeur du texte et centré sur ordinateur ; puis
-   « Autres pistes » 16/22 700, 8 px au-dessus de la carte (10 sur la planche, grille de 4), à 28 px du bouton ; la carte
-   (420 px sur ordinateur) a des lignes de 56 px, 16 px de côté, séparées d’un trait, icône de 22 sans cadre à 16 px du
-   texte (14 sur la planche), texte 15/600, chevron de 18 ou flèche en biais de 16 à droite. */
+   « Autres pistes » 16/22 700, 12 px au-dessus de la carte, à 28 px du bouton. Téléphone : une carte, lignes de 56 px,
+   16 px de côté, séparées d’un trait, icône de 22 sans cadre à 16 px du texte (14 sur la planche, grille de 4), texte
+   15/600, chevron de 18 ou flèche en biais de 16. Ordinateur : 2 tuiles côte à côte de 64 px, sur 720 px au plus, 16 px
+   d’écart, à 32 px du bouton, texte sur une ligne ; 16 px de côté (18 sur la planche, grille de 4). */
 .offers-none { --none-w: 342px; --none-28: 28px; --none-22: 22px; --none-56: 56px; --none-18: 18px; --none-16: 16px; }
 .offers-none :deep(.empty-state-actions) { max-width: var(--none-w); }
 .offers-none-more { width: 100%; max-width: var(--none-w); margin-top: var(--none-28); text-align: left; }
-.offers-none-more h3 { margin: 0 var(--space-1) var(--space-2); font-size: var(--font-body); line-height: var(--none-22); font-weight: var(--weight-bold); color: var(--text); }
+.offers-none-more h3 { margin: 0 0 var(--space-3); font-size: var(--font-body); line-height: var(--none-22); font-weight: var(--weight-bold); color: var(--text); }
 .offers-none-card { overflow: hidden; border: 1.5px solid var(--card-line); border-radius: var(--radius-card); background: var(--surface); }
 .offers-none-row {
   display: flex; align-items: center; gap: var(--space-4); width: 100%; min-height: var(--none-56); box-sizing: border-box; margin: 0;
@@ -1689,9 +1692,13 @@ const LOADING_DESK: LoadingRow[] = [
 .offers-none-row > .lead-google { color: var(--success); }
 .offers-none-row > .lead-spontaneous { color: var(--icon-peach); }
 @media (min-width: 1024px) {
-  .offers-none { --none-w: 420px; }
+  .offers-none { --none-w: 720px; --none-64: 64px; }
   .offers-none :deep(.empty-state-actions) { max-width: none; }
   .offers-none :deep(.empty-state-actions) > * { min-height: var(--btn-secondary); }
+  .offers-none-more { margin-top: var(--space-8); }
+  .offers-none-card { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); overflow: visible; border: 0; border-radius: 0; background: none; }
+  .offers-none-row { min-height: var(--none-64); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); background: var(--surface); white-space: nowrap; }
+  .offers-none-row + .offers-none-row { border-top: 1.5px solid var(--card-line); }
 }
 .add-sheet :deep(.sheet-actions > .primary) { --add-52: 52px; flex: 1 1 auto; justify-content: center; min-height: var(--add-52); border-radius: var(--radius-pill); font-weight: var(--weight-bold); }
 .offer-flash :deep(.list-card) { outline: 3px solid var(--accent); outline-offset: 2px; }

@@ -352,12 +352,11 @@ export function dailyPace(count: number, target: number | null | undefined, mont
 export function triageTags(offer: Offer): string[] {
   return [offer.employment_type ?? "", rateText(offer.rate_min, offer.rate_max), remoteText(offer) ?? ""].filter(Boolean);
 }
-/** La prochaine collecte, dans une phrase (Candidatures vide, planches du 2.12) : « ce soir à 19 h »,
- *  « cet après-midi à 15 h », « demain à 7 h ». L'heure vient du serveur, jamais inventée. */
+/** La prochaine collecte, dans le titre de Candidatures vide (LISEZMOI du 2.12 mis à jour) : « aujourd’hui à 19 h »,
+ *  « demain à 7 h ». L'heure vient du serveur, jamais inventée. */
 export function collectWhen(iso: string, now: Date = new Date()): string {
   const at = new Date(iso);
   const hour = Number(at.toLocaleString("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: ZURICH }));
-  const part = hour < 12 ? "ce matin" : hour < 18 ? "cet après-midi" : "ce soir";
   const today = dayKey(now.toISOString()) === dayKey(iso);
-  return `${today ? part : "demain"} à ${hour} h`;
+  return `${today ? "aujourd’hui" : "demain"} à ${hour} h`;
 }

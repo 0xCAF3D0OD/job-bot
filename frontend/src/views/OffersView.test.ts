@@ -168,17 +168,17 @@ describe("OffersView", () => {
     expect(filtered.find("[data-test=offers-reset]").classes()).toContain("link");
   });
 
-  it("compte neuf avec des recherches suivies : « Collecter maintenant », seul bouton principal (planches du 2.12)", async () => {
+  it("compte neuf avec des recherches suivies : l’heure dans le titre et « Collecter maintenant », seul bouton principal (planches du 2.12)", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-16T12:30:00Z")); // 13 h 30 en Suisse
     const none = { to_review: 0, filtered_out: 0, later: 0, in_progress: 0, expired: 0, all: 0 };
     mockOffers({ data: { ...page([]).data, counts: none } });
     const wrapper = await mountAt("/offres", { followedSearches: ref(3), nextCollectAt: ref("2026-11-17T06:00:00Z") });
     const empty = wrapper.find("[data-test=offers-none-yet]");
-    expect(empty.find("h2").text()).toBe("Pas encore d’offre");
+    // L'heure vient du serveur (sa planification), dans le titre ; pas de pastille (LISEZMOI du 2.12 mis à jour).
+    expect(empty.find("h2").text()).toBe("Tes offres arrivent demain à 7 h");
     expect(empty.find("[data-test=empty-text]").exists()).toBe(false);
-    // L'heure vient du serveur (sa planification).
-    expect(empty.find("[data-test=empty-pill]").text()).toBe("Prochaine collecte demain à 7 h");
+    expect(empty.find("[data-test=empty-pill]").exists()).toBe(false);
     // Un seul bouton principal : « Collecter maintenant », le même lancement que dans les Réglages.
     const actions = empty.findAll(".empty-state-actions > *");
     expect(actions.map((a) => a.text())).toEqual(["Collecter maintenant"]);
@@ -191,7 +191,11 @@ describe("OffersView", () => {
     expect(wrapper.get("[data-test=offers-none-collect-status]").text()).toContain("Collecte lancée");
     // Sans heure connue (planificateur arrêté) : pas d'heure inventée.
     const unknown = await mountAt("/offres", { followedSearches: ref(3), nextCollectAt: ref(null) });
+    expect(unknown.find("[data-test=offers-none-yet] h2").text()).toBe("Pas encore d’offre");
     expect(unknown.find("[data-test=offers-none-yet] [data-test=empty-pill]").text()).toBe("En attente des premières offres");
+    // Le jour même : « aujourd’hui à … ».
+    const today = await mountAt("/offres", { followedSearches: ref(3), nextCollectAt: ref("2026-11-16T18:00:00Z") });
+    expect(today.find("[data-test=offers-none-yet] h2").text()).toBe("Tes offres arrivent aujourd’hui à 19 h");
     vi.useRealTimers();
   });
 
