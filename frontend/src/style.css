@@ -135,6 +135,9 @@
   --warning-soft: #FCEEDD;
   --info-soft-bg: #EDE6D6;
   --info-soft-text: #5E5341;
+  /* Le choix actif du sélecteur Apparence (planche ReglagesOrdinateur du 2.12) : blanc, sombre #3A342D. */
+  --segment-on-bg: #FFFFFF;
+  --segment-on-shadow: rgb(27 31 42 / 12%);
   --warning-box-bg: #FBF0DF;
   --warning-box-line: #EBCB9A;
   --warning-box-text: #8A4B0F;
@@ -336,6 +339,8 @@
     --warning-soft: #3A2A1C;
     --info-soft-bg: #2C2722;
     --info-soft-text: #CFC6B8;
+    --segment-on-bg: #3A342D;
+    --segment-on-shadow: rgb(0 0 0 / 30%);
     --warning-box-bg: #3A281E;
     --warning-box-line: #6B4526;
     --warning-box-text: #FFB08A;
@@ -424,6 +429,8 @@
   --warning-soft: #3A2A1C;
   --info-soft-bg: #2C2722;
   --info-soft-text: #CFC6B8;
+  --segment-on-bg: #3A342D;
+  --segment-on-shadow: rgb(0 0 0 / 30%);
   --warning-box-bg: #3A281E;
   --warning-box-line: #6B4526;
   --warning-box-text: #FFB08A;
@@ -3354,6 +3361,13 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .segmented > :is(a, button) { transition: none; }
 }
+/* Apparence dans la ligne (planches ReglagesOrdinateur et ReglagesOrdinateurSombre du 2.12, décision de Kevin du
+   2.12, point 3) : « Clair / Sombre / Auto » à la place du menu. Rail --surface-muted de 3 px, rayon 12, 2 px entre les
+   choix ; choix de 36 px, 0 14 px, rayon 9, 14 px ; l'actif sur --segment-on-bg (blanc, sombre #3A342D), sans bord,
+   ombre légère, texte --text gras ; les autres --text-tertiary demi-gras. */
+.segmented.appearance-switch { --seg-pad: 3px; --seg-r: 12px; --seg-gap: 2px; --seg-h: 36px; --seg-pad-x: 14px; --seg-in-r: 9px; flex: none; flex-wrap: nowrap; gap: var(--seg-gap); padding: var(--seg-pad); border-radius: var(--seg-r); }
+.segmented.appearance-switch > button { min-height: var(--seg-h); padding: 0 var(--seg-pad-x); border: 0; border-radius: var(--seg-in-r); font-size: var(--font-small); }
+.segmented.appearance-switch > button[aria-checked="true"] { background: var(--segment-on-bg); box-shadow: 0 1px 2px var(--segment-on-shadow); }
 
 /* --- En-tête (1.6.46, planche Figma « Planche · Revue 1.6.46 » ; sélection, 1.6.58, « Planche · 1. Sélection
    des onglets ») ---
