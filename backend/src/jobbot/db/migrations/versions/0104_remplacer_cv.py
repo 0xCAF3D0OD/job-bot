@@ -1,8 +1,8 @@
 """« Remplacer ton CV ? » côté serveur (bug 8, accord de Kevin du 2.12.2026, docs/decisions/
 2026-12-02-1210-remplacer-cv.md)
 
-Revision ID: 0101
-Revises: 0100
+Revision ID: 0104
+Revises: 0101
 Create Date: 2026-12-02
 
 - `documents.replaces_id` : le CV que ce nouveau document remplacera quand sa lecture aura
@@ -19,8 +19,8 @@ from collections.abc import Sequence
 import sqlalchemy as sa
 from alembic import op
 
-revision: str = "0101"
-down_revision: str | None = "0100"
+revision: str = "0104"
+down_revision: str | None = "0101"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

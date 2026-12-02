@@ -64,7 +64,7 @@ function onClick(event: MouseEvent): void {
       id="rcv-text"
       class="rcv-text"
     >
-      jobA1 lit le nouveau CV et refait la note de tes offres. Tes candidatures déjà envoyées gardent l’ancien.
+      jobA1 lit le nouveau CV, puis efface l’ancien et refait la note de tes offres. Ce que tu as ajouté ou modifié reste ; tes candidatures déjà envoyées gardent l’ancien.
     </p>
     <div
       class="rcv-file"

@@ -6,13 +6,14 @@ nouveau ; en cas d'échec, rien ne change."""
 # ruff: noqa: F811
 
 import uuid
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import select, update
+from sqlalchemy import select, text, update
 
 from jobbot.db.models import Document, Draft, Notification, Offer, OfferStatus, ProfileChunk
 from jobbot.llm.client import RawResult, Refused
@@ -21,10 +22,23 @@ from jobbot.profile import reading
 from jobbot.profile.reading import read_pending
 from jobbot.runtime import Runtime
 
+from .conftest import admin_engine
 from .test_proposals import CV, FakeClient, api, fake, proposal_json, upload  # noqa: F401
 
 NEW_CV = "Jean Exemple\nIngénieur cloud chez Beta (2025-2026) : Azure, Bicep.\nCompétences : Azure."
 SENT = {"subject": "Candidature", "paragraphs": [{"text": "Stage chez Acme", "chunk_ids": [1]}]}
+
+
+@pytest.fixture(autouse=True)
+async def forget_notifications() -> AsyncIterator[None]:
+    """Les autres tests comptent les notifications « cv_read » : celles d'ici sont effacées."""
+    yield
+    async with admin_engine().begin() as conn:
+        await conn.execute(text("DELETE FROM notifications WHERE kind = 'cv_read'"))
+        # La recherche et l'alerte du test des critères : les tests d'alertes comptent les leurs.
+        await conn.execute(
+            text("DELETE FROM alert_searches WHERE terms = 'Ingénieur DevOps remplacer-cv'")
+        )
 
 
 def stored_files(folder: Path) -> list[Path]:
@@ -206,3 +220,35 @@ async def test_unreadable_new_cv_changes_nothing(
     assert missing.status_code == 404
     # Les trois blocs de l'ancien CV, plus le bloc « Kubernetes » du fixture.
     assert len(await chunks(rt)) == 4
+
+
+async def test_replacement_never_touches_search_criteria_or_alerts(
+    api: AsyncClient, fake: FakeClient, queued: list[str]
+) -> None:
+    """Décision de Kevin du 2.12 : les postes recherchés et les lieux ne changent jamais au
+    remplacement du CV ; les alertes non plus, et l'encart « Tes critères ont changé » ne
+    s'affiche pas."""
+    rt = runtime_of(api)
+    ids = await setup_old_cv(api)
+    welcome = await api.put("/api/welcome", json={"roles": ["Ingénieur DevOps", "SRE"]})
+    assert welcome.status_code < 300, welcome.text
+    page = (
+        await api.post("/api/alert-searches", json={"terms": "Ingénieur DevOps remplacer-cv"})
+    ).json()
+    first = next(s for s in page["searches"] if s["terms"] == "Ingénieur DevOps remplacer-cv")
+    created = await api.put(f"/api/alert-searches/{first['id']}/sites/{page['sites'][0]['slug']}")
+    assert created.status_code < 300, created.text
+    criteria = (await api.get("/api/criteria")).json()
+    before = (await api.get("/api/alert-searches")).json()
+    assert before["criteria_changed"] is False
+
+    new = (await replace(api, ids["old"], "nouveau.txt", NEW_CV.encode())).json()
+    assert await read_pending(rt) == 1
+    async with rt.sessionmaker() as session:
+        assert await session.get(Document, ids["old"]) is None
+        assert await session.get(Document, new["id"]) is not None
+
+    assert (await api.get("/api/criteria")).json() == criteria
+    after = (await api.get("/api/alert-searches")).json()
+    assert after["criteria_changed"] is False
+    assert after["searches"] == before["searches"]
