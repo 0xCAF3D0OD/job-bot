@@ -188,7 +188,7 @@ async function refuse(): Promise<void> {
         Lecture seule : Get’emAll ne peut rien changer dans jobA1. Tu peux retirer l’accès à tout moment dans
         <strong>Réglages › Connexions</strong>.
         <RouterLink :to="{ name: 'privacy', hash: '#getemall' }">
-          Détails dans Données personnelles
+          Détails dans Protection des données
         </RouterLink>
       </p>
     </main>

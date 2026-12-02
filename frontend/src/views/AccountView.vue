@@ -405,6 +405,19 @@ onMounted(() => {
             icon="shield"
             data-test="account-ai-data"
           />
+          <!-- Les liens du pied de page, venus dans le menu sur téléphone (Kevin, 02.12, planche Compte). -->
+          <AccountLine
+            title="Protection des données"
+            to="/tes-donnees"
+            icon="file-lock"
+            data-test="account-privacy-page"
+          />
+          <AccountLine
+            title="À propos de jobA1"
+            to="/a-propos"
+            icon="info"
+            data-test="account-about"
+          />
           <!-- « Aide » (§51) : l'« Aide et contact » d'avant, l'e-mail de l'exploitant ou la page À propos. -->
           <AccountLine
             title="Aide"
@@ -491,8 +504,9 @@ onMounted(() => {
 .account-line[aria-disabled="true"] { cursor: progress; }
 .account-v2 .account-switch { margin-top: var(--space-4); }
 .account-v2 .account-logout-group { margin-top: var(--space-6); }
-.account-logout-row { display: flex; align-items: center; gap: var(--space-4); box-sizing: border-box; width: 100%; min-height: 56px; padding: var(--space-2) var(--space-4); border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
-.account-logout-row > .icon { flex: none; width: var(--space-6); height: var(--space-6); color: var(--logout-text); }
+/* « Se déconnecter » (planche Compte du 02.12) : la carte des listes, l'icône de 22 px alignée sur celles des lignes. */
+.account-logout-row { display: flex; align-items: center; gap: var(--space-4); box-sizing: border-box; width: 100%; min-height: 64px; padding: var(--space-3) var(--space-1); border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.account-logout-row > .icon { flex: none; width: 22px; height: 22px; stroke-width: 2; color: var(--logout-text); }
 .account-logout-text { display: grid; min-width: 0; }
 .account-logout-title { font-weight: var(--weight-bold); line-height: var(--acc-title-lh); color: var(--logout-text); }
 .account-logout-email { font-size: var(--font-small); line-height: var(--acc-line-lh); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -57,6 +57,7 @@ async def test_new_account_goes_through_welcome(
             "trade": None,
             "roles": [],
             "sources": {},
+            "alert_step": None,
         }
         saved = await api.put(
             "/api/welcome", json={"goal": "orp", "trade": "Infirmière", "step": 3}
@@ -68,6 +69,7 @@ async def test_new_account_goes_through_welcome(
             "trade": "Infirmière",
             "roles": [],
             "sources": {},
+            "alert_step": None,
         }
         # La provenance des critères (#806) : le tableau entier, une valeur inconnue refusée.
         sources = {"roles": "cv", "places": "default", "rate": "user"}
@@ -110,6 +112,39 @@ async def test_new_account_goes_through_welcome(
         transport=ASGITransport(app=create_app(runtime.settings, runtime)), base_url="http://test"
     ) as owner:
         assert (await owner.get("/api/welcome")).json()["status"] == "done"
+
+
+async def test_alert_pile_step_only_goes_up(secured: Runtime) -> None:
+    """La pile de l'alerte (Kevin, 2.12.2026) : l'étape la plus avancée, de 1 à 3 ; « Modifier »
+    (une étape plus basse) ne la fait pas baisser, « Passer » la garde, la validation l'efface."""
+    async with secured.sessionmaker.begin() as session:
+        session.add(
+            User(username="camille-accueil", password_hash=passwords.hash_password(PASSWORD))
+        )
+    app = create_app(secured.settings, secured)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://localhost") as api:
+        await api.post(
+            "/api/auth/login", json={"username": "camille-accueil", "password": PASSWORD}
+        )
+        assert (await api.get("/api/welcome")).json()["alert_step"] is None
+        # Avancer de 1 à 3.
+        for n in (1, 2, 3):
+            assert (await api.put("/api/welcome", json={"alert_step": n})).json()["alert_step"] == n
+        # « Modifier » sur la bande de l'étape 1 : la valeur ne baisse pas.
+        back = (await api.put("/api/welcome", json={"alert_step": 1, "step": 4})).json()
+        assert back["alert_step"] == 3 and back["step"] == 4
+        # « Passer » la garde.
+        later = (await api.put("/api/welcome", json={"postponed": True})).json()
+        assert later["alert_step"] == 3 and later["status"] == "postponed"
+        assert (await api.get("/api/welcome")).json()["alert_step"] == 3
+        # Hors bornes : refusé.
+        assert (await api.put("/api/welcome", json={"alert_step": 4})).status_code == 422
+        assert (await api.put("/api/welcome", json={"alert_step": 0})).status_code == 422
+        # « J'ai validé l'alerte » réussi : effacée.
+        done = (await api.put("/api/welcome", json={"alert_step": None, "done": True})).json()
+        assert done["alert_step"] is None and done["status"] == "done"
+        # Une nouvelle pile repart de zéro.
+        assert (await api.put("/api/welcome", json={"alert_step": 2})).json()["alert_step"] == 2
 
 
 async def test_first_offers_caught_up_for_older_accounts(

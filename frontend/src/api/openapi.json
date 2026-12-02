@@ -9719,6 +9719,28 @@
         }
       }
     },
+    "/api/alert-searches/update-searches": {
+      "post": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "Update Searches",
+        "description": "« Mettre à jour » (bug 9) : les recherches proposées suivent de nouveau les postes et les\nlieux, avec la règle d'avant la première alerte. Une alerte déjà créée n'est jamais effacée.",
+        "operationId": "updateAlertSearchesFromCriteria",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertsPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/alert-searches": {
       "get": {
         "tags": [
@@ -12105,6 +12127,11 @@
           "guest_mailbox": {
             "type": "boolean",
             "title": "Guest Mailbox",
+            "default": false
+          },
+          "criteria_changed": {
+            "type": "boolean",
+            "title": "Criteria Changed",
             "default": false
           }
         },
@@ -25081,6 +25108,28 @@
             "title": "Billing",
             "default": false
           },
+          "responsable_traitement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsable Traitement"
+          },
+          "contact_affiche": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Affiche"
+          },
           "contact": {
             "anyOf": [
               {
@@ -25112,15 +25161,22 @@
       },
       "PrivacyIn": {
         "properties": {
-          "contact": {
+          "responsable_traitement": {
             "type": "string",
             "maxLength": 4000,
-            "title": "Contact"
+            "minLength": 1,
+            "title": "Responsable Traitement"
+          },
+          "contact_affiche": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Contact Affiche",
+            "default": ""
           }
         },
         "type": "object",
         "required": [
-          "contact"
+          "responsable_traitement"
         ],
         "title": "PrivacyIn"
       },
@@ -26021,6 +26077,17 @@
             "title": "Off Topic Count",
             "default": 0
           },
+          "announced_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Announced Count"
+          },
           "collected_at": {
             "type": "string",
             "format": "date-time",
@@ -26825,6 +26892,17 @@
             "type": "integer",
             "title": "Off Topic Count",
             "default": 0
+          },
+          "announced_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Announced Count"
           },
           "collected_at": {
             "type": "string",
@@ -28030,6 +28108,17 @@
             "type": "boolean",
             "title": "First Steps Finished",
             "default": false
+          },
+          "first_steps_alert_step": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Steps Alert Step"
           },
           "first_application": {
             "anyOf": [
@@ -29250,6 +29339,19 @@
               }
             ],
             "title": "Done"
+          },
+          "alert_step": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 3.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alert Step"
           }
         },
         "type": "object",
@@ -29322,6 +29424,17 @@
             },
             "type": "object",
             "title": "Sources"
+          },
+          "alert_step": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alert Step"
           }
         },
         "type": "object",

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>jobA1, compte, à propos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}a{cursor:pointer}</style>
+<style>/*jaBase*/body{font-family:Figtree,system-ui,sans-serif;color:#F3EEE6}button,input,textarea,select{font-family:inherit}button{color:inherit}</style>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#221E1A;font-family:Figtree,system-ui,sans-serif;color:#F3EEE6}
+
+
+.ph{position:relative;width:390px;height:844px;background:#171411;border-radius:36px;overflow-y:auto;box-shadow:0 0 0 1px #38322B}
+.sb{height:47px;display:flex;justify-content:space-between;align-items:center;padding:0 30px;font-weight:600;font-size:16px}
+.nav{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 6px}
+.nav .r{display:flex}
+.ib{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.h1{font-size:22px;font-weight:800}
+h2{font-size:18px;font-weight:800;margin:22px 20px 10px}
+.card{margin:0 16px 12px;background:#221E1A;border:1px solid #38322B;border-radius:20px;overflow:hidden}
+.pad{padding:16px}
+.sep{border-top:1px solid #2C2722}
+.head{display:flex;gap:12px;align-items:center}
+.logo{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.t1{font-size:21px;font-weight:800;line-height:26px}
+.sub{font-size:14px;color:#ABA398;margin-top:2px;line-height:19px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;border:1px solid #2C2722;border-radius:14px}
+.facts div{padding:8px 0;text-align:center}.facts div+div{border-left:1px solid #2C2722}
+.facts small{display:block;font-size:12px;color:#ABA398}.facts b{font-size:15px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:3px 10px;border-radius:13px;font-size:12px;font-weight:700}
+.gp{background:#2C2722;color:#D9D2C7;font-weight:600;font-size:13px;min-height:30px;padding:5px 12px;border-radius:15px}
+.btn{height:52px;border:0;border-radius:26px;font:700 16px Figtree,sans-serif;padding:0 22px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.pri{background:#7D95FF;color:#171411}.ton{background:#232B45;color:#AEBDFF}.out{background:#221E1A;color:#F3EEE6;box-shadow:inset 0 0 0 1.5px #4E473E}
+.foot{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;padding:12px 16px 34px;background:#221E1A;border-top:1px solid #38322B}
+.home{position:absolute;bottom:8px;left:50%;margin-left:-67px;width:134px;height:5px;border-radius:3px;background:#F3EEE6;z-index:30}
+.txt{margin:0 20px;font-size:15px;line-height:22px;color:#D9D2C7}
+.k{font-size:13px;color:#ABA398}.v{font-size:16px;font-weight:600;margin-top:3px;line-height:22px}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px}
+.spin{width:18px;height:18px;flex:none}
+.scrim{position:absolute;inset:0;background:rgba(15,17,22,.42);z-index:10}
+.isle{position:absolute;left:8px;right:8px;bottom:8px;z-index:11;background:#221E1A;border-radius:28px;box-shadow:0 12px 32px rgba(0,0,0,0.45);display:flex;flex-direction:column;overflow:hidden}
+.handle{width:36px;height:5px;border-radius:3px;background:#4E473E;margin:8px auto 0}
+.x{width:44px;height:44px;border-radius:22px;background:#221E1A;box-shadow:inset 0 0 0 1.5px #4E473E;display:flex;align-items:center;justify-content:center}
+
+.ck{width:24px;height:24px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center}
+.ck.on{background:#7D95FF}.ck.off{box-shadow:inset 0 0 0 2px #8C8478}
+.seg{display:flex;gap:8px}.seg span{flex:1;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.rad{width:22px;height:22px;border-radius:11px;flex:none;box-shadow:inset 0 0 0 2px #8C8478}.rad.on{box-shadow:inset 0 0 0 7px #7D95FF}
+.ta{margin-top:8px;min-height:96px;border:1.5px solid #8C8478;border-radius:14px;padding:12px 14px;font-size:16px;line-height:22px;color:#F3EEE6}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-size:13px;font-weight:600;color:#ABA398;padding:10px 16px;border-bottom:1px solid #38322B}td{padding:12px 16px;border-bottom:1px solid #2C2722;vertical-align:middle}
+a{color:inherit;text-decoration:none}button{border:0;background:none;padding:0;cursor:pointer;font:inherit}</style>
+</helmet>
+<div class="ph" style="width:390px;height:844px;border-radius:0;box-shadow:none"><div class="nav" style="justify-content:flex-start"><a class="ib" href="CompteSombre.dc.html" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a><span class="h1">À propos de jobA1</span></div><div class="card" style="margin-top:6px"><a href="#" class="row" style="justify-content:space-between"><span><b style="font-size:16px;font-weight:600">Conditions d’utilisation</b></span><span style="display:flex;align-items:center;gap:6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ABA398" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></a><div class="sep"></div><a href="#" class="row" style="justify-content:space-between"><span><b style="font-size:16px;font-weight:600">Accessibilité</b></span><span style="display:flex;align-items:center;gap:6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ABA398" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></a><div class="sep"></div><div class="row" style="justify-content:space-between"><span><b style="font-size:16px;font-weight:600">Version</b></span><span style="font-size:15px;color:#ABA398">1.0 · décembre 2026</span></div></div><h2>Pourquoi jobA1</h2><div class="card"><div class="row" style="display:flex;align-items:center;padding-top:14px;padding-bottom:14px"><span style="font-size:15px;line-height:22px">Chercher un emploi, c’est trouver les bonnes offres et prouver chaque mois ses recherches. jobA1 s’occupe des justificatifs et t’aide pour les offres.</span></div></div><h2>Ce que jobA1 promet</h2><div class="card"><div class="row" style="display:flex;align-items:center;padding-top:12px;padding-bottom:12px"><span style="font-size:15px;line-height:22px">Le suivi de tes candidatures et tes justificatifs ORP restent gratuits, sans limite.</span></div><div class="sep"></div><div class="row" style="display:flex;align-items:center;padding-top:12px;padding-bottom:12px"><span style="font-size:15px;line-height:22px">Tes coordonnées ne partent jamais à l’IA.</span></div><div class="sep"></div><div class="row" style="display:flex;align-items:center;padding-top:12px;padding-bottom:12px"><span style="font-size:15px;line-height:22px">jobA1 ne postule jamais à ta place et ne se connecte pas à tes comptes sur les sites d’emploi.</span></div><div class="sep"></div><div class="row" style="display:flex;align-items:center;padding-top:12px;padding-bottom:12px"><span style="font-size:15px;line-height:22px"><a href="#" style="color:#AEBDFF;font-weight:700;text-decoration:none">Protection des données</a> : ce qui est gardé, et pour combien de temps.</span></div></div><h2>Qui est derrière</h2><div class="card"><div class="row" style="display:flex;align-items:center;padding-top:14px;padding-bottom:14px"><span style="font-size:15px;line-height:22px">jobA1 est conçu et développé par Kevin Di Nocera. Le code est public : chacun peut le lire et vérifier ce qu’il fait.</span></div><div class="sep"></div><a href="#" class="row" style="justify-content:space-between"><b style="font-size:16px;font-weight:600">Voir le code</b><span style="color:#ABA398"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-left:4px"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span></a></div><p style="margin:16px 16px 24px;padding:12px 16px;border-radius:16px;background:#2C2722;color:#CFC6B8;font-size:13px;line-height:19px">Distances calculées avec les numéros postaux suisses de <a href="#" style="color:inherit;font-weight:700">GeoNames</a>, sous licence <a href="#" style="color:inherit;font-weight:700">CC BY 4.0</a>. Copiés une fois dans le code : aucun appel externe.</p></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

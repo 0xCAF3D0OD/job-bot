@@ -77,6 +77,8 @@ class SearchOut(BaseModel):
     new_offers_count: int
     # Recommandations du site écartées, hors métier (docs/116 §3).
     off_topic_count: int = 0
+    # Le nombre d'offres que l'e-mail annonce (« 2 sur 10 »), null s'il n'en dit rien (Kevin, 2.12).
+    announced_count: int | None = None
     collected_at: datetime
 
 

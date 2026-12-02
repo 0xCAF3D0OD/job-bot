@@ -23,6 +23,7 @@
   /* Maquette du 8 novembre (docs/143, D20) : bordure des champs au repos, de la barre de recherche et des
      séparateurs, texte désactivé (exempté de contraste, WCAG 1.4.3). */
   --line-strong: #D8D4CA;
+  --step-todo: #DCD8CE; /* étapes à venir des premiers pas sur ordinateur (OnboardingOrdinateur*AlertePile3Expire, 02.12) */
   /* Contour des boutons secondaires gris (« Plus de filtres », « Retirer l’accès », « Annuler », pastilles et boutons
      ronds ; planches du 15 novembre, Kevin 15.11) : #C9C5BA, sombre #4E473E. */
   --button-outline: #C9C5BA;
@@ -92,6 +93,8 @@
   --text: #1B1F2A;
   --text-secondary: #596070;
   --text-tertiary: #474C59;
+  /* Le lien « Protection des données » en bas des pages sans connexion (Kevin, 02.12) : #474C59, #ABA398 en sombre. */
+  --legal-link: #474C59;
   /* Le bleu : --primary pour les boutons pleins (texte --on-primary), --primary-graphic pour les traits, anneaux et
      icônes, --primary-text pour les liens et boutons texte ; en sombre, les trois diffèrent. */
   --primary: #2445C2;
@@ -149,6 +152,16 @@
   --warning-box-bg: #FBF0DF;
   --warning-box-line: #EBCB9A;
   --warning-box-text: #8A4B0F;
+  /* L'alerte en pile des premiers pas (paquet alerte_pile_complet du 2.12.2026) : bandes des étapes faites (bleu, ambre),
+     gris des points à venir, de la poignée et des cases vides, coche verte, icône de l'étape 2, bouton éteint, ombre. */
+  --pile-band-1: #EEF1FC;
+  --pile-band-2: #FBF0E4;
+  --pile-mute: #DCD8CE;
+  --pile-ok: #17734A;
+  --pile-amber: #C26A2E;
+  --pile-off-bg: #E5E2D9;
+  --pile-off-text: #8A8F9C;
+  --pile-shadow: rgba(27, 31, 42, 0.06);
   --score-dig: #A8540E;
   /* L'anneau et la jauge de « Loin » : un gris froid plus clair que le mot (en --text-secondary), 3:1 au moins sur
      la carte (WCAG 1.4.11) et distinct du gris chaud d'« À creuser » (1,75:1 entre eux, et deux teintes). */
@@ -291,6 +304,7 @@
     --line: #38322B;
     --line-soft: #2C2722;
     --line-strong: #4E473E;
+    --step-todo: #4A443C; /* étapes à venir des premiers pas sur ordinateur (OnboardingOrdinateur*AlertePile3Expire, 02.12) */
     --button-outline: #4E473E;
     --card-line: #4E473E;
     --pill-on-bg: #2C2722;
@@ -321,6 +335,7 @@
     --text: #F3EEE6;
     --text-secondary: #ABA398;
     --text-tertiary: #C7BFB3;
+    --legal-link: #ABA398;
     --primary: #2445C2;
     --primary-graphic: #7D95FF;
     --action: #7D95FF;
@@ -358,6 +373,14 @@
     --warning-box-bg: #3A281E;
     --warning-box-line: #6B4526;
     --warning-box-text: #FFB08A;
+    --pile-band-1: #1F2540;
+    --pile-band-2: #33261B;
+    --pile-mute: #4A443C;
+    --pile-ok: #5BBF8A;
+    --pile-amber: #E59A62;
+    --pile-off-bg: #2C2722;
+    --pile-off-text: #6E675E;
+    --pile-shadow: rgba(0, 0, 0, 0.35);
     --neutral-graphic: #6B707C;
     --neutral-soft: #2E2A26;
     --danger: #FF8A73;
@@ -387,6 +410,7 @@
   --line: #38322B;
   --line-soft: #2C2722;
   --line-strong: #4E473E;
+  --step-todo: #4A443C; /* étapes à venir des premiers pas sur ordinateur (OnboardingOrdinateur*AlertePile3Expire, 02.12) */
   --button-outline: #4E473E;
   --card-line: #4E473E;
   --pill-on-bg: #2C2722;
@@ -417,6 +441,7 @@
   --text: #F3EEE6;
   --text-secondary: #ABA398;
   --text-tertiary: #C7BFB3;
+  --legal-link: #ABA398;
   --primary: #2445C2;
   --primary-graphic: #7D95FF;
   --action: #7D95FF;
@@ -454,6 +479,14 @@
   --warning-box-bg: #3A281E;
   --warning-box-line: #6B4526;
   --warning-box-text: #FFB08A;
+  --pile-band-1: #1F2540;
+  --pile-band-2: #33261B;
+  --pile-mute: #4A443C;
+  --pile-ok: #5BBF8A;
+  --pile-amber: #E59A62;
+  --pile-off-bg: #2C2722;
+  --pile-off-text: #6E675E;
+  --pile-shadow: rgba(0, 0, 0, 0.35);
   --neutral-graphic: #6B707C;
   --neutral-soft: #2E2A26;
   --danger: #FF8A73;

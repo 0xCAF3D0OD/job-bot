@@ -4,6 +4,7 @@ import { createMemoryHistory, createRouter } from "vue-router";
 
 import { useAssistant } from "../composables/useAssistant";
 import { useUndo } from "../composables/useUndo";
+import WelcomeAlertSteps from "../components/WelcomeAlertSteps.vue";
 import WelcomeView from "./WelcomeView.vue";
 
 // Chaque étape des premiers pas est un fichier chargé à part (defineAsyncComponent) : chargées une fois d'avance, leur
@@ -63,6 +64,9 @@ const OFFER = {
   keywords_asks: [],
 };
 
+// Un code de jobup reçu à l'instant : « J'ai validé l'alerte » ne s'allume qu'avec lui.
+const fresh = () => ({ code: "482913", received_at: new Date().toISOString(), valid_minutes: 10 });
+
 const ALERTS = {
   mailbox: "lea+0mwdr89t@alertes.joba1.ch",
   sites: [{ slug: "jobup", name: "jobup" }],
@@ -72,11 +76,11 @@ const ALERTS = {
   ],
 };
 
-type State = { status: string; step: number; goal: string | null; trade: string | null; roles?: string[]; sources?: Record<string, string> };
+type State = { status: string; step: number; goal: string | null; trade: string | null; roles?: string[]; sources?: Record<string, string>; alert_step?: number | null };
 
 async function mountWelcome(
   state: State = { status: "pending", step: 1, goal: null, trade: null },
-  options: { offers?: unknown[]; realTransition?: boolean; path?: string } = {},
+  options: { offers?: unknown[]; realTransition?: boolean; path?: string; code?: unknown } = {},
 ) {
   GET.mockImplementation((path: string) =>
     Promise.resolve({
@@ -91,7 +95,9 @@ async function mountWelcome(
                 ? { items: options.offers ?? [], total: (options.offers ?? []).length }
                 : path === "/api/alert-searches"
                   ? ALERTS
-                  : {},
+                  : path === "/api/alert-searches/codes/last"
+                    ? (options.code ?? null)
+                    : {},
     }),
   );
   PUT.mockResolvedValue({ data: {}, response: { ok: true } });
@@ -121,7 +127,16 @@ function calls(path: string): Record<string, unknown>[] {
 async function toOffers(wrapper: Awaited<ReturnType<typeof mountWelcome>>["wrapper"], from = "welcome-continue"): Promise<void> {
   if (wrapper.find(".wq").exists()) await throughQuestions(wrapper);
   else await click(wrapper, from);
-  await click(wrapper, "welcome-alert-later");
+  await later(wrapper);
+}
+
+// « Plus tard » de l'alerte : un bouton du pied sur ordinateur. Le téléphone n'en a plus (pile du 2.12, « Passer » seul en
+// haut) ; le tri et « Tout est prêt » y sont gardés en attendant la réponse de Kevin, on les atteint par l'événement.
+async function later(wrapper: Awaited<ReturnType<typeof mountWelcome>>["wrapper"]): Promise<void> {
+  const button = wrapper.find("[data-test=welcome-alert-later]");
+  if (button.exists()) await button.trigger("click");
+  else wrapper.findComponent(WelcomeAlertSteps).vm.$emit("later");
+  await flushPromises();
 }
 
 // Sur téléphone, « Continuer » jusqu'au bout des questions (§60) : 6, ou 5 sans ORP. « Suivi par un ORP ? » n'a pas de
@@ -234,7 +249,7 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     expect(added[0]![1]).toMatchObject({ body: { title: "Kubernetes", document_id: 3 } });
     // Question 1 sur 6 (§60) : les postes du CV en pastilles cochées, « Depuis ton CV » au-dessus ; « + Autre poste »
     // ouvre le champ.
-    expect(question(wrapper)).toBe("Question 1 sur 6");
+    expect(question(wrapper)).toBe("Étape 1 sur 7");
     expect(wrapper.get("h1").text()).toBe("Quels postes cherches-tu\u00A0?");
     expect(wrapper.find("[data-test=question-cv]").text()).toBe("Depuis ton CV");
     const roles = wrapper.findAll("[data-test=roles] button[aria-pressed]");
@@ -248,7 +263,7 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     for (let i = 0; i < 3; i++) await click(wrapper, "welcome-continue");
     await click(wrapper, "orp-yes");
     for (let i = 0; i < 2; i++) await click(wrapper, "welcome-continue");
-    expect(question(wrapper)).toBe("Question 6 sur 6");
+    expect(question(wrapper)).toBe("Étape 6 sur 7");
     const languages = wrapper.get("[data-test=languages]");
     // Anglais B1 : « Intermédiaire (B1-B2) », revenu avec la planche PremiersPas6Langues (lot 4 du 2.12).
     expect(languages.findAll("b").map((b) => b.text())).toEqual(["Français", "Allemand", "Anglais", "Portugais", "Italien"]);
@@ -318,7 +333,7 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     expect(step.get("[data-test=welcome-profile-file]").text()).toContain("La lecture a échoué.");
     await click(wrapper, "welcome-profile-later");
     // Les questions (§60), sans « Depuis ton CV ».
-    expect(question(wrapper)).toBe("Question 1 sur 6");
+    expect(question(wrapper)).toBe("Étape 1 sur 7");
     expect(wrapper.find("[data-test=question-cv]").exists()).toBe(false);
     // À la place, la pastille orange, même forme et même place (Kevin, 17.11, 15 h 07).
     expect(wrapper.get("[data-test=question-cv-unread]").text()).toBe("Ton CV n’a pas pu être lu");
@@ -358,7 +373,7 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     // Retour aux critères, sans redemander les langues ; elles partent avec les critères.
     expect(wrapper.find("[data-test=welcome-profile]").exists()).toBe(false);
     expect(wrapper.find("[data-test=completion-languages]").exists()).toBe(false);
-    expect(question(wrapper)).toBe("Question 1 sur 6");
+    expect(question(wrapper)).toBe("Étape 1 sur 7");
     await toOffers(wrapper);
     expect(calls("/api/criteria").at(-1)).toMatchObject({ language_levels: { francais: "native", allemand: "notions" } });
     expect(wrapper.find("[data-test=welcome-defaults]").text()).toContain("Langues : français");
@@ -369,17 +384,19 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     await click(wrapper, "role-other");
     await wrapper.find("[data-test=role-input]").setValue("Aide-soignante");
     await click(wrapper, "welcome-continue");
-    expect(question(wrapper)).toBe("Question 2 sur 6");
+    expect(question(wrapper)).toBe("Étape 2 sur 7");
     await throughQuestions(wrapper);
     expect(calls("/api/welcome").at(-1)).toMatchObject({ step: 4, roles: ["Infirmière", "Aide-soignante"] });
   });
 
   it("les critères, une question par écran (§60) : postes (trois au plus), lieu, taux, ORP, objectif, langues", async () => {
     const { wrapper } = await mountWelcome({ status: "pending", step: 3, goal: null, trade: null, roles: ["Infirmière"] });
-    // La barre de 6 segments remplace celle des 5 étapes pendant les questions.
-    const bar = wrapper.get("[role=progressbar]");
-    expect(bar.attributes("aria-label")).toBe("Question 1 sur 6");
-    expect(bar.findAll("span.done")).toHaveLength(1);
+    // La barre à points (paquet alerte_pile_complet du 2.12) remplace celle des 5 étapes pendant les questions.
+    const bar = wrapper.get("[data-test=onboarding-dots]");
+    expect(bar.attributes("role")).toBe("img");
+    expect(bar.attributes("aria-label")).toBe("Étape 1 sur 7");
+    expect(bar.findAll(".od-dot")).toHaveLength(7);
+    expect(bar.findAll(".od-dot.now")).toHaveLength(1);
     expect(wrapper.get(".wq-help").text()).toBe("3 postes au plus.");
     await click(wrapper, "role-other");
     for (const role of ["Aide-soignante", "Sage-femme"]) {
@@ -416,18 +433,18 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     expect(wrapper.find("[data-test^=orp-] svg").exists()).toBe(false);
     expect(wrapper.get("[data-test=welcome-continue]").attributes("aria-disabled")).toBe("true");
     await click(wrapper, "welcome-continue");
-    expect(question(wrapper)).toBe("Question 4 sur 6");
+    expect(question(wrapper)).toBe("Étape 4 sur 7");
     await click(wrapper, "orp-yes");
     expect(wrapper.get("[data-test=welcome-continue]").attributes("aria-disabled")).toBeUndefined();
     await click(wrapper, "welcome-continue");
-    expect(question(wrapper)).toBe("Question 5 sur 6");
+    expect(question(wrapper)).toBe("Étape 5 sur 7");
     expect(wrapper.find("[data-test=target]").text()).toBe("10");
     await click(wrapper, "target-plus");
     await click(wrapper, "target-plus");
     expect(wrapper.find("[data-test=target]").text()).toBe("12");
     // 6. Langues, puis tout part ensemble.
     await click(wrapper, "welcome-continue");
-    expect(question(wrapper)).toBe("Question 6 sur 6");
+    expect(question(wrapper)).toBe("Étape 6 sur 7");
     expect(PUT.mock.calls.some((c) => c[0] === "/api/criteria")).toBe(false);
 
     await click(wrapper, "welcome-continue");
@@ -477,19 +494,19 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     await click(wrapper, "welcome-continue");
     await click(wrapper, "orp-no");
     await click(wrapper, "welcome-continue");
-    expect(question(wrapper)).toBe("Question 6 sur 6");
+    expect(question(wrapper)).toBe("Étape 6 sur 7");
     await click(wrapper, "welcome-back");
-    expect(question(wrapper)).toBe("Question 4 sur 6");
+    expect(question(wrapper)).toBe("Étape 4 sur 7");
     await click(wrapper, "welcome-back");
-    expect(question(wrapper)).toBe("Question 3 sur 6");
+    expect(question(wrapper)).toBe("Étape 3 sur 7");
     await throughQuestions(wrapper);
     expect(calls("/api/criteria").at(-1)).toMatchObject({ min_rate: null });
     // Retour depuis l'alerte : la dernière question.
     await click(wrapper, "welcome-back");
-    expect(question(wrapper)).toBe("Question 6 sur 6");
+    expect(question(wrapper)).toBe("Étape 6 sur 7");
     // Retour depuis la question 1 : le CV.
     for (let i = 0; i < 4; i++) await click(wrapper, "welcome-back");
-    expect(question(wrapper)).toBe("Question 1 sur 6");
+    expect(question(wrapper)).toBe("Étape 1 sur 7");
     await click(wrapper, "welcome-back");
     expect(wrapper.find(".wq").exists()).toBe(false);
     expect(wrapper.find("[data-test=cv-upload]").exists()).toBe(true);
@@ -500,7 +517,7 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     for (let i = 0; i < 3; i++) await click(wrapper, "welcome-continue");
     await click(wrapper, "orp-no");
     await click(wrapper, "welcome-continue");
-    expect(question(wrapper)).toBe("Question 6 sur 6");
+    expect(question(wrapper)).toBe("Étape 6 sur 7");
     expect(wrapper.find("[data-test=target]").exists()).toBe(false);
     await toOffers(wrapper);
     expect(calls("/api/settings").at(-1)).toMatchObject({ orp_monthly_target: null });
@@ -599,41 +616,48 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     expect(router.currentRoute.value.path).toBe("/compte");
   });
 
-  it("l’alerte (étape 4 sur 5) : 4 étapes, la première recherche, jobup, l’adresse, le code en lecture seule ; « J’ai créé l’alerte » note jobup", async () => {
-    const { wrapper } = await mountWelcome({ status: "pending", step: 3, goal: null, trade: null }, { offers: [OFFER] });
-    expect(wrapper.get("[data-test=welcome-continue]").text()).toBe("Continuer»");
+  it("l’alerte en pile (étape 7 sur 7) : la première recherche, l’adresse, le code ; « J’ai validé l’alerte » note jobup et mène à l’Accueil", async () => {
+    const { wrapper, router } = await mountWelcome({ status: "pending", step: 3, goal: null, trade: null }, { offers: [OFFER], code: fresh() });
     await throughQuestions(wrapper);
     expect(calls("/api/welcome").at(-1)).toMatchObject({ step: 4 });
-    expect(wrapper.get("[role=progressbar]").attributes("aria-label")).toBe("Étape 4 sur 5");
-    expect(wrapper.get("h1").text().replace(/\s+/g, " ")).toBe("Chercher Recevoir.");
-    const alert = wrapper.get("[data-test=welcome-alert]");
-    // Section 41 du paquet du 16.11 : la phrase sous le titre, puis 4 étapes ; une seule recherche, la première.
-    expect(wrapper.text()).toContain("Une alerte jobup, et tes offres arrivent toutes seules.");
-    expect(alert.findAll("li.wa-step")).toHaveLength(4);
-    expect(alert.get("[data-test=welcome-alert-step-1]").attributes("aria-current")).toBe("step");
-    expect(alert.text()).toContain("jobA1 a préparé ta recherche : DevOps · Lausanne et 30 km.");
-    expect(alert.text()).not.toContain("SRE");
-    const open = alert.get("[data-test=wizard-open]");
+    expect(wrapper.get("[data-test=onboarding-dots]").attributes("aria-label")).toBe("Étape 7 sur 7");
+    expect(wrapper.get("h1").text().replace(/\s+/g, " ")).toBe("Ton alerte jobup");
+    const alert = () => wrapper.get("[data-test=welcome-alert]");
+    // Une seule recherche, la première ; plus de « Plus tard » sur téléphone (« Passer » en haut).
+    expect(alert().text()).toContain("Déjà remplie : DevOps · Lausanne et 30 km.");
+    expect(alert().text()).not.toContain("SRE");
+    expect(wrapper.find("[data-test=welcome-alert-later]").exists()).toBe(false);
+    const open = alert().get("[data-test=wizard-open]");
     expect(open.attributes("href")).toBe("https://www.jobup.ch/fr/emplois/?term=DevOps");
     expect(open.attributes("target")).toBe("_blank");
-    expect(open.text()).toContain("Ouvrir jobup");
-    expect(open.text()).not.toContain("avec ma recherche");
-    expect(open.classes()).not.toContain("primary-link");
-    expect(alert.get("[data-test=wizard-address]").text()).toBe("lea+0mwdr89t@alertes.joba1.ch");
-    expect(alert.get("[data-test=alert-site-copy]").attributes("aria-label")).toBe("Copier l’adresse");
-    // Le code se lit dans 6 cases, jamais dans un champ de saisie.
-    expect(alert.get("[data-test=welcome-code]").findAll("span")).toHaveLength(6);
-    expect(alert.find("input").exists()).toBe(false);
-    expect(alert.text()).toContain("Termine l’alerte sur jobup");
-    expect(wrapper.get("[data-test=welcome-alert-later]").text()).toBe("Plus tard");
-    // Bouton noir avec le double chevron (OnboardingAlerteDebut, planches_72_a_72k).
-    expect(wrapper.get("[data-test=welcome-alert-done]").classes()).toEqual(expect.arrayContaining(["welcome-cta", "welcome-ink"]));
-    expect(wrapper.get("[data-test=welcome-alert-done]").classes()).not.toContain("primary");
+    await open.trigger("click");
+    await flushPromises();
+    // L'étape la plus avancée est gardée sur le serveur (décision 2026-12-02-1140).
+    expect(calls("/api/welcome").at(-1)).toEqual({ alert_step: 2 });
+    expect(alert().get("[data-test=wizard-address] span").text()).toBe("lea+0mwdr89t@alertes.joba1.ch");
+    await click(wrapper, "welcome-alert-done");
+    expect(calls("/api/welcome").at(-1)).toEqual({ alert_step: 3 });
+    expect(alert().get("[data-test=welcome-code]").findAll("span")).toHaveLength(6);
+    expect(alert().find("input").exists()).toBe(false);
+    // « Modifier » ne fait pas baisser l'étape gardée.
+    const saved = calls("/api/welcome").length;
+    await click(wrapper, "welcome-alert-edit-1");
+    expect(calls("/api/welcome")).toHaveLength(saved);
+    await open.trigger("click");
+    await click(wrapper, "welcome-alert-done");
+    expect(calls("/api/welcome")).toHaveLength(saved);
 
     await click(wrapper, "welcome-alert-done");
     expect(PUT).toHaveBeenCalledWith("/api/alert-searches/{search_id}/sites/{site}", { params: { path: { search_id: 5, site: "jobup" } } });
-    expect(calls("/api/welcome").at(-1)).toEqual({ step: 5 });
-    expect(wrapper.get("[data-test=welcome-offer]").text()).toContain("DevOps Engineer");
+    expect(calls("/api/welcome").at(-1)).toEqual({ alert_step: null, done: true, postponed: false });
+    expect(router.currentRoute.value.path).toBe("/aujourdhui");
+  });
+
+  it("l’alerte reprise depuis l’Accueil (« Reprendre · étape 3 sur 3 ») rouvre la pile à l’étape gardée", async () => {
+    GET.mockResolvedValue({ data: null });
+    const { wrapper } = await mountWelcome({ status: "postponed", step: 4, goal: "job", trade: null, alert_step: 3 });
+    expect(wrapper.get("[data-test=welcome-alert-count]").text()).toBe("3 sur 3");
+    expect(wrapper.findAll("[data-test^=welcome-alert-band]")).toHaveLength(2);
   });
 
   it("l’alerte : « Plus tard » ne note rien et mène aux premières offres ; le retour du tri y revient", async () => {
@@ -645,20 +669,20 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     expect(wrapper.find("[data-test=welcome-alert]").exists()).toBe(true);
   });
 
-  it("l’alerte rouverte depuis Aujourd’hui : « Retour », « Plus tard » et « J’ai créé l’alerte » y ramènent", async () => {
-    for (const test of ["welcome-back", "welcome-alert-later", "welcome-alert-done"]) {
-      const { wrapper, router } = await mountWelcome({ status: "done", step: 9, goal: "job", trade: null }, { path: "/bienvenue?etape=alerte" });
+  it("l’alerte rouverte depuis Aujourd’hui : la flèche et « J’ai validé l’alerte » y ramènent", async () => {
+    for (const test of ["welcome-back", "welcome-alert-done"]) {
+      const { wrapper, router } = await mountWelcome({ status: "done", step: 9, goal: "job", trade: null, alert_step: 3 }, { path: "/bienvenue?etape=alerte", code: fresh() });
       expect(wrapper.find("[data-test=welcome-alert]").exists()).toBe(true);
       await click(wrapper, test);
       expect(router.currentRoute.value.path).toBe("/aujourdhui");
-      expect(calls("/api/welcome")).toEqual([]);
+      expect(calls("/api/welcome").filter((c) => !("alert_step" in c))).toEqual([]);
       wrapper.unmount();
     }
   });
 
   it("l’alerte ouverte depuis la page Alertes vide (AlertesVide, §72c) : les mêmes boutons ramènent aux Alertes", async () => {
-    for (const test of ["welcome-back", "welcome-alert-later", "welcome-alert-done"]) {
-      const { wrapper, router } = await mountWelcome({ status: "done", step: 9, goal: "job", trade: null }, { path: "/bienvenue?etape=alerte&retour=alertes" });
+    for (const test of ["welcome-back", "welcome-alert-done"]) {
+      const { wrapper, router } = await mountWelcome({ status: "done", step: 9, goal: "job", trade: null, alert_step: 3 }, { path: "/bienvenue?etape=alerte&retour=alertes", code: fresh() });
       await click(wrapper, test);
       expect(router.currentRoute.value.path).toBe("/candidatures/alertes");
       wrapper.unmount();
@@ -667,8 +691,9 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
 
   it("« Passer » remet à plus tard ; un accueil repris revient à son étape", async () => {
     const { wrapper, router } = await mountWelcome({ status: "postponed", step: 9, goal: null, trade: null });
-    expect(wrapper.find("[role=progressbar]").attributes("aria-label")).toBe("Étape 4 sur 5");
+    expect(wrapper.get("[data-test=onboarding-dots]").attributes("aria-label")).toBe("Étape 7 sur 7");
     await click(wrapper, "welcome-later");
+    // « Passer » ne touche pas à l'étape gardée de la pile (décision 2026-12-02-1140).
     expect(calls("/api/welcome").at(-1)).toEqual({ postponed: true });
     expect(router.currentRoute.value.path).toBe("/aujourdhui");
   });
@@ -801,7 +826,8 @@ describe("premiers pas sur ordinateur (MODIFICATIONS_9 §5, OnboardingOrdinateur
     expect(wrapper.get("[data-test=target]").text()).toBe("11");
     await toOffers(wrapper, "welcome-criteria");
     expect(wrapper.get("[data-test=welcome-offers-title]").text()).toBe("1 offre pour toi");
-    expect(wrapper.get("[data-test=welcome-offer]").text()).toContain("Très proche · 88");
+    // Lot 5 du 02.12 (OnboardingOrdinateurEtape3) : la note passe dans la tuile de 48 px, le mot n'est plus écrit.
+    expect(wrapper.get("[data-test=welcome-offer] [data-test=score]").attributes("aria-label")).toBe("Note : 88 sur 100");
     await click(wrapper, "welcome-keep");
     await flushPromises();
     expect(PATCH).toHaveBeenCalledWith("/api/offers/{offer_id}/status", { params: { path: { offer_id: 7 } }, body: { status: "preparing" } });
@@ -818,11 +844,12 @@ describe("premiers pas sur ordinateur (MODIFICATIONS_9 §5, OnboardingOrdinateur
     // Section 41 du paquet du 16.11 : la phrase sous le titre, sans durée, puis une carte de 4 étapes.
     expect(wrapper.get(".wdk-lead").text()).toBe("Une alerte jobup, et tes offres arrivent toutes seules.");
     const card = wrapper.get("[data-test=welcome-alert]");
-    expect(card.classes()).toContain("wa-desk");
-    expect(card.findAll("li.wa-step")).toHaveLength(4);
-    expect(card.text()).toContain("Le code de confirmation s’affiche ici");
+    expect(card.classes()).toContain("wp-desk");
+    expect(card.get("[data-test=welcome-alert-count]").text()).toBe("1 sur 3");
+    expect(card.find(".wp-handle").exists()).toBe(false);
     expect(card.find("input").exists()).toBe(false);
-    expect(wrapper.get("[data-test=welcome-alert-done]").text()).toBe("J’ai créé l’alerte");
+    expect(wrapper.get("[data-test=wizard-open]").classes()).toContain("wdk-cta");
+    expect(wrapper.get("[data-test=welcome-alert-later]").text()).toBe("Plus tard");
     // Section 25 du paquet du 15.11 : la scène à la place d'Orange seul, 420 px, servie en WebP 840 px.
     const scene = wrapper.get("[data-test=welcome-mailbox]");
     expect(scene.attributes("src")).toBe("/illustrations/scene-boite-aux-lettres-840.webp");
@@ -840,7 +867,7 @@ describe("premiers pas sur ordinateur (MODIFICATIONS_9 §5, OnboardingOrdinateur
     expect(wrapper.find("[data-test=welcome-alert-via]").exists()).toBe(false);
     expect(wrapper.get("[data-test=welcome-alert]").isVisible()).toBe(true);
     expect(wrapper.get("[data-test=welcome-alert-extension]").isVisible()).toBe(false);
-    expect(wrapper.find("[data-test=welcome-alert-done]").exists()).toBe(true);
+    expect(wrapper.find("[data-test=wizard-open]").exists()).toBe(true);
   });
 
   it("section 42 : sur Firefox, « Avec l’extension / À la main », à la main par défaut sans extension ; chaque parcours garde son avancée", async () => {
@@ -859,12 +886,13 @@ describe("premiers pas sur ordinateur (MODIFICATIONS_9 §5, OnboardingOrdinateur
     await click(wrapper, "welcome-alert-via-extension");
     expect(wrapper.get("[data-test=welcome-alert-extension]").isVisible()).toBe(true);
     expect(wrapper.find("[data-test=welcome-ext-install]").exists()).toBe(true);
-    expect(wrapper.find("[data-test=welcome-alert-done]").exists()).toBe(false);
+    // La pile à la main reste montée (son avancée est gardée), cachée.
+    expect(wrapper.get("[data-test=welcome-alert]").isVisible()).toBe(false);
     await group.trigger("keydown", { key: "ArrowRight" });
     await flushPromises();
     expect(wrapper.get("[data-test=welcome-alert-via-main]").attributes("aria-checked")).toBe("true");
-    // Le parcours à la main a gardé son avancée : jobup ouvert, l'étape 3 en cours.
-    expect(wrapper.get("[data-test=welcome-alert-step-3]").attributes("aria-current")).toBe("step");
+    // Le parcours à la main a gardé son avancée : jobup ouvert, l'étape 2 de la pile en cours.
+    expect(wrapper.get("[data-test=welcome-alert-count]").text()).toBe("2 sur 3");
     ua.mockRestore();
   });
 
@@ -876,7 +904,7 @@ describe("premiers pas sur ordinateur (MODIFICATIONS_9 §5, OnboardingOrdinateur
       const extension = wrapper.get("[data-test=welcome-alert-via-extension]");
       expect(extension.attributes("aria-checked")).toBe("true");
       expect(extension.text()).toContain("installée · environ 1 minute");
-      expect(wrapper.findAll("[data-test=welcome-alert-extension] li.wa-step")).toHaveLength(2);
+      expect(wrapper.get("[data-test=welcome-ext-count]").text()).toBe("1 sur 2");
       expect(wrapper.find("[data-test=welcome-alert-done]").exists()).toBe(false);
       expect(wrapper.find("[data-test=welcome-alert-later]").exists()).toBe(true);
       window.dispatchEvent(new MessageEvent("message", {

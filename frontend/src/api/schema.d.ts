@@ -3677,6 +3677,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/alert-searches/update-searches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update Searches
+         * @description « Mettre à jour » (bug 9) : les recherches proposées suivent de nouveau les postes et les
+         *     lieux, avec la règle d'avant la première alerte. Une alerte déjà créée n'est jamais effacée.
+         */
+        post: operations["updateAlertSearchesFromCriteria"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/alert-searches": {
         parameters: {
             query?: never;
@@ -4522,6 +4543,11 @@ export interface components {
              * @default false
              */
             guest_mailbox: boolean;
+            /**
+             * Criteria Changed
+             * @default false
+             */
+            criteria_changed: boolean;
         };
         /**
          * AnnounceIn
@@ -8655,6 +8681,10 @@ export interface components {
              * @default false
              */
             billing: boolean;
+            /** Responsable Traitement */
+            responsable_traitement?: string | null;
+            /** Contact Affiche */
+            contact_affiche?: string | null;
             /** Contact */
             contact: string | null;
             /**
@@ -8670,8 +8700,13 @@ export interface components {
         };
         /** PrivacyIn */
         PrivacyIn: {
-            /** Contact */
-            contact: string;
+            /** Responsable Traitement */
+            responsable_traitement: string;
+            /**
+             * Contact Affiche
+             * @default
+             */
+            contact_affiche: string;
         };
         /**
          * ProfileBlockIn
@@ -9003,6 +9038,8 @@ export interface components {
              * @default 0
              */
             off_topic_count: number;
+            /** Announced Count */
+            announced_count?: number | null;
             /**
              * Collected At
              * Format: date-time
@@ -9235,6 +9272,8 @@ export interface components {
              * @default 0
              */
             off_topic_count: number;
+            /** Announced Count */
+            announced_count?: number | null;
             /**
              * Collected At
              * Format: date-time
@@ -9678,6 +9717,8 @@ export interface components {
              * @default false
              */
             first_steps_finished: boolean;
+            /** First Steps Alert Step */
+            first_steps_alert_step?: number | null;
             first_application?: components["schemas"]["FirstApplicationOut"] | null;
             google_jobs?: components["schemas"]["GoogleJobsOut"] | null;
             /** To Review */
@@ -10069,6 +10110,8 @@ export interface components {
             postponed?: boolean | null;
             /** Done */
             done?: boolean | null;
+            /** Alert Step */
+            alert_step?: number | null;
         };
         /** WelcomeOut */
         WelcomeOut: {
@@ -10089,6 +10132,8 @@ export interface components {
             sources?: {
                 [key: string]: "cv" | "user" | "default";
             };
+            /** Alert Step */
+            alert_step?: number | null;
         };
         /** WorkerStatus */
         WorkerStatus: {
@@ -17809,6 +17854,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateAlertSearchesFromCriteria: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertsPage"];
                 };
             };
         };

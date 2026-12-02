@@ -1,0 +1,1 @@
+Téléphone : plus de pied de page ; « Protection des données » et « À propos de jobA1 » dans Compte, page À propos en cartes avec Conditions, Accessibilité et Version ; « Données personnelles » devient « Protection des données »

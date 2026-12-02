@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 
+import { useAuth } from "../composables/useAuth";
 import TodayView from "./TodayView.vue";
 
 const GET = vi.fn();
@@ -118,5 +119,40 @@ describe("Rappel des justificatifs en haut de l’Accueil (§57 du 17.11, planch
     const wrapper = await mountView(day({ orp_due_month: null, orp_due_date: null }));
     expect(wrapper.find("[data-test=orp-reminder]").exists()).toBe(false);
     expect(localStorage.getItem("jobA1.rappel-orp")).toBeNull();
+  });
+});
+
+describe("Accueil du téléphone après l’alerte des premiers pas (Kevin, 2.12.2026, AccueilAlerteCreee et AccueilReprendreAlerte)", () => {
+  const steps = (alerts: boolean) => ["cv", "criteria", "alerts", "keep", "send"].map((key, i) => ({ key, done: i < 2 || (key === "alerts" && alerts) }));
+
+  it("l’alerte validée : « C’est prêt, », la ligne de l’alerte attend « Dès la prochaine collecte »", async () => {
+    const wrapper = await mountView(day({ has_offers: false, first_steps: steps(true) }));
+    expect(wrapper.find("[data-test=home-title]").text()).toContain("C’est prêt,");
+    expect(wrapper.text()).toContain("Dès la prochaine collecte");
+    expect(wrapper.text()).not.toContain("Reprendre");
+  });
+
+  it("l’alerte mise de côté à l’étape 2 : « Reprendre · étape 2 sur 3 » rouvre la pile", async () => {
+    useAuth().me.value = { authenticated: true, username: "lea", setup_needed: false, auth_enabled: true, welcome: "postponed" } as never;
+    const wrapper = await mountView(day({ has_offers: false, first_steps: steps(false), first_steps_alert_step: 2 }));
+    expect(wrapper.find("[data-test=home-title]").text()).toContain("Bienvenue,");
+    const resume = wrapper.findAll("a").find((a) => a.text().startsWith("Reprendre"));
+    expect(resume?.text()).toBe("Reprendre · étape 2 sur 3");
+    expect(resume?.attributes("href")).toBe("/bienvenue?etape=alerte");
+    expect(wrapper.text()).toContain("Ta place est gardée : il reste 1 minute");
+    // « Terminer mon accueil » ferait doublon avec « Reprendre » (Kevin, 2.12.2026).
+    expect(wrapper.find("[data-test=finish-welcome]").exists()).toBe(false);
+    useAuth().me.value = null;
+  });
+
+  it("accueil remis à plus tard avant l’alerte : « Premiers pas » sert à reprendre ; fermée, « Terminer mon accueil » reste", async () => {
+    useAuth().me.value = { authenticated: true, username: "lea", setup_needed: false, auth_enabled: true, welcome: "postponed" } as never;
+    let wrapper = await mountView(day({ has_offers: false, first_steps: steps(false) }));
+    expect(wrapper.text()).toContain("Premiers pas");
+    expect(wrapper.find("[data-test=finish-welcome]").exists()).toBe(false);
+    wrapper.unmount();
+    wrapper = await mountView(day({ has_offers: false, first_steps: steps(false), first_steps_dismissed: true }));
+    expect(wrapper.find("[data-test=finish-welcome]").exists()).toBe(true);
+    useAuth().me.value = null;
   });
 });

@@ -21,7 +21,8 @@ const getemall = ref(false);
 onMounted(async () => {
   await load();
   const { data } = await api.GET("/api/privacy");
-  contact.value = data?.contact ?? null;
+  // Le responsable du traitement (nLPD art. 19 al. 2), jamais le contact de l'aide.
+  contact.value = data?.responsable_traitement ?? null;
   guestMailbox.value = data?.guest_mailbox ?? false;
   billing.value = data?.billing ?? false;
   getemall.value = data?.getemall ?? false;
@@ -30,7 +31,7 @@ onMounted(async () => {
 
 <template>
   <PageHero
-    title="Données personnelles"
+    title="Protection des données"
   />
   <section class="band">
     <div class="container narrow privacy-page">
@@ -220,6 +221,16 @@ onMounted(async () => {
         data-test="privacy-missing"
       >
         L’exploitant de la plateforme n’a pas encore indiqué ses coordonnées.
+      </p>
+      <!-- Sans connexion sur téléphone, plus de pied de page : cette page mène à À propos (Kevin, 02.12). -->
+      <p>
+        <RouterLink
+          to="/a-propos"
+          class="link"
+          data-test="privacy-about"
+        >
+          À propos de jobA1
+        </RouterLink>
       </p>
 
       <h2>Accessibilité</h2>

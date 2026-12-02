@@ -186,6 +186,7 @@ async function onKeydown(event: KeyboardEvent): Promise<void> {
 .adm-section { display: flex; flex-direction: column; gap: var(--adm-section-gap); }
 .adm-section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin: 0 var(--space-1); }
 .adm-section h2 { margin: 0; font-size: var(--adm-18); font-weight: var(--weight-bold); line-height: var(--leading-tight); }
+.adm-section h2.adm-section-head { margin: 0 var(--space-1); }
 .adm-section h2 .adm-count { font-size: var(--adm-15); font-weight: var(--weight-semibold); color: var(--text-secondary); }
 .adm-card { background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); overflow: hidden; }
 .adm-row { display: flex; align-items: center; gap: var(--space-4); min-height: var(--adm-row-h); padding: var(--space-2) var(--adm-row-x); box-sizing: border-box; }

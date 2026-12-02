@@ -9,6 +9,7 @@ import AppIcon from "../components/AppIcon.vue";
 import BrandMark from "../components/BrandMark.vue";
 import CompanyLogo from "../components/CompanyLogo.vue";
 import IconButton from "../components/IconButton.vue";
+import OnboardingDots from "../components/OnboardingDots.vue";
 import SceneIllustration, { type SceneName } from "../components/SceneIllustration.vue";
 import type WelcomeCriteriaComponent from "../components/WelcomeCriteria.vue";
 import type { CriteriaSources } from "../components/WelcomeCriteria.vue";
@@ -16,6 +17,7 @@ import LoadingBlocks from "../components/LoadingBlocks.vue";
 // Les écrans de chargement (§53) : chargés à la demande, seulement quand un CV se lit.
 const LoadingSteps = defineAsyncComponent(() => import("../components/LoadingSteps.vue"));
 import TroupeScene from "../components/TroupeScene.vue";
+import OnboardingSteps from "../components/OnboardingSteps.vue";
 import ScoreTile from "../components/ScoreTile.vue";
 import ProfileCompletionForm, { languageLabel, type Level } from "../components/ProfileCompletionForm.vue";
 import { useAssistant } from "../composables/useAssistant";
@@ -228,6 +230,14 @@ const alertUrl = computed(() => alertSearch.value?.cells.find((c) => c.site === 
 const alertLabel = computed(() => (alertSearch.value ? `${alertSearch.value.terms} · ${alertSearch.value.location || "Toute la Suisse"}` : ""));
 // Le code de jobup est arrivé (WelcomeAlertSteps) : « J'ai validé l'alerte » à la place de « J'ai créé l'alerte ».
 const codeReceived = ref(false);
+// L'étape la plus avancée de la pile de l'alerte, gardée sur le serveur (Kevin, 2.12.2026) : la pile s'y rouvre ; elle ne
+// baisse jamais (« Modifier », la poignée), « Passer » la garde, « J'ai validé l'alerte » l'efface.
+const alertStep = ref<number | null>(null);
+function alertReached(n: number): void {
+  if (alertStep.value !== null && n <= alertStep.value) return;
+  alertStep.value = n;
+  void remember({ alert_step: n });
+}
 // Section 42 du 16.11, ordinateur seulement : créer l'alerte avec l'extension ou à la main. Par défaut l'extension si
 // elle est détectée (attribut sur <html> ou message, jamais une requête au serveur), sinon à la main.
 const extension = useJobA1Extension(ALERT_SITE);
@@ -304,6 +314,7 @@ onMounted(async () => {
     roles.value = [...(state.data.roles ?? [])];
     picked.value = [...roles.value];
     sources.value = { ...sources.value, ...(state.data.sources ?? {}), places: state.data.sources?.places === "user" ? "user" : "default" };
+    alertStep.value = state.data.alert_step ?? null;
     if (state.data.goal === "job") orp.value = false;
     else if (state.data.goal === "orp") orp.value = true;
     // Reprendre là où on s'était arrêté, sans revenir au tri (il se recharge à l'étape 3).
@@ -541,18 +552,27 @@ async function confirmCriteria(): Promise<void> {
   await loadAlerts();
 }
 
-// « J'ai créé l'alerte » : jobup noté créé pour la première recherche, comme dans Mes alertes ; « Plus tard » ne note
-// rien. Les deux mènent aux premières offres, ou à Aujourd'hui quand l'étape a été rouverte de là.
+// « J'ai validé l'alerte » (étape 3 de la pile) : jobup noté créé pour la première recherche, comme dans Mes alertes, et
+// l'étape gardée de la pile effacée. Téléphone : l'Accueil, état « alerte » (Kevin, 2.12.2026, AccueilAlerteCreee) ;
+// ordinateur : les premières offres, comme avant. Rouverte depuis Aujourd'hui ou les Alertes : on y retourne.
+// « Plus tard » (ordinateur) ne note rien et mène aux premières offres.
 async function alertDone(): Promise<void> {
   const search = alertSearch.value;
-  if (search && !alertBusy.value) {
-    alertBusy.value = true;
-    try {
-      await api.PUT("/api/alert-searches/{search_id}/sites/{site}", { params: { path: { search_id: search.id, site: ALERT_SITE } } });
-    } finally {
-      alertBusy.value = false;
-    }
+  if (alertBusy.value) return;
+  alertBusy.value = true;
+  try {
+    if (search) await api.PUT("/api/alert-searches/{search_id}/sites/{site}", { params: { path: { search_id: search.id, site: ALERT_SITE } } });
+  } finally {
+    alertBusy.value = false;
   }
+  alertStep.value = null;
+  if (!desk.value) {
+    await remember({ alert_step: null, done: true, postponed: false });
+    if (me.value) me.value = { ...me.value, welcome: "done" };
+    await router.replace(fromToday ? backTo : "/aujourdhui");
+    return;
+  }
+  void remember({ alert_step: null });
   await afterAlert();
 }
 async function afterAlert(): Promise<void> {
@@ -722,21 +742,7 @@ async function finish(to: string): Promise<void> {
         class="wdk-step"
         data-test="welcome-eyebrow"
       >Étape {{ step }} sur 4</span>
-      <span
-        class="wdk-bars"
-        role="progressbar"
-        :aria-label="`Étape ${step} sur 4`"
-        aria-valuemin="1"
-        aria-valuemax="4"
-        :aria-valuenow="step"
-        data-test="welcome-dots"
-      >
-        <span
-          v-for="i in 4"
-          :key="i"
-          :class="{ on: i <= step, current: i === step }"
-        />
-      </span>
+      <OnboardingSteps :step="step" />
     </header>
     <div class="wdk-grid">
       <Transition
@@ -1011,7 +1017,10 @@ async function finish(to: string): Promise<void> {
               :url="alertUrl"
               :installed="!!extension.version.value"
               :progress="extension.step.value"
+              @back="fromToday ? router.replace(backTo) : go(2)"
+              @later="afterAlert"
             />
+            <!-- La pile à la main (paquet alerte_pile_complet du 2.12) : son pied « Retour », « Plus tard » et l'action. -->
             <WelcomeAlertSteps
               v-if="alerts"
               v-show="via === 'main'"
@@ -1020,104 +1029,86 @@ async function finish(to: string): Promise<void> {
               :search-label="alertLabel"
               :url="alertUrl"
               :mailbox="alerts.mailbox"
+              :start="alertStep"
+              :busy="alertBusy"
               data-test="welcome-alert"
+              @reached="alertReached"
+              @validated="alertDone"
+              @back="fromToday ? router.replace(backTo) : go(2)"
+              @later="afterAlert"
             />
-            <div class="wdk-foot">
-              <button
-                type="button"
-                class="secondary wdk-back"
-                data-test="welcome-back"
-                @click="fromToday ? router.replace(backTo) : go(2)"
-              >
-                Retour
-              </button>
-              <span class="wdk-foot-end">
-                <button
-                  type="button"
-                  class="wdk-link"
-                  data-test="welcome-alert-later"
-                  @click="afterAlert"
-                >
-                  Plus tard
-                </button>
-                <button
-                  v-if="via === 'main'"
-                  type="button"
-                  class="primary wdk-cta"
-                  :disabled="alertBusy"
-                  data-test="welcome-alert-done"
-                  @click="alertDone"
-                >
-                  {{ codeReceived ? "J’ai validé l’alerte" : "J’ai créé l’alerte" }}
-                </button>
-              </span>
-            </div>
           </template>
 
           <template v-else>
             <p class="wdk-lead">
               {{ offers.length ? "Les meilleures offres de la semaine. Garde ou écarte." : "jobA1 lit les offres chaque nuit. Les premières qui te correspondent t’attendront dans Candidatures." }}
             </p>
-            <ul
+            <!-- OnboardingOrdinateurEtape3 (lot 5 du 02.12) : une seule carte, les offres séparées par des traits, la note
+                 dans une tuile de 48 px avant « Écarter » et « Garder », « Les suivantes arrivent… » en dernière ligne. -->
+            <div
               v-if="offers.length"
               class="wdk-offers"
             >
-              <li
-                v-for="offer in offers"
-                :key="offer.id"
-                class="wdk-card wdk-offer"
-                data-test="welcome-offer"
-              >
-                <span
-                  class="wdk-offer-logo"
-                  aria-hidden="true"
-                >{{ initials(offer.company) }}</span>
-                <span class="wdk-offer-text">
-                  <b>{{ displayTitle(offer.title, offer) }}</b>
-                  <span>{{ companyPlace(offer.company || "Entreprise non indiquée", offer.location) }}<template v-if="offer.score != null"> · <b :class="`tone-${scoreWord(offer.score).tone}`">{{ scoreWord(offer.score).word }} · {{ Math.round(offer.score) }}</b></template></span>
-                </span>
-                <template v-if="decided[offer.id]">
+              <ul class="wdk-offers-list">
+                <li
+                  v-for="offer in offers"
+                  :key="offer.id"
+                  class="wdk-offer"
+                  data-test="welcome-offer"
+                >
                   <span
-                    class="wdk-offer-done"
-                    role="status"
-                  >{{ decided[offer.id] === "keep" ? "Gardée" : "Écartée" }}</span>
-                  <button
-                    type="button"
-                    class="link"
-                    data-test="undo-status"
-                    @click="undoOffer(offer)"
-                  >
-                    Annuler
-                  </button>
-                </template>
-                <template v-else>
-                  <button
-                    type="button"
-                    class="secondary wdk-small"
-                    :aria-label="`Écarter ${displayTitle(offer.title, offer)}`"
-                    data-test="welcome-dismiss"
-                    @click="decideOffer(offer, 'dismiss')"
-                  >
-                    Écarter
-                  </button>
-                  <button
-                    type="button"
-                    class="secondary wdk-small"
-                    :aria-label="`Garder ${displayTitle(offer.title, offer)}`"
-                    data-test="welcome-keep"
-                    @click="decideOffer(offer, 'keep')"
-                  >
-                    Garder
-                  </button>
-                </template>
-              </li>
-            </ul>
-            <p
-              v-if="offers.length"
-              class="wdk-note"
-            >
-              Les suivantes arrivent chaque matin, triées de la même façon.
-            </p>
+                    class="wdk-offer-logo"
+                    aria-hidden="true"
+                  >{{ initials(offer.company) }}</span>
+                  <span class="wdk-offer-text">
+                    <b>{{ displayTitle(offer.title, offer) }}</b>
+                    <span>{{ companyPlace(offer.company || "Entreprise non indiquée", offer.location) }}</span>
+                  </span>
+                  <ScoreTile
+                    v-if="offer.score != null"
+                    class="wdk-offer-score"
+                    :score="offer.score"
+                  />
+                  <template v-if="decided[offer.id]">
+                    <span
+                      class="wdk-offer-done"
+                      role="status"
+                    >{{ decided[offer.id] === "keep" ? "Gardée" : "Écartée" }}</span>
+                    <button
+                      type="button"
+                      class="link"
+                      data-test="undo-status"
+                      @click="undoOffer(offer)"
+                    >
+                      Annuler
+                    </button>
+                  </template>
+                  <template v-else>
+                    <button
+                      type="button"
+                      class="secondary wdk-small"
+                      :aria-label="`Écarter ${displayTitle(offer.title, offer)}`"
+                      data-test="welcome-dismiss"
+                      @click="decideOffer(offer, 'dismiss')"
+                    >
+                      Écarter
+                    </button>
+                    <button
+                      type="button"
+                      class="secondary wdk-small"
+                      :aria-label="`Garder ${displayTitle(offer.title, offer)}`"
+                      data-test="welcome-keep"
+                      @click="decideOffer(offer, 'keep')"
+                    >
+                      Garder
+                    </button>
+                  </template>
+                </li>
+              </ul>
+              <p class="wdk-offers-note">
+                Les suivantes arrivent chaque matin, triées de la même façon.
+              </p>
+            </div>
             <div class="wdk-foot">
               <button
                 type="button"
@@ -1214,8 +1205,22 @@ async function finish(to: string): Promise<void> {
           Passer
         </button>
       </header>
+      <!-- L'alerte (paquet alerte_pile_complet du 2.12) : la barre du parcours en 7 points, « Étape 7 sur 7 ». -->
+      <template v-if="step === 3">
+        <OnboardingDots
+          class="welcome-dots"
+          :current="7"
+          :total="7"
+        />
+        <p
+          class="welcome-dots-label"
+          aria-hidden="true"
+        >
+          Étape 7 sur 7
+        </p>
+      </template>
       <div
-        v-if="step !== 2"
+        v-else-if="step !== 2"
         class="welcome-progress"
         role="progressbar"
         :aria-label="`Étape ${step + 1} sur 5`"
@@ -1238,11 +1243,17 @@ async function finish(to: string): Promise<void> {
       >
         <div
           :key="step"
-          :class="['welcome-screen', 'motion-cascade', { 'welcome-questions': step === 2 }]"
+          :class="['welcome-screen', 'motion-cascade', { 'welcome-questions': step === 2, 'welcome-pile-screen': step === 3 }]"
           :data-test="`welcome-step-${step + 1}`"
         >
           <h1
-            v-if="step !== 2"
+            v-if="step === 3"
+            class="welcome-pile-title"
+          >
+            Ton alerte <span class="welcome-pile-hand">jobup</span>
+          </h1>
+          <h1
+            v-else-if="step !== 2"
             class="welcome-title"
           >
             <template v-if="TITLES[step]!.lead">
@@ -1391,20 +1402,22 @@ async function finish(to: string): Promise<void> {
             @edited="(key) => setSources({ [key]: 'user' })"
           />
 
-          <template v-else-if="step === 3">
-            <p class="welcome-lead welcome-alert-lead">
-              Une alerte jobup, et tes offres arrivent toutes seules. Environ 2 minutes.
-            </p>
-            <WelcomeAlertSteps
-              v-if="alerts"
-              v-model:received="codeReceived"
-              :desk="false"
-              :search-label="alertLabel"
-              :url="alertUrl"
-              :mailbox="alerts.mailbox"
-              data-test="welcome-alert"
-            />
-          </template>
+          <WelcomeAlertSteps
+            v-else-if="step === 3 && alerts"
+            v-model:received="codeReceived"
+            :desk="false"
+            :search-label="alertLabel"
+            :url="alertUrl"
+            :mailbox="alerts.mailbox"
+            :start="alertStep"
+            :busy="alertBusy"
+            class="welcome-pile"
+            data-test="welcome-alert"
+            @reached="alertReached"
+            @validated="alertDone"
+            @later="afterAlert"
+          />
+          <template v-else-if="step === 3" />
           <template v-else>
             <template v-if="sorting && current">
               <p class="welcome-lead">
@@ -1520,6 +1533,7 @@ async function finish(to: string): Promise<void> {
         mode="out-in"
       >
         <footer
+          v-if="step !== 3"
           :key="step"
           class="welcome-actions"
         >
@@ -1555,38 +1569,6 @@ async function finish(to: string): Promise<void> {
               aria-hidden="true"
             >»</span>
           </button>
-          <div
-            v-else-if="step === 3"
-            class="welcome-alert-actions"
-          >
-            <!-- OnboardingAlerteDebut et OnboardingAlerteCodeRecu (planches_72_a_72k) : bouton noir, comme « Continuer » des
-                 questions, avec le double chevron. -->
-            <button
-              type="button"
-              class="welcome-cta welcome-ink"
-              :disabled="alertBusy"
-              data-test="welcome-alert-done"
-              @click="alertDone"
-            >
-              {{ codeReceived ? "J’ai validé l’alerte" : "J’ai créé l’alerte" }}<svg
-                class="icon welcome-alert-chevrons"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              ><path d="m6 6 6 6-6 6M13 6l6 6-6 6" /></svg>
-            </button>
-            <button
-              type="button"
-              class="link welcome-alert-later"
-              data-test="welcome-alert-later"
-              @click="afterAlert"
-            >
-              Plus tard
-            </button>
-          </div>
           <div
             v-else-if="sorting"
             class="welcome-sort"
@@ -1730,14 +1712,15 @@ async function finish(to: string): Promise<void> {
 .welcome-blue .welcome-actions { background: var(--primary); }
 .welcome-cta { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; padding: 0 var(--space-5) 0 var(--space-6); border-radius: var(--radius-pill); font-size: var(--font-title); font-weight: var(--weight-bold); }
 .welcome-start { border: 0; background: var(--on-primary); color: var(--on-brand-surface); cursor: pointer; }
-/* L'alerte sur téléphone (OnboardingC, étape 3) : le rappel 16/12 px, les étapes à 14 px ; « Plus tard » de 44 px sous
-   le bouton principal. */
-/* Section 41 : la phrase 22 px de haut en --text-lead, 16 px au-dessus de la carte (l'écart de l'écran). */
-.welcome-alert-lead { font-size: var(--font-label); color: var(--text-lead); }
-.welcome-alert-actions { display: flex; flex-direction: column; }
-/* Le double chevron de la planche OnboardingAlerteDebut : 22 px, trait 2,2. */
-.welcome-alert-chevrons { --welcome-chevrons: 22px; width: var(--welcome-chevrons); height: var(--welcome-chevrons); stroke-width: 2.2; }
-.welcome-alert-later { align-self: center; min-height: var(--target-min); padding: 0 var(--space-4); font-size: var(--font-label); font-weight: var(--weight-bold); color: var(--primary-text); }
+/* L'alerte en pile sur téléphone (planches OnboardingAlertePile*, 390 px) : les points 4 px sous l'en-tête, « Étape 7 sur 7 »
+   9 px dessous, le titre 26/32 à 8 px puis 14 px, la pile bord à bord jusqu'en bas de l'écran. */
+.welcome-dots { margin: var(--space-1) var(--space-1) 0; }
+.welcome-dots-label { --welcome-9: 9px; --welcome-13: 13px; margin: 0; padding: var(--welcome-9) var(--space-1) 0; font-size: var(--welcome-13); line-height: normal; font-weight: var(--weight-bold); color: var(--text-secondary); }
+.welcome-pile-screen { gap: 0; padding-top: 0; }
+.welcome-pile-title { --pile-title-14: 14px; --pile-title-26: 26px; --pile-title-32: 32px; --pile-hand-34: 34px; margin: var(--space-2) var(--space-1) var(--pile-title-14); font-size: var(--pile-title-26); line-height: var(--pile-title-32); font-weight: var(--weight-heavy); }
+.welcome-pile-title:focus { outline: none; }
+.welcome-pile-hand { font-family: "Caveat Brush", cursive; font-weight: var(--weight-regular); font-size: var(--pile-hand-34); line-height: var(--pile-title-32); color: var(--primary-graphic); }
+.welcome-pile { flex: 1; margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-6)); }
 .welcome-sort { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 .welcome-sort button { justify-content: center; min-height: 58px; border-radius: var(--radius-pill); font-size: var(--font-body); font-weight: var(--weight-bold); }
 @media (prefers-reduced-motion: reduce) {
@@ -1747,17 +1730,13 @@ async function finish(to: string): Promise<void> {
 /* Premiers pas sur ordinateur (MODIFICATIONS_9 §5.1, maquettes OnboardingOrdinateur…) : en-tête et grille sur 1 080 px,
    640 px de contenu, 80 px, la scène de 360 px à 48 px sous le haut ; boutons 32 px sous le dernier bloc. Valeurs de la
    maquette ramenées sur la grille de 4 (6 → 8 entre les traits, 6 → 4 sous la valeur d’un critère). */
-.wdk { --wdk-w: 1080px; --wdk-col: 640px; --wdk-scene: 360px; --wdk-gap: 80px; --wdk-top: 76px; --wdk-bar: 8px; --wdk-bar-on: 28px;
+.wdk { --wdk-w: 1080px; --wdk-col: 640px; --wdk-scene: 360px; --wdk-gap: 80px; --wdk-top: 76px; --wdk-bar: 8px;
   --wdk-13: 13px; --wdk-16: 16px; --wdk-40: 40px; --wdk-48: 48px; --wdk-18: 18px; --wdk-28: 28px; --wdk-22: 22px; --wdk-20: 20px; --wdk-24: 24px;
   --wdk-52: 52px; --wdk-pad: 18.5px; --wdk-row-pad: 14.5px; --wdk-orp-pad: 10.5px; --wdk-72: 72px; --wdk-56: 56px; --wdk-44: 44px; --wdk-radius-logo: 10px;
   min-height: 100dvh; background: var(--bg); color: var(--text); }
 .wdk-top { box-sizing: border-box; display: flex; align-items: center; gap: var(--space-4); width: min(var(--wdk-w), 100% - 2 * var(--space-6)); height: var(--wdk-top); margin: 0 auto; }
 .wdk-top .welcome-brand { flex: 1; font-size: var(--font-section); font-weight: var(--weight-heavy); }
 .wdk-step { font-size: var(--font-small); font-weight: var(--weight-bold); color: var(--text-secondary); }
-.wdk-bars { display: flex; align-items: center; gap: var(--space-2); }
-.wdk-bars span { width: var(--wdk-bar); height: var(--wdk-bar); border-radius: var(--radius-pill); background: var(--line-strong); transition: width var(--motion-progress); }
-.wdk-bars span.on { background: var(--primary-graphic); }
-.wdk-bars span.current { width: var(--wdk-bar-on); }
 .wdk-grid { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, var(--wdk-col)) var(--wdk-scene); column-gap: var(--wdk-gap); justify-content: space-between; width: min(var(--wdk-w), 100% - 2 * var(--space-6)); margin: 0 auto; padding-top: var(--wdk-40); }
 .wdk-col { display: flex; flex-direction: column; min-width: 0; }
 /* Le surtitre des planches OnboardingOrdinateur* (.cap, planches_72_a_72k) : 15/16, gras, à l’encre, sans capitales. */
@@ -1801,14 +1780,20 @@ async function finish(to: string): Promise<void> {
 .wdk-link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--wdk-44); padding: 0; border: 0; background: none; color: var(--primary-text); font: inherit; font-size: var(--font-label); font-weight: var(--weight-bold); cursor: pointer; }
 .wdk-link .icon { width: var(--wdk-18); height: var(--wdk-18); }
 .wdk-back { height: var(--wdk-52); min-height: var(--wdk-52); padding: 0 var(--space-6); border-radius: var(--radius-pill); font-size: var(--font-body); }
-.wdk-offers { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--wdk-28) 0 0; padding: 0; list-style: none; }
-.wdk-offer { display: flex; align-items: center; gap: var(--space-4); padding-top: var(--wdk-row-pad); padding-bottom: var(--wdk-row-pad); }
+/* OnboardingOrdinateurEtape3 (lot 5 du 02.12) : une carte de 1,5 px, rangées séparées par un trait d’1 px (#ECE9E1,
+   sombre #38322B), tuile de note de 48 px, la phrase « Les suivantes arrivent… » en dernière rangée. Valeurs de la
+   planche ramenées sur la grille de 4 (audit-grille) : rangées 14 / 18 → 16 / 20 px, 2 → 0 px sous le titre. */
+.wdk-offers { --wdk-sep: 1px;
+  box-sizing: border-box; margin: var(--wdk-28) 0 0; background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); overflow: hidden; }
+.wdk-offers-list { margin: 0; padding: 0; list-style: none; }
+.wdk-offer { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); }
+.wdk-offer + .wdk-offer, .wdk-offers-note { border-top: var(--wdk-sep) solid var(--list-card-line); }
 .wdk-offer-logo { flex: none; display: grid; place-items: center; width: var(--wdk-44); height: var(--wdk-44); border-radius: var(--wdk-radius-logo); background: var(--text); color: var(--surface); font-size: var(--font-label); font-weight: var(--weight-bold); }
 .wdk-offer-text { flex: 1; min-width: 0; }
 .wdk-offer-text > b { display: block; font-size: var(--font-body); line-height: var(--wdk-22); }
-.wdk-offer-text > span { display: block; margin-top: var(--space-1); font-size: var(--font-small); line-height: var(--wdk-20); color: var(--text-secondary); }
-.wdk-offer-text .tone-very-close, .wdk-offer-text .tone-close { color: var(--success); }
-.wdk-offer-text .tone-dig { color: var(--peach-text); }
+.wdk-offer-text > span { display: block; margin-top: 0; font-size: var(--font-small); line-height: var(--wdk-20); color: var(--text-secondary); }
+.wdk-offer-score { --tile: var(--wdk-48); }
+.wdk-offers-note { margin: 0; padding: var(--space-4) var(--space-5); font-size: var(--font-small); line-height: var(--wdk-20); color: var(--text-secondary); }
 .wdk-small { height: var(--wdk-40); min-height: var(--wdk-40); padding: 0 var(--space-4); border-radius: var(--radius-pill); font-size: var(--font-label); }
 .wdk-offer-done { font-size: var(--font-label); font-weight: var(--weight-bold); color: var(--text-secondary); }
 /* L'alerte sur ordinateur (section 41) : pied à droite « Plus tard » puis « J'ai créé l'alerte », 24 px entre eux. */

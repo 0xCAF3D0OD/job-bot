@@ -7,7 +7,7 @@ L'exploitant ne le voit jamais.
 
 from typing import Any, Literal
 
-from sqlalchemy import select
+from sqlalchemy import Integer, case, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -36,6 +36,11 @@ async def save(session: AsyncSession, changes: dict[str, Any]) -> dict[str, Any]
     # Le métier mis par l'accueil avant ce changement : il cède la place au nouveau (docs/69 §1).
     before = await session.scalar(select(Setting.value).where(Setting.key == KEY))
     previous = before.get("trade") if isinstance(before, dict) else None
+    # La pile de l'alerte ne recule jamais (Kevin, 2.12.2026) : l'étape la plus avancée reste.
+    # Le maximum est calculé par la base, comme la fusion, pour deux enregistrements rapprochés.
+    step = changes.get("alert_step")
+    if isinstance(step, int):
+        changes = {k: v for k, v in changes.items() if k != "alert_step"}
     # Fusion faite par la base (jsonb ||) : deux enregistrements rapprochés de l'accueil ne
     # s'écrasent pas l'un l'autre.
     statement = insert(Setting).values(key=KEY, value=changes)
@@ -45,6 +50,8 @@ async def save(session: AsyncSession, changes: dict[str, Any]) -> dict[str, Any]
             set_={"value": Setting.value.op("||")(statement.excluded.value)},
         ).returning(Setting.value)
     )
+    if isinstance(step, int):
+        value = await _raise_alert_step(session, step)
     trade = changes.get("trade")
     if isinstance(trade, str) and trade.strip():
         # Le métier devient le premier mot de « Mon domaine » : Formations le suit, et
@@ -61,4 +68,26 @@ async def save(session: AsyncSession, changes: dict[str, Any]) -> dict[str, Any]
             gone.add(previous.strip().lower())
         preferences["domain_keywords"] = [name] + [w for w in words if w.lower() not in gone]
         profile.preferences = preferences
+    return value if isinstance(value, dict) else {}
+
+
+async def _raise_alert_step(session: AsyncSession, step: int) -> dict[str, Any]:
+    """L'étape de la pile gardée = le plus grand de l'ancienne et de la nouvelle (1 à 3)."""
+    current = Setting.value["alert_step"]
+    kept = func.greatest(
+        func.coalesce(
+            case(
+                (func.jsonb_typeof(current) == "number", current.astext.cast(Integer)), else_=None
+            ),
+            0,
+        ),
+        step,
+    )
+    statement = insert(Setting).values(key=KEY, value={"alert_step": step})
+    value = await session.scalar(
+        statement.on_conflict_do_update(
+            index_elements=["user_id", "key"],
+            set_={"value": Setting.value.op("||")(func.jsonb_build_object("alert_step", kept))},
+        ).returning(Setting.value)
+    )
     return value if isinstance(value, dict) else {}

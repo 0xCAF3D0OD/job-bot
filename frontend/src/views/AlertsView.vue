@@ -94,6 +94,19 @@ async function deskDone(): Promise<void> {
 }
 
 // Un site demande de confirmer l'alerte (docs/65 §3) : la personne ouvre le lien elle-même.
+// « Mettre à jour » (bug 9) : le serveur rend la page à jour, sans l'encart.
+const updating = ref(false);
+async function updateCriteria(): Promise<void> {
+  if (updating.value) return;
+  updating.value = true;
+  try {
+    const { data } = await api.POST("/api/alert-searches/update-searches");
+    if (data) page.value = data;
+  } finally {
+    updating.value = false;
+  }
+}
+
 async function confirmed(searchId: number): Promise<void> {
   const { data } = await api.POST("/api/alert-searches/confirmations/{search_id}", {
     params: { path: { search_id: searchId } },
@@ -337,9 +350,30 @@ const LOADING_DESK: LoadingRow[] = [
       >
         {{ deskSentence }}
       </p>
-      <!-- Téléphone : une seule bande d'action (§3) ; la confirmation passe par la famille « À confirmer ». -->
+      <!-- Bug 9 (planches AlertesTelCriteres et AlertesOrdinateurCriteres du lot 3, 2.12) : une alerte existe et les
+           postes ou les lieux ont changé depuis. « Mettre à jour » applique la règle d’avant la première alerte ; une
+           alerte déjà créée n’est jamais effacée. L’encart disparaît jusqu’au changement suivant. -->
       <div
-        v-if="phone && view === 'summary' && band && band.kind !== 'confirm'"
+        v-if="view === 'summary' && page.criteria_changed"
+        class="alerts-criteria"
+        role="status"
+        data-test="alerts-criteria"
+      >
+        <span class="alerts-criteria-text">Tes critères ont changé, pas encore tes alertes.</span>
+        <button
+          type="button"
+          class="alerts-criteria-button"
+          :aria-busy="updating ? 'true' : undefined"
+          data-test="alerts-criteria-update"
+          @click="updateCriteria"
+        >
+          {{ phone ? "Mettre à jour" : "Mettre à jour les alertes" }}
+        </button>
+      </div>
+      <!-- Téléphone : une seule bande d'action (§3) ; la confirmation passe par la famille « À confirmer ». L’encart des
+           critères passe avant (bug 9). -->
+      <div
+        v-else-if="phone && view === 'summary' && band && band.kind !== 'confirm'"
         class="alerts-banner"
         role="status"
         data-test="alerts-banner"
@@ -584,4 +618,11 @@ const LOADING_DESK: LoadingRow[] = [
 .alerts-head-empty > button { margin-left: auto; }
 .alerts-banner-text strong { font-size: var(--font-body); }
 .alerts-phone .alerts-tonal { grid-column: 1 / -1; justify-self: start; }
+/* L'encart des critères (bug 9) : valeurs du HTML des planches AlertesOrdinateurCriteres et AlertesTelCriteres. */
+.alerts-criteria { --crit-14: 14px; --crit-15: 0.9375rem; --crit-18: 18px; --crit-22: 22px; display: flex; align-items: center; gap: var(--space-4); padding: var(--crit-14) var(--space-4) var(--crit-14) var(--space-5); border-radius: var(--crit-18); background: var(--warning-box-bg); border: 1px solid var(--warning-box-line); color: var(--warning-box-text); font-size: var(--crit-15); line-height: var(--crit-22); }
+.alerts-criteria-text { flex: 1; min-width: 0; }
+.alerts-criteria-button { flex: none; display: inline-flex; align-items: center; height: 40px; padding: 0 var(--space-4); border-radius: var(--radius-pill); border: 1.5px solid currentColor; background: transparent; color: inherit; font: inherit; font-weight: var(--weight-bold); white-space: nowrap; cursor: pointer; }
+.alerts-criteria-button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.alerts-phone .alerts-criteria { gap: var(--space-3); padding: var(--space-3) var(--crit-14) var(--space-3) var(--space-4); border-radius: var(--space-4); font-size: var(--font-small); line-height: var(--space-5); }
+.alerts-phone .alerts-criteria-button { padding: 0 var(--crit-14); }
 </style>

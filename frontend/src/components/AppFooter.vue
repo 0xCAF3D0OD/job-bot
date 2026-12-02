@@ -2,7 +2,7 @@
 // Le pied de page (docs/126 §4) : qui est derrière jobA1 et ce qu'il fait des données, à un
 // clic de chaque page (nLPD). Une ligne de liens, sans cadre.
 const LINKS = [
-  { to: "/tes-donnees", label: "Données personnelles" },
+  { to: "/tes-donnees", label: "Protection des données" },
   { to: "/conditions", label: "Conditions d’utilisation" },
   { to: "/accessibilite", label: "Accessibilité" },
   { to: "/a-propos", label: "À propos" },
