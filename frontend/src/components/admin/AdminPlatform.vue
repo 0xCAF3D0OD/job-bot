@@ -163,8 +163,8 @@ const testDetail = computed(() => (backupTest.value.tone === "ok" ? "" : backupT
     <div class="adm-card">
       <div class="adm-row adm-mentions">
         <span class="adm-row-text">
-          <b id="adm-mentions-label">Mentions affichées</b>
-          <span id="adm-mentions-help">Responsable du traitement, contact, hébergement. Publiques, même sans compte.</span>
+          <b id="adm-mentions-label">Responsable du traitement</b>
+          <span id="adm-mentions-help">Nom et adresse de contact (nLPD art. 19 al. 2). Publics, même sans compte.</span>
         </span>
         <span
           v-if="savedRow === 'mentions'"
