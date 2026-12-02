@@ -47,6 +47,7 @@ onMounted(async () => {
       <ul>
         <li>Sur le serveur de la plateforme : une base de données et un dossier de fichiers, séparés par compte.</li>
         <li>Jusqu’à ce que tu supprimes ton compte. Sauf les discussions avec l’assistant (30 jours), les notifications et les copies des e-mails d’alerte (90 jours).</li>
+        <li>Les journaux gardent le numéro de ton compte. Pour protéger les connexions, ils gardent aussi ton adresse IP, 14 jours au plus. Jamais le contenu de tes données.</li>
         <li>
           Une sauvegarde chiffrée chaque nuit, que seul l’exploitant peut ouvrir, gardée <strong>6 mois au plus</strong>.
           Un compte supprimé y reste jusqu’à 6 mois ; il ne revient que si toute la plateforme est restaurée.

@@ -175,8 +175,9 @@ async def login(request: Request, body: LoginIn, response: Response) -> None:
                 )
             if user is None or not valid:
                 throttle.fail(*keys)
-                # Jamais le mot de passe dans les journaux.
-                log.warning("login_failed", username=username[:80], ip=ip)
+                # Jamais le mot de passe ni l'identifiant tapé dans les journaux (décision de
+                # Kevin du 2.12.2026) : le numéro du compte s'il existe, sinon rien.
+                log.warning("login_failed", account=user.id if user else None, ip=ip)
                 raise HTTPException(
                     status.HTTP_401_UNAUTHORIZED, "identifiant ou mot de passe incorrect"
                 )
@@ -184,10 +185,10 @@ async def login(request: Request, body: LoginIn, response: Response) -> None:
                 session, user.id, request.headers.get("user-agent")
             )
             user.last_login_at = func.now()
-            user_id, name = user.id, user.username
+            user_id = user.id
     await _ensure_profile(runtime, user_id)
     throttle.reset(*keys)
-    log.info("login_succeeded", username=name, ip=ip)
+    log.info("login_succeeded", account=user_id, ip=ip)
     response.headers["set-cookie"] = session_cookie(token, _headers(request))
 
 
@@ -427,9 +428,10 @@ async def request_signup(request: Request, body: SignupIn) -> None:
                 user = await signup.request(session, body.username, body.password, body.note)
             except links.LinkError as exc:
                 raise _link_error(exc) from None
-            username = user.username
-        # Jamais le mot de passe ni le mot laissé dans les journaux.
-        log.info("signup_requested", username=username, ip=ip)
+            username, requested = user.username, user.id
+        # Jamais le mot de passe, l'identifiant ni le mot laissé dans les journaux : le numéro
+        # du compte demandé (décision de Kevin du 2.12.2026).
+        log.info("signup_requested", account=requested, ip=ip)
         await notify.deliver(
             runtime,
             notify.Message(

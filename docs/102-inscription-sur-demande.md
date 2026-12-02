@@ -45,7 +45,7 @@
 - **Une demande sans réponse est effacée après 30 jours**, par la tâche de maintenance.
 - **Un compte en attente n'a rien** : pas de profil, pas d'adresse de réception, pas de tâche. Il ne compte pas dans le plafond d'IA.
 - **La démo** n'a pas d'inscription.
-- **Les journaux** gardent l'identifiant et l'adresse IP de la demande, jamais le mot de passe ni le mot laissé.
+- **Les journaux** gardent l'identifiant et l'adresse IP de la demande, jamais le mot de passe ni le mot laissé. *Depuis le 2.12.2026 : le numéro du compte demandé à la place de l'identifiant (docs/securite.md §2).*
 
 ## Comment
 
