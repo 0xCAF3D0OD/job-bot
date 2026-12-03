@@ -532,6 +532,28 @@ describe("barre de candidature", () => {
 describe("Ma candidature sur téléphone (maquette Preparer, étape 7a)", () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it("avant l’offre : la ligne de l’offre et les étapes en gris dans la tête, à leur taille (audit du code A3)", async () => {
+    vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("599px") || media.includes("820px"), addEventListener() {}, removeEventListener() {} }));
+    let answer: (() => void) | undefined;
+    mockGet([letter(11, 1)]);
+    const fallback = GET.getMockImplementation()!;
+    GET.mockImplementation((path: string, ...rest: unknown[]) =>
+      path === "/api/offers/{offer_id}" ? new Promise((resolve) => (answer = () => resolve({ data: offer }))) : fallback(path, ...rest),
+    );
+    const wrapper = await mountView();
+    const loading = wrapper.find(".prep-head-loading");
+    expect(loading.exists()).toBe(true);
+    expect(loading.findAll(".loading-block").map((b) => b.attributes("style"))).toEqual([
+      expect.stringContaining("height: 42px"),
+      expect.stringContaining("height: 46px"),
+    ]);
+    expect(wrapper.find("[data-test=prep-offer]").exists()).toBe(false);
+    answer?.();
+    await flushPromises();
+    expect(wrapper.find(".prep-head-loading").exists()).toBe(false);
+    expect(wrapper.find("[data-test=prep-offer]").exists()).toBe(true);
+  });
+
   it("un seul bouton plein en bas ; la langue choisie dans la feuille le change en « Rédiger à nouveau en allemand » (C3, §9)", async () => {
     vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("599px") || media.includes("820px"), addEventListener() {}, removeEventListener() {} }));
     mockGet([letter(11, 1), letter(12, 2, { instruction: "plus court", read_at: "2026-10-05T09:00:00Z" })]);
