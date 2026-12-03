@@ -104,6 +104,8 @@ case "${1:-}" in
     dest="${DEST:-$HOME/Documents/joba1-sauvegardes-serveur}"
     mkdir -p "$dest" && chmod 700 "$dest"
     rsync -a --rsync-path="sudo rsync" -e "ssh -i $SSH_KEY" "$SERVER:$REMOTE_DIR/sauvegardes/" "$dest/"
+    # 6 mois au plus, comme sur le serveur (décision de Kevin du 2.12.2026).
+    bash deploy/prod/elaguer-copies.sh "$dest"
     echo "✓ Sauvegardes du serveur copiées dans $dest ($(ls "$dest" | wc -l | tr -d ' ') fichiers)"
     ;;
   restaurer)

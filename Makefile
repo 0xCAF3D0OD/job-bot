@@ -206,7 +206,7 @@ mesure-pourquoi: ## coût de la ligne « Pourquoi » du CV (cv-v2 contre cv-v1) 
 prod-comparer-notes: ## notes score-v7 et score-v8 du même lot d'offres du serveur, côte à côte (LIMIT=20 ; rien n'est écrit dans les notes)
 	@LIMIT="$(LIMIT)" $(PROD) comparer-notes
 
-prod-sauvegardes: ## copie les sauvegardes du serveur sur le Mac (DEST=…, par défaut ~/Documents/joba1-sauvegardes-serveur)
+prod-sauvegardes: ## copie les sauvegardes du serveur sur le Mac, puis efface les copies de plus de 6 mois (DEST=…, par défaut ~/Documents/joba1-sauvegardes-serveur)
 	@DEST="$(DEST)" $(PROD) sauvegardes
 
 prod-restaurer: ## remet la plateforme du serveur à une sauvegarde : make prod-restaurer FICHIER=…
