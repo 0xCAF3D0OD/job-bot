@@ -85,9 +85,7 @@ async def sync_catalog(session: AsyncSession) -> None:
             "link_next_check": datetime.now(UTC),
         }
         fields = {
-            k: v
-            for k, v in values.items()
-            if k not in ("url", "link_status", "link_next_check")
+            k: v for k, v in values.items() if k not in ("url", "link_status", "link_next_check")
         }
         await session.execute(
             insert(Training)

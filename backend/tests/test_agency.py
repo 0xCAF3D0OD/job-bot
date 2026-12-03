@@ -178,7 +178,7 @@ async def test_mark_as_agency_last_correction_wins(api: AsyncClient, runtime: Ru
     assert found["SRE"]["agency"] == "known" and found["Data"]["agency"] is None
     assert sorted(await listing(api, hide_agencies=True)) == ["Data"]
     async with runtime.sessionmaker() as session:
-        rows = dict(
+        rows: dict[str, Any] = dict(
             (
                 await session.execute(
                     select(Setting.key, Setting.value).where(

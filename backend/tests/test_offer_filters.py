@@ -225,7 +225,8 @@ async def test_near_counts_match_the_phone_button(api: AsyncClient, runtime: Run
             )
 
     def facet(items: list[dict[str, Any]], value: str) -> int:
-        return next(f["count"] for f in items if f["value"] == value)
+        count: int = next(f["count"] for f in items if f["value"] == value)
+        return count
 
     async def button(**params: Any) -> tuple[int, dict[str, Any]]:
         body = (await api.get("/api/offers", params={"hide_far": True, **params})).json()
@@ -527,8 +528,8 @@ async def test_counts_pending_is_the_badge_and_total_is_the_list(
 ) -> None:
     """Une seule source par nombre (docs/139, 2026-11-03 ; Kevin, 16.11).
 
-    counts.pending_all est le total sans filtre (la barre) ; counts.pending suit les filtres, comme la
-    liste « À traiter » ; total décrit la liste affichée.
+    counts.pending_all est le total sans filtre (la barre) ; counts.pending suit les filtres, comme
+    la liste « À traiter » ; total décrit la liste affichée.
     """
     await add(runtime, 16, "Kubernetes à Lausanne", ["jobup"])
     await add(runtime, 17, "Comptable", ["jobup"])

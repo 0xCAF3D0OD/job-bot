@@ -671,7 +671,8 @@ async def test_false_claim_rewritten_in_a_new_version(
 
 
 async def test_mark_letter_read(api: AsyncClient, rt: Runtime, fake: FakeClient) -> None:
-    """« J'ai relu la lettre » (docs/139 étape 7b) : sur la version, et une nouvelle part décochée."""
+    """« J'ai relu la lettre » (docs/139 étape 7b) : sur la version, et une nouvelle part
+    décochée."""
     offer_id, chunk_id = await setup_offer(rt)
     fake.response = answer(chunk_id)
     first = (await api.post(f"/api/offers/{offer_id}/letters", json={})).json()
