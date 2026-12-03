@@ -919,3 +919,5 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.705 | Un onglet resté sur un autre compte ne peut plus rien enregistrer : une barre propose de recharger la page, et le serveur refuse l'écriture. | livrée |
 | 1.6.706 | Offres vides : un seul bouton principal (Créer mes alertes ou Collecter maintenant, suivi jusqu'à la fin de la collecte), l'heure de la prochaine collecte dans le titre et « Autres pistes », d'après les planches du 2.12 (version 3) | livrée |
 | 1.6.707 | Les migrations du responsable du traitement (0102) et du remplacement de CV (0104) se suivent de nouveau, la base n'a plus deux têtes. | livrée |
+| 1.6.708 | Envoyées : « Aucune candidature envoyée » et « Choisis une candidature » sans pastille, d'après le paquet du 2.12 (version 3) | livrée |
+| 1.6.709 | Rendez-vous ordinateur : « Choisis un rendez-vous » sans pastille, d'après le paquet du 2.12 (version 3) | livrée |
