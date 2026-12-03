@@ -923,3 +923,6 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.709 | Rendez-vous ordinateur : « Choisis un rendez-vous » sans pastille, d'après le paquet du 2.12 (version 3) | livrée |
 | 1.6.710 | Une restauration ne fait plus revenir un compte supprimé : chaque suppression est notée à côté des sauvegardes et rejouée après la restauration | livrée |
 | 1.6.711 | Les copies des sauvegardes sur le Mac (make prod-sauvegardes) sont effacées après 6 mois, comme sur le serveur | livrée |
+| 1.6.712 | Bilan › ORP sur téléphone : « Remettre octobre » remplace « Exporter (PDF) » dans l'encart « Pas encore remis à l'ORP » et ouvre un écran en pile de trois étapes (exporter le formulaire, l'envoyer à l'ORP, confirmer la date d'envoi) ; la remise s'enregistre à la date choisie, puis le Bilan montre « octobre est remis ! » et « Annuler ». | livrée |
+| 1.6.713 | Nouvelle page « Alertes reçues » (planches AlertesRecues du lot 6) : « 2 sur 10 », « Aucune offre lue », « Pas pu être lu » ; « Réessayer » relit l'alerte, en erreur comprise ; la ligne « Alertes reçues » remplace les 3 dernières alertes de Mes alertes e-mail | livrée |
+| 1.6.714 | Candidatures : l'état « Pas encore d'offre » et le suivi de « Collecter maintenant » chargés à part, la page repasse sous sa limite de poids | livrée |
