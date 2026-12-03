@@ -47,7 +47,6 @@ def _steps() -> list[Layout]:
 
 
 STEPS = _steps()
-TIGHTEST = STEPS[-1]
 
 
 @dataclass(frozen=True)
@@ -100,14 +99,6 @@ def excess_words(result: Fit) -> int:
         return 0
     per_line = result.words / max(result.placement.body_lines, 1)
     return math.ceil((result.overflow_lines + 1) * per_line)
-
-
-def target_words(letter: LetterDocument, template: Template) -> int | None:
-    """La cible chiffrée pour l'IA quand même la mise en page la plus serrée déborde."""
-    result = fit(letter, template)
-    if result.fits:
-        return None
-    return max(80, result.words - excess_words(result))
 
 
 # Une consigne qui demande une lettre plus courte (fr, en, de).

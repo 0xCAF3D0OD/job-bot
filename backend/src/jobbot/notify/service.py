@@ -70,13 +70,12 @@ QUIET_KINDS = frozenset(
 
 
 # Le jour de repos coupe les incitations, jamais les échéances obligatoires (ORP).
-# Les rappels d'échéance obligatoire (remise des preuves ORP, veille d'un rendez-vous ORP)
-# ne sont pas dans QUIET_KINDS. Un jour de repos, un tel rappel part quand même si l'échéance
-# tombe avant le prochain jour normal ou ce jour-là ; sinon il est décalé au prochain jour
-# normal, à la même heure (le travail « reminders » repasse chaque jour à 9 h). Règle de
-# Kevin du 15.11.2026. « Jour normal » : un jour de la semaine de recherche ; une pause ne
-# décale pas une obligation.
-DEADLINE_KINDS = frozenset({"orp_due", "orp_meeting"})
+# Les rappels d'échéance obligatoire (remise des preuves ORP, veille d'un rendez-vous ORP,
+# liste dans tests/test_rhythm.py) ne sont pas dans QUIET_KINDS. Un jour de repos, un tel
+# rappel part quand même si l'échéance tombe avant le prochain jour normal ou ce jour-là ;
+# sinon il est décalé au prochain jour normal, à la même heure (le travail « reminders »
+# repasse chaque jour à 9 h). Règle de Kevin du 15.11.2026. « Jour normal » : un jour de la
+# semaine de recherche ; une pause ne décale pas une obligation.
 
 
 async def deadline_reminder_due(session: AsyncSession, deadline: date, today: date) -> bool:
