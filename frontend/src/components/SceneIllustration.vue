@@ -7,9 +7,11 @@ import { computed, onMounted, ref, watch } from "vue";
 // fondu, quand elle est là.
 // Décorative par défaut ; `label` la décrit aux lecteurs d'écran quand elle dit quelque chose.
 // `sizes` : la largeur affichée, pour que le navigateur choisisse la bonne version.
-const props = withDefaults(defineProps<{ name: SceneName; label?: string; sizes?: string }>(), {
+// `eager` : l'image du haut de la page, chargée tout de suite au lieu d'attendre d'être vue (audit du code A8).
+const props = withDefaults(defineProps<{ name: SceneName; label?: string; sizes?: string; eager?: boolean }>(), {
   label: "",
   sizes: "(max-width: 820px) 240px, 440px",
+  eager: false,
 });
 
 // Servies telles quelles depuis public/illustrations/, comme le personnage : pas d'adresses hachées dans le
@@ -17,6 +19,32 @@ const props = withDefaults(defineProps<{ name: SceneName; label?: string; sizes?
 // par la feuille de style.
 const file = (width: number) => `/illustrations/${props.name}-${width}.webp`;
 const srcset = computed(() => `${file(480)} 480w, ${file(800)} 800w`);
+// La hauteur de chaque image dans sa version de 480 px de large (la 800 a les mêmes proportions) : donnée au
+// navigateur, elle réserve la place de l'image avant son arrivée, sans faire descendre le texte (audit du code A8).
+// SceneIllustration.test.ts vérifie ces nombres sur les fichiers de public/illustrations/.
+const HEIGHT_480: Record<SceneName, number> = {
+  "accueil-reseau": 382,
+  "actualites-video": 219,
+  "alertes-carte": 302,
+  "assistant-vide": 407,
+  "bilan": 357,
+  "connexion-perdue": 288,
+  "emails-tries": 147,
+  "formations": 369,
+  "formations-vide": 350,
+  "ia-vide": 412,
+  "lecture-calme": 288,
+  "lieux-carte": 326,
+  "messager": 418,
+  "offres-profils": 283,
+  "porte-ouverte": 229,
+  "preparer-vide": 356,
+  "preuves-orp": 355,
+  "reussite": 221,
+  "suivi-envoi": 308,
+  "tableau-de-bord": 332,
+  "trop-tot": 341,
+};
 const loaded = ref(false);
 const img = ref<HTMLImageElement | null>(null);
 watch(
@@ -70,8 +98,11 @@ export type SceneName =
       :src="file(480)"
       :srcset="srcset"
       :sizes="sizes"
+      width="480"
+      :height="HEIGHT_480[name]"
       alt=""
-      loading="lazy"
+      :loading="eager ? 'eager' : 'lazy'"
+      :fetchpriority="eager ? 'high' : undefined"
       decoding="async"
       @load="loaded = true"
     >
