@@ -626,7 +626,8 @@ async def _failed_alert(
     async with runtime.sessionmaker() as session:
         search = await session.scalar(select(Search))
     assert search is not None and search.parse_status == "failed"
-    return search.id
+    search_id: int = search.id
+    return search_id
 
 
 async def test_retry_reads_an_alert_in_error(
