@@ -921,3 +921,5 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.707 | Les migrations du responsable du traitement (0102) et du remplacement de CV (0104) se suivent de nouveau, la base n'a plus deux têtes. | livrée |
 | 1.6.708 | Envoyées : « Aucune candidature envoyée » et « Choisis une candidature » sans pastille, d'après le paquet du 2.12 (version 3) | livrée |
 | 1.6.709 | Rendez-vous ordinateur : « Choisis un rendez-vous » sans pastille, d'après le paquet du 2.12 (version 3) | livrée |
+| 1.6.710 | Une restauration ne fait plus revenir un compte supprimé : chaque suppression est notée à côté des sauvegardes et rejouée après la restauration | livrée |
+| 1.6.711 | Les copies des sauvegardes sur le Mac (make prod-sauvegardes) sont effacées après 6 mois, comme sur le serveur | livrée |
