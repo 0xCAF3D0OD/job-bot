@@ -214,10 +214,6 @@ const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "
 .jobs-head .jobs-tools.jobs-tools-reserve:empty { display: block; min-height: var(--field-h); margin: 0 0 var(--space-3); }
 .jobs-filter-slot { flex: none; width: var(--target-min); height: var(--target-min); }
 .topbar-page-tools:has([data-test=filters-toggle], [data-test=sent-filters-toggle]) .jobs-filter-slot { display: none; }
-/* L'ordre de la planche Candidatures (titre, « Alertes », Filtres), quel que soit l'ordre d'arrivée dans l'en-tête :
-   « Alertes » y est reposé après le bouton Filtres au retour de Mes alertes ou de « Sélectionner » (capture du 3.12). */
-.topbar-page-tools .jobs-alerts-link { order: 1; }
-.topbar-page-tools :is(.jobs-filter-slot, .offers-filter-icon) { order: 2; }
 @media (min-width: 1024px) {
 /* Onglets dossier (§47 du 17.11) : la ligne traverse l'en-tête sous le titre, les onglets et les actions ; le titre
    est remonté de 8 px, « Mes alertes e-mail » et « Ajouter » de 12 px (6 et 10 sur la planche, mis sur la grille de 4). */

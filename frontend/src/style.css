@@ -1769,7 +1769,8 @@ button, .button-link { max-width: 100%; }
   .topbar.has-burger:not([data-variant="home"]) .bell { display: none; }
   /* Les outils d'une page d'onglet (Candidatures : « Alertes », filtres), à droite du titre, 44 px de haut. */
   .topbar-page-tools { display: flex; align-items: center; }
-  .topbar-page-tools .jobs-alerts-link { min-height: var(--control-h); padding: 0 var(--space-3); border-radius: var(--radius-pill); font-size: var(--font-body); }
+  /* order : « Alertes » avant Filtres, quel que soit l'ordre d'arrivée (retour de Mes alertes ou de « Sélectionner », 3.12). */
+  .topbar-page-tools .jobs-alerts-link { order: -1; min-height: var(--control-h); padding: 0 var(--space-3); border-radius: var(--radius-pill); font-size: var(--font-body); }
   .offers-filter-icon { position: relative; width: var(--control-h); height: var(--control-h); border: 0; background: none; color: var(--text); }
   .topbar .offers-filter-icon .icon { width: 1.5rem; height: 1.5rem; }
   .offers-filter-icon .count-badge { position: absolute; top: var(--space-1); right: var(--space-1); }
