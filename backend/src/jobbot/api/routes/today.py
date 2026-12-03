@@ -7,6 +7,7 @@ from fastapi import APIRouter, Request, status
 from pydantic import BaseModel
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.sql.expression import Exists
 
 from jobbot import first_steps as first_steps_service
 from jobbot import welcome
@@ -18,6 +19,8 @@ from jobbot.db.models import (
     Application,
     ApplicationStatus,
     Contact,
+    Draft,
+    DraftKind,
     JobRun,
     JobRunStatus,
     Offer,
@@ -173,6 +176,12 @@ class TodayOut(BaseModel):
     # Kevin du 15.11) : la recherche du métier sur Google Emplois.
     google_jobs: GoogleJobsOut | None = None
     to_review: int
+    # Les lignes « Envoyer » et « Préparer » d'« À faire » (Kevin, 3.12.2026, accueil_preparer) :
+    # les offres en préparation dont la lettre et le CV sont prêts, la plus ancienne d'abord ;
+    # et les offres gardées.
+    ready_to_send: int = 0
+    ready_offer_id: int | None = None
+    kept: int = 0
     # « À traiter » (docs/139, C2) : à examiner, plus tard, en préparation ; le calcul de la liste.
     pending: int = 0
     # Le même, sans les offres « Loin » (note sous 50) que la liste du téléphone cache : la
@@ -269,6 +278,11 @@ async def _meetings_to_note(
     return sum(1 for m in [*started, *before] if m.outcome_at is None)
 
 
+def _has_draft(kind: str) -> Exists:
+    """Une lettre (ou un CV) écrite pour l'offre, quelle que soit sa version."""
+    return select(Draft.id).where(Draft.offer_id == Offer.id, Draft.kind == kind).exists()
+
+
 @router.get("/today", operation_id="getToday")
 async def get_today(request: Request) -> TodayOut:
     runtime = _runtime(request)
@@ -294,6 +308,25 @@ async def get_today(request: Request) -> TodayOut:
                 Offer.expired_at.is_(None),
                 Offer.duplicate_of.is_(None),
             )
+        )
+        # Prête à envoyer : en préparation, avec une lettre et un CV écrits pour elle.
+        visible = (Offer.expired_at.is_(None), Offer.duplicate_of.is_(None))
+        ready_ids = list(
+            await session.scalars(
+                select(Offer.id)
+                .where(
+                    Offer.status == OfferStatus.PREPARING,
+                    *visible,
+                    _has_draft(DraftKind.LETTER),
+                    _has_draft(DraftKind.CV),
+                )
+                .order_by(Offer.id)
+            )
+        )
+        kept = await count(
+            select(func.count())
+            .select_from(Offer)
+            .where(Offer.status == OfferStatus.LATER, *visible)
         )
         pending = await count_pending(session)
         pending_near = await count_pending(session, near=True)
@@ -448,6 +481,9 @@ async def get_today(request: Request) -> TodayOut:
         ),
         google_jobs=_google_jobs(google_jobs),
         to_review=to_review,
+        ready_to_send=len(ready_ids),
+        ready_offer_id=ready_ids[0] if ready_ids else None,
+        kept=kept,
         pending=pending,
         pending_near=pending_near,
         month=month,

@@ -59,7 +59,6 @@ void (phone.value ? loadHomePhone() : loadTriageMini());
 const firstName = ref<string | null>(null);
 usePageReady("today", () => !!today.value);
 const best = ref<Offer[]>([]);
-const preparing = ref<Offer[]>([]);
 // Les offres en cours (gardées, en préparation) : la feuille « Top du jour » du téléphone les compte aussi (§40).
 const inProgress = ref<Offer[]>([]);
 // Le tri du jour fini sur cet appareil (l'écran de tri et l'éventail en petit le notent à la fin de la pile).
@@ -100,6 +99,27 @@ const starting = computed(() => {
 // (planches AujourdhuiOrdinateurV2 et AccueilV2, état « repos », 14 novembre) : « Offres à trier » comme en semaine.
 // Même règle que la page « Trier les offres » (useDailyDose) : le compteur d'ici et la pile de Trier ne divergent pas.
 const triagePending = computed(() => isTriagePending(today.value, dose.value, triageDone.value));
+// Les lignes « Envoyer », « Préparer » et « Trier » d'« À faire », et le titre qui les annonce (Kevin, 3.12.2026,
+// docs/decisions/2026-12-03-1245-accueil-lignes.md, paquet accueil-preparer du 2.12) : une ligne n'apparaît que si elle
+// mène à quelque chose de faisable, et le titre dit les mêmes nombres.
+// « Envoyer N » : les candidatures dont la lettre et le CV sont prêts (le serveur les compte).
+const readyToSend = computed(() => today.value?.ready_to_send ?? 0);
+// « Préparer M » : le reste du rythme du jour, ni en pause ni un jour de repos.
+const toPrepare = computed(() => {
+  const t = today.value;
+  if (!t || rhythmPaused.value || restDay.value) return 0;
+  return Math.max(0, (dailyPace(t.month_count, t.month_target, t.month) ?? 0) - readyToSend.value);
+});
+// Le nombre du titre : « Envoyer » et « Préparer » ensemble, au moins le rythme du jour.
+const sendCount = computed(() => readyToSend.value + toPrepare.value);
+// « Trier N offres · Pas encore vues » : la ligne est là dès qu'une offre n'a pas été vue, même pas encore notée ; ni
+// le tri du jour fini ni « Top du jour » ne la retirent. Le nombre est celui de l'écran où elle mène : la pile du jour
+// s'il en reste une (les mêmes offres que « Trier les offres », bug du 15.11), sinon toutes les offres non vues, dans
+// Candidatures › Offres › Nouvelles. En pause, rien n'est proposé.
+const unseen = computed(() => {
+  if (rhythmPaused.value) return 0;
+  return triagePending.value ? dose.value.length : today.value?.to_review ?? 0;
+});
 // « Relire ton CV » (maquette du 10 novembre, PR 22) : en tête de « À faire » tant qu'un CV lisible n'a jamais été lu ;
 // la ligne part dès que la lecture a trouvé quelque chose (état « lu »).
 const reading = useCvReading();
@@ -177,7 +197,7 @@ const lateCatch = computed<LateCatch | null>(() => {
   const t = today.value;
   // En pause ou un jour de repos, le titre reste le leur : le justificatif en retard garde sa place en tête de « À faire ».
   if (!t || starting.value || rhythmPaused.value || restDay.value || !orpLate.value) return null;
-  const perDay = dailyPace(t.month_count, t.month_target, t.month);
+  const perDay = sendCount.value;
   return perDay
     ? { hand: "1 justificatif en retard,", then: `puis ${plural(perDay, "candidature", "candidatures")}`, sub: "Commence par l’ORP\u202f: 2 minutes. Ensuite, ton rythme du jour." }
     : { hand: "1 justificatif en retard", then: null, sub: "Commence par l’ORP\u202f: 2 minutes." };
@@ -221,11 +241,11 @@ const heading = computed<Heading>(() => {
     return { lead: "", hand: "Jour de repos.", sub: weekDone ? `Ta semaine est faite. ${more}` : more };
   }
   const perDay = dailyPace(t.month_count, t.month_target, t.month);
-  // Le téléphone compte les offres de sa feuille « à trier », sans celles de « Top du jour » (§40).
-  const sorting = phone.value ? toSort.value.length : dose.value.length;
-  const offers = triagePending.value && sorting ? ` ${plural(sorting, "offre est", "offres sont")} à trier.` : "";
-  if (perDay) {
-    return { lead: plural(perDay, "candidature", "candidatures"), hand: "à envoyer.", pace: `${plural(perDay, "candidature", "candidatures")} à envoyer`, sub: `C’est ton rythme pour rester dans l’objectif ORP.${offers}` };
+  // Les mêmes nombres que les lignes « Envoyer », « Préparer » et « Trier » (Kevin, 3.12.2026).
+  const send = sendCount.value;
+  const offers = unseen.value ? ` ${plural(unseen.value, "offre est", "offres sont")} à trier.` : "";
+  if (send) {
+    return { lead: plural(send, "candidature", "candidatures"), hand: "à envoyer.", pace: `${plural(send, "candidature", "candidatures")} à envoyer`, sub: `C’est ton rythme pour rester dans l’objectif ORP.${offers}` };
   }
   if (perDay === 0) return { lead: "Tout est", hand: "à jour.", sub: `Objectif ORP du mois atteint : le reste du mois est à toi.${offers}` };
   return { lead: "Tout est", hand: "à jour.", sub: offers.trim() };
@@ -243,29 +263,44 @@ const deskTasks = computed<{ todo: DeskTask[]; later: DeskTask[] }>(() => {
   const late = orpLate.value;
   if (cvUnread.value) todo.push({ ...CV_TASK, detail: "Sans lui, tes offres ne sont pas notées · 30 secondes", tone: "late" });
   if (orp?.urgent) todo.push({ ...orp.task, tone: late ? "late" : "normal" });
-  if (preparing.value.length) {
-    const n = preparing.value.length;
+  const ready = readyToSend.value;
+  if (ready && t.ready_offer_id) {
+    // Ouvre la première candidature prête, à l'étape d'envoi.
+    todo.push({
+      key: "send",
+      test: "ready-to-send",
+      icon: "send",
+      title: `Envoyer ${plural(ready, "candidature", "candidatures")}`,
+      detail: "Lettres et CV déjà prêts",
+      action: "Envoyer",
+      to: { path: `/candidatures/offres/${t.ready_offer_id}/preparer`, query: { doc: "postuler" } },
+      tone: "normal",
+    });
+  }
+  if (toPrepare.value) {
+    const kept = t.kept ?? 0;
     todo.push({
       key: "preparing",
       test: "preparing",
       icon: "send",
-      title: `Préparer ${plural(n, "candidature", "candidatures")}`,
-      detail: n === 1 ? "Une offre gardée attend sa lettre" : `${n} offres gardées attendent leur lettre`,
-      action: "Préparer",
-      to: n === 1 ? `/candidatures/offres/${preparing.value[0]!.id}/preparer` : { path: "/candidatures/offres", query: { statut: "in_progress" } },
+      title: `Préparer ${plural(toPrepare.value, "candidature", "candidatures")}`,
+      detail: kept ? `Tu as ${plural(kept, "offre gardée", "offres gardées")}` : "Choisis tes offres dans Candidatures",
+      action: kept ? "Préparer" : "Choisir",
+      to: kept ? { path: "/candidatures/offres", query: { statut: "later" } } : "/candidatures/offres",
       tone: "normal",
     });
   }
-  if (triagePending.value) {
+  if (unseen.value) {
     const near = dose.value.filter((o) => (o.score ?? 0) >= SCORE_VERY_CLOSE).length;
     todo.push({
       key: "triage",
       test: "triage",
       icon: "filter",
-      title: `Trier ${plural(dose.value.length, "offre", "offres")}`,
-      detail: near ? `Dont ${near} très ${near === 1 ? "proche" : "proches"} de ton profil` : "La meilleure d’abord",
+      title: `Trier ${plural(unseen.value, "offre", "offres")}`,
+      detail: near && triagePending.value ? `Dont ${near} très ${near === 1 ? "proche" : "proches"} de ton profil` : "La meilleure d’abord",
       action: "Trier",
-      to: { name: "triage" },
+      // La pile du jour s'il en reste une ; sinon (tri du jour fini, offres pas encore notées) la liste des nouvelles.
+      to: triagePending.value ? { name: "triage" } : { path: "/candidatures/offres", query: { statut: "to_review" } },
       tone: "normal",
     });
   }
@@ -347,21 +382,13 @@ const toSort = computed<Offer[]>(() => {
 const phoneTasks = computed<HomeTask[]>(() =>
   [...deskTodo.value, ...deskLater.value].flatMap((task): HomeTask[] => {
     if (task.key === "triage") {
-      const n = toSort.value.length;
-      return n ? [{ key: task.key, test: task.test, verb: "Trier", rest: plural(n, "offre", "offres"), detail: "Pas encore vues", to: task.to, tone: "normal" }] : [];
+      return [{ key: task.key, test: task.test, verb: "Trier", rest: plural(unseen.value, "offre", "offres"), detail: "Pas encore vues", to: task.to, tone: "normal" }];
     }
     const [verb = "", ...rest] = task.title.split(" ");
     return [{ key: task.key, test: task.test, verb, rest: rest.join(" "), detail: task.detail.replace(/\.$/, ""), to: task.to, tone: task.tone, ...(task.check ? { check: true } : {}) }];
   }),
 );
 
-// Sans offre à trier, le bloc « Rien à trier pour l’instant » dit pourquoi quand il y a une raison.
-const emptyTitle = computed(() => {
-  if (rhythmPaused.value) return "En pause\u202f: rien à trier";
-  return triageDone.value ? "Tri terminé · À demain" : undefined;
-});
-// « Élargir ma recherche » : seulement quand la recherche n'a rien trouvé.
-const widen = computed(() => !emptyTitle.value && !best.value.length);
 // L'éventail en petit finit le tri (ou « Annuler » le reprend) : la tâche « Trier » suit.
 function onMiniDone(done: boolean): void {
   triageDone.value = done;
@@ -416,7 +443,6 @@ async function fetchAll(): Promise<void> {
   }
   best.value = (offers.data?.items ?? []).filter((o) => o.score !== null && o.score !== undefined);
   inProgress.value = current.data?.items ?? [];
-  preparing.value = inProgress.value.filter((o) => o.status === "preparing");
   // L'éventail en petit s'ouvre s'il y a un tri à faire ; ouvert, il le reste (le tri fini s'y lit, « Annuler » y revient).
   miniOpen.value ||= triagePending.value;
   if (firstName.value === null) {
@@ -824,8 +850,10 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
         @done="onMiniDone(true)"
         @resumed="onMiniDone(false)"
       />
+      <!-- Rien à trier : le bloc disparaît (Kevin, 3.12.2026, AujourdhuiOrdinateurV2 état « rien »), sauf pour un compte
+           sans offre encore (AujourdhuiOrdinateurNouveau). -->
       <section
-        v-else-if="!starting || newcomer"
+        v-else-if="newcomer"
         class="aj-none"
         aria-labelledby="aj-none-title"
         data-test="today-no-triage"
@@ -834,8 +862,6 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
           Offres à trier
         </h2>
         <TriageNone
-          :title="newcomer ? undefined : emptyTitle"
-          :widen="widen && !newcomer"
           :first="newcomer"
         />
       </section>

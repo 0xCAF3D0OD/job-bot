@@ -9,7 +9,7 @@ from sqlalchemy import text
 
 from jobbot.api.app import create_app
 from jobbot.core.orp import LOCAL_TZ, shift_month
-from jobbot.db.models import Offer, OfferStatus, ProfileChunk, Setting
+from jobbot.db.models import Draft, Offer, OfferStatus, ProfileChunk, Setting
 from jobbot.runtime import Runtime
 
 from .conftest import admin_engine, make_settings
@@ -144,3 +144,29 @@ async def test_week_and_orp_history(rt: Runtime) -> None:
     # mois, le mois d'avant n'apparaît pas (plus de « 0 / 13 manqué »).
     assert list(history) == [shift_month(f"{today:%Y-%m}", d) for d in (-2, -1)]
     assert history[two_ago] == 1
+
+
+async def test_ready_to_send_and_kept(rt: Runtime) -> None:
+    """« Envoyer » et « Préparer » (Kevin, 3.12.2026) : prête = en préparation avec une lettre et
+    un CV ; les offres gardées sont comptées à part."""
+    now = datetime.now(UTC)
+
+    def offer(key: str, status: OfferStatus) -> Offer:
+        return Offer(fingerprint=key, title=key, first_seen_at=now, last_seen_at=now, status=status)
+
+    async with rt.sessionmaker.begin() as session:
+        both, letter_only, kept = (
+            offer("ready", OfferStatus.PREPARING),
+            offer("letter", OfferStatus.PREPARING),
+            offer("kept", OfferStatus.LATER),
+        )
+        session.add_all([both, letter_only, kept, offer("kept2", OfferStatus.LATER)])
+        await session.flush()
+        for target, kind in ((both, "letter"), (both, "cv"), (letter_only, "letter")):
+            session.add(Draft(offer_id=target.id, kind=kind, version=1, language="fr", content={}))
+        ready_id = both.id
+    async with await client(rt) as api:
+        day = (await api.get("/api/today")).json()
+    assert day["ready_to_send"] == 1
+    assert day["ready_offer_id"] == ready_id
+    assert day["kept"] == 2
