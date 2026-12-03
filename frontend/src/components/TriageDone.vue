@@ -5,18 +5,19 @@ import type { Offer } from "../api/client";
 import { usePhone } from "../composables/usePhone";
 import { companyPlace, plural } from "../format";
 import { displayTitle } from "../offerTitle";
+import AppIcon from "./AppIcon.vue";
 import CompanyLogo from "./CompanyLogo.vue";
 import MomentScreen from "./MomentScreen.vue";
 
 // La fin du tri (lot du 11 novembre au soir, PR 45 ; maquettes FinDuTri et FinDuTriOrdinateur), sur le modèle de
 // « C’est fait ! » et « Candidature envoyée » : l'illustration, « C’est trié ! », le compte des offres gardées et
 // écartées, puis une ligne par offre gardée avec « Préparer ». Sans offre gardée (FinDuTriAucune, paquet du 13
-// novembre) : pas de carte, la phrase dit quand viennent les prochaines offres, un seul bouton plein.
+// novembre) : pas de carte, la pastille « Prochaines offres demain matin » (planches FinDuTriAucune et
+// FinDuTriAucuneOrdinateur du 18.11), un seul bouton plein.
 const props = defineProps<{ kept: Offer[]; dismissed: number }>();
 const { phone } = usePhone();
 
 const line = computed(() => {
-  if (!props.kept.length) return "Aucune offre gardée cette fois. Les prochaines offres arrivent demain matin.";
   const parts = [plural(props.kept.length, "offre gardée", "offres gardées")];
   if (props.dismissed) parts.push(plural(props.dismissed, "écartée", "écartées"));
   return `${parts.join(", ")}.`;
@@ -41,9 +42,17 @@ defineExpose({ focus: () => root.value?.focus() });
       hand="trié !"
       hand-phone
     >
-      <p data-test="triage-summary">
+      <p
+        v-if="kept.length"
+        data-test="triage-summary"
+      >
         {{ line }}
       </p>
+      <span
+        v-else
+        class="empty-state-pill tri-done-pill"
+        data-test="triage-next"
+      ><AppIcon name="clock" />Prochaines offres demain matin</span>
       <ul
         v-if="kept.length"
         class="tri-done-list"
@@ -106,6 +115,10 @@ defineExpose({ focus: () => root.value?.focus() });
 .tri-done-list li + li { border-top: 1px solid var(--tri-rule); }
 .tri-done-logo { flex: none; width: var(--td-logo); height: var(--td-logo); }
 .tri-done-names { flex: 1; min-width: 0; display: grid; }
+/* Planche FinDuTriAucune : la pastille à 4 px sous « C’est trié ! ». */
+.tri-done-pill { margin-top: var(--space-1); }
+/* Une ligne par offre, coupée par « … » (décision « score sobre » du 1.12, point 6 ; planche FinDuTri). */
+.tri-done-names b, .tri-done-names span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .tri-done-names b { font-size: var(--td-16); line-height: var(--td-21); font-weight: var(--weight-bold); color: var(--text); }
 .tri-done-names span { font-size: var(--td-14); color: var(--text-secondary); }
 .tri-done-prepare { display: flex; align-items: center; min-height: var(--target-min); padding: 0 var(--space-2); font-size: var(--td-15); font-weight: var(--weight-bold); color: var(--primary-text); text-decoration: none; }
