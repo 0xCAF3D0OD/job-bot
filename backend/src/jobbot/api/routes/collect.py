@@ -24,6 +24,7 @@ from jobbot.agency import (
     load_corrections,
     recent_applications,
 )
+from jobbot.collect.service import reparse
 from jobbot.core.contract import Contract
 from jobbot.core.filter import Criteria, Language, languages_to_check, remote_location
 from jobbot.core.geo import EARTH_KM, Point, locate, locate_zip
@@ -483,6 +484,32 @@ async def list_searches(
         )
         items = [SearchOut.model_validate(row) for row in rows]
     return SearchPage(items=items, total=total or 0)
+
+
+# « Pas pu être lu » : non reconnue ou en échec d'analyse (planches AlertesRecues).
+UNREADABLE = (ParseStatus.UNRECOGNIZED, ParseStatus.FAILED)
+
+
+@router.post(
+    "/searches/{search_id}/reread",
+    operation_id="rereadSearch",
+    responses={409: {"description": "l'alerte a déjà été lue"}},
+)
+async def reread_search(request: Request, search_id: int) -> SearchOut:
+    """« Réessayer » (Kevin, 02.12.2026, docs/decisions/2026-12-02-2100-relecture-erreurs.md) :
+    relit une alerte « Pas pu être lu » avec la relecture de `jobbot reparse`. Sans doublon, sans
+    effet si on la relance, hors de la limite de la personne (lecture d'alerte, comme la
+    collecte). Renvoie l'alerte dans son nouvel état ; encore illisible, elle reste telle quelle."""
+    runtime = _runtime(request)
+    async with runtime.sessionmaker() as session:
+        search = await session.get(Search, search_id)
+        if search is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "alerte introuvable")
+        if search.parse_status not in UNREADABLE:
+            raise HTTPException(status.HTTP_409_CONFLICT, "alerte déjà lue")
+    await reparse(runtime, search_id=search_id)
+    async with runtime.sessionmaker() as session:
+        return SearchOut.model_validate(await session.get_one(Search, search_id))
 
 
 @router.get("/searches/{search_id}", operation_id="getSearch")

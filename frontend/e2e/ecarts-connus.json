@@ -37,6 +37,13 @@
       "raison": "dessiné ainsi sur la planche du 18.11 : le rond crème (#F3EEE6) de l'onglet actif de la barre du bas, en sombre aussi"
     },
     {
+      "ecran": "alertes-recues",
+      "format": "telephone-sombre",
+      "regle": "h",
+      "element": "span.tab-bar-icon",
+      "raison": "dessiné ainsi sur la planche du 18.11 : le rond crème (#F3EEE6) de l'onglet actif de la barre du bas, en sombre aussi"
+    },
+    {
       "ecran": "offres",
       "format": "telephone-sombre",
       "regle": "h",

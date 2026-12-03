@@ -33,6 +33,8 @@ const ECRANS: Ecran[] = [
   { nom: "bilan", chemin: "/bilan" },
   { nom: "reglages", chemin: "/reglages" },
   { nom: "profil", chemin: "/profil" },
+  // Alertes reçues (planches AlertesRecues, Kevin 02.12.2026).
+  { nom: "alertes-recues", chemin: "/candidatures/alertes/recues" },
 ];
 
 interface Ecart {

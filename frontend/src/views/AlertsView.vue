@@ -15,7 +15,6 @@ import AppToast from "../components/AppToast.vue";
 import FirstOffers from "../components/FirstOffers.vue";
 import FormField from "../components/FormField.vue";
 import LoadingBlocks, { type LoadingRow } from "../components/LoadingBlocks.vue";
-import ReceivedAlerts from "../components/ReceivedAlerts.vue";
 import SidePanel from "../components/SidePanel.vue";
 import SiteMail from "../components/SiteMail.vue";
 import TroupeScene from "../components/TroupeScene.vue";
@@ -487,7 +486,19 @@ const LOADING_DESK: LoadingRow[] = [
           :guest-mailbox="!!(page.personal_address && page.guest_mailbox)"
           @refresh="load()"
         />
-        <ReceivedAlerts />
+        <!-- La ligne « Alertes reçues » (AlertesTelCriteres, AlertesOrdinateurCriteres du lot 6, Kevin 02.12.2026) : elle
+             remplace les 3 dernières alertes et leur « Afficher plus » ; pas d’aperçu. -->
+        <RouterLink
+          to="/candidatures/alertes/recues"
+          class="alerts-received-link"
+          data-test="received-alerts-link"
+        >
+          <span class="alerts-received-text">
+            <span class="alerts-received-title">Alertes reçues</span>
+            <span class="alerts-received-sub">Les e-mails d’alerte lus par jobA1</span>
+          </span>
+          <AppIcon name="chevron" />
+        </RouterLink>
         <FirstOffers where="alerts" />
       </template>
       <AlertsWizard
@@ -625,4 +636,14 @@ const LOADING_DESK: LoadingRow[] = [
 .alerts-criteria-button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .alerts-phone .alerts-criteria { gap: var(--space-3); padding: var(--space-3) var(--crit-14) var(--space-3) var(--space-4); border-radius: var(--space-4); font-size: var(--font-small); line-height: var(--space-5); }
 .alerts-phone .alerts-criteria-button { padding: 0 var(--crit-14); }
+/* La ligne « Alertes reçues » (lot 6) : 64 px, titre de 16, phrase de 13, chevron de 18 ; téléphone : filet de 1 px
+   (#E5E2D9) et 16 px de côté ; ordinateur : filet de 1,5 px (#CFCBC1) et 18 px de côté. */
+.alerts-received-link { --rec-13: 0.8125rem; --rec-18: 18px; --rec-64: 64px; display: flex; align-items: center; gap: var(--space-3); min-height: var(--rec-64); padding: var(--space-2) var(--rec-18); background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--rec-18); color: var(--text); text-decoration: none; }
+.alerts-phone .alerts-received-link { padding: var(--space-2) var(--space-4); border: 1px solid var(--line); }
+/* Le pas de la page (32 px sur ordinateur, 16 sur téléphone) au-dessus de la ligne, comme sur les planches. */
+.alerts-section:has(+ .alerts-received-link) { margin-bottom: 0; }
+.alerts-received-text { flex: 1; min-width: 0; }
+.alerts-received-title { display: block; font-size: var(--font-body); font-weight: var(--weight-semibold); }
+.alerts-received-sub { display: block; margin-top: var(--space-1); font-size: var(--rec-13); color: var(--text-secondary); }
+.alerts-received-link .icon { flex: none; width: var(--rec-18); height: var(--rec-18); color: var(--text-secondary); }
 </style>
