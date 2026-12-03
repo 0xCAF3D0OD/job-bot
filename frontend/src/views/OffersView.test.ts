@@ -90,6 +90,8 @@ async function mountAt(path: string, provide: Record<string, unknown> = {}) {
 // « Filtrer » ouvre le panneau des filtres (1.6.55) : sans colonne, il est fermé à l'arrivée.
 async function openFilters(wrapper: Awaited<ReturnType<typeof mountAt>>) {
   await wrapper.find("[data-test=filters-toggle]").trigger("click");
+  // Le panneau de l'ordinateur est chargé au premier appui (poids).
+  await vi.dynamicImportSettled();
   await flushPromises();
 }
 
@@ -551,7 +553,7 @@ describe("OffersView", () => {
     await flushPromises();
     expect(DELETE).toHaveBeenCalledWith("/api/offers/{offer_id}/not-agency", { params: { path: { offer_id: 11 } } });
     expect(GET.mock.calls.filter((c) => c[0] === "/api/offers").length).toBeGreaterThan(before);
-    await wrapper.get("[data-test=filters-toggle]").trigger("click");
+    await openFilters(wrapper);
     await wrapper.get("[data-test=pop-agencies]").setValue(true);
     await flushPromises();
     expect(router.currentRoute.value.query).toMatchObject({ agences: "masquer" });
