@@ -39,7 +39,7 @@ import { usePageReady } from "../composables/usePageTransition";
 // le titre du jour et sa fin à la main ; avec un justificatif en retard, deux lignes manuscrites, le retard d'abord ;
 // l'objectif du mois atteint, en vert puis en bleu), « À faire » (une carte par tâche, numérotée, celle en retard en
 // numéro 1), « Quand tu as le temps ». À droite : la bande ORP (la barre ORP), puis « {n} offres à trier » : l'éventail
-// de Trier en petit (§20 du 15 novembre), où l'on trie sur place. Un jour de repos suit le même gabarit (état « repos » de la planche, 14 novembre ; la
+// de Trier en petit (§20 du 15 novembre), où l'on trie sur place, absent quand il n'y a rien à trier (Kevin, 3.12.2026). Un jour de repos suit le même gabarit (état « repos » de la planche, 14 novembre ; la
 // planche AujourdhuiOrdinateurReposD est retirée) : « Jour de repos. » à la main, « Si tu veux avancer » à la place de
 // « À faire », « Cette semaine : 3 sur 3, faite » sous la barre ORP, et les offres à trier s'il y en a.
 // Le téléphone a sa propre page (HomePhone).
