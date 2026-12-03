@@ -118,8 +118,8 @@ const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "
 
 <template>
   <!-- Mes alertes e-mail, sur ordinateur et sur téléphone (maquette du 8 novembre, AlertesOrdinateur et AlertesTel) :
-       une page à elle, sans les vues. L'en-tête est caché, pas détruit (capture de Kevin du 3.12) : détruit, il
-       recréait #jobs-tools vide au retour, et la recherche d'Offres, gardée en mémoire, ne retrouvait plus sa place
+       une page à elle, sans les vues. L’en-tête est caché, pas détruit (capture de Kevin du 3.12) : détruit, il
+       recréait #jobs-tools vide au retour, et la recherche d’Offres, gardée en mémoire, ne retrouvait plus sa place
        (un grand vide sous le titre). -->
   <div
     v-show="!alertsPage"
