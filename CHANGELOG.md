@@ -934,3 +934,4 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.720 | Illustrations : leur place réservée avant leur arrivée, celle du haut de La plateforme chargée tout de suite (nettoyage du code, lot R2) | livrée |
 | 1.6.721 | Cloche : peinte directement dans son état au chargement, plus de rond blanc qui vire à l'orange (nettoyage du code, lot R3) | livrée |
 | 1.6.722 | Préparer : la ligne de l'offre, les étapes et le corps en gris à leur taille pendant le chargement, plus rien ne descend (nettoyage du code, lot R4) | livrée |
+| 1.6.723 | Nettoyage N1 : code mort retiré (ActionBar, KeyHints, ScoreWord, 3 exports, 6 éléments serveur, launsh.sh), sans changement visible | livrée |
