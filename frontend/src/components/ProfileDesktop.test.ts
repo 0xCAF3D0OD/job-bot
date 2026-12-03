@@ -220,6 +220,28 @@ describe("Profil ordinateur, page unique (PR 9b, décision de Kevin du 10 novemb
     expect(wrapper.get("[data-test=profile-skill-add]").attributes("href")).toBe("/profil?onglet=competences&nouveau=1");
   });
 
+  it("avant la réponse, des blocs gris : jamais « Rien pour l’instant » ni « Aucune pour l’instant » (audit du code A5)", async () => {
+    let answer: (() => void) | undefined;
+    GET.mockImplementation((path: string) =>
+      path === "/api/profile-chunks"
+        ? new Promise((resolve) => {
+            answer = () => resolve({ data: DATA[path] });
+          })
+        : Promise.resolve({ data: DATA[path] ?? null }),
+    );
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/profil", component: { template: "<div />" } }] });
+    await router.push("/profil");
+    const wrapper = mount(ProfileDesktop, { global: { plugins: [router], stubs: { CriteriaForm: true, ProfileGauge: true } } });
+    await flushPromises();
+    expect(wrapper.find("[data-test=profile-skills] [data-test=loading]").exists()).toBe(true);
+    expect(wrapper.find("[data-test=profile-skills-empty]").exists()).toBe(false);
+    expect(wrapper.get("[data-test=profile-parcours]").text()).not.toContain("pour l’instant");
+    answer?.();
+    await flushPromises();
+    expect(wrapper.find("[data-test=profile-skills] [data-test=loading]").exists()).toBe(false);
+    expect(wrapper.get("[data-test=profile-parcours-formations]").text()).toContain("1 formation");
+  });
+
   it("Mon parcours : quatre lignes, un résumé chacune, et leur page", async () => {
     const wrapper = await mountPage();
     const rows = wrapper.findAll("[data-test=profile-parcours] .criteria-row");
