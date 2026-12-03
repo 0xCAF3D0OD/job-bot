@@ -928,3 +928,4 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.714 | Candidatures : l'état « Pas encore d'offre » et le suivi de « Collecter maintenant » chargés à part, la page repasse sous sa limite de poids | livrée |
 | 1.6.715 | Les journaux n'écrivent plus jamais l'identifiant de connexion et sont effacés après 14 jours au plus ; la page Protection des données le dit | livrée |
 | 1.6.716 | Bilan › ORP sur ordinateur : « Remettre octobre » remplace « Exporter le PDF » dans le bandeau du mois à remettre et ouvre un volet de 440 px avec la même pile de trois étapes que sur téléphone (exporter, envoyer, confirmer la date d'envoi) ; la remise faite, le volet se ferme sur « octobre est remis ! » et « Annuler ». | livrée |
+| 1.6.717 | Fin du tri sans offre gardée : la pastille « Prochaines offres demain matin » remplace la phrase, et les offres gardées tiennent sur une ligne (planches FinDuTriAucune, FinDuTri) | livrée |
