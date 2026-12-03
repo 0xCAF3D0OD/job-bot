@@ -1208,14 +1208,14 @@ Audit validé, avec ces décisions :
 
 ### Avancement des lots
 
-- [x] 0 : lint au vert, `make lint` dans la CI, `docs/AUDIT.md`
-- [ ] R1 : Profil sans « Rien pour l'instant » avant les données (A5)
-- [ ] R2 : dimensions des illustrations (A8)
-- [ ] R3 : pastille de la cloche peinte avec son état (A9)
-- [ ] R4 : blocs gris de Préparer (A3)
+- [x] 0 : lint au vert, `make lint` dans la CI, `docs/AUDIT.md` (#1055)
+- [x] R1 : Profil sans « Rien pour l'instant » avant les données (A5) (#1056)
+- [x] R2 : dimensions des illustrations (A8) (#1057)
+- [x] R3 : pastille de la cloche peinte avec son état (A9) (#1058)
+- [x] R4 : blocs gris de Préparer (A3) (#1059)
 - [ ] R5 : fiche d'une offre ouverte par son adresse, colonne qui se tasse (A1, A2)
 - [ ] R6 : Envoyées, en-tête d'Alertes, compteurs des onglets (A4, A6, A7)
-- [ ] N1 : code mort, `DEADLINE_KINDS` dans son test
+- [x] N1 : code mort, `DEADLINE_KINDS` dans son test (#1060)
 - [ ] N2 : `api/deps.py`
 - [ ] N3 : doublons serveur
 - [ ] N4 : doublons interface
@@ -1232,3 +1232,10 @@ Audit validé, avec ces décisions :
 - [ ] F1 : CLAUDE.md, regles-ui et décisions du 3.12
 - [ ] G1 : labels, `docs/HISTORIQUE.md`, liste des branches à supprimer
 - [ ] 10+ : à décider après D0
+
+Les cases se cochent dans une PR « docs: avancement de l'audit » ouverte après chaque série de fusions, jamais dans les PR de lot (décision de Kevin du 3.12, 17 h 32 : deux PR ouvertes ne modifient pas le même fichier).
+
+### À traiter plus tard
+
+- **Bandeau « Démo » qui descend au chargement (téléphone).** Mesuré pendant R4 : sur Préparer, le bandeau de la démo descend de 57 px à l'arrivée et donne à lui seul un CLS d'environ 0,012 (le reste de la page est à 0). Même chose sur main avant R4, et seulement en démo. À corriger dans un lot à part, avec la mesure avant et après.
+- **Règles CSS `.action-bar`, `.action-bar-row`, `.action-bar-note` de `style.css`.** Seul `ActionBar.vue` posait la classe ; il est retiré avec N1 (#1060), donc ces règles ne servent plus. `UndoToast.test.ts` vérifie encore l'une d'elles (`:root:has(.action-bar) .toast`). À retirer avec la ligne de ce test dans le lot du CSS inutilisé.
