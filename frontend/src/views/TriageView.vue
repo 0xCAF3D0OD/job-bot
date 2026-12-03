@@ -155,7 +155,7 @@ onMounted(load);
       :heights="['2.5rem', '20rem']"
     />
     <!-- 0 offre à trier (planches TrierRien et TrierOrdinateurRien, §22 du 18.11) : les mascottes sur le banc de « Pas
-         encore d'offre » (les confettis de fin de tri disent un tri terminé), « Rien à trier » manuscrit puis « pour
+         encore d’offre » (les confettis de fin de tri disent un tri terminé), « Rien à trier » manuscrit puis « pour
          l’instant », la pastille, deux boutons. Ni éventail vide, ni « Écarter » / « Garder ». Un seul bouton plein
          (§72e, Kevin 18.11) : « Gérer mes alertes » en bouton texte. -->
     <EmptyState
