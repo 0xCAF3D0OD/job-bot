@@ -624,7 +624,8 @@ async def _around(session: AsyncSession, profile: Profile, today: date) -> None:
             ),
         ]
     )
-    # Une recherche par poste et par lieu des critères (« Ta recherche », Kevin 17.11) : 3 × 2 = 6.
+    # Une recherche par poste et par lieu des critères (« Ta recherche », Kevin 17.11) :
+    # 3 fois 2 = 6.
     searches = [
         AlertSearch(terms=role, location=place)
         for role in data.ROLES

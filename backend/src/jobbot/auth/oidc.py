@@ -33,7 +33,6 @@ import jwt
 
 from jobbot.settings import Settings
 
-PROVIDERS = ("apple", "google", "microsoft")
 LABELS = {"apple": "Apple", "google": "Google", "microsoft": "Microsoft"}
 FLOW_COOKIE = "jobbot_oidc"
 FLOW_TTL_S = 600

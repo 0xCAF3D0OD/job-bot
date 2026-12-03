@@ -18,6 +18,3 @@ async function refresh(): Promise<void> {
 export function useProfileEmpty(): { empty: typeof empty; refresh: () => Promise<void> } {
   return { empty, refresh };
 }
-
-// Le lien qui ouvre Profil › Expériences avec le formulaire d'un nouveau bloc.
-export const ADD_EXPERIENCE = { path: "/profil", query: { onglet: "experiences", nouveau: "1" } };

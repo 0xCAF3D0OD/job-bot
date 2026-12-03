@@ -5,7 +5,7 @@
 
 ## 1. En clair
 
-Aujourd'hui, la vraie plateforme tourne sur ton Mac, en mode développement (`launsh.sh` lance `make dev`), et seule la démo est en ligne (docs/77). Après ce changement :
+Aujourd'hui, la vraie plateforme tourne sur ton Mac, en mode développement (`make update` puis `make dev`), et seule la démo est en ligne (docs/77). Après ce changement :
 
 - la vraie plateforme tourne sur le **même serveur que la démo**, à `https://app.joba1.ch` (l'adresse se choisit à l'installation) ;
 - **GitHub construit les images** à chaque envoi sur `main`, en même temps que les tests ;

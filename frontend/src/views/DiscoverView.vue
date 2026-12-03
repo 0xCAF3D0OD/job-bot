@@ -147,6 +147,7 @@ onBeforeUnmount(() => {
       <SceneIllustration
         name="porte-ouverte"
         class="discover-hero-art"
+        eager
       />
       <h1>jobA1 tient ton objectif ORP sans y passer tes journées</h1>
       <p class="discover-lead">

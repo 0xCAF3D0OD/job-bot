@@ -1,6 +1,6 @@
-"""« Écartée le 12 nov. » (§30 du 16.11, décision de Kevin du 16.11.2026, 13 h 53) : la date de mise à
-l'écart est posée à chaque mise à l'écart (la personne, Trier, l'assistant, les critères), vidée par
-« Remettre dans le tri », reposée par une nouvelle mise à l'écart ; pas de rattrapage."""
+"""« Écartée le 12 nov. » (§30 du 16.11, décision de Kevin du 16.11.2026, 13 h 53) : la date de
+mise à l'écart est posée à chaque mise à l'écart (la personne, Trier, l'assistant, les critères),
+vidée par « Remettre dans le tri », reposée par une nouvelle mise à l'écart ; pas de rattrapage."""
 
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta

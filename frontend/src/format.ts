@@ -1,4 +1,4 @@
-import type { Offer, ParseStatus } from "./api/client";
+import type { Offer } from "./api/client";
 import { dateInList, dateInSentence, dateWithTime } from "./dates";
 import { dateFormat, formatLocale } from "./lang";
 
@@ -22,12 +22,6 @@ export const sourceLabel: Record<string, string> = new Proxy(SITE_NAMES, {
   get: (names, slug: string) => names[slug] ?? slug,
 });
 
-export const parseStatusLabel: Record<ParseStatus, string> = {
-  parsed: "analysé",
-  empty: "sans offre",
-  unrecognized: "non reconnu",
-  failed: "erreur d’analyse",
-};
 
 export function rateText(min: number | null, max: number | null): string {
   if (min === null || max === null) return "";

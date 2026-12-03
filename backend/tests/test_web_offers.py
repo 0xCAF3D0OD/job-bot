@@ -32,7 +32,7 @@ RESULTS = (
 )
 
 
-def answer(offers: list[dict[str, Any]], urls: tuple[WebResult, ...] = RESULTS) -> RawResult:
+def answer(offers: list[Any], urls: tuple[WebResult, ...] = RESULTS) -> RawResult:
     body = f"Voici.\n<reponse>{json.dumps({'offers': offers})}</reponse>"
     return RawResult(
         body, web_offers.MODEL, Usage(9000, 0, 0, 600, web_searches=2), "end_turn", urls

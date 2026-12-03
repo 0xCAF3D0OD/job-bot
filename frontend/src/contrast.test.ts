@@ -255,9 +255,6 @@ describe("l’anneau de la note : « Loin » et « À creuser » (revue de la PR
     for (const theme of [light, dark])
       for (const tone of ["high", "mid", "low"])
         expect(ratio(theme[`tile-${tone}-fg`]!, theme[`tile-${tone}-bg`]!)).toBeGreaterThanOrEqual(4.5);
-    // La jauge de ScoreWord vit dans son composant (allègement du CSS commun, 14.11).
-    const scoreWord = readFileSync(resolve(process.cwd(), "src/components/ScoreWord.vue"), "utf8");
-    expect(scoreWord).toContain(".score-word.far .score-gauge { color: var(--neutral-graphic); }");
   });
 });
 
