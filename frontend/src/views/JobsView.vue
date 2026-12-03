@@ -112,13 +112,17 @@ onMounted(() => void refresh());
 onReturn(refresh);
 // Partie (onglet gardé), ses outils quittent l’en-tête et #jobs-tools.
 const here = useHere();
+// La page Mes alertes, sans l'en-tête des vues (ordinateur et téléphone).
+const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "alertes");
 </script>
 
 <template>
   <!-- Mes alertes e-mail, sur ordinateur et sur téléphone (maquette du 8 novembre, AlertesOrdinateur et AlertesTel) :
-       une page à elle, sans les vues. -->
+       une page à elle, sans les vues. L'en-tête est caché, pas détruit (capture de Kevin du 3.12) : détruit, il
+       recréait #jobs-tools vide au retour, et la recherche d'Offres, gardée en mémoire, ne retrouvait plus sa place
+       (un grand vide sous le titre). -->
   <div
-    v-if="!((wide || phone) && tab === 'alertes')"
+    v-show="!alertsPage"
     :class="['jobs-head', 'jobs-candidatures', 'folder-head', { wide: tab === 'offres' }]"
   >
     <div
@@ -130,7 +134,7 @@ const here = useHere();
       <Teleport
         v-if="phone || !wide"
         to="#topbar-page-tools"
-        :disabled="!phone || !here"
+        :disabled="!phone || !here || alertsPage"
         defer
       >
         <RouterLink
@@ -210,6 +214,10 @@ const here = useHere();
 .jobs-head .jobs-tools.jobs-tools-reserve:empty { display: block; min-height: var(--field-h); margin: 0 0 var(--space-3); }
 .jobs-filter-slot { flex: none; width: var(--target-min); height: var(--target-min); }
 .topbar-page-tools:has([data-test=filters-toggle], [data-test=sent-filters-toggle]) .jobs-filter-slot { display: none; }
+/* L'ordre de la planche Candidatures (titre, « Alertes », Filtres), quel que soit l'ordre d'arrivée dans l'en-tête :
+   « Alertes » y est reposé après le bouton Filtres au retour de Mes alertes ou de « Sélectionner » (capture du 3.12). */
+.topbar-page-tools .jobs-alerts-link { order: 1; }
+.topbar-page-tools :is(.jobs-filter-slot, .offers-filter-icon) { order: 2; }
 @media (min-width: 1024px) {
 /* Onglets dossier (§47 du 17.11) : la ligne traverse l'en-tête sous le titre, les onglets et les actions ; le titre
    est remonté de 8 px, « Mes alertes e-mail » et « Ajouter » de 12 px (6 et 10 sur la planche, mis sur la grille de 4). */
