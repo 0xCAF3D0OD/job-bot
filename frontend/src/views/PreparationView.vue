@@ -22,7 +22,7 @@ import type { FalseClaimMode } from "../components/FalseClaimSheet.vue";
 import DisclosureRow from "../components/DisclosureRow.vue";
 import GroupedList from "../components/GroupedList.vue";
 import GroupedRow from "../components/GroupedRow.vue";
-import LoadingBlocks from "../components/LoadingBlocks.vue";
+import LoadingBlocks, { type LoadingRow } from "../components/LoadingBlocks.vue";
 import HoverNote from "../components/HoverNote.vue";
 import SegmentedControl from "../components/SegmentedControl.vue";
 import DocSearch from "../components/DocSearch.vue";
@@ -51,6 +51,12 @@ const GoalReached = defineAsyncComponent(() => import("../components/GoalReached
 const OfferCompatSheet = defineAsyncComponent(() => import("../components/OfferCompatSheet.vue"));
 const FalseClaimSheet = defineAsyncComponent(() => import("../components/FalseClaimSheet.vue"));
 const ProfileCompletionPanel = defineAsyncComponent(() => import("../components/ProfileCompletionPanel.vue"));
+// Le chargement à la taille finale (audit du code A3, règle « Chargement » du 30.11), mesuré sur la démo, onglet
+// Lettre : téléphone, la ligne de l'offre (42 px) et les étapes (46 px) dans la tête ; le corps, la barre d'outils
+// puis la lettre. Ordinateur : la tête de 64 px ne change pas de hauteur, seul le corps se réserve.
+const PREP_HEAD_LOADING: LoadingRow[] = [{ h: 42 }, { h: 46, gap: 12 }];
+const PREP_BODY_LOADING_PHONE: LoadingRow[] = [{ h: 44 }, { h: 480, gap: 16 }];
+const PREP_BODY_LOADING_DESK: LoadingRow[] = [{ h: 44, gap: 13 }, { h: 720, gap: 24 }];
 const LetterIdentityPanel = defineAsyncComponent(() => import("../components/LetterIdentityPanel.vue"));
 // Les contacts de l'entreprise (étape Postuler, ordinateur) avec leur choix de date : à part, pour que l'étape CV ne les
 // charge pas (les deux ne s'affichent jamais ensemble). Le compte « Contacts · N » arrive quand le bloc est chargé.
@@ -980,6 +986,13 @@ onMounted(() => void load());
       @pointerover="preloadCvPanel"
       @focusin="preloadCvPanel"
     />
+    <!-- Avant l'offre : la ligne de l'offre et les étapes en gris, à leur taille, pour que rien ne descende à leur
+         arrivée (audit du code A3). -->
+    <LoadingBlocks
+      v-else-if="!notFound"
+      class="prep-head-loading"
+      :rows="PREP_HEAD_LOADING"
+    />
   </PageHero>
   <!-- Ordinateur (lot 15.1, capture PreparerOrdinateur) : une ligne de 64 px. Le retour, un trait, le logo, le poste en
        H1 avec l’entreprise et le lieu, l’anneau de 48 seul (§9 du 14.11), puis les étapes. « Ma candidature » ne reste
@@ -1064,7 +1077,10 @@ onMounted(() => void load());
         </div>
       </FaceState>
       <!-- Le chargement : des blocs gris, pas de « Chargement… » à l'écran (règles §4). -->
-      <LoadingBlocks v-else-if="!offer" />
+      <LoadingBlocks
+        v-else-if="!offer"
+        :rows="phone ? PREP_BODY_LOADING_PHONE : PREP_BODY_LOADING_DESK"
+      />
 
       <p
         v-if="offer?.expired_at && offer.status !== 'applied'"
@@ -2224,6 +2240,8 @@ onMounted(() => void load());
 </template>
 
 <style>
+/* Lot R4 : la place de la ligne de l’offre et des étapes avant l’offre (mêmes marges que .prep-offer sur téléphone). */
+.prep-head-loading { margin: var(--space-2) 0 0; }
 /* Sorti de style.css (allègement du 16.11, issue #797) : ces règles ne servent qu'ici, chargées avec ce composant. */
 #print-root .letter-sheet { font-size: 11pt; }
 #print-root .cv-sheet { font-size: 9.5pt; }

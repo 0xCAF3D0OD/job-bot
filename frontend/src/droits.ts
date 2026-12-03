@@ -18,7 +18,6 @@ export const TOPIC_ICONS = {
   opposition: "scale",
 } as const;
 export type TopicKey = keyof typeof TOPIC_ICONS;
-export const SUBJECTS = [...Object.keys(TOPIC_ICONS), "situation"];
 
 /** « {n} jours » avec le chiffre ; « 1 jour » au singulier. */
 export function withNumber(text: string, n: number): string {

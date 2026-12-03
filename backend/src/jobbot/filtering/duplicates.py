@@ -142,11 +142,7 @@ async def group_duplicates(session: AsyncSession) -> int:
             on_sent[offer.id] = target.id
             continue
         found = next((loose.pop(k) for k in sorted(pages) if k in loose), None)
-        if (
-            found is not None
-            and offer.duplicate_of is None
-            and offer.id not in has_application
-        ):
+        if found is not None and offer.duplicate_of is None and offer.id not in has_application:
             # La candidature saisie dans Envoyées trouve sa fiche : l'offre de son lien.
             found.offer_id = offer.id
             offer.status = OfferStatus.APPLIED

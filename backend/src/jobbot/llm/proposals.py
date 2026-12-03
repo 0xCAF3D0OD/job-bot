@@ -19,7 +19,6 @@ INSTRUCTIONS = (
     resources.files("jobbot.llm").joinpath("prompts/propose-chunks-v1.md").read_text("utf-8")
 )
 # Le CV lu à l'accueil (docs/121 §A) : les blocs, et ce que le CV dit de la recherche.
-UNDERSTAND_VERSION = "cv-understand-v2"
 UNDERSTAND_INSTRUCTIONS = INSTRUCTIONS + (
     resources.files("jobbot.llm").joinpath("prompts/cv-understand-v2.md").read_text("utf-8")
 )

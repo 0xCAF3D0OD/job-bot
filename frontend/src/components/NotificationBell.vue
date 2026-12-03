@@ -19,7 +19,11 @@ const REFRESH_MS = 60_000;
 // Le panneau montre les plus récentes ; la page, toutes.
 const PANEL_MAX = 8;
 
-const { inbox, refresh, markRead, readAll } = useInbox();
+const { inbox, known, refresh, markRead, readAll } = useInbox();
+// Pas de rond blanc qui vire à l'orange au chargement (audit du code A9) : la cloche reste invisible jusqu'à la
+// première réponse, puis apparaît directement dans son état. Le fondu des couleurs au survol (style.css, « Appui »)
+// ne reprend qu'une image plus tard, une fois cet état peint.
+const painted = ref(known.value);
 const button = ref<HTMLElement | null>(null);
 const layer = useDismissLayer("notifications");
 const open = layer.open;
@@ -51,7 +55,10 @@ function toggle(): void {
 }
 
 onMounted(() => {
-  void refresh();
+  void refresh().then(() => {
+    if (painted.value) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => (painted.value = true)));
+  });
   timer = setInterval(() => void refresh(), REFRESH_MS);
 });
 onUnmounted(() => clearInterval(timer));
@@ -65,7 +72,7 @@ onUnmounted(() => clearInterval(timer));
       :is="phone ? 'RouterLink' : 'button'"
       ref="button"
       v-bind="phone ? { to: '/notifications' } : { type: 'button', 'aria-expanded': open }"
-      :class="['header-round', 'bell-button', { 'has-unread': inbox.unread }]"
+      :class="['header-round', 'bell-button', { 'has-unread': inbox.unread, 'bell-pending': !painted }]"
       :aria-label="label"
       :data-label="label"
       data-test="bell"
@@ -164,3 +171,8 @@ onUnmounted(() => clearInterval(timer));
     </SidePanel>
   </div>
 </template>
+
+<style>
+/* Avant la première réponse : la place de la cloche, sans la peindre ni lancer le fondu de ses couleurs. */
+.header-round.bell-pending { visibility: hidden; transition: none; }
+</style>

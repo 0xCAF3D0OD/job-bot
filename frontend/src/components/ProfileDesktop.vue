@@ -7,6 +7,7 @@ import AppIcon from "./AppIcon.vue";
 import AvatarPicker from "./AvatarPicker.vue";
 import CriteriaForm from "./CriteriaForm.vue";
 import CvStateBlock from "./CvStateBlock.vue";
+import LoadingBlocks from "./LoadingBlocks.vue";
 import ProfileEditSheet from "./ProfileEditSheet.vue";
 import ProfileGauge from "./ProfileGauge.vue";
 import ProfileImage from "./ProfileImage.vue";
@@ -36,6 +37,9 @@ const picking = ref(false);
 const editing = ref(false);
 const uploading = ref(false);
 const message = ref("");
+// Les compétences et « Mon parcours » ne disent « Rien pour l’instant » qu’une fois la réponse reçue (jamais d’info
+// erronée, Kevin 17.11 ; audit du code A5) : avant, des blocs gris.
+const loaded = ref(false);
 
 async function loadDocuments(): Promise<void> {
   await reading.load();
@@ -52,7 +56,11 @@ async function loadAll(): Promise<void> {
 }
 onMounted(() => {
   void image.load();
-  void loadAll().catch(() => undefined);
+  void loadAll()
+    .catch(() => undefined)
+    .finally(() => {
+      loaded.value = true;
+    });
 });
 
 // « Junior DevOps · Renens » : le poste du profil de recherche, puis la localité.
@@ -136,6 +144,12 @@ const notice = computed(
 const skills = computed(() => chunks.value.filter((c) => c.kind === "competence" && c.active));
 
 // Mon parcours : une ligne par partie, avec son résumé.
+const PARCOURS = [
+  ["formations", "Formations"],
+  ["experiences", "Expériences"],
+  ["documents", "Documents et certificats"],
+  ["coordonnees", "Coordonnées"],
+] as const;
 const count = (kind: string) => chunks.value.filter((c) => c.kind === kind).length;
 const parcours = computed(() => {
   const certificates = documents.value.filter((d) => d.kind === "certificate").length;
@@ -146,6 +160,10 @@ const parcours = computed(() => {
   const who = identity.value;
   const phone = who?.phone?.trim();
   const contact = [who?.city?.trim(), phone ? `${phone.slice(0, 3)}…` : ""].filter(Boolean).join(" · ");
+  // Avant la réponse, la ligne garde sa hauteur sans rien affirmer (audit du code A5).
+  if (!loaded.value) {
+    return PARCOURS.map(([key, label]) => ({ key, label, line: "\u00a0" }));
+  }
   return [
     { key: "formations", label: "Formations", line: count("formation") ? plural(count("formation"), "formation", "formations") : "Aucune pour l’instant" },
     { key: "experiences", label: "Expériences", line: count("experience") ? plural(count("experience"), "expérience", "expériences") : "Aucune pour l’instant" },
@@ -341,8 +359,12 @@ async function onSaved(): Promise<void> {
           </h2>
           <span>Utilisées pour noter les offres</span>
         </div>
+        <LoadingBlocks
+          v-if="!loaded"
+          :heights="[narrow ? '179px' : '103px']"
+        />
         <div
-          v-if="!skills.length"
+          v-else-if="!skills.length"
           class="profile-card profile-skills-empty"
           data-test="profile-skills-empty"
         >

@@ -25,8 +25,8 @@ OCCUPATION = "Ingénieur·e DevOps"
 ORP_TARGET = 10
 DOMAIN_KEYWORDS = ["DevOps", "Kubernetes", "Cloud"]
 
-# Prérequis : Vaud et Genève, au moins 80 %, ni stage ni temporaire. Deux lieux et trois postes = six recherches
-# d'alertes, sous la limite de 8 (Kevin, 17.11.2026, 14 h 27).
+# Prérequis : Vaud et Genève, au moins 80 %, ni stage ni temporaire. Deux lieux et trois postes =
+# six recherches d'alertes, sous la limite de 8 (Kevin, 17.11.2026, 14 h 27).
 LOCATIONS = ("VD", "GE")
 # Les postes recherchés (premiers pas, « Ta recherche » des Alertes).
 ROLES = ("DevOps", "Platform Engineer", "Cloud Engineer")

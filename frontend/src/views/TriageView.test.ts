@@ -291,13 +291,14 @@ describe("Trier les offres : la fin (PR 45)", () => {
     expect(sent).toEqual([[1, "later"], [2, "ignored"], [3, "later"]]);
   });
 
-  it("aucune offre gardée : pas de carte, la phrase et les prochaines offres, un seul bouton plein", async () => {
+  it("aucune offre gardée : pas de carte, la pastille des prochaines offres, un seul bouton plein", async () => {
     mockApi([offer(1, "DevOps", 90)]);
     const { wrapper } = await mountTriage();
     await wrapper.find("[data-test=triage-dismiss]").trigger("click");
     await flushPromises();
     const done = wrapper.find("[data-test=triage-done]");
-    expect(done.text()).toContain("Aucune offre gardée cette fois. Les prochaines offres arrivent demain matin.");
+    expect(done.find("[data-test=triage-next]").text()).toBe("Prochaines offres demain matin");
+    expect(done.find("[data-test=triage-summary]").exists()).toBe(false);
     expect(done.find("[data-test=triage-home]").classes()).toContain("tri-done-home-alone");
     expect(done.find("[data-test=triage-kept]").exists()).toBe(false);
     expect(done.find("[data-test=triage-prepare-first]").exists()).toBe(false);
