@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from jobbot import accounts
+from jobbot.api.deps import get_runtime
 from jobbot.db.models import ChunkKind, Profile, ProfileChunk, Setting, Training, TrainingMark
 from jobbot.letters.service import load_identity
 from jobbot.news import domain
@@ -31,11 +32,6 @@ KIND_ORDER = {kind: index for index, kind in enumerate(service.KINDS)}
 
 # Le catalogue du dépôt est recopié en base une fois par démarrage de l'API.
 _synced = False
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 class TrainingMarkOut(BaseModel):
@@ -144,7 +140,7 @@ async def _ensure_catalog(runtime: Runtime) -> None:
 
 @router.get("", operation_id="listTrainings")
 async def list_trainings(request: Request, domain_only: bool = False) -> TrainingPage:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     await _ensure_catalog(runtime)
     async with runtime.sessionmaker.begin() as session:
         # « Mon domaine », suggestions et suivi du profil choisi (docs/17 §4).
@@ -242,7 +238,7 @@ async def count_in_progress(request: Request) -> TrainingsInProgress:
     Un nombre seul, sans le catalogue, pour un appel qui ne retarde pas la page. Même périmètre
     que la liste : le profil choisi, les formations non écartées.
     """
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         profile = await profiles.resolve(session, request.headers.get(profiles.HEADER))
         count = await session.scalar(
             select(func.count())
@@ -262,7 +258,7 @@ async def count_in_progress(request: Request) -> TrainingsInProgress:
 async def set_diplomas(request: Request, body: DiplomasIn) -> DiplomasOut:
     """« J'ai ce diplôme » (Kevin, 16.11) : corrige la détection ; une liste vide l'annule."""
     chosen = sorted(set(body.diplomas))
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await session.execute(
             insert(Setting)
             .values(key=diplomas.SETTING_KEY, value=chosen)
@@ -285,7 +281,7 @@ async def _visible(session: AsyncSession, request: Request, training_id: int) ->
 async def mark_training(
     request: Request, training_id: int, body: TrainingMarkIn
 ) -> TrainingMarkOut:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         profile = await _visible(session, request, training_id)
         total = body.modules_total
         done = (body.modules_done or 0) if total is not None else None
@@ -326,7 +322,7 @@ async def mark_training(
     "/{training_id}/mark", operation_id="unmarkTraining", status_code=status.HTTP_204_NO_CONTENT
 )
 async def unmark_training(request: Request, training_id: int) -> None:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         profile = await profiles.resolve(session, request.headers.get(profiles.HEADER))
         mark = await session.get(TrainingMark, (profile.id, training_id))
         if mark is not None:
@@ -337,7 +333,7 @@ async def unmark_training(request: Request, training_id: int) -> None:
     "/{training_id}/review", operation_id="reviewTraining", status_code=status.HTTP_204_NO_CONTENT
 )
 async def review_training(request: Request, training_id: int, body: TrainingReview) -> None:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         profile = await profiles.resolve(session, request.headers.get(profiles.HEADER))
         training = await session.get(Training, training_id)
         if training is None or training.origin != "ai" or training.profile_id != profile.id:
@@ -353,7 +349,7 @@ async def review_training(request: Request, training_id: int, body: TrainingRevi
 )
 async def suggest_trainings(request: Request) -> SuggestResult:
     """Recherche de formations par l'IA (environ 0,02 à 0,05 $), dans le plafond mensuel."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     await _ensure_catalog(runtime)
     try:
         async with runtime.sessionmaker.begin() as session:
@@ -384,7 +380,7 @@ async def add_to_profile(
 ) -> TrainingMarkOut:
     """Une formation terminée entre dans Mon parcours (docs/37 §1). Rien n'est renoté :
     les notes existantes sont « faites avec un ancien profil » jusqu'à « Renoter »."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         profile = await _visible(session, request, training_id)
         if not profile.is_main:
             # Les blocs servent aux lettres et aux CV : ils appartiennent au profil principal.
@@ -453,7 +449,7 @@ class FundingIn(BaseModel):
 
 @router.get("/{training_id}/funding-request", operation_id="trainingFundingRequest")
 async def funding_request(request: Request, training_id: int) -> FundingRequest:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         await _visible(session, request, training_id)
         training = await session.get(Training, training_id)
         assert training is not None
@@ -469,7 +465,7 @@ async def funding_request(request: Request, training_id: int) -> FundingRequest:
 
 @router.put("/{training_id}/funding", operation_id="setTrainingFunding")
 async def set_funding(request: Request, training_id: int, body: FundingIn) -> TrainingMarkOut:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         profile = await _visible(session, request, training_id)
         mark = await session.get(TrainingMark, (profile.id, training_id))
         if mark is None:

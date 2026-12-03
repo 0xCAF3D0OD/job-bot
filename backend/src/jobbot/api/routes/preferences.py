@@ -11,6 +11,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 from jobbot import accounts, welcome
 from jobbot.alerts import service as alerts_service
+from jobbot.api.deps import get_runtime
 from jobbot.core.filter import (
     CONTRACT_KEYWORDS,
     LANGUAGE_NAMES,
@@ -26,7 +27,6 @@ from jobbot.filtering.service import load_criteria, run_filter, save_criteria
 from jobbot.notify import service as notify_service
 from jobbot.orp import service as orp_service
 from jobbot.rhythm.service import DEFAULT_DAYS, DEFAULT_HOUR
-from jobbot.runtime import Runtime
 from jobbot.scoring import service as scoring_service
 from jobbot.scoring.scale import NOTIFY_DEFAULT
 from jobbot.scoring.service import budget_details
@@ -136,11 +136,6 @@ class SettingsModel(BaseModel):
         return days
 
 
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
-
-
 def _keywords() -> KeywordsOut:
     return KeywordsOut(
         contract_types={k: list(v) for k, v in CONTRACT_KEYWORDS.items()},
@@ -162,7 +157,7 @@ def _criteria_in(criteria: Criteria) -> CriteriaIn:
 
 @router.get("/criteria", operation_id="getCriteria")
 async def get_criteria(request: Request) -> CriteriaOut:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         criteria = await load_criteria(session)
         saved_at = await session.scalar(select(func.min(Criterion.updated_at)))
     return CriteriaOut(criteria=_criteria_in(criteria), keywords=_keywords(), saved_at=saved_at)
@@ -171,7 +166,7 @@ async def get_criteria(request: Request) -> CriteriaOut:
 @router.put("/criteria", operation_id="saveCriteria")
 async def put_criteria(request: Request, body: CriteriaIn) -> CriteriaOut:
     """Enregistre les prérequis et relance le filtre sur les offres non triées à la main."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     criteria = Criteria(
         locations=tuple(body.locations),
         remote_policy=body.remote_policy,
@@ -201,13 +196,13 @@ async def put_criteria(request: Request, body: CriteriaIn) -> CriteriaOut:
 
 @router.post("/filter", operation_id="startFilter", status_code=status.HTTP_202_ACCEPTED)
 async def start_filter(request: Request) -> FilterResponse:
-    queued = await enqueue(_runtime(request).settings, FILTER_JOB)
+    queued = await enqueue(get_runtime(request).settings, FILTER_JOB)
     return FilterResponse(result="queued" if queued else "already_queued")
 
 
 @router.get("/settings", operation_id="getSettings")
 async def get_settings(request: Request) -> SettingsModel:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         rows = {s.key: s.value for s in await session.scalars(select(Setting))}
         if not await accounts.is_owner(session):
             # Compte invité : le plafond de l'IA est celui que l'exploitant a fixé (docs/65 §4).
@@ -221,7 +216,7 @@ async def get_settings(request: Request) -> SettingsModel:
 
 @router.put("/settings", operation_id="saveSettings")
 async def put_settings(request: Request, body: SettingsModel) -> SettingsModel:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         values = body.model_dump(mode="json")
         if not await accounts.is_owner(session):
             # Fixé par l'exploitant : un compte invité ne le change pas.
@@ -271,7 +266,7 @@ class OfferFiltersVisible(BaseModel):
 
 @router.get("/offer-filters", operation_id="getOfferFilters")
 async def get_offer_filters(request: Request) -> OfferFiltersVisible:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         value = await session.scalar(
             select(Setting.value).where(Setting.key == "offer_filters_visible")
         )
@@ -290,7 +285,7 @@ async def get_offer_filters(request: Request) -> OfferFiltersVisible:
 
 @router.put("/offer-filters", operation_id="saveOfferFilters")
 async def put_offer_filters(request: Request, body: OfferFiltersVisible) -> OfferFiltersVisible:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await session.execute(
             insert(Setting)
             .values(key="offer_filters_visible", value=body.visible)
@@ -312,7 +307,7 @@ class SentSortModel(BaseModel):
 
 @router.get("/sent-sort", operation_id="getSentSort")
 async def get_sent_sort(request: Request) -> SentSortModel:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         value = await session.scalar(select(Setting.value).where(Setting.key == "sent_sort"))
     return (
         SentSortModel(sort=value)
@@ -323,7 +318,7 @@ async def get_sent_sort(request: Request) -> SentSortModel:
 
 @router.put("/sent-sort", operation_id="saveSentSort")
 async def put_sent_sort(request: Request, body: SentSortModel) -> SentSortModel:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await session.execute(
             insert(Setting)
             .values(key="sent_sort", value=body.sort)
@@ -351,7 +346,7 @@ class PhoneIn(BaseModel):
 
 @router.get("/notifications", operation_id="getNotifications")
 async def get_notifications(request: Request) -> NotificationsStatus:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     settings = runtime.settings
     async with runtime.sessionmaker() as session:
         if await accounts.is_owner(session):
@@ -373,7 +368,7 @@ async def get_notifications(request: Request) -> NotificationsStatus:
 )
 async def set_phone(request: Request, body: PhoneIn) -> NotificationsStatus:
     """Compte invité : recevoir ses alertes sur son téléphone, avec un sujet ntfy à lui."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker.begin() as session:
         if await accounts.is_owner(session):
             raise HTTPException(
@@ -398,7 +393,7 @@ async def set_phone(request: Request, body: PhoneIn) -> NotificationsStatus:
     responses={409: {"description": "Non configuré"}, 502: {"description": "Envoi refusé"}},
 )
 async def test_notification(request: Request) -> None:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker() as session:
         target = await notify_service.phone_settings(session, runtime.settings)
     if target is None:

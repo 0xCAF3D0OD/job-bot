@@ -11,16 +11,11 @@ from sqlalchemy import select
 
 from jobbot.agenda import ics
 from jobbot.agenda import service as agenda
+from jobbot.api.deps import get_runtime
 from jobbot.db.models import Application, CalendarToken
-from jobbot.runtime import Runtime
 
 router = APIRouter(prefix="/api", tags=["agenda"])
 MEDIA = "text/calendar; charset=utf-8"
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 ORIGIN = re.compile(r"^https?://[A-Za-z0-9.-]+(:\d+)?$")
@@ -48,7 +43,7 @@ def _slug(value: str) -> str:
 async def interview_file(
     request: Request, application_id: int, origin: Annotated[str | None, Query()] = None
 ) -> Response:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         application = await session.get(Application, application_id)
     if application is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
@@ -65,7 +60,7 @@ async def interview_file(
 
 @router.get("/agenda/feed/{token}.ics", include_in_schema=False)
 async def feed(request: Request, token: str) -> Response:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         found = await agenda.authenticate(session, token)
         if found is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "abonnement introuvable")
@@ -97,7 +92,7 @@ class CalendarTokenIn(BaseModel):
 
 @router.get("/agenda/tokens", operation_id="listCalendarTokens")
 async def list_tokens(request: Request) -> list[CalendarTokenOut]:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         rows = await session.scalars(
             select(CalendarToken)
             .where(CalendarToken.revoked_at.is_(None))
@@ -115,7 +110,7 @@ async def list_tokens(request: Request) -> list[CalendarTokenOut]:
     "/agenda/tokens", operation_id="createCalendarToken", status_code=status.HTTP_201_CREATED
 )
 async def create_token(request: Request, body: CalendarTokenIn) -> CalendarTokenCreated:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         origin = body.origin if body.origin and ORIGIN.match(body.origin) else None
         row, token = await agenda.create_token(session, body.name.strip() or "Mon agenda", origin)
         await session.flush()
@@ -135,7 +130,7 @@ async def create_token(request: Request, body: CalendarTokenIn) -> CalendarToken
     status_code=status.HTTP_204_NO_CONTENT,
 )
 async def revoke_token(request: Request, token_id: int) -> None:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         row = await session.get(CalendarToken, token_id)
         if row is not None and row.revoked_at is None:
             row.revoked_at = datetime.now(UTC)

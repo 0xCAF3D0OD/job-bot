@@ -12,6 +12,7 @@ from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel
 
 from jobbot import accounts
+from jobbot.api.deps import get_runtime
 from jobbot.billing import payrexx, service
 from jobbot.db.models import User
 from jobbot.log import get_logger
@@ -19,11 +20,6 @@ from jobbot.runtime import Runtime
 
 router = APIRouter(prefix="/api/billing", tags=["billing"])
 log = get_logger(__name__)
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 class CheckoutIn(BaseModel):
@@ -53,7 +49,7 @@ async def _guest(runtime: Runtime) -> User:
 
 @router.post("/checkout", operation_id="startCheckout")
 async def start_checkout(request: Request, body: CheckoutIn) -> CheckoutOut:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     user = await _guest(runtime)
     if not body.accept_terms:
         raise HTTPException(
@@ -80,7 +76,7 @@ async def start_checkout(request: Request, body: CheckoutIn) -> CheckoutOut:
 @router.post("/sync", operation_id="syncBilling")
 async def sync_billing(request: Request) -> BillingState:
     """Au retour de la page de paiement."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     user = await _guest(runtime)
     try:
         confirmed = await service.sync(runtime, user.id)
@@ -94,7 +90,7 @@ async def sync_billing(request: Request) -> BillingState:
 
 @router.post("/cancel", operation_id="cancelBilling")
 async def cancel_billing(request: Request) -> BillingState:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     user = await _guest(runtime)
     if user.plan_until is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "aucun abonnement à résilier")
@@ -122,7 +118,7 @@ def _transaction_id(raw: bytes, content_type: str) -> str | None:
 
 @router.post("/webhook", operation_id="billingWebhook", include_in_schema=False)
 async def billing_webhook(request: Request) -> dict[str, str]:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     raw = await request.body()
     if not runtime.settings.billing_ready or not payrexx.signed(
         runtime.settings, raw, request.headers.get("x-webhook-signature")

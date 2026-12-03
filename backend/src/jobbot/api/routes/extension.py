@@ -15,6 +15,7 @@ from sqlalchemy import func, select
 
 from jobbot import accounts, manual_offers
 from jobbot.alerts import service as alert_service
+from jobbot.api.deps import get_runtime
 from jobbot.api.routes import applications as application_routes
 from jobbot.api.routes import cvs as cv_routes
 from jobbot.api.routes import letters as letter_routes
@@ -37,18 +38,12 @@ from jobbot.letters.document import Identity as LetterIdentity
 from jobbot.letters.service import current_draft, load_identity
 from jobbot.log import get_logger
 from jobbot.mail import addresses, site_codes
-from jobbot.runtime import Runtime
 from jobbot.sources.sites import followed
 
 log = get_logger(__name__)
 
 router = APIRouter(prefix="/api/extension", tags=["extension"])
 tokens_router = APIRouter(prefix="/api/extension-tokens", tags=["extension"])
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 # --- Pour l'extension ---------------------------------------------------------------------
@@ -159,7 +154,7 @@ def _company(offer: Offer) -> str:
 
 
 async def _offer(request: Request, offer_id: int) -> Offer:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         offer = await session.get(Offer, offer_id)
     if offer is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
@@ -170,20 +165,20 @@ async def _offer(request: Request, offer_id: int) -> Offer:
 async def me(request: Request) -> ExtensionMe:
     """Vérifie le jeton au moment de relier l'extension."""
     return ExtensionMe(
-        platform="jobA1", version=_runtime(request).settings.version, features=FEATURES
+        platform="jobA1", version=get_runtime(request).settings.version, features=FEATURES
     )
 
 
 @router.get("/match", operation_id="extensionMatch")
 async def match(request: Request, url: Annotated[str, Query(max_length=2000)]) -> MatchOut:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         found, choices = await service.match(session, url)
     return MatchOut(offer=_brief(found) if found else None, choices=[_brief(o) for o in choices])
 
 
 @router.get("/offers/{offer_id}", operation_id="extensionFill")
 async def fill(request: Request, offer_id: int) -> FillOut:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         offer = await session.get(Offer, offer_id)
         if offer is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
@@ -213,7 +208,7 @@ async def fill(request: Request, offer_id: int) -> FillOut:
 )
 async def letter_pdf(request: Request, offer_id: int) -> Response:
     await _offer(request, offer_id)
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         draft = await current_draft(session, offer_id, DraftKind.LETTER)
     if draft is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "aucune lettre pour cette offre")
@@ -228,7 +223,7 @@ async def letter_pdf(request: Request, offer_id: int) -> Response:
 )
 async def cv_pdf(request: Request, offer_id: int) -> Response:
     await _offer(request, offer_id)
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         draft = await current_draft(session, offer_id, DraftKind.CV)
     if draft is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "aucun CV pour cette offre")
@@ -238,7 +233,7 @@ async def cv_pdf(request: Request, offer_id: int) -> Response:
 @router.post("/offers/{offer_id}/sent", operation_id="extensionSent")
 async def sent(request: Request, offer_id: int, body: SentIn) -> SentOut:
     """« J'ai envoyé » : comme « Marquer comme envoyée », avec l'adresse du formulaire."""
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         existing = await session.scalar(select(Application).where(Application.offer_id == offer_id))
     if existing is not None:
         return SentOut(application_id=existing.id, orp_month=existing.orp_month)
@@ -255,7 +250,7 @@ async def sent(request: Request, offer_id: int, body: SentIn) -> SentOut:
 @router.post("/answer", operation_id="extensionAnswer")
 async def answer(request: Request, body: QuestionIn) -> AnswerOut:
     try:
-        result = await service.answer(_runtime(request), body.offer_id, body.question)
+        result = await service.answer(get_runtime(request), body.offer_id, body.question)
     except service.AnswerUnavailable as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
     return AnswerOut(text=result.text)
@@ -321,7 +316,7 @@ JOB_ROOM_LIMIT = 200
 
 async def _to_declare(request: Request) -> JobRoomList:
     since = shift_month(f"{local_today():%Y-%m}", -1)
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         # Deux mois au plus, bornés : seulement les champs que la fenêtre affiche (X-4).
         rows = list(
             await session.scalars(
@@ -371,7 +366,7 @@ async def job_room_list(request: Request) -> JobRoomList:
 
 @router.get("/applications/{application_id}/job-room", operation_id="extensionJobRoomFill")
 async def job_room_values(request: Request, application_id: int) -> JobRoomFillOut:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         application = await session.get(Application, application_id)
         if application is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
@@ -382,7 +377,7 @@ async def job_room_values(request: Request, application_id: int) -> JobRoomFillO
 @router.put("/applications/{application_id}/job-room", operation_id="extensionJobRoomDeclared")
 async def job_room_declared(request: Request, application_id: int) -> JobRoomList:
     """« C'est déclaré » : renvoie celles qui restent, pour proposer la suivante."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await application_routes.declare_in_job_room(session, application_id, True)
     return await _to_declare(request)
 
@@ -416,7 +411,7 @@ def _token_out(row: ExtensionToken) -> TokenOut:
 
 @tokens_router.get("", operation_id="listExtensionTokens")
 async def list_tokens(request: Request) -> list[TokenOut]:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         rows = await session.scalars(
             select(ExtensionToken).where(service.usable()).order_by(ExtensionToken.id.desc())
         )
@@ -425,7 +420,7 @@ async def list_tokens(request: Request) -> list[TokenOut]:
 
 @tokens_router.post("", operation_id="createExtensionToken", status_code=status.HTTP_201_CREATED)
 async def create_token(request: Request, body: TokenIn) -> TokenCreated:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         row, token = await service.create_token(
             session, body.name.strip() or "Mon navigateur", link=body.link
         )
@@ -437,7 +432,7 @@ async def create_token(request: Request, body: TokenIn) -> TokenCreated:
     "/{token_id}", operation_id="revokeExtensionToken", status_code=status.HTTP_204_NO_CONTENT
 )
 async def revoke_token(request: Request, token_id: int) -> None:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         row = await session.get(ExtensionToken, token_id)
         if row is not None and row.revoked_at is None:
             row.revoked_at = datetime.now(UTC)
@@ -460,7 +455,7 @@ class ExtensionCodeOut(BaseModel):
 @router.post("/codes/expect", operation_id="extensionExpectCode")
 async def extension_expect_code(request: Request) -> ExtensionCodeOut:
     """La page d'un site demande un code : le relevé rapide de la boîte commence."""
-    await site_codes.expect(_runtime(request))
+    await site_codes.expect(get_runtime(request))
     return ExtensionCodeOut(code=None)
 
 
@@ -469,7 +464,7 @@ async def extension_code(
     request: Request, site: Annotated[str, Query(pattern=r"^[a-z0-9]{2,30}$")]
 ) -> ExtensionCodeOut:
     """Le code de ce site reçu il y a moins de 10 minutes, pour ce compte."""
-    found = await site_codes.latest(_runtime(request), site)
+    found = await site_codes.latest(get_runtime(request), site)
     if found is None:
         return ExtensionCodeOut(code=None)
     return ExtensionCodeOut(
@@ -550,7 +545,7 @@ async def announce_offer(request: Request, body: AnnounceIn) -> AnnounceOut:
         url=body.url, text=body.text, title=body.title, company=body.company, location=body.location
     )
     try:
-        sent = await announce.send(_runtime(request), page, body.choice, body.offer_id)
+        sent = await announce.send(get_runtime(request), page, body.choice, body.offer_id)
     except announce.ChoiceMismatch:
         raise HTTPException(
             status.HTTP_409_CONFLICT, "ce n'est plus la même offre : renvoie l'annonce"
@@ -605,7 +600,7 @@ class AlertCreatedOut(BaseModel):
 @router.get("/alerts", operation_id="extensionAlertAddress")
 async def alert_address(request: Request) -> AlertAddressOut:
     """L'adresse jobA1 du compte, à mettre dans le champ e-mail du formulaire d'alerte."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker.begin() as session:
         address = await addresses.account_address(session, runtime.settings)
         sites = list(
@@ -637,7 +632,7 @@ async def alert_created(request: Request, site: str) -> AlertCreatedOut:
     (`alerts.service.mark_created`), pour les recherches suivies encore à faire sur ce site."""
     if site not in ALERT_SITES:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "site inconnu")
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         searches = list(
             await session.scalars(select(AlertSearch.id).where(AlertSearch.active.is_(True)))
         )
@@ -647,6 +642,6 @@ async def alert_created(request: Request, site: str) -> AlertCreatedOut:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "site inconnu") from None
     if marked:
         # Comme le bouton de l'assistant : le relevé rapide (docs/144).
-        await site_codes.expect(_runtime(request))
+        await site_codes.expect(get_runtime(request))
     log.info("extension_alert_created", site=site, searches=len(marked))
     return AlertCreatedOut(site=site, marked=len(marked))

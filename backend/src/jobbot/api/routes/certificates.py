@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
+from jobbot.api.deps import get_runtime
 from jobbot.certificates import formulas, letters, service
 from jobbot.db.models import CertificateReading, Document
 from jobbot.runtime import Runtime
@@ -15,11 +16,6 @@ from jobbot.runtime import Runtime
 router = APIRouter(prefix="/api", tags=["certificates"])
 
 AdviceKey = Literal["attach", "on_request", "correct"]
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 class KindIn(BaseModel):
@@ -148,7 +144,7 @@ async def _page(runtime: Runtime) -> CertificatesPage:
 
 @router.get("/certificates", operation_id="listCertificates")
 async def list_certificates(request: Request) -> CertificatesPage:
-    return await _page(_runtime(request))
+    return await _page(get_runtime(request))
 
 
 @router.put(
@@ -158,7 +154,7 @@ async def list_certificates(request: Request) -> CertificatesPage:
 )
 async def set_document_kind(request: Request, document_id: int, body: KindIn) -> CertificatesPage:
     """Marquer un document comme certificat de travail (il est lu aussitôt, sans IA), ou non."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker.begin() as session:
         document = await session.get(Document, document_id)
         if document is None:
@@ -184,7 +180,7 @@ async def read_certificate(
     request: Request, document_id: Annotated[int, Field(ge=1)]
 ) -> CertificatesPage:
     """La lecture détaillée par l'IA (environ 0,03 CHF), gardée avec le certificat."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     try:
         await service.read_with_ai(runtime, document_id)
     except service.ReadingUnavailable as exc:
@@ -200,7 +196,7 @@ async def read_certificate(
 async def draft_certificate_correction(request: Request, document_id: int) -> CertificateLetterOut:
     """La lettre de demande de correction, sur un modèle simple, à relire et envoyer toi-même."""
     try:
-        letter = await letters.correction(_runtime(request), document_id, use_ai=False)
+        letter = await letters.correction(get_runtime(request), document_id, use_ai=False)
     except letters.LetterUnavailable as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
     return CertificateLetterOut(**letter.__dict__)
@@ -214,7 +210,7 @@ async def draft_certificate_correction(request: Request, document_id: int) -> Ce
 async def write_certificate_correction(request: Request, document_id: int) -> CertificateLetterOut:
     """La même lettre, rédigée par l'IA (environ 0,02 CHF) ; le modèle simple si l'IA manque."""
     try:
-        letter = await letters.correction(_runtime(request), document_id, use_ai=True)
+        letter = await letters.correction(get_runtime(request), document_id, use_ai=True)
     except letters.LetterUnavailable as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
     return CertificateLetterOut(**letter.__dict__)
@@ -225,5 +221,5 @@ async def draft_interim_certificate(
     request: Request, langue: Literal["fr", "de"] = "fr"
 ) -> CertificateLetterOut:
     """La demande de certificat intermédiaire, encore en poste ou en préavis (sans IA)."""
-    letter = await letters.interim(_runtime(request), langue)
+    letter = await letters.interim(get_runtime(request), langue)
     return CertificateLetterOut(**letter.__dict__)

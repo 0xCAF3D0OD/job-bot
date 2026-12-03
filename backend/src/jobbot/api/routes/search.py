@@ -9,9 +9,9 @@ from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel
 from sqlalchemy import ColumnElement, and_, func, select
 
+from jobbot.api.deps import get_runtime
 from jobbot.core.normalize import normalize_text
 from jobbot.db.models import Application, Evaluation, Offer
-from jobbot.runtime import Runtime
 
 router = APIRouter(prefix="/api", tags=["search"])
 SHOWN = 3
@@ -80,11 +80,6 @@ def _and(text: ColumnElement[str], words: list[str]) -> ColumnElement[bool]:
     return and_(*(text.like(f"%{_escape(word)}%", escape="\\") for word in words))
 
 
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
-
-
 @router.get("/search", operation_id="searchEverything")
 async def search(
     request: Request, q: Annotated[str, Query(min_length=1, max_length=120)]
@@ -98,7 +93,7 @@ async def search(
     )
     if not words:
         return empty
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         offer_text = _plain(Offer.title, Offer.company, Offer.location)
         offer_where = [
             Offer.duplicate_of.is_(None),

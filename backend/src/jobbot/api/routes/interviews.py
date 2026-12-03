@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from jobbot.api.deps import get_runtime
 from jobbot.db.models import Application, ApplicationStatus, Interview, InterviewPractice, Offer
 from jobbot.followups import service as followups
 from jobbot.interviews import board, practice, service
@@ -31,11 +32,6 @@ Round = Literal["1", "2", "final"]
 # La relance conseillée après « J'attends une réponse » : une semaine après l'entretien (planche :
 # entretien le 12 nov., relance le 19). Calculée ici, jamais saisie (Kevin, 18.11.2026).
 FOLLOW_UP_AFTER = timedelta(days=7)
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 class InterviewQuestion(BaseModel):
@@ -113,7 +109,7 @@ def _values(body: InterviewIn) -> dict[str, object]:
 
 @router.get("/applications/{application_id}/interviews", operation_id="listInterviews")
 async def list_interviews(request: Request, application_id: int) -> list[InterviewOut]:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         rows = await session.scalars(
             select(Interview)
             .where(Interview.application_id == application_id, Interview.reviewed())
@@ -128,7 +124,7 @@ async def list_interviews(request: Request, application_id: int) -> list[Intervi
     status_code=status.HTTP_201_CREATED,
 )
 async def add_interview(request: Request, application_id: int, body: InterviewIn) -> InterviewOut:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         if await session.get(Application, application_id) is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
         if body.rating is None:
@@ -142,7 +138,7 @@ async def add_interview(request: Request, application_id: int, body: InterviewIn
 
 @router.put("/interviews/{interview_id}", operation_id="updateInterview")
 async def update_interview(request: Request, interview_id: int, body: InterviewIn) -> InterviewOut:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         interview = await session.get(Interview, interview_id)
         if interview is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "retour introuvable")
@@ -161,7 +157,7 @@ async def update_interview(request: Request, interview_id: int, body: InterviewI
     status_code=status.HTTP_204_NO_CONTENT,
 )
 async def delete_interview(request: Request, interview_id: int) -> None:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         interview = await session.get(Interview, interview_id)
         if interview is not None:
             await session.delete(interview)
@@ -204,7 +200,7 @@ async def plan_interview(request: Request, application_id: int, body: PlanIn) ->
     entretiens sont deux éléments séparés (Kevin, 19.11) : si le point du précédent n'est pas
     fait, le précédent est gardé comme entretien prévu (`interviews.scheduled_at`) et reste dans
     « À venir » ou « À noter » jusqu'à son point. Aucune IA ; la candidature passe en entretien."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         application = await session.get(Application, application_id)
         if application is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
@@ -324,7 +320,7 @@ def _debrief_out(application: Application, day: date, interview: Interview | Non
 
 @router.get("/applications/{application_id}/debrief", operation_id="getDebrief")
 async def get_debrief(request: Request, application_id: int) -> DebriefOut:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         return _debrief_out(*await _debrief(session, application_id))
 
 
@@ -332,7 +328,7 @@ async def get_debrief(request: Request, application_id: int) -> DebriefOut:
 async def save_debrief(request: Request, application_id: int, body: DebriefIn) -> DebriefOut:
     """Enregistre le point sur l'entretien du jour prévu : crée le retour, ou complète celui de ce
     jour (sa note sur 5 et ses autres réponses restent). Aucune IA, le statut ne change pas."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         application, day, interview = await _debrief(session, application_id)
         if interview is None:
             interview = Interview(
@@ -361,7 +357,7 @@ async def _save_debrief(
 
 @router.get("/interviews/{interview_id}/debrief", operation_id="getInterviewDebrief")
 async def get_interview_debrief(request: Request, interview_id: int) -> DebriefOut:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         return _debrief_out(*await _debrief_of_interview(session, interview_id))
 
 
@@ -371,7 +367,7 @@ async def save_interview_debrief(
 ) -> DebriefOut:
     """Met à jour le point d'un retour déjà fait : le ressenti, la suite et les notes ; ses autres
     réponses (note sur 5, questions…) restent. Aucune IA, le statut ne change pas."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         application, day, interview = await _debrief_of_interview(session, interview_id)
         return await _save_debrief(session, application, day, interview, body)
 
@@ -448,15 +444,15 @@ async def _insights(runtime: Runtime) -> InsightsOut:
 
 @router.get("/interviews/insights", operation_id="getInterviewInsights")
 async def get_insights(request: Request) -> InsightsOut:
-    return await _insights(_runtime(request))
+    return await _insights(get_runtime(request))
 
 
 @router.put("/interviews/insights/prepared", operation_id="setInterviewPrepared")
 async def set_prepared(request: Request, body: PreparedIn) -> InsightsOut:
     """Coche (ou décoche) un point « à préparer »."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await service.set_prepared(session, body.text, body.done)
-    return await _insights(_runtime(request))
+    return await _insights(get_runtime(request))
 
 
 @router.post(
@@ -467,10 +463,10 @@ async def set_prepared(request: Request, body: PreparedIn) -> InsightsOut:
 async def coach_interviews(request: Request, body: CoachIn) -> InsightsOut:
     """Pistes de l'IA (environ 0,03 $), à partir des retours et des blocs de profil seulement."""
     try:
-        await service.coach(_runtime(request), body.application_id)
+        await service.coach(get_runtime(request), body.application_id)
     except service.CoachUnavailable as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
-    return await _insights(_runtime(request))
+    return await _insights(get_runtime(request))
 
 
 class ToPrepareIn(BaseModel):
@@ -480,9 +476,9 @@ class ToPrepareIn(BaseModel):
 @router.post("/interviews/insights/to-prepare", operation_id="addInterviewToPrepare")
 async def add_to_prepare(request: Request, body: ToPrepareIn) -> InsightsOut:
     """Ajoute un point à travailler, tiré du retour d'un entraînement (docs/75 §7)."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await service.add_to_prepare(session, body.text.strip())
-    return await _insights(_runtime(request))
+    return await _insights(get_runtime(request))
 
 
 # --- S'entraîner à l'entretien (docs/75) ---------------------------------------------------
@@ -613,7 +609,7 @@ async def practice_defaults(
     request: Request, application_id: int | None = None
 ) -> PracticeDefaults:
     """Le type du dernier entretien noté pour cette candidature, la langue de l'annonce."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     kind: PracticeKind = "rh"
     language: Language = "fr"
     from_offer = False
@@ -648,7 +644,7 @@ async def practice_defaults(
 
 @router.get("/interview-practices", operation_id="listPractices")
 async def list_practices(request: Request, application_id: int | None = None) -> list[PracticeOut]:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         query = select(InterviewPractice).order_by(InterviewPractice.created_at.desc())
         if application_id is not None:
             query = query.where(InterviewPractice.application_id == application_id)
@@ -663,7 +659,7 @@ async def list_practices(request: Request, application_id: int | None = None) ->
 )
 async def start_practice(request: Request, body: PracticeIn) -> PracticeOut:
     """Démarre un entretien blanc : la première question du recruteur (docs/75)."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     try:
         practice_id = await practice.start(
             runtime, body.application_id, body.kind, body.tone, body.language
@@ -675,7 +671,7 @@ async def start_practice(request: Request, body: PracticeIn) -> PracticeOut:
 
 @router.get("/interview-practices/{practice_id}", operation_id="getPractice")
 async def get_practice(request: Request, practice_id: int) -> PracticeOut:
-    return await _one(_runtime(request), practice_id)
+    return await _one(get_runtime(request), practice_id)
 
 
 @router.post(
@@ -686,7 +682,7 @@ async def get_practice(request: Request, practice_id: int) -> PracticeOut:
 async def answer_practice(
     request: Request, practice_id: int, body: PracticeAnswerIn
 ) -> PracticeOut:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     try:
         await practice.answer(runtime, practice_id, body.text)
     except (practice.PracticeUnavailable, LookupError) as exc:
@@ -700,7 +696,7 @@ async def answer_practice(
     responses={409: {"description": "IA indisponible ou entraînement terminé"}},
 )
 async def skip_practice(request: Request, practice_id: int) -> PracticeOut:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     try:
         await practice.skip(runtime, practice_id)
     except (practice.PracticeUnavailable, LookupError) as exc:
@@ -714,7 +710,7 @@ async def skip_practice(request: Request, practice_id: int) -> PracticeOut:
     responses={409: {"description": "IA indisponible"}},
 )
 async def retry_practice(request: Request, practice_id: int) -> PracticeOut:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     try:
         await practice.retry(runtime, practice_id)
     except (practice.PracticeUnavailable, LookupError) as exc:
@@ -729,7 +725,7 @@ async def retry_practice(request: Request, practice_id: int) -> PracticeOut:
 )
 async def finish_practice(request: Request, practice_id: int) -> PracticeOut:
     """« Terminer et voir le retour », à tout moment après une réponse."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     try:
         await practice.finish(runtime, practice_id)
     except (practice.PracticeUnavailable, LookupError) as exc:
@@ -743,7 +739,7 @@ async def finish_practice(request: Request, practice_id: int) -> PracticeOut:
     status_code=status.HTTP_204_NO_CONTENT,
 )
 async def delete_practice(request: Request, practice_id: int) -> None:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         item = await session.get(InterviewPractice, practice_id)
         if item is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "entraînement introuvable")
@@ -789,7 +785,7 @@ class BoardDetailOut(InterviewOut):
 @router.get("/interviews", operation_id="listInterviewBoard")
 async def list_board(request: Request, offset: Annotated[int, Query(ge=0)] = 0) -> BoardPage:
     """Tous les entretiens du compte, du plus récent au plus ancien, par pages de 20."""
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         found, total = await board.page(session, offset)
     return BoardPage(items=[BoardLineOut(**line.__dict__) for line in found], total=total)
 
@@ -797,7 +793,7 @@ async def list_board(request: Request, offset: Annotated[int, Query(ge=0)] = 0) 
 @router.get("/interviews/{interview_id}", operation_id="getInterviewBoardDetail")
 async def get_board_detail(request: Request, interview_id: int) -> BoardDetailOut:
     """Le retour complet d'une ligne. Pour le modifier : « Faire le point » (PUT ci-dessus)."""
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         found = await board.detail(session, interview_id)
         if found is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "retour introuvable")

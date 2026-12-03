@@ -14,21 +14,16 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 
 from jobbot import accounts, manual_offers, plans
+from jobbot.api.deps import get_runtime
 from jobbot.auth.service import Window
 from jobbot.db.models import Evaluation, Offer
 from jobbot.log import get_logger
-from jobbot.runtime import Runtime
 from jobbot.worker.queue import enqueue
 from jobbot.worker.tasks.score import SCORE_JOB
 
 log = get_logger(__name__)
 
 router = APIRouter(prefix="/api/offers/manual", tags=["offers"])
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 def _url(value: str | None) -> str | None:
@@ -137,7 +132,7 @@ class ManualUnfillOut(BaseModel):
 
 @router.get("", operation_id="getManualOfferContext")
 async def context(request: Request) -> ManualContext:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         trade, _words = await manual_offers.trade(session)
         added = await manual_offers.added_today(session)
     return ManualContext(trade=trade, added_today=added, daily_limit=manual_offers.DAILY_LIMIT)
@@ -146,7 +141,7 @@ async def context(request: Request) -> ManualContext:
 @router.post("/read", operation_id="readManualOffer")
 async def read(request: Request, body: ManualReadIn) -> ManualReadOut:
     try:
-        draft = await manual_offers.read(_runtime(request), body.url, body.text)
+        draft = await manual_offers.read(get_runtime(request), body.url, body.text)
     except manual_offers.ReadProblem as exc:
         return ManualReadOut(problem=exc.message, paste=exc.paste)
     return ManualReadOut(
@@ -233,7 +228,7 @@ async def read_file(request: Request, file: Annotated[UploadFile, File()]) -> Ma
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, f"Réessaie dans {minutes} {word}.")
     data = await file.read(manual_offers.MAX_PDF_BYTES + 1)
     try:
-        text = await manual_offers.manual_file_text(_runtime(request), data)
+        text = await manual_offers.manual_file_text(get_runtime(request), data)
     except plans.LimitReached as exc:
         return ManualFileOut(limit=str(exc))
     except manual_offers.ReadProblem as exc:
@@ -245,7 +240,7 @@ async def read_file(request: Request, file: Annotated[UploadFile, File()]) -> Ma
 
 @router.post("", operation_id="addManualOffer", status_code=status.HTTP_201_CREATED)
 async def add(request: Request, body: ManualAddIn) -> ManualAddOut:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     draft = manual_offers.Draft(
         title=body.title,
         company=body.company,
@@ -297,4 +292,6 @@ async def unfill(request: Request, offer_id: int, body: ManualUnfillIn) -> Manua
     """« Annuler » après « Ouvrir l'offre » : les champs remplis redeviennent vides
     (Kevin, 17.11)."""
     values = {k: v for k, v in body.model_dump().items() if v}
-    return ManualUnfillOut(reverted=await manual_offers.unfill(_runtime(request), offer_id, values))
+    return ManualUnfillOut(
+        reverted=await manual_offers.unfill(get_runtime(request), offer_id, values)
+    )

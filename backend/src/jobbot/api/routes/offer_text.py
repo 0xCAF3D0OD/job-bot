@@ -12,9 +12,9 @@ from fastapi import APIRouter, File, HTTPException, Request, UploadFile, status
 from pydantic import BaseModel, Field, field_validator
 
 from jobbot import accounts, manual_offers, plans
+from jobbot.api.deps import get_runtime
 from jobbot.auth.service import Window
 from jobbot.log import get_logger
-from jobbot.runtime import Runtime
 
 router = APIRouter(prefix="/api/offers", tags=["offers"])
 log = get_logger(__name__)
@@ -38,11 +38,6 @@ def _later(seconds: int) -> HTTPException:
     minutes = max(1, -(-seconds // 60))
     word = "minute" if minutes == 1 else "minutes"
     return HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, f"Réessaie dans {minutes} {word}.")
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 class OfferTextOut(BaseModel):
@@ -94,7 +89,7 @@ def _refused(exc: Exception) -> HTTPException:
 
 @router.post("/{offer_id}/read", operation_id="readOfferText", responses=READ_RESPONSES)
 async def read(request: Request, offer_id: int) -> OfferTextOut:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     try:
         # L'offre d'abord (404 pour un autre compte, C-4), puis les limites.
         await manual_offers.check_offer(runtime, offer_id)
@@ -125,7 +120,7 @@ async def read_link(request: Request, offer_id: int, body: OfferLinkIn) -> Offer
     """« Donner l'annonce » : lit la page donnée par la personne, puis refait la note. Le serveur
     va chercher une adresse choisie par un utilisateur : adresses internes refusées, redirections
     comprises (E-6, par `logos._get`), et mêmes limites que la lecture depuis la fiche."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     try:
         # L'offre d'abord (404 pour un autre compte, C-4), puis les limites.
         await manual_offers.check_offer(runtime, offer_id)
@@ -148,7 +143,7 @@ async def read_link(request: Request, offer_id: int, body: OfferLinkIn) -> Offer
 
 @router.put("/{offer_id}/description", operation_id="pasteOfferText", responses=NOT_FOUND)
 async def paste(request: Request, offer_id: int, body: OfferTextIn) -> OfferTextOut:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     try:
         async with runtime.sessionmaker() as session:
             text = await manual_offers.clean_pasted(session, body.text)
@@ -192,7 +187,7 @@ async def read_file(
         raise _later(wait)
     data = await file.read(manual_offers.MAX_PDF_BYTES + 1)
     try:
-        text = await manual_offers.file_text(_runtime(request), offer_id, data)
+        text = await manual_offers.file_text(get_runtime(request), offer_id, data)
     except (manual_offers.OfferNotFound, manual_offers.NoAnnouncement) as exc:
         raise _refused(exc) from None
     except plans.LimitReached as exc:

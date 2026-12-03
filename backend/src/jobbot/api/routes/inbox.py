@@ -6,16 +6,12 @@ from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import func, select, update
 
+from jobbot.api.deps import get_runtime
 from jobbot.db.models import Notification
 from jobbot.runtime import Runtime
 
 router = APIRouter(prefix="/api/inbox", tags=["inbox"])
 SHOWN = 20
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 class NotificationOut(BaseModel):
@@ -50,12 +46,12 @@ async def _inbox(runtime: Runtime) -> Inbox:
 
 @router.get("", operation_id="getInbox")
 async def get_inbox(request: Request) -> Inbox:
-    return await _inbox(_runtime(request))
+    return await _inbox(get_runtime(request))
 
 
 @router.post("/{notification_id}/read", operation_id="readNotification")
 async def read_notification(request: Request, notification_id: int) -> Inbox:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker.begin() as session:
         notification = await session.get(Notification, notification_id)
         if notification is None:
@@ -66,7 +62,7 @@ async def read_notification(request: Request, notification_id: int) -> Inbox:
 
 @router.post("/read-all", operation_id="readAllNotifications")
 async def read_all(request: Request) -> Inbox:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker.begin() as session:
         await session.execute(
             update(Notification)

@@ -19,6 +19,7 @@ from sqlalchemy import delete, func, select, text
 
 from jobbot import accounts, platform
 from jobbot.api.deletions import record_deletion
+from jobbot.api.deps import get_runtime
 from jobbot.api.owner import require_owner
 from jobbot.api.routes.auth import throttle
 from jobbot.auth import passwords
@@ -49,11 +50,6 @@ LEFT_OUT = {"user_id", "token_hash"}
 # L'ancienne clé « privacy_contact » n'est plus lue ; la migration 0102 l'a recopiée dans les deux.
 RESPONSABLE_KEY = "responsable_traitement"
 CONTACT_KEY = "contact_affiche"
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 class DataSummary(BaseModel):
@@ -110,7 +106,7 @@ async def _count(session: Any, model: type) -> int:
 
 @router.get("/account/data", operation_id="getAccountData")
 async def get_data(request: Request) -> DataSummary:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker() as session:
         owner = await accounts.is_owner(session)
         return DataSummary(
@@ -195,7 +191,7 @@ async def export_account(request: Request, body: DeleteIn) -> Response:
     (docs/regles-securite-donnees.md, X-1 à X-3) : le mot de passe d'abord, essais ratés
     limités comme à la connexion ; 3 exports par 24 heures au plus ; chaque export est
     annoncé dans la cloche et sur le téléphone, sans rien de son contenu."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     account = accounts.current()
     key = f"export:{account}"
     if wait := throttle.wait(key):
@@ -336,7 +332,7 @@ async def _announce_export(runtime: Runtime) -> None:
 async def delete_own_account(request: Request, body: DeleteIn, response: Response) -> None:
     """Le compte et toutes ses données, fichiers compris, après le mot de passe. Les essais
     ratés sont limités comme à la connexion (docs/69 §1)."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     account = accounts.current()
     key = f"delete:{account}"
     if wait := throttle.wait(key):
@@ -369,7 +365,7 @@ async def delete_own_account(request: Request, body: DeleteIn, response: Respons
 @router.get("/privacy", operation_id="getPrivacy")
 async def get_privacy(request: Request) -> Privacy:
     """Public : la page « Tes données » se lit avant même d'accepter une invitation."""
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         responsable = await platform.get(session, RESPONSABLE_KEY)
         contact = await platform.get(session, CONTACT_KEY)
     responsable = str(responsable) if responsable else None
@@ -378,9 +374,9 @@ async def get_privacy(request: Request) -> Privacy:
         responsable_traitement=responsable,
         contact_affiche=contact,
         contact=contact or responsable,
-        guest_mailbox=_runtime(request).settings.guest_imap_configured,
-        billing=_runtime(request).settings.billing_ready,
-        getemall=_runtime(request).settings.getemall_ready,
+        guest_mailbox=get_runtime(request).settings.guest_imap_configured,
+        billing=get_runtime(request).settings.billing_ready,
+        getemall=get_runtime(request).settings.getemall_ready,
     )
 
 
@@ -390,7 +386,7 @@ async def get_privacy(request: Request) -> Privacy:
     responses={403: {"description": "Exploitant seul"}},
 )
 async def save_privacy(request: Request, body: PrivacyIn) -> Privacy:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     await require_owner(runtime)
     async with runtime.sessionmaker.begin() as session:
         await platform.put(session, RESPONSABLE_KEY, body.responsable_traitement)

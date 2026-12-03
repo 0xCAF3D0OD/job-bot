@@ -9,6 +9,7 @@ from typing import Annotated
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field, field_validator
 
+from jobbot.api.deps import get_runtime
 from jobbot.db.models import Profile
 from jobbot.news import domain
 from jobbot.news.language import LANGUAGES
@@ -19,11 +20,6 @@ router = APIRouter(prefix="/api/news", tags=["news"])
 # Pays : code ISO à deux lettres, ou INT pour international.
 Country = Annotated[str, Field(pattern=r"^([A-Z]{2}|INT)$")]
 Language = Annotated[str, Field(pattern=r"^[a-z]{2}$")]
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 class NewsPreferences(BaseModel):
@@ -49,7 +45,7 @@ class NewsPreferences(BaseModel):
 
 async def _profile(request: Request) -> Profile:
     """Profil choisi par le navigateur (docs/17), sinon le principal."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         return await profiles.resolve(session, request.headers.get(profiles.HEADER))
 
 
@@ -71,13 +67,13 @@ async def _preferences(runtime: Runtime, profile: Profile) -> NewsPreferences:
 
 @router.get("/preferences", operation_id="getNewsPreferences")
 async def get_preferences(request: Request) -> NewsPreferences:
-    return await _preferences(_runtime(request), await _profile(request))
+    return await _preferences(get_runtime(request), await _profile(request))
 
 
 @router.put("/preferences", operation_id="saveNewsPreferences")
 async def save_preferences(request: Request, body: NewsPreferences) -> NewsPreferences:
     profile = await _profile(request)
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         stored = await session.get(Profile, profile.id)
         if stored is not None:
             stored.preferences = body.model_dump()

@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
+from jobbot.api.deps import get_runtime
 from jobbot.api.owner import require_owner
 from jobbot.api.routes.news import Country, Language, NewsPreferences
 from jobbot.db.models import Profile
@@ -16,11 +17,6 @@ router = APIRouter(prefix="/api/profiles", tags=["profiles"])
 
 Name = Annotated[str, Field(min_length=1, max_length=60)]
 Occupation = Annotated[str, Field(max_length=120)]
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 class ProfileOut(BaseModel):
@@ -85,7 +81,7 @@ async def _list(runtime: Runtime, header: str | None) -> ProfileList:
 
 @router.get("", operation_id="listProfiles")
 async def list_profiles(request: Request) -> ProfileList:
-    return await _list(_runtime(request), request.headers.get(service.HEADER))
+    return await _list(get_runtime(request), request.headers.get(service.HEADER))
 
 
 @router.post("", operation_id="createProfile", status_code=status.HTTP_201_CREATED)
@@ -93,27 +89,27 @@ async def create_profile(request: Request, body: ProfileIn) -> ProfileList:
     """Profil fictif : nom, métier, « Mon domaine », pays et langues ; il suit au départ les
     articles « marché de l'emploi »."""
     # Les profils d'essai sont un outil de l'exploitant (docs/65 §4).
-    await require_owner(_runtime(request))
+    await require_owner(get_runtime(request))
     preferences = NewsPreferences(
         domain_keywords=body.domain_keywords,
         domain_only=bool(body.domain_keywords),
         countries=body.countries,
         languages=body.languages,
     )
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await service.create(
             session,
             body.name.strip(),
             (body.occupation or "").strip() or None,
             preferences.model_dump(),
         )
-    return await _list(_runtime(request), request.headers.get(service.HEADER))
+    return await _list(get_runtime(request), request.headers.get(service.HEADER))
 
 
 @router.get("/keywords", operation_id="keywordsAvailable")
 async def keywords_available(request: Request) -> ProfileKeywords:
     """Le bouton « Proposer des mots-clés » ne s'affiche qu'avec une clé API."""
-    return ProfileKeywords(keywords=[], available=_runtime(request).settings.llm_configured)
+    return ProfileKeywords(keywords=[], available=get_runtime(request).settings.llm_configured)
 
 
 @router.post(
@@ -124,7 +120,7 @@ async def keywords_available(request: Request) -> ProfileKeywords:
 async def propose_keywords(request: Request, body: ProfileKeywordsIn) -> ProfileKeywords:
     """Mots-clés « Mon domaine » proposés par l'IA à partir du métier (environ 0,001 $)."""
     try:
-        found = await keywords.propose(_runtime(request), body.occupation)
+        found = await keywords.propose(get_runtime(request), body.occupation)
     except keywords.KeywordsUnavailable as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
     return ProfileKeywords(keywords=found, available=True)
@@ -136,8 +132,8 @@ async def propose_keywords(request: Request, body: ProfileKeywordsIn) -> Profile
 async def duplicate_profile(request: Request, profile_id: int) -> ProfileList:
     """Copie d'un profil (ses préférences), pour comparer deux variantes."""
     # Les profils d'essai sont un outil de l'exploitant (docs/65 §4).
-    await require_owner(_runtime(request))
-    async with _runtime(request).sessionmaker.begin() as session:
+    await require_owner(get_runtime(request))
+    async with get_runtime(request).sessionmaker.begin() as session:
         original = await session.get(Profile, profile_id)
         if original is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "profil introuvable")
@@ -147,12 +143,12 @@ async def duplicate_profile(request: Request, profile_id: int) -> ProfileList:
             original.occupation,
             dict(original.preferences or {}),
         )
-    return await _list(_runtime(request), request.headers.get(service.HEADER))
+    return await _list(get_runtime(request), request.headers.get(service.HEADER))
 
 
 @router.patch("/{profile_id}", operation_id="updateProfile")
 async def update_profile(request: Request, profile_id: int, body: ProfileUpdate) -> ProfileList:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         profile = await session.get(Profile, profile_id)
         if profile is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "profil introuvable")
@@ -160,7 +156,7 @@ async def update_profile(request: Request, profile_id: int, body: ProfileUpdate)
             profile.name = body.name.strip() or profile.name
         if body.occupation is not None:
             profile.occupation = body.occupation.strip() or None
-    return await _list(_runtime(request), request.headers.get(service.HEADER))
+    return await _list(get_runtime(request), request.headers.get(service.HEADER))
 
 
 @router.delete(
@@ -170,12 +166,12 @@ async def update_profile(request: Request, profile_id: int, body: ProfileUpdate)
 )
 async def delete_profile(request: Request, profile_id: int) -> ProfileList:
     # Les profils d'essai sont un outil de l'exploitant (docs/65 §4).
-    await require_owner(_runtime(request))
-    async with _runtime(request).sessionmaker.begin() as session:
+    await require_owner(get_runtime(request))
+    async with get_runtime(request).sessionmaker.begin() as session:
         profile = await session.get(Profile, profile_id)
         if profile is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "profil introuvable")
         if profile.is_main:
             raise HTTPException(status.HTTP_409_CONFLICT, "le profil principal ne se supprime pas")
         await session.delete(profile)
-    return await _list(_runtime(request), request.headers.get(service.HEADER))
+    return await _list(get_runtime(request), request.headers.get(service.HEADER))
