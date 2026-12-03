@@ -26,9 +26,18 @@ x-environment: &environment
   JOBBOT_PUBLIC_URL: ${APP_PUBLIC_URL:-https://${APP_DOMAIN}}
   TZ: Europe/Zurich
 
+# Les journaux des services (décision de Kevin du 2.12.2026) : dans le journal du système
+# (journald), qui les efface après 14 jours au plus (serveur.sh, « Journaux »). Ils gardent le
+# numéro du compte et, pour protéger les connexions, l'adresse IP ; jamais le contenu des données.
+x-logging: &logging
+  driver: journald
+  options:
+    tag: "joba1/{{.Name}}"
+
 x-jobbot: &jobbot
   image: *image
   restart: unless-stopped
+  logging: *logging
   env_file: ["${JOBBOT_ENV_FILE:-jobbot.env}"]
   volumes:
     - files:/data
@@ -38,6 +47,7 @@ services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_USER: jobbot
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
@@ -118,6 +128,7 @@ services:
   web:
     image: ${JOBA1_REGISTRY:-ghcr.io/0xcaf3d0od}/joba1-web:${JOBA1_TAG:?}
     restart: unless-stopped
+    logging: *logging
     environment:
       APP_DOMAIN: ${APP_DOMAIN:?}
       DEMO_DOMAIN: ${DEMO_DOMAIN:?}

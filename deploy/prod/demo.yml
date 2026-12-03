@@ -4,9 +4,20 @@
 # son API sur le réseau partagé `joba1`. Le Caddy de la démo ne tourne donc pas ici.
 x-image: &image ${JOBA1_REGISTRY:-ghcr.io/0xcaf3d0od}/joba1-api:${JOBA1_TAG:?JOBA1_TAG manquant}
 
+# Journaux de la démo : comme ceux de la plateforme, effacés après 14 jours au plus
+# (docker-compose.yml, « x-logging »).
+x-logging: &logging
+  driver: journald
+  options:
+    tag: "joba1-demo/{{.Name}}"
+
 services:
+  db:
+    logging: *logging
+
   api:
     image: *image
+    logging: *logging
     networks:
       default: {}
       joba1:
@@ -14,10 +25,12 @@ services:
 
   nightly:
     image: *image
+    logging: *logging
 
   # Seulement quand la démo tourne seule (make demo-image, ou un serveur à part).
   web:
     profiles: [autonome]
+    logging: *logging
 
 networks:
   joba1:

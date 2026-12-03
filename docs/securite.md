@@ -25,6 +25,8 @@ La séparation est faite **par la base elle-même** (PostgreSQL, sécurité au n
 - **Les sauvegardes** (depuis 0.66, docs/82) : chaque nuit, la base et les fichiers, chiffrés, dans le dossier choisi par l'exploitant ; gardées 6 mois au plus, puis effacées. Un compte supprimé y reste jusqu'à 6 mois : la page « Confidentialité » le dit. Une restauration ne le fait pas revenir : sa suppression, notée à côté des sauvegardes (numéro et date), est rejouée aussitôt (depuis le 2.12.2026).
 - **La démo** n'a que des données fictives, remises à neuf chaque nuit, en lecture seule.
 
+- **Les journaux** (décision de Kevin du 2.12.2026) : le numéro du compte, l'action et le résultat ; pour protéger les connexions (essais répétés), l'adresse IP complète. Jamais l'identifiant (même tapé de travers), une adresse e-mail, un nom ni le contenu d'une offre, d'un CV ou d'un e-mail. Les journaux des services passent par journald, effacés après **14 jours au plus** (`deploy/prod/serveur.sh`, « Journaux ») ; le journal d'accès de Caddy, 7 jours. Un test fait échouer la CI si un journal de connexion ou de demande de compte contient l'identifiant.
+
 ## 3. Les secrets
 
 - Les secrets (mot de passe de la base, clé de l'IA, boîte e-mail, boîte des invités, sujet ntfy) ne vivent que dans le fichier `.env` du serveur ou dans des fichiers `_FILE`. **Jamais** dans git, ni dans un journal, ni dans une capture d'écran partagée.
@@ -38,7 +40,7 @@ La séparation est faite **par la base elle-même** (PostgreSQL, sécurité au n
 ## 4. Les accès
 
 - **Inscription sur demande** (depuis 0.73.0, docs/102) : n'importe qui demande un compte depuis la page de connexion ; le compte **attend la validation de l'exploitant**. Tant qu'il attend : ni connexion, ni session, ni tâche, ni profil, ni adresse de réception. Une connexion avant l'acceptation le dit seulement si le mot de passe est juste. Refuser efface le compte ; une demande sans réponse est effacée après 30 jours.
-- Garde-fous des demandes : 3 par heure depuis une même adresse IP, 20 en attente au plus, un champ piège invisible (rempli : ignorée en silence), pas de CAPTCHA. L'exploitant peut les fermer. La démo n'en a pas. Les journaux gardent l'identifiant et l'adresse IP, jamais le mot de passe ni le mot laissé.
+- Garde-fous des demandes : 3 par heure depuis une même adresse IP, 20 en attente au plus, un champ piège invisible (rempli : ignorée en silence), pas de CAPTCHA. L'exploitant peut les fermer. La démo n'en a pas. Les journaux gardent le numéro du compte demandé et l'adresse IP, jamais l'identifiant, le mot de passe ni le mot laissé (depuis le 2.12.2026).
 - L'exploitant **invite** aussi par un lien à usage unique (7 jours) : le compte invité est accepté d'office.
 - Mot de passe de **15 caractères au moins** (un mot de passe plus court, choisi avant le 1.12.2026, reste valable jusqu'au prochain changement). Après 5 essais ratés, une attente croissante.
 - Une session dure 30 jours et se prolonge à l'usage, au plus 90 jours après la connexion. « Se déconnecter partout » ferme toutes les sessions du compte.
@@ -58,7 +60,7 @@ Un compte qui agit de façon étrange, un secret qui a fuité, une faille signal
 1. **Suspendre** le compte touché (Réglages › Plateforme, menu du compte, « Suspendre »).
 2. **Se déconnecter partout** sur les comptes concernés ; la suspension révoque déjà leurs jetons d'extension et d'agenda.
 3. **Changer les secrets** touchés : mot de passe de la base, clé de l'IA (sur la console d'Anthropic), mot de passe d'application de la boîte, sujet ntfy.
-4. **Garder les journaux** du serveur tels quels (`docker compose logs`, journal de l'API), avant tout redémarrage qui les effacerait.
+4. **Garder les journaux** du serveur tels quels (`docker compose logs`, journal de l'API) : ils sont effacés après 14 jours au plus (journald, depuis le 2.12.2026). Les copier à part (`sudo journalctl -t 'joba1/…' > fichier`) s'il faut les garder plus longtemps pour l'incident.
 5. **Prévenir les personnes concernées** : ce qui s'est passé, quelles données, ce qui est fait.
 6. Si leurs données sont **probablement en danger** (fuite, accès d'un tiers), **annoncer l'incident au PFPDT** (Préposé fédéral à la protection des données et à la transparence) dès que possible (nLPD, art. 24), par son formulaire en ligne.
 7. Si des données ont été abîmées ou effacées : `jobbot restore <sauvegarde> --essai`, puis `jobbot restore <sauvegarde>` (docs/82).

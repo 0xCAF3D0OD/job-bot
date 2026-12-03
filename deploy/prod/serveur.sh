@@ -44,6 +44,28 @@ demo() {
 jobbot() { plateforme run --rm --no-deps -T migrate jobbot "$@"; }
 jobbot_clavier() { plateforme run --rm --no-deps migrate jobbot "$@"; }
 
+# Les journaux des services passent par journald (docker-compose.yml, « x-logging ») : effacés
+# après 14 jours au plus (décision de Kevin du 2.12.2026). Un fichier par jour, 13 jours de
+# rétention : un fichier part dès que sa dernière ligne a 13 jours, sa première en a 14 au plus.
+JOURNALD_CONF=/etc/systemd/journald.conf.d/joba1.conf
+JOURNALD_REGLES="[Journal]
+Storage=persistent
+MaxFileSec=1day
+MaxRetentionSec=13day
+SystemMaxUse=1G"
+journaux() {
+  etape "Journaux : 14 jours au plus"
+  if [ "$(cat "$JOURNALD_CONF" 2>/dev/null)" != "$JOURNALD_REGLES" ]; then
+    sudo mkdir -p "$(dirname "$JOURNALD_CONF")"
+    printf '%s\n' "$JOURNALD_REGLES" | sudo tee "$JOURNALD_CONF" >/dev/null
+    sudo systemctl restart systemd-journald
+    sudo journalctl --vacuum-time=14d >/dev/null 2>&1 || true
+    echo "  Réglé : $JOURNALD_CONF"
+  else
+    echo "  Déjà réglé."
+  fi
+}
+
 installer() {
   local domaine="${1:-}"
   domaine="$(printf '%s' "$domaine" | tr '[:upper:]' '[:lower:]' | sed -E 's#^https?://##; s#/.*$##')"
@@ -68,6 +90,8 @@ installer() {
     curl -fsSL https://get.docker.com | sudo sh >/dev/null
   fi
   sudo docker compose version
+
+  journaux
 
   etape "Mémoire d'appoint (swap, 2 Go)"
   # 2 Go de mémoire sans swap : un pic (mise à jour, sauvegarde) arrêterait un service.
@@ -164,6 +188,8 @@ mettre_a_jour() {
     etape "Arrêt de l'ancien site de la démo"
     sudo docker rm -f joba1-demo-web-1 >/dev/null
   fi
+
+  journaux
 
   etape "Plateforme : schéma, API, worker, site"
   if ! plateforme up -d --wait --remove-orphans; then

@@ -1,11 +1,13 @@
 """Connexion (docs/18 §1) : comptes, sessions, routes réservées, essais limités, CSRF."""
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, MutableMapping
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select, text, update
+from structlog.testing import capture_logs
 
 from jobbot import __main__ as cli
 from jobbot.api.app import create_app
@@ -90,6 +92,38 @@ async def test_older_short_password_still_logs_in(rt: Runtime) -> None:
     async with client(rt) as api:
         response = await api.post("/api/auth/login", json={"username": "camille", "password": old})
         assert response.status_code == 204
+
+
+def _mentions(logs: list[MutableMapping[str, Any]], word: str) -> list[MutableMapping[str, Any]]:
+    return [entry for entry in logs if any(word in str(v) for v in entry.values())]
+
+
+async def test_login_logs_never_hold_the_username(rt: Runtime) -> None:
+    """Décision de Kevin du 2.12.2026 : un journal de connexion garde le numéro du compte (et
+    l'adresse IP, pour protéger les connexions), jamais l'identifiant, même tapé de travers."""
+    await add_user(rt, "camille-journal")
+    async with rt.sessionmaker() as session:
+        camille = await session.scalar(select(User.id).where(User.username == "camille-journal"))
+    async with client(rt) as api:
+        with capture_logs() as logs:
+            ok = await api.post(
+                "/api/auth/login", json={"username": "camille-journal", "password": PASSWORD}
+            )
+            wrong = await api.post(
+                "/api/auth/login", json={"username": "camille-journal", "password": "pas-le-bon"}
+            )
+            unknown = await api.post(
+                "/api/auth/login", json={"username": "inconnu-journal", "password": PASSWORD}
+            )
+    assert ok.status_code == 204 and wrong.status_code == unknown.status_code == 401
+    assert not _mentions(logs, "camille-journal")
+    assert not _mentions(logs, "inconnu-journal")
+    events = [(e["event"], e.get("account")) for e in logs if str(e["event"]).startswith("login")]
+    assert events == [
+        ("login_succeeded", camille),
+        ("login_failed", camille),
+        ("login_failed", None),
+    ]
 
 
 async def test_pages_reserved_until_login(rt: Runtime) -> None:

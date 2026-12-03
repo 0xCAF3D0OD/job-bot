@@ -76,9 +76,10 @@ async def test_request_waits_for_the_owner(runtime: Runtime, secured: Runtime) -
                 "/api/auth/signup", json=demand(note="Infirmière, connue par Léa")
             )
         assert sent.status_code == 204, sent.text
-        # Les journaux : l'identifiant et l'adresse, jamais le mot de passe ni le mot laissé.
+        # Les journaux : le numéro du compte et l'adresse IP, jamais l'identifiant, le mot de
+        # passe ni le mot laissé (décision de Kevin du 2.12.2026).
         assert any(
-            e["event"] == "signup_requested" and e["username"] == "camille" and e["ip"]
+            e["event"] == "signup_requested" and isinstance(e["account"], int) and e["ip"]
             for e in logs
         )
         assert PASSWORD not in str(logs) and "Léa" not in str(logs)
@@ -193,6 +194,17 @@ async def test_leaked_password_is_refused(
         assert await pending_ids(secured) == []
         auth_routes.signup_limit.hits.clear()
         assert (await guest.post("/api/auth/signup", json=demand())).status_code == 204
+
+
+async def test_signup_logs_never_hold_the_username(secured: Runtime) -> None:
+    """Le journal d'une demande de compte garde son numéro, jamais l'identifiant demandé."""
+    async with client(secured) as guest:
+        with capture_logs() as logs:
+            done = await guest.post("/api/auth/signup", json=demand("camille-journal"))
+    assert done.status_code == 204
+    assert not [e for e in logs if any("camille-journal" in str(v) for v in e.values())]
+    requested = [e for e in logs if e["event"] == "signup_requested"]
+    assert len(requested) == 1 and isinstance(requested[0]["account"], int)
 
 
 async def test_trap_field_is_ignored_silently(secured: Runtime) -> None:
