@@ -20,8 +20,9 @@ import type ManualOfferFormType from "../components/ManualOfferForm.vue";
 import FirstOffers from "../components/FirstOffers.vue";
 import { usePhone } from "../composables/usePhone";
 import type { CollectBar, CollectWatch } from "../composables/useCollectWatch";
+// Le panneau « Plus de filtres » de l'ordinateur, chargé au premier appui (poids, issue #797).
+const OfferFilterPanel = defineAsyncComponent(() => import("../components/OfferFilterPanel.vue"));
 import OfferFilterSheet from "../components/OfferFilterSheet.vue";
-import OfferFilterPanel from "../components/OfferFilterPanel.vue";
 import BottomSheet from "../components/BottomSheet.vue";
 import OfferFilterChips from "../components/OfferFilterChips.vue";
 import OfferSearch from "../components/OfferSearch.vue";
