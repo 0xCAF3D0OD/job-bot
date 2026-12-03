@@ -1,4 +1,4 @@
-import { onUnmounted, ref } from "vue";
+import { onUnmounted, ref, type Ref } from "vue";
 
 import { api } from "../api/client";
 
@@ -24,15 +24,11 @@ async function lastRuns(): Promise<{ success: string | null; failure: string | n
   return data ? { success: data.collect.last_success_at, failure: data.collect.last_failure_at } : null;
 }
 
-export function useCollectWatch(reload: () => Promise<boolean>) {
-  const collecting = ref(false);
-  const bar = ref<CollectBar>(null);
+// Le suivi sans composant (OffersView le charge à part, au premier appui : limite de poids de la page). `stop` arrête le
+// suivi et le compte de la barre ; useCollectWatch l'appelle quand le composant disparaît.
+export function collectWatch(reload: () => Promise<boolean>, collecting: Ref<boolean>, bar: Ref<CollectBar>) {
   let alive = true;
   let barTimer: ReturnType<typeof setTimeout> | undefined;
-  onUnmounted(() => {
-    alive = false;
-    clearTimeout(barTimer);
-  });
 
   function show(text: string, retry: boolean): void {
     bar.value = { text, retry };
@@ -83,5 +79,20 @@ export function useCollectWatch(reload: () => Promise<boolean>) {
     void collect();
   }
 
-  return { collecting, bar, collect, retry, holdBar };
+  function stop(): void {
+    alive = false;
+    clearTimeout(barTimer);
+  }
+
+  return { collect, retry, holdBar, stop };
+}
+
+export type CollectWatch = ReturnType<typeof collectWatch>;
+
+export function useCollectWatch(reload: () => Promise<boolean>) {
+  const collecting = ref(false);
+  const bar = ref<CollectBar>(null);
+  const watcher = collectWatch(reload, collecting, bar);
+  onUnmounted(watcher.stop);
+  return { collecting, bar, ...watcher };
 }
