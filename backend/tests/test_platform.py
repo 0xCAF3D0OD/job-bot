@@ -9,7 +9,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select, text
 
-from jobbot import accounts
+from jobbot import accounts, backup
 from jobbot.api.app import create_app
 from jobbot.auth import passwords
 from jobbot.db.models import LlmCall, User
@@ -172,6 +172,8 @@ async def test_reset_suspend_and_delete(runtime: Runtime, secured: Runtime) -> N
         assert deleted.status_code == 200
         assert camille not in [a["id"] for a in deleted.json()["accounts"]]
         assert not secured.storage.exists(f"accounts/{camille}/documents/cv.pdf")
+        # Notée pour qu'une restauration ne le fasse pas revenir (décision du 2.12.2026).
+        assert camille in backup.deletions(runtime.settings)
         async with runtime.engine.begin() as conn:
             left = await conn.execute(
                 text("select count(*) from llm_calls where user_id = :c"), {"c": camille}

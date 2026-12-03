@@ -49,7 +49,8 @@ onMounted(async () => {
         <li>Jusqu’à ce que tu supprimes ton compte. Sauf les discussions avec l’assistant (30 jours), les notifications et les copies des e-mails d’alerte (90 jours).</li>
         <li>
           Une sauvegarde chiffrée chaque nuit, que seul l’exploitant peut ouvrir, gardée <strong>6 mois au plus</strong>.
-          Un compte supprimé y reste jusqu’à 6 mois ; il ne revient que si toute la plateforme est restaurée.
+          Un compte supprimé reste dans les sauvegardes jusqu’à 6 mois, mais il ne revient jamais, même si la plateforme est restaurée.
+          Pour cela, jobA1 note seulement le numéro du compte et la date de suppression, pendant 7 mois.
         </li>
       </ul>
 

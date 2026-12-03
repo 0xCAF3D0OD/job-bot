@@ -5,8 +5,10 @@ Le schéma public est recréé au début de la session, puis les migrations sont
 """
 
 import os
+import tempfile
 from collections.abc import AsyncIterator, Iterator
 from datetime import date, datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -37,6 +39,10 @@ def admin_engine() -> AsyncEngine:
     return create_async_engine(TEST_DATABASE_URL, poolclass=NullPool)
 
 
+# Les sauvegardes et la liste des comptes supprimés des tests : jamais dans le dépôt.
+TEST_BACKUP_PATH = Path(tempfile.mkdtemp(prefix="jobbot-test-sauvegardes-"))
+
+
 def make_settings(**overrides: object) -> Settings:
     """Configuration de test, indépendante du .env du poste (boîte IMAP comprise)."""
     values: dict[str, object] = {
@@ -51,6 +57,7 @@ def make_settings(**overrides: object) -> Settings:
         "smtp_password": None,
         "pwned_check": False,  # aucun appel à Have I Been Pwned depuis les tests
         "auth_enabled": False,  # la connexion a ses propres tests (test_auth.py)
+        "backup_path": TEST_BACKUP_PATH,
         "_env_file": None,
     }
     values.update(overrides)

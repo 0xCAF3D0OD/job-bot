@@ -12,6 +12,7 @@ personnalisé de `pg_dump`) et `fichiers/…` (le stockage, sans les logos ni le
 actualités, qui se retéléchargent).
 """
 
+import fcntl
 import hashlib
 import io
 import json
@@ -310,6 +311,78 @@ def prune(settings: Settings, now: datetime | None = None) -> list[Path]:
     return removed
 
 
+# --- Les comptes supprimés (décision de Kevin du 2.12.2026) -----------------------------------
+#
+# Une restauration remet la base et les fichiers d'une date passée : sans cette liste, un compte
+# supprimé depuis reviendrait avec toutes ses données. La liste vit à côté des sauvegardes (et
+# part avec elles sur le Mac, `make prod-sauvegardes`), hors de la base que la restauration
+# remplace. Elle ne garde que le numéro du compte et la date de sa suppression.
+
+DELETIONS = "suppressions.json"
+# Aussi longtemps que la plus vieille sauvegarde (6 mois de 31 jours), plus un mois de marge.
+DELETIONS_KEPT = timedelta(days=31 * (KEEP_MONTHS + 1))
+
+
+def deletions(settings: Settings) -> dict[int, datetime]:
+    """Les comptes supprimés : numéro → date de la suppression."""
+    path = settings.backup_path / DELETIONS
+    try:
+        raw = json.loads(path.read_text())
+        return {int(k): datetime.fromisoformat(v) for k, v in raw.items()}
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError, TypeError, AttributeError):
+        raise BackupError(f"liste des suppressions illisible : {DELETIONS}") from None
+
+
+def record_deletion(settings: Settings, account: int, now: datetime | None = None) -> None:
+    """Note la suppression d'un compte, avant de l'effacer. Une entrée part quand elle a passé
+    `DELETIONS_KEPT` et qu'aucune sauvegarde du dossier n'est plus ancienne qu'elle."""
+    moment = now or datetime.now(UTC)
+    folder = settings.backup_path
+    folder.mkdir(parents=True, exist_ok=True)
+    with open(folder / f".{DELETIONS}.verrou", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        listed = deletions(settings)
+        listed[account] = moment
+        present = saved(settings)
+        oldest = present[-1].at if present else None
+        kept = {
+            k: at
+            for k, at in listed.items()
+            if moment - at <= DELETIONS_KEPT or (oldest is not None and oldest <= at)
+        }
+        target = folder / DELETIONS
+        temporary = folder / f".{DELETIONS}.partiel"
+        temporary.write_text(
+            json.dumps({str(k): at.isoformat() for k, at in sorted(kept.items())}, indent=1)
+        )
+        temporary.chmod(0o600)
+        temporary.replace(target)
+
+
+def replay_deletions(settings: Settings, conn: psycopg.Connection[Any]) -> int:
+    """Efface de nouveau, après une restauration, les comptes supprimés depuis la sauvegarde :
+    leurs lignes (toutes les tables suivent le compte) et leurs fichiers. Seul un compte créé
+    avant sa suppression est visé : un numéro repris plus tard par un autre compte ne l'est
+    pas. Les numéros ne sont plus redonnés ensuite. Renvoie le nombre de comptes effacés."""
+    listed = deletions(settings)
+    removed = 0
+    for account, at in sorted(listed.items()):
+        removed += conn.execute(
+            "delete from users where id = %s and created_at <= %s", (account, at)
+        ).rowcount
+        if conn.execute("select 1 from users where id = %s", (account,)).fetchone() is None:
+            shutil.rmtree(settings.storage_path / "accounts" / str(account), ignore_errors=True)
+    if listed:
+        conn.execute(
+            "select setval(pg_get_serial_sequence('users', 'id'), "
+            "greatest((select coalesce(max(id), 1) from users), %s))",
+            (max(listed),),
+        )
+    return removed
+
+
 # --- Restauration ----------------------------------------------------------------------------
 
 
@@ -403,9 +476,12 @@ def restore_test(settings: Settings, path: Path) -> dict[str, int]:
 
 
 def restore(settings: Settings, path: Path) -> Archive:
-    """Remet la base et les fichiers de la sauvegarde. La base est vidée puis remplie : à faire
-    après un essai réussi (`restore_test`), pendant une maintenance."""
+    """Remet la base et les fichiers de la sauvegarde, puis efface de nouveau les comptes
+    supprimés depuis (`replay_deletions`). La base est vidée puis remplie : à faire après un
+    essai réussi (`restore_test`), pendant une maintenance."""
     archive = open_backup(path, _passphrase(settings))
+    # Lue avant de toucher à quoi que ce soit : illisible, la restauration n'a pas lieu.
+    deletions(settings)
     database = make_url(settings.url_for("admin")).database or ""
     with _connect(settings, autocommit=True) as admin:
         if not _sees_everything(admin):
@@ -422,6 +498,9 @@ def restore(settings: Settings, path: Path) -> Archive:
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
+    # Avant de rouvrir : aucun compte supprimé depuis la sauvegarde ne revient.
+    with _connect(settings) as admin:
+        replay_deletions(settings, admin)
     return archive
 
 
