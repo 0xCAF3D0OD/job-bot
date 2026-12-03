@@ -2,8 +2,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { defineComponent, h } from "vue";
 
-import { useArrowKeys } from "../composables/useArrowKeys";
-import KeyHints from "./KeyHints.vue";
+import { useArrowKeys } from "./useArrowKeys";
 
 function press(key: string, init: KeyboardEventInit = {}, target: EventTarget = document.body): KeyboardEvent {
   const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init });
@@ -11,14 +10,7 @@ function press(key: string, init: KeyboardEventInit = {}, target: EventTarget = 
   return event;
 }
 
-describe("KeyHints et useArrowKeys", () => {
-  it("montre ← et → avec leurs actions, caché aux lecteurs d’écran", () => {
-    const wrapper = mount(KeyHints, { props: { left: "Écarter", right: "Garder" } });
-    expect(wrapper.text()).toBe("Écarter Garder");
-    expect(wrapper.findAll("kbd svg")).toHaveLength(2);
-    expect(wrapper.attributes("aria-hidden")).toBe("true");
-  });
-
+describe("useArrowKeys", () => {
   it("← et → appellent les actions, sauf dans un champ, avec une touche tenue ou une fenêtre ouverte", () => {
     const calls: string[] = [];
     const Host = defineComponent({

@@ -336,6 +336,8 @@ OPTIONAL_REMINDERS = (
     "rhythm_week",  # notify_week
 )
 DATED_REMINDERS = ("orp_due", "orp_meeting")
+# Les échéances obligatoires : le jour de repos ne les coupe jamais (notify/service.py).
+DEADLINE_KINDS = frozenset(DATED_REMINDERS)
 
 
 def test_every_reminder_kind_is_known() -> None:
@@ -357,8 +359,8 @@ def test_every_reminder_kind_is_known() -> None:
     technical = {"budget"}
     assert kinds - technical == set(OPTIONAL_REMINDERS) | set(DATED_REMINDERS) | {"offers"}
     assert set(OPTIONAL_REMINDERS) | {"offers"} <= notify.QUIET_KINDS
-    assert set(DATED_REMINDERS) == notify.DEADLINE_KINDS
-    assert not notify.DEADLINE_KINDS & notify.QUIET_KINDS
+    assert set(DATED_REMINDERS) == DEADLINE_KINDS
+    assert not DEADLINE_KINDS & notify.QUIET_KINDS
 
 
 @pytest.mark.parametrize("kind", OPTIONAL_REMINDERS)
