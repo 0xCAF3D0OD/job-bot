@@ -70,8 +70,50 @@ describe("OrpProofCard", () => {
     expect(wrapper.get("[data-test=orp-proof]").attributes("role")).toBe("status");
     expect(wrapper.get("[data-test=orp-proof-title]").text()).toBe("Justificatifs d’octobre à remettre");
     expect(wrapper.get("[data-test=orp-proof-line]").text()).toBe("11 recherches · échéance passée le 5 novembre");
-    expect(wrapper.get("[data-test=orp-proof-export]").text()).toBe("Exporter le PDF");
+    // Remise en pile (décision 2026-12-02-1215, point 5) : « Exporter le PDF » devient « Remettre octobre ».
+    expect(wrapper.get("[data-test=orp-proof-handover]").text()).toBe("Remettre octobre");
     expect(wrapper.get("[data-test=orp-proof-mark]").text()).toBe("Déjà remis");
+  });
+
+  it("ordinateur : « Remettre octobre » ouvre le volet en pile ; la remise faite, il se ferme sur le bandeau et son compte à rebours", async () => {
+    const wrapper = await mountCard(true);
+    await wrapper.get("[data-test=orp-proof-handover]").trigger("click");
+    await vi.dynamicImportSettled();
+    await flushPromises();
+    const sheet = () => wrapper.get("[data-test=orp-remise-sheet]");
+    expect(sheet().find(".sheet-title").text()).toBe("Remettre octobre");
+    expect(sheet().find("[data-test=remise-handle]").exists()).toBe(false);
+    expect(sheet().get("[data-test=remise-count]").text()).toBe("1 sur 3");
+    expect(sheet().get("[data-test=remise-primary-1]").text()).toBe("Exporter (PDF)");
+    await sheet().get("[data-test=remise-primary-1]").trigger("click");
+    await flushPromises();
+    expect(printSheet).toHaveBeenCalled();
+    expect(sheet().get("[data-test=remise-count]").text()).toBe("2 sur 3");
+    await sheet().get("[data-test=remise-primary-2]").trigger("click");
+    await flushPromises();
+    expect(sheet().get("[data-test=remise-date]").text()).toContain("Envoyé le 10 novembre");
+    expect(PUT).not.toHaveBeenCalled();
+    await sheet().get("[data-test=remise-primary-3]").trigger("click");
+    await flushPromises();
+    expect(PUT).toHaveBeenCalledWith("/api/orp/{month}/submission", { params: { path: { month: "2026-10" }, query: { sent_on: "2026-11-10" } } });
+    expect(wrapper.get("[data-test=orp-proof]").classes()).toContain("banner");
+    expect(wrapper.get("[data-test=orp-proof-undo]").text()).toBe("Annuler · 10 s");
+  });
+
+  it("ordinateur : fermer le volet avant l’étape 3 n’enregistre rien ; le rouvrir repart de l’étape 1", async () => {
+    const wrapper = await mountCard(true);
+    await wrapper.get("[data-test=orp-proof-handover]").trigger("click");
+    await vi.dynamicImportSettled();
+    await flushPromises();
+    await wrapper.get("[data-test=remise-primary-1]").trigger("click");
+    await flushPromises();
+    await wrapper.get("[data-test=orp-remise-sheet] [data-test=sheet-close]").trigger("click");
+    await flushPromises();
+    expect(PUT).not.toHaveBeenCalled();
+    await wrapper.get("[data-test=orp-proof-handover]").trigger("click");
+    await vi.dynamicImportSettled();
+    await flushPromises();
+    expect(wrapper.get("[data-test=remise-count]").text()).toBe("1 sur 3");
   });
 
   it("avant l’échéance : « échéance le 5 novembre »", async () => {

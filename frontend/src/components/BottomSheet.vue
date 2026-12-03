@@ -284,7 +284,9 @@ function onClick(event: MouseEvent): void {
             :id="titleId"
             class="sheet-title"
           >
-            {{ title }}
+            <slot name="title">
+              {{ title }}
+            </slot>
           </h2>
           <p
             v-if="subtitle"

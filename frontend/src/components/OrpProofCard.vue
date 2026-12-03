@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 import { api, type OrpMonth } from "../api/client";
-import { dateInSentence } from "../dates";
+import { dateInSentence, todayDay } from "../dates";
 import { formatMonth, ofMonth, plural, shiftMonth } from "../format";
 import AppIcon from "./AppIcon.vue";
 import BottomSheet from "./BottomSheet.vue";
 import OrpSheet, { handedMonth } from "./OrpSheet.vue";
 import TaskCheck from "./TaskCheck.vue";
+// Le volet « Remettre octobre » (ordinateur) : chargé à l'ouverture, comme son choix de date.
+const OrpRemisePile = defineAsyncComponent(() => import("./OrpRemisePile.vue"));
+const DateField = defineAsyncComponent(() => import("./DateField.vue"));
 
 // « Justificatifs déjà remis à l'ORP » (récapitulatif du 11 novembre, PR 29 ; maquettes Orp et BilanOrdinateur) :
 // en tête du Bilan › ORP (ordinateur) et du Suivi ORP (téléphone), la carte du mois précédent. Tant qu'il n'est
@@ -146,6 +149,28 @@ watch(
   },
   { immediate: true },
 );
+
+// Remise en pile sur ordinateur (Kevin, 02.12.2026, décision 2026-12-02-1215, points 5 et 6 ; planches BilanOrdinateur
+// remise 1 à 3) : « Remettre octobre » ouvre le volet de 440 px (la feuille BottomSheet, comme la relance) avec la même
+// pile ; le bouton bleu du pied fait avancer. Chaque ouverture repart de l'étape 1, date d'envoi = aujourd'hui. La remise
+// faite, le volet se ferme et le bandeau « octobre est remis ! » montre son compte à rebours.
+const remiseOpen = ref(false);
+const remiseStep = ref(1);
+const remiseDate = ref(todayDay());
+const pile = ref<{ primary: () => void; primaryLabel: string; busy: boolean } | null>(null);
+function openRemise(): void {
+  remiseStep.value = 1;
+  remiseDate.value = todayDay();
+  remiseOpen.value = true;
+}
+async function remiseDone(): Promise<void> {
+  const d = shown.value;
+  remiseOpen.value = false;
+  if (!d) return;
+  await load(d.month);
+  startCountdown();
+  announce.value = `${monthName.value} remis. Annuler disponible ${UNDO_SECONDS} secondes.`;
+}
 
 async function mark(submitted: boolean): Promise<void> {
   const d = shown.value;
@@ -430,10 +455,11 @@ async function mark(submitted: boolean): Promise<void> {
         <button
           type="button"
           class="primary"
-          data-test="orp-proof-export"
-          @click="sheet?.printPdf()"
+          aria-haspopup="dialog"
+          data-test="orp-proof-handover"
+          @click="openRemise"
         >
-          Exporter le PDF
+          Remettre {{ monthName.toLowerCase() }}
         </button>
         <button
           type="button"
@@ -446,6 +472,53 @@ async function mark(submitted: boolean): Promise<void> {
         </button>
       </div>
     </section>
+    <BottomSheet
+      v-if="wide && shown"
+      :open="remiseOpen"
+      :title="`Remettre ${monthName.toLowerCase()}`"
+      class="orp-remise-sheet"
+      data-test="orp-remise-sheet"
+      @close="remiseOpen = false"
+    >
+      <template #title>
+        Remettre <span class="orp-remise-sheet-hand">{{ monthName.toLowerCase() }}</span>
+      </template>
+      <DateField
+        v-if="remiseOpen"
+        v-model="remiseDate"
+        label="Date d’envoi"
+        :min="`${shown.month}-01`"
+        :max="todayDay()"
+      >
+        <template #trigger="{ open }">
+          <OrpRemisePile
+            ref="pile"
+            v-model:step="remiseStep"
+            v-model:sent-on="remiseDate"
+            :month="shown.month"
+            :data="shown"
+            :pick-date="open"
+            desk
+            @done="remiseDone"
+          />
+        </template>
+      </DateField>
+      <template #actions>
+        <button
+          v-if="pile"
+          type="button"
+          class="primary orp-remise-sheet-go"
+          :aria-disabled="pile.busy ? 'true' : undefined"
+          :data-test="`remise-primary-${remiseStep}`"
+          @click="pile.primary()"
+        >
+          {{ pile.primaryLabel }}<AppIcon
+            v-if="remiseStep === 1"
+            name="download"
+          />
+        </button>
+      </template>
+    </BottomSheet>
     <OrpSheet
       v-if="shown"
       ref="sheet"
@@ -465,6 +538,19 @@ async function mark(submitted: boolean): Promise<void> {
 .orp-proof-text h2 { margin: 0; font-size: var(--font-body); line-height: calc(var(--space-5) + var(--space-1) / 2); font-weight: var(--weight-bold); }
 .orp-proof-text p { margin: var(--space-1) 0 0; font-size: var(--font-small); line-height: var(--space-5); font-weight: var(--weight-semibold); color: var(--peach-text); }
 .orp-proof-text p.orp-proof-error, .orp-task-error { font-weight: var(--weight-regular); color: var(--danger-text, var(--danger)); }
+/* Le volet « Remettre octobre » (planches BilanOrdinateur remise 1 à 3) : 440 px sur toute la hauteur, titre 24/30, le
+   mois en Caveat Brush ; la pile en carte entière (wp-desk) ; au pied, sous un trait, le bouton bleu de 52 px. */
+@media (min-width: 821px) {
+  .orp-remise-sheet { --rs-title: 1.5rem; --rs-lh: 30px; --rs-hand: 2rem; --rs-go: 52px; --rs-go-font: 1rem; --rs-28: 28px; height: calc(100dvh - 2 * var(--panel-float)); }
+  .orp-remise-sheet .sheet-inner { display: flex; flex-direction: column; height: 100%; }
+  .orp-remise-sheet .sheet-title { font-size: var(--rs-title); line-height: var(--rs-lh); }
+  .orp-remise-sheet .sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding-top: var(--space-1); }
+  .orp-remise-sheet .wp-desk .wp-pile { margin-top: 0; }
+  .orp-remise-sheet .sheet-actions { padding: var(--space-4) var(--space-6) var(--rs-28); border-top: 1px solid var(--line-soft); }
+  .orp-remise-sheet-go { display: flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; height: var(--rs-go); border-radius: var(--radius-pill); font-size: var(--rs-go-font); font-weight: var(--weight-bold); }
+  .orp-remise-sheet-go .icon { width: 18px; height: 18px; }
+}
+.orp-remise-sheet-hand { font-family: var(--font-hand); font-weight: var(--weight-regular); font-size: var(--rs-hand, 2rem); color: var(--primary-graphic); }
 .orp-proof-actions { display: flex; align-items: center; gap: var(--space-2); }
 .orp-proof-actions button { height: var(--target-min); min-height: var(--target-min); padding: 0 var(--space-5); border-radius: var(--radius-pill); font-size: var(--font-label); font-weight: var(--weight-bold); white-space: nowrap; }
 .orp-proof-actions button.orp-proof-mark, button.orp-proof-mark:hover:not(:disabled) { padding: 0 var(--space-3); border: 0; background: transparent; color: var(--primary-text); box-shadow: none; }
