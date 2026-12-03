@@ -48,6 +48,28 @@ jobs:
         working-directory: backend
         run: uv run pytest -q
 
+  # `make lint`, comme en local : ruff (règles et format) et mypy pour le serveur, ESLint pour
+  # l'interface (lot 0 du nettoyage, accord de Kevin du 3.12.2026).
+  lint:
+    name: Lint (ruff, mypy, eslint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Dépendances du serveur
+        working-directory: backend
+        run: uv sync --frozen
+      - name: Dépendances de l'interface
+        working-directory: frontend
+        run: npm ci
+      - name: make lint
+        run: make lint
+
   interface:
     name: Interface (vitest, types, poids)
     runs-on: ubuntu-latest

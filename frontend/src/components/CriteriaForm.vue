@@ -10,6 +10,7 @@ import { BASE_LANGUAGES, LEVELS, languageLabel, type Level } from "./ProfileComp
 import TagInput from "./TagInput.vue";
 import { placeLabel } from "../cantons";
 import { useAuth } from "../composables/useAuth";
+import { usePhone } from "../composables/usePhone";
 import { plural } from "../format";
 
 import AppIcon from "./AppIcon.vue";
@@ -63,6 +64,9 @@ function setLevel(name: string, level: Level): void {
 const form = ref<CriteriaForm>({ ...EMPTY });
 const keywords = ref<Keywords | null>(null);
 const loaded = ref(false);
+// Le bloc gris a la hauteur du résumé chargé (mesurée sur la démo : une colonne sous 821 px, deux au-delà), pour que
+// « Mon parcours » ne descende pas à l'arrivée des critères (audit du code A5, CLS du Profil).
+const { phone } = usePhone();
 const saving = ref(false);
 const message = ref("");
 const failed = ref(false);
@@ -207,7 +211,7 @@ onMounted(() => {
     </p>
     <LoadingBlocks
       v-if="!loaded"
-      :heights="['14rem']"
+      :heights="[phone ? '762px' : '535px']"
     />
     <p
       v-else-if="failed"

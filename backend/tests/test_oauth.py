@@ -210,7 +210,7 @@ async def links(runtime: Runtime) -> list[tuple[int, str, str | None, bool]]:
         rows = await conn.execute(
             text("SELECT user_id, provider, email, email_verified FROM oauth_links ORDER BY id")
         )
-        return [tuple(row) for row in rows]  # type: ignore[misc]
+        return [tuple(row) for row in rows]
 
 
 # --- Les fournisseurs proposés -----------------------------------------------------------
