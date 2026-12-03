@@ -257,6 +257,15 @@ export const routes: RouteRecordRaw[] = [
   // l'en-tête, le détail dans l'îlot à droite.
   { path: "/compte/droits/:sujet?", name: "droits", component: () => import("./views/DroitsView.vue"), meta: { barePhone: true } },
   { path: "/bilan/orp/candidature/:id", name: "orp-fiche", component: () => import("./views/OrpFicheView.vue"), meta: { bare: true } },
+  // « Remettre octobre » sur téléphone (Kevin, 02.12.2026, remise ORP en pile, planche OrpRemisePile) : un écran poussé,
+  // sans en-tête ; le retour ramène au Bilan. Sur ordinateur, le Bilan du mois.
+  {
+    path: "/bilan/remettre/:mois(\\d{4}-\\d{2})",
+    name: "orp-remise",
+    component: () => import("./views/OrpRemiseView.vue"),
+    meta: { bare: true },
+    beforeEnter: (to) => (globalThis.matchMedia?.(PHONE_QUERY).matches !== false ? true : { path: "/bilan", query: { orp: String(to.params.mois) } }),
+  },
   {
     // Le Bilan (docs/42, docs/126 §1) : ce qui marche, puis Formations.
     path: "/bilan",

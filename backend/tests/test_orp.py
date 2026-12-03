@@ -1,7 +1,7 @@
 """Preuves ORP : format, tableau du mois, CSV, remise (docs/09, 0.6.0-a)."""
 
 from collections.abc import AsyncIterator
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -182,6 +182,24 @@ async def test_csv_submission_and_changes(api: AsyncClient) -> None:
     month = (await api.get("/api/orp", params={"month": "2026-10"})).json()
     assert month["state"] == "a_remettre" and not month["changed_after_submit"]
     assert (await api.get("/api/orp/2026-13/csv")).status_code == 422
+
+
+async def test_submission_with_sent_date(api: AsyncClient) -> None:
+    # Remise en pile (Kevin, 02.12.2026) : la date choisie, entre le 1er du mois et aujourd'hui.
+    await add(api, "2026-10-02")
+    url = "/api/orp/2026-10/submission"
+    assert (await api.put(url, params={"sent_on": "2026-09-30"})).status_code == 422
+    assert (
+        await api.put(url, params={"sent_on": (TODAY + timedelta(days=1)).isoformat()})
+    ).status_code == 422
+    assert (await api.get("/api/orp", params={"month": "2026-10"})).json()["state"] == "a_remettre"
+    assert (await api.put(url, params={"sent_on": "2026-11-03"})).status_code == 204
+    month = (await api.get("/api/orp", params={"month": "2026-10"})).json()
+    assert month["state"] == "remis" and month["submitted_at"].startswith("2026-11-03T12:00")
+    # Sans date : maintenant, comme « Déjà remis ».
+    assert (await api.delete(url)).status_code == 204
+    assert (await api.put(url)).status_code == 204
+    assert (await api.get("/api/orp", params={"month": "2026-10"})).json()["state"] == "remis"
 
 
 async def test_default_month_without_previous(api: AsyncClient) -> None:

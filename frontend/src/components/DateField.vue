@@ -33,7 +33,7 @@ const root = ref<HTMLElement | null>(null);
 async function back(): Promise<void> {
   open.value = false;
   await nextTick();
-  root.value?.querySelector<HTMLElement>("[data-test=dt-date]")?.focus();
+  root.value?.querySelector<HTMLElement>("[data-test=dt-date], [data-date-trigger]")?.focus();
 }
 function picked(value: { date: string }): void {
   emit("update:modelValue", value.date);
@@ -65,6 +65,12 @@ defineExpose({ focus });
       :full="phone"
       @confirm="picked"
       @cancel="back"
+    />
+    <!-- `trigger` : ce qui ouvre le choix à la place de la pilule (« Changer » de la remise ORP en pile, 02.12.2026). -->
+    <slot
+      v-else-if="$slots.trigger"
+      name="trigger"
+      :open="() => (open = true)"
     />
     <template v-else>
       <DateTimeField

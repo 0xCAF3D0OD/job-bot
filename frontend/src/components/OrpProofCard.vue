@@ -6,7 +6,7 @@ import { dateInSentence } from "../dates";
 import { formatMonth, ofMonth, plural, shiftMonth } from "../format";
 import AppIcon from "./AppIcon.vue";
 import BottomSheet from "./BottomSheet.vue";
-import OrpSheet from "./OrpSheet.vue";
+import OrpSheet, { handedMonth } from "./OrpSheet.vue";
 import TaskCheck from "./TaskCheck.vue";
 
 // « Justificatifs déjà remis à l'ORP » (récapitulatif du 11 novembre, PR 29 ; maquettes Orp et BilanOrdinateur) :
@@ -29,6 +29,8 @@ import TaskCheck from "./TaskCheck.vue";
 // précédents », marqué « Remis le … » : la carte ne revient que si on regarde ce mois (`review`), avec « Annuler la
 // remise » (même appel). Une seule annonce : « Octobre remis. Annuler disponible 10 secondes. »
 // Mois ancien (Kevin, 02.12.2026, #3) : « Déjà remis » y lance le même compte à rebours (OrpRemisV2).
+// Remise en pile (Kevin, 02.12.2026, décision 2026-12-02-1215) : « Remettre octobre » ouvre l'écran en pile
+// (OrpRemiseView) ; de retour avec le mois remis (`handedMonth`), le bandeau et son compte à rebours s'affichent ici.
 // `month` : le mois précédent déjà chargé par la page (Bilan › ORP). Donné, la carte arrive avec le reste de la page au
 // lieu de la pousser vers le bas après coup (squelette à la taille finale, Kevin 30.11.2026) ; absent, elle le charge.
 const props = defineProps<{ wide?: boolean; month?: OrpMonth | null; review?: boolean }>();
@@ -132,6 +134,18 @@ function markFromSheet(): void {
   sheetOpen.value = false;
   void mark(true);
 }
+
+// Retour de l'écran « Remettre … » : le mois vient d'être remis, une seule fois.
+watch(
+  data,
+  (d) => {
+    if (!d || d.state !== "remis" || handedMonth.value !== d.month) return;
+    handedMonth.value = null;
+    startCountdown();
+    announce.value = `${monthName.value} remis. Annuler disponible ${UNDO_SECONDS} secondes.`;
+  },
+  { immediate: true },
+);
 
 async function mark(submitted: boolean): Promise<void> {
   const d = shown.value;
@@ -253,7 +267,7 @@ async function mark(submitted: boolean): Promise<void> {
         Pas encore remis à l’ORP
       </h2>
       <p data-test="orp-proof-line">
-        Exporte le formulaire, envoie-le, puis confirme ici.
+        Trois étapes : exporter, envoyer, confirmer.
       </p>
       <p
         v-if="failed"
@@ -272,14 +286,13 @@ async function mark(submitted: boolean): Promise<void> {
         >
           Déjà remis
         </button>
-        <button
-          type="button"
-          class="primary"
-          data-test="orp-proof-export"
-          @click="sheet?.printPdf()"
+        <RouterLink
+          :to="`/bilan/remettre/${shown.month}`"
+          class="orp-late-go"
+          data-test="orp-proof-handover"
         >
-          <AppIcon name="download" />Exporter (PDF)
-        </button>
+          Remettre {{ monthName.toLowerCase() }}
+        </RouterLink>
       </div>
     </section>
     <section
@@ -488,7 +501,8 @@ button.orp-proof-undo, button.orp-proof-undo:hover:not(:disabled) { flex: none; 
 .orp-late h2 { margin: 0; font-size: inherit; line-height: inherit; font-weight: var(--weight-bold); }
 .orp-late p { margin: 0; }
 .orp-late-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-3); }
-.orp-late-actions button { gap: var(--space-2); height: var(--late-btn); min-height: var(--late-btn); padding: 0 var(--space-4); border-radius: var(--radius-pill); font-size: var(--font-small); font-weight: var(--weight-bold); white-space: nowrap; }
+.orp-late-go { display: inline-flex; align-items: center; border: 1px solid var(--action); background: var(--action); color: var(--on-action); text-decoration: none; }
+.orp-late-actions :is(button, a) { gap: var(--space-2); height: var(--late-btn); min-height: var(--late-btn); padding: 0 var(--space-4); border-radius: var(--radius-pill); font-size: var(--font-small); font-weight: var(--weight-bold); white-space: nowrap; }
 .orp-late-actions .icon { width: 16px; height: 16px; }
 button.orp-late-mark, button.orp-late-mark:hover:not(:disabled) { border: 1.5px solid var(--warning-box-text); background: transparent; color: var(--warning-box-text); box-shadow: none; }
 
