@@ -90,8 +90,12 @@ describe("Trier les offres, téléphone (PR 45)", () => {
     const order = ["DevOps", "Acme SA", "Très proche", "CDI", "clusters Kubernetes", "Kubernetes : 40 services"].map((t) => text.indexOf(t));
     expect(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1]!))).toBe(true);
     expect(wrapper.find("[data-test=triage-tags]").text()).toContain("80–100 %");
-    // Le signet en haut à droite de la carte ; pas de touches dessinées sur téléphone.
-    expect(wrapper.find(".signet-mark").exists()).toBe(true);
+    // L'onglet « Offre 1 sur 3 » sur la carte, les onglets 2 et 3 sur la pile (planche TrierOffresV2) ; ni signet, ni
+    // points de position (Kevin 3.12) ; pas de touches dessinées sur téléphone.
+    expect(wrapper.find("[data-test=triage-position]").text()).toBe("Offre 1 sur 3");
+    expect(wrapper.findAll(".tri-tab-near, .tri-tab-far").map((t) => t.text())).toEqual(["2", "3"]);
+    expect(wrapper.find(".signet-mark").exists()).toBe(false);
+    expect(wrapper.find("[data-test=triage-counter]").exists()).toBe(false);
     expect(wrapper.find("[data-test=triage-keys]").exists()).toBe(false);
   });
 
@@ -105,11 +109,12 @@ describe("Trier les offres, téléphone (PR 45)", () => {
     const points = wrapper.findAll("[data-test=triage-points] li");
     expect(points).toHaveLength(3);
     expect(points[2]!.text()).toContain("À vérifier : Allemand");
-    // Un texte court tient en entier : pas de « Lire toute l’annonce ».
+    // Plus de « Lire toute l’annonce » (Kevin 3.12) : « Voir l’offre complète » mène à l'offre.
     expect(wrapper.find("[data-test=triage-read]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=triage-full]").attributes("href")).toBe("/candidatures/offres?offre=1");
   });
 
-  it("sans passage retrouvé : ni surlignage ni légende, le début de l’annonce et « Lire toute l’annonce »", async () => {
+  it("sans passage retrouvé : ni surlignage ni légende, le début de l’annonce et « Voir l’offre complète »", async () => {
     asPhone();
     const long = "Notre entreprise familiale grandit chaque année depuis cinquante ans. ".repeat(12);
     mockApi([offer(7, "DevOps", 90, { passages: [], description: long })]);
@@ -117,7 +122,7 @@ describe("Trier les offres, téléphone (PR 45)", () => {
     expect(wrapper.find("[data-test=triage-excerpt] mark").exists()).toBe(false);
     expect(wrapper.find("[data-test=triage-legend]").exists()).toBe(false);
     expect(wrapper.find("[data-test=triage-excerpt]").text()).toContain("Notre entreprise familiale");
-    expect(wrapper.find("[data-test=triage-read]").attributes("href")).toBe("/candidatures/offres?offre=7");
+    expect(wrapper.find("[data-test=triage-full]").attributes("href")).toBe("/candidatures/offres?offre=7");
   });
 
   it("après un choix, le focus va au titre de l’offre suivante", async () => {
@@ -128,6 +133,43 @@ describe("Trier les offres, téléphone (PR 45)", () => {
     await flushPromises();
     expect(document.activeElement).toBe(wrapper.find("[data-test=triage-title]").element);
     expect(wrapper.find("[data-test=triage-title]").text()).toBe("SRE");
+  });
+
+  it("le rond glissé à droite affiche « Lâche pour garder » et garde l’offre ; lâché avant, rien ne change", async () => {
+    asPhone();
+    mockApi([offer(1, "DevOps", 90), offer(2, "SRE", 80), offer(3, "Cloud", 75)]);
+    const { wrapper } = await mountTriage();
+    const knob = () => wrapper.find("[data-test=triage-knob]");
+    // jsdom n'a pas PointerEvent : un MouseEvent du même nom porte clientX.
+    const slide = async (type: string, clientX = 0) => {
+      knob().element.dispatchEvent(new MouseEvent(type, { clientX, bubbles: true }));
+      await flushPromises();
+    };
+    // Lâché à mi-course : retour au milieu, la même offre.
+    await slide("pointerdown", 200);
+    await slide("pointermove", 240);
+    expect(wrapper.find(".tri-fill").exists()).toBe(false);
+    await slide("pointerup");
+    await flushPromises();
+    expect(wrapper.find("[data-test=triage-title]").text()).toBe("DevOps");
+    // Glissé au bout : « Lâche pour garder », puis l'offre suivante et « Annuler ».
+    await slide("pointerdown", 200);
+    await slide("pointermove", 320);
+    expect(wrapper.find(".tri-fill").text()).toBe("Lâche pour garder");
+    await slide("pointerup");
+    await flushPromises();
+    expect(wrapper.find("[data-test=triage-title]").text()).toBe("SRE");
+    expect(wrapper.find("[data-test=triage-position]").text()).toBe("Offre 2 sur 3");
+    // À gauche : « Lâche pour écarter ».
+    await slide("pointerdown", 200);
+    await slide("pointermove", 80);
+    expect(wrapper.find(".tri-fill").text()).toBe("Lâche pour écarter");
+    // Les deux boutons restent dans le groupe nommé (aucun geste n'est nécessaire).
+    const group = wrapper.find(".tri-slider");
+    expect(group.attributes("role")).toBe("group");
+    expect(group.find("[data-test=triage-dismiss]").exists()).toBe(true);
+    expect(group.find("[data-test=triage-keep]").exists()).toBe(true);
+    expect(knob().attributes("aria-hidden")).toBe("true");
   });
 });
 
