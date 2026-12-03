@@ -196,8 +196,8 @@ async def criteria_changed(session: AsyncSession) -> bool:
 
 async def update_searches(session: AsyncSession) -> None:
     """« Mettre à jour » (bug 9, accord de Kevin du 2.12) : exactement la règle d'avant la première
-    alerte (`propose`), sans autre combinaison de poste et de lieu. Une recherche dont l'alerte est déjà
-    créée ou reçue sur un site n'est jamais effacée ; une ajoutée ou modifiée par la personne
+    alerte (`propose`), sans autre combinaison de poste et de lieu. Une recherche dont l'alerte est
+    déjà créée ou reçue sur un site n'est jamais effacée ; une ajoutée ou modifiée par la personne
     reste."""
     saved = await session.scalar(select(Setting.value).where(Setting.key == PROPOSED_KEY))
     # Ancien réglage (proposé une seule fois) : on ne sait pas lesquelles venaient de jobA1,

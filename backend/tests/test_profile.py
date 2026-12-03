@@ -254,6 +254,7 @@ async def test_first_experience_starts_scoring(
 ) -> None:
     """Parcours sans CV lu (PR 17) : la 1re expérience saisie lance la notation des offres."""
     from jobbot.api.routes import profile as profile_routes
+    from jobbot.worker.tasks.score import SCORE_JOB
 
     queued: list[str] = []
 
@@ -278,6 +279,6 @@ async def test_first_experience_starts_scoring(
             assert (
                 await api.post("/api/profile-chunks", json={**chunk, "title": "Caissière"})
             ).status_code == 201
-        assert queued == [profile_routes.SCORE_JOB]
+        assert queued == [SCORE_JOB]
     finally:
         await rt.dispose()

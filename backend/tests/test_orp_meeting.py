@@ -438,7 +438,8 @@ async def test_your_name_on_the_sheet_stays_in_your_account(rt: Runtime) -> None
 
 
 async def test_the_tab_counts_the_meetings_to_note(client: AsyncClient, rt: Runtime) -> None:
-    """Le badge de Rendez-vous (§72u) : les rendez-vous ORP passés sans rien de noté, pas les autres."""
+    """Le badge de Rendez-vous (§72u) : les rendez-vous ORP passés sans rien de noté, pas les
+    autres."""
     await _meeting_at(rt, NOW - timedelta(days=20))
     await _meeting_at(rt, NOW - timedelta(days=40), outcome_at=NOW - timedelta(days=39))
     await _meeting_at(rt, NOW + timedelta(days=3))

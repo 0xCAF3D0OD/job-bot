@@ -129,8 +129,8 @@ class OfferOut(BaseModel):
     company_address: str | None = None
     company_address_source: Literal["page", "registry", "web", "letter", "manual"] | None = None
     company_address_url: str | None = None
-    # Site de l'entreprise, relevé sur la page de l'annonce (enrich) : « Site de l'entreprise » de la fiche
-    # (planche OffreAdresseTrouvee du 18.11).
+    # Site de l'entreprise, relevé sur la page de l'annonce (enrich) : « Site de l'entreprise » de
+    # la fiche (planche OffreAdresseTrouvee du 18.11).
     company_website: str | None = None
     # Annonce chez l'employeur (docs/20 §2) : adresse vérifiée et sa source
     # (site, outil de recrutement, Internet) ; résultat de la recherche.
@@ -236,15 +236,15 @@ class ScoreTipOut(BaseModel):
 
 class OfferCounts(BaseModel):
     to_review: int
-    # « À traiter » avec les filtres de la liste, comme les autres compteurs (Kevin, 16.11) : la pastille du
-    # panneau Filtres et le total de la liste disent le même nombre.
+    # « À traiter » avec les filtres de la liste, comme les autres compteurs (Kevin, 16.11) : la
+    # pastille du panneau Filtres et le total de la liste disent le même nombre.
     pending: int
     # « À traiter » sans les filtres (count_pending) : « 12 sur 38 offres » au-dessus de la liste.
     pending_all: int
     filtered_out: int
     later: int
-    # En préparation, candidature pas encore envoyée (expirées comprises : un bandeau le signale). Les envoyées
-    # sont dans l'onglet Envoyées (section 38 du 16.11).
+    # En préparation, candidature pas encore envoyée (expirées comprises : un bandeau le signale).
+    # Les envoyées sont dans l'onglet Envoyées (section 38 du 16.11).
     in_progress: int
     # Retirées par l'employeur ; exclues des autres compteurs.
     expired: int
@@ -773,7 +773,8 @@ def _view_condition(
     if view == "later":
         return and_(Offer.status == OfferStatus.LATER, live)
     if view == "in_progress":
-        # En préparation seulement : les candidatures envoyées sont dans Envoyées (section 38 du 16.11).
+        # En préparation seulement : les candidatures envoyées sont dans Envoyées
+        # (section 38 du 16.11).
         return Offer.status == OfferStatus.PREPARING
     if view == "expired":
         return and_(Offer.expired_at.is_not(None), Offer.status.not_in(IN_PROGRESS))
