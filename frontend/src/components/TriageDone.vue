@@ -125,11 +125,11 @@ defineExpose({ focus: () => root.value?.focus() });
 .tri-done-main { justify-content: center; width: 100%; box-sizing: border-box; min-height: var(--btn-primary); border-radius: var(--radius-pill); font-size: var(--td-17); font-weight: var(--weight-bold); }
 .tri-done-home { display: flex; align-items: center; justify-content: center; min-height: var(--td-48); font-size: var(--td-16); font-weight: var(--weight-bold); color: var(--primary-text); text-decoration: none; }
 /* Sans offre gardée : « Retour à l’accueil » est le seul bouton, plein (54 px sur téléphone, 44 px sur ordinateur). */
-.tri-done-home.tri-done-home-alone { width: 100%; box-sizing: border-box; min-height: var(--btn-primary); border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); font-size: var(--td-17); }
+.tri-done-home.tri-done-home-alone { width: 100%; box-sizing: border-box; min-height: var(--btn-primary); border-radius: var(--radius-pill); background: var(--action); color: var(--on-action); font-size: var(--td-17); }
 @media (min-width: 1024px) {
   .tri-done-list { width: var(--td-card); margin-top: var(--space-5); }
   .tri-done-main { order: 2; width: auto; min-height: var(--target-min); padding: 0 var(--space-5); font-size: var(--td-15); }
   .tri-done-home { order: 1; min-height: var(--target-min); padding: 0 var(--space-4); border: 1.5px solid var(--tri-outline); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font-size: var(--td-15); font-weight: var(--weight-semibold); }
-  .tri-done-home.tri-done-home-alone { width: auto; min-height: var(--target-min); padding: 0 var(--space-5); border: 0; background: var(--primary); color: var(--on-primary); font-weight: var(--weight-bold); }
+  .tri-done-home.tri-done-home-alone { width: auto; min-height: var(--target-min); padding: 0 var(--space-5); border: 0; background: var(--action); color: var(--on-action); font-weight: var(--weight-bold); }
 }
 </style>
