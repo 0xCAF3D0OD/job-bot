@@ -1,0 +1,1 @@
+Bilan › ORP sur ordinateur : « Remettre octobre » remplace « Exporter le PDF » dans le bandeau du mois à remettre et ouvre un volet de 440 px avec la même pile de trois étapes que sur téléphone (exporter, envoyer, confirmer la date d'envoi) ; la remise faite, le volet se ferme sur « octobre est remis ! » et « Annuler ».

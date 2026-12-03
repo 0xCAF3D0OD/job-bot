@@ -927,3 +927,11 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.713 | Nouvelle page « Alertes reçues » (planches AlertesRecues du lot 6) : « 2 sur 10 », « Aucune offre lue », « Pas pu être lu » ; « Réessayer » relit l'alerte, en erreur comprise ; la ligne « Alertes reçues » remplace les 3 dernières alertes de Mes alertes e-mail | livrée |
 | 1.6.714 | Candidatures : l'état « Pas encore d'offre » et le suivi de « Collecter maintenant » chargés à part, la page repasse sous sa limite de poids | livrée |
 | 1.6.715 | Les journaux n'écrivent plus jamais l'identifiant de connexion et sont effacés après 14 jours au plus ; la page Protection des données le dit | livrée |
+| 1.6.716 | Bilan › ORP sur ordinateur : « Remettre octobre » remplace « Exporter le PDF » dans le bandeau du mois à remettre et ouvre un volet de 440 px avec la même pile de trois étapes que sur téléphone (exporter, envoyer, confirmer la date d'envoi) ; la remise faite, le volet se ferme sur « octobre est remis ! » et « Annuler ». | livrée |
+| 1.6.717 | Fin du tri sans offre gardée : la pastille « Prochaines offres demain matin » remplace la phrase, et les offres gardées tiennent sur une ligne (planches FinDuTriAucune, FinDuTri) | livrée |
+| 1.6.718 | Nettoyage du code, lot 0 : `make lint` au vert (ruff, format, mypy des tests) et lancé par la CI, audit du code dans docs/AUDIT.md | livrée |
+| 1.6.719 | Profil : des blocs gris au lieu de « Rien pour l'instant » tant que les compétences et le parcours ne sont pas lus (nettoyage du code, lot R1) | livrée |
+| 1.6.720 | Illustrations : leur place réservée avant leur arrivée, celle du haut de La plateforme chargée tout de suite (nettoyage du code, lot R2) | livrée |
+| 1.6.721 | Cloche : peinte directement dans son état au chargement, plus de rond blanc qui vire à l'orange (nettoyage du code, lot R3) | livrée |
+| 1.6.722 | Préparer : la ligne de l'offre, les étapes et le corps en gris à leur taille pendant le chargement, plus rien ne descend (nettoyage du code, lot R4) | livrée |
+| 1.6.723 | Nettoyage N1 : code mort retiré (ActionBar, KeyHints, ScoreWord, 3 exports, 6 éléments serveur, launsh.sh), sans changement visible | livrée |

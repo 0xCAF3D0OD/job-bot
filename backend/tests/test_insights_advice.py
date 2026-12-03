@@ -32,8 +32,8 @@ def fact(
     return Facts(application, source, None, False)
 
 
-FORM = {"application_url": "https://form.example"}
-MAIL = {"contact_email": "rh@example.ch"}
+FORM: dict[str, Any] = {"application_url": "https://form.example"}
+MAIL: dict[str, Any] = {"contact_email": "rh@example.ch"}
 
 
 def test_channel_advice_needs_five_settled_applications_and_an_answer_elsewhere() -> None:

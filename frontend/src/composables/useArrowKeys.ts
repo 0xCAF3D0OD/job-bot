@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted } from "vue";
 // Les flèches ← et → pour décider sans souris (tri des offres du jour) : ← la première action
 // (Écarter), → la seconde (Garder). Rien quand on écrit dans un champ, quand une touche de modification
 // est tenue, quand une fenêtre modale est ouverte ou quand la touche est maintenue. Les boutons portent
-// aria-keyshortcuts="ArrowLeft" / "ArrowRight" ; KeyHints les montre à l'écran.
+// aria-keyshortcuts="ArrowLeft" / "ArrowRight".
 export function useArrowKeys(handlers: { left?: () => void; right?: () => void }): void {
   function editable(target: EventTarget | null): boolean {
     if (!(target instanceof HTMLElement)) return false;

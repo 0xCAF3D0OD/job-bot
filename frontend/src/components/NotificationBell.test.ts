@@ -31,6 +31,25 @@ async function mountBell() {
 }
 
 describe("NotificationBell", () => {
+  it("ne se peint qu’une fois l’état connu : invisible avant la première réponse, sans fondu ensuite (audit du code A9)", async () => {
+    vi.resetModules();
+    const { default: FreshBell } = await import("./NotificationBell.vue");
+    let answer: (() => void) | undefined;
+    GET.mockImplementation(() => new Promise((resolve) => (answer = () => resolve({ data: { unread: 2, items: [item(1), item(2)] } }))));
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/:any(.*)*", component: { template: "<div />" } }] });
+    await router.push("/");
+    const wrapper = mount(FreshBell, { global: { plugins: [router], stubs: { teleport: true } } });
+    await flushPromises();
+    expect(wrapper.find("[data-test=bell]").classes()).toContain("bell-pending");
+    answer?.();
+    await flushPromises();
+    // L'état est peint avant que la cloche redevienne visible (deux images plus tard).
+    expect(wrapper.find("[data-test=bell]").classes()).toContain("has-unread");
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(wrapper.find("[data-test=bell]").classes()).not.toContain("bell-pending");
+    wrapper.unmount();
+  });
+
   it("pastille, panneau aux lignes de la page, ligne-lien qui marque lue et ouvre la page", async () => {
     GET.mockResolvedValue({ data: { unread: 2, items: [item(1), item(2, { read_at: "2026-10-05T08:00:00Z", title: "Ancienne" })] } });
     POST.mockResolvedValue({ data: { unread: 1, items: [] } });
