@@ -420,10 +420,7 @@ async def mark_cv_read(request: Request, draft_id: int, body: CvRead) -> CvOut:
     """« J'ai relu le CV » : coché ou décoché, gardé avec la version (pour un autre appareil)."""
     async with _runtime(request).sessionmaker.begin() as session:
         draft = await writing.get_draft(session, draft_id, DraftKind.CV)
-        content = {k: v for k, v in draft.content.items() if k != "read_at"}
-        if body.read:
-            content["read_at"] = datetime.now(UTC).isoformat()
-        draft.content = content
+        writing.mark_read(draft, body.read)
         await session.flush()
         await session.refresh(draft)
         return await _render(session, draft)

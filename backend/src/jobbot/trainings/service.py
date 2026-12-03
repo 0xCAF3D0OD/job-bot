@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from jobbot.db.models import Training
 from jobbot.llm.client import Refused
+from jobbot.llm.web_search import clean, web_search_request
 from jobbot.log import get_logger
 from jobbot.news import domain
 from jobbot.runtime import Runtime
@@ -156,28 +157,18 @@ def parse_answer(text: str) -> list[Suggestion]:
 
 
 def request_params(keywords: list[str], languages: list[str], known: list[str]) -> dict[str, Any]:
-    def clean(value: str) -> str:
-        return " ".join(value.replace("<", " ").replace(">", " ").split())
-
     content = (
-        f"<domaine>{clean(', '.join(keywords))[:400]}</domaine>\n"
-        f"<langues>{clean(', '.join(languages))[:40]}</langues>\n"
-        f"<deja_connues>{clean(' ; '.join(known))[:3000]}</deja_connues>"
+        f"<domaine>{clean(', '.join(keywords), 400)}</domaine>\n"
+        f"<langues>{clean(', '.join(languages), 40)}</langues>\n"
+        f"<deja_connues>{clean(' ; '.join(known), 3000)}</deja_connues>"
     )
-    return {
-        "model": MODEL,
-        "max_tokens": MAX_TOKENS,
-        "system": [{"type": "text", "text": INSTRUCTIONS}],
-        "messages": [{"role": "user", "content": content}],
-        "tools": [
-            {
-                "type": "web_search_20250305",
-                "name": "web_search",
-                "max_uses": MAX_SEARCHES,
-                "user_location": {"type": "approximate", "country": "CH"},
-            }
-        ],
-    }
+    return web_search_request(
+        model=MODEL,
+        max_tokens=MAX_TOKENS,
+        instructions=INSTRUCTIONS,
+        content=content,
+        max_uses=MAX_SEARCHES,
+    )
 
 
 async def suggest(runtime: Runtime, profile_id: int) -> int:

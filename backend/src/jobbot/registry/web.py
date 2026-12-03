@@ -10,6 +10,8 @@ from dataclasses import dataclass
 from importlib import resources
 from typing import Any
 
+from jobbot.llm.web_search import clean, web_search_request
+
 PROMPT_VERSION = "address-web-v1"
 INSTRUCTIONS = (
     resources.files("jobbot.llm").joinpath("prompts/address-web-v1.md").read_text("utf-8")
@@ -36,27 +38,16 @@ class WebAddress:
 
 
 def request_params(company: str, town: str | None, model: str = MODEL) -> dict[str, Any]:
-    def clean(value: str) -> str:
-        return " ".join(value.replace("<", " ").replace(">", " ").split())[:150]
-
     content = (
         f"<entreprise>{clean(company)}</entreprise>\n<ville>{clean(town or 'inconnue')}</ville>"
     )
-    return {
-        "model": model,
-        "max_tokens": MAX_TOKENS,
-        "system": [{"type": "text", "text": INSTRUCTIONS}],
-        "messages": [{"role": "user", "content": content}],
-        "tools": [
-            {
-                "type": "web_search_20250305",
-                "name": "web_search",
-                "max_uses": MAX_SEARCHES,
-                "user_location": {"type": "approximate", "country": "CH"},
-            }
-        ],
-        # Pas de format JSON imposé : incompatible avec les citations de la recherche web.
-    }
+    return web_search_request(
+        model=model,
+        max_tokens=MAX_TOKENS,
+        instructions=INSTRUCTIONS,
+        content=content,
+        max_uses=MAX_SEARCHES,
+    )
 
 
 def parse_answer(text: str) -> WebAddress | None:
