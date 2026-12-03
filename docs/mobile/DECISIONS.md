@@ -1976,6 +1976,43 @@ Ajouts de Kevin :
   - les copies envoyées sont intactes ;
   - un échec de lecture laisse l'ancien CV intact.
 
+## Remise ORP en pile (Kevin, 02.12.2026, 12 h 15)
+
+Planches : jobA1_maquette_2026-12-02_remise_orp (OrpRemisePile, OrpMoisAncien, BilanOrdinateur états remise = 1, 2, 3,
+avec leur version Sombre). Accord sur les quatre points annoncés : date d'envoi enregistrée par le serveur, écran poussé
+avec sa propre adresse sur téléphone, étapes 1 et 2 sans enregistrement, volet de 440 px sur ordinateur.
+
+Téléphone
+
+1. Entrée : dans l'encart « Pas encore remis à l'ORP » (OrpMoisAncien), « Exporter (PDF) » devient « Remettre octobre »
+   (le mois concerné). Texte de l'encart : « Trois étapes : exporter, envoyer, confirmer. » « Déjà remis » ne change pas.
+2. « Remettre octobre » ouvre un écran poussé avec sa propre adresse : le bouton retour du téléphone et la flèche de
+   l'en-tête ramènent au Bilan. Titre « Remettre octobre », le mois en écriture manuscrite comme sur la planche.
+3. Pile, même composant que l'alerte jobup (bandes, « Modifier », pas de poignée à l'étape 1, bouton noir en bas) :
+   1. « Exporte le formulaire » : « Exporter (PDF) » lance l'export existant, puis passe à 2.
+   2. « Envoie-le à l'ORP » : aide « Ouvrir Job-Room ↗ » (nouvel onglet), bouton « Je l'ai envoyé ».
+   3. « Confirme la date d'envoi » : aujourd'hui par défaut. « Changer » ouvre le sélecteur de date existant, limité
+      entre le 1er du mois remis et aujourd'hui. « Octobre est remis » enregistre la remise avec cette date, puis
+      affiche OrpRemisV2 (« Annuler · 8 s » ne change pas).
+4. Les étapes 1 et 2 n'enregistrent rien. Rouvrir la pile repart de l'étape 1.
+
+Ordinateur
+
+5. Bannière du Bilan : « Exporter le PDF » devient « Remettre octobre ». « Déjà remis » ne change pas.
+6. Volet de 440 px, même composant que la relance : fond assombri, Échap et la croix ferment, focus piégé, retour du
+   focus sur « Remettre octobre » à la fermeture. Même pile et mêmes libellés. Bouton bleu dans le pied du volet.
+
+Pour les deux
+
+7. Ne rien retirer : l'export PDF, « Déjà remis » et « Annuler la remise » restent.
+8. La date d'envoi enregistrée est une donnée de l'utilisateur : la PR cite les règles de
+   docs/regles-securite-donnees.md concernées (R-1).
+9. Tests : passage de 1 à 3 ; « Modifier » revient à l'étape ; date par défaut = aujourd'hui ; date hors limites
+   refusée ; rien n'est enregistré si on ferme avant l'étape 3 ; « Déjà remis » marche toujours ; le retour du téléphone
+   ramène au Bilan.
+10. Attendre que le composant de pile de l'onboarding soit sur main. Une PR pour le téléphone, une pour l'ordinateur.
+    Captures planche | app à 390×844 et 1440×900, en clair et en sombre, pour l'entrée et chaque étape.
+
 ## Administration › Plateforme : états non dessinés (Kevin, 02.12.2026, 12 h 46)
 
 - « Voir la page », à droite du titre de la section « Page « Protection des données » » : gardé, avec ↗, s'ouvre
@@ -1990,6 +2027,30 @@ Ajouts de Kevin :
 - Titre sans pastille, avec l'heure de la prochaine collecte : « Tes offres arrivent ce soir à 18 h » ou « à 18 h » le jour même, jamais « aujourd'hui à … » (deux lignes à 390 px) ; « demain à 7 h » le lendemain. Heure inconnue : « Tes offres arrivent bientôt », jamais d'heure inventée. Le titre tient sur une ligne à 390 px (« bientôt », « ce soir à 18 h », « demain à 23 h »).
 - « Voir mes alertes » est retiré de cet écran : doublon avec l'en-tête.
 - « Collecter maintenant » : pendant la collecte, le bouton dit « Collecte en cours… » et il est désactivé (aria-busy, annonce aux lecteurs d'écran) ; si des offres arrivent, la liste se remplit, sans message ; aucune offre : barre noire « Aucune nouvelle offre pour l'instant » ; échec : barre noire « La collecte n'a pas abouti » avec « Réessayer ». Même composant que les autres barres noires.
+
+## Page « Alertes reçues » (Kevin, 02.12.2026, 16 h 30)
+
+Accord de Kevin sur l'annonce en cinq lignes (règle « Style ou comportement », point 2), avec ses précisions.
+
+Planches : AlertesRecues et AlertesRecuesOrdinateur, avec leur version Sombre (paquet
+jobA1_maquette_2026-12-02_lot6, rangé dans docs/maquette/2026-12-02/), et la ligne d'entrée dessinée sur AlertesTel
+et AlertesOrdinateur (planches AlertesTelCriteres et AlertesOrdinateurCriteres du même paquet).
+
+1. **Nouvelle page**, ouverte depuis Mes alertes e-mail, avec le retour « ‹ Mes alertes e-mail ». Téléphone : groupes
+   « Cette semaine » et « Plus tôt ». Ordinateur : tableau Site, Reçue le, Offres, Nouvelles, État.
+2. **États** : « 2 sur 10 » quand l'e-mail annonce plus d'offres que jobA1 n'en a lu ; « Aucune offre lue », avec
+   « Ouvrir jobup ↗ » sur ordinateur ; si le nombre annoncé est inconnu, l'affichage ne change pas.
+3. **« Pas pu être lu »** avec « Réessayer », qui relance la relecture existante de Réglages
+   (`POST /api/sites/reread`).
+4. **Aucune donnée nouvelle** : tout vient de l'API existante (`GET /api/searches`, `announced_count` compris).
+5. **Le chevron › d'une ligne** ouvre le détail de l'alerte qui existe déjà dans le journal (objet, offres trouvées).
+   Ce détail n'a pas de planche : il garde son visuel, il n'est pas redessiné.
+6. **Mes alertes e-mail** : le bloc des 3 dernières alertes et son « Afficher plus » sont remplacés par la ligne
+   dessinée « Alertes reçues · Les e-mails d'alerte lus par jobA1 › », qui ouvre la nouvelle page. Pas d'aperçu.
+7. **Journal actuel** : son détail est gardé. Ses filtres (Site, Analyse) et « Collecter maintenant » ne sont pas sur
+   la planche : ils restent, listés dans la PR avec une capture ; Kevin décide à la relecture.
+8. **Captures** planche | app à 390×844 et 1440×900, en clair et en sombre : la page Alertes reçues (états « 2 sur
+   10 », « Aucune offre lue », « Pas pu être lu ») et Mes alertes e-mail avec la nouvelle ligne.
 
 ## Suppression de compte : ce qui ne doit plus rester (Kevin, 02.12.2026, 16 h 35)
 
@@ -2040,3 +2101,31 @@ Option A, avec une nuance sur l'adresse IP. Une PR à part (#1050), qui cite R-1
 4. Page « Protection des données », à la place de la phrase proposée avant : « Les journaux gardent le numéro de
    ton compte. Pour protéger les connexions, ils gardent aussi ton adresse IP, 14 jours au plus. Jamais le contenu
    de tes données. » À fusionner avec la PR des journaux ou après, jamais avant.
+
+## Alertes reçues : retraits et relecture des alertes en erreur (Kevin, 02.12.2026, 21 h)
+
+Réponses de Kevin aux questions de la PR #1046 (page « Alertes reçues »,
+docs/decisions/2026-12-02-1630-alertes-recues.md).
+
+1. **Éléments absents de la planche** :
+   - les filtres Site et Analyse sont retirés ;
+   - « Collecter maintenant » est retiré de cette page. Il reste dans les Réglages et sur Offres vide ;
+   - « Afficher plus » reste seulement en bas de « Plus tôt », pour charger les alertes plus anciennes, et
+     seulement s'il en reste à afficher.
+   La PR liste ces retraits avec une capture avant | après.
+2. **« Réessayer » sur téléphone** : il ira dans le détail de l'alerte. Sa planche est à venir, donc rien n'est
+   ajouté avant. La ligne garde « Pas pu être lu ».
+3. **La relecture s'étend aux alertes en erreur** (changement de comportement, accord de Kevin) :
+   - « Réessayer » relit une alerte « Pas pu être lu » (non reconnue ou en échec d'analyse), avec la même relecture
+     que `jobbot reparse` ;
+   - mêmes garde-fous : pas de doublon, sans effet si on la relance, et la relecture ne compte pas dans la limite
+     de la personne ;
+   - pendant la relecture, le bouton affiche « Relecture… » et il est désactivé. Ensuite, la ligne prend son
+     nouvel état. Si l'échec persiste, la barre noire « Toujours illisible » s'affiche ;
+   - tests : une alerte en erreur relue avec succès, un échec qui persiste, aucun doublon après deux relectures ;
+   - la PR cite R-1.
+
+Application : `POST /api/searches/{id}/reread` appelle `reparse(search_id=…)`, la relecture de `jobbot reparse`
+limitée à une alerte. Une alerte déjà lue répond 409. Une lecture par l'IA (site lu par l'IA) est comptée comme
+une lecture d'alerte de la collecte (`purpose="alert"`) : elle reste dans le plafond de la plateforme, hors des
+limites de la formule.
