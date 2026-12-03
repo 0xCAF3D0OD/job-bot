@@ -833,8 +833,6 @@ const list = ref<HTMLElement | null>(null);
         data-test="choose-detail"
         scene="choisis-rendez-vous"
         title="Choisis un rendez-vous"
-        pill="Préparation et feuille ORP s’affichent ici"
-        pill-icon="arrow-left"
         :width="340"
         :desktop-width="340"
       />
