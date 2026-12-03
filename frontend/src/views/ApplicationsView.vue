@@ -756,8 +756,6 @@ const LOADING_DESK: LoadingRow[] = [
           data-test="choose-detail"
           scene="choisis-candidature"
           title="Choisis une candidature"
-          pill="Suivi, relances et documents s’affichent ici"
-          pill-icon="arrow-left"
           :width="340"
           :desktop-width="340"
         />
@@ -990,7 +988,7 @@ const LOADING_DESK: LoadingRow[] = [
             scene="envoyees-vide"
             :width="161"
             :desktop-width="248"
-            title="Pas encore de candidature envoyée"
+            title="Aucune candidature envoyée"
             :pill="orp?.target ? `Objectif ORP ${ofMonth(orp.month)} : ${plural(orp.target, 'candidature', 'candidatures')}` : undefined"
             pill-icon="target"
             data-test="applications-none-yet"

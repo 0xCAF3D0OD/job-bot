@@ -538,7 +538,7 @@ describe("Envoyées (maquette Envoyees, 7.11.2026)", () => {
     mockApi(() => month({ count: 0, target: 10 }), []);
     const { wrapper } = await mountView();
     const empty = wrapper.find("[data-test=applications-none-yet]");
-    expect(empty.find("h2").text()).toBe("Pas encore de candidature envoyée");
+    expect(empty.find("h2").text()).toBe("Aucune candidature envoyée");
     expect(empty.find("[data-test=empty-pill]").text()).toMatch(/^Objectif ORP d.+ : 10 candidatures$/);
     expect(empty.text()).toContain("Voir les offres à préparer");
     expect(wrapper.find("[data-test=goal]").exists()).toBe(false);
@@ -733,7 +733,8 @@ describe("Envoyées (maquette Envoyees, 7.11.2026)", () => {
     expect(wrapper.find("[data-test=sent-detail]").exists()).toBe(false);
     const choose = wrapper.get("[data-test=choose-detail]");
     expect(choose.get("h2").text()).toBe("Choisis une candidature");
-    expect(choose.get("[data-test=empty-pill]").text()).toBe("Suivi, relances et documents s’affichent ici");
+    // Le titre seul (paquet du 2.12, version 3) : plus de pastille sous « Choisis une candidature ».
+    expect(choose.find("[data-test=empty-pill]").exists()).toBe(false);
     await router.push({ query: { candidature: "12" } });
     await flushPromises();
     expect(wrapper.find("[data-test=sent-detail]").exists()).toBe(true);
