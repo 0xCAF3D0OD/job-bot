@@ -276,6 +276,9 @@ export const PAGES = {
   assistant: ["components/AssistantPanel.vue"],
   // La barre « Ton compte a changé dans un autre onglet » (bug 7), chargée à part quand elle s'affiche.
   "compte-change": ["components/AccountChangedBar.vue"],
+  // La page d'attente d'une entrée de menu sans écran, chargée à part (allègement du 3.12) : aucune entrée n'en a
+  // besoin aujourd'hui.
+  attente: ["views/PlaceholderView.vue"],
   "suivi-assistant": ["views/JobsView.vue", "views/ApplicationsView.vue", "components/AssistantPanel.vue"],
   // Le formulaire d'entretien chargé à la demande (audit du 17.11) : Suivi avec le formulaire ouvert garde les limites
   // de Suivi, ouvrir le formulaire ne coûte jamais plus qu'avant.
