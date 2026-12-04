@@ -21,6 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from jobbot import accounts, first_steps
+from jobbot.api.deps import get_runtime
 from jobbot.api.routes.orp import _default_month
 from jobbot.auth.service import Throttle
 from jobbot.core.orp import due_date
@@ -41,11 +42,6 @@ throttle = Throttle()
 APPLICATIONS_LIMIT = 50
 DESCRIPTION_LIMIT = 8_000
 NO_STORE = "no-store"
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 def _ready(runtime: Runtime) -> None:
@@ -89,7 +85,7 @@ async def _tester(runtime: Runtime) -> bool:
 
 @router.get("", operation_id="getemallLink")
 async def link_state(request: Request) -> GetemallLinkState:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker() as session:
         link = await service.current_link(session)
     active = link is not None and link.revoked_at is None
@@ -115,7 +111,7 @@ async def link_state(request: Request) -> GetemallLinkState:
 async def authorize(
     request: Request, body: GetemallAuthorizeIn, response: Response
 ) -> GetemallAuthorizeOut:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     _ready(runtime)
     # Comparée à la liste de la configuration, jamais reprise de la requête sans cela.
     if body.redirect_uri not in runtime.settings.getemall_redirect_uris:
@@ -155,7 +151,7 @@ class GetemallRefuseIn(BaseModel):
 async def refuse(request: Request, body: GetemallRefuseIn) -> GetemallAuthorizeOut:
     """« Refuser » : retour vers Get'emAll avec `error=access_denied` (RFC 6749 §4.1.2.1).
     L'adresse est comparée à la liste, comme pour « Autoriser » : pas de redirection ouverte."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     _ready(runtime)
     if body.redirect_uri not in runtime.settings.getemall_redirect_uris:
         log.warning("getemall_redirect_refused", account=accounts.current())
@@ -169,7 +165,7 @@ async def refuse(request: Request, body: GetemallRefuseIn) -> GetemallAuthorizeO
 @router.delete("", operation_id="revokeGetemall", status_code=status.HTTP_204_NO_CONTENT)
 async def revoke(request: Request) -> None:
     """« Retirer » dans les Réglages (Connexions) : Get'emAll ne lit plus rien."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         revoked = await service.revoke(session)
     if revoked:
         log.info("getemall_revoked", account=accounts.current(), by="account")
@@ -187,7 +183,7 @@ class GetemallShare(BaseModel):
 async def share_orp(request: Request, body: GetemallShare) -> GetemallLinkState:
     """« Partager mes recherches ORP » : pris en compte à la lecture suivante, sans nouvelle
     autorisation. Le cocher ici vaut consentement, comme la case de la page « Autoriser »."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         link = await service.current_link(session)
         if link is None or link.revoked_at is not None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "aucune application reliée")
@@ -227,7 +223,7 @@ class GetemallExchangeOut(BaseModel):
 async def exchange(
     request: Request, body: GetemallExchangeIn, response: Response
 ) -> GetemallExchangeOut:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     _ready(runtime)
     ip = request.client.host if request.client else "inconnue"
     key = f"getemall:{ip}"
@@ -315,7 +311,7 @@ async def _link(request: Request, session: AsyncSession) -> PartnerLink:
 @router.get("/suivi", operation_id="getemallFollowUp", response_model_exclude_unset=True)
 async def follow_up(request: Request, response: Response) -> GetemallFollowUp:
     response.headers["Cache-Control"] = NO_STORE
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         link = await _link(request, session)
         done = await first_steps.reached(session)
         steps = len(first_steps.STEPS)
@@ -361,7 +357,7 @@ async def application_offer(
     request: Request, application_id: int, response: Response
 ) -> GetemallOffer:
     response.headers["Cache-Control"] = NO_STORE
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         await _link(request, session)
         application = await session.get(Application, application_id)
         if application is None:
@@ -389,7 +385,7 @@ async def application_offer(
 @router.delete("/lien", operation_id="getemallUnlink", status_code=status.HTTP_204_NO_CONTENT)
 async def unlink(request: Request) -> None:
     """« Supprimer mes données » dans Get'emAll : la liaison est retirée aussi chez jobA1."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await _link(request, session)
         await service.revoke(session)
     log.info("getemall_revoked", account=accounts.current(), by="partner")

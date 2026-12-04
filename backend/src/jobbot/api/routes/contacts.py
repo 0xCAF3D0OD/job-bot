@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import ColumnElement, or_, select
 
+from jobbot.api.deps import get_runtime
 from jobbot.contacts import message, service
 from jobbot.db.models import Application, ApplicationStatus, Contact, Offer
 from jobbot.followups.remind import remind_on
@@ -16,11 +17,6 @@ router = APIRouter(prefix="/api", tags=["contacts"])
 
 Role = Literal["recruiter", "manager", "team", "alumni", "other"]
 Channel = Literal["linkedin_invite", "linkedin_message", "email", "phone", "in_person", "other"]
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 class ContactOut(BaseModel):
@@ -85,7 +81,7 @@ async def _page(
 
 @router.get("/offers/{offer_id}/contacts", operation_id="getOfferContacts")
 async def offer_contacts(request: Request, offer_id: int) -> ContactsPage:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker() as session:
         offer = await session.get(Offer, offer_id)
         if offer is None:
@@ -105,7 +101,7 @@ async def offer_contacts(request: Request, offer_id: int) -> ContactsPage:
 
 @router.get("/applications/{application_id}/contacts", operation_id="getApplicationContacts")
 async def application_contacts(request: Request, application_id: int) -> ContactsPage:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker() as session:
         application = await session.get(Application, application_id)
         if application is None:
@@ -125,7 +121,7 @@ async def application_contacts(request: Request, application_id: int) -> Contact
 async def add_contact(request: Request, body: ContactIn) -> ContactOut:
     if body.offer_id is None and body.application_id is None:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "offre ou candidature requise")
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         application_id = body.application_id
         offer_id = body.offer_id
         # Rattachement vérifié : un identifiant inconnu ou un couple incohérent est refusé.
@@ -165,7 +161,7 @@ async def add_contact(request: Request, body: ContactIn) -> ContactOut:
 
 @router.put("/contacts/{contact_id}", operation_id="updateContact")
 async def update_contact(request: Request, contact_id: int, body: ContactIn) -> ContactOut:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         contact = await session.get(Contact, contact_id)
         if contact is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "contact introuvable")
@@ -179,7 +175,7 @@ async def update_contact(request: Request, contact_id: int, body: ContactIn) -> 
     "/contacts/{contact_id}", operation_id="deleteContact", status_code=status.HTTP_204_NO_CONTENT
 )
 async def delete_contact(request: Request, contact_id: int) -> None:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         contact = await session.get(Contact, contact_id)
         if contact is not None:
             await session.delete(contact)
@@ -207,7 +203,7 @@ async def draft_message(request: Request, body: MessageIn) -> MessageOut:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "offre ou candidature requise")
     try:
         result = await message.draft(
-            _runtime(request),
+            get_runtime(request),
             offer_id=body.offer_id,
             application_id=body.application_id,
             role=body.role,

@@ -7,15 +7,10 @@ from pydantic import BaseModel, Field
 
 from jobbot import welcome
 from jobbot.alerts import service as alerts_service
+from jobbot.api.deps import get_runtime
 from jobbot.collect import public_search
-from jobbot.runtime import Runtime
 
 router = APIRouter(prefix="/api/welcome", tags=["welcome"])
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 Goal = Literal["job", "orp", "news"]
@@ -80,13 +75,13 @@ def _out(value: dict[str, object]) -> WelcomeOut:
 
 @router.get("", operation_id="getWelcome")
 async def get_welcome(request: Request) -> WelcomeOut:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         return _out(await welcome.state(session))
 
 
 @router.put("", operation_id="saveWelcome")
 async def save_welcome(request: Request, body: WelcomeIn) -> WelcomeOut:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker.begin() as session:
         changes = body.model_dump(exclude_none=True)
         if "alert_step" in body.model_fields_set and body.alert_step is None:

@@ -15,6 +15,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from jobbot import accounts
+from jobbot.api.deps import get_runtime
 from jobbot.api.routes.contacts import ContactOut
 from jobbot.api.routes.interviews import InterviewOut, PlannedOut, Round
 from jobbot.api.routes.orp import mark_changed
@@ -41,18 +42,12 @@ from jobbot.letters.contact_guess import guess_contact
 from jobbot.letters.document import Identity as LetterIdentity
 from jobbot.letters.service import IDENTITY_KEYS, current_draft, load_identity
 from jobbot.log import get_logger
-from jobbot.runtime import Runtime
 from jobbot.scoring.service import SET_ASIDE, score_if_unscored
 
 router = APIRouter(prefix="/api", tags=["applications"])
 log = get_logger(__name__)
 
 ShortText = Annotated[str, Field(max_length=300)]
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 def _clean(value: str | None) -> str | None:
@@ -77,7 +72,7 @@ class OfferStatusOut(BaseModel):
 
 @router.patch("/offers/{offer_id}/status", operation_id="setOfferStatus")
 async def set_offer_status(request: Request, offer_id: int, body: OfferStatusIn) -> OfferStatusOut:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         offer = await session.get(Offer, offer_id)
         if offer is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
@@ -93,7 +88,7 @@ async def set_offer_status(request: Request, offer_id: int, body: OfferStatusIn)
         offer.status = body.status
     # Offre écartée que la personne garde ou prépare : sa note part maintenant (A2).
     if recovered:
-        await score_if_unscored(_runtime(request), offer_id)
+        await score_if_unscored(get_runtime(request), offer_id)
     return OfferStatusOut(id=offer_id, status=OfferStatus(body.status))
 
 
@@ -114,7 +109,7 @@ async def discard_offers(request: Request, body: OffersDiscardIn) -> OffersDisca
     seule, donc la même date de mise à l'écart (`_stamp_set_aside`) ; une offre déjà écartée garde
     sa date. Rien n'est écrit pour une offre qui a une candidature."""
     wanted = list(dict.fromkeys(body.ids))
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         offers = (await session.scalars(select(Offer).where(Offer.id.in_(wanted)))).all()
         applied = set(
             await session.scalars(
@@ -153,7 +148,7 @@ class OfferExpiryOut(BaseModel):
 async def set_offer_expiry(request: Request, offer_id: int, body: OfferExpiryIn) -> OfferExpiryOut:
     """« Signaler comme expirée » ou « Pas expirée » (docs/11 §1) : le choix de Kevin passe
     avant la détection automatique, dans les deux sens."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         offer = await session.get(Offer, offer_id)
         if offer is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
@@ -192,7 +187,7 @@ async def set_offer_address(
 ) -> OfferAddressOut:
     """Adresse corrigée ou saisie par Kevin : prioritaire sur toute source automatique."""
     address = "\n".join(line.strip() for line in (body.address or "").splitlines() if line.strip())
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         offer = await session.get(Offer, offer_id)
         if offer is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
@@ -354,7 +349,7 @@ def _first_url(*urls: str | None) -> str | None:
 @router.get("/offers/{offer_id}/application-prefill", operation_id="getApplicationPrefill")
 async def get_application_prefill(request: Request, offer_id: int) -> ApplicationPrefill:
     """Valeurs proposées pour « Marquer comme envoyée »."""
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         offer = await session.get(Offer, offer_id)
         letter = await current_draft(session, offer_id)
         first_link = await session.scalar(
@@ -392,7 +387,7 @@ async def list_applications(
         query = query.where(Application.orp_month == month)
     if offer is not None:
         query = query.where(Application.offer_id == offer)
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         applications = list(await session.scalars(query))
         interviews: dict[int, list[InterviewOut]] = {}
         planned: dict[int, list[PlannedOut]] = {}
@@ -462,7 +457,7 @@ async def get_applications_summary(
     month: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}$")] = None,
 ) -> MonthSummary:
     month = month or followups.local_today().strftime("%Y-%m")
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         count = await session.scalar(
             select(func.count()).select_from(Application).where(Application.orp_month == month)
         )
@@ -479,7 +474,7 @@ async def get_applications_summary(
     responses={409: {"description": "Candidature déjà enregistrée pour cette offre"}},
 )
 async def create_application(request: Request, body: ApplicationIn) -> ApplicationOut:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         if body.offer_id is not None:
             offer = await session.get(Offer, body.offer_id)
             if offer is None:
@@ -519,7 +514,7 @@ async def create_application(request: Request, body: ApplicationIn) -> Applicati
 async def update_application(
     request: Request, application_id: int, body: ApplicationUpdate
 ) -> ApplicationOut:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         application = await session.get(Application, application_id)
         if application is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
@@ -554,7 +549,7 @@ async def update_application(
 )
 async def delete_application(request: Request, application_id: int) -> None:
     """Annule une candidature enregistrée par erreur ; l'offre revient « en préparation »."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         application = await session.get(Application, application_id)
         if application is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
@@ -586,7 +581,7 @@ async def declare_in_job_room(
     status_code=status.HTTP_204_NO_CONTENT,
 )
 async def mark_declared(request: Request, application_id: int) -> None:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await declare_in_job_room(session, application_id, True)
 
 
@@ -596,7 +591,7 @@ async def mark_declared(request: Request, application_id: int) -> None:
     status_code=status.HTTP_204_NO_CONTENT,
 )
 async def unmark_declared(request: Request, application_id: int) -> None:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await declare_in_job_room(session, application_id, False)
 
 
@@ -664,7 +659,7 @@ class Identity(BaseModel):
 
 @router.get("/identity", operation_id="getIdentity")
 async def get_identity(request: Request) -> Identity:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         identity = await load_identity(session)
         email_status = await address.status(session)
     return _identity_out(identity, email_status)
@@ -683,7 +678,7 @@ async def put_identity(request: Request, body: Identity, tasks: BackgroundTasks)
     des formulaires de candidature s'enregistre seule, PR 44), un champ `null` est vidé. Une
     adresse e-mail changée perd sa confirmation (décision du 1.12.2026) : rien ne lui est
     envoyé tant que la personne ne touche pas « Envoyer le lien »."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker.begin() as session:
         before = await address.profile_address(session)
         for field, key in IDENTITY_KEYS.items():
@@ -720,7 +715,7 @@ async def send_email_confirmation(request: Request, tasks: BackgroundTasks) -> N
     """Envoie le lien « Confirme ton adresse » à l'adresse des Coordonnées. Si l'envoi ne peut
     pas se faire (boîte d'envoi pas encore configurée), la réponse est la même et le journal le
     dit, sans l'adresse."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     account = accounts.current()
     async with runtime.sessionmaker() as session:
         current = await address.status(session)
@@ -740,7 +735,7 @@ async def send_email_confirmation(request: Request, tasks: BackgroundTasks) -> N
 async def guess_identity(request: Request, document_id: int) -> Identity:
     """Les coordonnées repérées en tête du CV, sur le serveur et sans IA (test du 10 novembre) :
     une proposition à vérifier, rien n'est enregistré. Le document est celui du compte (§2)."""
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         document = await session.get(Document, document_id)
     if document is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "document introuvable")
@@ -761,7 +756,7 @@ class AvatarChoice(BaseModel):
 
 @router.get("/profile-image", operation_id="getProfileImage")
 async def get_profile_image(request: Request) -> AvatarChoice:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         value = await session.scalar(select(Setting.value).where(Setting.key == AVATAR_KEY))
     return AvatarChoice(avatar=value if isinstance(value, int) and 1 <= value <= 8 else None)
 
@@ -769,7 +764,7 @@ async def get_profile_image(request: Request) -> AvatarChoice:
 @router.put("/profile-image", operation_id="saveProfileImage")
 async def put_profile_image(request: Request, body: AvatarChoice) -> AvatarChoice:
     value = body.avatar
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await session.execute(
             insert(Setting)
             .values(key=AVATAR_KEY, value=value)
@@ -799,7 +794,7 @@ async def draft_follow_up(
     request: Request, application_id: int, rewrite: bool = False
 ) -> FollowUpDraftOut:
     """Le message gardé, ou un nouveau (gardé à son tour) ; `rewrite` : « Réécrire »."""
-    result = await followups.draft(_runtime(request), application_id, rewrite=rewrite)
+    result = await followups.draft(get_runtime(request), application_id, rewrite=rewrite)
     if result is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
     return FollowUpDraftOut(
@@ -823,7 +818,7 @@ async def keep_follow_up(
     request: Request, application_id: int, body: FollowUpDraftIn
 ) -> FollowUpDraftIn:
     """« Modifier le message » : la version de la personne remplace celle qui est gardée."""
-    if not await followups.keep(_runtime(request), application_id, body.subject, body.text):
+    if not await followups.keep(get_runtime(request), application_id, body.subject, body.text):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
     return body
 
@@ -838,7 +833,7 @@ async def set_follow_up_date(
     request: Request, application_id: int, body: FollowUpDateIn
 ) -> ApplicationOut:
     """Le jour où relancer (docs/124 §G) : entre 5 et 30 jours après l'envoi."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         application = await session.get(Application, application_id)
         if application is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
@@ -859,7 +854,7 @@ async def set_follow_up_date(
 
 @router.post("/applications/{application_id}/follow-up", operation_id="markFollowedUp")
 async def mark_followed_up(request: Request, application_id: int) -> ApplicationOut:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         application = await session.get(Application, application_id)
         if application is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")

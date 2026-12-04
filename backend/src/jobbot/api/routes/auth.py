@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func
 
 from jobbot import accounts, welcome
+from jobbot.api.deps import get_runtime
 from jobbot.auth import address, forgot, links, passwords, service, signup, tabs
 from jobbot.auth.middleware import cookie_token, session_cookie
 from jobbot.db.models import User
@@ -29,11 +30,6 @@ forgot_login_limit = service.Window(limit=3, period_s=3600)
 forgot_ip_limit = service.Window(limit=10, period_s=3600)
 # Empreinte de référence : un identifiant inconnu coûte le même temps qu'un mot de passe faux.
 _DUMMY_HASH = passwords.hash_password("identifiant-inconnu")
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 def _headers(request: Request) -> dict[str, str]:
@@ -82,7 +78,7 @@ class LoginIn(BaseModel):
 
 @router.get("/me", operation_id="getMe")
 async def me(request: Request) -> Me:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker() as session:
         # Le compte créé d'office (docs/65) n'a pas de mot de passe : il reste à configurer.
         configured = await accounts.has_password(session)
@@ -138,7 +134,7 @@ async def me(request: Request) -> Me:
     },
 )
 async def login(request: Request, body: LoginIn, response: Response) -> None:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     ip = request.client.host if request.client else "inconnue"
     username = body.username.strip()
     keys = (f"ip:{ip}", f"ip-user:{ip}:{username.casefold()}")
@@ -194,7 +190,7 @@ async def login(request: Request, body: LoginIn, response: Response) -> None:
 
 @router.post("/logout", operation_id="logout", status_code=status.HTTP_204_NO_CONTENT)
 async def logout(request: Request, response: Response) -> None:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await service.end_session(session, cookie_token(_headers(request)))
     response.headers["set-cookie"] = session_cookie("", _headers(request), clear=True)
 
@@ -210,7 +206,7 @@ async def logout_all(request: Request, response: Response) -> None:
     found = _current(request)
     if found is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "connexion requise")
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await service.end_all_sessions(session, found.user_id)
     response.headers["set-cookie"] = session_cookie("", _headers(request), clear=True)
 
@@ -260,7 +256,7 @@ async def _owner(runtime: Runtime) -> int:
     responses={404: {"description": "Lien inconnu"}, 410: {"description": "Utilisé ou expiré"}},
 )
 async def get_link(request: Request, token: str) -> LinkOut:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     # Le lien a été créé par l'exploitant : il se lit et sert en son nom (migration 0054).
     with accounts.use(await _owner(runtime)):
         async with runtime.sessionmaker() as session:
@@ -287,7 +283,7 @@ async def get_link(request: Request, token: str) -> LinkOut:
 )
 async def use_link(request: Request, token: str, body: LinkUse, response: Response) -> None:
     """Crée le compte ou change le mot de passe, puis ouvre la session."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     owner = await _owner(runtime)
     with accounts.use(owner):
         async with runtime.sessionmaker() as session:
@@ -333,7 +329,7 @@ async def forgot_password(request: Request, body: ForgotIn, tasks: BackgroundTas
     """Toujours la même réponse, que le compte existe ou non, qu'il ait une adresse confirmée
     ou non, et même au-delà de la limite de demandes (rien ne part alors). Le lien se crée et
     part après la réponse, pour que sa durée ne trahisse rien."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     settings = runtime.settings
     if settings.demo or not settings.auth_enabled:
         return
@@ -358,7 +354,7 @@ async def confirm_email(request: Request, token: str) -> None:
     dans un autre navigateur. Il ne sert qu'à confirmer l'adresse, jamais à choisir un mot de
     passe ni à ouvrir une session."""
     try:
-        await address.confirm(_runtime(request), token)
+        await address.confirm(get_runtime(request), token)
     except links.LinkError as exc:
         raise _link_error(exc) from None
 
@@ -384,7 +380,7 @@ class SignupIn(BaseModel):
 
 @router.get("/signup", operation_id="getSignup")
 async def get_signup(request: Request) -> SignupStatus:
-    return SignupStatus(open=await signup.is_open(_runtime(request)))
+    return SignupStatus(open=await signup.is_open(get_runtime(request)))
 
 
 @router.post(
@@ -400,7 +396,7 @@ async def get_signup(request: Request) -> SignupStatus:
 async def request_signup(request: Request, body: SignupIn) -> None:
     """Crée le compte en attente ; l'exploitant reçoit une alerte. Rien n'est envoyé à la
     personne : elle revient se connecter une fois acceptée."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     ip = request.client.host if request.client else "inconnue"
     wait = signup_limit.take(f"ip:{ip}")
     if wait:

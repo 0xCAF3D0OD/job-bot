@@ -15,6 +15,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from jobbot import accounts
+from jobbot.api.deps import get_runtime
 from jobbot.core.extract import (
     CONTENT_TYPES,
     MAX_SIZE,
@@ -124,17 +125,12 @@ class ChunkOut(ChunkIn):
     origin: str | None = None
 
 
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
-
-
 # --- Documents ------------------------------------------------------------------------
 
 
 @router.get("/documents", operation_id="listDocuments")
 async def list_documents(request: Request) -> list[DocumentOut]:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         documents = list(
             await session.scalars(select(Document).order_by(Document.uploaded_at.desc()))
         )
@@ -171,7 +167,7 @@ async def upload_document(
     """`replaces` : « Remplacer ton CV ? » (bug 8). Le nouveau CV est lu tout de suite ; l'ancien
     n'est effacé qu'après cette lecture réussie (`profile/replace.py`). Un nouveau CV sans texte
     lisible est refusé et rien ne change."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     data = await file.read(MAX_SIZE + 1)
     filename = (file.filename or "document").rsplit("/", 1)[-1][:200]
     try:
@@ -264,7 +260,7 @@ async def _get_document(runtime: Runtime, document_id: int) -> Document:
 
 @router.get("/documents/{document_id}/text", operation_id="getDocumentText")
 async def get_document_text(request: Request, document_id: int) -> DocumentText:
-    document = await _get_document(_runtime(request), document_id)
+    document = await _get_document(get_runtime(request), document_id)
     return DocumentText(
         id=document.id,
         text_status=TextStatus(document.text_status),
@@ -279,7 +275,7 @@ async def get_document_text(request: Request, document_id: int) -> DocumentText:
     responses={200: {"content": {"application/octet-stream": {}}}},
 )
 async def get_document_file(request: Request, document_id: int) -> Response:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     document = await _get_document(runtime, document_id)
     doc_type = DocumentType(document.doc_type)
     # Un PDF s'affiche ; un texte déposé se télécharge, sans jamais être pris pour une page
@@ -299,7 +295,7 @@ async def get_document_file(request: Request, document_id: int) -> Response:
 )
 async def delete_document(request: Request, document_id: int) -> None:
     """Supprime le fichier et son texte ; les blocs créés à partir de lui sont gardés."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker.begin() as session:
         document = await session.get(Document, document_id)
         if document is None:
@@ -327,7 +323,9 @@ async def _propose(
 ) -> tuple[list[ChunkProposal], str]:
     """L'IA lit le document : les blocs proposés, et la réponse brute (pour `understood`)."""
     try:
-        found, text = await reading.propose(_runtime(request), document_id, understand=understand)
+        found, text = await reading.propose(
+            get_runtime(request), document_id, understand=understand
+        )
     except reading.ReadingFailed as exc:
         raise HTTPException(exc.status_code, exc.message) from None
     return [ChunkProposal(**p.model_dump()) for p in found], text
@@ -357,7 +355,7 @@ async def propose_chunks(request: Request, document_id: int) -> list[ChunkPropos
 async def start_reading(request: Request, document_id: int) -> DocumentOut:
     """« Relire mon CV » (PR 21) : la lecture part sur le serveur et continue quand on quitte la
     page ; la cloche prévient à la fin. Le document est relu sous la RLS du compte (C-5)."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker.begin() as session:
         document = await session.get(Document, document_id)
         if document is None:
@@ -377,7 +375,7 @@ async def start_reading(request: Request, document_id: int) -> DocumentOut:
 @router.get("/documents/{document_id}/read", operation_id="getCvReading")
 async def get_reading(request: Request, document_id: int) -> list[ChunkProposal]:
     """Les éléments trouvés par la dernière lecture, à choisir (« Choisir les éléments »)."""
-    document = await _get_document(_runtime(request), document_id)
+    document = await _get_document(get_runtime(request), document_id)
     result = document.read_result if isinstance(document.read_result, list) else []
     return [ChunkProposal.model_validate(item) for item in result]
 
@@ -389,7 +387,7 @@ async def get_reading(request: Request, document_id: int) -> list[ChunkProposal]
 )
 async def clear_reading(request: Request, document_id: int) -> None:
     """Les éléments choisis (ou écartés) : la liste proposée n'est plus gardée."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         document = await session.get(Document, document_id)
         if document is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "document introuvable")
@@ -433,7 +431,7 @@ async def _check_document(runtime: Runtime, document_id: int | None) -> None:
 
 @router.get("/profile-chunks", operation_id="listProfileChunks")
 async def list_chunks(request: Request) -> list[ChunkOut]:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         rows = await session.scalars(
             select(ProfileChunk).order_by(ProfileChunk.kind, ProfileChunk.created_at)
         )
@@ -444,7 +442,7 @@ async def list_chunks(request: Request) -> list[ChunkOut]:
     "/profile-chunks", operation_id="createProfileChunk", status_code=status.HTTP_201_CREATED
 )
 async def create_chunk(request: Request, body: ChunkIn) -> ChunkOut:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     await _check_document(runtime, body.document_id)
     async with runtime.sessionmaker.begin() as session:
         was_empty = body.active and not await session.scalar(
@@ -464,7 +462,7 @@ async def create_chunk(request: Request, body: ChunkIn) -> ChunkOut:
 
 @router.put("/profile-chunks/{chunk_id}", operation_id="updateProfileChunk")
 async def update_chunk(request: Request, chunk_id: int, body: ChunkIn) -> ChunkOut:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     await _check_document(runtime, body.document_id)
     async with runtime.sessionmaker.begin() as session:
         chunk = await session.get(ProfileChunk, chunk_id)
@@ -483,7 +481,7 @@ async def update_chunk(request: Request, chunk_id: int, body: ChunkIn) -> ChunkO
     status_code=status.HTTP_204_NO_CONTENT,
 )
 async def delete_chunk(request: Request, chunk_id: int) -> None:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         chunk = await session.get(ProfileChunk, chunk_id)
         if chunk is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "bloc introuvable")

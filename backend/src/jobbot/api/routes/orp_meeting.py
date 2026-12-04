@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from jobbot.api.deps import get_runtime
 from jobbot.db.models import OrpMeeting
 from jobbot.orp import identity, redaction
 from jobbot.orp import meeting as service
@@ -17,11 +18,6 @@ from jobbot.orp.sheet import sheet_pdf
 from jobbot.runtime import Runtime
 
 router = APIRouter(prefix="/api/orp-meeting", tags=["orp"])
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 class MeetingIn(BaseModel):
@@ -195,13 +191,13 @@ async def _page(runtime: Runtime) -> MeetingPage:
 
 @router.get("", operation_id="getOrpMeeting")
 async def get_orp_meeting(request: Request) -> MeetingPage:
-    return await _page(_runtime(request))
+    return await _page(get_runtime(request))
 
 
 @router.put("", operation_id="saveOrpMeeting")
 async def save_orp_meeting(request: Request, body: MeetingIn) -> MeetingPage:
     """La date du prochain rendez-vous (créé s'il n'y en a pas)."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker.begin() as session:
         found = await service.next_meeting(session, datetime.now(UTC))
         if found is None:
@@ -215,7 +211,7 @@ async def save_orp_meeting(request: Request, body: MeetingIn) -> MeetingPage:
 
 @router.delete("", operation_id="deleteOrpMeeting")
 async def delete_orp_meeting(request: Request) -> MeetingPage:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker.begin() as session:
         found = await service.next_meeting(session, datetime.now(UTC))
         if found is not None:
@@ -229,7 +225,7 @@ async def delete_orp_meeting(request: Request) -> MeetingPage:
     responses={409: {"description": "Pas de rendez-vous prévu"}},
 )
 async def save_orp_meeting_questions(request: Request, body: QuestionsIn) -> MeetingPage:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker.begin() as session:
         found = await service.next_meeting(session, datetime.now(UTC))
         if found is None:
@@ -254,7 +250,7 @@ async def save_orp_meeting_questions(request: Request, body: QuestionsIn) -> Mee
 
 @router.get("/nom", operation_id="getOrpSheetIdentity")
 async def get_orp_sheet_identity(request: Request) -> SheetIdentityOut:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         found = await identity.load(session)
     return SheetIdentityOut(**found.__dict__)
 
@@ -262,7 +258,7 @@ async def get_orp_sheet_identity(request: Request) -> SheetIdentityOut:
 @router.put("/nom", operation_id="saveOrpSheetIdentity")
 async def save_orp_sheet_identity(request: Request, body: SheetIdentityIn) -> SheetIdentityOut:
     """Ton nom, ton conseiller, ton office régional, gardés dans ton compte (§70)."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     values = {field: getattr(body, field) for field in body.model_fields_set}
     async with runtime.sessionmaker.begin() as session:
         await identity.save(session, values)
@@ -280,7 +276,7 @@ async def save_orp_sheet_identity(request: Request, body: SheetIdentityIn) -> Sh
 async def get_orp_meeting_sheet(request: Request, name: str | None = None) -> Response:
     """La feuille sur une page A4 ; ton nom, ton conseiller et ton office régional s'ils sont
     enregistrés (« Ton nom sur la feuille », §70). `name` remplace le nom enregistré."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker() as session:
         prep = await service.prepare(session)
         found = await service.next_meeting(session, datetime.now(UTC))
@@ -312,7 +308,7 @@ async def save_orp_meeting_outcome(
 ) -> MeetingPage:
     """Ce qui a été convenu : l'objectif, les formations accordées et le rendez-vous suivant
     sont mis à jour en même temps."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker.begin() as session:
         found = await session.get(OrpMeeting, meeting_id)
         if found is None:
@@ -340,7 +336,7 @@ async def save_orp_meeting_outcome(
 )
 async def write_orp_meeting_sheet(request: Request) -> MeetingPage:
     """La feuille rédigée par l'IA (moins de 0,05 $), gardée avec le rendez-vous."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     try:
         await redaction.write(runtime)
     except redaction.RedactionUnavailable as exc:

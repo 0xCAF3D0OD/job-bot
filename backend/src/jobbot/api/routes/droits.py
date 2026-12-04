@@ -7,20 +7,15 @@ from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.dialects.postgresql import insert
 
+from jobbot.api.deps import get_runtime
 from jobbot.db.models import UsageCount
 from jobbot.droits import regles
 from jobbot.droits import service as droits
 from jobbot.followups.service import local_today
 from jobbot.orp.meeting import next_meeting
 from jobbot.orp.service import load_target, month_counts
-from jobbot.runtime import Runtime
 
 router = APIRouter(prefix="/api/droits", tags=["droits"])
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 class SituationIO(BaseModel):
@@ -123,7 +118,7 @@ async def get_droits(request: Request) -> DroitsOut:
     rules = regles.load()
     today = local_today()
     month = f"{today:%Y-%m}"
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         situation = await droits.load(session)
         counts = await month_counts(session, month)
         target = await load_target(session)
@@ -160,7 +155,7 @@ async def get_droits(request: Request) -> DroitsOut:
 
 @router.get("/situation", operation_id="getDroitsSituation")
 async def get_situation(request: Request) -> SituationIO:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         found = await droits.load(session)
     return SituationIO(**found.__dict__)
 
@@ -168,9 +163,9 @@ async def get_situation(request: Request) -> SituationIO:
 @router.put("/situation", operation_id="saveDroitsSituation")
 async def save_situation(request: Request, body: SituationIO) -> SituationIO:
     """Ta situation, gardée dans ton compte, jamais envoyée à l'IA (§72t). Champ vide : retiré."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await droits.save(session, droits.Situation(**body.model_dump()))
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         found = await droits.load(session)
     return SituationIO(**found.__dict__)
 
@@ -183,7 +178,7 @@ async def count_export(request: Request) -> Response:
     'no-referrer') : la route ne connaît ni le compte ni le contenu, et ne garde ni l'adresse IP
     ni le navigateur (le journal des requêtes n'en a pas, J-1). Le PDF est fait sur l'appareil.
     """
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await session.execute(
             insert(UsageCount)
             .values(day=local_today(), event="export_droits", count=1)

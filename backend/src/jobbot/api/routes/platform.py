@@ -15,6 +15,7 @@ from sqlalchemy import delete, func, select, text, update
 
 from jobbot import accounts, backup, platform
 from jobbot.api.deletions import record_deletion
+from jobbot.api.deps import get_runtime
 from jobbot.api.owner import require_owner
 from jobbot.auth import links, signup, tabs
 from jobbot.auth.service import end_all_sessions
@@ -33,11 +34,6 @@ from jobbot.runtime import Runtime
 
 router = APIRouter(prefix="/api/platform", tags=["platform"])
 log = get_logger(__name__)
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 class AccountOut(BaseModel):
@@ -177,7 +173,7 @@ def _month_start() -> datetime:
 
 @router.get("", operation_id="getPlatform", responses={403: {"description": "Exploitant seul"}})
 async def get_platform(request: Request) -> PlatformOut:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     await require_owner(runtime)
     start = _month_start()
     async with runtime.sessionmaker() as session:
@@ -320,7 +316,7 @@ def _backup(runtime: Runtime, status: dict[str, object]) -> BackupOut:
     responses={403: {"description": "Exploitant seul"}},
 )
 async def create_invitation(request: Request) -> LinkCreated:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     await require_owner(runtime)
     async with runtime.sessionmaker.begin() as session:
         created = await links.create(session, "invite")
@@ -335,7 +331,7 @@ async def create_invitation(request: Request) -> LinkCreated:
     responses={403: {"description": "Exploitant seul"}},
 )
 async def delete_invitation(request: Request, link_id: int) -> None:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     await require_owner(runtime)
     async with runtime.sessionmaker.begin() as session:
         await session.execute(
@@ -367,7 +363,7 @@ async def _other_account(runtime: Runtime, account_id: int, *, pending_ok: bool 
     responses={403: {"description": "Exploitant seul"}, 404: {"description": "Compte"}},
 )
 async def create_reset(request: Request, account_id: int) -> LinkCreated:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     await require_owner(runtime)
     await _other_account(runtime, account_id)
     async with runtime.sessionmaker.begin() as session:
@@ -382,7 +378,7 @@ async def create_reset(request: Request, account_id: int) -> LinkCreated:
     responses={403: {"description": "Exploitant seul"}, 404: {"description": "Compte"}},
 )
 async def update_account(request: Request, account_id: int, body: AccountChange) -> PlatformOut:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     await require_owner(runtime)
     await _other_account(runtime, account_id)
     async with runtime.sessionmaker.begin() as session:
@@ -422,7 +418,7 @@ async def update_account(request: Request, account_id: int, body: AccountChange)
 async def delete_account(request: Request, account_id: int) -> PlatformOut:
     """Le compte et toutes ses données, fichiers compris : rien n'est gardé. Sur une demande
     en attente : la refuser (docs/102)."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     await require_owner(runtime)
     await _other_account(runtime, account_id, pending_ok=True)
     record_deletion(runtime, account_id)
@@ -439,7 +435,7 @@ async def delete_account(request: Request, account_id: int) -> PlatformOut:
     responses={403: {"description": "Exploitant seul"}},
 )
 async def save_platform_settings(request: Request, body: PlatformSettingsIn) -> PlatformOut:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     await require_owner(runtime)
     async with runtime.sessionmaker.begin() as session:
         if body.ai_total_budget_chf is not None:
@@ -462,7 +458,7 @@ class UserTestIn(BaseModel):
 )
 async def set_user_test(request: Request, body: UserTestIn) -> PlatformOut:
     """Le test utilisateurs : ses dates sont gardées jusqu'à sa fin (décision de Kevin)."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     await require_owner(runtime)
     async with runtime.sessionmaker.begin() as session:
         if body.open:
@@ -480,7 +476,7 @@ async def set_user_test(request: Request, body: UserTestIn) -> PlatformOut:
 )
 async def approve_account(request: Request, account_id: int) -> PlatformOut:
     """Accepte une demande de compte (docs/102) : la personne peut se connecter."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     await require_owner(runtime)
     async with runtime.sessionmaker.begin() as session:
         if not await signup.approve(session, account_id):

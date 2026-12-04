@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 
 from jobbot import accounts, welcome
 from jobbot.alerts import service, trades
+from jobbot.api.deps import get_runtime
 from jobbot.collect import public_search
 from jobbot.core.filter import RemotePolicy
 from jobbot.db.models import AlertSearch, AlertSetup, Search, Site
@@ -22,11 +23,6 @@ router = APIRouter(prefix="/api/alert-searches", tags=["alerts"])
 
 Terms = Annotated[str, Field(min_length=1, max_length=120)]
 Place = Annotated[str, Field(max_length=80)]
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 class AlertCell(BaseModel):
@@ -196,7 +192,7 @@ async def _page(runtime: Runtime) -> AlertsPage:
 )
 async def mark_confirmed(request: Request, search_id: int) -> AlertsPage:
     """La personne a ouvert le lien de confirmation : il quitte la liste."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker.begin() as session:
         search = await session.get(Search, search_id)
         if search is None or search.confirm_url is None:
@@ -209,7 +205,7 @@ async def mark_confirmed(request: Request, search_id: int) -> AlertsPage:
 async def update_searches(request: Request) -> AlertsPage:
     """« Mettre à jour » (bug 9) : les recherches proposées suivent de nouveau les postes et les
     lieux, avec la règle d'avant la première alerte. Une alerte déjà créée n'est jamais effacée."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     if not runtime.settings.demo:
         async with runtime.sessionmaker.begin() as session:
             await service.update_searches(session)
@@ -218,14 +214,14 @@ async def update_searches(request: Request) -> AlertsPage:
 
 @router.get("", operation_id="listAlertSearches")
 async def list_alert_searches(request: Request) -> AlertsPage:
-    return await _page(_runtime(request))
+    return await _page(get_runtime(request))
 
 
 @router.post("", operation_id="addAlertSearch", status_code=status.HTTP_201_CREATED)
 async def add_alert_search(request: Request, body: AlertSearchIn) -> AlertsPage:
     terms = " ".join(body.terms.split())
     location = " ".join((body.location or "").split()) or None
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         # La même recherche, retirée plus tôt : elle revient (ses e-mails ne sont plus ignorés).
         removed = await session.scalar(
             select(AlertSearch)
@@ -240,7 +236,7 @@ async def add_alert_search(request: Request, body: AlertSearchIn) -> AlertsPage:
             removed.removed_at, removed.active = None, True
         else:
             session.add(AlertSearch(terms=terms, location=location))
-    return await _page(_runtime(request))
+    return await _page(get_runtime(request))
 
 
 class FollowIn(BaseModel):
@@ -267,7 +263,7 @@ async def follow_search(request: Request, body: FollowIn) -> FollowOut:
     n'est pas doublée. Elle ne crée l'alerte sur aucun site : les sites encore à créer sont rendus,
     calculés à partir des cellules réelles."""
     terms = " ".join(body.terms.split())
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         criteria = await load_criteria(session)
         places = [loc for loc in criteria.locations if not service.is_canton(loc)][:4]
         locations: list[str | None] = list(places) if places else [None]
@@ -315,7 +311,7 @@ async def follow_search(request: Request, body: FollowIn) -> FollowOut:
 async def update_alert_search(
     request: Request, search_id: int, body: AlertSearchUpdate
 ) -> AlertsPage:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         search = await session.get(AlertSearch, search_id)
         if search is None or search.removed_at is not None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "recherche introuvable")
@@ -325,25 +321,25 @@ async def update_alert_search(
             search.location = " ".join(body.location.split()) or None
         if body.active is not None:
             search.active = body.active
-    return await _page(_runtime(request))
+    return await _page(get_runtime(request))
 
 
 @router.delete("/{search_id}", operation_id="deleteAlertSearch")
 async def delete_alert_search(request: Request, search_id: int) -> AlertsPage:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         search = await session.get(AlertSearch, search_id)
         if search is None or search.removed_at is not None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "recherche introuvable")
         # Retirée, pas effacée (Kevin, 17.11) : en pause et hors de la page, la ligne permet
         # d'ignorer les e-mails que le site envoie encore pour elle.
         search.active, search.removed_at = False, datetime.now(UTC)
-    return await _page(_runtime(request))
+    return await _page(get_runtime(request))
 
 
 @router.put("/{search_id}/sites/{site}", operation_id="markAlertCreated")
 async def mark_alert_created(request: Request, search_id: int, site: str) -> AlertsPage:
     """« J'ai créé l'alerte » sur ce site."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         search = await session.get(AlertSearch, search_id)
         if search is None or search.removed_at is not None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "recherche introuvable")
@@ -354,17 +350,17 @@ async def mark_alert_created(request: Request, search_id: int, site: str) -> Ale
     # Le site envoie souvent sa confirmation, parfois ses premières offres, dans les minutes qui
     # suivent : le relevé rapide les lit sans attendre le relevé des 2 heures (docs/144).
     if marked:
-        await site_codes.expect(_runtime(request))
-    return await _page(_runtime(request))
+        await site_codes.expect(get_runtime(request))
+    return await _page(get_runtime(request))
 
 
 @router.delete("/{search_id}/sites/{site}", operation_id="unmarkAlertCreated")
 async def unmark_alert_created(request: Request, search_id: int, site: str) -> AlertsPage:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         setup = await session.get(AlertSetup, (search_id, site))
         if setup is not None:
             await session.delete(setup)
-    return await _page(_runtime(request))
+    return await _page(get_runtime(request))
 
 
 class FirstOffersOut(BaseModel):
@@ -403,7 +399,7 @@ async def get_first_offers(request: Request) -> FirstOffersOut:
     Rattrapage (0.80.1) : un invité qui a fini son accueil avant la 0.80.0 ne l'a jamais eue ;
     elle part à sa première visite de la page Offres ou Alertes, une seule fois.
     """
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     # Coupée (0.82.4) : ni recherche ni carte ; les offres déjà trouvées restent.
     provider = public_search.provider(runtime.settings)
     if provider is None:
@@ -426,7 +422,7 @@ async def get_first_offers(request: Request) -> FirstOffersOut:
 @router.post("/first-offers", operation_id="startFirstOffers", status_code=status.HTTP_202_ACCEPTED)
 async def start_first_offers(request: Request) -> FirstOffersStart:
     """« Chercher sur jobup maintenant » : relance la recherche publique (une fois par heure)."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     result = await public_search.request(runtime)
     async with runtime.sessionmaker() as session:
         current = _first_out(
@@ -448,7 +444,7 @@ class ExpectCodeOut(BaseModel):
 @router.post("/expect-code", operation_id="expectSiteCode", status_code=status.HTTP_202_ACCEPTED)
 async def expect_code(request: Request) -> ExpectCodeOut:
     """« J'attends un code » : la boîte relevée toutes les 15 secondes pendant 5 minutes."""
-    return ExpectCodeOut(queued=await site_codes.expect(_runtime(request)))
+    return ExpectCodeOut(queued=await site_codes.expect(get_runtime(request)))
 
 
 @router.post("/watch-code", operation_id="watchSiteCode", status_code=status.HTTP_202_ACCEPTED)
@@ -456,7 +452,7 @@ async def watch_code(request: Request) -> ExpectCodeOut:
     """L'étape « Recopie le code » attend : relancée chaque minute, page visible, elle prolonge
     son attente de 75 secondes, 10 minutes au plus ; le relevé partagé tourne tant qu'un compte
     attend."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     return ExpectCodeOut(
         queued=await site_codes.expect(runtime, watch=True),
         mailbox_down=await site_codes.guest_box_down(runtime),
@@ -474,7 +470,7 @@ class LastCodeOut(BaseModel):
 @router.get("/codes/last", operation_id="lastSiteCode")
 async def last_code(request: Request, site: str = "jobup") -> LastCodeOut | None:
     """Le dernier code du site pour le compte connecté, ou rien ; ni objet ni texte de l'e-mail."""
-    found = await site_codes.last(_runtime(request), site)
+    found = await site_codes.last(get_runtime(request), site)
     return LastCodeOut(**found.__dict__) if found else None
 
 
@@ -492,12 +488,12 @@ class SiteMessageText(BaseModel):
 @router.get("/messages", operation_id="listSiteMessages")
 async def list_messages(request: Request) -> list[SiteMessageOut]:
     """Les messages des sites des 30 derniers jours (bienvenue, alerte modifiée…)."""
-    return [SiteMessageOut(**m.__dict__) for m in await site_codes.messages(_runtime(request))]
+    return [SiteMessageOut(**m.__dict__) for m in await site_codes.messages(get_runtime(request))]
 
 
 @router.get("/messages/{search_id}", operation_id="getSiteMessage")
 async def get_message(request: Request, search_id: int) -> SiteMessageText:
-    text = await site_codes.message_text(_runtime(request), search_id)
+    text = await site_codes.message_text(get_runtime(request), search_id)
     if text is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "message introuvable")
     return SiteMessageText(text=text)

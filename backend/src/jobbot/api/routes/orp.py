@@ -13,6 +13,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from jobbot.api.deps import get_runtime
 from jobbot.core.orp import (
     LOCAL_TZ,
     ApplicationData,
@@ -26,15 +27,9 @@ from jobbot.core.orp import (
 from jobbot.db.models import Application, OrpMonth, Search, Setting, received_alert
 from jobbot.letters.service import load_identity
 from jobbot.orp.service import load_canton, load_due_day
-from jobbot.runtime import Runtime
 
 router = APIRouter(prefix="/api/orp", tags=["orp"])
 Month = Annotated[str, Path(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")]
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 def _today() -> date:
@@ -168,7 +163,7 @@ async def get_orp_month(
     request: Request,
     month: Annotated[str | None, Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")] = None,
 ) -> OrpMonthOut:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         month = month or await _default_month(session)
         rows = await _rows(session, month)
         record = await session.get(OrpMonth, month)
@@ -246,7 +241,7 @@ async def _touch(session: AsyncSession, month: str, **values: object) -> None:
     responses={200: {"content": {"text/csv": {}}}},
 )
 async def download_orp_csv(request: Request, month: Month) -> Response:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker.begin() as session:
         rows = await _rows(session, month)
         # Démo : rien ne s'enregistre, pas même la date d'export (docs/76 §1).
@@ -264,7 +259,7 @@ async def download_orp_csv(request: Request, month: Month) -> Response:
 )
 async def mark_exported(request: Request, month: Month) -> None:
     """Le PDF passe par l'impression du navigateur : l'interface signale l'export."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await _touch(session, month, exported_at=datetime.now(UTC))
 
 
@@ -292,7 +287,7 @@ async def submit_month(
             )
         # Midi UTC : le jour reste le même en Suisse, été comme hiver.
         submitted_at = datetime.combine(sent_on, time(12), tzinfo=UTC)
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await _touch(session, month, submitted_at=submitted_at, changed_after_submit=False)
 
 
@@ -302,5 +297,5 @@ async def submit_month(
     status_code=status.HTTP_204_NO_CONTENT,
 )
 async def cancel_submission(request: Request, month: Month) -> None:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await _touch(session, month, submitted_at=None, changed_after_submit=False)

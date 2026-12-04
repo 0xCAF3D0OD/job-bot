@@ -24,6 +24,7 @@ from jobbot.agency import (
     load_corrections,
     recent_applications,
 )
+from jobbot.api.deps import get_runtime
 from jobbot.collect.service import reparse
 from jobbot.core.contract import Contract
 from jobbot.core.filter import Criteria, Language, languages_to_check, remote_location
@@ -271,11 +272,6 @@ class CollectResponse(BaseModel):
     result: Literal["queued", "already_queued"]
 
 
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
-
-
 async def _links(runtime: Runtime, offer_ids: list[int]) -> dict[int, list[OfferLinkOut]]:
     """Liens de chaque offre, avec ceux de ses doublons (docs/30 §3), sans répétition."""
     links: dict[int, list[OfferLinkOut]] = {i: [] for i in offer_ids}
@@ -470,7 +466,7 @@ async def list_searches(
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> SearchPage:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     # Un e-mail qui ne vient d'aucun site n'est pas une alerte : rien à montrer.
     query = select(Search).where(Search.kind.is_distinct_from(IGNORED_KIND))
     if source is not None:
@@ -500,7 +496,7 @@ async def reread_search(request: Request, search_id: int) -> SearchOut:
     relit une alerte « Pas pu être lu » avec la relecture de `jobbot reparse`. Sans doublon, sans
     effet si on la relance, hors de la limite de la personne (lecture d'alerte, comme la
     collecte). Renvoie l'alerte dans son nouvel état ; encore illisible, elle reste telle quelle."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker() as session:
         search = await session.get(Search, search_id)
         if search is None:
@@ -514,7 +510,7 @@ async def reread_search(request: Request, search_id: int) -> SearchOut:
 
 @router.get("/searches/{search_id}", operation_id="getSearch")
 async def get_search(request: Request, search_id: int) -> SearchDetail:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker() as session:
         search = await session.get(Search, search_id)
         if search is None:
@@ -841,7 +837,7 @@ async def list_offers(
     `score` : meilleure note de l'IA d'abord (offres non notées à la fin).
     `view` : à examiner, écartées par le filtre, ou toutes. Les autres paramètres sont des
     filtres d'affichage ; les compteurs par statut et les facettes en tiennent compte."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker() as session:
         corrections = await load_corrections(session)
         home_name, home = await _home(session)
@@ -1258,7 +1254,7 @@ async def list_offers(
 
 @router.get("/offers/{offer_id}", operation_id="getOffer")
 async def get_offer(request: Request, offer_id: int) -> OfferOut:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker() as session:
         offer = await session.get(Offer, offer_id)
         if offer is None:
@@ -1303,7 +1299,7 @@ async def _correct_agency(request: Request, offer_id: int, *, agency: bool, keep
     (réglages `not_agencies` et `agencies`). La dernière correction l'emporte : elle retire
     l'entreprise de l'autre liste. `keep=False` revient sur la correction. L'offre est relue sous
     la RLS du compte (C-5) : celle d'un autre compte donne 404."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         offer = await session.get(Offer, offer_id)
         key = company_key(offer.company) if offer is not None else ""
         if offer is None or not key:
@@ -1352,7 +1348,7 @@ async def unmark_agency(request: Request, offer_id: int) -> OfferOut:
 async def find_employer_offer(request: Request, offer_id: int) -> OfferOut:
     """« Chercher l'offre chez l'employeur » (docs/20 §2) : site, outil de recrutement,
     puis Internet ; peut prendre une trentaine de secondes."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker() as session:
         if await session.get(Offer, offer_id) is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
@@ -1371,7 +1367,7 @@ async def find_employer_offer(request: Request, offer_id: int) -> OfferOut:
 )
 async def get_offer_logo(request: Request, offer_id: int) -> Response:
     """Logo téléchargé par la plateforme ; le navigateur n'appelle aucun site tiers."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker() as session:
         company = await session.scalar(select(Offer.company).where(Offer.id == offer_id))
         logo = await session.get(CompanyLogo, name_key(company)) if company else None
@@ -1403,7 +1399,7 @@ async def get_offer_logo(request: Request, offer_id: int) -> Response:
     responses={409: {"description": "Collecte non configurée"}},
 )
 async def start_collect(request: Request) -> CollectResponse:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     if not runtime.settings.imap_configured:
         raise HTTPException(
             status.HTTP_409_CONFLICT,

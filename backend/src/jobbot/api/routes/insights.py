@@ -7,10 +7,10 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, HTTPException, Query, Request, status
 from pydantic import BaseModel
 
+from jobbot.api.deps import get_runtime
 from jobbot.core.orp import LOCAL_TZ, shift_month
 from jobbot.insights import service
 from jobbot.orp.service import load_target
-from jobbot.runtime import Runtime
 
 router = APIRouter(prefix="/api", tags=["insights"])
 MONTH = r"^\d{4}-(0[1-9]|1[0-2])$"
@@ -138,11 +138,6 @@ def _months_before(day: date, n: int) -> date:
     return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
 
 
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
-
-
 @router.get("/insights", operation_id="getInsights")
 async def get_insights(
     request: Request,
@@ -163,7 +158,7 @@ async def get_insights(
     else:
         # Les 3 derniers mois : le mois en cours et les deux précédents.
         start, end = date.fromisoformat(f"{shift_month(current, -2)}-01"), today
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         found = await service.insights(
             session, start, end, "week" if period == "month" else "month"
         )
@@ -219,7 +214,7 @@ async def get_filter_summary(request: Request) -> FilterSummaryOut:
     """Ce que donnent tes critères (docs/63 §2) : reçues, retenues, raisons d'écart."""
     today = datetime.now(UTC).astimezone(LOCAL_TZ).date()
     start = date.fromisoformat(f"{shift_month(f'{today:%Y-%m}', -2)}-01")
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         found = await service.filter_summary(session, start, today)
     return FilterSummaryOut(
         start=start,
