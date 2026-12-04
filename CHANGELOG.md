@@ -935,3 +935,4 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.721 | Cloche : peinte directement dans son état au chargement, plus de rond blanc qui vire à l'orange (nettoyage du code, lot R3) | livrée |
 | 1.6.722 | Préparer : la ligne de l'offre, les étapes et le corps en gris à leur taille pendant le chargement, plus rien ne descend (nettoyage du code, lot R4) | livrée |
 | 1.6.723 | Nettoyage N1 : code mort retiré (ActionBar, KeyHints, ScoreWord, 3 exports, 6 éléments serveur, launsh.sh), sans changement visible | livrée |
+| 1.6.724 | Poids : la page d'attente du menu (aucune entrée ne s'en sert) chargée à part, 336 octets de moins sur chaque page ; main repasse sous la limite de la page Assistant | livrée |
