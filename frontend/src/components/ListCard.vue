@@ -3,7 +3,7 @@ import { computed, ref, watch } from "vue";
 import { useRouter, type RouteLocationRaw } from "vue-router";
 import LinkedArrow from "./LinkedArrow.vue";
 
-import { colorIndex, companyPlace, initials, logoTone } from "../format";
+import { companyPlace, initials } from "../format";
 import { isBlankLogo } from "../logoImage";
 
 // La carte d'une liste de Candidatures (maquettes CandidaturesOrdinateur, Candidatures et Envoyees du 7.11.2026),
@@ -90,7 +90,7 @@ function onKey(event: KeyboardEvent): void {
     ><path d="m5 12 5 5 9-10" /></svg></span>
     <span
       v-else
-      :class="['list-card-logo', showLogo ? 'image' : `c${colorIndex(name)} t${logoTone(name)}`]"
+      :class="['list-card-logo', { image: showLogo }]"
       aria-hidden="true"
     >
       <img
@@ -148,16 +148,11 @@ function onKey(event: KeyboardEvent): void {
 .list-card-arrow { display: none; }
 .list-card-logo {
   grid-area: logo; flex: none; display: grid; place-items: center; width: var(--target-min); height: var(--target-min); overflow: hidden;
-  border-radius: var(--card-12); font-size: var(--font-body); font-weight: var(--weight-bold);
+  border-radius: var(--card-12); font-size: var(--font-label); font-weight: var(--weight-bold);
 }
-.list-card-logo.c0 { background: var(--primary); color: var(--on-primary); }
-.list-card-logo.c1 { background: var(--text); color: var(--bg); }
-.list-card-logo.c2 { background: var(--peach); color: var(--on-peach); }
+/* Initiales : la tuile beige, 44 px, coins de 12 (planche Envoyees du 01.12 ; décision de Kevin du 4.12). */
+.list-card-logo:not(.image) { background: var(--logo-tile-bg); color: var(--logo-tile-fg); }
 .list-card-logo.image { background: var(--logo-paper); }
-/* Sombre (maquette CandidaturesSombre) : l'encre devient un carré brun, texte clair ; la pêche garde un texte foncé. */
-/* Sombre, téléphone : carré brun foncé (CandidaturesSombre). L'ordinateur inverse (style.css, §12 du 9 novembre). */
-@media (max-width: 820px) and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .list-card-logo.c1 { background: var(--line); color: var(--text); } }
-@media (max-width: 820px) { :root[data-theme="dark"] .list-card-logo.c1 { background: var(--line); color: var(--text); } }
 .list-card-logo img { width: 100%; height: 100%; object-fit: contain; }
 /* Sélection multiple (planches CandidaturesSelection et CandidaturesOrdinateurSelection du 19.11) : la case de 24 px aux
    coins de 6, trait de 2 px gris, au centre d'une zone de 44 ; cochée, pleine bleue et coche blanche ; la carte cochée a
@@ -186,7 +181,7 @@ function onKey(event: KeyboardEvent): void {
 .list-card-end { grid-area: end; flex: none; width: 76px; display: flex; flex-direction: column; align-items: center; text-align: center; }
 /* Ordinateur, planches CandidaturesOrdinateur* du 13.11.2026 : les puces prennent toute la largeur sous le logo (8 px
    dessous, 14 px entre les colonnes) ; trait de 1,5 px --card-line, 14 px en
-   haut et en bas, 20 px sur les côtés trait compris ; logo aux coins de 10 et cinq tons (style.css), texte en 15 px ; poste et
+   haut et en bas, 20 px sur les côtés trait compris ; logo aux coins de 10 sur la tuile beige, texte en 15 px ; poste et
    « entreprise · lieu » à 2 px ; colonne de droite de 72 px ; puces à 6 px, 2 et 8 px dedans, coins de 6. */
 @media (min-width: 1024px) {
   .list-card {
@@ -208,17 +203,8 @@ function onKey(event: KeyboardEvent): void {
   .list-card > .list-card-chips > * { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--card-2) var(--card-8); border-radius: var(--chip-r); line-height: normal; }
   .list-card > .list-card-chips > :not(.peach, .blue, .green, .warn, .kept, .agency, .expired) { color: var(--text-lead); }
 }
-/* Planches CandidaturesOrdinateur* du 13.11 : hors téléphone, les carrés des cartes et de la tête de la fiche prennent
-   cinq tons par les jetons (mêmes en clair et en sombre) : blanc à lettres rouges, blanc à lettres bleues, encre, bleu
-   foncé, pêche (lettres foncées en sombre aussi : les lettres claires de la planche n'ont que 1,6:1). */
+/* Planches CandidaturesOrdinateur* : hors téléphone, coins de 10 ; la tuile reste beige (décision de Kevin du 4.12). */
 @media (min-width: 821px) {
   .list-card-logo { --head-r: 10px; border-radius: var(--head-r); }
-  .list-card-logo:not(.image) { border: 1px solid transparent; }
-  .list-card-logo:is(.t0, .t1):not(.image) { background: var(--surface); border-color: var(--line); }
-  .list-card-logo.t0:not(.image) { color: var(--danger); }
-  .list-card-logo.t1:not(.image) { color: var(--primary-graphic); }
-  .list-card-logo.t2:not(.image) { background: var(--text); color: var(--surface); }
-  .list-card-logo.t3:not(.image) { background: var(--primary-text); color: var(--surface); }
-  .list-card-logo.t4:not(.image) { background: var(--spark); color: var(--on-peach); }
 }
 </style>

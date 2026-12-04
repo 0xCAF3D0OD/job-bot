@@ -6,7 +6,7 @@ import { api } from "../api/client";
 import type { components } from "../api/schema";
 import { useAuth } from "../composables/useAuth";
 import { UNDO_MS } from "../composables/useUndo";
-import { colorIndex, companyPlace, scoreWord } from "../format";
+import { companyPlace, scoreWord } from "../format";
 import { applicationLine, companyLine, followMessage } from "../searchText";
 import AppIcon from "./AppIcon.vue";
 
@@ -396,7 +396,7 @@ const panelVisible = computed(() => open.value && (compact.value || terms.value.
                   @click="choose(options.find((x) => x.id === `gs-offer-${o.id}`))"
                 >
                   <span
-                    :class="['logo', `c${colorIndex(o.company ?? o.title)}`]"
+                    class="logo"
                     aria-hidden="true"
                   >{{ (o.company ?? o.title).charAt(0).toUpperCase() }}</span>
                   <span class="gs-text">
@@ -441,7 +441,7 @@ const panelVisible = computed(() => open.value && (compact.value || terms.value.
                   @click="choose(options.find((x) => x.id === `gs-app-${a.id}`))"
                 >
                   <span
-                    :class="['logo', `c${colorIndex(a.company)}`]"
+                    class="logo"
                     aria-hidden="true"
                   >{{ a.company.charAt(0).toUpperCase() }}</span>
                   <span class="gs-text">
@@ -482,7 +482,7 @@ const panelVisible = computed(() => open.value && (compact.value || terms.value.
                   @click="choose(options.find((x) => x.id === `gs-company-${normalize(c.name)}`))"
                 >
                   <span
-                    :class="['logo', `c${colorIndex(c.name)}`]"
+                    class="logo"
                     aria-hidden="true"
                   >{{ c.name.charAt(0).toUpperCase() }}</span>
                   <span class="gs-text">
