@@ -1,11 +1,10 @@
 """Journal des recherches, offres collectées et lancement manuel de la collecte."""
 
 from collections.abc import Sequence
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
-from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import ColumnElement, Time, and_, case, cast, func, not_, or_, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,7 +16,6 @@ from jobbot.agency import (
     AgencyKind,
     Corrections,
     Duplicate,
-    agency_condition,
     agency_kind,
     company_key,
     duplicate,
@@ -25,11 +23,40 @@ from jobbot.agency import (
     recent_applications,
 )
 from jobbot.api.deps import get_runtime
+from jobbot.api.routes.collect_filters import (
+    DISTANCE_CHOICES,
+    FAR_BELOW,
+    IN_PROGRESS,
+    PERMANENT_AFTER,
+    RATE_CHOICES,
+    TO_REVIEW,
+    _distance_condition,
+    _distance_facets,
+    _distance_km,
+    _filters,
+    _home,
+    _rate_condition,
+    _view_condition,
+)
+from jobbot.api.routes.collect_schemas import (
+    CollectResponse,
+    DoubtOut,
+    Facet,
+    NearFacets,
+    OfferCounts,
+    OfferFacets,
+    OfferLinkOut,
+    OfferOut,
+    OfferPage,
+    SearchDetail,
+    SearchOffer,
+    SearchOut,
+    SearchPage,
+    SiteSlug,
+)
 from jobbot.collect.service import reparse
 from jobbot.core.contract import Contract
-from jobbot.core.filter import Criteria, Language, languages_to_check, remote_location
-from jobbot.core.geo import EARTH_KM, Point, locate, locate_zip
-from jobbot.core.normalize import normalize_text
+from jobbot.core.filter import Criteria, languages_to_check, remote_location
 from jobbot.core.orp import LOCAL_TZ
 from jobbot.db.models import (
     IGNORED_KIND,
@@ -56,220 +83,8 @@ from jobbot.scoring.service import active_profile
 from jobbot.worker.queue import enqueue
 from jobbot.worker.tasks.collect import COLLECT_JOB
 
-# Identifiant d'un site suivi (jobup, indeed, jobsch, linkedin…).
-SiteSlug = Annotated[str, Field(pattern=r"^[a-z0-9]{2,30}$")]
-
 router = APIRouter(prefix="/api", tags=["collect"])
 log = get_logger(__name__)
-
-
-class SearchOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    # Identifiant du site (jobup, indeed, jobsch, linkedin…), voir /api/sites.
-    source: str
-    received_at: datetime
-    subject: str | None
-    alert_label: str | None
-    parse_status: ParseStatus
-    parser_version: str | None
-    error: str | None
-    results_count: int
-    new_offers_count: int
-    # Recommandations du site écartées, hors métier (docs/116 §3).
-    off_topic_count: int = 0
-    # Le nombre d'offres que l'e-mail annonce (« 2 sur 10 »), null s'il n'en dit rien (Kevin, 2.12).
-    announced_count: int | None = None
-    collected_at: datetime
-
-
-class SearchPage(BaseModel):
-    items: list[SearchOut]
-    total: int
-
-
-class OfferLinkOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    # Identifiant du site (jobup, indeed, jobsch, linkedin…), voir /api/sites.
-    source: str
-    url: str
-
-
-class OfferOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    title: str
-    company: str | None
-    location: str | None
-    rate_min: int | None
-    rate_max: int | None
-    snippet: str | None
-    status: OfferStatus
-    first_seen_at: datetime
-    last_seen_at: datetime
-    seen_count: int
-    links: list[OfferLinkOut]
-    # Lien de candidature et texte complet, lus sur la page de l'offre (jobup seulement).
-    apply_url: str | None = None
-    apply_kind: Literal["external", "jobup"] | None = None
-    description: str | None = None
-    employment_type: str | None = None
-    enrich_status: Literal["pending", "ok", "expired", "failed", "skipped"] = "pending"
-    # Offre retirée : page introuvable, ou plus vue dans les alertes depuis 30 jours.
-    expired_at: datetime | None = None
-    # « Écartée le 12 nov. » (§30 du 16.11) : vide hors d'un état écarté, et pour une offre écartée
-    # avant la colonne.
-    set_aside_at: datetime | None = None
-    expiry_source: Literal["page", "age", "manual"] | None = None
-    # Choix de Kevin, prioritaire sur la détection automatique.
-    expiry_override: Literal["expired", "alive"] | None = None
-    # Adresse de l'entreprise (docs/12 §2) et sa source.
-    company_address: str | None = None
-    company_address_source: Literal["page", "registry", "web", "letter", "manual"] | None = None
-    company_address_url: str | None = None
-    # Site de l'entreprise, relevé sur la page de l'annonce (enrich) : « Site de l'entreprise » de
-    # la fiche (planche OffreAdresseTrouvee du 18.11).
-    company_website: str | None = None
-    # Annonce chez l'employeur (docs/20 §2) : adresse vérifiée et sa source
-    # (site, outil de recrutement, Internet) ; résultat de la recherche.
-    employer_url: str | None = None
-    employer_url_source: Literal["site", "ats", "web"] | None = None
-    employer_status: Literal["found", "not_found", "agency", "gone"] | None = None
-    employer_checked_at: datetime | None = None
-    # Agence de placement (section 35 du 16.11, jobbot.agency) : agence connue, ou annonce « pour
-    # notre client » ; vide si ce n'en est pas une, ou si tu l'as corrigé. Pour une agence, une
-    # candidature envoyée ces 90 derniers jours à un poste proche.
-    agency: Literal["known", "probable"] | None = None
-    agency_duplicate: "AgencyDuplicateOut | None" = None
-    # Doublon probable (décision de Kevin du 16.11) : une candidature au même titre chez la même
-    # entreprise, envoyée depuis une autre fiche ou saisie dans Envoyées ; la plus récente. L'offre
-    # reste visible avec la pastille « Déjà postulé le … ».
-    applied_before: date | None = None
-    # Logo de l'entreprise disponible sur /api/offers/{id}/logo (docs/14 §4).
-    has_logo: bool = False
-    # Raisons d'exclusion données par le filtre (vide si l'offre passe ou n'est pas filtrée).
-    filter_reasons: list[str] = []
-    # Note et résumé de l'IA (docs/06), absents tant que l'offre n'est pas notée.
-    score: int | None = None
-    summary_role: str | None = None
-    summary_asks: str | None = None
-    summary_offers: str | None = None
-    summary_partial: bool = False
-    strengths: list["ScorePoint"] = []
-    gaps: list["ScorePoint"] = []
-    # Pourquoi cette note, et le niveau visé (score-v5, docs/121 §C) ; vides avant.
-    why: str | None = None
-    level: Literal["above", "below"] | None = None
-    level_detail: str | None = None
-    # Comment la note est calculée (score-v7, PR 18) : vide pour une note plus ancienne.
-    score_parts: list["ScorePartOut"] = []
-    score_tip: "ScoreTipOut | None" = None
-    # Passages de l'annonce qui correspondent au profil (score-v8) : retrouvés mot pour mot dans
-    # l'annonce, surlignés dans le tri et dans le détail ; vide pour une note plus ancienne.
-    passages: list[str] = []
-    scored_at: datetime | None = None
-    # Note faite avec un autre profil que l'actuel : à renoter.
-    score_stale: bool = False
-    score_error: str | None = None
-    # « Note impossible », état final (A2 du 13 novembre) : rien à lire, réponse vide de l'IA ou
-    # erreur après 3 essais. Absent tant que la note peut encore arriver.
-    score_final: Literal["sans_texte", "reponse_vide", "erreur"] | None = None
-    # Étiquettes des cartes (docs/11 §3), vides pour une note antérieure à score-v2.
-    keywords_role: list[str] = []
-    keywords_asks: list["AskKeywordOut"] = []
-    keywords_offers: list[str] = []
-    # Télétravail (docs/26 §2) : relevé par l'IA à la notation, ou annoncé par le lieu.
-    remote: Literal["onsite", "hybrid", "full", "unknown"] | None = None
-    remote_days: int | None = None
-    remote_region: str | None = None
-    remote_from_switzerland: bool | None = None
-    # Signaux « à vérifier » (docs/30 §2) : annonce permanente, employeur caché, arnaque possible.
-    doubts: list["DoubtOut"] = []
-    # Candidature spontanée, créée par toi sans annonce (docs/39).
-    spontaneous: bool = False
-    # Offre ajoutée par toi, par son lien ou son texte (docs/111).
-    added_by_you: bool = False
-    # Lecture automatique de l'annonce complète (prompt du 10 novembre, PR 13) : « reading »
-    # tant qu'elle est à faire ou en cours, « done » quand jobA1 l'a lue (ou qu'elle a été
-    # collée) et la note refaite, « refused » si le site bloque la lecture ; None : l'offre avait
-    # son texte complet dès le départ, ou c'est une candidature spontanée.
-    text_reading: Literal["reading", "done", "refused"] | None = None
-    # Langues exigées par l'annonce dont tu n'as pas renseigné le niveau (PR 17) : « Langue à
-    # vérifier » dans le détail.
-    languages_to_check: list[Language] = []
-
-
-class DoubtOut(BaseModel):
-    kind: Literal["permanent", "hidden_employer", "scam"]
-    text: str
-    excerpt: str | None = None
-
-
-class AskKeywordOut(BaseModel):
-    text: str
-    covered: bool | None = None
-
-
-class ScorePoint(BaseModel):
-    text: str
-    chunk_ids: list[int]
-    # Forme courte écrite sur les cartes de Trier (score-v9) : absente d'une note plus ancienne.
-    short: str | None = None
-
-
-class ScorePartOut(BaseModel):
-    """Une part de la note (PR 18) : `max` vient de PART_MAX, `points` de la notation."""
-
-    key: Literal["skills", "experience", "location", "languages", "terms"]
-    points: int
-    max: int
-    text: str
-    check: bool = False
-
-
-class ScoreTipOut(BaseModel):
-    text: str
-    action: Literal["skills", "experience", "languages", "criteria"] | None = None
-
-
-class OfferCounts(BaseModel):
-    to_review: int
-    # « À traiter » avec les filtres de la liste, comme les autres compteurs (Kevin, 16.11) : la
-    # pastille du panneau Filtres et le total de la liste disent le même nombre.
-    pending: int
-    # « À traiter » sans les filtres (count_pending) : « 12 sur 38 offres » au-dessus de la liste.
-    pending_all: int
-    filtered_out: int
-    later: int
-    # En préparation, candidature pas encore envoyée (expirées comprises : un bandeau le signale).
-    # Les envoyées sont dans l'onglet Envoyées (section 38 du 16.11).
-    in_progress: int
-    # Retirées par l'employeur ; exclues des autres compteurs.
-    expired: int
-    all: int
-
-
-class OfferPage(BaseModel):
-    items: list[OfferOut]
-    total: int
-    counts: OfferCounts
-    facets: "OfferFacets"
-
-
-class SearchOffer(OfferOut):
-    # Vrai si l'offre est apparue pour la première fois dans cette alerte.
-    is_first: bool
-
-
-class SearchDetail(SearchOut):
-    offers: list[SearchOffer]
-
-
-class CollectResponse(BaseModel):
-    result: Literal["queued", "already_queued"]
 
 
 async def _links(runtime: Runtime, offer_ids: list[int]) -> dict[int, list[OfferLinkOut]]:
@@ -292,15 +107,6 @@ async def _links(runtime: Runtime, offer_ids: list[int]) -> dict[int, list[Offer
             ):
                 links[target].append(out)
     return links
-
-
-PERMANENT_AFTER = timedelta(days=30)
-
-
-class AgencyDuplicateOut(BaseModel):
-    title: str
-    company: str
-    sent_at: date
 
 
 def _doubts(
@@ -449,11 +255,6 @@ def text_reading(offer: Offer) -> str | None:
     return "refused" if offer.text_read == "refused" else "reading"
 
 
-# « À examiner » regroupe les offres retenues par le filtre et celles qui n'y sont pas encore
-# passées : une offre n'est jamais cachée faute d'avoir été filtrée.
-TO_REVIEW = (OfferStatus.NEW, OfferStatus.TO_REVIEW)
-
-
 def _columns(offer: Offer) -> dict[str, object]:
     return {c.key: getattr(offer, c.key) for c in Offer.__table__.columns}
 
@@ -531,256 +332,6 @@ async def get_search(request: Request, search_id: int) -> SearchDetail:
     return SearchDetail.model_validate(
         {**SearchOut.model_validate(search).model_dump(), "offers": offers}
     )
-
-
-class Facet(BaseModel):
-    value: str
-    count: int
-
-
-class OfferFacets(BaseModel):
-    """Valeurs disponibles pour les filtres, avec le nombre d'offres de chacune."""
-
-    sources: list[Facet]
-    cantons: list[Facet]
-    # Courbe des notes (docs/27 §3) : nombre d'offres notées par tranche de 5 points
-    # (0-4, 5-9… 95-100), sans le filtre de note lui-même ; et les offres pas encore notées.
-    scores: list[int] = []
-    unscored: int = 0
-    # Filtre « Note » : offres notées sur l'annonce complète (sûres) ou sur l'extrait de l'alerte
-    # seulement (provisoires), sans ce filtre lui-même.
-    sure: int = 0
-    provisional: int = 0
-    # Filtre « Taux d'activité » (§65 du 17.11) : le nombre d'offres de chaque choix (« all »,
-    # « 60 », « 80 », « 100 »), avec tous les autres filtres actifs mais sans celui du taux.
-    rates: list[Facet] = []
-    # Filtre « Contrat » (issue #468, Kevin, 18.11) : le nombre d'offres de chaque catégorie, « Non
-    # précisé » compris et les catégories à 0 aussi, avec les autres filtres mais sans celui-ci.
-    contracts: list[Facet] = []
-    # Téléphone (Kevin, 18.11, choix a) : avec `hide_far`, les mêmes nombres sans les offres
-    # « Loin » que la liste cache ; absent sinon.
-    near: "NearFacets | None" = None
-    # Filtre « Distance depuis… » (issue #468, Kevin, 18.11) : la commune des coordonnées
-    # (« Renens »), et le nombre d'offres de chaque choix (« all », « 15 », « 30 », « 50 »,
-    # « unknown » = lieu non précisé), avec les autres filtres mais sans celui-ci. Vides sans
-    # domicile reconnu : le groupe ne s'affiche pas.
-    distance_from: str | None = None
-    distances: list[Facet] = []
-
-
-class NearFacets(BaseModel):
-    """Les nombres des choix sans les offres « Loin » (note sous FAR_BELOW), que le téléphone
-    cache tant qu'on ne les montre pas : Statut (« pending », « to_review », « later »,
-    « in_progress »), Type de note, Taux, Contrat et Distance. Le choix actif égale alors
-    « Afficher n offres »."""
-
-    views: list[Facet]
-    sure: int
-    provisional: int
-    rates: list[Facet]
-    contracts: list[Facet] = []
-    distances: list[Facet] = []
-
-
-# Les choix du filtre « Distance » (planche Filtres) : 15, 30 et 50 km à vol d'oiseau.
-DISTANCE_CHOICES = (15, 30, 50)
-UNKNOWN_PLACE = "unknown"
-
-
-def _distance_facets(row: Sequence[int] | None) -> list[Facet]:
-    """Les nombres « all », « 15 », « 30 », « 50 » et « unknown » ; vides sans domicile reconnu."""
-    if row is None:
-        return []
-    keys = ("all", *map(str, DISTANCE_CHOICES), UNKNOWN_PLACE)
-    return [Facet(value=key, count=int(count)) for key, count in zip(keys, row, strict=True)]
-
-
-def _distance_km(home: Point) -> ColumnElement[float]:
-    """La distance à vol d'oiseau entre le domicile et l'offre (haversine, comme core.geo)."""
-    lat, lon = func.radians(Offer.latitude), func.radians(Offer.longitude)
-    home_lat, home_lon = func.radians(home.lat), func.radians(home.lon)
-    h = func.power(func.sin((lat - home_lat) / 2), 2) + func.cos(home_lat) * func.cos(
-        lat
-    ) * func.power(func.sin((lon - home_lon) / 2), 2)
-    return 2 * EARTH_KM * func.asin(func.least(1.0, func.sqrt(h)))
-
-
-def _distance_condition(home: Point | None, distance: str | None) -> ColumnElement[bool] | None:
-    """« 30 km » : les offres situées à 30 km ou moins ; « Lieu non précisé » : les autres.
-    Sans domicile reconnu, aucun filtre de km : rien ne disparaît sans le dire."""
-    if distance == UNKNOWN_PLACE:
-        return Offer.latitude.is_(None)
-    if distance is None or home is None:
-        return None
-    return and_(Offer.latitude.is_not(None), _distance_km(home) <= int(distance))
-
-
-async def _home(session: AsyncSession) -> tuple[str | None, Point | None]:
-    """La commune des coordonnées de la personne et son point : numéro postal d'abord, sinon le
-    nom de la commune. Lu pour le calcul seulement, jamais journalisé (R-1)."""
-    rows = {
-        row.key: row.value
-        for row in await session.scalars(
-            select(Setting).where(Setting.key.in_(("identity_postcode", "identity_city")))
-        )
-    }
-    city = rows.get("identity_city") if isinstance(rows.get("identity_city"), str) else None
-    postcode = rows.get("identity_postcode")
-    point = locate_zip(postcode if isinstance(postcode, str) else None) or locate(city)
-    label = (city or "").strip() or (postcode if isinstance(postcode, str) else None)
-    return (label, point) if point else (None, None)
-
-
-# Les choix du filtre « Taux d'activité » (section 31 du 16.11) : dès 60, dès 80, 100 %.
-RATE_CHOICES = (60, 80, 100)
-
-
-def _rate_condition(min_rate: int) -> ColumnElement[bool]:
-    """« Dès n % » : une offre sans taux connu reste visible."""
-    return or_(Offer.rate_max.is_(None), Offer.rate_max >= min_rate)
-
-
-# Accents retirés côté base, sans extension PostgreSQL (unaccent n'est pas toujours installé).
-_ACCENTED = "àâäáãåéèêëíìîïóòôöõúùûüçñÿ"
-_PLAIN = "aaaaaaeeeeiiiiooooouuuucny"
-
-
-def _searchable() -> ColumnElement[str]:
-    text = func.concat_ws(
-        " ",
-        Offer.title,
-        Offer.company,
-        Offer.location,
-        Offer.snippet,
-        Offer.employment_type,
-        Offer.description,
-    )
-    return func.translate(func.lower(text), _ACCENTED, _PLAIN)
-
-
-def _escape_like(term: str) -> str:
-    return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-
-
-def _doubtful(corrections: Corrections) -> ColumnElement[bool]:
-    """Les mêmes signaux que `_doubts`, en SQL, pour « Masquer les offres à vérifier »."""
-    scam = Offer.id.in_(
-        select(Evaluation.offer_id).where(func.jsonb_array_length(Evaluation.scam_signals) > 0)
-    )
-    permanent = and_(
-        Offer.expired_at.is_(None),
-        func.coalesce(Offer.seen_since, Offer.first_seen_at) < func.now() - PERMANENT_AFTER,
-    )
-    hidden = or_(
-        Offer.company.is_(None),
-        func.btrim(Offer.company) == "",
-        agency_condition(corrections),
-    )
-    return and_(Offer.spontaneous.is_(False), or_(scam, permanent, hidden))
-
-
-REMOTE_WORDS = ("remote", "home office", "homeoffice", "teletravail", "télétravail")
-
-
-def _remote_condition(remote: str | None) -> ColumnElement[bool] | None:
-    """`partial` : au moins partiel (partiel ou complet) ; `full` : entièrement à distance.
-    Un lieu « Remote » compte comme complet, même avant la notation."""
-    if remote is None:
-        return None
-    wanted = ("hybrid", "full") if remote == "partial" else ("full",)
-    by_ai = Offer.id.in_(select(Evaluation.offer_id).where(Evaluation.remote.in_(wanted)))
-    by_location = or_(*(Offer.location.ilike(f"%{word}%") for word in REMOTE_WORDS))
-    return or_(by_ai, by_location)
-
-
-def _filters(
-    q: str | None,
-    sources: list[str],
-    cantons: list[str],
-    min_rate: int | None,
-    external_only: bool,
-    remote: str | None = None,
-    hide_doubtful: bool = False,
-    hide_agencies: bool = False,
-    corrections: Corrections = NO_CORRECTIONS,
-    contracts: Sequence[str] = (),
-    place: ColumnElement[bool] | None = None,
-) -> list[ColumnElement[bool]]:
-    """Filtres d'affichage : ils changent ce que l'on voit, n'écartent rien (docs/06 §7).
-    Un doublon n'apparaît jamais : son offre gardée porte tous ses liens (docs/30 §3)."""
-    conditions: list[ColumnElement[bool]] = [Offer.duplicate_of.is_(None)]
-    if hide_doubtful:
-        conditions.append(_doubtful(corrections).is_(False))
-    if hide_agencies:
-        # « Masquer les agences de placement » (section 35 du 16.11) : les mêmes que la pastille.
-        conditions.append(not_(agency_condition(corrections)))
-    if (remote_filter := _remote_condition(remote)) is not None:
-        conditions.append(remote_filter)
-    if q:
-        searchable = _searchable()
-        for term in normalize_text(q).split()[:8]:
-            conditions.append(searchable.like(f"%{_escape_like(term)}%", escape="\\"))
-    if sources:
-        conditions.append(
-            Offer.id.in_(select(OfferLink.offer_id).where(OfferLink.source.in_(sources)))
-        )
-    if cantons:
-        conditions.append(Offer.canton.in_([c.upper() for c in cantons]))
-    if min_rate is not None:
-        conditions.append(_rate_condition(min_rate))
-    if contracts:
-        # Plusieurs choix : l'une des catégories. « Non précisé » est un choix comme les autres,
-        # jamais une offre écartée en silence.
-        conditions.append(Offer.contract.in_(contracts))
-    if place is not None:
-        conditions.append(place)
-    if external_only:
-        conditions.append(Offer.apply_kind == "external")
-    return conditions
-
-
-IN_PROGRESS = (OfferStatus.PREPARING, OfferStatus.APPLIED)
-
-
-def _view_condition(
-    view: str, with_filtered_out: bool = False, with_expired: bool = False
-) -> ColumnElement[bool] | None:
-    """Une offre expirée n'apparaît que dans « Expirées », sauf si elle est en cours."""
-    live = Offer.expired_at.is_(None)
-    if view == "to_review":
-        return and_(Offer.status.in_(TO_REVIEW), live)
-    if view == "pending":
-        # En préparation, elle reste à traiter même retirée : un bandeau le dit dans la fiche.
-        # « Masquer les offres écartées » coupé (docs/139, C2) : elles s'y ajoutent.
-        shown = (
-            *TO_REVIEW,
-            OfferStatus.LATER,
-            *((OfferStatus.FILTERED_OUT,) if with_filtered_out else ()),
-        )
-        # « Afficher aussi : Expirées » (docs/139, 5e) : la vue « Expirées » s'y ajoute.
-        expired = and_(Offer.expired_at.is_not(None), Offer.status.not_in(IN_PROGRESS))
-        return or_(
-            and_(Offer.status.in_(shown), live),
-            Offer.status == OfferStatus.PREPARING,
-            *((expired,) if with_expired else ()),
-        )
-    if view == "filtered_out":
-        return and_(Offer.status == OfferStatus.FILTERED_OUT, live)
-    if view == "later":
-        return and_(Offer.status == OfferStatus.LATER, live)
-    if view == "in_progress":
-        # En préparation seulement : les candidatures envoyées sont dans Envoyées
-        # (section 38 du 16.11).
-        return Offer.status == OfferStatus.PREPARING
-    if view == "expired":
-        return and_(Offer.expired_at.is_not(None), Offer.status.not_in(IN_PROGRESS))
-    return or_(live, Offer.status.in_(IN_PROGRESS))
-
-
-# Les offres « Loin » (note sous 50) : cachées de la liste sur téléphone tant qu'aucun filtre
-# de note n'est posé (maquette Candidatures, Kevin 2026-11-06). Une offre sans note n'est pas
-# « Loin ».
-FAR_BELOW = 50
 
 
 async def count_pending(
