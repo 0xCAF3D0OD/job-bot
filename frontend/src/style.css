@@ -3594,6 +3594,8 @@ main:focus { outline: none; }
   :root:has(.prep-head) main .mobile-dock > * { min-height: 3.375rem; border-radius: var(--radius-pill); font-weight: var(--weight-bold); }
   :root:has(.prep-head):has(main .mobile-dock) main,
   :root:has(.prep-bar) main { padding-bottom: calc(var(--space-12) + var(--space-8) + env(safe-area-inset-bottom)); }
+  /* Un champ qui prend le focus ne passe pas sous la barre du bas fixe (WCAG 2.4.11, audit E6). */
+  :root:has(.prep-bar) { scroll-padding-bottom: calc(var(--space-12) + var(--space-8) + env(safe-area-inset-bottom)); }
   :root:has(.prep-bar) main .mobile-dock { position: static; display: flex; padding: 0; background: none; border: 0; }
   :root:has(.prep-bar):has(.app-footer) main { padding-bottom: var(--space-6); }
   :root:has(.prep-bar) .app-footer { padding-bottom: calc(var(--space-12) + var(--space-12) + env(safe-area-inset-bottom)); }

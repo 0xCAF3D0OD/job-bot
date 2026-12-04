@@ -2379,6 +2379,8 @@ onMounted(() => void load());
 /* Retoucher (§2.2) : collé en bas de la colonne gauche, 16 au-dessus et 20 dessous, sur un fondu vers le fond. */
 .prep-desk-bottom { position: sticky; bottom: 0; z-index: 5; padding: var(--space-4) 0 var(--space-5); background: linear-gradient(transparent, var(--bg) var(--prep-24)); }
 .prep-desk-bottom .prep-revise { gap: var(--space-3); }
+/* Le paragraphe qui prend le focus ne passe pas sous « Retoucher » collé en bas (WCAG 2.4.11, audit E6) : sa hauteur, 144 px, et une marge. */
+:root:has(.prep-desk-bottom) { scroll-padding-bottom: calc(var(--space-12) * 3 + var(--space-4)); }
 /* « Ta candidature » (§2.2, §7.2 ; §9 du 14.11) : titre 18/24 et 12 px dessous ; lignes de 64 px pleine largeur, 12 en haut et en bas, trait --line au-dessus
    et rien d’autre, ni fond ni coins propres (§34 du 16.11 : plus de carte dans la carte),
    libellé 15/20 700 et état 14/20 gris (vert « rien à renforcer », pêche « à renforcer »), chevron à droite. */
