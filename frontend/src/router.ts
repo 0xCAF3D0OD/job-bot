@@ -14,7 +14,6 @@ import { useJobsMemory } from "./composables/useJobsMemory";
 import { startPage } from "./composables/usePageTransition";
 import { PHONE_QUERY } from "./composables/usePhone";
 import type { IconName } from "./icons";
-import PlaceholderView from "./views/PlaceholderView.vue";
 
 // Chaque page se charge quand on l'ouvre (docs/117 §3) : la connexion et Aujourd'hui ne
 // téléchargent plus Préparer, le Bilan ou les Réglages.
@@ -83,6 +82,9 @@ export type JobsTab = "offres" | "suivi" | "alertes" | "rendez-vous";
 export type BilanTab = "orp" | "resultats" | "formations";
 
 // Pages livrées ; les autres entrées du menu affichent la version qui les remplira.
+// La page d'attente d'une entrée de menu sans écran : chargée seulement si elle sert (aujourd'hui, aucune
+// entrée n'en a besoin), pour ne pas peser sur chaque page (budget de poids, 3.12).
+const PlaceholderView = () => import("./views/PlaceholderView.vue");
 const views: Record<string, () => Promise<unknown>> = {
   account: AccountView,
   profile: ProfileView,
