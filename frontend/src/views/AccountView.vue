@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { useRouter } from "vue-router";
 
 import { api } from "../api/client";
 import AppIcon from "../components/AppIcon.vue";
@@ -14,6 +14,7 @@ import { usePlan } from "../composables/usePlan";
 import { useProfileImage } from "../composables/useProfileImage";
 import { useProfiles } from "../composables/useProfiles";
 import { useTheme } from "../composables/useTheme";
+import { useReturnRow } from "../composables/useReturnRow";
 
 // Prompt du 9 novembre, PR 8 (maquettes Compte et CompteSombre) : une carte par groupe (profil ; Mon parcours ;
 // Préférences ; Confidentialité et aide ; Se déconnecter), lignes séparées par un trait fin, comme Réglages ; plus de
@@ -24,7 +25,6 @@ import { useTheme } from "../composables/useTheme";
 // rubrique des Réglages.
 const { me, logout } = useAuth();
 const router = useRouter();
-const route = useRoute();
 
 // « Se déconnecter » sous les blocs, en --danger (§10.4, 9 novembre) : comme le pied du panneau du compte.
 async function signOut(): Promise<void> {
@@ -117,44 +117,7 @@ function onProfileChange(event: Event): void {
   choose(Number((event.target as HTMLSelectElement).value));
 }
 
-// Retour sur la ligne d’origine (accord de Kevin du 17.11, K39) : la ligne cliquée et le défilement sont gardés pour
-// la session ; au retour d’une rubrique ou d’État du service, la page revient à ce défilement et met le focus clavier
-// sur la ligne, au lieu de remonter en haut.
-const RETURN_KEY = "jobA1-retour-ligne";
-function rememberRow(event: MouseEvent): void {
-  const row = (event.target as HTMLElement).closest<HTMLElement>(":is(a, button)[data-test^=account-]");
-  if (!row || row.dataset.test === "account-collect") return;
-  try {
-    sessionStorage.setItem(RETURN_KEY, JSON.stringify({ path: route.path, test: row.dataset.test, y: row.getBoundingClientRect().top }));
-  } catch {
-    // Stockage refusé (navigation privée) : on revient en haut, comme avant.
-  }
-}
-function restoreRow(): void {
-  let saved: { path?: string; test?: string; y?: number } | null = null;
-  try {
-    saved = JSON.parse(sessionStorage.getItem(RETURN_KEY) ?? "null");
-  } catch {
-    return;
-  }
-  // Venu d’une rubrique : par le lien de retour (back) ou par le retour du navigateur (forward).
-  const { back, forward } = (history.state ?? {}) as { back?: unknown; forward?: unknown };
-  const fromRubric = [back, forward].some((path) => typeof path === "string" && path.startsWith("/reglages"));
-  if (!saved || saved.path !== route.path || !fromRubric) return;
-  try {
-    sessionStorage.removeItem(RETURN_KEY);
-  } catch {
-    // rien à effacer
-  }
-  const { test, y = 0 } = saved;
-  requestAnimationFrame(() => {
-    // La ligne à la même hauteur dans la fenêtre qu’au moment du clic.
-    const row = document.querySelector<HTMLElement>(`[data-test="${test}"]`);
-    if (!row) return;
-    scrollBy(0, row.getBoundingClientRect().top - y);
-    row.focus({ preventScroll: true });
-  });
-}
+const { rememberRow, restoreRow } = useReturnRow();
 
 onMounted(() => {
   restoreRow();

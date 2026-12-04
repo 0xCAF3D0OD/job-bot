@@ -5,7 +5,7 @@ import { api, type JobRun, type StatusResponse } from "../api/client";
 import ScoringCard from "./ScoringCard.vue";
 import SettingCard from "./SettingCard.vue";
 import SettingRow from "./SettingRow.vue";
-import { indicators, sinceText, type Level } from "./status";
+import { indicators, sinceText, type Level } from "../lib/status";
 
 const REFRESH_MS = 30_000;
 

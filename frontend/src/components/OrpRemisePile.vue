@@ -4,6 +4,7 @@ import { computed, nextTick, ref } from "vue";
 import { api, type OrpMonth } from "../api/client";
 import { todayDay } from "../dates";
 import { formatMonth, ofMonth, plural } from "../format";
+import { usePileDrag } from "../composables/usePileDrag";
 import AppIcon from "./AppIcon.vue";
 import OrpSheet from "./OrpSheet.vue";
 import "./pile.css";
@@ -96,45 +97,10 @@ function primary(): void {
 }
 
 // La poignée (téléphone, étapes 2 et 3) : comme la pile de l'alerte (WelcomeAlertSteps).
-const DRAG_MIN = 80;
-const FLICK = 0.6; // px/ms
-const drag = ref(0);
-let from: { y: number; t: number; id: number } | null = null;
-let moved = false;
 function previous(): void {
   if (step.value > 1) show(step.value - 1, true);
 }
-function onDown(event: PointerEvent): void {
-  from = { y: event.clientY, t: event.timeStamp, id: event.pointerId };
-  moved = false;
-  (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
-}
-function onMove(event: PointerEvent): void {
-  if (!from || event.pointerId !== from.id) return;
-  const dy = event.clientY - from.y;
-  if (Math.abs(dy) > 4) moved = true;
-  drag.value = Math.max(0, dy);
-  event.preventDefault();
-}
-function onUp(event: PointerEvent): void {
-  if (!from || event.pointerId !== from.id) return;
-  const dy = event.clientY - from.y;
-  const speed = dy / Math.max(1, event.timeStamp - from.t);
-  from = null;
-  drag.value = 0;
-  if (dy >= DRAG_MIN || (dy > 16 && speed >= FLICK)) previous();
-}
-function onCancel(): void {
-  from = null;
-  drag.value = 0;
-}
-function onHandleClick(): void {
-  if (moved) {
-    moved = false;
-    return;
-  }
-  previous();
-}
+const { drag, onDown, onMove, onUp, onCancel, onHandleClick } = usePileDrag(previous);
 defineExpose({ primary, primaryLabel, busy });
 </script>
 
