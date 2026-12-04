@@ -492,8 +492,8 @@ const sheetStyle = (key: Sheet) => ({ "--home-rank": String(rank.value[key] ?? 0
 /* La note : le carré de 44 px (score sobre, Kevin le 01.12), toujours à la même place. Sur les feuilles colorées (Top du
    jour vert, offres à trier pêche), un fond un ton plus soutenu pour que le carré se détache (planche AccueilV2). */
 .home-offer { --tile: 2.75rem; }
-.home-offer .score-tile.high { --tile-bg: var(--tile-high-on-sheet); }
-.home-offer .score-tile.mid { --tile-bg: var(--tile-mid-on-sheet); }
+.home-offer .score-tile.high { --tile-bg: var(--tile-high-on-sheet); --tile-fg: var(--tile-high-fg-on-sheet); }
+.home-offer .score-tile.mid { --tile-bg: var(--tile-mid-on-sheet); --tile-fg: var(--tile-mid-fg-on-sheet); }
 .home-top .home-row-sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* Le numéro : rond de 32 px gris, 15 px gras. */
 .home-num { flex: none; display: grid; place-items: center; width: var(--space-8); height: var(--space-8); border-radius: 50%; background: var(--surface-muted); color: var(--text); font-size: var(--font-label); font-weight: var(--weight-bold); }

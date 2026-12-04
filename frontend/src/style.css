@@ -134,6 +134,9 @@
   /* Score sobre (Kevin, 01.12) : le carré de note posé sur une feuille colorée de l'Accueil (planche AccueilV2). */
   --tile-high-on-sheet: #BFE3CF;
   --tile-mid-on-sheet: #F8D9B5;
+  /* Le chiffre sur ces fonds atteint 4,5:1 (WCAG 1.4.3, audit E1) : #17734A et #A8540E y donnaient 4,21 et 3,96. */
+  --tile-high-fg-on-sheet: #166C46;
+  --tile-mid-fg-on-sheet: #974C0D;
   /* Tuiles de score (lot 5 du 02.12, docs/maquette/2026-12-02) : une seule échelle, la couleur ne dépend que du score
      (75 et +, 50 à 74, moins de 50) et du thème. ScoreTile seul les lit. */
   --tile-high-bg: #E3F3EA;
@@ -357,6 +360,8 @@
     --success-soft: #1C3527;
     --tile-high-on-sheet: #2C4A39;
     --tile-mid-on-sheet: #4A3628;
+    --tile-high-fg-on-sheet: var(--tile-high-fg);
+    --tile-mid-fg-on-sheet: var(--tile-mid-fg);
     --tile-high-bg: #1F3A2C;
     --tile-high-fg: #62D497;
     --tile-mid-bg: #3A2A1C;
@@ -463,6 +468,8 @@
   --success-soft: #1C3527;
   --tile-high-on-sheet: #2C4A39;
   --tile-mid-on-sheet: #4A3628;
+  --tile-high-fg-on-sheet: var(--tile-high-fg);
+  --tile-mid-fg-on-sheet: var(--tile-mid-fg);
   --tile-high-bg: #1F3A2C;
   --tile-high-fg: #62D497;
   --tile-mid-bg: #3A2A1C;
@@ -2358,6 +2365,8 @@ button.secondary.danger, button.secondary.danger:hover:not(:disabled) { color: v
 .privacy-page h2 { margin: var(--space-6) 0 var(--space-2); font-size: var(--font-body); }
 .privacy-page h2:first-child { margin-top: 0; }
 .privacy-page p, .privacy-page li { line-height: var(--leading-normal); }
+/* Un lien dans le texte courant se voit sans la couleur (WCAG 1.4.1, audit E3) : souligné. */
+.privacy-page :is(p, li) a { text-decoration: underline; text-underline-offset: 0.15em; }
 .extension-steps, .privacy-page ul { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-1); }
 .account-delete { display: grid; gap: var(--space-2); }
 .account-delete p { margin: 0; }
