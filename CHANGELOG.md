@@ -944,3 +944,4 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.730 | Nettoyage S4 : db/models.py (1 507 lignes) devient un paquet, un fichier par domaine, imports et schéma de la base inchangés | livrée |
 | 1.6.731 | Accessibilité : sur Préparer, un champ ou un paragraphe qui prend le focus au clavier ne passe plus sous la barre du bas (téléphone) ni sous « Retoucher » (ordinateur) | livrée |
 | 1.6.732 | Accessibilité : les chiffres des carrés de note sur les feuilles colorées de l’accueil téléphone atteignent 4,5:1 de contraste, et les liens du texte des pages légales sont soulignés | livrée |
+| 1.6.733 | Rien à trier : les mascottes sur le banc et « Rien à trier » manuscrit suivi de « pour l’instant » (planches TrierRien, TrierOrdinateurRien) | livrée |
