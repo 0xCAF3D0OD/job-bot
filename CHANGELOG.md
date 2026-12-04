@@ -938,3 +938,6 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.724 | Poids : la page d'attente du menu (aucune entrée ne s'en sert) chargée à part, 336 octets de moins sur chaque page ; main repasse sous la limite de la page Assistant | livrée |
 | 1.6.725 | Nettoyage N2 : une seule fonction get_runtime dans api/deps.py au lieu de 38 copies dans les routes, sans changement de comportement | livrée |
 | 1.6.726 | Nettoyage N3 : doublons serveur réunis (recherche web de l'IA, « J'ai relu », fiche de suivi d'une formation), sans changement de comportement | livrée |
+| 1.6.727 | Nettoyage N4 : doublons de l'interface réunis (retour sur la ligne de Compte et Réglages, poignée des piles d'étapes) et fichiers .ts rangés dans src/lib/, sans changement visible | livrée |
+| 1.6.728 | Nettoyage S1 : les commandes `jobbot <commande>` rangées par famille dans jobbot/cli/, __main__.py ne fait plus que les enregistrer, sans changement de comportement | livrée |
+| 1.6.729 | Nettoyage S2 : manual_offers.py (1 090 lignes) devient un paquet, lecture sans IA, téléchargement, lecture par l’IA et ajout chacun dans son fichier, sans changement de comportement | livrée |
