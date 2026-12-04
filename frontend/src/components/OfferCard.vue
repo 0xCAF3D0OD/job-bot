@@ -201,9 +201,9 @@ watch([chips, phone], () => void fit());
 .list-card-chips > .expired { background: var(--orange-soft); color: var(--orange-text); font-weight: var(--weight-bold); }
 .chip-mark { flex: none; }
 .list-card-offer > .list-card-chips > .agency .chip-mark { color: var(--agency-text); }
-.list-card-offer .list-card-logo { --logo-slot: 36px; --logo-img: 28px; --initials: 17px; width: var(--logo-slot); border: 0; border-radius: 0; background: none; }
-.list-card-offer .list-card-logo:not(.image) { background: none; border: 0; color: var(--text-secondary); font-size: var(--initials); font-weight: var(--weight-heavy); }
-.list-card-offer .list-card-logo.image img { width: var(--logo-img); height: var(--logo-img); }
+/* Initiales : la tuile beige de ListCard (décision de Kevin du 4.12, remplace le texte gris du 1.12). Un vrai logo prend
+   sa place, à la même taille, sans cadre ni fond (score sobre, point 4). */
+.list-card-offer .list-card-logo.image { background: none; }
 @media (min-width: 1024px) {
   .list-card-offer { --tile: 2.5rem; }
 }

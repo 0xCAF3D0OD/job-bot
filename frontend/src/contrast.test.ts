@@ -122,21 +122,19 @@ describe("la tuile du visage (1.6.16)", () => {
   });
 });
 
-describe("initiales des entreprises et pastille de la cloche (audit du 22.10.2026)", () => {
-  it("l’initiale foncée sur les fonds clairs, le chiffre blanc sur un rouge assez sombre", () => {
-    // Sur la menthe et le ciel, l'initiale reste foncée : --text en clair, --on-accent en sombre (1.6.15).
-    for (const tone of ["mint", "sky"]) {
-      expect(css).toMatch(new RegExp(`\\.logo\\.c\\d \\{ background: var\\(--${tone}\\); color: var\\(--text\\); \\}`));
-      expect(ratio(light.text!, light[tone]!)).toBeGreaterThanOrEqual(4.5);
-      expect(ratio(dark["on-accent"]!, dark[tone]!)).toBeGreaterThanOrEqual(4.5);
+describe("initiales des entreprises : la tuile beige (décision de Kevin du 4.12.2026)", () => {
+  it("une seule tuile, 4,5:1 au moins en clair et en sombre, jamais l'orange", () => {
+    expect(css).toContain(".logo:not(.image) { background: var(--logo-tile-bg); color: var(--logo-tile-fg); }");
+    expect(light["logo-tile-bg"]).toBe("#F1EEE7");
+    expect(light["logo-tile-fg"]).toBe("#3D4250");
+    expect(dark["logo-tile-bg"]).toBe("#2C2722");
+    expect(dark["logo-tile-fg"]).toBe("#D9D2C7");
+    for (const theme of [light, dark]) {
+      expect(ratio(theme["logo-tile-fg"]!, theme["logo-tile-bg"]!)).toBeGreaterThanOrEqual(4.5);
+      // La tuile du tri (planche TrierOffresV2) porte des lettres --text.
+      expect(ratio(theme.text!, theme["logo-tile-bg"]!)).toBeGreaterThanOrEqual(4.5);
     }
-    expect(css).toContain('@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo.c1, :root:not([data-theme="light"]) .logo.c2 { color: var(--on-accent); } }');
-    expect(css).toContain(':root[data-theme="dark"] .logo.c1, :root[data-theme="dark"] .logo.c2 { color: var(--on-accent); }');
-    // L'accent, avec --on-accent, en clair et en sombre ; jamais l'orange (docs/135, 1.6.3).
-    expect(css).toContain(".logo.c0 { background: var(--primary); color: var(--on-accent); }");
-    expect(ratio(light["on-accent"]!, light.primary!)).toBeGreaterThanOrEqual(4.5);
-    expect(ratio(dark["on-accent"]!, dark.primary!)).toBeGreaterThanOrEqual(4.5);
-    expect(css).not.toMatch(/\.logo\.c\d \{ background: var\(--orange\)/);
+    expect(css).not.toMatch(/\.logo\.c\d/);
   });
 });
 
