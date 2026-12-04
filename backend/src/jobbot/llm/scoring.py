@@ -54,7 +54,6 @@ PART_MAX: dict[str, int] = {
     "terms": 10,
 }
 PART_TEXT = 200
-TIP_ACTIONS = ["skills", "experience", "languages", "criteria"]
 KEYWORD_LENGTH = 25
 MAX_OFFER_CHARS = 12_000
 MAX_TOKENS = 4_000

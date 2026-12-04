@@ -7,6 +7,8 @@ import { offerUndo } from "./useUndo";
 // Les notifications (maquette Notifications, docs/139 étape 9) : une seule liste, partagée par la cloche et
 // la page /notifications, relue par la cloche chaque minute.
 const inbox = ref<Inbox>({ unread: 0, items: [] });
+// Vrai dès la première réponse (ou le premier échec) : la cloche ne se peint qu'à partir de là (audit du code A9).
+const known = ref(false);
 // « Tout lire » attend 6 s avant de partir au serveur (useUndo, docs/108) : une relecture faite entre-temps
 // garde ces notifications lues à l'écran.
 let reading: Set<number> | null = null;
@@ -27,6 +29,8 @@ async function refresh(): Promise<void> {
     if (data) apply(data);
   } catch {
     // API momentanément injoignable : on réessaiera à la prochaine relecture.
+  } finally {
+    known.value = true;
   }
 }
 
@@ -72,5 +76,5 @@ function readAll(): void {
 
 export function useInbox() {
   const unread = computed(() => inbox.value.unread);
-  return { inbox, unread, refresh, markRead, readAll };
+  return { inbox, unread, known, refresh, markRead, readAll };
 }
