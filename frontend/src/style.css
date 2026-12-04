@@ -1374,6 +1374,9 @@ html.search-open,
 
 /* Préparation : retour aux offres toujours visible */
 .back-link { display: inline-flex; align-items: center; gap: var(--space-1); margin-bottom: var(--space-4); color: var(--muted); text-decoration: none; font-size: var(--font-small); }
+/* Ordinateur : une zone de clic d'au moins 24 px de haut sans changer l'aspect (WCAG 2.5.8, audit E8) ; le téléphone l'agrandit à 44 px plus bas. */
+.back-link { position: relative; }
+.back-link::before { content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: max(100%, 1.5rem); transform: translateY(-50%); }
 
 /* Mes alertes (docs/20 §1) */
 .alerts-panel,
