@@ -3,8 +3,6 @@
 Assez pour filtrer des actualités ; sans dépendance ni appel extérieur.
 """
 
-import re
-
 from jobbot.core.normalize import normalize_text
 
 LANGUAGES = ("fr", "de", "en", "it", "es")
@@ -16,7 +14,6 @@ _WORDS = {
     "es": "el los las del que con por una para es en como mas su al lo",
 }
 STOPWORDS = {lang: set(words.split()) for lang, words in _WORDS.items()}
-_FEED_LANG = re.compile(r"^([a-z]{2})(?:[-_].*)?$", re.I)
 
 
 def detect(text: str) -> str | None:
@@ -28,10 +25,3 @@ def detect(text: str) -> str | None:
     if ranked[0] < 2 or ranked[0] == ranked[1]:
         return None
     return best
-
-
-def from_feed(value: str | None) -> str | None:
-    """« fr-CH » → « fr » ; None si la valeur n'est pas une langue reconnue."""
-    match = _FEED_LANG.match((value or "").strip())
-    language = match.group(1).lower() if match else None
-    return language if language in LANGUAGES else None

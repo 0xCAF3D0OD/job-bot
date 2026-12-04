@@ -775,10 +775,9 @@ button.small { padding: var(--space-2) var(--space-4); font-size: var(--font-sma
 .runs th { color: var(--muted); font-weight: var(--weight-semibold); font-size: var(--font-caption); }
 .parse.failed { color: var(--down-text); font-weight: var(--weight-semibold); }
 .parse.unrecognized, .parse.empty { color: var(--muted); }
-.runs.clickable tbody tr[data-test="search"],
 .radio-row,
 .grouped-row-action { cursor: pointer; }
-.runs.clickable tbody tr[data-test="search"]:hover, .runs tr.selected, .face-tile.content, .orp-rows button.orp-row:hover { background: var(--accent-soft); }
+.runs tr.selected, .face-tile.content, .orp-rows button.orp-row:hover { background: var(--accent-soft); }
 .runs tr.detail-row > td,
 .assistant-recent-item:hover { background: var(--panel); }
 
@@ -2448,7 +2447,7 @@ button.secondary.danger, button.secondary.danger:hover:not(:disabled) { color: v
 }
 
 /* Réglages : toute la ligne d'un choix « offres » se touche, pas seulement la radio.
-   Règle réunie plus haut avec « .runs.clickable tbody tr[data-test="search"] », même style (allègement du 16.11). */
+   Règle réunie plus haut avec le curseur des lignes cliquables, même style (allègement du 16.11). */
 /* Aujourd'hui : « Terminer mon accueil », toute la note est le lien. */
 .today-welcome { display: block; text-decoration: none; color: var(--text); }
 

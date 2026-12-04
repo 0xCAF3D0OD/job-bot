@@ -11,7 +11,7 @@ import { isBlankLogo } from "../logoImage";
 // l'action. Elle remplace .today-row, .offer-row et .application-row (NN/g : même nature, même
 // traitement).
 // - `compact` (Aujourd'hui, Suivi) : le verdict est un mot dans sa couleur ; l'action en lien accent.
-// - `full` (Offres) : le verdict est ScoreWord (slot `verdict`) ; « Il te manque : … » sous le lieu.
+// - `full` (Offres) : le verdict passe par le slot `verdict` ; « Il te manque : … » sous le lieu.
 // - Une candidature : au lieu du verdict, son état sous le titre, en orange s'il faut agir.
 // Toute la ligne est un vrai lien (`to`) ou un bouton (sans `to`, elle sélectionne : `select`), nommé
 // par le poste et l'entreprise (WCAG 2.4.4) ; l'action reste un bouton à part (§3, clic direct).
