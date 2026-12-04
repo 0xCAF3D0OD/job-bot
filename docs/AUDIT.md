@@ -12,7 +12,7 @@ Fichiers joints : pr-classement.csv (les 1 044 PR, une ligne chacune, avec sa ra
 - **C. Structure** : des fichiers géants (`style.css` 4 924 lignes, 3 vues de plus de 1 800), 257 composants dans un seul dossier. Structure cible par domaine.
 - **D. Maquette** : 35 écrans sur 198 planches ont été comparés le 18.11 ; les 12 « à refaire » ont reçu une PR depuis, à recomparer ; **135 planches n'ont jamais été comparées**.
 - **E. Accessibilité** : 8 défauts WCAG 2.2 AA, dont deux de contraste (4,21:1 et 4,41:1), un lien distingué par la seule couleur (1,54:1) et le focus caché sous les barres fixes (2.4.11, nouveau critère de la 2.2) sur toutes les pages.
-- **F. Règles** : 10 à garder, 8 obsolètes (Figma surtout), **7 contradictions** à trancher, 5 doublons.
+- **F. Règles** : 10 à garder, 8 obsolètes (Figma surtout), **8 contradictions** à trancher (la 8e relevée le 4.12), 5 doublons.
 - **G. PR** : 1 044 PR fermées, **678 jalons et 366 bruit**, en 8 phases du MVP (2.10) aux alertes en pile (3.12).
 
 
@@ -367,6 +367,7 @@ Sources lues : `CLAUDE.md`, `docs/regles-ui-ergonomie.md` (370 lignes), `docs/de
 | regles-ui §6 : « Voile de chargement : au moins 1,2 s » | regles-ui §4 « Chargement » (Kevin 30.11) : blocs gris **tout de suite**, à la taille finale | Retirer la durée minimale, ou dire où elle vaut encore |
 | regles-ui §4 « Feuille du bas » : filtres appliqués par « Afficher N offres » | Mémoire (17.11) : « Filtres : toute fermeture applique » | Dire si le bouton reste et ce que fait la croix |
 | regles-ui §4 « Initiales d'entreprise » : jamais l'orange, fond accent / menthe / ciel | L'app : tuiles orange, noires (`style.css:3938-3940`) ; planches : tuile beige (conformite.md, écart commun 4) | Trois versions de la même règle : choisir celle de la planche |
+| Décision du 1.12 « score sobre » (`docs/decisions/2026-12-01-1515-score-sobre.md`, point 4) : initiales sans logo en texte gris (#596070, 17 px, 800), sans fond, téléphone et ordinateur | Validation de l'audit (3.12, ci-dessous) : initiales en tuile beige partout | Relevée le 4.12, à trancher avant F1 et E4 : texte gris sans fond, ou tuile beige |
 | CLAUDE.md « Écran qui a sa planche : refaire le visuel à partir de zéro » (14.11, point 4) | Ta consigne de ce chantier : aucun changement d'interface pendant le nettoyage | Pas un vrai conflit : le nettoyage ne refait aucun écran. À préciser dans les conventions finales |
 
 ### Doublons
@@ -1203,10 +1204,13 @@ Audit validé, avec ces décisions :
   - Filtres : toute fermeture de la feuille applique les filtres ; « Afficher N offres » reste pour le nombre ; la croix applique aussi.
   - Initiales d'entreprise : la tuile beige de la planche, partout ; retirer les tuiles orange et noires de `style.css` (corrige aussi E2).
   - Écran qui a sa planche / aucun changement d'interface pendant le nettoyage : à préciser dans les conventions finales.
+  - **À trancher (relevée le 4.12)** : la ligne « initiales en tuile beige partout » contredit la décision du 1.12 « score sobre » (initiales en texte gris sans fond). E4 attend cette réponse.
 - **D0 en deux lots** : D0a recompare les 35 écrans déjà audités ; D0b compare les 135 planches jamais vues, une PR de documentation par zone, en commençant par Candidatures, fiche d'une offre, Préparer, Accueil. Pour les 16 planches sans état de démo : lister les états à ajouter, sans les coder.
 - **Ce fichier** entre dans le dépôt sous `docs/AUDIT.md` avec le lot 0 ; chaque lot y coche sa ligne.
 
 ### Avancement des lots
+
+Ordre fixé par Kevin le 4.12 (une PR par lot, depuis main, une fusion à la fois) : N4 ; R5 dès que #1053 est fusionnée et R6 dès que #1054 l'est (ils passent devant le lot en cours) ; S1–S4 ; E1–E4 ; F1 ; G1 (classement corrigé validé avant les labels) ; D0a puis D0b ; « À traiter plus tard ». Ensuite seulement : proposition de protection de `main` et consignes de la session Maquette.
 
 - [x] 0 : lint au vert, `make lint` dans la CI, `docs/AUDIT.md` (#1055)
 - [x] R1 : Profil sans « Rien pour l'instant » avant les données (A5) (#1056)
@@ -1216,13 +1220,13 @@ Audit validé, avec ces décisions :
 - [ ] R5 : fiche d'une offre ouverte par son adresse, colonne qui se tasse (A1, A2)
 - [ ] R6 : Envoyées, en-tête d'Alertes, compteurs des onglets (A4, A6, A7)
 - [x] N1 : code mort, `DEADLINE_KINDS` dans son test (#1060)
-- [ ] N2 : `api/deps.py`
-- [ ] N3 : doublons serveur
-- [ ] N4 : doublons interface
-- [ ] S1 : `cli/`
-- [ ] S2 : `manual_offers/`
+- [x] N2 : `api/deps.py` (#1061)
+- [x] N3 : doublons serveur (#1062)
+- [x] N4 : doublons interface (#1068)
+- [x] S1 : `cli/` (#1069)
+- [x] S2 : `manual_offers/` (#1070)
 - [ ] S3 : `routes/collect.py`
-- [ ] S4 : `db/models/`
+- [x] S4 : `db/models/` (#1071)
 - [ ] D0a : recomparer les 35 écrans audités
 - [ ] D0b : comparer les 135 planches, zone par zone ; liste des états de démo manquants
 - [ ] E1 : « Aller au contenu », `scroll-padding`
