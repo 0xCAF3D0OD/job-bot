@@ -941,3 +941,4 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.727 | Nettoyage N4 : doublons de l'interface réunis (retour sur la ligne de Compte et Réglages, poignée des piles d'étapes) et fichiers .ts rangés dans src/lib/, sans changement visible | livrée |
 | 1.6.728 | Nettoyage S1 : les commandes `jobbot <commande>` rangées par famille dans jobbot/cli/, __main__.py ne fait plus que les enregistrer, sans changement de comportement | livrée |
 | 1.6.729 | Nettoyage S2 : manual_offers.py (1 090 lignes) devient un paquet, lecture sans IA, téléchargement, lecture par l’IA et ajout chacun dans son fichier, sans changement de comportement | livrée |
+| 1.6.730 | Nettoyage S4 : db/models.py (1 507 lignes) devient un paquet, un fichier par domaine, imports et schéma de la base inchangés | livrée |
