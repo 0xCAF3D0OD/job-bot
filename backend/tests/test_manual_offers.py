@@ -120,7 +120,7 @@ def page(monkeypatch: pytest.MonkeyPatch, body: str) -> None:
     async def fetch(_url: str) -> str:
         return body
 
-    monkeypatch.setattr(manual_offers, "fetch_page", fetch)
+    monkeypatch.setattr(manual_offers.fetch, "fetch_page", fetch)
 
 
 def test_job_posting_forms() -> None:
@@ -536,7 +536,7 @@ async def test_pdf_is_read_without_ai_and_not_kept(
         "/api/offers/manual/pdf", files={"file": ("annonce.pdf", b"<html>", "application/pdf")}
     )
     assert fake.json()["problem"] == manual_offers.PDF_NOT_ONE
-    monkeypatch.setattr(manual_offers, "MAX_PDF_BYTES", 100)
+    monkeypatch.setattr(manual_offers.extract, "MAX_PDF_BYTES", 100)
     big = await api.post(
         "/api/offers/manual/pdf", files={"file": ("annonce.pdf", data, "application/pdf")}
     )
