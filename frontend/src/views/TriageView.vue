@@ -154,25 +154,22 @@ onMounted(load);
       class="tri-wait"
       :heights="['2.5rem', '20rem']"
     />
-    <!-- 0 offre à trier (LISEZMOI §12, Kevin 15.11) : l'état vide commun (§13), la mascotte de FinDuTriAucune, le titre
-         manuscrit, la pastille, deux boutons. Ni éventail vide, ni « Écarter » / « Garder ». Un seul bouton plein
+    <!-- 0 offre à trier (planches TrierRien et TrierOrdinateurRien, §22 du 18.11) : les mascottes sur le banc de « Pas
+         encore d’offre » (les confettis de fin de tri disent un tri terminé), « Rien à trier » manuscrit puis « pour
+         l’instant », la pastille, deux boutons. Ni éventail vide, ni « Écarter » / « Garder ». Un seul bouton plein
          (§72e, Kevin 18.11) : « Gérer mes alertes » en bouton texte. -->
     <EmptyState
       v-else-if="!total"
       title="Rien à trier pour l’instant"
       pill="Offres collectées chaque jour"
+      scene="aucune-offre"
+      :width="290"
+      :desktop-width="440"
+      class="tri-empty"
       data-test="triage-empty"
     >
-      <template #illustration>
-        <img
-          src="/tri/fin-du-tri.webp"
-          alt=""
-          :width="phone ? 260 : 400"
-          :height="phone ? 150 : 230"
-        >
-      </template>
       <template #title>
-        <span class="tri-hand">Rien à trier pour l’instant</span>
+        <span class="tri-empty-hand">Rien à trier</span> pour l’instant
       </template>
       <template #actions>
         <RouterLink
@@ -405,6 +402,8 @@ onMounted(load);
 :root:has(.tri-toast) .undo-toast { display: none; }
 /* « Gérer mes alertes » en bouton texte (§72e) : même place et même hauteur, sans fond ni contour, texte bleu. */
 .empty-state-actions > .tri-empty-text, .empty-state-actions > .tri-empty-text:hover { border: 0; background: transparent; box-shadow: none; color: var(--primary-text); }
+/* « Rien à trier » écrit à la main, 1,45 fois le titre, droit ; « pour l’instant » dans la police du titre. */
+.tri-empty .tri-empty-hand { font-family: var(--font-hand); font-weight: var(--weight-regular); font-size: 1.45em; line-height: 0; color: var(--primary-text); }
 </style>
 
 <style scoped>
