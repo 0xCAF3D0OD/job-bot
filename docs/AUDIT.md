@@ -1226,7 +1226,7 @@ Ordre fixé par Kevin le 4.12 (une PR par lot, depuis main, une fusion à la foi
 - [x] S1 : `cli/` (#1069)
 - [x] S2 : `manual_offers/` (#1070)
 - [ ] S3 : `routes/collect.py`
-- [ ] S4 : `db/models/`
+- [x] S4 : `db/models/` (#1071)
 - [ ] D0a : recomparer les 35 écrans audités
 - [ ] D0b : comparer les 135 planches, zone par zone ; liste des états de démo manquants
 - [ ] E1 : « Aller au contenu », `scroll-padding`
