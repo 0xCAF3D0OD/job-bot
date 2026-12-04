@@ -297,12 +297,12 @@ async def test_nightly_task_saves_and_warns_once(
 def test_restore_asks_to_write_the_word(
     plateforme: Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from jobbot import __main__ as cli
+    from jobbot.cli import sauvegarde as cli
 
     made = backup.make_backup(plateforme)
     with psycopg.connect(libpq(SCRATCH)) as conn:
         conn.execute("delete from offers")
-    monkeypatch.setattr(cli, "_settings", lambda: plateforme)
+    monkeypatch.setattr(cli, "cli_settings", lambda: plateforme)
     monkeypatch.setattr("builtins.input", lambda _prompt: "oui")
     assert cli.cmd_restore(argparse.Namespace(file=str(made.path), essai=False)) == 1
     assert _count("select count(*) from offers") == 0  # rien n'est changé
@@ -324,10 +324,10 @@ def test_restore_finds_a_name_in_the_backup_folder(
     plateforme: Settings, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Le seul nom, tel que `jobbot backup --list` l'affiche, suffit (0.66.1)."""
-    from jobbot import __main__ as cli
+    from jobbot.cli import sauvegarde as cli
 
     made = backup.make_backup(plateforme)
-    monkeypatch.setattr(cli, "_settings", lambda: plateforme)
+    monkeypatch.setattr(cli, "cli_settings", lambda: plateforme)
     assert cli.cmd_restore(argparse.Namespace(file=made.path.name, essai=True)) == 0
     assert "Essai réussi" in capsys.readouterr().out
     assert cli.cmd_restore(argparse.Namespace(file="jobA1-inconnue.jobA1backup", essai=True)) == 1
