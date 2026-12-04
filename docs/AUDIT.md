@@ -1222,9 +1222,9 @@ Ordre fixé par Kevin le 4.12 (une PR par lot, depuis main, une fusion à la foi
 - [x] N1 : code mort, `DEADLINE_KINDS` dans son test (#1060)
 - [x] N2 : `api/deps.py` (#1061)
 - [x] N3 : doublons serveur (#1062)
-- [ ] N4 : doublons interface
-- [ ] S1 : `cli/`
-- [ ] S2 : `manual_offers/`
+- [x] N4 : doublons interface (#1068)
+- [x] S1 : `cli/` (#1069)
+- [x] S2 : `manual_offers/` (#1070)
 - [ ] S3 : `routes/collect.py`
 - [ ] S4 : `db/models/`
 - [ ] D0a : recomparer les 35 écrans audités
