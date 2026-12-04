@@ -355,7 +355,15 @@ async function openFromQuery(): Promise<void> {
     if (!items.value.some((o) => o.id === id)) items.value = [data, ...items.value];
     pinnedId.value = id;
   }
+  // Arrivée directe sur une fiche (lien, rechargement, retour) : elle s'affiche tout de suite, sans le fondu qui la
+  // mêlait à la liste (audit A1, 3.12.2026). Le fondu reste pour une offre ouverte depuis la liste.
+  if (selectedId.value !== id) instantDetail();
   selectedId.value = id;
+}
+const detailInstant = ref(false);
+function instantDetail(): void {
+  detailInstant.value = true;
+  void nextTick(() => requestAnimationFrame(() => (detailInstant.value = false)));
 }
 // L'adresse suit l'offre ouverte : « Retour » du navigateur la referme (Nielsen 3, audit du
 // 22.10.2026).
@@ -1339,7 +1347,10 @@ const LOADING_DESK: LoadingRow[] = [
         />
       </div>
 
-      <Transition name="detail">
+      <Transition
+        name="detail"
+        :css="!detailInstant"
+      >
         <div
           v-if="selected"
           class="detail-column"
