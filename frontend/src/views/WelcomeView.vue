@@ -1788,7 +1788,7 @@ async function finish(to: string): Promise<void> {
 .wdk-offers-list { margin: 0; padding: 0; list-style: none; }
 .wdk-offer { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); }
 .wdk-offer + .wdk-offer, .wdk-offers-note { border-top: var(--wdk-sep) solid var(--list-card-line); }
-.wdk-offer-logo { flex: none; display: grid; place-items: center; width: var(--wdk-44); height: var(--wdk-44); border-radius: var(--wdk-radius-logo); background: var(--text); color: var(--surface); font-size: var(--font-label); font-weight: var(--weight-bold); }
+.wdk-offer-logo { flex: none; display: grid; place-items: center; width: var(--wdk-44); height: var(--wdk-44); border-radius: var(--wdk-radius-logo); background: var(--logo-tile-bg); color: var(--logo-tile-fg); font-size: var(--font-label); font-weight: var(--weight-bold); }
 .wdk-offer-text { flex: 1; min-width: 0; }
 .wdk-offer-text > b { display: block; font-size: var(--font-body); line-height: var(--wdk-22); }
 .wdk-offer-text > span { display: block; margin-top: 0; font-size: var(--font-small); line-height: var(--wdk-20); color: var(--text-secondary); }

@@ -3,7 +3,7 @@ import { computed, ref, useId, watch } from "vue";
 import { RouterLink, useRouter, type RouteLocationRaw } from "vue-router";
 
 import { usePhone } from "../composables/usePhone";
-import { cityOnly, colorIndex, frenchName, initials, scoreWord } from "../format";
+import { cityOnly, frenchName, initials, scoreWord } from "../format";
 import { isBlankLogo } from "../logoImage";
 
 // La Ligne d'offre (planche « Ligne d'offre », composant 179:2912), la même partout : le logo ou
@@ -94,7 +94,7 @@ const described = computed(() => [`${id}-sub`, props.note || props.state ? `${id
     @click="onRowClick"
   >
     <span
-      :class="['logo', showLogo ? 'image' : `c${colorIndex(name)}`]"
+      :class="['logo', { image: showLogo }]"
       aria-hidden="true"
     >
       <img

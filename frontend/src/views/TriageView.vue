@@ -476,8 +476,9 @@ onMounted(load);
 .tri-phone .tri-offer { padding: var(--t-pad); border: var(--t-3) solid var(--tri-edge); border-radius: var(--t-card-r); background: var(--surface); box-shadow: var(--tri-shadow); }
 .tri-phone .tri-top { display: flex; align-items: flex-start; gap: var(--space-3); padding-right: var(--space-12); }
 .tri-phone .tri-logo { width: var(--t-logo); height: var(--t-logo); }
-/* Logo sans cadre ni fond, initiales en gris 17 px (score sobre, Kevin le 01.12, point 4). */
-.tri-phone .tri-logo:not(.image) { --tri-initials: 17px; background: none; border: 0; color: var(--text-secondary); font-size: var(--tri-initials); font-weight: var(--weight-heavy); }
+/* Initiales sur la tuile beige, lettres --text en 17 px 800 (planche TrierOffresV2 du 01.12 ; décision de Kevin du
+   4.12). Un vrai logo reste sans cadre ni fond (score sobre, point 4). */
+.tri-phone .tri-logo:not(.image) { --tri-initials: 17px; border: 0; background: var(--logo-tile-bg); color: var(--text); font-size: var(--tri-initials); font-weight: var(--weight-heavy); }
 .tri-phone .tri-logo.image { background: none; border: 0; }
 .tri-phone .tri-names { flex: 1; min-width: 0; }
 .tri-phone .tri-title { font-size: var(--t-18); line-height: var(--t-23); }
