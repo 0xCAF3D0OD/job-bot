@@ -942,3 +942,5 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.728 | Nettoyage S1 : les commandes `jobbot <commande>` rangées par famille dans jobbot/cli/, __main__.py ne fait plus que les enregistrer, sans changement de comportement | livrée |
 | 1.6.729 | Nettoyage S2 : manual_offers.py (1 090 lignes) devient un paquet, lecture sans IA, téléchargement, lecture par l’IA et ajout chacun dans son fichier, sans changement de comportement | livrée |
 | 1.6.730 | Nettoyage S4 : db/models.py (1 507 lignes) devient un paquet, un fichier par domaine, imports et schéma de la base inchangés | livrée |
+| 1.6.731 | Accessibilité : sur Préparer, un champ ou un paragraphe qui prend le focus au clavier ne passe plus sous la barre du bas (téléphone) ni sous « Retoucher » (ordinateur) | livrée |
+| 1.6.732 | Accessibilité : les chiffres des carrés de note sur les feuilles colorées de l’accueil téléphone atteignent 4,5:1 de contraste, et les liens du texte des pages légales sont soulignés | livrée |
