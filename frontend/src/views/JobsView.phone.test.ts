@@ -92,4 +92,43 @@ describe("Candidatures sur téléphone (docs/139 étape 5a, maquette Candidature
     expect(wrapper.find("[data-test=header-tools] .jobs-filter-slot").exists()).toBe(true);
     wrapper.unmount();
   });
+
+  it("au retour de Mes alertes, « Alertes » reste avant les filtres et la recherche revient (capture de Kevin du 3.12)", async () => {
+    GET.mockImplementation((path: string) =>
+      Promise.resolve(
+        path === "/api/offers"
+          ? { data: { items: [], total: 0, counts: { to_review: 0, filtered_out: 0, later: 0, in_progress: 0, expired: 0, all: 3 }, facets: { sources: [], cantons: [], scores: [], unscored: 0 } } }
+          : { data: null },
+      ),
+    );
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        {
+          path: "/candidatures",
+          component: JobsView,
+          children: [
+            { path: "offres", name: "offers", component: OffersView, meta: { tab: "offres" } },
+            { path: "alertes", name: "alerts", component: blank, meta: { tab: "alertes" } },
+          ],
+        },
+        { path: "/aujourdhui/tri", name: "triage", component: blank },
+      ],
+    });
+    await router.push("/candidatures/offres");
+    const wrapper = mount(Shell, { attachTo: document.body, global: { plugins: [router], stubs: { ContactsPanel: true } } });
+    await flushPromises();
+    const order = () => [...wrapper.find("[data-test=header-tools]").element.children].map((e) => (e as HTMLElement).dataset.test ?? e.className);
+
+    await router.push("/candidatures/alertes");
+    await flushPromises();
+    // Sur Mes alertes, l'en-tête des vues est caché ; rien de Candidatures dans l'en-tête de l'application.
+    expect(order()).toEqual([]);
+
+    await router.push("/candidatures/offres");
+    await flushPromises();
+    expect(order()).toEqual(["jobs-alerts", "jobs-filter-slot", "filters-toggle"]);
+    expect(wrapper.find("#jobs-tools [data-test=search]").exists()).toBe(true);
+    wrapper.unmount();
+  });
 });

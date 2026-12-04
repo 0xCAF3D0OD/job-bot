@@ -112,13 +112,17 @@ onMounted(() => void refresh());
 onReturn(refresh);
 // Partie (onglet gardé), ses outils quittent l’en-tête et #jobs-tools.
 const here = useHere();
+// La page Mes alertes, sans l'en-tête des vues (ordinateur et téléphone).
+const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "alertes");
 </script>
 
 <template>
   <!-- Mes alertes e-mail, sur ordinateur et sur téléphone (maquette du 8 novembre, AlertesOrdinateur et AlertesTel) :
-       une page à elle, sans les vues. -->
+       une page à elle, sans les vues. L’en-tête est caché, pas détruit (capture de Kevin du 3.12) : détruit, il
+       recréait #jobs-tools vide au retour, et la recherche d’Offres, gardée en mémoire, ne retrouvait plus sa place
+       (un grand vide sous le titre). -->
   <div
-    v-if="!((wide || phone) && tab === 'alertes')"
+    v-show="!alertsPage"
     :class="['jobs-head', 'jobs-candidatures', 'folder-head', { wide: tab === 'offres' }]"
   >
     <div
@@ -130,7 +134,7 @@ const here = useHere();
       <Teleport
         v-if="phone || !wide"
         to="#topbar-page-tools"
-        :disabled="!phone || !here"
+        :disabled="!phone || !here || alertsPage"
         defer
       >
         <RouterLink
