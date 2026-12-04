@@ -390,7 +390,7 @@ async def test_reparse_reads_the_alerts_of_every_account(
 def test_reparse_needs_a_recent_backup() -> None:
     """--appliquer écrit dans tous les comptes : seulement avec une sauvegarde de moins de 24 h
     (Kevin, 2.12)."""
-    from jobbot.__main__ import backup_age
+    from jobbot.cli.commun import backup_age
 
     now = datetime(2026, 12, 2, 12, 0, tzinfo=UTC)
     assert backup_age({}, now) is None
