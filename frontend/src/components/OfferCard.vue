@@ -29,7 +29,7 @@ const route = useRoute();
 const { empty: profileEmpty } = useProfileEmpty();
 const unscored = computed(() => props.offer.score === null || props.offer.score === undefined);
 // A2 (Kevin, 16.11) : écartée sans note, ni anneau ni « Pas encore notée », la pastille neutre « Écartée » ; note
-// impossible (trois échecs, ou annonce sans texte), le cercle gris en pointillés et la pastille « Pas de note ».
+// impossible (trois échecs, ou annonce sans texte), le carré « ? » en pointillés, nommé « Pas de note » (sans pastille, 03.12).
 // Une offre ajoutée à la main est notée même écartée (Kevin, 15.11) : elle garde le cercle d'attente.
 const setAside = computed(
   () => unscored.value && !props.offer.added_by_you && (props.offer.status === "filtered_out" || props.offer.status === "ignored"),
@@ -65,8 +65,8 @@ const chips = computed<Chip[]>(() => {
   // Sans profil, « Profil à compléter » dit pourquoi l'offre n'est pas notée.
   // Une offre écartée pendant la visite reste à sa place avec cette pastille (K5, Kevin le 17.11).
   if (setAside.value || o.status === "ignored") out.push({ text: "Écartée" });
-  else if (noScore.value) out.push({ text: "Pas de note" });
-  // « Pas encore notée » n'est plus une pastille : le carré « ? » le dit déjà (score sobre, Kevin le 01.12).
+  // Ni « Pas encore notée » ni « Pas de note » en pastille : le carré « ? » le dit déjà (score sobre, Kevin le
+  // 01.12 ; « Pas de note » retirée par Kevin le 03.12, doublon). Le carré garde son nom pour le lecteur d'écran.
   // « Gardée » (décision de Kevin du 11 novembre : le libellé de l'état `later`, partout), en tête, avec le
   // marque-page orange (planche CandidaturesOrdinateurB du 13.11).
   if (o.status === "later") out.push({ text: "Gardée", tone: "kept" });

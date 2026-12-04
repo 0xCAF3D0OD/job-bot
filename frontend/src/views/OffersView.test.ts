@@ -457,7 +457,7 @@ describe("OffersView", () => {
     expect(lastQuery()).toMatchObject({ q: "devops" });
   });
 
-  it("A2 (Kevin, 16.11) : écartée sans note, pastille « Écartée » sans anneau ; note impossible, cercle et « Pas de note »", async () => {
+  it("A2 (Kevin, 16.11) : écartée sans note, pastille « Écartée » sans anneau ; note impossible, carré « ? » nommé « Pas de note », sans pastille (Kevin, 03.12)", async () => {
     mockOffers(
       page([
         offer(8, "Stage DevOps", { status: "filtered_out", filter_reasons: ["Type : stage (« stage »)"] }),
@@ -473,7 +473,7 @@ describe("OffersView", () => {
     expect(card(8).text()).not.toContain("Pas encore notée");
     for (const id of [9, 10]) {
       expect(card(id).get("[data-test=score]").attributes("aria-label")).toBe("Pas de note");
-      expect(chips(id)[0]).toBe("Pas de note");
+      expect(chips(id)).not.toContain("Pas de note");
     }
   });
 
