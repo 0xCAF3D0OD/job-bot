@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 
 from jobbot.db.models import WEB_LINK_SOURCE
 from jobbot.llm.client import RawResult, WebResult
+from jobbot.llm.web_search import clean, web_search_request
 from jobbot.sources.base import RawOffer
 
 PROMPT_VERSION = "first-offers-web-v2"
@@ -42,25 +43,14 @@ _CODE = re.compile(r"^[0-9a-f]{8}[ -]?([0-9a-f]{4}[ -]?){3}[0-9a-f]{12}$", re.I)
 
 
 def request_params(terms: str, location: str | None, model: str = MODEL) -> dict[str, Any]:
-    def clean(value: str) -> str:
-        return " ".join(value.replace("<", " ").replace(">", " ").split())[:150]
-
     content = f"<metier>{clean(terms)}</metier>\n<lieu>{clean(location or 'Suisse romande')}</lieu>"
-    return {
-        "model": model,
-        "max_tokens": MAX_TOKENS,
-        "system": [{"type": "text", "text": INSTRUCTIONS}],
-        "messages": [{"role": "user", "content": content}],
-        "tools": [
-            {
-                "type": "web_search_20250305",
-                "name": "web_search",
-                "max_uses": MAX_SEARCHES,
-                "user_location": {"type": "approximate", "country": "CH"},
-            }
-        ],
-        # Pas de format JSON imposé : incompatible avec les citations de la recherche web.
-    }
+    return web_search_request(
+        model=model,
+        max_tokens=MAX_TOKENS,
+        instructions=INSTRUCTIONS,
+        content=content,
+        max_uses=MAX_SEARCHES,
+    )
 
 
 def _same(url: str) -> str:

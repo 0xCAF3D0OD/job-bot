@@ -198,19 +198,7 @@ async def list_trainings(request: Request, domain_only: bool = False) -> Trainin
                 origin=training.origin,
                 verified=training.verified,
                 matched=matched,
-                mark=TrainingMarkOut(
-                    status=mark.status,
-                    progress=mark.progress,
-                    done_at=mark.done_at,
-                    certified=mark.certified,
-                    modules_total=mark.modules_total,
-                    modules_done=mark.modules_done,
-                    chunk_id=mark.chunk_id,
-                    funding_status=mark.funding_status,
-                    funding_requested_at=mark.funding_requested_at,
-                )
-                if mark
-                else None,
+                mark=_mark_out(mark) if mark else None,
                 prerequisites=training.prerequisites,
                 eligible=diplomas.eligible(training.prerequisites, detected | declared),
             )
