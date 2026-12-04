@@ -299,7 +299,7 @@ describe("Aujourd’hui sur ordinateur (maquette AujourdhuiOrdinateurV2 du 13 no
 
   it("l’accroche : « Bonjour », le titre (l’action du jour, sa fin à la main) en un seul titre, la phrase, le personnage", async () => {
     onFirstOfOctober();
-    mockGet(today({ rhythm: rhythm(), orp_due_month: null, orp_due_date: null }));
+    mockGet(today({ rhythm: rhythm(), orp_due_month: null, orp_due_date: null, to_review: 1 }));
     const wrapper = await mountView();
     const band = wrapper.find("[data-test=today-band]");
     expect(band.find("[data-test=page-eyebrow]").text()).toBe("Bonjour Kevin");
@@ -354,6 +354,7 @@ describe("Aujourd’hui sur ordinateur (maquette AujourdhuiOrdinateurV2 du 13 no
   });
 
   it("les tâches : en retard, envoyer, trier, préparer un entretien, puis « Quand tu as le temps »", async () => {
+    onFirstOfOctober();
     const soon = new Date(Date.now() + 3 * 3600_000).toISOString();
     const followUps = [
       { application_id: 9, company: "Maquette Médias", job_title: "DevOps", orp_month: "2026-09", sent_at: isoIn(-12), status: "relancee" },
@@ -371,6 +372,10 @@ describe("Aujourd’hui sur ordinateur (maquette AujourdhuiOrdinateurV2 du 13 no
             interviews_to_review: [{ application_id: 5, company: "Passé SA", interview_on: "2026-10-15", link: "/candidatures/suivi" }],
             alerts_waiting: 1,
             rhythm: rhythm(),
+            to_review: 1,
+            ready_to_send: 2,
+            ready_offer_id: 7,
+            kept: 3,
           }),
         });
       if (query.view === "in_progress")
@@ -390,7 +395,7 @@ describe("Aujourd’hui sur ordinateur (maquette AujourdhuiOrdinateurV2 du 13 no
     expect(section.find("h2").text()).toBe("À faire");
     expect(section.findAll(".today-task").map((r) => r.attributes("data-test"))).toEqual([
       "orp-urgent",
-      "preparing",
+      "ready-to-send",
       "triage",
       "upcoming-interview",
       "interview-to-review",
@@ -399,7 +404,7 @@ describe("Aujourd’hui sur ordinateur (maquette AujourdhuiOrdinateurV2 du 13 no
     // Les tons : le retard en pêche, l'entretien en vert.
     expect(section.find("[data-test=orp-urgent]").classes()).toContain("tone-late");
     expect(section.find("[data-test=upcoming-interview]").classes()).toContain("tone-interview");
-    expect(section.find("[data-test=preparing]").classes()).toContain("tone-normal");
+    expect(section.find("[data-test=ready-to-send]").classes()).toContain("tone-normal");
     expect(section.find("[data-test=orp-urgent] strong").text()).toBe("Remettre les justificatifs de septembre");
     expect(section.find("[data-test=orp-urgent] .aj-action").text()).toBe("Remettre");
     // Les tâches sont numérotées ; celle en retard est la première et le dit (PR 49).
@@ -418,10 +423,13 @@ describe("Aujourd’hui sur ordinateur (maquette AujourdhuiOrdinateurV2 du 13 no
     expect(wrapper.find("[data-test=today-later] .aj-num").exists()).toBe(false);
     // La carte des justificatifs est en tête du Bilan › ORP (récapitulatif du 11 novembre, PR 29).
     expect(section.find("[data-test=orp-urgent]").attributes("href")).toBe("/bilan");
-    const preparing = section.find("[data-test=preparing]");
-    expect(preparing.find("strong").text()).toBe("Préparer 2 candidatures");
-    expect(preparing.text()).toContain("2 offres gardées attendent leur lettre");
-    expect(preparing.attributes("href")).toBe("/candidatures/offres?statut=in_progress");
+    // « Envoyer » (Kevin, 3.12.2026) : 2 prêtes couvrent le rythme du jour (1) : pas de « Préparer ».
+    const send = section.find("[data-test=ready-to-send]");
+    expect(send.find("strong").text()).toBe("Envoyer 2 candidatures");
+    expect(send.text()).toContain("Lettres et CV déjà prêts");
+    expect(send.find(".aj-action").text()).toBe("Envoyer");
+    expect(send.attributes("href")).toBe("/candidatures/offres/7/preparer?doc=postuler");
+    expect(hands[1]).toBe("puis 2 candidatures");
     const triage = section.find("[data-test=triage]");
     expect(triage.find("strong").text()).toBe("Trier 1 offre");
     expect(triage.text()).toContain("Dont 1 très proche de ton profil");
@@ -437,18 +445,54 @@ describe("Aujourd’hui sur ordinateur (maquette AujourdhuiOrdinateurV2 du 13 no
     expect(follow.attributes("href")).toBe("/candidatures/suivi");
   });
 
-  it("une seule offre gardée : la carte ouvre sa préparation", async () => {
-    GET.mockImplementation((path: string, opts?: { params?: { query?: Record<string, unknown> } }) => {
-      const query = opts?.params?.query ?? {};
-      if (path === "/api/today") return Promise.resolve({ data: today({ to_follow_up: 0, follow_ups: [], orp_due_month: null, orp_due_date: null }) });
-      if (query.view === "in_progress") return Promise.resolve({ data: { items: [{ id: 7, title: "SRE", company: "Beta SA", status: "preparing" }] } });
-      return Promise.resolve({ data: { items: [] } });
-    });
+  // Les lignes « Envoyer », « Préparer » et « Trier » (Kevin, 3.12.2026, paquet accueil-preparer du 2.12).
+  function mockLines(extra: Record<string, unknown>): void {
+    GET.mockImplementation((path: string) =>
+      Promise.resolve({ data: path === "/api/today" ? today({ to_follow_up: 0, follow_ups: [], orp_due_month: null, orp_due_date: null, rhythm: rhythm(), ...extra }) : { items: [] } }),
+    );
+  }
+
+  it("rien de prêt, aucune offre gardée, rien à trier (état « rien ») : « Préparer · Choisir », sans bloc à trier", async () => {
+    onFirstOfOctober();
+    mockLines({ month_target: 40, to_review: 0 });
     const wrapper = await mountView();
-    const row = wrapper.find("[data-test=preparing]");
+    const section = wrapper.find("[data-test=today-tasks]");
+    expect(section.findAll(".today-task").map((r) => r.attributes("data-test"))).toEqual(["preparing"]);
+    const row = section.find("[data-test=preparing]");
+    expect(row.find("strong").text()).toBe("Préparer 2 candidatures");
+    expect(row.text()).toContain("Choisis tes offres dans Candidatures");
+    expect(row.find(".aj-action").text()).toBe("Choisir");
+    expect(row.attributes("href")).toBe("/candidatures/offres");
+    // Le titre dit le même nombre ; le bloc « offres à trier » de droite disparaît.
+    expect(wrapper.find("h1").text().replace(/\s+/g, " ")).toBe("2 candidatures à envoyer");
+    expect(wrapper.find("[data-test=today-sub]").text()).toBe("C’est ton rythme pour rester dans l’objectif ORP.");
+    expect(wrapper.find("[data-test=today-no-triage]").exists()).toBe(false);
+    expect(section.findAll(".aj-num").map((n) => n.text())).toEqual(["1"]);
+  });
+
+  it("1 prête et des offres gardées : « Envoyer 1 » puis « Préparer 1 · Tu as 3 offres gardées »", async () => {
+    onFirstOfOctober();
+    mockLines({ month_target: 40, to_review: 0, ready_to_send: 1, ready_offer_id: 5, kept: 3 });
+    const wrapper = await mountView();
+    const section = wrapper.find("[data-test=today-tasks]");
+    expect(section.findAll(".today-task").map((r) => r.attributes("data-test"))).toEqual(["ready-to-send", "preparing"]);
+    expect(section.find("[data-test=ready-to-send] strong").text()).toBe("Envoyer 1 candidature");
+    const row = section.find("[data-test=preparing]");
     expect(row.find("strong").text()).toBe("Préparer 1 candidature");
-    expect(row.text()).toContain("Une offre gardée attend sa lettre");
-    expect(row.attributes("href")).toBe("/candidatures/offres/7/preparer");
+    expect(row.text()).toContain("Tu as 3 offres gardées");
+    expect(row.find(".aj-action").text()).toBe("Préparer");
+    expect(row.attributes("href")).toBe("/candidatures/offres?statut=later");
+    expect(wrapper.find("h1").text().replace(/\s+/g, " ")).toBe("2 candidatures à envoyer");
+  });
+
+  it("des offres non vues sans note : « Trier » reste, et mène aux nouvelles", async () => {
+    onFirstOfOctober();
+    mockLines({ to_review: 4 });
+    const wrapper = await mountView();
+    const triage = wrapper.find("[data-test=triage]");
+    expect(triage.find("strong").text()).toBe("Trier 4 offres");
+    expect(triage.attributes("href")).toBe("/candidatures/offres?statut=to_review");
+    expect(wrapper.find("[data-test=today-sub]").text()).toBe("C’est ton rythme pour rester dans l’objectif ORP. 4 offres sont à trier.");
   });
 
   it("la bande ORP de la colonne de droite : le mois, la semaine, et « Voir le suivi »", async () => {
