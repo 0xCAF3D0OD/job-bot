@@ -36,6 +36,10 @@ const { selecting } = useOfferSelection();
 const tab = computed<JobsTab>(() => (route.meta.tab as JobsTab | undefined) ?? "offres");
 const counts = ref({ offres: 0, suivi: 0, alertes: 0, "rendez-vous": 0 });
 const fresh = ref({ offres: 0, "rendez-vous": 0 });
+// Les onglets et la rangée « Mes alertes e-mail » ne se peignent qu'avec leurs nombres (audit A7, lot R6) : sinon
+// « Offres 5 » pousse les onglets de 32 px et « 3 recherches suivies » pousse « Mes alertes e-mail » de 174 px.
+// La place reste gardée (visibility), rien ne bouge en dessous.
+const countsReady = ref(false);
 
 // Le titre reste « Candidatures » (docs/88) : le segment choisi dit où l'on est.
 type View = Exclude<JobsTab, "alertes">;
@@ -73,6 +77,14 @@ function badge(key: JobsTab): number {
 }
 
 async function refresh(): Promise<void> {
+  try {
+    await readCounts();
+  } finally {
+    countsReady.value = true;
+  }
+}
+
+async function readCounts(): Promise<void> {
   const [today, orp, searches] = await Promise.all([
     api.GET("/api/today"),
     api.GET("/api/orp"),
@@ -123,7 +135,7 @@ const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "
        (un grand vide sous le titre). -->
   <div
     v-show="!alertsPage"
-    :class="['jobs-head', 'jobs-candidatures', 'folder-head', { wide: tab === 'offres' }]"
+    :class="['jobs-head', 'jobs-candidatures', 'folder-head', { wide: tab === 'offres', 'counts-pending': !countsReady }]"
   >
     <div
       v-if="!(phone && selecting)"
@@ -212,6 +224,7 @@ const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "
 /* Sorti de style.css (allègement du 16.11, issue #797) : ces règles ne servent qu'ici, chargées avec ce composant. */
 /* La hauteur de la recherche (48 px) et son écart, gardés vides le temps du chargement (audit K16). */
 .jobs-head .jobs-tools.jobs-tools-reserve:empty { display: block; min-height: var(--field-h); margin: 0 0 var(--space-3); }
+.jobs-head.counts-pending .jobs-segments, .jobs-head.counts-pending .jobs-actions { visibility: hidden; }
 .jobs-filter-slot { flex: none; width: var(--target-min); height: var(--target-min); }
 .topbar-page-tools:has([data-test=filters-toggle], [data-test=sent-filters-toggle]) .jobs-filter-slot { display: none; }
 @media (min-width: 1024px) {
