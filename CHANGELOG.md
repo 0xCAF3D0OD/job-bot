@@ -949,3 +949,5 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.735 | Accessibilité : à l’ordinateur, les liens « ← retour » en haut des pages ont une zone de clic d’au moins 24 px de haut, sans changer leur aspect | livrée |
 | 1.6.736 | Correction : sur téléphone, une fiche d'offre ouverte par son adresse (lien, rechargement, retour) s'affiche tout de suite, sans fondu mêlé à la liste | livrée |
 | 1.6.737 | Candidatures sur téléphone : au retour de « Alertes » ou de « Sélectionner », « Alertes » reste avant le bouton Filtres, et la recherche et le « + » reviennent sous le titre | livrée |
+| 1.6.738 | Cartes d'offre : la pastille « Pas de note » est retirée, le carré « ? » le dit déjà | livrée |
+| 1.6.739 | Accueil : « Envoyer » pour les candidatures prêtes, « Préparer » pour le reste du rythme, « Trier » dès qu'une offre n'est pas vue, et le titre aux mêmes nombres | livrée |
