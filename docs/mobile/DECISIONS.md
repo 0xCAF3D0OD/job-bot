@@ -2251,6 +2251,35 @@ limitée à une alerte. Une alerte déjà lue répond 409. Une lecture par l'IA 
 une lecture d'alerte de la collecte (`purpose="alert"`) : elle reste dans le plafond de la plateforme, hors des
 limites de la formule.
 
+## Lignes « À faire » de l'Accueil (Kevin, 03.12.2026, 12 h 45)
+
+Référence : paquet `docs/maquette/2026-12-02/accueil-preparer/` (planches AccueilV2 et AujourdhuiOrdinateurV2, clair et
+sombre, nouvel état e = rien). Accord de Kevin sur les quatre points annoncés le 3.12 à 11 h 36, plus deux précisions
+pour l'ordinateur.
+
+1. « Envoyer N candidatures · Lettres et CV déjà prêts » n'apparaît que si N candidatures ont leur lettre et leur CV
+   prêts (le serveur le dit dans `/api/today`). La ligne ouvre la première d'entre elles.
+2. « Préparer M candidatures » pour le reste du rythme : M = rythme du jour − N. Sous-titre « Tu as K offres gardées »
+   (ouvre Candidatures, filtre Gardées), ou « Choisis tes offres dans Candidatures » s'il n'y a aucune offre gardée
+   (ouvre Candidatures › Offres). « Envoyer » et « Préparer » peuvent apparaître ensemble.
+3. « Trier N offres · Pas encore vues » compte toutes les offres non vues, même celles qui ne sont pas encore notées.
+   Sur téléphone, « Top du jour » ne les retire plus de ce compte. S'il y a des offres non vues et que « Trier » manque,
+   c'est un bug.
+4. Le titre de l'Accueil est calculé avec les mêmes nombres que les lignes : le titre et « À faire » disent toujours la
+   même chose, sur téléphone et sur ordinateur.
+5. Ordinateur : le bloc « N offres à trier » de la colonne de droite disparaît quand N = 0, et la numérotation des
+   lignes de « À faire » se suit sans trou (le rendez-vous ORP passe de 4 à 3 quand une ligne manque).
+
+## Cartes d'offre : plus de pastille « Pas de note » à côté du carré « ? » (Kevin, 03.12.2026, 12 h 45)
+
+Une offre que jobA1 ne peut pas noter (annonce sans texte ni extrait, ou trois échecs de l'IA) montre le carré
+« ? » en pointillés. La pastille « Pas de note » qui l'accompagnait dans la rangée des cartes de liste est retirée,
+téléphone et ordinateur : c'est un doublon du carré (une information une fois par carte), comme « Pas encore
+notée » le 01.12. Le carré garde le nom « Pas de note » pour le lecteur d'écran.
+
+La pastille « Pas de note » de la fiche d'une offre écartée (« Écartée le … · Pas de note », planche
+CandidaturesOrdinateurEcartee) reste : elle n'est pas à côté d'un carré « ? ».
+
 ## Contradictions entre les règles du projet (Kevin, 03.12.2026, 13 h 27)
 
 Décisions données à la validation de l'audit du code (docs/AUDIT.md §F, « En contradiction »). Appliquées au lot F1 dans CLAUDE.md et docs/regles-ui-ergonomie.md.
