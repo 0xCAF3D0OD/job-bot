@@ -67,6 +67,7 @@ function onClick(event: MouseEvent): void {
     class="sent-tel"
     :aria-label="label"
     :aria-current="selected ? 'true' : undefined"
+    :data-status="application.status"
     data-test="application"
     @click="onClick"
   >
