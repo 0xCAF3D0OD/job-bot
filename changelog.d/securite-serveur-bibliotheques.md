@@ -1,0 +1,1 @@
+Sécurité : bibliothèques du serveur mises à jour (Pillow 13.0.0, pypdf 6.21.4, soupsieve 4.0, certifi 2026.10.18, opentelemetry-api 1.45.2) pour corriger les failles signalées par l'audit hebdomadaire.
