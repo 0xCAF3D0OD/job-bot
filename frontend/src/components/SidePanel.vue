@@ -91,6 +91,9 @@ watch(
   () => props.open,
   async (open) => {
     if (props.modeless) {
+      if (open) modelessOpen.add(self);
+      else modelessOpen.delete(self);
+      setPageInert();
       if (open) {
         measureTop();
         await nextTick();
@@ -113,7 +116,11 @@ watch(
 );
 // Panneau monté avec `v-if … open` puis démonté : le focus revient aussi à son point de départ.
 onBeforeUnmount(() => {
-  if (props.modeless) return;
+  if (props.modeless) {
+    modelessOpen.delete(self);
+    setPageInert();
+    return;
+  }
   document.removeEventListener("keydown", onKey);
   lockPage(false);
   restoreFocus();
@@ -123,6 +130,16 @@ onBeforeUnmount(() => {
 <script lang="ts">
 // Panneaux ouverts, du plus ancien au plus récent : le dernier est celui du dessus.
 const openStack: symbol[] = [];
+
+// Panneau sans voile ouvert (cloche, compte, Assistant) : la couche transparente couvre la page, que la souris ne peut
+// plus atteindre sans fermer le panneau. Le clavier suit : la page et le pied deviennent inertes, Tab ne va plus
+// sur des liens cachés derrière le panneau (WCAG 2.4.11, audit E6) ; l'en-tête et le panneau restent atteignables (le
+// bandeau de la démo suit la page).
+const modelessOpen = new Set<symbol>();
+function setPageInert(): void {
+  const inert = modelessOpen.size > 0;
+  document.querySelectorAll<HTMLElement>("#contenu, [data-test=app-footer], [data-test=demo-banner]").forEach((e) => (e.inert = inert));
+}
 </script>
 
 <template>
