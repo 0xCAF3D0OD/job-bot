@@ -946,3 +946,5 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.732 | Accessibilité : les chiffres des carrés de note sur les feuilles colorées de l’accueil téléphone atteignent 4,5:1 de contraste, et les liens du texte des pages légales sont soulignés | livrée |
 | 1.6.733 | Rien à trier : les mascottes sur le banc et « Rien à trier » manuscrit suivi de « pour l’instant » (planches TrierRien, TrierOrdinateurRien) | livrée |
 | 1.6.734 | Interface : les initiales d'entreprise sont sur une tuile beige partout, téléphone et ordinateur, à la place des carrés de couleur et du texte gris | livrée |
+| 1.6.735 | Accessibilité : à l’ordinateur, les liens « ← retour » en haut des pages ont une zone de clic d’au moins 24 px de haut, sans changer leur aspect | livrée |
+| 1.6.736 | Correction : sur téléphone, une fiche d'offre ouverte par son adresse (lien, rechargement, retour) s'affiche tout de suite, sans fondu mêlé à la liste | livrée |
