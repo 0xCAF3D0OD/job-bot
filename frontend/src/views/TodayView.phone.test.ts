@@ -34,7 +34,7 @@ async function mountView(today: unknown) {
   GET.mockImplementation((path: string) =>
     Promise.resolve({ data: path === "/api/today" ? today : path === "/api/insights" ? { highlight: null } : { items: [OFFER, { ...OFFER, id: 2 }] } }),
   );
-  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/:any(.*)*", component: { template: "<div />" } }] });
+  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/aujourdhui/tri", name: "triage", component: { template: "<div />" } }, { path: "/:any(.*)*", component: { template: "<div />" } }] });
   const wrapper = mount(TodayView, { global: { plugins: [router] } });
   await flushPromises();
   // L'Accueil du téléphone et l'éventail en petit sont chargés à part.
@@ -65,7 +65,9 @@ describe("Accueil du téléphone un jour de repos (planche AccueilV2, état « r
       }),
     );
     expect(wrapper.find("[data-test=home-title]").text()).toBe("Jour de repos.");
-    expect(wrapper.find("[data-test=home-sub]").text()).toBe("Ta semaine est faite. Si tu veux avancer, une chose t’attend.");
+    // « Trier 2 offres » : la pile du jour, même les offres de « Top du jour » (Kevin, 3.12.2026), et la relance.
+    expect(wrapper.find("[data-test=home-sub]").text()).toBe("Ta semaine est faite. Si tu veux avancer, 2 choses t’attendent.");
+    expect(wrapper.find("[data-test=todo-triage]").text()).toContain("Trier 2 offres");
     expect(wrapper.find("#home-todo-title").text()).toBe("Si tu veux avancer");
     expect(wrapper.findAll("[data-test=home-top-offer]")).toHaveLength(2);
   });
