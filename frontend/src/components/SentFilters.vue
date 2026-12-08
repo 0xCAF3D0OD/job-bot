@@ -3,7 +3,7 @@ import { computed } from "vue";
 
 import AppIcon from "./AppIcon.vue";
 import OfferSearch from "./OfferSearch.vue";
-import { SENT_FILTERS, SENT_SORTS, type SentFilter, type SentSort } from "../sentFilters";
+import { SENT_FILTERS, SENT_SORTS, type SentFilter, type SentSort } from "../lib/applications/sentFilters";
 
 // Le filtre des Envoyées (paquet du 11 novembre, PR 39) : la même recherche que l'onglet Offres (« Filtrer par titre
 // ou entreprise »), le tri, puis les statuts avec leur nombre. Un statut à 0 est masqué (sauf celui qui est choisi,

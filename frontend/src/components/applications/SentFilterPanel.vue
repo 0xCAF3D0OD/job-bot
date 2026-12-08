@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import { SENT_FILTERS, type SentFilter, type SentSort } from "../sentFilters";
-import { useFilterEntry } from "../filterHistory";
-import AppIcon from "./AppIcon.vue";
-import "../filterPanel.css";
+import { SENT_FILTERS, type SentFilter, type SentSort } from "../../lib/applications/sentFilters";
+import { useFilterEntry } from "../../filterHistory";
+import AppIcon from "../AppIcon.vue";
+import "../../filterPanel.css";
 
 // Le volet « Filtres » des Envoyées sur ordinateur (maquette du 14 novembre, §3 et §6 ; décision de Kevin du 14.11) :
 // le même volet que les Offres, à la place de la colonne liste. Les statuts (avec leur nombre) et le tri y passent :

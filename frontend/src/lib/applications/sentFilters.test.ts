@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { Application } from "./api/client";
+import type { Application } from "../../api/client";
 import { sentCounts, sentFilterOf, sentFiltered } from "./sentFilters";
 
 const app = (id: number, status: Application["status"]) => ({ id, status, sent_at: "2026-11-17" }) as Application;

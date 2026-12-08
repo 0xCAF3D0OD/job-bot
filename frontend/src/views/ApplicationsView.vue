@@ -52,11 +52,11 @@ import SentDetail from "../components/SentDetail.vue";
 import LinkedDetail from "../components/LinkedDetail.vue";
 import LinkedPin from "../components/LinkedPin.vue";
 import { usePhone } from "../composables/usePhone";
-import { sentCounts, sentFiltered, sentFilterOf, sentSorted, sentSortOf, type SentFilter, type SentSort } from "../sentFilters";
+import { sentCounts, sentFiltered, sentFilterOf, sentSorted, sentSortOf, type SentFilter, type SentSort } from "../lib/applications/sentFilters";
 import { sentSections, type SentSection } from "../sentList";
-import SentFilterPanel from "../components/SentFilterPanel.vue";
+import SentFilterPanel from "../components/applications/SentFilterPanel.vue";
 import SentFilters from "../components/SentFilters.vue";
-import SentPhoneFilters from "../components/SentPhoneFilters.vue";
+import SentPhoneFilters from "../components/applications/SentPhoneFilters.vue";
 // Les justificatifs du mois passé (§58 du 17.11) : seulement sur la page Suivi ORP du téléphone, chargés à part pour ne
 // pas peser sur les autres vues de Candidatures (limite de poids js-suivi).
 const OrpProofCard = defineAsyncComponent(() => import("../components/OrpProofCard.vue"));

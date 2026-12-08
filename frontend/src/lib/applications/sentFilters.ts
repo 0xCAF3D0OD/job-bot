@@ -1,5 +1,5 @@
-import type { Application } from "./api/client";
-import { followUpList } from "./applicationState";
+import type { Application } from "../../api/client";
+import { followUpList } from "../../applicationState";
 
 // Le filtre des Envoyées (paquet du 11 novembre, PR 39 ; maquette CandidaturesOrdinateurB, état « envoyees-filtre ») :
 // un statut à la fois, gardé dans l'adresse (?statut=relancer), et un tri (?tri=recentes).
