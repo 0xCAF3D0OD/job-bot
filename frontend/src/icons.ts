@@ -114,6 +114,8 @@ export const ICONS = {
   "arrow-up": path("M12 19V5M6 11l6-6 6 6"),
   "arrow-down": path("M12 5v14M6 13l6 6 6-6"),
   chevron: path("M9 6l6 6-6 6"),
+  // Le rond à glisser de la barre du tri (planches TrierOffresV2 et TrierOffresCurseur*, Kevin 3.12) : tracé de la planche.
+  slide: path("M8 7l-5 5 5 5M16 7l5 5-5 5"),
   "chevron-left": path("M15 6l-6 6 6 6"),
   "chevron-down": path("M6 9l6 6 6-6"),
   "chevron-up": path("M6 15l6-6 6 6"),

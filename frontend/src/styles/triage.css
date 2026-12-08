@@ -1,0 +1,28 @@
+/* Les couleurs propres au tri (maquettes TrierOffresV2 et TrierOffresOrdinateurV2, clair et sombre) : la pile et ses
+   onglets, le bord de la carte, la barre à glisser, le surlignage (§1 du lot), les étiquettes et les pastilles des points. */
+:is(.tri, .tri-done, .tri-mini, .tri-none) {
+  --tri-edge: #CFCBC1; --tri-pile-near: #F8DCC8; --tri-pile-near-line: #EBC4AB; --tri-pile-far: #FCEDE4; --tri-pile-far-line: #F1D3C0;
+  --tri-tab-ink: #8A4A16; --tri-shadow: 0 10px 24px rgba(27, 31, 42, 0.1); --tri-hr: #ECE9E1; --tri-pt-ok: #1F7A4D; --tri-pt-ok-ink: #FFFFFF;
+  --tri-slide-off: #B5AFA3; --tri-slide-dismiss: #3D4250; --tri-slide-ink: #FFFFFF; --tri-mark: #FFE9A8; --tri-tag: #F1EEE7; --tri-tag-text: #3D4250;
+  --tri-ok: #1F7A4D; --tri-ok-ink: #FFFFFF; --tri-ask: #FBEBDD; --tri-ask-ink: #8A4A12;
+  --tri-rule: #ECE9E1; --tri-dot: #DAD6CC; --tri-outline: #C9C5BA;
+}
+:root[data-theme="dark"] :is(.tri, .tri-done, .tri-mini, .tri-none) {
+  --tri-edge: #4E473E; --tri-pile-near: #3A2A1F; --tri-pile-near-line: #56402F; --tri-pile-far: #2E231B; --tri-pile-far-line: #4A3628;
+  --tri-tab-ink: #F2B98E; --tri-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); --tri-hr: #38322B; --tri-pt-ok: #2E8B5C; --tri-pt-ok-ink: #FFFFFF;
+  --tri-slide-off: #6E665C; --tri-slide-dismiss: #D9D2C7; --tri-slide-ink: #221E1A; --tri-mark: #5C4A14; --tri-tag: #2C2722; --tri-tag-text: #D9D2C7;
+  --tri-ok: #7FD3A6; --tri-ok-ink: #171411; --tri-ask: #3A2A1C; --tri-ask-ink: #F2B98E;
+  --tri-rule: #2C2722; --tri-dot: #4E473E; --tri-outline: #4E473E;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.tri, .tri-done, .tri-mini, .tri-none) {
+    --tri-edge: #4E473E; --tri-pile-near: #3A2A1F; --tri-pile-near-line: #56402F; --tri-pile-far: #2E231B; --tri-pile-far-line: #4A3628;
+    --tri-tab-ink: #F2B98E; --tri-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); --tri-hr: #38322B; --tri-pt-ok: #2E8B5C; --tri-pt-ok-ink: #FFFFFF;
+    --tri-slide-off: #6E665C; --tri-slide-dismiss: #D9D2C7; --tri-slide-ink: #221E1A; --tri-mark: #5C4A14; --tri-tag: #2C2722; --tri-tag-text: #D9D2C7;
+    --tri-ok: #7FD3A6; --tri-ok-ink: #171411; --tri-ask: #3A2A1C; --tri-ask-ink: #F2B98E;
+    --tri-rule: #2C2722; --tri-dot: #4E473E; --tri-outline: #4E473E;
+  }
+  /* En sombre, l'illustration de « Fin du tri » a un contour clair (lot). */
+  :root:not([data-theme="light"]) .tri-done .sent-screen-image { filter: drop-shadow(0 0 1px #F3EEE6) drop-shadow(0 0 1px #F3EEE6); }
+}
+:root[data-theme="dark"] .tri-done .sent-screen-image { filter: drop-shadow(0 0 1px #F3EEE6) drop-shadow(0 0 1px #F3EEE6); }
