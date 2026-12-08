@@ -959,3 +959,4 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.745 | Nettoyage : règles CSS du panneau de commande (.action-bar) retirées, plus aucun écran ne les utilisait | livrée |
 | 1.6.746 | Téléphone : sur Préparer et Notifications, le bandeau Démo ne remonte plus de 57 px au chargement (en-tête caché dès la route connue) | livrée |
 | 1.6.747 | Fiche d'une offre : la phrase de l'agence de placement devient celle de la planche, « Client non nommé : demande-le avant d’envoyer, pour ne pas postuler deux fois. » | livrée |
+| 1.6.748 | Candidatures : entre 821 et 1 023 px, la pastille de l'onglet Offres compte les offres pas encore vues, comme sur téléphone et dès 1 024 px. | livrée |
