@@ -21,7 +21,7 @@ from jobbot.core.normalize import (
     normalize_title,
     parse_rate,
 )
-from jobbot.db.models import EnrichStatus, Offer, OfferLink, OfferStatus
+from jobbot.db.models import EnrichStatus, Evaluation, Offer, OfferLink, OfferStatus
 from jobbot.filtering.duplicates import _links, link_key
 from jobbot.filtering.service import run_filter
 from jobbot.letters.service import load_identity
@@ -29,6 +29,8 @@ from jobbot.manual_offers import fetch
 from jobbot.manual_offers.common import (
     MAX_TEXT,
     NO_LINK,
+    READ_ATTEMPTS,
+    READ_STATUSES,
     SOURCE,
     Draft,
     NoAnnouncement,
@@ -325,10 +327,6 @@ async def clean_pasted(session: AsyncSession, text: str) -> str:
 READ_TIMEOUT_SECONDS = 15
 
 
-# Une lecture, puis un seul nouvel essai.
-READ_ATTEMPTS = 2
-
-
 READ_RETRY_AFTER = timedelta(minutes=10)
 
 
@@ -342,10 +340,6 @@ TEXT_DONE = "done"
 
 
 TEXT_REFUSED = "refused"
-
-
-# Statuts dont l'annonce complète sert encore (comme la revérification des offres, docs/10).
-READ_STATUSES = (OfferStatus.NEW, OfferStatus.TO_REVIEW, OfferStatus.LATER, OfferStatus.PREPARING)
 
 
 # Remplaçable dans les tests (pas d'attente réelle).
@@ -412,6 +406,13 @@ async def store_description(runtime: Runtime, offer_id: int, text: str, source: 
         offer.text_read = TEXT_DONE
         offer.text_read_reason = None
         offer.text_read_at = datetime.now(UTC)
+        # Le texte arrivé change ce que l'IA lit : un état final « Pas de note » (sans texte, ou
+        # échecs sur l'extrait) est levé, la tâche de notation reprend l'offre (Kevin, 8.12.2026).
+        await session.execute(
+            update(Evaluation)
+            .where(Evaluation.offer_id == offer_id, Evaluation.score_final.is_not(None))
+            .values(score_final=None, score_attempts=0)
+        )
     await run_filter(runtime)
     log.info("offer_description_completed", offer=offer_id, source=source)
 
