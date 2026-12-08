@@ -1228,7 +1228,7 @@ Ordre fixé par Kevin le 4.12 (une PR par lot, depuis main, une fusion à la foi
 - [x] S3 : `routes/collect.py` (#1077)
 - [x] S4 : `db/models/` (#1071)
 - [x] D0a : recomparer les 35 écrans audités (#1086)
-- [ ] D0b : comparer les 135 planches, zone par zone ; liste des états de démo manquants (zone 1 Candidatures : #1087)
+- [x] D0b : comparer les planches restantes, zone par zone ; liste des états de démo manquants (Candidatures #1087 et #1090, Préparer #1091, Accueil #1092 ; fiche d'une offre déjà faite en D0a ; réponses de Kevin aux questions de maquette : #1093)
 - [x] E1 : « Aller au contenu », `scroll-padding` (#1072)
 - [x] E2 : contraste du carré de note, liens soulignés (#1073)
 - [x] E3 : focus du Bilan, barre du bas, « ← Suivi » (#1074)
