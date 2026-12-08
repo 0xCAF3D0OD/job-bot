@@ -49,11 +49,13 @@ const TABS: { key: View; label: string; path: string; hint: string }[] = [
   { key: "rendez-vous", label: "Rendez-vous", path: "/candidatures/rendez-vous-orp", hint: "" },
 ];
 // Les pastilles des onglets (§47 du 17.11, planches téléphone et ordinateur dès 1 024 px) : les nouvelles offres
-// (accent) et les rendez-vous à noter (orange) ; rien à zéro, rien sur Envoyées. Entre 821 et 1 023 px, sans planche,
-// les nombres d'avant restent : à traiter et à relancer.
+// (accent) et les rendez-vous à noter (orange) ; rien à zéro, rien sur Envoyées. Offres : les offres pas encore vues
+// à toutes les largeurs, sur tous les onglets (décision de Kevin du 8.12,
+// docs/decisions/2026-12-08-onglet-offres-envoyees-agence.md, point 1). Entre 821 et 1 023 px, sans planche, Envoyées
+// garde son nombre d'avant (à relancer) et Rendez-vous n'en a pas.
 const segments = computed<FolderTab[]>(() =>
   TABS.map((item) => {
-    const planche = phone.value || wide.value;
+    const planche = phone.value || wide.value || item.key === "offres";
     const count = planche ? (item.key === "suivi" ? 0 : fresh.value[item.key]) : item.key === "rendez-vous" ? 0 : badge(item.key);
     return {
       value: item.key,
