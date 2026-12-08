@@ -964,3 +964,6 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.750 | Notation : une offre attend la lecture de son annonce avant « Pas de note », et elle est renotée quand le texte arrive | livrée |
 | 1.6.751 | Candidatures : entre 821 et 1 023 px, la pastille de l'onglet Rendez-vous compte les rendez-vous à noter, comme sur téléphone et dès 1 024 px. | livrée |
 | 1.6.752 | Barre ORP : « 10 candidatures d’ici le 5 … » quand rien n’est fait ce mois, « Objectif atteint, 1 de plus » au-delà de l’objectif ; jamais « Encore 0 ». | livrée |
+| 1.6.753 | Mes alertes : plus de résumé « N recherches suivies · dernière alerte … » sous le titre, sur téléphone et ordinateur (décision du 8.12). | livrée |
+| 1.6.754 | Préparer : le CV adapté se prépare en même temps que la première lettre, pas seulement en arrivant par « Préparer ma candidature » (décision du 8.12). | livrée |
+| 1.6.755 | Relancer : depuis Aujourd'hui (ordinateur) ou depuis la notification, Envoyées s'ouvre sur la candidature à relancer, carte « Relance conseillée » visible (décision du 8.12). | livrée |
