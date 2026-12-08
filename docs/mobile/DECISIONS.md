@@ -2354,3 +2354,12 @@ Réponses aux questions 4 et 5 de l'audit de conformité (D0b, `docs/conformite-
 
 4. Relance sur ordinateur : la carte « Relance conseillée » dans le détail de la candidature (Envoyées) fait foi. Le panneau de droite de `RelanceOrdinateurV2` est retiré. « Relancer » depuis Aujourd'hui ou depuis une notification ouvre Envoyées sur cette candidature, carte visible. Kevin donne son accord pour retirer le panneau s'il existe dans main ; la PR liste ce qui disparaît.
 5. Trier sur téléphone : la planche du 1.12 (`TrierOffresV2`, `TrierOffresCurseurGauche`, `TrierOffresCurseurDroite` et leurs versions Sombre) remplace les cartes empilées. Intercalaires 1, 2, 3, curseur central Écarter <> Garder, sans « 1 sur 3 » au-dessus ni « Lire toute l'annonce ». Le visuel de l'écran est refait d'après la planche ; les stores, les routes et les tests ne changent pas.
+
+## Fin de l'audit du code : lots 10+, offres sans note, branches, suite (Kevin, 08.12.2026, 15 h 39)
+
+L'audit du code est clos (constat du 8.12 : tous les lots fusionnés sauf « 10+ »). Réponses de Kevin :
+
+1. Lots 10+ : pas de gros chantier de structure. Règle ajoutée à CLAUDE.md (§6) : tout lot qui touche un fichier le range au passage à sa place dans la structure cible de l'audit (docs/AUDIT.md, section C.3), dans un commit séparé « refactor: déplacement », avec la mise à jour des chemins écrits en dur (`frontend/vite.config.ts`, `frontend/scripts/poids.mjs`, `scripts/ci_formats.py`, `.github/workflows/audit-regles.yml`). Jamais de déplacement d'un fichier touché par un autre fil en cours.
+2. Offres sans note : le correctif proposé le 3.12 est accordé (attendre la lecture du texte avant de noter, renoter à l'arrivée du texte, vérifier LinkedIn), avec la migration qui renote les 9 offres bloquées.
+3. Branches : d'abord une PR qui récupère docs/12 et le registre IDE ; ensuite, les 80 branches restantes présentées avec une action proposée pour chacune, que Kevin approuve.
+4. Ensuite, dans cet ordre : proposition de protection de `main` (branche à jour obligatoire avant fusion ou merge queue, avantages et inconvénients), sans la changer ; consignes de la session Maquette à partir des règles finales de F1 ; puis les décisions du 8.12 encore à suivre et les écrans reportés après l'audit, une PR par écran.
