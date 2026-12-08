@@ -148,10 +148,16 @@ export function orpDueDay(month: string, due?: string | null): string {
   const [year, m] = month.split("-").map(Number);
   return DAY_MONTH().format(new Date(year ?? 2000, m ?? 1, ORP_DEADLINE_DAY));
 }
-/** « Encore 9 d’ici le 5 décembre » (§10.3, §11) ; « Objectif atteint » une fois l’objectif tenu (Kevin, 01.12.2026). */
+/** La ligne de la barre ORP (décision de Kevin du 8.12, docs/decisions/2026-12-08-audit-9-questions.md, point 9) :
+ * « 10 candidatures d’ici le 5 décembre » quand rien n’est fait (planche AujourdhuiOrdinateurNouveau du 1.12),
+ * « Encore 9 d’ici le 5 décembre » ensuite (§10.3, §11), « Objectif atteint » à 0 restant (jamais « Encore 0 ») et
+ * « Objectif atteint, 1 de plus » au-delà (planche BarreOrpEtats). */
 export function orpLeftLine(count: number, target: number, month: string, due?: string | null): string {
   const left = target - count;
-  return left > 0 ? `Encore ${left} d’ici le ${orpDueDay(month, due)}` : "Objectif atteint";
+  if (left < 0) return `Objectif atteint, ${-left} de plus`;
+  if (left === 0) return "Objectif atteint";
+  const day = orpDueDay(month, due);
+  return count === 0 ? `${plural(target, "candidature", "candidatures")} d’ici le ${day}` : `Encore ${left} d’ici le ${day}`;
 }
 
 /** Le moyen d'une recherche après le poste, sur les cartes de l'ordinateur : « formulaire en ligne » pour

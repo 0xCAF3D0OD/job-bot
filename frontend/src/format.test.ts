@@ -84,6 +84,10 @@ describe("L’échéance ORP en toutes lettres (MODIFICATIONS du 9 novembre, §1
     expect(orpDueDay("2026-11", "2026-12-07")).toBe("7 décembre");
     expect(orpLeftLine(4, 13, "2026-11", "2026-12-07")).toBe("Encore 9 d’ici le 7 décembre");
     expect(orpLeftLine(13, 13, "2026-11")).toBe("Objectif atteint");
+    // Décision du 8.12 (point 9) : à 0, l’objectif en toutes lettres ; au-delà, « N de plus » ; jamais « Encore 0 ».
+    expect(orpLeftLine(0, 10, "2026-11")).toBe("10 candidatures d’ici le 5 décembre");
+    expect(orpLeftLine(0, 1, "2026-11")).toBe("1 candidature d’ici le 5 décembre");
+    expect(orpLeftLine(11, 10, "2026-11")).toBe("Objectif atteint, 1 de plus");
     expect(orpChannel("Électronique")).toBe("formulaire en ligne");
     expect(orpChannel("LinkedIn")).toBe("LinkedIn");
   });
