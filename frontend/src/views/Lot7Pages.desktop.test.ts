@@ -53,7 +53,7 @@ describe("Notifications sur ordinateur (NotificationsOrdinateur)", () => {
 });
 
 describe("Mes alertes e-mail sur ordinateur (AlertesOrdinateur du 9 novembre, §2.8)", () => {
-  it("le titre, la phrase, les familles, une carte par alerte ; plus de bandeau ni de menu « … »", async () => {
+  it("le titre sans résumé, les familles, une carte par alerte ; plus de bandeau ni de menu « … »", async () => {
     const today = new Date().toISOString();
     GET.mockResolvedValue({
       data: {
@@ -81,7 +81,8 @@ describe("Mes alertes e-mail sur ordinateur (AlertesOrdinateur du 9 novembre, §
     const wrapper = mount(AlertsView, { global: { stubs: { teleport: true } } });
     await flushPromises();
     expect(wrapper.find("h1").text()).toBe("Mes alertes e-mail");
-    expect(wrapper.find("[data-test=alerts-sentence]").text()).toMatch(/^1 recherche suivie\. Dernière alerte reçue/);
+    // Aucun résumé des recherches, ni pastille ni phrase (Kevin, 8.12, docs/decisions/2026-12-08-audit-9-questions.md, point 3).
+    expect(wrapper.find("[data-test=alerts-sentence]").exists()).toBe(false);
     expect(wrapper.find("[data-test=add-search]").text()).toBe("+ Ajouter une recherche");
     expect(wrapper.find("[data-test=action-band]").exists()).toBe(false);
     expect(wrapper.find("[data-test=alerts-banner]").exists()).toBe(false);
