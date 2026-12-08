@@ -319,6 +319,11 @@ const deskTasks = computed<{ todo: DeskTask[]; later: DeskTask[] }>(() => {
   }
   if (t.to_follow_up) {
     const oldest = Math.max(0, ...(t.follow_ups ?? []).map((f) => daysBefore(f.sent_at)));
+    // « Relancer » ouvre Envoyées sur la plus ancienne à relancer, carte « Relance conseillée » visible (Kevin, 8.12,
+    // docs/decisions/2026-12-08-relance-tri-branches.md, point 4). Une candidature déjà relancée n'a pas cette carte :
+    // elle ne passe qu'à défaut d'une candidature en attente.
+    const waiting = (f: { status: string }) => (f.status === "relancee" ? 1 : 0);
+    const first = [...(t.follow_ups ?? [])].sort((a, b) => waiting(a) - waiting(b) || a.sent_at.localeCompare(b.sent_at))[0];
     const follow: DeskTask = {
       key: "follow-ups",
       test: "follow-ups",
@@ -326,7 +331,7 @@ const deskTasks = computed<{ todo: DeskTask[]; later: DeskTask[] }>(() => {
       title: `Relancer ${plural(t.to_follow_up, "candidature", "candidatures")}`,
       detail: oldest ? (t.to_follow_up === 1 ? `Elle attend depuis ${oldest} jours` : `La plus ancienne attend depuis ${oldest} jours`) : "Sans réponse depuis 10 jours",
       action: "Relancer",
-      to: "/candidatures/suivi",
+      to: first ? `/candidatures/suivi?candidature=${first.application_id}` : "/candidatures/suivi",
       tone: "normal",
     };
     // En pause, tout est facultatif : une seule liste. Un jour de repos garde « Quand tu as le temps » (état « repos »).

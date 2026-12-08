@@ -391,7 +391,8 @@ async def test_reminders_once_after_ten_days(rt: Runtime, sent: list[Message]) -
         [bell] = (
             await session.scalars(select(Notification).where(Notification.kind == "follow_up"))
         ).all()
-    assert bell.link == "/candidatures/suivi" and bell.read_at is None
+    # Envoyées ouverte sur la candidature (Kevin, 08.12.2026, relance sur ordinateur).
+    assert bell.link == f"/candidatures/suivi?candidature={old}" and bell.read_at is None
     # Deux lignes dans la cloche (Kevin, 01.12.2026, partie D) ; la liste part sur le téléphone.
     assert bell.title == "1 relance à faire"
     assert bell.message == "Sans réponse depuis 10 jours"

@@ -442,7 +442,9 @@ describe("Aujourd’hui sur ordinateur (maquette AujourdhuiOrdinateurV2 du 13 no
     const follow = later.find("[data-test=follow-ups]");
     expect(follow.find("strong").text()).toBe("Relancer 6 candidatures");
     expect(follow.text()).toContain("La plus ancienne attend depuis 12 jours");
-    expect(follow.attributes("href")).toBe("/candidatures/suivi");
+    // Envoyées ouverte sur la plus ancienne en attente (la 9 est déjà relancée), carte « Relance conseillée »
+    // visible (Kevin, 8.12, point 4).
+    expect(follow.attributes("href")).toBe("/candidatures/suivi?candidature=10");
   });
 
   // Les lignes « Envoyer », « Préparer » et « Trier » (Kevin, 3.12.2026, paquet accueil-preparer du 2.12).
