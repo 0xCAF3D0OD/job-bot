@@ -956,3 +956,6 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.742 | Accessibilité E5 : le contrôle d'affichage suit le seuil WCAG du grand texte (24 px, ou 18,66 px en gras), initiales de l'éventail du tri en tuile beige (4,42:1 auparavant sur la carte orange) | livrée |
 | 1.6.743 | Accessibilité E6 : sur ordinateur, quand le panneau Compte, la cloche ou l'Assistant est ouvert, Tab ne va plus sur des liens cachés derrière le panneau | livrée |
 | 1.6.744 | Candidatures : plus de saut au chargement. Sur ordinateur, la liste d'Envoyées ne descend plus quand l'objectif et les filtres arrivent ; les onglets et « Mes alertes e-mail » s'affichent avec leurs nombres ; sur téléphone, « ← Alertes e-mail » est là dès le premier affichage. | livrée |
+| 1.6.745 | Nettoyage : règles CSS du panneau de commande (.action-bar) retirées, plus aucun écran ne les utilisait | livrée |
+| 1.6.746 | Téléphone : sur Préparer et Notifications, le bandeau Démo ne remonte plus de 57 px au chargement (en-tête caché dès la route connue) | livrée |
+| 1.6.747 | Fiche d'une offre : la phrase de l'agence de placement devient celle de la planche, « Client non nommé : demande-le avant d’envoyer, pour ne pas postuler deux fois. » | livrée |
