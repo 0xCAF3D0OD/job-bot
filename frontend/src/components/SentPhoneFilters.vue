@@ -17,8 +17,8 @@ import { SENT_FILTERS, type SentFilter, type SentSort } from "../sentFilters";
 // - dans la feuille : les statuts (avant en puces sous la recherche) et le tri, « À relancer d'abord » par défaut ou
 //   « Plus récentes d'abord » (décision de Kevin du 14.11) ; « Tout effacer » et « Afficher N candidatures » en bas.
 // Alignée sur la planche FiltresEnvoyees (§10, paquet du 15 novembre ; décision de Kevin du 15.11 ; visuel refait d'après
-// la planche du 18.11) : titre « Filtres des envoyées », statut choisi coché. Le tri a trois choix (décision de Kevin du 15.11) : en contrôle segmenté, « Plus anciennes
-// d’abord » était coupé en 390 px ; il prend donc les mêmes choix cochés que le statut, qui passent à la ligne.
+// la planche du 18.11) : titre « Filtres des envoyées », statut choisi coché. Le tri : deux choix en contrôle segmenté,
+// comme la planche (Kevin, 8.12, docs/decisions/2026-12-08-tri-envoyees.md ; « Plus anciennes d’abord » retiré).
 // La logique (mots, statut et tri gardés dans l'adresse) reste dans ApplicationsView.
 const props = defineProps<{ words: string; filter: SentFilter; sort: SentSort; counts: Record<SentFilter, number>; total: number }>();
 const emit = defineEmits<{ "update:words": [value: string]; "update:filter": [value: SentFilter]; "update:sort": [value: SentSort]; reset: [] }>();
@@ -29,7 +29,6 @@ const shown = computed(() => SENT_FILTERS.filter((f) => f.value === "toutes" || 
 const SORTS: { value: SentSort; label: string; test: string }[] = [
   { value: "relancer", label: "À relancer d’abord", test: "sent-sort-relancer" },
   { value: "recentes", label: "Plus récentes d’abord", test: "sent-sort-recentes" },
-  { value: "anciennes", label: "Plus anciennes d’abord", test: "sent-sort-anciennes" },
 ];
 const active = computed(() => (props.filter !== "toutes" ? 1 : 0) + (props.sort !== "relancer" ? 1 : 0));
 const toggleLabel = computed(() => (active.value ? `Filtres, ${active.value} actif${active.value > 1 ? "s" : ""}` : "Filtres"));
@@ -115,7 +114,7 @@ const here = useHere();
           Trier
         </h3>
         <div
-          class="filter-choices-row"
+          class="segmented segmented-full sent-sort-seg"
           role="radiogroup"
           aria-labelledby="sent-sheet-sort"
           @keydown="radioKey"
@@ -124,17 +123,13 @@ const here = useHere();
             v-for="choice in SORTS"
             :key="choice.value"
             type="button"
-            class="filter-choice"
             role="radio"
             :aria-checked="sort === choice.value"
             :tabindex="sort === choice.value ? 0 : -1"
             :data-test="choice.test"
             @click="emit('update:sort', choice.value)"
           >
-            <AppIcon
-              v-if="sort === choice.value"
-              name="tick"
-            />{{ choice.label }}
+            {{ choice.label }}
           </button>
         </div>
       </div>
@@ -171,6 +166,9 @@ const here = useHere();
 .filter-sheet .filter-choices { gap: var(--sent-filters-label-gap, 10px); }
 .filter-sheet .filter-choice { border-width: 1.5px; font-size: var(--font-small); font-weight: var(--weight-semibold); }
 .filter-sheet .filter-choice:not([aria-checked="true"]) { border-color: var(--card-line); }
+/* Le tri en contrôle segmenté de la planche FiltresEnvoyees : deux segments égaux de 44 px, 14 px, sans bord (le choisi en
+   carte avec son relief). En 320 px, un libellé trop long passe à la ligne dans son segment, sans être coupé. */
+.segmented.sent-sort-seg > button { border: 0; padding-inline: var(--space-2); font-size: var(--font-small); white-space: normal; text-align: center; line-height: var(--leading-tight); }
 .filters-dialog :deep(.sheet-actions) { gap: var(--space-3); margin: 0; padding: var(--sent-actions-top, 14px) var(--space-5) 0; border-top: 1px solid var(--line); }
 .filters-clear { min-height: var(--sent-52, 52px); padding: 0 var(--space-5); font-size: var(--font-body); font-weight: var(--weight-bold); }
 .filters-show { flex: 1 1 0; min-width: 0; padding: 0 var(--space-2); white-space: nowrap; min-height: var(--sent-52, 52px); justify-content: center; border-radius: var(--radius-pill); font-size: var(--font-body); font-weight: var(--weight-bold); }

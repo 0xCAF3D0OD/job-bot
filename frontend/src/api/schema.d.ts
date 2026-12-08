@@ -9401,7 +9401,8 @@ export interface components {
         };
         /**
          * SentSortModel
-         * @description Tri des Envoyées, gardé pour le compte (décision de Kevin du 15.11).
+         * @description Tri des Envoyées, gardé pour le compte (décision de Kevin du 15.11) : deux choix depuis le
+         *     8.12 (docs/decisions/2026-12-08-tri-envoyees.md), « Plus anciennes d'abord » retiré.
          */
         SentSortModel: {
             /**
@@ -9409,7 +9410,7 @@ export interface components {
              * @default relancer
              * @enum {string}
              */
-            sort: "relancer" | "recentes" | "anciennes";
+            sort: "relancer" | "recentes";
         };
         /** SettingsModel */
         SettingsModel: {

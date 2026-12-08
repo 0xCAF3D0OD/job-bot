@@ -8,7 +8,9 @@ import { followUpList } from "./applicationState";
 // « Vue » : l'app ne sait pas si l'employeur a ouvert la candidature.
 
 export type SentFilter = "toutes" | "relancer" | "envoyee" | "reponse" | "entretien" | "refusees";
-export type SentSort = "relancer" | "recentes" | "anciennes";
+// Deux tris depuis le 8.12 (Kevin, docs/decisions/2026-12-08-tri-envoyees.md) : « Plus anciennes d’abord » est retiré ;
+// une ancienne adresse ?tri=anciennes ou un ancien réglage du compte revient à « À relancer d’abord », sans message.
+export type SentSort = "relancer" | "recentes";
 
 export const SENT_FILTERS: { value: SentFilter; label: string }[] = [
   { value: "toutes", label: "Toutes" },
@@ -21,7 +23,6 @@ export const SENT_FILTERS: { value: SentFilter; label: string }[] = [
 export const SENT_SORTS: { value: SentSort; label: string }[] = [
   { value: "relancer", label: "Trier : à relancer d’abord" },
   { value: "recentes", label: "Trier : plus récentes" },
-  { value: "anciennes", label: "Trier : plus anciennes" },
 ];
 
 // Une ancienne adresse ?statut=sans-reponse (avant le 18.11) ouvre « Envoyée ».
@@ -47,7 +48,7 @@ export function sentCounts(all: Application[]): Record<SentFilter, number> {
   return Object.fromEntries(SENT_FILTERS.map((f) => [f.value, sentFiltered(all, f.value).length])) as Record<SentFilter, number>;
 }
 
-export function sentSorted(items: Application[], sort: Exclude<SentSort, "relancer">): Application[] {
-  const way = sort === "recentes" ? -1 : 1;
-  return [...items].sort((a, b) => way * (a.sent_at.localeCompare(b.sent_at) || a.id - b.id));
+/** Les plus récentes d’abord (le seul tri par date depuis le 8.12). */
+export function sentSorted(items: Application[]): Application[] {
+  return [...items].sort((a, b) => b.sent_at.localeCompare(a.sent_at) || b.id - a.id);
 }

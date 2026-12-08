@@ -300,20 +300,18 @@ async def put_offer_filters(request: Request, body: OfferFiltersVisible) -> Offe
 
 
 class SentSortModel(BaseModel):
-    """Tri des Envoyées, gardé pour le compte (décision de Kevin du 15.11)."""
+    """Tri des Envoyées, gardé pour le compte (décision de Kevin du 15.11) : deux choix depuis le
+    8.12 (docs/decisions/2026-12-08-tri-envoyees.md), « Plus anciennes d'abord » retiré."""
 
-    sort: Literal["relancer", "recentes", "anciennes"] = "relancer"
+    sort: Literal["relancer", "recentes"] = "relancer"
 
 
 @router.get("/sent-sort", operation_id="getSentSort")
 async def get_sent_sort(request: Request) -> SentSortModel:
     async with get_runtime(request).sessionmaker() as session:
         value = await session.scalar(select(Setting.value).where(Setting.key == "sent_sort"))
-    return (
-        SentSortModel(sort=value)
-        if value in ("relancer", "recentes", "anciennes")
-        else SentSortModel()
-    )
+    # Un ancien « anciennes » gardé avant le 8.12 revient à « À relancer d'abord », sans message.
+    return SentSortModel(sort=value) if value in ("relancer", "recentes") else SentSortModel()
 
 
 @router.put("/sent-sort", operation_id="saveSentSort")

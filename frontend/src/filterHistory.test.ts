@@ -175,7 +175,7 @@ describe("Filtres et historique (Kevin, 17.11)", () => {
     const before = window.history.state?.position;
     open.value = true;
     await settle();
-    await router.replace({ query: { ...router.currentRoute.value.query, tri: "anciennes" } });
+    await router.replace({ query: { ...router.currentRoute.value.query, tri: "recentes" } });
     await settle();
     open.value = false;
     await settle();
