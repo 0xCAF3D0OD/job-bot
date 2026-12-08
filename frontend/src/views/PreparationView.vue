@@ -593,6 +593,10 @@ async function write(force = false): Promise<void> {
       if (found.fromCv) await api.PUT("/api/identity", { body: found.identity }).catch(() => undefined);
     }
   }
+  // CV adapté préparé avec la première lettre (Kevin, 8.12, docs/decisions/2026-12-08-preparer-etapes-langue-cv.md,
+  // point 4) : lancé à part, la lettre s'affiche sans l'attendre ; étape 2 ouverte trop tôt = chargement existant.
+  // Formule du mois épuisée pour les CV : rien avant l'étape 2.
+  if (!letters.value.length && !currentCvId.value && cvState.value !== "busy" && !reached("cv")) void prepareCv();
   writing.value = true;
   error.value = "";
   letterFailed.value = "";
