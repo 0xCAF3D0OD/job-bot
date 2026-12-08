@@ -414,12 +414,17 @@ async def notify_reminders(runtime: Runtime, today: date | None = None) -> int:
     # « Sans réponse depuis 10 jours » ; la liste des nouvelles ne part que sur le téléphone.
     title = plural(len(todo), "relance à faire", "relances à faire")
     detail = f"Sans réponse depuis {REMIND_AFTER_DAYS} jours"
-    click = f"{settings.public_url.rstrip('/')}/candidatures/suivi"
+    # Envoyées ouverte sur la candidature qui attend depuis le plus longtemps, carte
+    # « Relance conseillée » visible (Kevin, 08.12.2026, point 4 de
+    # docs/decisions/2026-12-08-relance-tri-branches.md).
+    first = min(todo, key=lambda a: a.sent_at)
+    link = f"/candidatures/suivi?candidature={first.id}"
+    click = f"{settings.public_url.rstrip('/')}{link}"
     await deliver(
         runtime,
         Message(title=title, message=detail, tags=["hourglass"], click=click),
         kind="follow_up",
-        link="/candidatures/suivi",
+        link=link,
         phone=Message(title=title, message="\n".join(lines), tags=["hourglass"], click=click),
     )
     async with runtime.sessionmaker.begin() as session:
