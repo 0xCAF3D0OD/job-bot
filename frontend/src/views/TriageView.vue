@@ -564,12 +564,12 @@ onMounted(load);
 .tri-phone .tri-logo.image { background: none; border: 0; }
 .tri-phone .tri-names { flex: 1; min-width: 0; }
 .tri-phone .tri-title { font-size: var(--tp-21); line-height: var(--tp-27); font-weight: var(--weight-heavy); }
-.tri-phone .tri-sub { margin-top: var(--t-2); font-size: var(--t-15); line-height: var(--t-20); }
+.tri-phone .tri-sub { margin-top: var(--space-1); font-size: var(--t-15); line-height: var(--t-20); }
 .tri-rule { width: 100%; height: 1px; margin: var(--space-4) 0; border: 0; background: var(--tri-hr); }
 .tri-phone .tri-score { --tile: var(--tp-tile); gap: var(--space-4); }
 .tri-word-box { margin: 0; }
 .tri-phone .tri-word { display: block; font-size: var(--t-18); line-height: var(--space-6); }
-.tri-why { display: block; margin-top: var(--t-2); font-size: var(--t-14); color: var(--text-secondary); }
+.tri-why { display: block; margin-top: var(--space-1); font-size: var(--t-14); color: var(--text-secondary); }
 .tri-phone .tri-tags { margin-top: var(--space-4); }
 .tri-phone .tri-tags li { min-height: var(--tp-tag-h); padding: 0 var(--space-3); border-radius: var(--tp-tag-r); font-size: var(--t-14); }
 .tri-phone .tri-quote p { font-size: var(--t-16); line-height: var(--tp-27lh); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
@@ -578,7 +578,9 @@ onMounted(load);
 .tri-phone .tri-points li { align-items: center; font-size: var(--t-16); line-height: var(--t-22); }
 .tri-phone .tri-dot { width: var(--tp-pt); height: var(--tp-pt); font-size: var(--t-14); }
 .tri-phone .tri-dot.ok { background: var(--tri-pt-ok); color: var(--tri-pt-ok-ink); }
-.tri-full { display: flex; align-items: center; justify-content: center; gap: var(--space-1); min-height: var(--target-min); margin-top: auto; padding-top: var(--space-3); font-size: var(--t-15); font-weight: var(--weight-bold); color: var(--primary-text); text-decoration: none; }
+/* « Voir l'offre complète » en bas de la carte : un vide extensible le pousse (pas de marge auto, hors grille de 4). */
+.tri-phone .tri-offer::after { content: ""; flex: 1 0 0; }
+.tri-full { order: 1; display: flex; align-items: center; justify-content: center; gap: var(--space-1); min-height: var(--target-min); padding-top: var(--space-3); font-size: var(--t-15); font-weight: var(--weight-bold); color: var(--primary-text); text-decoration: none; }
 .tri-full :deep(svg) { width: var(--space-4); height: var(--space-4); }
 /* La barre du bas : collée en bas de l'écran, 16 px 20 px, 28 px dessous. */
 .tri-phone .tri-foot { position: sticky; bottom: 0; z-index: 4; margin-top: auto; padding: var(--space-4) var(--space-5) calc(var(--tp-28) + env(safe-area-inset-bottom)); background: var(--bg); }
