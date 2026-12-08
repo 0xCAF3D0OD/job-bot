@@ -265,7 +265,7 @@ const family = (rows: number, row: number, gap = 32): LoadingRow[] => [
   { h: 24, gap, w: "30%" },
   ...Array.from({ length: rows }, () => ({ h: row, gap: 8 })),
 ];
-const LOADING_PHONE: LoadingRow[] = [{ h: 46, gap: -3, w: "90%" }, ...family(1, 109, 16), ...family(3, 109), ...family(1, 109)];
+const LOADING_PHONE: LoadingRow[] = [{ h: 46, w: "90%" }, ...family(1, 109, 16), ...family(3, 109), ...family(1, 109)];
 const LOADING_DESK: LoadingRow[] = [
   { h: 44, gap: -8, w: "140px" }, { h: 74, gap: 4, w: "443px" }, ...family(1, 77), ...family(3, 77), ...family(2, 77),
 ];
@@ -327,8 +327,10 @@ const LOADING_DESK: LoadingRow[] = [
         + Ajouter une recherche
       </button>
     </header>
+    <!-- Dès le premier rendu, d'après l'adresse (audit A6, lot R6) : sinon l'en-tête de l'app s'affiche le temps du
+         chargement, puis disparaît (la page remontait de 63 px). Les blocs gris viennent dessous. -->
     <header
-      v-if="phone && page"
+      v-if="phone"
       class="alerts-head-phone"
     >
       <RouterLink
