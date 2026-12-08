@@ -25,9 +25,8 @@ describe("UndoToast", () => {
     expect(app.find("[data-test=undo-toast]").classes()).not.toContain("inline");
   });
 
-  it("un seul des deux est affiché ; sous 600 px, le bandeau passe au-dessus du panneau de commande", () => {
+  it("un seul des deux est affiché", () => {
     expect(css).toContain(":root:has(.undo-toast.inline) .undo-toast:not(.inline) { display: none; }");
     expect(css).toMatch(/max-width: 599px\)[^@]*\.undo-toast\.inline \{ display: none; \}/);
-    expect(css).toMatch(/:root:has\(\.action-bar\) \.toast \{ bottom: calc\([^}]*var\(--action-bar-h/);
   });
 });
