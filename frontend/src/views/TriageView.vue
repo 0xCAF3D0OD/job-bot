@@ -18,7 +18,7 @@ import { useTriage } from "../composables/useTriage";
 import { useUndo } from "../composables/useUndo";
 import { companyPlace, plural, scoreWord, triageTags } from "../format";
 import { buildExcerpt, matchedPassages, offerText, triagePoints } from "../offerPassages";
-import "../triage.css";
+import "../styles/triage.css";
 
 // Trier les offres (lot du 11 novembre au soir, PR 45 ; maquettes TrierOffresV2 et TrierOffresOrdinateurV2). Les
 // offres du jour, une par une, la meilleure d'abord : une carte sur téléphone (titre, entreprise, lieu, note,

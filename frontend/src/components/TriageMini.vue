@@ -8,7 +8,7 @@ import { displayTitle } from "../offerTitle";
 import AppIcon from "./AppIcon.vue";
 import OfferFan from "./OfferFan.vue";
 import TriageNone from "./TriageNone.vue";
-import "../triage.css";
+import "../styles/triage.css";
 
 // L'éventail en petit, dans la colonne de droite d'Aujourd'hui sur ordinateur (maquette du 15 novembre, §20 ;
 // planche AujourdhuiOrdinateurV2) : « {n} offres à trier », l'éventail de la page Trier réduit à 66 % (OfferFan),
