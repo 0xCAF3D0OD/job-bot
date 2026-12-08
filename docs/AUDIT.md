@@ -1217,24 +1217,27 @@ Ordre fixé par Kevin le 4.12 (une PR par lot, depuis main, une fusion à la foi
 - [x] R2 : dimensions des illustrations (A8) (#1057)
 - [x] R3 : pastille de la cloche peinte avec son état (A9) (#1058)
 - [x] R4 : blocs gris de Préparer (A3) (#1059)
-- [ ] R5 : fiche d'une offre ouverte par son adresse, colonne qui se tasse (A1, A2)
-- [ ] R6 : Envoyées, en-tête d'Alertes, compteurs des onglets (A4, A6, A7)
+- [x] R5 : fiche d'une offre ouverte par son adresse, colonne qui se tasse (A1, A2) (#1076)
+- [x] R6 : Envoyées, en-tête d'Alertes, compteurs des onglets (A4, A6, A7) (#1085)
 - [x] N1 : code mort, `DEADLINE_KINDS` dans son test (#1060)
 - [x] N2 : `api/deps.py` (#1061)
 - [x] N3 : doublons serveur (#1062)
 - [x] N4 : doublons interface (#1068)
 - [x] S1 : `cli/` (#1069)
 - [x] S2 : `manual_offers/` (#1070)
-- [ ] S3 : `routes/collect.py`
+- [x] S3 : `routes/collect.py` (#1077)
 - [x] S4 : `db/models/` (#1071)
-- [ ] D0a : recomparer les 35 écrans audités
-- [ ] D0b : comparer les 135 planches, zone par zone ; liste des états de démo manquants
-- [ ] E1 : « Aller au contenu », `scroll-padding`
-- [ ] E2 : contraste du carré de note, liens soulignés
-- [ ] E3 : focus du Bilan, barre du bas, « ← Suivi »
-- [ ] E4 : initiales en tuile beige partout (décision du 3.12, remplace « initiales sur la carte orange »)
-- [ ] F1 : CLAUDE.md, regles-ui et décisions du 3.12
-- [ ] G1 : labels, `docs/HISTORIQUE.md`, liste des branches à supprimer
+- [x] D0a : recomparer les 35 écrans audités (#1086)
+- [ ] D0b : comparer les 135 planches, zone par zone ; liste des états de démo manquants (zone 1 Candidatures : #1087)
+- [x] E1 : « Aller au contenu », `scroll-padding` (#1072)
+- [x] E2 : contraste du carré de note, liens soulignés (#1073)
+- [x] E3 : focus du Bilan, barre du bas, « ← Suivi » (#1074)
+- [x] E4 : initiales en tuile beige partout (décision du 3.12, remplace « initiales sur la carte orange ») (#1075)
+- [x] F1 : CLAUDE.md, regles-ui et décisions du 3.12 (#1078)
+- [x] G1 : labels, `docs/HISTORIQUE.md`, liste des branches à supprimer (#1079)
+- [x] Sécurité des bibliothèques (ajouté par Kevin le 7.12) : vite 8.3.8 (#1081), bibliothèques du serveur (#1082)
+- [x] E5 : texte de 18 à 24 px non gras sous 4,5:1 (ajouté le 7.12) (#1083)
+- [x] E6 : focus derrière le panneau Compte, 2.4.11 (ajouté le 7.12) (#1084)
 - [ ] 10+ : à décider après D0
 
 Les cases se cochent dans une PR « docs: avancement de l'audit » ouverte après chaque série de fusions, jamais dans les PR de lot (décision de Kevin du 3.12, 17 h 32 : deux PR ouvertes ne modifient pas le même fichier).
