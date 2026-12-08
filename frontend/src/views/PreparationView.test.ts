@@ -17,6 +17,7 @@ await Promise.all([
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
 
+import { usePlan } from "../composables/usePlan";
 import { useUndo } from "../composables/useUndo";
 import PreparationView from "./PreparationView.vue";
 
@@ -729,6 +730,67 @@ describe("Ma candidature sur téléphone (maquette Preparer, étape 7a)", () => 
     const bottom = wrapper.get("[data-test=prep-desk-bottom]");
     expect(bottom.attributes("inert")).toBeDefined();
     expect(bottom.get("[data-test=composer-input]").attributes("placeholder")).toBe("Tu pourras retoucher la lettre dès qu’elle est écrite");
+  });
+
+  // CV adapté préparé avec la lettre (Kevin, 8.12, docs/decisions/2026-12-08-preparer-etapes-langue-cv.md, point 4).
+  describe("CV adapté préparé avec la lettre (décision du 8.12)", () => {
+    // Aucun CV adapté encore pour l'offre (mockGet renvoie sinon une liste non vide).
+    function noCvYet(): void {
+      mockGet([]);
+      const base = GET.getMockImplementation()!;
+      GET.mockImplementation((path: string) => (path === "/api/offers/{offer_id}/cvs" ? Promise.resolve({ data: [] }) : base(path)));
+    }
+    function cvPending(): void {
+      POST.mockImplementation((path: string) =>
+        path === "/api/offers/{offer_id}/cvs" ? new Promise(() => {}) : Promise.resolve({ data: path === "/api/offers/{offer_id}/letters" ? letter(11, 1) : null }),
+      );
+    }
+
+    it("« Générer la lettre » lance aussi le CV adapté ; la lettre s’affiche sans attendre le CV", async () => {
+      noCvYet();
+      cvPending();
+      const wrapper = await mountView();
+      await wrapper.find("[data-test=write]").trigger("click");
+      await flushPromises();
+      const paths = POST.mock.calls.map((call) => call[0]);
+      expect(paths).toContain("/api/offers/{offer_id}/letters");
+      expect(paths.filter((p) => p === "/api/offers/{offer_id}/cvs")).toHaveLength(1);
+      // Le CV n'a pas répondu : la lettre est là quand même.
+      expect(wrapper.find("[data-test=letter]").text()).toContain("Objet :");
+      expect(wrapper.get("[data-test=cv-row]").text()).toContain("En préparation");
+    });
+
+    it("l’étape 2 ouverte avant la fin : l’état de chargement du CV", async () => {
+      noCvYet();
+      cvPending();
+      const wrapper = await mountView();
+      await wrapper.find("[data-test=write]").trigger("click");
+      await flushPromises();
+      await wrapper.vm.$router.push("/offres/7/preparer?doc=cv");
+      await flushPromises();
+      await vi.dynamicImportSettled();
+      await flushPromises();
+      expect(wrapper.find("[data-test=cv-writing]").exists()).toBe(true);
+      expect(wrapper.find("[data-test=no-cv]").exists()).toBe(false);
+    });
+
+    it("formule du mois épuisée pour les CV : aucun appel pour le CV avant l’étape 2", async () => {
+      const plan = { unlimited: false, usage: [{ key: "cv", label: "CV adaptés", used: 3, limit: 3 }] };
+      noCvYet();
+      const base = GET.getMockImplementation()!;
+      GET.mockImplementation((path: string) => (path === "/api/plan" ? Promise.resolve({ data: plan }) : base(path)));
+      await usePlan().refresh();
+      cvPending();
+      const wrapper = await mountView();
+      await wrapper.find("[data-test=write]").trigger("click");
+      await flushPromises();
+      const paths = POST.mock.calls.map((call) => call[0]);
+      expect(paths).toContain("/api/offers/{offer_id}/letters");
+      expect(paths).not.toContain("/api/offers/{offer_id}/cvs");
+      // La formule partagée revient à « sans limite » pour les tests suivants.
+      GET.mockImplementation((path: string) => Promise.resolve({ data: path === "/api/plan" ? { unlimited: true, usage: [] } : [] }));
+      await usePlan().refresh();
+    });
   });
 
   it("sans ?ecrire=1, rien ne part tout seul", async () => {
