@@ -1047,7 +1047,6 @@ onMounted(() => void load());
       :steps="steps"
       :current="tab"
       label="Étapes de la candidature"
-      numbered
       @pointerover="preloadCvPanel"
       @focusin="preloadCvPanel"
     />
@@ -2260,7 +2259,7 @@ onMounted(() => void load());
 /* Préparer sur ordinateur (MODIFICATIONS du 8 novembre au soir, lot 15.1 ; captures PreparerOrdinateur et
    --colonne-bas) : en-tête de 64 px, grille 1fr + 360 à 24 d’écart, colonne de droite qui défile seule, cartes de
    20/24, lettre sur --surface-muted, bas de page en grille qui reste en bas de l’écran. */
-.prep-desk-head { --prep-22: 22px; --prep-20: 20px; --prep-32: 32px; --prep-44: 44px; --prep-48: 48px; --prep-64: 64px; --prep-24: 24px; display: flex; align-items: center; gap: var(--prep-20); min-height: var(--prep-64); padding-top: var(--space-4); padding-bottom: var(--space-2); }
+.prep-desk-head { --prep-22: 22px; --prep-20: 20px; --prep-32: 32px; --prep-44: 44px; --prep-48: 48px; --prep-64: 64px; --prep-24: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: var(--prep-24) var(--prep-20); min-height: var(--prep-64); padding-top: var(--space-4); padding-bottom: var(--space-2); }
 .prep-desk-back { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--prep-44); color: var(--primary-text); font-size: var(--font-label); font-weight: var(--weight-bold); text-decoration: none; white-space: nowrap; }
 .prep-desk-back:hover { text-decoration: underline; }
 .prep-desk-back .icon { width: 18px; height: 18px; }
@@ -2272,7 +2271,9 @@ onMounted(() => void load());
 /* La note (§9) : l'anneau de 48 seul, cliquable ; zone de 48 (cible au moins 44). */
 .prep-desk-score { flex: none; display: flex; align-items: center; justify-content: center; min-width: var(--prep-48); min-height: var(--prep-48); padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text); font: inherit; cursor: pointer; }
 .prep-desk-score { --tile: var(--prep-48); }
-.prep-desk-head > .step-tabs { flex: none; width: auto; }
+/* Les étapes (planche PreparerOrdinateur du 1.12, décision de Kevin du 8.12, point 1) : onglets en dossier sous le titre,
+   à gauche, le trait sur toute la largeur, comme les intercalaires de Candidatures et le téléphone. */
+.prep-desk-head > .step-tabs { flex: 1 0 100%; }
 
 .prep-layout.prep-desk { --prep-15: 15px; --prep-64: 64px; --prep-card: 18.5px; --prep-sheet: 560px; --prep-40: 40px; --prep-360: 360px; --prep-24: 24px; --prep-20: 20px; --prep-28: 28px; --prep-52: 52px; --prep-48: 48px; grid-template-columns: minmax(0, 1fr) var(--prep-360); gap: var(--prep-24); }
 /* Une seule zone défile, la page (§1) : la colonne de droite reste en place, sans défilement à elle. */
@@ -2420,7 +2421,9 @@ onMounted(() => void load());
    plein de 48 et « J’ai déjà postulé » à 20 px. */
 .prep-desk .apply-cards { gap: var(--space-4); }
 .apply-card { --apply-15: 15px; --apply-22: 22px; --apply-24: 24px; --apply-40: 40px; --apply-48: 48px; --apply-64: 64px; display: grid; gap: 0; min-width: 0; padding: var(--space-5) var(--space-6); background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); }
-.apply-cap { margin: 0; font-size: var(--label-caps); line-height: var(--space-4); font-weight: var(--weight-bold); letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); }
+/* Titres des cartes de Postuler (planche PreparerOrdinateurPostuler du 1.12, décision de Kevin du 8.12, point 3) :
+   en minuscules, 15 px gras, couleur du texte ; plus de capitales grises. */
+.apply-cap { margin: 0; font-size: var(--font-label); line-height: var(--space-4); font-weight: var(--weight-bold); color: var(--text); }
 .apply-cards .apply-card h2 { margin: 0; font-size: var(--font-title); line-height: var(--apply-24); }
 .apply-card > .apply-cap + h2 { margin-top: var(--space-2); }
 .apply-card > .apply-where-text { margin-top: var(--space-1); font-size: var(--font-small); line-height: var(--space-5); }
@@ -2495,9 +2498,8 @@ onMounted(() => void load());
    des cartes, sans bande ni trait ; cartes au bord 1,5 --card-line, coins de 18, marges 18,5 ; tête de la lettre de 68 ;
    étapes en 15 ; langue en pastilles de 36 (blanche pour la choisie) ; lettre de 560 sur le fond grisé, à 48 / 40 ;
    suggestions de 40 en 15 ; champ de demande de 56 au bord 1,5. */
-.prep-desk-head.container { --prep-4: 4px; padding-top: var(--prep-4); padding-bottom: 0; margin-bottom: var(--space-4); }
+.prep-desk-head.container { --prep-4: 4px; padding-top: var(--prep-4); padding-bottom: 0; margin-bottom: var(--space-5); }
 .band.prep-desk-band { background: var(--bg); border-top: 0; padding-top: 0; }
-.prep-desk-head > .step-tabs > a { flex: none; padding-inline: var(--space-4); font-size: var(--font-label); color: var(--text); }
 .prep-desk :is(.side-card, .doc-card) { border: 1.5px solid var(--card-line); border-radius: var(--radius-card); }
 .prep-desk .side-card { gap: var(--space-1); padding: var(--prep-card); }
 /* « Ce CV », « Ta candidature » (Kevin, 15.11) : les lignes tiennent dans la carte, sans marge négative ; la carte n'a pas de marge
@@ -2509,7 +2511,9 @@ onMounted(() => void load());
 .prep-desk .doc-card > .letter-sheet { width: min(var(--prep-sheet), calc(100% - 2 * var(--prep-24))); border: 0; margin: var(--prep-48) auto var(--prep-40); }
 .prep-desk .doc-language { background: var(--surface-muted); }
 .prep-desk .doc-language > button { --prep-52: 52px; --prep-36: 36px; min-inline-size: var(--prep-52); min-height: var(--prep-36); font-size: var(--font-small); font-weight: var(--weight-semibold); color: var(--text); }
-.prep-desk .doc-language > button[aria-checked="true"] { background: var(--surface); color: var(--text); font-weight: var(--weight-bold); box-shadow: 0 1px 2px rgb(27 31 42 / 12%); }
+/* La langue (décision de Kevin du 8.12, point 2) : piste --surface-muted (#ECE9E1, sombre #2C2722), choix sur
+   --segment-on-bg (#FFFFFF, sombre #3A342D) en 700, comme le contrôle segmenté des filtres et d'Apparence. */
+.prep-desk .doc-language > button[aria-checked="true"] { background: var(--segment-on-bg); color: var(--text); font-weight: var(--weight-bold); box-shadow: 0 1px 2px var(--segment-on-shadow); }
 .prep-desk .layout-card-thumbs button { gap: var(--space-1); padding: var(--space-2) 0; }
 .prep-desk .apply-card { padding: var(--prep-card); }
 .prep-desk .apply-copy-desk { padding-bottom: var(--space-1); }
