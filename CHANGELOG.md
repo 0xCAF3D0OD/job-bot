@@ -961,3 +961,6 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.747 | Fiche d'une offre : la phrase de l'agence de placement devient celle de la planche, « Client non nommé : demande-le avant d’envoyer, pour ne pas postuler deux fois. » | livrée |
 | 1.6.748 | Candidatures : entre 821 et 1 023 px, la pastille de l'onglet Offres compte les offres pas encore vues, comme sur téléphone et dès 1 024 px. | livrée |
 | 1.6.749 | Préparer sur ordinateur : étapes Lettre, CV, Postuler en onglets dossier sous le titre ; langue FR, DE, EN dans le contrôle segmenté des filtres (choix #3A342D en sombre) ; titres des cartes de Postuler en minuscules. | livrée |
+| 1.6.750 | Notation : une offre attend la lecture de son annonce avant « Pas de note », et elle est renotée quand le texte arrive | livrée |
+| 1.6.751 | Candidatures : entre 821 et 1 023 px, la pastille de l'onglet Rendez-vous compte les rendez-vous à noter, comme sur téléphone et dès 1 024 px. | livrée |
+| 1.6.752 | Barre ORP : « 10 candidatures d’ici le 5 … » quand rien n’est fait ce mois, « Objectif atteint, 1 de plus » au-delà de l’objectif ; jamais « Encore 0 ». | livrée |
