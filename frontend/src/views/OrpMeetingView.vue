@@ -974,6 +974,9 @@ const LOADING_DESK: LoadingRow[] = [
 </template>
 
 <style>
+/* Liste Rendez-vous sur téléphone (planche RendezVous du 18.11) : le bloc « Préparer » vide de la vue téléphone ne
+   doit pas ajouter un écart de grille de 16 px avant « Derniers rendez-vous ORP » (16 px sur la planche, 40 avant). */
+.orp-meeting-sheet:empty { display: none; }
 /* « Noter ce qui a été convenu » dans le carnet (K28 de l'audit du 17.11) : la pilule bleu pâle de 48 px des planches
    BilanResultats et RendezVousPreparer, texte centré, 12 px sous la ligne du rendez-vous ; à sa largeur sur ordinateur. */
 .orp-log .orp-log-note {

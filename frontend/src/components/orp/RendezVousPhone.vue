@@ -396,8 +396,10 @@ function cal(iso: string): { day: number; month: number } {
    le 9 novembre (§2.9, audit-grille.js) : 14 → 16 entre le calendrier et le texte, 10 → 8 entre deux cartes, 6 → 8
    entre une icône et son mot. 15 px = --font-small + 1 px. */
 .rdv-part { --rdv-14: 14px; --rdv-22: 22px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+/* 16 px entre une carte et le titre de rubrique suivant, comme la planche RendezVous du 18.11 (l'écart de 16 px de la
+   grille de la page, sans marge en plus : avant 24 px, et 40 px avant « Derniers rendez-vous ORP »). */
 .rdv-title {
-  display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-2) var(--space-1) 0;
+  display: flex; align-items: baseline; gap: var(--space-2); margin: 0 var(--space-1);
   font-size: var(--font-body); font-weight: var(--weight-bold); line-height: var(--leading-tight);
 }
 .rdv-title span { font-size: var(--label-caps); font-weight: var(--weight-semibold); color: var(--text-secondary); }
