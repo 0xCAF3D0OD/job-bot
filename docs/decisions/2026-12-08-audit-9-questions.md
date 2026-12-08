@@ -17,3 +17,5 @@ Acceptées telles que proposées : 1, 2, 5, 7, 9.
 7. Titres de Postuler : en minuscules (planche du 1.12).
 8. CV adapté : préparé avec la lettre, comme sur les planches. Kevin donne son accord pour ce changement de comportement, avec les conditions de `2026-12-08-preparer-etapes-langue-cv.md` (lettre affichée sans attendre le CV, chargement si l'étape 2 est ouverte trop tôt, budget de l'IA respecté, tests). Annoncé en cinq lignes dans la PR.
 9. Barre ORP : « 10 candidatures d'ici le 5 … » quand le mois est à 0, « Encore N d'ici … » ensuite. Quand il reste 0 candidature, la barre passe à l'état « Objectif atteint » (planche ObjectifAtteint) : jamais « Encore 0 d'ici … ».
+
+Point 1 corrigé le 8.12 : la pastille compte les rendez-vous à noter, pas à préparer.

@@ -47,7 +47,11 @@ describe("JobsView (docs/19 §2, docs/139 étape 5a)", () => {
 
   it("trois vues Offres · Envoyées · Rendez-vous, « Alertes » à côté du titre, pastilles, mois conservé", async () => {
     GET.mockImplementation((path: string) =>
-      Promise.resolve({ data: path === "/api/today" ? { to_review: 5, pending: 12, to_follow_up: 2, alerts_waiting: 1 } : { incomplete: 1 } }),
+      Promise.resolve({
+        data: path === "/api/today"
+          ? { to_review: 5, pending: 12, to_follow_up: 2, alerts_waiting: 1, interviews_to_review: [{ id: 1 }], orp_meetings_to_note: 1 }
+          : { incomplete: 1 },
+      }),
     );
     const { wrapper, router } = await mountJobs("/candidatures/alertes?mois=2026-09");
     // Le titre reste celui du menu (docs/88) : le segment choisi dit où l'on est.
@@ -55,8 +59,10 @@ describe("JobsView (docs/19 §2, docs/139 étape 5a)", () => {
     const tabs = ["offres", "suivi", "rendez-vous"].map((k) => wrapper.find(`[data-test=jobs-tab-${k}]`));
     // Offres : les offres pas encore vues (5), à toutes les largeurs (décision du 8.12, point 1), pas les 12 à traiter.
     // Envoyées, entre 821 et 1 023 px : à relancer (2) + lignes ORP à compléter (1), docs/22 §1.
-    expect(tabs.map((t) => t.text())).toEqual(["Offres 5", "Envoyées 3", "Rendez-vous"]);
+    // Rendez-vous : les rendez-vous à noter, entretiens et ORP (2), à toutes les largeurs (Kevin, 8.12).
+    expect(tabs.map((t) => t.text())).toEqual(["Offres 5", "Envoyées 3", "Rendez-vous 2"]);
     expect(tabs[0]!.find("[title]").attributes("title")).toBe("5 nouvelles");
+    expect(tabs[2]!.find("[title]").attributes("title")).toBe("2 à noter");
     expect(wrapper.find("[data-test=jobs-tab-alertes]").exists()).toBe(false);
     // Alertes : un lien à côté du titre (C1), marqué quand on y est.
     const alerts = wrapper.find(".jobs-title [data-test=jobs-alerts]");
