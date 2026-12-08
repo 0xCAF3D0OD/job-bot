@@ -1352,7 +1352,6 @@ html.search-open,
 .jobs-alerts-link .tab-count { margin: 0; }
 .topbar-page-tools, .in-place,
 .mobile-dock,
-.action-bar,
 .sent-col { display: contents; }
 .jobs-tools:empty { display: none; }
 .jobs-body { max-width: var(--page-max); margin: 0 auto; padding: var(--space-6) var(--space-6) var(--space-12); }
@@ -4155,24 +4154,7 @@ main:focus { outline: none; }
 .sheet-cta > .icon { width: var(--space-5); height: var(--space-5); }
 @media (prefers-reduced-motion: reduce) { .sheet[open] { animation: none; } }
 
-/* Panneau de commande : on lit en haut, on agit en bas. Sous 600 px, il reste en bas, au-dessus de la
-   barre d'onglets ; au-delà, son contenu reste dans la page. Deux actions de même largeur en rangée.
-   Règle réunie plus haut avec « .topbar-page-tools », même style (allègement du 16.11). */
-.action-bar-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-3); }
-@media (max-width: 599px) {
-  .action-bar > :is(button, a):not(.link) { width: 100%; justify-content: center; }
-  :root:has(.action-bar) main { padding-bottom: calc(var(--tabbar-h, 0rem) + var(--action-bar-h, 5.5rem) + var(--space-5) + env(safe-area-inset-bottom)); }
-  /* Avec un pied de page, c'est lui qui réserve la place du panneau : ses liens restent atteignables, sans vide en double. */
-  :root:has(.action-bar):has(.app-footer) main { padding-bottom: var(--space-6); }
-  :root:has(.action-bar) .app-footer { padding-bottom: calc(var(--tabbar-h, 0rem) + var(--action-bar-h, 5.5rem) + var(--space-8) + env(safe-area-inset-bottom)); }
-}
-
-/* Le bandeau « Annuler » et le bouton Assistant au-dessus du panneau de commande, sous 600 px. Au-delà,
-   le bandeau `inline` d'une page prend la place de celui d'App. */
-@media (max-width: 599px) {
-  :root:has(.action-bar) .toast { bottom: calc(var(--tabbar-h, 0rem) + var(--action-bar-h, 5.5rem) + var(--space-3) + env(safe-area-inset-bottom)); }
-  :root:has(.action-bar) .assistant-fab { bottom: calc(var(--tabbar-h, 0rem) + var(--action-bar-h, 5.5rem) + var(--space-3) + env(safe-area-inset-bottom)); }
-}
+/* Au-delà de 600 px, le bandeau `inline` d'une page prend la place de celui d'App. */
 @media (min-width: 600px) {
   .undo-toast.inline { position: relative; width: auto; max-width: none; margin: 0; box-shadow: none; border: 0; animation: none; }
   :root:has(.undo-toast.inline) .undo-toast:not(.inline) { display: none; }
@@ -4180,7 +4162,7 @@ main:focus { outline: none; }
 
 /* Progression pas à pas : « 1 sur 5 », puis un segment par élément. */
 .step-progress { display: grid; gap: var(--space-2); }
-.action-bar-note, .step-progress-text { margin: 0; color: var(--muted); font-size: var(--font-small); }
+.step-progress-text { margin: 0; color: var(--muted); font-size: var(--font-small); }
 .step-progress-bar { display: flex; gap: var(--space-1); height: 4px; }
 .step-progress-segment { flex: 1 1 0; border-radius: var(--radius-pill); background: var(--border); transition: background-color var(--t-state); }
 .step-progress-segment.done { background: var(--accent); }
