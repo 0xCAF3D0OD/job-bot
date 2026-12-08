@@ -953,3 +953,6 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.739 | Accueil : « Envoyer » pour les candidatures prêtes, « Préparer » pour le reste du rythme, « Trier » dès qu'une offre n'est pas vue, et le titre aux mêmes nombres | livrée |
 | 1.6.740 | Sécurité : Vite passe de 8.3.2 à 8.3.8, six failles de son serveur de développement corrigées (volet interface de l’audit des bibliothèques de nouveau vert) | livrée |
 | 1.6.741 | Sécurité : bibliothèques du serveur mises à jour (Pillow 13.0.0, pypdf 6.21.4, soupsieve 4.0, certifi 2026.10.18, opentelemetry-api 1.45.2) pour corriger les failles signalées par l'audit hebdomadaire. | livrée |
+| 1.6.742 | Accessibilité E5 : le contrôle d'affichage suit le seuil WCAG du grand texte (24 px, ou 18,66 px en gras), initiales de l'éventail du tri en tuile beige (4,42:1 auparavant sur la carte orange) | livrée |
+| 1.6.743 | Accessibilité E6 : sur ordinateur, quand le panneau Compte, la cloche ou l'Assistant est ouvert, Tab ne va plus sur des liens cachés derrière le panneau | livrée |
+| 1.6.744 | Candidatures : plus de saut au chargement. Sur ordinateur, la liste d'Envoyées ne descend plus quand l'objectif et les filtres arrivent ; les onglets et « Mes alertes e-mail » s'affichent avec leurs nombres ; sur téléphone, « ← Alertes e-mail » est là dès le premier affichage. | livrée |
