@@ -1238,11 +1238,13 @@ Ordre fixé par Kevin le 4.12 (une PR par lot, depuis main, une fusion à la foi
 - [x] Sécurité des bibliothèques (ajouté par Kevin le 7.12) : vite 8.3.8 (#1081), bibliothèques du serveur (#1082)
 - [x] E5 : texte de 18 à 24 px non gras sous 4,5:1 (ajouté le 7.12) (#1083)
 - [x] E6 : focus derrière le panneau Compte, 2.4.11 (ajouté le 7.12) (#1084)
-- [ ] 10+ : à décider après D0
+- [x] 10+ : pas de chantier (Kevin, 8.12, docs/decisions/2026-12-08-1539-fin-audit.md) ; rangement au fil de l'eau, règle de CLAUDE.md §6 (#1100)
 
 Les cases se cochent dans une PR « docs: avancement de l'audit » ouverte après chaque série de fusions, jamais dans les PR de lot (décision de Kevin du 3.12, 17 h 32 : deux PR ouvertes ne modifient pas le même fichier).
 
 ### À traiter plus tard
 
-- **Bandeau « Démo » qui descend au chargement (téléphone).** Mesuré pendant R4 : sur Préparer, le bandeau de la démo descend de 57 px à l'arrivée et donne à lui seul un CLS d'environ 0,012 (le reste de la page est à 0). Même chose sur main avant R4, et seulement en démo. À corriger dans un lot à part, avec la mesure avant et après.
-- **Règles CSS `.action-bar`, `.action-bar-row`, `.action-bar-note` de `style.css`.** Seul `ActionBar.vue` posait la classe ; il est retiré avec N1 (#1060), donc ces règles ne servent plus. `UndoToast.test.ts` vérifie encore l'une d'elles (`:root:has(.action-bar) .toast`). À retirer avec la ligne de ce test dans le lot du CSS inutilisé.
+Les deux points sont faits ; l'audit est clos depuis le 8.12, 15 h 39.
+
+- [x] (#1096) **Bandeau « Démo » qui descend au chargement (téléphone).** Mesuré pendant R4 : sur Préparer, le bandeau de la démo descend de 57 px à l'arrivée et donne à lui seul un CLS d'environ 0,012 (le reste de la page est à 0). Même chose sur main avant R4, et seulement en démo. À corriger dans un lot à part, avec la mesure avant et après.
+- [x] (#1095) **Règles CSS `.action-bar`, `.action-bar-row`, `.action-bar-note` de `style.css`.** Seul `ActionBar.vue` posait la classe ; il est retiré avec N1 (#1060), donc ces règles ne servent plus. `UndoToast.test.ts` vérifie encore l'une d'elles (`:root:has(.action-bar) .toast`). À retirer avec la ligne de ce test dans le lot du CSS inutilisé.
