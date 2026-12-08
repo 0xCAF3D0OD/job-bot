@@ -3589,6 +3589,9 @@ main:focus { outline: none; }
    « ⋯ » de la tête. */
 @media (max-width: 820px) {
   :root:has(:is(.prep-head, .sent-screen, .goal-reached)) :is(.topbar, .tab-bar, .assistant-fab, .jobs-head:not(.prep-head)) { display: none; }
+  /* Préparer et Notifications (qui ont leur propre tête sur téléphone) cachent l'en-tête dès leur route, avant que la
+     page arrive : le bandeau Démo ne remonte plus de 57 px au chargement. */
+  :root:has(main:is([data-route="preparation"], [data-route="notifications"])) .topbar { display: none; }
   .goal-reached { min-height: 100dvh; padding-top: calc(var(--space-8) + env(safe-area-inset-top)); padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom)); }
   .prep-head { grid-template-columns: auto minmax(0, 1fr) auto; padding-top: calc(var(--space-2) + env(safe-area-inset-top)); }
   .prep-head h1 { grid-column: 2; font-size: var(--font-section); }
