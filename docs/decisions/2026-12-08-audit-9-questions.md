@@ -12,8 +12,8 @@ Acceptées telles que proposées : 1, 2, 5, 7, 9.
    - ligne 2 : les lieux en gris ; dans « À vérifier », le site en défaut à la place, en orange et en gras ;
    - à droite, une case de 26 px par site (J, in, i, jc), contour orange sur le site en défaut ;
    - « Reçue hier » seulement dans le détail de l'alerte.
-5. Étapes Lettre / CV / Postuler : onglets en dossier (planche du 1.12). Détail dans `2026-12-08-1208-preparer-etapes-langue-cv.md`.
-6. Langue de la lettre : contrôle segmenté FR / DE / EN (règle des filtres du 2.12), pas de menu « Français ⌄ ». Détail dans `2026-12-08-1208-preparer-etapes-langue-cv.md`.
+5. Étapes Lettre / CV / Postuler : onglets en dossier (planche du 1.12). Détail dans `2026-12-08-preparer-etapes-langue-cv.md`.
+6. Langue de la lettre : contrôle segmenté FR / DE / EN (règle des filtres du 2.12), pas de menu « Français ⌄ ». Détail dans `2026-12-08-preparer-etapes-langue-cv.md`.
 7. Titres de Postuler : en minuscules (planche du 1.12).
-8. CV adapté : préparé avec la lettre, comme sur les planches. Kevin donne son accord pour ce changement de comportement, avec les conditions de `2026-12-08-1208-preparer-etapes-langue-cv.md` (lettre affichée sans attendre le CV, chargement si l'étape 2 est ouverte trop tôt, budget de l'IA respecté, tests). Annoncé en cinq lignes dans la PR.
+8. CV adapté : préparé avec la lettre, comme sur les planches. Kevin donne son accord pour ce changement de comportement, avec les conditions de `2026-12-08-preparer-etapes-langue-cv.md` (lettre affichée sans attendre le CV, chargement si l'étape 2 est ouverte trop tôt, budget de l'IA respecté, tests). Annoncé en cinq lignes dans la PR.
 9. Barre ORP : « 10 candidatures d'ici le 5 … » quand le mois est à 0, « Encore N d'ici … » ensuite. Quand il reste 0 candidature, la barre passe à l'état « Objectif atteint » (planche ObjectifAtteint) : jamais « Encore 0 d'ici … ».
