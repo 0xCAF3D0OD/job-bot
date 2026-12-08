@@ -122,7 +122,7 @@ describe("Alertes, assistant : le bouton bleu ajoute aussi (2026-11-05)", () => 
 });
 
 describe("Alertes, la page (AlertesOrdinateur du 9 novembre, §2.8)", () => {
-  it("la phrase, les familles, une carte par alerte avec le mot d’état ; pas de bandeau", async () => {
+  it("pas de résumé, les familles, une carte par alerte avec le mot d’état ; pas de bandeau", async () => {
     const wrapper = await mountView(
       page([
         search(1, [cell("jobup", { status: "received", received_at: new Date(Date.now() - 2 * DAY).toISOString() }), cell("linkedin")]),
@@ -131,7 +131,9 @@ describe("Alertes, la page (AlertesOrdinateur du 9 novembre, §2.8)", () => {
     );
     expect(wrapper.find("[data-test=alerts-wizard]").exists()).toBe(false);
     expect(wrapper.find("h1").text()).toBe("Mes alertes e-mail");
-    expect(wrapper.find("[data-test=alerts-sentence]").text()).toMatch(/^2 recherches suivies\. Dernière alerte reçue le /);
+    // Aucun résumé des recherches, ni pastille ni phrase (Kevin, 8.12, point 3).
+    expect(wrapper.find("[data-test=alerts-sentence]").exists()).toBe(false);
+    expect(wrapper.text()).not.toMatch(/recherches? suivies?/);
     // Plus de bandeau sur ordinateur (§2.8) : l'alerte muette se lit sur sa carte.
     expect(wrapper.find("[data-test=alerts-banner]").exists()).toBe(false);
     expect(wrapper.find("[data-test=action-band]").exists()).toBe(false);
@@ -271,10 +273,10 @@ describe("Alertes, la page (AlertesOrdinateur du 9 novembre, §2.8)", () => {
     wrapper.unmount();
   });
 
-  it("sans alerte reçue : la phrase le dit", async () => {
+  it("sans alerte reçue : la carte le dit, sans phrase de résumé (Kevin, 8.12)", async () => {
     const day = new Date(Date.now() - DAY).toISOString();
     const wrapper = await mountView(page([search(1, [cell("jobup", { status: "created", created_at: day })])]));
-    expect(wrapper.find("[data-test=alerts-sentence]").text()).toBe("1 recherche suivie. Aucune alerte reçue pour l’instant.");
+    expect(wrapper.find("[data-test=alerts-sentence]").exists()).toBe(false);
     expect(wrapper.find("[data-test=alert-card-1-jobup] .block-row-aside").text().replace(/^, /, "")).toBe("En attente du premier envoi");
   });
 
