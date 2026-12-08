@@ -2251,6 +2251,15 @@ limitée à une alerte. Une alerte déjà lue répond 409. Une lecture par l'IA 
 une lecture d'alerte de la collecte (`purpose="alert"`) : elle reste dans le plafond de la plateforme, hors des
 limites de la formule.
 
+## Tri des offres sur téléphone (Kevin, 3.12.2026, 11 h 36)
+
+Réponses de Kevin à l'état des lieux du tri du jour (planches TrierOffresV2, TrierOffresCurseurGauche et TrierOffresCurseurDroite du paquet score sobre du 1.12) :
+
+1. Retirer les points « 1 sur 3 » au-dessus de la barre : les onglets 1, 2, 3 de la carte donnent la position. Cette réponse remplace le point 2 du 30.11 (compteur au-dessus de la barre).
+2. Retirer « Lire toute l'annonce » : c'est un doublon de « Voir l'offre complète › », qui reste.
+3. Glissement : suivre la planche. On glisse le rond central de la barre du bas, pas la carte. Les boutons « Écarter » et « Garder » restent (WCAG 2.5.7), « Annuler » reste, et prefers-reduced-motion est respecté.
+4. La barre en pilule de la planche remplace la barre du bas commune (« Écarter » à contour, « Garder » plein) sur cet écran.
+
 ## Lignes « À faire » de l'Accueil (Kevin, 03.12.2026, 12 h 45)
 
 Référence : paquet `docs/maquette/2026-12-02/accueil-preparer/` (planches AccueilV2 et AujourdhuiOrdinateurV2, clair et
