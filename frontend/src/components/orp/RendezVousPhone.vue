@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, ref } from "vue";
 
-import type { Application } from "../api/client";
-import type { components } from "../api/schema";
+import type { Application } from "../../api/client";
+import type { components } from "../../api/schema";
 import {
   agreedLines,
   meetingsToNote,
@@ -17,13 +17,13 @@ import {
   interviewsToNote,
   meetingMatches,
   type InterviewToNote,
-} from "../rendezVous";
-import { dateInSentence, dayMonthShort, todayDay } from "../dates";
-import { plural } from "../format";
-import { useSheetIdentity } from "../sheetIdentity";
-import CalendarDate from "./CalendarDate.vue";
-import MeetingPrepSheet from "./MeetingPrepSheet.vue";
-import MoreMenu, { type MoreMenuItem } from "./MoreMenu.vue";
+} from "../../rendezVous";
+import { dateInSentence, dayMonthShort, todayDay } from "../../dates";
+import { plural } from "../../format";
+import { useSheetIdentity } from "../../sheetIdentity";
+import CalendarDate from "../CalendarDate.vue";
+import MeetingPrepSheet from "../MeetingPrepSheet.vue";
+import MoreMenu, { type MoreMenuItem } from "../MoreMenu.vue";
 
 // Candidatures › Rendez-vous sur téléphone (planches RendezVous et RendezVousSombre du 18.11). Trois parties, posées
 // par OrpMeetingView dans l'ordre de la planche : « À venir » (le prochain rendez-vous ORP et les entretiens, par date),
@@ -79,7 +79,7 @@ function viewSheet(): void {
 // « Ton nom sur la feuille » (§70, planche FeuilleNom) : une page ouverte depuis « Préparer le rendez-vous », chargée
 // à la première ouverture. Elle prend la place de la page de préparation (une seule feuille à la fois, avec son entrée
 // d'historique) ; Retour rouvre la préparation, qui reprend la place à son tour.
-const FeuilleNomSheet = defineAsyncComponent(() => import("./FeuilleNomSheet.vue"));
+const FeuilleNomSheet = defineAsyncComponent(() => import("../FeuilleNomSheet.vue"));
 const nameShown = ref(false);
 const nameOpen = ref(false);
 function openName(): void {

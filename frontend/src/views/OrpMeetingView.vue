@@ -33,7 +33,7 @@ import { useSheetIdentity } from "../sheetIdentity";
 // Ouverte à la demande (« Préparer l’entretien ») : chargée à ce moment-là, ce qui compense le poids des onglets
 // gardés (Kevin, 30.11.2026).
 const InterviewPreparation = defineAsyncComponent(() => import("../components/InterviewPreparation.vue"));
-import RendezVousPhone from "../components/RendezVousPhone.vue";
+import RendezVousPhone from "../components/orp/RendezVousPhone.vue";
 import OfferSearch from "../components/OfferSearch.vue";
 import { appointmentMatches, interviewsToNote, meetingMatches, meetingsToNote, notedMeetings, searchWords, upcomingAppointments } from "../rendezVous";
 import { usePhone } from "../composables/usePhone";
