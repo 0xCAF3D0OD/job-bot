@@ -53,8 +53,10 @@ describe("JobsView (docs/19 §2, docs/139 étape 5a)", () => {
     // Le titre reste celui du menu (docs/88) : le segment choisi dit où l'on est.
     expect(wrapper.find("h1").text()).toBe("Candidatures");
     const tabs = ["offres", "suivi", "rendez-vous"].map((k) => wrapper.find(`[data-test=jobs-tab-${k}]`));
-    // Envoyées : à relancer (2) + lignes ORP à compléter (1), docs/22 §1.
-    expect(tabs.map((t) => t.text())).toEqual(["Offres 12", "Envoyées 3", "Rendez-vous"]);
+    // Offres : les offres pas encore vues (5), à toutes les largeurs (décision du 8.12, point 1), pas les 12 à traiter.
+    // Envoyées, entre 821 et 1 023 px : à relancer (2) + lignes ORP à compléter (1), docs/22 §1.
+    expect(tabs.map((t) => t.text())).toEqual(["Offres 5", "Envoyées 3", "Rendez-vous"]);
+    expect(tabs[0]!.find("[title]").attributes("title")).toBe("5 nouvelles");
     expect(wrapper.find("[data-test=jobs-tab-alertes]").exists()).toBe(false);
     // Alertes : un lien à côté du titre (C1), marqué quand on y est.
     const alerts = wrapper.find(".jobs-title [data-test=jobs-alerts]");
