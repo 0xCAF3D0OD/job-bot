@@ -637,8 +637,10 @@ describe("Ma candidature sur téléphone (maquette Preparer, étape 7a)", () => 
     PUT.mockResolvedValue({ data: letter(11, 1, { read_at: "2026-10-05T09:00:00Z" }) });
     const wrapper = await mountView();
     const steps = wrapper.find("[data-test=prep-desk-head] .step-tabs");
-    expect(steps.text()).toContain("1. Lettre");
-    expect(steps.text()).toContain("2. CV");
+    // Onglets en dossier (décision du 8.12, point 1) : rond numéroté et libellé, plus de « 1. Lettre ».
+    expect(steps.classes()).toContain("folder-tabs");
+    expect(steps.findAll(".folder-tab-label").map((l) => l.text())).toEqual(["Lettre", "CV", "Postuler"]);
+    expect(steps.text()).not.toContain("1. Lettre");
     // Quatre vignettes de 48 × 64, une seule choisie.
     const thumbs = wrapper.findAll("[data-test=layout-card] .layout-card-thumbs button");
     expect(thumbs.map((b) => b.text())).toEqual(["Sobre", "Moderne", "Bandeau", "Classique"]);
