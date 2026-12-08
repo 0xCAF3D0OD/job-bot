@@ -4,7 +4,6 @@ import { useRoute } from "vue-router";
 
 import { api, type AlertsPage } from "../api/client";
 import type { SavedSearches } from "../searchCriteria";
-import { alertsDigest } from "../alertsDigest";
 import { alertsBand, searchGroups, type SearchGroup } from "../alertsState";
 import AlertsPhoneList from "../components/AlertsPhoneList.vue";
 import AlertsForward from "../components/AlertsForward.vue";
@@ -23,8 +22,6 @@ import { onReturn } from "../composables/useReturn";
 import { usePageReady } from "../composables/usePageTransition";
 import { usePhone } from "../composables/usePhone";
 import { offerUndo } from "../composables/useUndo";
-import { dateInSentence } from "../dates";
-import { plural } from "../format";
 import { HOME_SCENE } from "../troupe";
 
 // Onglet Alertes (planche « 6. Alertes », 1.6.70, structure inspirée des pages des CFF) : la
@@ -112,15 +109,6 @@ async function confirmed(searchId: number): Promise<void> {
   });
   if (data) page.value = data;
 }
-
-// La phrase sous le titre, sur ordinateur : « 5 recherches suivies. Dernière alerte reçue le 7 novembre. »
-const deskSentence = computed(() => {
-  if (!page.value) return "";
-  const { active, lastReceived } = alertsDigest(page.value);
-  if (!active) return "Aucune recherche suivie pour l’instant.";
-  const count = `${plural(active, "recherche", "recherches")} ${active > 1 ? "suivies" : "suivie"}.`;
-  return `${count} ${lastReceived ? `Dernière alerte reçue ${dateInSentence(lastReceived)}.` : "Aucune alerte reçue pour l’instant."}`;
-});
 
 const now = ref(new Date());
 const groups = computed<SearchGroup[]>(() => (page.value ? searchGroups(page.value, now.value) : []));
@@ -310,12 +298,6 @@ const LOADING_DESK: LoadingRow[] = [
         >
           <AppIcon name="bell" />Aucune alerte pour l’instant
         </p>
-        <p
-          v-else
-          data-test="alerts-sentence"
-        >
-          {{ deskSentence }}
-        </p>
       </div>
       <button
         v-if="view === 'summary' || deskEmpty"
@@ -344,13 +326,8 @@ const LOADING_DESK: LoadingRow[] = [
       <h1>Alertes e-mail</h1>
     </header>
     <template v-if="page">
-      <p
-        v-if="phone && view === 'summary'"
-        class="alerts-sentence-phone"
-        data-test="alerts-sentence"
-      >
-        {{ deskSentence }}
-      </p>
+      <!-- Aucun résumé des recherches, ni pastille ni phrase, téléphone et ordinateur (Kevin, 8.12,
+           docs/decisions/2026-12-08-audit-9-questions.md, point 3). -->
       <!-- Bug 9 (planches AlertesTelCriteres et AlertesOrdinateurCriteres du lot 3, 2.12) : une alerte existe et les
            postes ou les lieux ont changé depuis. « Mettre à jour » applique la règle d’avant la première alerte ; une
            alerte déjà créée n’est jamais effacée. L’encart disparaît jusqu’au changement suivant. -->
