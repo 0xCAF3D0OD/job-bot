@@ -7,7 +7,8 @@ import { formatMonth, orpLeftLine, orpPace } from "../format";
 // ORP · novembre » et « 7 sur 10 », la barre, puis « Encore 3 d’ici le 5 décembre ». Accueil et Aujourd'hui
 // ajoutent le rythme (« · dans les temps », « · en retard », calcul existant) et la ligne « Cette semaine » (« 3 sur 3, faite »
 // quand la semaine est faite : état « repos » des planches du 14 novembre).
-// Objectif atteint ou dépassé : la barre pleine, en vert, et « Objectif atteint ».
+// Objectif atteint ou dépassé : la barre pleine, en vert, et « Objectif atteint » (« Objectif atteint, 1 de plus » au-delà,
+// planche BarreOrpEtats ; décision de Kevin du 8.12, point 9). À 0 : « 10 candidatures d’ici le 5 décembre ».
 // `card` : sur une carte blanche, le fond de la barre est bleu pâle ; sinon (bande bleue) il est blanc.
 // `thick` : 12 px au lieu de 10 (Suivi ORP).
 const props = defineProps<{
@@ -29,7 +30,7 @@ const reached = computed(() => !!props.target && props.count >= props.target);
 const share = computed(() => (props.target ? Math.min(100, Math.round((props.count / props.target) * 100)) : 0));
 const line = computed(() => {
   if (!props.target) return props.note ?? "";
-  if (reached.value) return "Objectif atteint";
+  if (reached.value) return orpLeftLine(props.count, props.target, props.month, props.due);
   const left = orpLeftLine(props.count, props.target, props.month, props.due);
   if (!props.pace) return left;
   const state = orpPace(props.count, props.target, props.month, new Date(), props.due)?.state;

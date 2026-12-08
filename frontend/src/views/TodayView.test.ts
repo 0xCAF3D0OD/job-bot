@@ -171,7 +171,7 @@ describe("Les premiers pas (docs/128)", () => {
     const links = wrapper.find("[data-test=google-jobs-links]");
     expect(links.find("[data-test=start-add]").attributes("href")).toBe("/ajouter-une-offre");
     expect(links.find("[data-test=start-forward]").attributes("href")).toBe("/candidatures/alertes");
-    expect(wrapper.find("[data-test=orp-month]").text()).toContain("Encore 10 d’ici le 5 décembre");
+    expect(wrapper.find("[data-test=orp-month]").text()).toContain("10 candidatures d’ici le 5 décembre");
     expect(wrapper.find("[data-test=orp-month]").text()).not.toContain("retard");
   });
 
