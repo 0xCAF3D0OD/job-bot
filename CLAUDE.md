@@ -47,4 +47,5 @@ Toute modification qui lit, écrit, envoie, journalise ou efface une donnée d'u
 - Avant chaque push : `make audits-ci` en local, et la CI doit passer du premier coup. Jamais de PR rouge : une PR reste en brouillon tant que la CI n'est pas verte, et toute PR rouge est corrigée.
 - Les limites de poids des pages ne se relèvent jamais : une PR qui dépasse compense ou attend.
 - Après une fusion, vérifier les conflits des PR encore ouvertes.
+- Rangement au fil de l'eau (décision du 8.12, docs/decisions/2026-12-08-1539-fin-audit.md ; pas de lots 10+) : tout lot qui touche un fichier le range au passage à sa place dans la structure cible de l'audit (docs/AUDIT.md, section C.3), dans un commit séparé « refactor: déplacement », avec la mise à jour des chemins écrits en dur (frontend/vite.config.ts, frontend/scripts/poids.mjs, scripts/ci_formats.py, .github/workflows/audit-regles.yml). Jamais de déplacement d'un fichier touché par un autre fil en cours.
 - Ne pas toucher aux variables d'environnement, aux migrations de base de données ni à la configuration CI/CD sans que Kevin le demande.
