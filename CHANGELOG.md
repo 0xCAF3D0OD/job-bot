@@ -967,3 +967,4 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.753 | Mes alertes : plus de résumé « N recherches suivies · dernière alerte … » sous le titre, sur téléphone et ordinateur (décision du 8.12). | livrée |
 | 1.6.754 | Préparer : le CV adapté se prépare en même temps que la première lettre, pas seulement en arrivant par « Préparer ma candidature » (décision du 8.12). | livrée |
 | 1.6.755 | Relancer : depuis Aujourd'hui (ordinateur) ou depuis la notification, Envoyées s'ouvre sur la candidature à relancer, carte « Relance conseillée » visible (décision du 8.12). | livrée |
+| 1.6.756 | Trier sur téléphone refait d'après la planche : onglets de position, carte, barre en pilule avec le rond à glisser (« Lâche pour écarter / garder ») | livrée |
