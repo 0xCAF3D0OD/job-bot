@@ -960,3 +960,4 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.746 | Téléphone : sur Préparer et Notifications, le bandeau Démo ne remonte plus de 57 px au chargement (en-tête caché dès la route connue) | livrée |
 | 1.6.747 | Fiche d'une offre : la phrase de l'agence de placement devient celle de la planche, « Client non nommé : demande-le avant d’envoyer, pour ne pas postuler deux fois. » | livrée |
 | 1.6.748 | Candidatures : entre 821 et 1 023 px, la pastille de l'onglet Offres compte les offres pas encore vues, comme sur téléphone et dès 1 024 px. | livrée |
+| 1.6.749 | Préparer sur ordinateur : étapes Lettre, CV, Postuler en onglets dossier sous le titre ; langue FR, DE, EN dans le contrôle segmenté des filtres (choix #3A342D en sombre) ; titres des cartes de Postuler en minuscules. | livrée |
