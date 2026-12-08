@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from jobbot.api.deps import get_runtime
 from jobbot.api.routes import writing
 from jobbot.db.models import Application, Draft, DraftKind, ForbiddenClaim, Offer
 from jobbot.letters import fit as page_fit
@@ -38,11 +39,6 @@ LOCAL_TZ = ZoneInfo("Europe/Zurich")
 LETTER_ESTIMATE_USD = Decimal("0.10")
 Language = Literal["fr", "en", "de"]
 DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 class LetterParagraph(BaseModel):
@@ -264,7 +260,7 @@ async def _get_draft(session: AsyncSession, draft_id: int) -> Draft:
 @router.get("/offers/{offer_id}/letters", operation_id="listLetters")
 async def list_letters(request: Request, offer_id: int) -> list[LetterOut]:
     """Toutes les versions, la plus récente d'abord."""
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         if await session.get(Offer, offer_id) is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
         drafts = await session.scalars(
@@ -295,7 +291,7 @@ async def write_letter(request: Request, offer_id: int, body: LetterRequest) -> 
     """L'IA rédige une nouvelle version (quelques dizaines de secondes)."""
     instruction = (body.instruction or "").strip() or None
     return await _write(
-        _runtime(request),
+        get_runtime(request),
         offer_id,
         language=body.language,
         base_draft_id=body.base_draft_id,
@@ -575,7 +571,7 @@ async def review_letter(request: Request, draft_id: int) -> LetterOut:
     bloc est réécrite au niveau du bloc par le relecteur, ou retirée. Ce que le contrôle sans l'IA
     signale encore à la fin est retiré : une lettre affichée ne dit jamais plus que le profil.
     """
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     settings = runtime.settings
     async with runtime.sessionmaker() as session:
         draft = await _get_draft(session, draft_id)
@@ -725,7 +721,7 @@ def _without(letter: dict[str, Any], sentence: str) -> dict[str, Any] | None:
 async def mark_false_claim(request: Request, draft_id: int, body: FalseClaimIn) -> FalseClaimOut:
     """« Pas vrai » : la phrase rejoint les interdits du profil, puis elle est retirée de cette
     version, ou réécrite d'après le profil dans une nouvelle version."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     sentence = " ".join(body.sentence.split())
     async with runtime.sessionmaker.begin() as session:
         draft = await _get_draft(session, draft_id)
@@ -770,7 +766,7 @@ async def mark_false_claim(request: Request, draft_id: int, body: FalseClaimIn) 
 @router.get("/forbidden-claims", operation_id="listForbiddenClaims")
 async def list_forbidden_claims(request: Request) -> list[ForbiddenClaimOut]:
     """Les affirmations marquées « Pas vrai », les plus récentes d'abord."""
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         rows = await session.scalars(select(ForbiddenClaim).order_by(ForbiddenClaim.id.desc()))
         return [ForbiddenClaimOut(id=c.id, text=c.text, created_at=c.created_at) for c in rows]
 
@@ -782,7 +778,7 @@ async def list_forbidden_claims(request: Request) -> list[ForbiddenClaimOut]:
 )
 async def delete_forbidden_claim(request: Request, claim_id: int) -> Response:
     """« Annuler », ou l'affirmation était vraie finalement : elle n'est plus interdite."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         claim = await session.get(ForbiddenClaim, claim_id)
         if claim is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "affirmation introuvable")
@@ -793,7 +789,7 @@ async def delete_forbidden_claim(request: Request, claim_id: int) -> Response:
 @router.put("/letters/{draft_id}", operation_id="editLetter")
 async def edit_letter(request: Request, draft_id: int, body: LetterEdit) -> LetterOut:
     """Corrections de Kevin : la version modifiée devient celle qui compte."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         draft = await _get_draft(session, draft_id)
         draft.content = {
             **draft.content,
@@ -816,12 +812,9 @@ async def edit_letter(request: Request, draft_id: int, body: LetterEdit) -> Lett
 async def mark_letter_read(request: Request, draft_id: int, body: LetterRead) -> LetterOut:
     """« J'ai relu la lettre » : coché ou décoché, gardé avec la version (pour un autre
     appareil)."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         draft = await _get_draft(session, draft_id)
-        content = {k: v for k, v in draft.content.items() if k != "read_at"}
-        if body.read:
-            content["read_at"] = datetime.now(UTC).isoformat()
-        draft.content = content
+        writing.mark_read(draft, body.read)
         await session.flush()
         await session.refresh(draft)
         return await _render(session, draft)
@@ -837,7 +830,7 @@ async def download_letter_docx(
     request: Request, draft_id: int, modele: Annotated[Template | None, Query()] = None
 ) -> Response:
     """Le Word, avec les réglages du PDF dans le modèle choisi (taille, interligne, marges)."""
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         draft = await _get_draft(session, draft_id)
         offer = await session.get(Offer, draft.offer_id)
         assert offer is not None
@@ -864,7 +857,7 @@ async def download_letter_pdf(
     request: Request, draft_id: int, modele: Annotated[Template, Query()] = "sobre"
 ) -> Response:
     """La même lettre en PDF (docs/25 §3.4), dans le modèle choisi (sobre par défaut)."""
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         draft = await _get_draft(session, draft_id)
         offer = await session.get(Offer, draft.offer_id)
         assert offer is not None
@@ -887,7 +880,7 @@ async def letter_page(
 ) -> LetterPageOut:
     """Le PDF construit dans ce modèle, ses pages comptées : « Tient sur une page A4 », ou le
     débordement en lignes et l'endroit où la page 1 se termine (la marque de l'aperçu)."""
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         draft = await _get_draft(session, draft_id)
         offer = await session.get(Offer, draft.offer_id)
         assert offer is not None

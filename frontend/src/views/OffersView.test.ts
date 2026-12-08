@@ -457,7 +457,7 @@ describe("OffersView", () => {
     expect(lastQuery()).toMatchObject({ q: "devops" });
   });
 
-  it("A2 (Kevin, 16.11) : écartée sans note, pastille « Écartée » sans anneau ; note impossible, cercle et « Pas de note »", async () => {
+  it("A2 (Kevin, 16.11) : écartée sans note, pastille « Écartée » sans anneau ; note impossible, carré « ? » nommé « Pas de note », sans pastille (Kevin, 03.12)", async () => {
     mockOffers(
       page([
         offer(8, "Stage DevOps", { status: "filtered_out", filter_reasons: ["Type : stage (« stage »)"] }),
@@ -473,7 +473,7 @@ describe("OffersView", () => {
     expect(card(8).text()).not.toContain("Pas encore notée");
     for (const id of [9, 10]) {
       expect(card(id).get("[data-test=score]").attributes("aria-label")).toBe("Pas de note");
-      expect(chips(id)[0]).toBe("Pas de note");
+      expect(chips(id)).not.toContain("Pas de note");
     }
   });
 
@@ -540,7 +540,8 @@ describe("OffersView", () => {
     expect(chips.map((c) => c.text())).not.toContain("À vérifier");
     const note = wrapper.get("[data-test=agency-note]");
     expect(note.text()).toContain("Probablement une agence de placement");
-    expect(note.text()).toContain("Galaxi Consulting recrute pour un client");
+    expect(note.text()).toContain("Client non nommé : demande-le avant d’envoyer, pour ne pas postuler deux fois.");
+    expect(note.text()).not.toContain("recrute pour un client");
     // « Employeur caché » ne se répète pas dans la fiche : la ligne Agence suffit (Kevin, 16.11).
     expect(wrapper.text()).not.toContain("Employeur caché");
     expect(note.get("[data-test=agency-duplicate]").text()).toBe("Tu as déjà postulé le 4 novembre à un poste proche : DevOps Engineer chez Banque Exemple SA.");

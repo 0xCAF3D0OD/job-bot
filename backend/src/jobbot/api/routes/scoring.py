@@ -9,9 +9,9 @@ from pydantic import BaseModel
 from sqlalchemy import and_, func, or_, select
 
 from jobbot import accounts
+from jobbot.api.deps import get_runtime
 from jobbot.db.models import Evaluation, JobRun, JobRunStatus, LlmBatch, Offer
 from jobbot.llm.scoring import COMPATIBLE_VERSIONS, profile_hash
-from jobbot.runtime import Runtime
 from jobbot.scoring import remote
 from jobbot.scoring.service import TO_SCORE, active_profile, budget_details
 from jobbot.worker.queue import enqueue
@@ -43,14 +43,9 @@ class RescoreResponse(BaseModel):
     result: Literal["queued", "already_queued"]
 
 
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
-
-
 @router.get("/scoring", operation_id="getScoringStatus")
 async def get_scoring_status(request: Request) -> ScoringStatus:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker() as session:
         profile = await active_profile(session)
         current = profile_hash(profile)
@@ -132,7 +127,7 @@ class RemoteStatus(BaseModel):
 
 @router.get("/scoring/remote", operation_id="getRemoteStatus")
 async def get_remote_status(request: Request) -> RemoteStatus:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         pending = await remote.pending_count(session)
     return RemoteStatus(
         pending=pending, estimate_usd=(Decimal("0.001") * pending).quantize(Decimal("0.01"))
@@ -146,7 +141,7 @@ async def get_remote_status(request: Request) -> RemoteStatus:
     responses={409: {"description": "IA non configurée"}},
 )
 async def start_remote_read(request: Request) -> RescoreResponse:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     if not runtime.settings.llm_configured:
         raise HTTPException(status.HTTP_409_CONFLICT, "IA non configurée")
     queued = await enqueue(runtime.settings, REMOTE_JOB)
@@ -160,7 +155,7 @@ async def start_remote_read(request: Request) -> RescoreResponse:
     responses={409: {"description": "IA non configurée"}},
 )
 async def start_rescore(request: Request) -> RescoreResponse:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     if not runtime.settings.llm_configured:
         raise HTTPException(
             status.HTTP_409_CONFLICT, "IA non configurée : renseigner JOBBOT_ANTHROPIC_API_KEY."

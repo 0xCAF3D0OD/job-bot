@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
 
-import { colorIndex, initials, logoTone } from "../format";
+import { initials } from "../format";
 import AppIcon from "./AppIcon.vue";
 import LinkedArrow from "./LinkedArrow.vue";
 
@@ -50,7 +50,7 @@ function back(): void {
       <LinkedArrow />
       <slot name="logo">
         <span
-          :class="['list-card-logo', logo && !logoFailed ? 'image' : `c${colorIndex(name || title)} t${logoTone(name || title)}`]"
+          :class="['list-card-logo', { image: logo && !logoFailed }]"
           aria-hidden="true"
         >
           <img

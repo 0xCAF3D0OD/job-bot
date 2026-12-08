@@ -84,21 +84,6 @@ export function initials(name: string): string {
   return letters.toUpperCase() || "?";
 }
 
-export function colorIndex(name: string): number {
-  let hash = 0;
-  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  // Trois couleurs d'initiale : l'accent, la menthe, le ciel (jamais l'orange, docs/135).
-  return hash % 3;
-}
-
-/** Ton du carré d'initiales des Candidatures sur ordinateur (planches CandidaturesOrdinateur* du 13.11.2026) : cinq
- * tons, blanc à lettres rouges, blanc à lettres bleues, encre, bleu foncé, pêche. Même nom, même ton partout. */
-export function logoTone(name: string): number {
-  let hash = 0;
-  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return hash % 5;
-}
-
 /** L'échelle unique de la note (décision de Kevin du 17.11, LISEZMOI §65) : 85 Très proche, 75 Proche (vert), 50 À
  *  creuser (orange), en dessous Loin (gris). Une seule constante pour le cercle, les mots, « M'avertir dès » et le
  *  filtre Note. */

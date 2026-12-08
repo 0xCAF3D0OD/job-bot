@@ -259,7 +259,8 @@ const cards = computed(() => {
 .fan-yellow { --fan-bg: var(--fan-yellow); --fan-ink: var(--on-peach); }
 .fan-top { display: flex; justify-content: space-between; }
 .fan .fan-logo { width: 48px; height: 48px; border-radius: var(--fan-14); font-size: var(--font-label); font-weight: var(--weight-heavy); }
-.fan .fan-logo:not(.image) { background: rgb(0 0 0 / 18%); color: inherit; }
+/* Initiales : la tuile beige partout (décision du 4.12, 2026-12-04-initiales-tuile-beige.md) ; l'ancien voile noir à 18 % tombait à 4,42:1 sur la carte orange (audit E5). */
+.fan .fan-logo:not(.image) { background: var(--logo-tile-bg); color: var(--logo-tile-fg); }
 /* Le carré de la note aux couleurs de la carte (score sobre, Kevin le 01.12 ; planche TrierOffresOrdinateurV2) : 56 px,
    fond dans l'encre de la carte, chiffre dans sa couleur (blanc et bleu sur la bleue, encre et orange ou jaune). */
 .fan { --fan-tile: 56px; --tile: var(--fan-tile); }

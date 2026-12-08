@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 
 import AppFooter from "./components/AppFooter.vue";
 import KeptRouterView from "./components/KeptRouterView.vue";
@@ -44,6 +44,10 @@ const {
 
 const { current: profile, main: mainProfile, choose } = useProfiles();
 const route = useRoute();
+const router = useRouter();
+// La route de la page, connue avant la fin de la première navigation (l’en-tête est peint pendant qu’elle attend
+// /api/auth/me) : l’adresse demandée, résolue sans les gardes. Sert à data-route sur <main>.
+const routeName = computed(() => String((route.matched.length ? route.name : router.resolve(window.location.pathname + window.location.search).name) ?? ""));
 // Fichiers préparés : le retour sur le lien lui-même (docs/59 §4).
 useFileDownloads();
 useAutoGrow();
@@ -184,9 +188,12 @@ onUnmounted(() => {
     data-test="maintenance-refused"
     @close="maintenanceRefused = ''"
   />
+  <!-- data-route : l’en-tête de l’app se cache sur téléphone dès la route connue, sans attendre la page (bandeau Démo
+       qui remontait de 57 px au chargement de Préparer, « À traiter plus tard » de l’audit du 3.12). -->
   <main
     id="contenu"
     tabindex="-1"
+    :data-route="routeName"
   >
     <KeptRouterView />
   </main>

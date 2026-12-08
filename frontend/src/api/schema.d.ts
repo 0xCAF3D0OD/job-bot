@@ -9779,6 +9779,18 @@ export interface components {
             /** To Review */
             to_review: number;
             /**
+             * Ready To Send
+             * @default 0
+             */
+            ready_to_send: number;
+            /** Ready Offer Id */
+            ready_offer_id?: number | null;
+            /**
+             * Kept
+             * @default 0
+             */
+            kept: number;
+            /**
              * Pending
              * @default 0
              */

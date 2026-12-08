@@ -48,7 +48,7 @@ import { useFocusMode } from "../composables/useFocusMode";
 // Les formulaires du panneau « Ajouter » (une offre, une candidature spontanée) se chargent à part de Candidatures,
 // comme la feuille de la compatibilité (décision de Kevin du 18.11, 13 h 37) : la page s'ouvre plus légère. Ils sont
 // préchargés dès que la page est affichée, pour que le panneau s'ouvre sans attente.
-const loadAddForms = () => import("../components/addForms");
+const loadAddForms = () => import("../lib/addForms");
 const ManualOfferForm = defineAsyncComponent(() => loadAddForms().then((m) => m.ManualOfferForm));
 const SpontaneousForm = defineAsyncComponent(() => loadAddForms().then((m) => m.SpontaneousForm));
 // L'écran qui suit « Marquer comme envoyée » et l'objectif atteint : chargés à part, comme dans Préparer (poids de
@@ -57,7 +57,7 @@ const loadSent = () => Promise.all([import("../components/ApplicationSent.vue"),
 const ApplicationSent = defineAsyncComponent(() => loadSent().then(([m]) => m.default));
 const GoalReached = defineAsyncComponent(() => loadSent().then(([, m]) => m.default));
 // L'en-tête et la barre de la sélection multiple (§72q) : chargés à part, au premier « Sélectionner ».
-const loadSelect = () => import("../components/offerSelect");
+const loadSelect = () => import("../lib/offerSelect");
 const OfferSelectHead = defineAsyncComponent(() => loadSelect().then((m) => m.OfferSelectHead));
 const OfferSelectBar = defineAsyncComponent(() => loadSelect().then((m) => m.OfferSelectBar));
 
@@ -355,7 +355,15 @@ async function openFromQuery(): Promise<void> {
     if (!items.value.some((o) => o.id === id)) items.value = [data, ...items.value];
     pinnedId.value = id;
   }
+  // Arrivée directe sur une fiche (lien, rechargement, retour) : elle s'affiche tout de suite, sans le fondu qui la
+  // mêlait à la liste (audit A1, 3.12.2026). Le fondu reste pour une offre ouverte depuis la liste.
+  if (selectedId.value !== id) instantDetail();
   selectedId.value = id;
+}
+const detailInstant = ref(false);
+function instantDetail(): void {
+  detailInstant.value = true;
+  void nextTick(() => requestAnimationFrame(() => (detailInstant.value = false)));
 }
 // L'adresse suit l'offre ouverte : « Retour » du navigateur la referme (Nielsen 3, audit du
 // 22.10.2026).
@@ -1339,7 +1347,10 @@ const LOADING_DESK: LoadingRow[] = [
         />
       </div>
 
-      <Transition name="detail">
+      <Transition
+        name="detail"
+        :css="!detailInstant"
+      >
         <div
           v-if="selected"
           class="detail-column"

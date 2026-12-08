@@ -31,6 +31,7 @@ from sqlalchemy import func, null, select
 from sqlalchemy.exc import IntegrityError
 
 from jobbot import accounts, welcome
+from jobbot.api.deps import get_runtime
 from jobbot.api.routes.auth import _ensure_profile, signup_limit
 from jobbot.auth import oidc, service, signup
 from jobbot.auth.links import USERNAME_MAX, LinkError, free_username
@@ -48,11 +49,6 @@ start_limit = service.Window(limit=30, period_s=600)
 Provider = Literal["apple", "google", "microsoft"]
 LOGIN = "/connexion"
 CONNECTIONS = "/reglages?rubrique=connexions"
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 def _headers(request: Request) -> dict[str, str]:
@@ -74,7 +70,7 @@ class AuthProviders(BaseModel):
 
 @router.get("/api/auth/providers", operation_id="getAuthProviders")
 async def providers(request: Request) -> AuthProviders:
-    return AuthProviders(providers=_runtime(request).settings.oauth_providers)
+    return AuthProviders(providers=get_runtime(request).settings.oauth_providers)
 
 
 def _next_path(value: str | None) -> str | None:
@@ -98,7 +94,7 @@ def _flow_cookie(value: str, headers: dict[str, str], *, clear: bool = False) ->
 
 
 def _configured(request: Request, provider: str) -> None:
-    if provider not in _runtime(request).settings.oauth_providers:
+    if provider not in get_runtime(request).settings.oauth_providers:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "fournisseur non configuré")
 
 
@@ -140,7 +136,7 @@ async def start(
     request: Request, provider: Provider, suite: str | None = None, lier: bool = False
 ) -> RedirectResponse:
     _configured(request, provider)
-    settings = _runtime(request).settings
+    settings = get_runtime(request).settings
     if wait := start_limit.take(f"ip:{_ip(request)}"):
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS,
@@ -207,9 +203,9 @@ async def _callback(
     error: str | None,
     apple_user: str | None,
 ) -> RedirectResponse:
-    if provider not in _runtime(request).settings.oauth_providers:
+    if provider not in get_runtime(request).settings.oauth_providers:
         return _refused(request, provider, "indisponible")
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     settings = runtime.settings
     try:
         flow = oidc.flows.take(_cookie(request, oidc.FLOW_COOKIE), provider, state)
@@ -262,7 +258,7 @@ async def _add_link(runtime: Runtime, account: int, identity: oidc.Identity) -> 
 
 
 async def _link(request: Request, identity: oidc.Identity, account: int) -> RedirectResponse:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     provider = identity.provider
     owner_of_link = await _link_of(runtime, provider, identity.subject)
     if owner_of_link is not None and owner_of_link != account:
@@ -276,7 +272,7 @@ async def _link(request: Request, identity: oidc.Identity, account: int) -> Redi
 async def _login(
     request: Request, identity: oidc.Identity, next_path: str | None
 ) -> RedirectResponse:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     provider = identity.provider
     async with runtime.sessionmaker.begin() as session:
         if not await accounts.has_password(session):
@@ -336,7 +332,7 @@ def username_from(identity: oidc.Identity) -> str:
 
 async def _request_account(request: Request, identity: oidc.Identity) -> RedirectResponse:
     """Aucun compte lié : une demande de compte si elles sont ouvertes (docs/102), sinon refus."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     provider = identity.provider
     if not await signup.is_open(runtime):
         return _refused(request, provider, "aucun-compte")
@@ -435,7 +431,7 @@ async def _connections(runtime: Runtime) -> Connections:
     responses={401: {"description": "Connexion requise"}},
 )
 async def get_connections(request: Request) -> Connections:
-    response = await _connections(_runtime(request))
+    response = await _connections(get_runtime(request))
     return response
 
 
@@ -449,7 +445,7 @@ async def get_connections(request: Request) -> Connections:
     },
 )
 async def remove_connection(request: Request, connection_id: int) -> None:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker.begin() as session:
         # Relu sous la séparation du compte : le lien d'un autre compte n'existe pas (C-5).
         row = await session.get(OauthLink, connection_id)

@@ -10,10 +10,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from jobbot import accounts
+from jobbot.api.deps import get_runtime
 from jobbot.api.owner import require_owner
 from jobbot.db.models import JobRun, JobRunStatus
 from jobbot.health import check_database
-from jobbot.runtime import Runtime
 from jobbot.worker.tasks.collect import COLLECT_JOB
 from jobbot.worker.tasks.heartbeat import HEARTBEAT_JOB, HEARTBEAT_STALE_AFTER_SECONDS
 
@@ -68,11 +68,6 @@ class JobRunOut(BaseModel):
     error: str | None
 
 
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
-
-
 async def _last_finished(session: AsyncSession, job: str, status: JobRunStatus) -> datetime | None:
     return await session.scalar(
         select(JobRun.finished_at)
@@ -84,7 +79,7 @@ async def _last_finished(session: AsyncSession, job: str, status: JobRunStatus) 
 
 @router.get("/status", operation_id="getStatus")
 async def get_status(request: Request) -> StatusResponse:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     check = await check_database(runtime.engine)
     last_heartbeat: datetime | None = None
     # Base injoignable : on ne sait pas qui demande ; le détail reste visible (un compte
@@ -148,7 +143,7 @@ async def list_job_runs(
     job: str | None = None,
 ) -> list[JobRunOut]:
     """Le journal des tâches, commun à tous les comptes : réservé à l'exploitant (docs/69 §1)."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     await require_owner(runtime)
     query = select(JobRun).order_by(JobRun.started_at.desc(), JobRun.id.desc()).limit(limit)
     if job is not None:

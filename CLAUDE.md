@@ -1,25 +1,51 @@
 # Consignes pour Claude Code
 
-- Interface : lire docs/regles-ui-ergonomie.md, puis le cadre Figma correspondant avant toute modification. Ne coder que des composants et variables présents dans Figma. Si un écran manque dans Figma, s'arrêter et le signaler.
-  - Exception (décidée le 2026-10-23) : la migration des échelles 1.6.x (docs/135) est dispensée de la règle « écran manquant dans Figma », parce qu'elle n'ajoute aucune structure : elle remplace des valeurs par les variables de Figma, page par page. Limite : dès qu'une version 1.6.x ajouterait, retirerait ou déplacerait un élément, la règle s'applique de nouveau et il faut s'arrêter.
-  - Exception (décidée le 2026-11-02) : pour le chantier de la nouvelle identité mobile (docs/139), les maquettes de docs/mobile/ font foi à la place de Figma et, en cas de conflit, à la place de docs/regles-ui-ergonomie.md. Références : docs/mobile/tokens.css pour les couleurs et les tailles (source de vérité), docs/mobile/captures/ pour le rendu, le HTML de docs/mobile/maquettes/ pour les valeurs exactes. Limite : un écran absent de ces maquettes suit de nouveau la règle « s'arrêter et le signaler ». Les règles de regles-ui-ergonomie.md ne changent qu'après validation point par point.
-  - Règle des maquettes (décidée le 2026-11-13, remplace l'exception du 2026-11-08) : la maquette de référence du 13 novembre (docs/mobile/LISEZMOI.md, paquet jobA1_maquette_2026-11-13_reference) est la seule référence pour le téléphone et pour l'ordinateur, à la place de Figma. Elle remplace les paquets des 8, 9, 10 et 11 novembre, gardés comme historique. Le lot de corrections du 13 novembre au soir (docs/mobile/LISEZMOI_CORRECTIONS.md, paquet jobA1_maquette_2026-11-13_corrections_lot_complet) la complète : ses 38 planches remplacent celles de même nom dans docs/mobile/maquettes/, OnboardingOrdinateurAlerte s'y ajoute, et ses neuf sections sont recopiées dans docs/mobile/DECISIONS.md. Qui fait foi, dans l'ordre :
-    1. une décision de Kevin donnée dans la conversation après le 13 novembre, notée avec sa date dans son propre fichier docs/decisions/ (voir la règle « Décisions » plus bas) ;
-    2. les décisions du point 4 du LISEZMOI ;
-    3. le dessin des planches du paquet ;
-    4. le texte des prompts, du plus récent au plus ancien.
-    Un écran ou un état dessiné nulle part ne s'invente pas : s'arrêter et demander la maquette.
-  - Contrôle de conformité (décidé le 2026-11-13) : toute PR qui touche l'interface est comparée, avant d'être ouverte, aux planches du paquet du 13 novembre, téléphone et ordinateur, clair et sombre. Son corps contient une section « Conformité maquette du 13.11 » qui liste les planches comparées et chaque écart restant. Un écart n'est permis que s'il s'appuie sur une ligne de docs/mobile/DECISIONS.md ou sur une planche manquante (dans ce cas, s'arrêter et la demander). Une PR déjà ouverte est vérifiée de la même façon avant sa fusion.
-  - Style ou comportement (décidé le 2026-11-14) :
-    1. Changement de style seul (couleur, taille, rayon, espacement, illustration, libellé) dessiné sur une planche : coder directement, sans inventaire préalable. La section « Conformité maquette » de la PR sert d'inventaire, avec les captures côte à côte et la liste des écarts.
-    2. Changement de comportement, de données ou de parcours (nouvelle étape, route, enregistrement, appel à l'IA, migration) : annoncer d'abord ce qui change en cinq lignes au plus, attendre l'accord de Kevin, puis coder.
-    3. Si suivre la planche ferait retirer ou modifier une fonction qui marche dans main, s'arrêter et poser la question. Ne rien retirer. La planche peut avoir tort.
-    4. Écran qui a sa planche (décidé le 2026-11-14) : refaire le visuel de l'écran à partir de zéro d'après la planche, au lieu de corriger l'existant (gabarit, styles, mise en page de l'écran). Les fichiers de logique ne changent pas : stores et composables, services et appels au serveur, routes, types, textes non dessinés, tests. La PR montre l'avant et l'après côte à côte, téléphone et ordinateur, clair et sombre ; Kevin décide à ce moment-là s'il veut la page. Toute fonction de main absente de la planche est listée dans la PR et gardée tant que Kevin n'a pas dit de la retirer (point 3). Un écran sans planche ne se refait pas : s'arrêter et la demander.
-  - Maquette du 14 novembre et captures (décidé le 2026-11-14, référence mise à jour le 2026-11-15) : le paquet docs/maquette/2026-11-15/ (jobA1_maquette_2026-11-15_rendezvous_code, règles recopiées dans docs/design/regles.md) remplace les paquets précédents pour tout ce qu'il couvre, y compris docs/maquette/2026-11-14/, gardé comme historique ; le paquet du 13 novembre reste valable pour le reste. Toute modification d'une page part de sa planche dans docs/maquette. La PR contient une capture de la page réelle à côté de la planche, à 1440 et 390 px, en clair et en sombre. Si suivre la planche supprime une fonction qui marche, on s'arrête et on demande. Une PR par page, qui applique toutes les règles de docs/design/regles.md sur cette page, et rien d'autre. Pas de capture, pas de PR.
-  - Contrôle visuel avant toute PR d'interface (décidé le 2026-11-18, docs/decisions/2026-11-18-0925-controle-visuel-pr.md) : une PR qui touche l'interface n'est prête que si ces quatre points sont faits.
-    1. Règles permanentes : partir de la planche de la maquette (dossier maquettes/ du zip), jamais d'un composant existant qui « ressemble ». Ne jamais livrer un écran sans l'avoir vu en capture. Une information n'apparaît qu'une fois par carte.
-    2. Captures avant d'ouvrir la PR : Playwright, chaque écran touché, en 390×844 et 1440×900, en clair et en sombre. Pour chaque écran, une image côte à côte, planche de la maquette à gauche, l'app à droite, dans la description de la PR, avec les écarts entourés en rouge. Un écart volontaire dit pourquoi.
-    3. Test automatique de l'affichage, bloquant en CI (ajouté par sa propre PR, avant toute autre PR d'interface) : captures de référence (toHaveScreenshot) et script de contrôle (débordement, pastille de plus de 32 px ou étirée, même état deux fois dans une carte, police autre que Figtree, contraste sous 4,5:1 ou 3:1 dès 18 px, cible sous 24×24 px, bouton ou lien sans action, icône cliquable sans nom, texte noir sur fond sombre ou fond blanc en mode sombre).
-    4. Avant d'écrire « prêt à relire », relire ses propres captures et répondre dans la PR : « J'ai comparé chaque écran à sa planche : oui / non, écarts : … ».
-- Données des utilisateurs : toute modification qui lit, écrit, envoie, journalise ou efface une donnée d'un utilisateur suit docs/regles-securite-donnees.md. La PR cite les règles concernées (R-1). Une règle qu'on ne peut pas suivre se signale dans la PR et va dans les « Écarts connus » (§14).
-- Décisions (décidé le 2026-11-15) : une décision de Kevin se note dans son propre fichier, docs/decisions/AAAA-MM-JJ-HHMM-sujet.md (l'heure est facultative ; minuscules, chiffres et tirets), qui commence par un titre « ## … ». Ne jamais modifier docs/mobile/DECISIONS.md : il est assemblé sur main après chaque fusion, trié par date (scripts/decisions.py, action decisions.yml), et la CI refuse une PR qui le modifie. Deux PR ne touchent ainsi jamais le même fichier. Format détaillé : docs/decisions/README.md.
+Réécrit au lot F1 de l'audit (docs/AUDIT.md §F), sans rien perdre des règles encore valables. Les décisions qui ont tranché les contradictions sont dans docs/decisions/2026-12-03-1327-contradictions-regles.md et docs/decisions/2026-12-04-initiales-tuile-beige.md.
+
+## 1. Ce qui fait foi pour l'interface
+
+Les maquettes remplacent Figma, qui n'est plus mis à jour. Dans l'ordre :
+
+1. une décision de Kevin donnée dans la conversation, notée avec sa date dans son propre fichier docs/decisions/ (§4) ;
+2. les décisions écrites des paquets de maquette (point 4 de docs/mobile/LISEZMOI.md, docs/design/regles.md, LISEZMOI des paquets datés de docs/maquette/) ;
+3. le dessin des planches : la plus récente qui couvre l'écran (docs/maquette/AAAA-MM-JJ/, puis docs/maquette/2026-11-15/, puis le paquet de référence du 13.11 dans docs/mobile/maquettes/ avec son lot de corrections du soir, docs/mobile/LISEZMOI_CORRECTIONS.md). Le HTML d'une planche donne les valeurs exactes, docs/mobile/tokens.css les couleurs et les tailles ;
+4. le texte des prompts, du plus récent au plus ancien ;
+5. docs/regles-ui-ergonomie.md pour ce que les maquettes ne disent pas.
+
+Une planche sans « Ordinateur » dans son nom est le téléphone. Les paquets remplacés restent comme historique. Un écran ou un état dessiné nulle part ne s'invente pas : s'arrêter et demander la planche.
+
+## 2. Changer l'interface
+
+- Style seul (couleur, taille, rayon, espacement, illustration, libellé) dessiné sur une planche : coder directement. Comportement, données ou parcours (nouvelle étape, route, enregistrement, appel à l'IA, migration) : annoncer d'abord ce qui change en cinq lignes au plus, attendre l'accord de Kevin, puis coder.
+- Si suivre la planche retire ou modifie une fonction qui marche dans main : s'arrêter et poser la question. Ne rien retirer : la planche peut avoir tort.
+- Partir de la planche, jamais d'un composant existant qui « ressemble ». Un écran qui a sa planche se refait à partir d'elle (gabarit, styles, mise en page) ; les fichiers de logique ne changent pas (stores, composables, services, routes, types, textes non dessinés, tests). Kevin décide sur les captures avant et après s'il veut la page. Toute fonction de main absente de la planche est listée dans la PR et gardée tant que Kevin n'a pas dit de la retirer.
+- Une information n'apparaît qu'une fois par carte.
+- Une page, une branche, une PR, qui applique sur cette page toutes les règles de docs/design/regles.md, et rien d'autre.
+- Un chantier de nettoyage ne change pas l'interface et ne refait aucun écran.
+
+## 3. Contrôle visuel avant toute PR d'interface
+
+Une PR qui touche l'interface n'est prête que si ces points sont faits (décision du 18.11, docs/decisions/2026-11-18-0925-controle-visuel-pr.md) :
+
+1. Captures Playwright de chaque écran touché, en 390×844 et 1440×900, en clair et en sombre. Pour chaque écran, une image côte à côte, planche à gauche, app à droite, et l'avant à côté de l'après quand l'écran existait déjà ; écarts entourés en rouge, un écart volontaire dit pourquoi. Ne jamais livrer un écran sans l'avoir vu en capture. Pas de capture, pas de PR.
+2. Les images vont dans docs/captures/<sujet>/ ; le corps de la PR donne le lien vers ce dossier, et le workflow captures-pr.yml les affiche dans un commentaire (une image dans le corps d'une PR créée depuis le cloud est cassée).
+3. Le corps contient une section « Conformité maquette » qui liste les planches comparées et chaque écart restant. Un écart n'est permis que s'il s'appuie sur une décision de docs/decisions/ ou sur une planche manquante (dans ce cas, s'arrêter et la demander). Une PR déjà ouverte est vérifiée de la même façon avant sa fusion.
+4. Avant d'écrire « prêt à relire », relire ses captures et répondre dans la PR : « J'ai comparé chaque écran à sa planche : oui / non, écarts : … ».
+5. Le test d'affichage est bloquant en CI (`make test-affichage`) : captures de référence et contrôles a à h (débordement, pastille de plus de 32 px ou étirée, même état deux fois dans une carte, police autre que Figtree, contraste sous 4,5:1, ou sous 3:1 pour un grand texte de 24 px ou de 18,66 px en gras, cible sous 24×24 px, bouton ou lien sans action, icône cliquable sans nom, texte noir sur fond sombre ou fond blanc en mode sombre). Nouvelles références : un commit dont le message contient « [maj-captures] ».
+
+## 4. Décisions
+
+Une décision de Kevin se note dans son propre fichier, docs/decisions/AAAA-MM-JJ-HHMM-sujet.md (l'heure est facultative ; minuscules, chiffres et tirets), qui commence par un titre « ## … ». Une décision qui en remplace une autre a son propre fichier et le dit. Ne jamais modifier docs/mobile/DECISIONS.md : il est assemblé sur main après chaque fusion (scripts/decisions.py, action decisions.yml) et la CI refuse une PR qui le modifie. Format détaillé : docs/decisions/README.md.
+
+## 5. Données des utilisateurs
+
+Toute modification qui lit, écrit, envoie, journalise ou efface une donnée d'un utilisateur suit docs/regles-securite-donnees.md. La PR cite les règles concernées (R-1). Une règle qu'on ne peut pas suivre se signale dans la PR et va dans les « Écarts connus » (§14).
+
+## 6. Branches, CI et PR
+
+- Chaque PR part de main, sur sa propre branche ; jamais de PR empilée sur une autre.
+- Avant chaque push : `make audits-ci` en local, et la CI doit passer du premier coup. Jamais de PR rouge : une PR reste en brouillon tant que la CI n'est pas verte, et toute PR rouge est corrigée.
+- Les limites de poids des pages ne se relèvent jamais : une PR qui dépasse compense ou attend.
+- Après une fusion, vérifier les conflits des PR encore ouvertes.
+- Rangement au fil de l'eau (décision du 8.12, docs/decisions/2026-12-08-1539-fin-audit.md ; pas de lots 10+) : tout lot qui touche un fichier le range au passage à sa place dans la structure cible de l'audit (docs/AUDIT.md, section C.3), dans un commit séparé « refactor: déplacement », avec la mise à jour des chemins écrits en dur (frontend/vite.config.ts, frontend/scripts/poids.mjs, scripts/ci_formats.py, .github/workflows/audit-regles.yml). Jamais de déplacement d'un fichier touché par un autre fil en cours.
+- Ne pas toucher aux variables d'environnement, aux migrations de base de données ni à la configuration CI/CD sans que Kevin le demande.

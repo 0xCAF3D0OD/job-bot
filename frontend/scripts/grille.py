@@ -85,7 +85,9 @@ SCREENS: list[tuple[str, str | None]] = [
     ("notifications", "[data-test=read-all] && [data-test=filter-unread]"),
     # Envoyées, détail poussé et ses 3 feuilles (PR 5b, §8.3) : la première candidature de la liste (« À relancer » en tête), quel que soit le jour où tourne la démo.
     ("candidatures/suivi", ".sent-list [data-test=application] >> nth=0"),
-    ("candidatures/suivi", ".sent-list [data-test=application] >> nth=0 && [data-test=follow-sheet-open]"),
+    # La feuille de relance : la première candidature encore en attente (une relancée sans réponse est aussi « À relancer »
+    # mais n'a pas de carte de relance ; selon le jour du mois, c'est elle qui arrive en tête de la démo).
+    ("candidatures/suivi", ".sent-list [data-test=application][data-status=en_attente] >> nth=0 && [data-test=follow-sheet-open]"),
     ("candidatures/suivi", ".sent-list [data-test=application] >> nth=0 && [data-test=sent-docs-open]"),
     ("candidatures/suivi", ".sent-list [data-test=application] >> nth=0 && [data-test=sent-find-open]"),
     # Les 4 personnages du logo (PR 11, §15) : la page introuvable.

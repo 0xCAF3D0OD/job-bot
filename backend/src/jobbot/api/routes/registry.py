@@ -10,6 +10,7 @@ from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel
 
 from jobbot import accounts
+from jobbot.api.deps import get_runtime
 from jobbot.core.normalize import normalize_location
 from jobbot.db.models import Company, Offer
 from jobbot.registry import uid
@@ -27,11 +28,6 @@ from jobbot.registry.service import (
 from jobbot.runtime import Runtime
 
 router = APIRouter(prefix="/api", tags=["registry"])
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 class RegistryCandidate(BaseModel):
@@ -80,7 +76,7 @@ async def _offer_company(runtime: Runtime, offer_id: int) -> Offer:
 )
 async def get_address_candidates(request: Request, offer_id: int) -> AddressCandidates:
     """Propositions du registre IDE ; une recherche est faite si rien n'est en cache."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     offer = await _offer_company(runtime, offer_id)
     assert offer.company is not None
     key = name_key(offer.company)
@@ -182,7 +178,7 @@ async def choose_address(request: Request, offer_id: int, body: ChooseIn) -> Cho
     """On choisit une proposition : elle vaut pour toutes les offres de cette entreprise du
     compte. Le cache des entreprises est commun : seul l'exploitant y écrit son choix, celui d'un
     autre compte ne s'impose pas aux autres (docs/69 §1)."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     offer = await _offer_company(runtime, offer_id)
     assert offer.company is not None
     key = name_key(offer.company)

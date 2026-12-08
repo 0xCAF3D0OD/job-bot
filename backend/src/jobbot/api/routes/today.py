@@ -7,10 +7,12 @@ from fastapi import APIRouter, Request, status
 from pydantic import BaseModel
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.sql.expression import Exists
 
 from jobbot import first_steps as first_steps_service
 from jobbot import welcome
 from jobbot.alerts import service as alert_service
+from jobbot.api.deps import get_runtime
 from jobbot.api.routes.collect import count_pending
 from jobbot.contacts import service as contact_service
 from jobbot.core.orp import LOCAL_TZ, due_date, shift_month
@@ -18,6 +20,8 @@ from jobbot.db.models import (
     Application,
     ApplicationStatus,
     Contact,
+    Draft,
+    DraftKind,
     JobRun,
     JobRunStatus,
     Offer,
@@ -34,7 +38,6 @@ from jobbot.orp import outcome as orp_outcome
 from jobbot.orp import service as orp_service
 from jobbot.orp.service import load_canton, load_due_day
 from jobbot.rhythm import service as rhythm
-from jobbot.runtime import Runtime
 from jobbot.worker.tasks.collect import COLLECT_JOB, next_collect
 
 router = APIRouter(prefix="/api", tags=["today"])
@@ -173,6 +176,12 @@ class TodayOut(BaseModel):
     # Kevin du 15.11) : la recherche du métier sur Google Emplois.
     google_jobs: GoogleJobsOut | None = None
     to_review: int
+    # Les lignes « Envoyer » et « Préparer » d'« À faire » (Kevin, 3.12.2026, accueil_preparer) :
+    # les offres en préparation dont la lettre et le CV sont prêts, la plus ancienne d'abord ;
+    # et les offres gardées.
+    ready_to_send: int = 0
+    ready_offer_id: int | None = None
+    kept: int = 0
     # « À traiter » (docs/139, C2) : à examiner, plus tard, en préparation ; le calcul de la liste.
     pending: int = 0
     # Le même, sans les offres « Loin » (note sous 50) que la liste du téléphone cache : la
@@ -222,11 +231,6 @@ class FirstStepsIn(BaseModel):
     celebrated: bool | None = None
 
 
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
-
-
 async def _week(session: AsyncSession, today: date) -> list[DayActivity]:
     """Offres reçues (première fois vues, doublons exclus) et candidatures envoyées, par jour,
     sur les 7 derniers jours (heure suisse)."""
@@ -269,9 +273,14 @@ async def _meetings_to_note(
     return sum(1 for m in [*started, *before] if m.outcome_at is None)
 
 
+def _has_draft(kind: str) -> Exists:
+    """Une lettre (ou un CV) écrite pour l'offre, quelle que soit sa version."""
+    return select(Draft.id).where(Draft.offer_id == Offer.id, Draft.kind == kind).exists()
+
+
 @router.get("/today", operation_id="getToday")
 async def get_today(request: Request) -> TodayOut:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     today = datetime.now(UTC).astimezone(LOCAL_TZ).date()
     month = f"{today:%Y-%m}"
     previous = shift_month(month, -1)
@@ -294,6 +303,25 @@ async def get_today(request: Request) -> TodayOut:
                 Offer.expired_at.is_(None),
                 Offer.duplicate_of.is_(None),
             )
+        )
+        # Prête à envoyer : en préparation, avec une lettre et un CV écrits pour elle.
+        visible = (Offer.expired_at.is_(None), Offer.duplicate_of.is_(None))
+        ready_ids = list(
+            await session.scalars(
+                select(Offer.id)
+                .where(
+                    Offer.status == OfferStatus.PREPARING,
+                    *visible,
+                    _has_draft(DraftKind.LETTER),
+                    _has_draft(DraftKind.CV),
+                )
+                .order_by(Offer.id)
+            )
+        )
+        kept = await count(
+            select(func.count())
+            .select_from(Offer)
+            .where(Offer.status == OfferStatus.LATER, *visible)
         )
         pending = await count_pending(session)
         pending_near = await count_pending(session, near=True)
@@ -448,6 +476,9 @@ async def get_today(request: Request) -> TodayOut:
         ),
         google_jobs=_google_jobs(google_jobs),
         to_review=to_review,
+        ready_to_send=len(ready_ids),
+        ready_offer_id=ready_ids[0] if ready_ids else None,
+        kept=kept,
         pending=pending,
         pending_near=pending_near,
         month=month,
@@ -488,7 +519,7 @@ async def get_today(request: Request) -> TodayOut:
 async def set_first_steps(request: Request, body: FirstStepsIn) -> None:
     """Masque la carte des premiers pas (« Masquer » : elle ne revient plus), ou retient que
     la carte de réussite a été montrée."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         if body.dismissed is not None:
             await first_steps_service.dismiss(session, body.dismissed)
         if body.celebrated:
@@ -499,12 +530,12 @@ async def set_first_steps(request: Request, body: FirstStepsIn) -> None:
 async def get_google_jobs(request: Request) -> GoogleJobsOut | None:
     """Le lien Google Emplois de Candidatures vide : aucune offre, un métier ou une alerte ;
     « Masquer » sur Aujourd'hui ne le cache pas (Kevin, 15.11)."""
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         return _google_jobs(await alert_service.google_jobs(session, card=False))
 
 
 @router.put("/google-jobs", operation_id="setGoogleJobs", status_code=status.HTTP_204_NO_CONTENT)
 async def set_google_jobs(request: Request, body: GoogleJobsIn) -> None:
     """« Masquer » la carte Google Emplois d'Aujourd'hui : retenu pour le compte."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await alert_service.hide_google_jobs(session, body.hidden)

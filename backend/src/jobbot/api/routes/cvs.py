@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from jobbot.api.deps import get_runtime
 from jobbot.api.routes import writing
 from jobbot.db.models import Draft, DraftKind, Offer
 from jobbot.letters.cv_document import CvDocument, assemble_cv, cv_to_docx, section_of
@@ -35,11 +36,6 @@ CV_ESTIMATE_USD = Decimal("0.05")
 DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 Language = Literal["fr", "en", "de"]
 Section = Literal["experience", "competence", "formation", "langues"]
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 class SegmentOut(BaseModel):
@@ -250,7 +246,7 @@ async def _render(session: AsyncSession, draft: Draft) -> CvOut:
 @router.get("/offers/{offer_id}/cvs", operation_id="listCvs")
 async def list_cvs(request: Request, offer_id: int) -> list[CvOut]:
     """Toutes les versions, la plus récente d'abord."""
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         if await session.get(Offer, offer_id) is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
         drafts = await session.scalars(
@@ -308,7 +304,7 @@ EMPTY_REQUEST = "Dis-moi ce que tu veux changer dans ton CV."
 )
 async def write_cv(request: Request, offer_id: int, body: CvRequest) -> CvOut:
     """L'IA choisit et ordonne les blocs, et écrit le titre et le résumé."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     settings = runtime.settings
     instruction = (body.instruction or "").strip() or None
     if instruction and cv_llm.is_empty_request(instruction):
@@ -385,7 +381,7 @@ async def write_cv(request: Request, offer_id: int, body: CvRequest) -> CvOut:
 @router.put("/cvs/{draft_id}", operation_id="editCv")
 async def edit_cv(request: Request, draft_id: int, body: CvEdit) -> CvOut:
     """Retouches de Kevin : blocs cochés et leur ordre, titre, résumé."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         draft = await writing.get_draft(session, draft_id, DraftKind.CV)
         eligible = _eligible(await active_profile(session))
         ids = list(dict.fromkeys(i for i in body.chunk_ids if i in eligible))
@@ -418,12 +414,9 @@ async def edit_cv(request: Request, draft_id: int, body: CvEdit) -> CvOut:
 @router.put("/cvs/{draft_id}/read", operation_id="markCvRead")
 async def mark_cv_read(request: Request, draft_id: int, body: CvRead) -> CvOut:
     """« J'ai relu le CV » : coché ou décoché, gardé avec la version (pour un autre appareil)."""
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         draft = await writing.get_draft(session, draft_id, DraftKind.CV)
-        content = {k: v for k, v in draft.content.items() if k != "read_at"}
-        if body.read:
-            content["read_at"] = datetime.now(UTC).isoformat()
-        draft.content = content
+        writing.mark_read(draft, body.read)
         await session.flush()
         await session.refresh(draft)
         return await _render(session, draft)
@@ -436,7 +429,7 @@ async def mark_cv_read(request: Request, draft_id: int, body: CvRead) -> CvOut:
     responses={200: {"content": {DOCX_TYPE: {}}}},
 )
 async def download_cv_docx(request: Request, draft_id: int) -> Response:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         draft = await writing.get_draft(session, draft_id, DraftKind.CV)
         offer = await session.get(Offer, draft.offer_id)
         assert offer is not None
@@ -461,7 +454,7 @@ async def download_cv_pdf(
     request: Request, draft_id: int, modele: Annotated[Template, Query()] = "sobre"
 ) -> Response:
     """Le même CV en PDF, pour les formulaires en ligne (docs/25 §3.4), dans le modèle choisi."""
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         draft = await writing.get_draft(session, draft_id, DraftKind.CV)
         offer = await session.get(Offer, draft.offer_id)
         assert offer is not None

@@ -36,6 +36,10 @@ const { selecting } = useOfferSelection();
 const tab = computed<JobsTab>(() => (route.meta.tab as JobsTab | undefined) ?? "offres");
 const counts = ref({ offres: 0, suivi: 0, alertes: 0, "rendez-vous": 0 });
 const fresh = ref({ offres: 0, "rendez-vous": 0 });
+// Les onglets et la rangée « Mes alertes e-mail » ne se peignent qu'avec leurs nombres (audit A7, lot R6) : sinon
+// « Offres 5 » pousse les onglets de 32 px et « 3 recherches suivies » pousse « Mes alertes e-mail » de 174 px.
+// La place reste gardée (visibility), rien ne bouge en dessous.
+const countsReady = ref(false);
 
 // Le titre reste « Candidatures » (docs/88) : le segment choisi dit où l'on est.
 type View = Exclude<JobsTab, "alertes">;
@@ -45,11 +49,13 @@ const TABS: { key: View; label: string; path: string; hint: string }[] = [
   { key: "rendez-vous", label: "Rendez-vous", path: "/candidatures/rendez-vous-orp", hint: "" },
 ];
 // Les pastilles des onglets (§47 du 17.11, planches téléphone et ordinateur dès 1 024 px) : les nouvelles offres
-// (accent) et les rendez-vous à noter (orange) ; rien à zéro, rien sur Envoyées. Entre 821 et 1 023 px, sans planche,
-// les nombres d'avant restent : à traiter et à relancer.
+// (accent) et les rendez-vous à noter (orange) ; rien à zéro, rien sur Envoyées. Offres : les offres pas encore vues
+// à toutes les largeurs, sur tous les onglets (décision de Kevin du 8.12,
+// docs/decisions/2026-12-08-onglet-offres-envoyees-agence.md, point 1). Entre 821 et 1 023 px, sans planche, Envoyées
+// garde son nombre d'avant (à relancer) et Rendez-vous n'en a pas.
 const segments = computed<FolderTab[]>(() =>
   TABS.map((item) => {
-    const planche = phone.value || wide.value;
+    const planche = phone.value || wide.value || item.key === "offres";
     const count = planche ? (item.key === "suivi" ? 0 : fresh.value[item.key]) : item.key === "rendez-vous" ? 0 : badge(item.key);
     return {
       value: item.key,
@@ -73,6 +79,14 @@ function badge(key: JobsTab): number {
 }
 
 async function refresh(): Promise<void> {
+  try {
+    await readCounts();
+  } finally {
+    countsReady.value = true;
+  }
+}
+
+async function readCounts(): Promise<void> {
   const [today, orp, searches] = await Promise.all([
     api.GET("/api/today"),
     api.GET("/api/orp"),
@@ -112,14 +126,18 @@ onMounted(() => void refresh());
 onReturn(refresh);
 // Partie (onglet gardé), ses outils quittent l’en-tête et #jobs-tools.
 const here = useHere();
+// La page Mes alertes, sans l'en-tête des vues (ordinateur et téléphone).
+const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "alertes");
 </script>
 
 <template>
   <!-- Mes alertes e-mail, sur ordinateur et sur téléphone (maquette du 8 novembre, AlertesOrdinateur et AlertesTel) :
-       une page à elle, sans les vues. -->
+       une page à elle, sans les vues. L’en-tête est caché, pas détruit (capture de Kevin du 3.12) : détruit, il
+       recréait #jobs-tools vide au retour, et la recherche d’Offres, gardée en mémoire, ne retrouvait plus sa place
+       (un grand vide sous le titre). -->
   <div
-    v-if="!((wide || phone) && tab === 'alertes')"
-    :class="['jobs-head', 'jobs-candidatures', 'folder-head', { wide: tab === 'offres' }]"
+    v-show="!alertsPage"
+    :class="['jobs-head', 'jobs-candidatures', 'folder-head', { wide: tab === 'offres', 'counts-pending': !countsReady }]"
   >
     <div
       v-if="!(phone && selecting)"
@@ -130,7 +148,7 @@ const here = useHere();
       <Teleport
         v-if="phone || !wide"
         to="#topbar-page-tools"
-        :disabled="!phone || !here"
+        :disabled="!phone || !here || alertsPage"
         defer
       >
         <RouterLink
@@ -208,6 +226,7 @@ const here = useHere();
 /* Sorti de style.css (allègement du 16.11, issue #797) : ces règles ne servent qu'ici, chargées avec ce composant. */
 /* La hauteur de la recherche (48 px) et son écart, gardés vides le temps du chargement (audit K16). */
 .jobs-head .jobs-tools.jobs-tools-reserve:empty { display: block; min-height: var(--field-h); margin: 0 0 var(--space-3); }
+.jobs-head.counts-pending .jobs-segments, .jobs-head.counts-pending .jobs-actions { visibility: hidden; }
 .jobs-filter-slot { flex: none; width: var(--target-min); height: var(--target-min); }
 .topbar-page-tools:has([data-test=filters-toggle], [data-test=sent-filters-toggle]) .jobs-filter-slot { display: none; }
 @media (min-width: 1024px) {

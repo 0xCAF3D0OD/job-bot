@@ -33,6 +33,18 @@ async function mountJobs(path: string) {
 }
 
 describe("JobsView (docs/19 §2, docs/139 étape 5a)", () => {
+  it("les onglets et « Mes alertes e-mail » ne se peignent qu'avec leurs nombres (audit A7)", async () => {
+    let answer: (v: unknown) => void = () => undefined;
+    GET.mockImplementation((path: string) =>
+      path === "/api/today" ? new Promise((r) => (answer = r)) : Promise.resolve({ data: { incomplete: 0 } }),
+    );
+    const { wrapper } = await mountJobs("/candidatures/suivi");
+    expect(wrapper.find(".jobs-head").classes()).toContain("counts-pending");
+    answer({ data: { to_review: 5 } });
+    await flushPromises();
+    expect(wrapper.find(".jobs-head").classes()).not.toContain("counts-pending");
+  });
+
   it("trois vues Offres · Envoyées · Rendez-vous, « Alertes » à côté du titre, pastilles, mois conservé", async () => {
     GET.mockImplementation((path: string) =>
       Promise.resolve({ data: path === "/api/today" ? { to_review: 5, pending: 12, to_follow_up: 2, alerts_waiting: 1 } : { incomplete: 1 } }),
@@ -41,8 +53,10 @@ describe("JobsView (docs/19 §2, docs/139 étape 5a)", () => {
     // Le titre reste celui du menu (docs/88) : le segment choisi dit où l'on est.
     expect(wrapper.find("h1").text()).toBe("Candidatures");
     const tabs = ["offres", "suivi", "rendez-vous"].map((k) => wrapper.find(`[data-test=jobs-tab-${k}]`));
-    // Envoyées : à relancer (2) + lignes ORP à compléter (1), docs/22 §1.
-    expect(tabs.map((t) => t.text())).toEqual(["Offres 12", "Envoyées 3", "Rendez-vous"]);
+    // Offres : les offres pas encore vues (5), à toutes les largeurs (décision du 8.12, point 1), pas les 12 à traiter.
+    // Envoyées, entre 821 et 1 023 px : à relancer (2) + lignes ORP à compléter (1), docs/22 §1.
+    expect(tabs.map((t) => t.text())).toEqual(["Offres 5", "Envoyées 3", "Rendez-vous"]);
+    expect(tabs[0]!.find("[title]").attributes("title")).toBe("5 nouvelles");
     expect(wrapper.find("[data-test=jobs-tab-alertes]").exists()).toBe(false);
     // Alertes : un lien à côté du titre (C1), marqué quand on y est.
     const alerts = wrapper.find(".jobs-title [data-test=jobs-alerts]");

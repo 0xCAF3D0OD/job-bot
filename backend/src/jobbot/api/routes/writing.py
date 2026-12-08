@@ -53,6 +53,15 @@ async def get_draft(session: AsyncSession, draft_id: int, kind: str) -> Draft:
     return draft
 
 
+def mark_read(draft: Draft, read: bool) -> None:
+    """« J'ai relu » (CV et lettre) : coché ou décoché, gardé avec la version (pour un autre
+    appareil)."""
+    content = {k: v for k, v in draft.content.items() if k != "read_at"}
+    if read:
+        content["read_at"] = datetime.now(UTC).isoformat()
+    draft.content = content
+
+
 async def prepare(
     runtime: Runtime,
     offer_id: int,

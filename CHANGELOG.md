@@ -935,3 +935,29 @@ sur main, `scripts/changelog.py` lui donne le numéro suivant à la fusion et as
 | 1.6.721 | Cloche : peinte directement dans son état au chargement, plus de rond blanc qui vire à l'orange (nettoyage du code, lot R3) | livrée |
 | 1.6.722 | Préparer : la ligne de l'offre, les étapes et le corps en gris à leur taille pendant le chargement, plus rien ne descend (nettoyage du code, lot R4) | livrée |
 | 1.6.723 | Nettoyage N1 : code mort retiré (ActionBar, KeyHints, ScoreWord, 3 exports, 6 éléments serveur, launsh.sh), sans changement visible | livrée |
+| 1.6.724 | Poids : la page d'attente du menu (aucune entrée ne s'en sert) chargée à part, 336 octets de moins sur chaque page ; main repasse sous la limite de la page Assistant | livrée |
+| 1.6.725 | Nettoyage N2 : une seule fonction get_runtime dans api/deps.py au lieu de 38 copies dans les routes, sans changement de comportement | livrée |
+| 1.6.726 | Nettoyage N3 : doublons serveur réunis (recherche web de l'IA, « J'ai relu », fiche de suivi d'une formation), sans changement de comportement | livrée |
+| 1.6.727 | Nettoyage N4 : doublons de l'interface réunis (retour sur la ligne de Compte et Réglages, poignée des piles d'étapes) et fichiers .ts rangés dans src/lib/, sans changement visible | livrée |
+| 1.6.728 | Nettoyage S1 : les commandes `jobbot <commande>` rangées par famille dans jobbot/cli/, __main__.py ne fait plus que les enregistrer, sans changement de comportement | livrée |
+| 1.6.729 | Nettoyage S2 : manual_offers.py (1 090 lignes) devient un paquet, lecture sans IA, téléchargement, lecture par l’IA et ajout chacun dans son fichier, sans changement de comportement | livrée |
+| 1.6.730 | Nettoyage S4 : db/models.py (1 507 lignes) devient un paquet, un fichier par domaine, imports et schéma de la base inchangés | livrée |
+| 1.6.731 | Accessibilité : sur Préparer, un champ ou un paragraphe qui prend le focus au clavier ne passe plus sous la barre du bas (téléphone) ni sous « Retoucher » (ordinateur) | livrée |
+| 1.6.732 | Accessibilité : les chiffres des carrés de note sur les feuilles colorées de l’accueil téléphone atteignent 4,5:1 de contraste, et les liens du texte des pages légales sont soulignés | livrée |
+| 1.6.733 | Rien à trier : les mascottes sur le banc et « Rien à trier » manuscrit suivi de « pour l’instant » (planches TrierRien, TrierOrdinateurRien) | livrée |
+| 1.6.734 | Interface : les initiales d'entreprise sont sur une tuile beige partout, téléphone et ordinateur, à la place des carrés de couleur et du texte gris | livrée |
+| 1.6.735 | Accessibilité : à l’ordinateur, les liens « ← retour » en haut des pages ont une zone de clic d’au moins 24 px de haut, sans changer leur aspect | livrée |
+| 1.6.736 | Correction : sur téléphone, une fiche d'offre ouverte par son adresse (lien, rechargement, retour) s'affiche tout de suite, sans fondu mêlé à la liste | livrée |
+| 1.6.737 | Candidatures sur téléphone : au retour de « Alertes » ou de « Sélectionner », « Alertes » reste avant le bouton Filtres, et la recherche et le « + » reviennent sous le titre | livrée |
+| 1.6.738 | Cartes d'offre : la pastille « Pas de note » est retirée, le carré « ? » le dit déjà | livrée |
+| 1.6.739 | Accueil : « Envoyer » pour les candidatures prêtes, « Préparer » pour le reste du rythme, « Trier » dès qu'une offre n'est pas vue, et le titre aux mêmes nombres | livrée |
+| 1.6.740 | Sécurité : Vite passe de 8.3.2 à 8.3.8, six failles de son serveur de développement corrigées (volet interface de l’audit des bibliothèques de nouveau vert) | livrée |
+| 1.6.741 | Sécurité : bibliothèques du serveur mises à jour (Pillow 13.0.0, pypdf 6.21.4, soupsieve 4.0, certifi 2026.10.18, opentelemetry-api 1.45.2) pour corriger les failles signalées par l'audit hebdomadaire. | livrée |
+| 1.6.742 | Accessibilité E5 : le contrôle d'affichage suit le seuil WCAG du grand texte (24 px, ou 18,66 px en gras), initiales de l'éventail du tri en tuile beige (4,42:1 auparavant sur la carte orange) | livrée |
+| 1.6.743 | Accessibilité E6 : sur ordinateur, quand le panneau Compte, la cloche ou l'Assistant est ouvert, Tab ne va plus sur des liens cachés derrière le panneau | livrée |
+| 1.6.744 | Candidatures : plus de saut au chargement. Sur ordinateur, la liste d'Envoyées ne descend plus quand l'objectif et les filtres arrivent ; les onglets et « Mes alertes e-mail » s'affichent avec leurs nombres ; sur téléphone, « ← Alertes e-mail » est là dès le premier affichage. | livrée |
+| 1.6.745 | Nettoyage : règles CSS du panneau de commande (.action-bar) retirées, plus aucun écran ne les utilisait | livrée |
+| 1.6.746 | Téléphone : sur Préparer et Notifications, le bandeau Démo ne remonte plus de 57 px au chargement (en-tête caché dès la route connue) | livrée |
+| 1.6.747 | Fiche d'une offre : la phrase de l'agence de placement devient celle de la planche, « Client non nommé : demande-le avant d’envoyer, pour ne pas postuler deux fois. » | livrée |
+| 1.6.748 | Candidatures : entre 821 et 1 023 px, la pastille de l'onglet Offres compte les offres pas encore vues, comme sur téléphone et dès 1 024 px. | livrée |
+| 1.6.749 | Préparer sur ordinateur : étapes Lettre, CV, Postuler en onglets dossier sous le titre ; langue FR, DE, EN dans le contrôle segmenté des filtres (choix #3A342D en sombre) ; titres des cartes de Postuler en minuscules. | livrée |

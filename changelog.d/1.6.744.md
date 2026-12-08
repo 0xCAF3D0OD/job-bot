@@ -1,0 +1,1 @@
+Candidatures : plus de saut au chargement. Sur ordinateur, la liste d'Envoyées ne descend plus quand l'objectif et les filtres arrivent ; les onglets et « Mes alertes e-mail » s'affichent avec leurs nombres ; sur téléphone, « ← Alertes e-mail » est là dès le premier affichage.

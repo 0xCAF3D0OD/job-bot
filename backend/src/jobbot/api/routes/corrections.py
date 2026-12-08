@@ -7,8 +7,8 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 
 from jobbot import plans
+from jobbot.api.deps import get_runtime
 from jobbot.db.models import ChunkKind, Evaluation, Offer, ProfileChunk, ScoreCorrection
-from jobbot.runtime import Runtime
 from jobbot.scoring import corrections
 from jobbot.scoring import service as scoring_service
 
@@ -26,11 +26,6 @@ Reason = Literal[
     "other",
 ]
 Note = Annotated[str, Field(max_length=200)]
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 class CorrectionAsk(BaseModel):
@@ -97,7 +92,7 @@ def _refused(exc: corrections.CorrectionRefused) -> HTTPException:
 
 @router.get("/offers/{offer_id}/score-correction", operation_id="getScoreCorrection")
 async def get_correction(request: Request, offer_id: int) -> CorrectionOut | None:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         found = await session.scalar(
             select(ScoreCorrection).where(ScoreCorrection.offer_id == offer_id)
         )
@@ -121,7 +116,7 @@ async def propose(request: Request, offer_id: int, body: CorrectionAsk) -> Propo
     """Ce que la correction donnerait : un bloc de profil à relire, ou des critères."""
     try:
         found = await corrections.propose(
-            _runtime(request), offer_id, body.direction, body.reason, body.note
+            get_runtime(request), offer_id, body.direction, body.reason, body.note
         )
     except corrections.CorrectionRefused as exc:
         raise _refused(exc) from None
@@ -152,7 +147,7 @@ async def apply(request: Request, offer_id: int, body: CorrectionIn) -> Correcti
     )
     try:
         done = await corrections.apply(
-            _runtime(request),
+            get_runtime(request),
             offer_id,
             body.direction,
             body.reason,
@@ -162,7 +157,7 @@ async def apply(request: Request, offer_id: int, body: CorrectionIn) -> Correcti
         )
     except corrections.CorrectionRefused as exc:
         raise _refused(exc) from None
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         before = await session.scalar(
             select(ScoreCorrection.score_before).where(ScoreCorrection.offer_id == offer_id)
         )
@@ -204,7 +199,7 @@ class GapBlockOut(BaseModel):
     responses={404: {"description": "Offre inconnue"}},
 )
 async def add_gap_block(request: Request, offer_id: int, body: GapBlockIn) -> GapBlockOut:
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker.begin() as session:
         evaluation = await session.scalar(select(Evaluation).where(Evaluation.offer_id == offer_id))
         if evaluation is None:
@@ -235,7 +230,7 @@ async def retry_score(request: Request, offer_id: int) -> RetryScoreOut:
     """« Réessayer » d'une note impossible après trois échecs de l'IA (A2, décision de Kevin
     du 16.11) : un seul essai, tout de suite ; s'il échoue, la tâche des 10 minutes reprend
     jusqu'au 3e. Refusé hors de cet état, pour ne pas relancer l'IA sur une offre notée."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker() as session:
         final = await session.execute(
             select(Evaluation.score_final).where(Evaluation.offer_id == offer_id)
@@ -267,7 +262,7 @@ async def score_now(request: Request, offer_id: int) -> ScoreNowOut:
     """« Noter maintenant » d'une offre « Pas encore notée » (Kevin, 17.11, Q2 ; planche
     OffreNonNotee du 18.11) : la note tout de suite, environ 10 secondes. Elle compte dans la
     formule ; épuisée, rien ne part à l'IA. Refusé sur une offre déjà notée."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker() as session:
         # L'id vient du client : relu sous la RLS du compte (C-5).
         offer = await session.get(Offer, offer_id)

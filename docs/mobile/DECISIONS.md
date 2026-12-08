@@ -7,6 +7,127 @@ Une décision de Kevin donnée dans la conversation après le 13 novembre passe 
 (docs/decisions/README.md). Sur main, `scripts/decisions.py` assemble ce fichier après chaque fusion,
 trié par date puis par heure, la plus récente en bas.
 
+## Décisions du 2 novembre 2026 : la nouvelle identité mobile (docs/139)
+
+Prises par Kevin le 2026-11-02, point par point, sur le tableau des conflits entre ce document et les maquettes de
+`docs/mobile/` (exception datée dans `CLAUDE.md`). Une décision « suivre la règle » garde la règle ; une décision
+« suivre la maquette » la remplace.
+
+| # | Décision | Sections |
+|---|---|---|
+| D1 | Suivre la maquette sur téléphone : 5 onglets. L'ordinateur garde ses 3 entrées. | §2 |
+| D2 | Suivre la règle : l'onglet s'appelle « Bilan » partout (sous-onglets ORP, Bilan, Formations) ; « Progresser » reste interdit. L'accueil s'appelle « Accueil » sur téléphone, adresse `/aujourdhui` inchangée. | §2, §5 |
+| D3 | (Revue par D12 le 2026-11-05.) Suivre la règle : 4 mots, seuils 85 / 70 / 50, `scoreWord` inchangé. L'anneau gradué sert de jauge, coloré selon le mot, le mot en premier plan, pas de chiffre au centre. Même composant partout. | §4 |
+| D4 | Exception pour la barre du bas seulement : rond bleu plein dans le creux. Ailleurs, pastille teintée. **Révisée le 2026-11-03 (Kevin)** : le segment choisi est une carte sur un rail gris (où je suis), la puce teintée sert aux filtres et aux choix (ce que j'ai filtré), bord des puces non choisies en `--field-border` ; soulignement de 3 px seulement au second niveau. | §4 |
+| D5 | Suivre la règle : l'orange reste à ce qui demande d'agir ; « À creuser » en gris chaud. `docs/mobile/tokens.css` et la lecture des maquettes sont corrigés en conséquence. | §4 |
+| D6 | Suivre la maquette : cercle liquide, avec « x sur y » toujours écrit. | §4 |
+| D7 | Échelle nommée : `--radius-sm` 8, `--radius-card` 18, `--radius-block` 34, `--radius-pill` ; `--title-tab` 30 entre dans l'échelle du texte. | §4 bis |
+| D8 | Un seul seuil à 820 px, la nouvelle identité en dessous, avec les pièces de structure CFF. | §4 |
+| D9 | Téléphone : feston d'attente seul pour le chargement ; ordinateur : visage transformé joué une fois. Les micro-animations d'`Animations.dc.html` s'ajoutent pour les gestes clés. | §6 |
+| D10 | Visages d'humeur dans les écrans vides, les erreurs et le chargement ; la série d'illustrations reste pour les premiers pas et les grandes réussites. | §4 (Illustrations) |
+| D11 | Suivre strictement la maquette pour l'en-tête du téléphone : sur l'Accueil, le logo et la cloche ; sur une page d'onglet, le logo et le titre à 30 px (`--title-tab`) ; sur une sous-page, le retour et le titre. Ni loupe ni menu du compte : la recherche va dans Candidatures, le compte est l'onglet Compte. | §4 (Recherche globale), §6 |
+
+Questions du plan, même date : ordinateur, seules les couleurs changent (Q2) ; même anneau partout (Q3) ; adresses
+gardées, `/notifications` et `/assistant` en plus (Q4) ; Candidatures en À traiter · Envoyées · Rendez-vous sur les
+deux tailles, renommage prévu sur ordinateur (Q5) ; fond crème sur ordinateur aussi (Q6) ; apparence gardée dans le
+navigateur pour l'instant (Q7).
+
+*Déplacé de docs/regles-ui-ergonomie.md au lot F1 de l'audit (4.12.2026), texte inchangé.*
+
+## Décisions du 5 novembre 2026 : des interactions plus agréables (Kevin)
+
+| N° | Décision | Remplace |
+|---|---|---|
+| D12 | La note : « Proche » dès 75 (seuils 85 / 75 / 50) et le chiffre toujours au centre de l'anneau, pour qu'on lise d'emblée une note ; le mot reste dessous. | D3 (seuil 70, pas de chiffre) |
+| D13 | Le mouvement : appui animé sur tout ce qui se touche, pas de fond bleu au toucher, fondu court à l'ouverture d'une page et à l'arrivée du contenu chargé. Barre du bas : bords du creux arrondis, ombre plus forte sous le rond, le creux glisse vers l'onglet choisi. | §6 « jamais d'animation entre deux pages » |
+| D14 | Une ligne de liste qui mène ailleurs a une seule hauteur : jamais de phrase grise sous le titre, l'aperçu va dans une pastille à droite. La phrase reste pour un réglage ou une action qui s'explique. | §4 (listes groupées) |
+| D15 | Un trait sur un seul côté (onglet souligné, séparateur) reste droit, sans coin arrondi qui le fait remonter (contrôlé par `regles.py`). Le bouton bleu sous un champ ajoute aussi ce qui y est tapé. | — |
+| D16 | Sur téléphone, la liste des Candidatures suit la maquette : pas de phrase « n offres à traiter » au-dessus (le nombre est sur la pastille de « À traiter ») et pas de « Il te manque » sur la carte (il est dans la fiche). Kevin, 2026-11-05. | §3.2 (phrase de conclusion), sur téléphone seulement |
+
+*Déplacé de docs/regles-ui-ergonomie.md au lot F1 de l'audit (4.12.2026), texte inchangé.*
+
+## Décision du 6 novembre 2026 : le personnage (Kevin, docs/141)
+
+| N° | Décision | Remplace |
+|---|---|---|
+| D17 | Trois figures, une seule par écran : le logo transformé (où l'on est : transitions, en-têtes), le personnage (moments et écrans pleins, liste fermée de docs/141 §3), les petites mascottes d'humeur (chargement, erreur dans la page, notifications). Jamais le personnage sur un écran de travail. Contrôlé par `personnage.test.ts`. | §4 Illustrations (1.6.73), D10 en partie |
+
+*Déplacé de docs/regles-ui-ergonomie.md au lot F1 de l'audit (4.12.2026), texte inchangé.*
+
+## Décisions du 8 novembre 2026 : la maquette ordinateur et les éléments partagés (Kevin, docs/143)
+
+Validées par Kevin le 2026-11-08 (consigne `docs/mobile/PROMPT_CLAUDE_CODE.md`, `docs/mobile/LISEZMOI.md`). La
+maquette du 8 novembre fait foi pour le téléphone et pour l'ordinateur (exception datée dans `CLAUDE.md`).
+
+| N° | Décision | Remplace |
+|---|---|---|
+| D18 | **Seuil unique 820 px (D8 reste).** Les mentions « < 600 px » et « >= 1024 px » de l'ancien LISEZMOI sont fausses. Téléphone : largeur <= 820 px. Ordinateur : > 820 px. Entre 821 et 1327 px, les conteneurs de 1280 et 880 px prennent `max-width` avec 24 px de marge de chaque côté. | — |
+| D19 | **Rayons D7 (8, 18, 34, 999) restent.** Traduction des rayons de la maquette dans le §4 de la consigne. | — |
+| D20 | **Couleurs** : traduction obligatoire par le tableau du §3 de la consigne, avec 3 jetons nouveaux (`--line-strong`, `--field-border`, `--text-disabled`) et 4 ombres nouvelles (`--shadow-panel`, `--shadow-menu`, `--shadow-band-card`, `--shadow-composer`). | — |
+| D21 | **Barre du bas du téléphone** : elle s'appelle « Bilan », pas « Progresser » (D2 reste), et « Accueil » (D1 reste). Les maquettes affichent encore « Progresser » : ignorer ce mot. | — |
+| D22 | **Carte = cliquable.** Une carte (fond `--surface` + bordure) est toujours entièrement cliquable. Une information seule n'a pas de cadre : lignes séparées par `--line-soft`. Dans une carte cliquable, jamais de bouton ni de pastille d'action : un libellé coloré (couleur du ton, 15 px, 700) suivi de « › ». | §4 (cartes), en partie |
+| D23 | **Icônes sans fond.** Aucune pastille ou rond coloré derrière une icône décorative, sur téléphone et sur ordinateur. Exception : l'icône Assistant de la barre du bas du téléphone garde son cercle. | — |
+| D24 | **Panneaux latéraux non modaux** (cloche, compte, Assistant) sur ordinateur : 420 px (Assistant 480 px), sans voile. Un clic à l'extérieur ferme tout. Les filtres de Candidatures **remplacent la colonne liste** au lieu de s'ouvrir en popover. Le panneau du compte porte Mon compte, Affichage, Aide et Se déconnecter. | docs/32 §2.2 (voile), maquette CandidaturesOrdinateur état `f`, docs/89 (contenu du menu du compte) |
+| D25 | **Zone de saisie unique (Composer)** pour tout message libre envoyé tel quel. Les champs de formulaire restent des champs de formulaire. | — |
+| D26 | **Date et heure** : déclencheurs en pilule, sélecteur qui prend la place du formulaire (plein écran sur téléphone), icône calendrier qui contient la date (CalendarDate) au lieu des carrés colorés. Remplace les `<input type="date">` et `<input type="time">` natifs (`OrpMeetingForm.vue`, `OrpOutcomeSheet.vue`). | docs/22 en partie |
+| D27 | **Personnage sur ordinateur** : 240 px de haut sur les pages d'état, 360 px aux premiers pas. La note « 290 px sur ordinateur » de docs/141 §4 est remplacée. Liste fermée de docs/141 §3 inchangée. | docs/141 §4 |
+
+D12, D13, D14, D15, D16 et D17 restent valables.
+
+*Déplacé de docs/regles-ui-ergonomie.md au lot F1 de l'audit (4.12.2026), texte inchangé.*
+
+## Décisions du 8 novembre 2026 au soir : le style « blocs » (Kevin, D28 à D34)
+
+Validées par Kevin le 2026-11-08 (`docs/mobile/MODIFICATIONS_8_NOVEMBRE_SOIR.md` §2, version finale). Elles valent
+pour les lots 11 à 18 (docs/143) et partout où ce fichier ne dit pas autre chose.
+
+| N° | Décision | Remplace |
+|---|---|---|
+| D28 | **Un bloc est une section, jamais cliquable en entier.** Une page de lecture est une pile de blocs `--surface`, sans bordure ni ombre, rayon `--radius-card`, sur le fond `--page-blocks`. Écart entre blocs : 8 px (téléphone), 16 px (ordinateur). Marge intérieure : 22 px en haut et en bas, 20 px sur les côtés (téléphone) ; 24 px (ordinateur). Sur-titre 13 px 700 en capitales ; titre 18/24 700 ; phrase d'aide 14/21 `--text-secondary`. | D22 « carte = cliquable » |
+| D29 | **Une ligne à flèche est cliquable en entier.** Fond `--row-blocks`, rayon `--radius-sm`, 72 px (56 px sur une ligne), `padding: 14px 12px 14px 16px`, 10 px entre deux lignes. À droite, un cercle à contour de 40 px (36 px dans les réglages sur ordinateur), flèche → `--primary-text`, décoratif. Un seul arrêt de tabulation. | D22, en partie |
+| D30 | **Hiérarchie des actions.** Tout ce qui est cliquable est bleu, d'autant plus intense que l'action compte : niveau 1 plein (`--action`, texte `--on-action`), niveau 2 à contour (`--surface`, contour 1,5 px `--primary-graphic`, texte `--primary-text`), niveau 3 cercle (lignes D29), lien texte (`--primary-text`, 15 px, 700). Plus aucun contour gris sur un bouton. L'orange n'est jamais une couleur d'action. | — |
+| D31 | **Statut = un mot coloré après le titre** (14 px, 700, 8 px après, couleur de ton). Plus de pastille de statut à droite sur téléphone ; sur ordinateur, dans les listes à traits, le statut reste à droite en texte coloré, suivi du cercle D29. | — |
+| D32 | **Champs à recopier** : libellé 13 px au-dessus de la valeur 16 px 700, bouton copier de 44 px (niveau 2) nommé « Copier <libellé> », annonce « Copié ». Case à cocher externe : étiquette grise « ☐ case à cocher dans Job-Room ». Valeur absente : « Non renseigné ». | — |
+| D33 | **Mode sombre** : ce qui est devant est plus clair. Fond des écrans en blocs `--bg`, blocs `--surface`, lignes `--surface-muted` ; éléments pleins interactifs en `--action` / `--on-action`. Les logos, points non lus, barres de progression, miniatures, pastilles de compte et bulle de l'utilisateur gardent `--primary`. | — |
+| D34 | **Au plus un bouton plein visible par écran**, en plus du bouton central de la barre du bas et du bouton Envoyer du Composer. Un second bouton plein passe au niveau 2. | — |
+
+Jetons ajoutés (§2.6) : `--action`, `--on-action`, `--page-blocks`, `--row-blocks`, dans `docs/mobile/tokens.css` et
+`frontend/src/style.css`. Les numéros D33 et D34 suivent l'ordre du §2 (le texte de Kevin nomme D28 à D34 sans
+numéroter le mode sombre).
+
+*Déplacé de docs/regles-ui-ergonomie.md au lot F1 de l'audit (4.12.2026), texte inchangé.*
+
+## Décisions du 9 novembre 2026 : sections et cartes, grille, cascade (Kevin, D28 et D29 revus, D35)
+
+Validées par Kevin le 2026-11-09 pour le **téléphone** (`docs/mobile/MODIFICATIONS_8_NOVEMBRE_SOIR.md` §2.1, §2.9,
+§2.10, paquet du 9 novembre ; `docs/mobile/PROMPT_TELEPHONE_9_NOVEMBRE.md`). Sur ordinateur, D28 et D29 du 8 novembre
+restent en place jusqu'à la série ordinateur (§10.5).
+
+Règle de Kevin : **une carte est l'élément avec lequel on interagit, ou une information importante à mettre en
+évidence. Il n'y a jamais de carte dans une carte.**
+
+| N° | Décision | Remplace |
+|---|---|---|
+| D28 (revu) | **Une section n'est pas une carte.** Posée directement sur le fond `--bg` (le même partout : en-tête, page, barre du bas), sans fond, cadre ni ombre. Deux sections sont séparées par un trait `--line` et 24 px au-dessus et en dessous ; pas de trait au-dessus de la première (12 px). Sur-titre 13 px 700 en capitales, 8 px dessous ; titre 18/24 700 ; phrase d'aide 14/21, 4 px sous le titre. | D28 du 8 novembre (blocs blancs sur `--page-blocks`), sur téléphone |
+| D29 (revu) | **Une carte est cliquable en entier.** Sur la page : `--surface` et trait 1,5 px `--line-strong` ; sur un fond blanc : `--bg` sans trait (sombre : `--surface-muted`). Rayon `--radius-sm`, 72 px (56 px sur une ligne), 20 px de marge intérieure trait compris, 16 px avant le cercle, 8 px entre deux cartes. Cercle à contour de 40 px, décoratif. | D29 du 8 novembre (fond `--row-blocks`), sur téléphone |
+| D35 | **Une information importante est aussi dans une carte** : résumé du mois ORP (Suivi ORP, onglet ORP de Bilan), en-tête d'une offre et note d'une offre (détail d'une offre sur téléphone). Rien d'autre sans l'accord de Kevin. Même couleur qu'une carte, rayon `--radius-card`, 20 px de marge intérieure, 12 px au-dessus, **pas de cercle à flèche** ; la section qui suit n'a pas de trait (20 px). Jamais de carte cliquable dedans. | — |
+
+Grille et alignement (§2.9) : espaces en multiples de 4 px (un trait de 1 ou 1,5 px compte dans la marge) ; marge
+de l'écran **20 px** sur téléphone ; ligne simple 56 px, ligne à deux niveaux 72 px ; icône de liste 24 px ; image,
+logo ou anneau 56 px, 16 px avant le texte ; icône de fin à 20 px du bord ; cible tactile de 44 × 44 px (un lien dans
+une phrase en est exempté ; un lien seul agrandit sa zone sans changer l'affichage) ; on ne réduit jamais le texte
+(16, 14, 13 px au minimum). Les valeurs « Choix jobA1 » (axe de la note, cascade, espaces verticaux 8 / 4 / 8 et 12 px)
+sont voulues et ne se remplacent pas par celles de Material 3.
+
+Cascade (§2.10, choix jobA1) : au plus 2 niveaux sur téléphone ; niveau 1 : l'icône dans la colonne de l'élément de
+tête, calée contre son bord droit, le texte sur la ligne du texte du parent ; niveau 2 : l'icône sous le texte du
+parent ; 12 px au-dessus et en dessous de chaque ligne, 16 px entre icône et texte.
+
+Contrôle : `docs/mobile/outils/audit-grille.js`, lancé par `frontend/scripts/grille.py` (`make audit-grille`, CI
+« Audit téléphone ») sur les écrans téléphone du lot 18, en clair et en sombre : 0 écart exigé.
+
+*Déplacé de docs/regles-ui-ergonomie.md au lot F1 de l'audit (4.12.2026), texte inchangé.*
+
 ## Décisions du 13 novembre
 
 | Date | Décision | Remplace |
@@ -2129,3 +2250,116 @@ Application : `POST /api/searches/{id}/reread` appelle `reparse(search_id=…)`,
 limitée à une alerte. Une alerte déjà lue répond 409. Une lecture par l'IA (site lu par l'IA) est comptée comme
 une lecture d'alerte de la collecte (`purpose="alert"`) : elle reste dans le plafond de la plateforme, hors des
 limites de la formule.
+
+## Lignes « À faire » de l'Accueil (Kevin, 03.12.2026, 12 h 45)
+
+Référence : paquet `docs/maquette/2026-12-02/accueil-preparer/` (planches AccueilV2 et AujourdhuiOrdinateurV2, clair et
+sombre, nouvel état e = rien). Accord de Kevin sur les quatre points annoncés le 3.12 à 11 h 36, plus deux précisions
+pour l'ordinateur.
+
+1. « Envoyer N candidatures · Lettres et CV déjà prêts » n'apparaît que si N candidatures ont leur lettre et leur CV
+   prêts (le serveur le dit dans `/api/today`). La ligne ouvre la première d'entre elles.
+2. « Préparer M candidatures » pour le reste du rythme : M = rythme du jour − N. Sous-titre « Tu as K offres gardées »
+   (ouvre Candidatures, filtre Gardées), ou « Choisis tes offres dans Candidatures » s'il n'y a aucune offre gardée
+   (ouvre Candidatures › Offres). « Envoyer » et « Préparer » peuvent apparaître ensemble.
+3. « Trier N offres · Pas encore vues » compte toutes les offres non vues, même celles qui ne sont pas encore notées.
+   Sur téléphone, « Top du jour » ne les retire plus de ce compte. S'il y a des offres non vues et que « Trier » manque,
+   c'est un bug.
+4. Le titre de l'Accueil est calculé avec les mêmes nombres que les lignes : le titre et « À faire » disent toujours la
+   même chose, sur téléphone et sur ordinateur.
+5. Ordinateur : le bloc « N offres à trier » de la colonne de droite disparaît quand N = 0, et la numérotation des
+   lignes de « À faire » se suit sans trou (le rendez-vous ORP passe de 4 à 3 quand une ligne manque).
+
+## Cartes d'offre : plus de pastille « Pas de note » à côté du carré « ? » (Kevin, 03.12.2026, 12 h 45)
+
+Une offre que jobA1 ne peut pas noter (annonce sans texte ni extrait, ou trois échecs de l'IA) montre le carré
+« ? » en pointillés. La pastille « Pas de note » qui l'accompagnait dans la rangée des cartes de liste est retirée,
+téléphone et ordinateur : c'est un doublon du carré (une information une fois par carte), comme « Pas encore
+notée » le 01.12. Le carré garde le nom « Pas de note » pour le lecteur d'écran.
+
+La pastille « Pas de note » de la fiche d'une offre écartée (« Écartée le … · Pas de note », planche
+CandidaturesOrdinateurEcartee) reste : elle n'est pas à côté d'un carré « ? ».
+
+## Contradictions entre les règles du projet (Kevin, 03.12.2026, 13 h 27)
+
+Décisions données à la validation de l'audit du code (docs/AUDIT.md §F, « En contradiction »). Appliquées au lot F1 dans CLAUDE.md et docs/regles-ui-ergonomie.md.
+
+1. Contraste : un grand texte, c'est 24 px, ou 18,66 px en gras (WCAG). La règle « 3:1 dès 18 px » de CLAUDE.md est corrigée.
+2. Images des PR : des liens vers docs/captures/ dans le corps de la PR, les images dans le commentaire du workflow captures-pr.yml.
+3. Pied de page : supprimé sur téléphone, les liens légaux sont dans Compte › À propos de jobA1 (#1022). regles-ui §3 et §8 sont mis à jour.
+4. Voile de chargement d'au moins 1,2 s : supprimé. Les blocs gris s'affichent tout de suite, à la taille finale (règle du 30.11).
+5. Filtres : toute fermeture de la feuille applique les filtres, la croix aussi ; « Afficher N offres » reste pour donner le nombre.
+6. Initiales d'entreprise : la tuile beige de la planche, partout ; les tuiles orange et noires sont retirées. La forme exacte et le remplacement de la décision du 1.12 « score sobre » sont dans `2026-12-04-initiales-tuile-beige.md`.
+7. « Un écran qui a sa planche se refait à partir d'elle » et « aucun changement d'interface pendant le nettoyage » ne s'opposent pas : un chantier de nettoyage ne refait aucun écran. C'est écrit dans CLAUDE.md §2.
+
+## Initiales d'entreprise en tuile beige (Kevin, 04.12.2026)
+
+Remplace le point 4 de la décision du 1.12 « score sobre » (`2026-12-01-1515-score-sobre.md`) sur les initiales : elles ne sont plus du texte gris sans fond.
+
+1. Initiales d'entreprise : tuile beige, téléphone et ordinateur, clair et sombre, avec la couleur, la taille et l'arrondi exacts de la planche. Valeurs prises dans le HTML des planches du paquet score-sobre (`docs/maquette/2026-12-01/score-sobre/maquettes/`) :
+   - couleurs (planche `Envoyees`) : fond #F1EEE7, lettres #3D4250 (8,7:1) ; sombre (`EnvoyeesSombre`) fond #2C2722, lettres #D9D2C7 (9,9:1) ;
+   - listes Offres et Envoyées : 44 px, coins de 12 sur téléphone (`Envoyees`), de 10 sur ordinateur (`CandidaturesOrdinateurB`), lettres 15 px, 700 ;
+   - tri du jour sur téléphone (`TrierOffresV2`) : même fond, lettres #1B1F2A (sombre #F3EEE6), 17 px, 800.
+2. Les tuiles orange, noires, bleues, menthe et ciel des initiales sont retirées. La note reste la seule couleur forte de la carte.
+3. Contraste des initiales sur la tuile : au moins 4,5:1, en clair et en sombre (vérifié par `contrast.test.ts`).
+4. Une entreprise qui a un vrai logo : le logo prend la place de la tuile, à la même taille, sans cadre ni fond.
+5. Captures planche | app à 390×844 et 1440×900, en clair et en sombre, sur Offres et Envoyées.
+
+## Réponses aux 9 questions de maquette de D0b (Kevin, 08.12.2026, 12 h 08)
+
+Questions des rapports `docs/conformite-candidatures-d0b-2.md` (1 à 4), `docs/conformite-preparer-d0b.md` (5 à 8) et `docs/conformite-accueil-d0b.md` (9), numérotées comme dans le message groupé du 8.12. À appliquer après la fin de l'audit du code.
+
+Acceptées telles que proposées : 1, 2, 5, 7, 9.
+
+1. Pastille de l'onglet Rendez-vous : partout, téléphone et ordinateur, dès qu'un rendez-vous est à préparer ; rien à 0 (comme l'onglet Offres, décision du 8.12).
+2. Carte ouverte d'une liste sur ordinateur : la liaison vers le détail reste (décision du 15.11), malgré la planche RendezVousOrdinateurOuvert du 2.12.
+3. Résumé des alertes : aucun, ni pastille ni phrase. Le lot « pastilles » du 3.12 a retiré « N recherches suivies · dernière le … » partout, téléphone et ordinateur.
+4. Ligne d'une alerte sur téléphone (lot alertes_telephone du 2.12) :
+   - ligne 1 : le nom de la recherche ;
+   - ligne 2 : les lieux en gris ; dans « À vérifier », le site en défaut à la place, en orange et en gras ;
+   - à droite, une case de 26 px par site (J, in, i, jc), contour orange sur le site en défaut ;
+   - « Reçue hier » seulement dans le détail de l'alerte.
+5. Étapes Lettre / CV / Postuler : onglets en dossier (planche du 1.12). Détail dans `2026-12-08-preparer-etapes-langue-cv.md`.
+6. Langue de la lettre : contrôle segmenté FR / DE / EN (règle des filtres du 2.12), pas de menu « Français ⌄ ». Détail dans `2026-12-08-preparer-etapes-langue-cv.md`.
+7. Titres de Postuler : en minuscules (planche du 1.12).
+8. CV adapté : préparé avec la lettre, comme sur les planches. Kevin donne son accord pour ce changement de comportement, avec les conditions de `2026-12-08-preparer-etapes-langue-cv.md` (lettre affichée sans attendre le CV, chargement si l'étape 2 est ouverte trop tôt, budget de l'IA respecté, tests). Annoncé en cinq lignes dans la PR.
+9. Barre ORP : « 10 candidatures d'ici le 5 … » quand le mois est à 0, « Encore N d'ici … » ensuite. Quand il reste 0 candidature, la barre passe à l'état « Objectif atteint » (planche ObjectifAtteint) : jamais « Encore 0 d'ici … ».
+
+## Onglet Offres, Envoyées vide et phrase de l'agence (Kevin, 08.12.2026)
+
+Réponses aux questions 1 à 3 de l'audit de conformité (D0a, `docs/conformite.md`).
+
+1. Nombre sur l'onglet Offres : partout, téléphone et ordinateur, sur tous les onglets de Candidatures, dès qu'il y a au moins une offre pas encore vue. À 0, pas de badge. Les planches ordinateur sans badge alors que la liste contient des offres (`CandidaturesOrdinateurAucuneOuverte`, `EnvoyeesOrdinateurAucuneOuverte`, `CandidaturesOrdinateurSelection`, `AjouterEntretienOrdinateur`) sont un oubli de dessin : la règle s'applique.
+2. Envoyées vide : « Aucune candidature envoyée », téléphone et ordinateur. Les planches ordinateur ont été corrigées le 2.12 (paquet `jobA1_maquette_2026-12-03_tout`). Les copies de `docs/maquette/` qui disent encore « Pas encore de candidature envoyée » (`EnvoyeesOrdinateurVide` et sa version Sombre, dans `2026-12-02/maquettes/` et `2026-12-01/score-sobre/`) sont à remplacer par celles de ce paquet, qui n'est pas encore dans le projet.
+3. Phrase de l'agence : la phrase courte de la planche, mot pour mot : « Client non nommé : demande-le avant d'envoyer, pour ne pas postuler deux fois. », suivie du lien « Ce n'est pas une agence ». La version longue est retirée de l'app.
+
+## Préparer : étapes, langue de la lettre, titres de Postuler, CV adapté (Kevin, 08.12.2026, 12 h 08)
+
+Réponses aux questions 1 à 4 de l'audit de conformité de Préparer (D0b, `docs/conformite-preparer-d0b.md`). À appliquer après la fin de l'audit du code.
+
+1. Étapes Lettre / CV / Postuler : onglets en dossier, planche du 1.12 (paquet « score sobre »). Même modèle que les intercalaires de Trier.
+2. Langue de la lettre : trois options FR / DE / EN dans le contrôle segmenté des filtres (règle du 2.12 : un seul choix parmi peu d'options = contrôle segmenté). Piste #ECE9E1 en clair, #2C2722 en sombre ; option choisie #FFFFFF en clair, #3A342D en sombre, en gras 700 ; `role="radiogroup"`, chaque option en `role="radio"` avec `aria-checked`. Pas de menu « Français ⌄ » : la règle du 2.12 l'emporte sur la planche du 1.12 pour ce point.
+3. Titres de Postuler : en minuscules, seulement une majuscule au début (planche du 1.12). Pas de capitales, pas de `text-transform: uppercase`.
+4. CV adapté : préparé en même temps que la lettre, comme sur les planches. C'est un changement de comportement, annoncé en cinq lignes dans la PR. Kevin donne son accord, avec ces conditions :
+   - la lettre s'affiche dès qu'elle est prête, sans attendre le CV ;
+   - si le CV n'est pas prêt quand on ouvre l'étape 2, l'étape affiche l'état de chargement existant ;
+   - les deux appels passent par le compteur du budget de l'IA ; si le plafond du mois est atteint, le CV n'est préparé qu'à l'ouverture de l'étape 2 ;
+   - tests : lettre affichée avant le CV ; étape 2 ouverte trop tôt → chargement ; plafond atteint → aucun appel pour le CV avant l'étape 2.
+
+Captures planche | app à 390×844 et 1440×900, en clair et en sombre.
+
+## Relance sur ordinateur et tri du jour sur téléphone (Kevin, 08.12.2026)
+
+Réponses aux questions 4 et 5 de l'audit de conformité (D0b, `docs/conformite-candidatures-d0b.md`). À appliquer après la fin de l'audit du code.
+
+4. Relance sur ordinateur : la carte « Relance conseillée » dans le détail de la candidature (Envoyées) fait foi. Le panneau de droite de `RelanceOrdinateurV2` est retiré. « Relancer » depuis Aujourd'hui ou depuis une notification ouvre Envoyées sur cette candidature, carte visible. Kevin donne son accord pour retirer le panneau s'il existe dans main ; la PR liste ce qui disparaît.
+5. Trier sur téléphone : la planche du 1.12 (`TrierOffresV2`, `TrierOffresCurseurGauche`, `TrierOffresCurseurDroite` et leurs versions Sombre) remplace les cartes empilées. Intercalaires 1, 2, 3, curseur central Écarter <> Garder, sans « 1 sur 3 » au-dessus ni « Lire toute l'annonce ». Le visuel de l'écran est refait d'après la planche ; les stores, les routes et les tests ne changent pas.
+
+## Fin de l'audit du code : lots 10+, offres sans note, branches, suite (Kevin, 08.12.2026, 15 h 39)
+
+L'audit du code est clos (constat du 8.12 : tous les lots fusionnés sauf « 10+ »). Réponses de Kevin :
+
+1. Lots 10+ : pas de gros chantier de structure. Règle ajoutée à CLAUDE.md (§6) : tout lot qui touche un fichier le range au passage à sa place dans la structure cible de l'audit (docs/AUDIT.md, section C.3), dans un commit séparé « refactor: déplacement », avec la mise à jour des chemins écrits en dur (`frontend/vite.config.ts`, `frontend/scripts/poids.mjs`, `scripts/ci_formats.py`, `.github/workflows/audit-regles.yml`). Jamais de déplacement d'un fichier touché par un autre fil en cours.
+2. Offres sans note : le correctif proposé le 3.12 est accordé (attendre la lecture du texte avant de noter, renoter à l'arrivée du texte, vérifier LinkedIn), avec la migration qui renote les 9 offres bloquées.
+3. Branches : d'abord une PR qui récupère docs/12 et le registre IDE ; ensuite, les 80 branches restantes présentées avec une action proposée pour chacune, que Kevin approuve.
+4. Ensuite, dans cet ordre : proposition de protection de `main` (branche à jour obligatoire avant fusion ou merge queue, avantages et inconvénients), sans la changer ; consignes de la session Maquette à partir des règles finales de F1 ; puis les décisions du 8.12 encore à suivre et les écrans reportés après l'audit, une PR par écran.

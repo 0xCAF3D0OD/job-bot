@@ -28254,6 +28254,27 @@
             "type": "integer",
             "title": "To Review"
           },
+          "ready_to_send": {
+            "type": "integer",
+            "title": "Ready To Send",
+            "default": 0
+          },
+          "ready_offer_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ready Offer Id"
+          },
+          "kept": {
+            "type": "integer",
+            "title": "Kept",
+            "default": 0
+          },
           "pending": {
             "type": "integer",
             "title": "Pending",

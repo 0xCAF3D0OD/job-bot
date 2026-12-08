@@ -653,8 +653,10 @@ onReturn(load);
 const LOADING_PHONE: LoadingRow[] = [
   { h: 100 }, { h: 40, gap: 18, w: "45%", bar: 18 }, { h: 87, gap: 10 }, { h: 87, gap: 10 }, { h: 87, gap: 10 }, { h: 87, gap: 10 },
 ];
+// Ordinateur : l'objectif et les filtres ont leur place grise dans `.sent-tools`, au-dessus de la liste, comme une fois
+// chargés (audit A4, lot R6) : la liste ne descend plus quand ils arrivent ; ici, le titre du jour puis les cartes.
 const LOADING_DESK: LoadingRow[] = [
-  { h: 90 }, { h: 44, gap: 14 }, { h: 24, gap: 16, w: "35%" },
+  { h: 24, gap: 8, w: "35%" },
   { h: 104, gap: 10 }, { h: 104, gap: 10 }, { h: 104, gap: 10 }, { h: 104, gap: 10 }, { h: 104, gap: 10 },
 ];
 </script>
@@ -810,6 +812,22 @@ const LOADING_DESK: LoadingRow[] = [
           :panel="twoColumns"
           :open="sentFiltersOpen"
           @open="sentFiltersOpen = true"
+        />
+      </div>
+      <!-- Le temps du chargement, sur ordinateur : la place de l’objectif et des filtres (une seule annonce, dans la liste). -->
+      <div
+        v-else-if="twoColumns && !orpPage && !orp && !offline"
+        class="sent-tools"
+        data-linked-tools
+        aria-hidden="true"
+      >
+        <span
+          class="loading-block"
+          style="height: 90px"
+        />
+        <span
+          class="loading-block"
+          style="height: 44px; margin-top: 14px; margin-bottom: 4px"
         />
       </div>
       <LinkedPin

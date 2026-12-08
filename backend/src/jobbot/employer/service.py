@@ -30,6 +30,7 @@ from jobbot import accounts
 from jobbot.core.normalize import normalize_text
 from jobbot.db.models import Company, Offer
 from jobbot.llm.client import Refused
+from jobbot.llm.web_search import clean, web_search_request
 from jobbot.log import get_logger
 from jobbot.logos import service as logos
 from jobbot.registry.service import name_key
@@ -343,27 +344,17 @@ async def _remember(
 
 
 def request_params(company: str, title: str, town: str | None) -> dict[str, Any]:
-    def clean(value: str) -> str:
-        return " ".join(value.replace("<", " ").replace(">", " ").split())[:150]
-
     content = (
         f"<entreprise>{clean(company)}</entreprise>\n<poste>{clean(title)}</poste>\n"
         f"<ville>{clean(town or 'inconnue')}</ville>"
     )
-    return {
-        "model": MODEL,
-        "max_tokens": MAX_TOKENS,
-        "system": [{"type": "text", "text": INSTRUCTIONS}],
-        "messages": [{"role": "user", "content": content}],
-        "tools": [
-            {
-                "type": "web_search_20250305",
-                "name": "web_search",
-                "max_uses": MAX_SEARCHES,
-                "user_location": {"type": "approximate", "country": "CH"},
-            }
-        ],
-    }
+    return web_search_request(
+        model=MODEL,
+        max_tokens=MAX_TOKENS,
+        instructions=INSTRUCTIONS,
+        content=content,
+        max_uses=MAX_SEARCHES,
+    )
 
 
 def parse_answer(text: str) -> str | None:

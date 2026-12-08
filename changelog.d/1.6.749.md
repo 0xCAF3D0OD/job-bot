@@ -1,0 +1,1 @@
+Préparer sur ordinateur : étapes Lettre, CV, Postuler en onglets dossier sous le titre ; langue FR, DE, EN dans le contrôle segmenté des filtres (choix #3A342D en sombre) ; titres des cartes de Postuler en minuscules.

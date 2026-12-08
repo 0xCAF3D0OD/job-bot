@@ -179,12 +179,12 @@ export const PAGES = {
   "candidatures-menu": ["views/JobsView.vue", "views/OffersView.vue", "components/OfferActionSheet.vue"],
   // Les formulaires du panneau « Ajouter » (une offre, une candidature spontanée), chargés à part et préchargés dès
   // l'affichage de la page (même règle que la compatibilité), mesurés avec la page sous les limites de Candidatures.
-  "candidatures-ajout": ["views/JobsView.vue", "views/OffersView.vue", "components/addForms.ts"],
+  "candidatures-ajout": ["views/JobsView.vue", "views/OffersView.vue", "lib/addForms.ts"],
   // La sélection multiple (§72q, 19.11) : son en-tête et sa barre, chargés au premier « Sélectionner », avec les
   // formulaires d'« Ajouter » déjà préchargés : le pire cas, sous les limites de Candidatures.
   "candidatures-vide": ["views/JobsView.vue", "views/OffersView.vue", "components/OffersNone.vue"],
   "candidatures-collecte": ["views/JobsView.vue", "views/OffersView.vue", "components/OffersNone.vue", "composables/useCollectWatch.ts"],
-  "candidatures-selection": ["views/JobsView.vue", "views/OffersView.vue", "components/addForms.ts", "components/offerSelect.ts"],
+  "candidatures-selection": ["views/JobsView.vue", "views/OffersView.vue", "lib/addForms.ts", "lib/offerSelect.ts"],
   // Le panneau « Plus de filtres » de l'ordinateur, chargé au premier appui (2.12), avec la page.
   "candidatures-filtres": ["views/JobsView.vue", "views/OffersView.vue", "components/OfferFilterPanel.vue"],
   // Préparer avec les contacts de l'entreprise (étape Postuler, ordinateur), chargés à part depuis le 19.11.
@@ -276,6 +276,9 @@ export const PAGES = {
   assistant: ["components/AssistantPanel.vue"],
   // La barre « Ton compte a changé dans un autre onglet » (bug 7), chargée à part quand elle s'affiche.
   "compte-change": ["components/AccountChangedBar.vue"],
+  // La page d'attente d'une entrée de menu sans écran, chargée à part (allègement du 3.12) : aucune entrée n'en a
+  // besoin aujourd'hui.
+  attente: ["views/PlaceholderView.vue"],
   "suivi-assistant": ["views/JobsView.vue", "views/ApplicationsView.vue", "components/AssistantPanel.vue"],
   // Le formulaire d'entretien chargé à la demande (audit du 17.11) : Suivi avec le formulaire ouvert garde les limites
   // de Suivi, ouvrir le formulaire ne coûte jamais plus qu'avant.

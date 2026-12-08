@@ -74,8 +74,8 @@ def site(
         fetched.append(url)
         return page
 
-    monkeypatch.setattr(manual_offers, "fetch_robots", fetch_robots)
-    monkeypatch.setattr(manual_offers, "fetch_page", fetch_page)
+    monkeypatch.setattr(manual_offers.fetch, "fetch_robots", fetch_robots)
+    monkeypatch.setattr(manual_offers.fetch, "fetch_page", fetch_page)
     return fetched
 
 
@@ -241,8 +241,8 @@ async def test_redirect_to_a_host_whose_robots_forbids_is_never_loaded(
     async def public(_url: str) -> None:
         return None
 
-    monkeypatch.setattr(manual_offers, "TRANSPORT", httpx.MockTransport(handler))
-    monkeypatch.setattr(manual_offers, "fetch_robots", fetch_robots)
+    monkeypatch.setattr(manual_offers.fetch, "TRANSPORT", httpx.MockTransport(handler))
+    monkeypatch.setattr(manual_offers.fetch, "fetch_robots", fetch_robots)
     monkeypatch.setattr(logos, "_check_host", public)
     monkeypatch.setattr(logos, "_get", REAL_GET)
 
@@ -369,7 +369,7 @@ async def test_slow_site_gets_one_more_try_then_is_refused(
     async def slow(_url: str) -> str:
         raise manual_offers.ReadProblem("lent", paste=True, reason="timeout", transient=True)
 
-    monkeypatch.setattr(manual_offers, "read_link", slow)
+    monkeypatch.setattr(manual_offers.fetch, "read_link", slow)
 
     await manual_offers.read_pending_texts(ai)
     assert await read_columns(ai, offer_id) == (None, "timeout", 1)
@@ -398,7 +398,7 @@ async def test_read_from_the_card_says_when_jobA1_will_retry(
             "injoignable", paste=True, reason="unreachable", transient=True
         )
 
-    monkeypatch.setattr(manual_offers, "read_link", unreachable)
+    monkeypatch.setattr(manual_offers.fetch, "read_link", unreachable)
 
     body = (await api.post(f"/api/offers/{offer_id}/read")).json()
 
@@ -480,7 +480,7 @@ async def test_given_link_must_be_https_and_public(
     async def no_robots(_url: str) -> str | None:
         return None
 
-    monkeypatch.setattr(manual_offers, "fetch_robots", no_robots)
+    monkeypatch.setattr(manual_offers.fetch, "fetch_robots", no_robots)
     monkeypatch.setattr(logos, "_get", REAL_GET)
     body = (
         await api.post(f"/api/offers/{offer_id}/read-link", json={"url": "https://127.0.0.1/admin"})
@@ -581,7 +581,7 @@ async def test_offer_capture_is_copied_by_ai_and_not_kept(
     async def identity(_session: Any) -> Any:
         return type("Identity", (), {"name": "Alex Fictif"})()
 
-    monkeypatch.setattr(manual_offers, "load_identity", identity)
+    monkeypatch.setattr(manual_offers.read_ai, "load_identity", identity)
     client = capture_ai(monkeypatch, CaptureClient(text=CAPTURE + "\nConnecté : Alex Fictif"))
 
     sent = await api.post(f"/api/offers/{offer_id}/file", files={"file": ("c.png", PNG, "x")})
@@ -624,7 +624,7 @@ async def test_offer_file_refusals(
     unknown = await api.post("/api/offers/999999/file", files={"file": ("c.png", PNG, "x")})
     assert unknown.status_code == 404
     # Plus de 5 Mo.
-    monkeypatch.setattr(manual_offers, "MAX_PDF_BYTES", 10)
+    monkeypatch.setattr(manual_offers.extract, "MAX_PDF_BYTES", 10)
     assert await problem(PNG) == "too-big"
 
 
@@ -720,5 +720,5 @@ async def test_manual_file_refusals_and_plan(
     pdf = _pdf("Administrateur Linux a 100 %", "Exemple SA, Lausanne")
     assert (await send(pdf))["text"] == "Administrateur Linux a 100 %\nExemple SA, Lausanne"
 
-    monkeypatch.setattr(manual_offers, "MAX_PDF_BYTES", 10)
+    monkeypatch.setattr(manual_offers.extract, "MAX_PDF_BYTES", 10)
     assert (await send(PNG))["problem"] == "too-big"

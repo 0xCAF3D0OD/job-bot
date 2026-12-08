@@ -10,19 +10,14 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import delete, select
 
+from jobbot.api.deps import get_runtime
 from jobbot.assistant import actions, service
 from jobbot.db.models import ChatAction, ChatConversation, ChatMessage
 from jobbot.droits import regles as droits_rules
 from jobbot.droits import service as droits
 from jobbot.profiles import service as profiles
-from jobbot.runtime import Runtime
 
 router = APIRouter(prefix="/api/assistant", tags=["assistant"])
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 class AssistantStatus(BaseModel):
@@ -109,12 +104,14 @@ class QuestionIn(BaseModel):
 
 @router.get("/status", operation_id="getAssistantStatus")
 async def get_status(request: Request) -> AssistantStatus:
-    return AssistantStatus(available=_runtime(request).settings.llm_configured, model=service.MODEL)
+    return AssistantStatus(
+        available=get_runtime(request).settings.llm_configured, model=service.MODEL
+    )
 
 
 @router.get("/conversations", operation_id="listConversations")
 async def list_conversations(request: Request) -> list[ConversationOut]:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         rows = await session.scalars(
             select(ChatConversation)
             .where(ChatConversation.updated_at >= datetime.now(UTC) - service.KEEP)
@@ -126,7 +123,7 @@ async def list_conversations(request: Request) -> list[ConversationOut]:
 
 @router.get("/conversations/{conversation_id}", operation_id="getConversation")
 async def get_conversation(request: Request, conversation_id: int) -> ConversationDetail:
-    async with _runtime(request).sessionmaker() as session:
+    async with get_runtime(request).sessionmaker() as session:
         conversation = await session.get(ChatConversation, conversation_id)
         if conversation is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "discussion introuvable")
@@ -172,7 +169,7 @@ async def get_conversation(request: Request, conversation_id: int) -> Conversati
     status_code=status.HTTP_204_NO_CONTENT,
 )
 async def delete_conversation(request: Request, conversation_id: int) -> None:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await session.execute(
             delete(ChatConversation).where(ChatConversation.id == conversation_id)
         )
@@ -182,7 +179,7 @@ async def delete_conversation(request: Request, conversation_id: int) -> None:
     "/conversations", operation_id="deleteConversations", status_code=status.HTTP_204_NO_CONTENT
 )
 async def delete_conversations(request: Request) -> None:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         await session.execute(delete(ChatConversation))
 
 
@@ -198,7 +195,7 @@ def _sse(event: service.Event) -> str:
 )
 async def ask(request: Request, body: QuestionIn) -> StreamingResponse:
     """Réponse en flux SSE : conversation, text (morceaux), tool (lecture), error, done."""
-    runtime = _runtime(request)
+    runtime = get_runtime(request)
     async with runtime.sessionmaker() as session:
         profile = await profiles.resolve(session, request.headers.get(profiles.HEADER))
     events = service.answer(
@@ -231,7 +228,7 @@ async def ask(request: Request, body: QuestionIn) -> StreamingResponse:
 
 
 async def _decide(request: Request, action_id: int, decision: str) -> ChatActionOut:
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         action = await session.get(ChatAction, action_id, with_for_update=True)
         if action is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "proposition introuvable")

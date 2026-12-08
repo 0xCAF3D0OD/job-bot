@@ -15,16 +15,11 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from jobbot.api.deps import get_runtime
 from jobbot.core.normalize import normalize_company, normalize_title
 from jobbot.db.models import EnrichStatus, Offer, OfferStatus
-from jobbot.runtime import Runtime
 
 router = APIRouter(prefix="/api", tags=["offers"])
-
-
-def _runtime(request: Request) -> Runtime:
-    runtime: Runtime = request.app.state.runtime
-    return runtime
 
 
 class SpontaneousIn(BaseModel):
@@ -111,7 +106,7 @@ async def create_spontaneous(
     request: Request, response: Response, body: SpontaneousIn
 ) -> SpontaneousOut:
     now = datetime.now(UTC)
-    async with _runtime(request).sessionmaker.begin() as session:
+    async with get_runtime(request).sessionmaker.begin() as session:
         if not body.force and (found := await same_company(session, body.company, body.title)):
             response.status_code = status.HTTP_200_OK
             return SpontaneousOut(

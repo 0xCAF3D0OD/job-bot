@@ -216,7 +216,9 @@ export function controler(sombre: boolean): Resultat {
       const c = rgba(s.color);
       const couleur = melanger(c, f);
       const taille = parseFloat(s.fontSize);
-      const seuil = taille >= 18 ? 3 : 4.5;
+      // Grand texte (WCAG 1.4.3) : 24 px, ou 18,66 px en gras ; sinon 4,5:1 (décision du 3.12, contradictions-regles §1).
+      const grand = taille >= 24 || (taille >= 18.66 && parseInt(s.fontWeight, 10) >= 700);
+      const seuil = grand ? 3 : 4.5;
       const r = ratio(couleur, f);
       if (r < seuil - 0.005) ajouter("e", e, `contraste ${r.toFixed(2)}:1 (minimum ${seuil}:1, ${Math.round(taille)} px) ; texte ${s.color}`);
       if (lum(couleur) < 0.02 && lum(f) < 0.18) ajouter("h", e, `texte noir sur fond sombre (${s.color})`);

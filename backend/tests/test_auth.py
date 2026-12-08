@@ -14,6 +14,7 @@ from jobbot.api.app import create_app
 from jobbot.api.routes import auth as auth_routes
 from jobbot.auth import passwords, service
 from jobbot.auth.middleware import cross_site, is_public, secure_cookie
+from jobbot.cli import comptes
 from jobbot.db.models import User, UserSession
 from jobbot.runtime import Runtime
 
@@ -253,7 +254,7 @@ def test_set_password_command(
     rt: Runtime, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     answers = iter([PASSWORD, PASSWORD])
-    monkeypatch.setattr(cli, "_settings", lambda: rt.settings)
+    monkeypatch.setattr(comptes, "cli_settings", lambda: rt.settings)
     monkeypatch.setattr("builtins.input", lambda _prompt: "camille")
     monkeypatch.setattr("getpass.getpass", lambda _prompt: next(answers))
     assert cli.main(["set-password"]) == 0
