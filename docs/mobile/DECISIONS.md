@@ -2305,6 +2305,26 @@ Remplace le point 4 de la décision du 1.12 « score sobre » (`2026-12-01-1515-
 4. Une entreprise qui a un vrai logo : le logo prend la place de la tuile, à la même taille, sans cadre ni fond.
 5. Captures planche | app à 390×844 et 1440×900, en clair et en sombre, sur Offres et Envoyées.
 
+## Réponses aux 9 questions de maquette de D0b (Kevin, 08.12.2026, 12 h 08)
+
+Questions des rapports `docs/conformite-candidatures-d0b-2.md` (1 à 4), `docs/conformite-preparer-d0b.md` (5 à 8) et `docs/conformite-accueil-d0b.md` (9), numérotées comme dans le message groupé du 8.12. À appliquer après la fin de l'audit du code.
+
+Acceptées telles que proposées : 1, 2, 5, 7, 9.
+
+1. Pastille de l'onglet Rendez-vous : partout, téléphone et ordinateur, dès qu'un rendez-vous est à préparer ; rien à 0 (comme l'onglet Offres, décision du 8.12).
+2. Carte ouverte d'une liste sur ordinateur : la liaison vers le détail reste (décision du 15.11), malgré la planche RendezVousOrdinateurOuvert du 2.12.
+3. Résumé des alertes : aucun, ni pastille ni phrase. Le lot « pastilles » du 3.12 a retiré « N recherches suivies · dernière le … » partout, téléphone et ordinateur.
+4. Ligne d'une alerte sur téléphone (lot alertes_telephone du 2.12) :
+   - ligne 1 : le nom de la recherche ;
+   - ligne 2 : les lieux en gris ; dans « À vérifier », le site en défaut à la place, en orange et en gras ;
+   - à droite, une case de 26 px par site (J, in, i, jc), contour orange sur le site en défaut ;
+   - « Reçue hier » seulement dans le détail de l'alerte.
+5. Étapes Lettre / CV / Postuler : onglets en dossier (planche du 1.12). Détail dans `2026-12-08-preparer-etapes-langue-cv.md`.
+6. Langue de la lettre : contrôle segmenté FR / DE / EN (règle des filtres du 2.12), pas de menu « Français ⌄ ». Détail dans `2026-12-08-preparer-etapes-langue-cv.md`.
+7. Titres de Postuler : en minuscules (planche du 1.12).
+8. CV adapté : préparé avec la lettre, comme sur les planches. Kevin donne son accord pour ce changement de comportement, avec les conditions de `2026-12-08-preparer-etapes-langue-cv.md` (lettre affichée sans attendre le CV, chargement si l'étape 2 est ouverte trop tôt, budget de l'IA respecté, tests). Annoncé en cinq lignes dans la PR.
+9. Barre ORP : « 10 candidatures d'ici le 5 … » quand le mois est à 0, « Encore N d'ici … » ensuite. Quand il reste 0 candidature, la barre passe à l'état « Objectif atteint » (planche ObjectifAtteint) : jamais « Encore 0 d'ici … ».
+
 ## Onglet Offres, Envoyées vide et phrase de l'agence (Kevin, 08.12.2026)
 
 Réponses aux questions 1 à 3 de l'audit de conformité (D0a, `docs/conformite.md`).
@@ -2312,6 +2332,21 @@ Réponses aux questions 1 à 3 de l'audit de conformité (D0a, `docs/conformite.
 1. Nombre sur l'onglet Offres : partout, téléphone et ordinateur, sur tous les onglets de Candidatures, dès qu'il y a au moins une offre pas encore vue. À 0, pas de badge. Les planches ordinateur sans badge alors que la liste contient des offres (`CandidaturesOrdinateurAucuneOuverte`, `EnvoyeesOrdinateurAucuneOuverte`, `CandidaturesOrdinateurSelection`, `AjouterEntretienOrdinateur`) sont un oubli de dessin : la règle s'applique.
 2. Envoyées vide : « Aucune candidature envoyée », téléphone et ordinateur. Les planches ordinateur ont été corrigées le 2.12 (paquet `jobA1_maquette_2026-12-03_tout`). Les copies de `docs/maquette/` qui disent encore « Pas encore de candidature envoyée » (`EnvoyeesOrdinateurVide` et sa version Sombre, dans `2026-12-02/maquettes/` et `2026-12-01/score-sobre/`) sont à remplacer par celles de ce paquet, qui n'est pas encore dans le projet.
 3. Phrase de l'agence : la phrase courte de la planche, mot pour mot : « Client non nommé : demande-le avant d'envoyer, pour ne pas postuler deux fois. », suivie du lien « Ce n'est pas une agence ». La version longue est retirée de l'app.
+
+## Préparer : étapes, langue de la lettre, titres de Postuler, CV adapté (Kevin, 08.12.2026, 12 h 08)
+
+Réponses aux questions 1 à 4 de l'audit de conformité de Préparer (D0b, `docs/conformite-preparer-d0b.md`). À appliquer après la fin de l'audit du code.
+
+1. Étapes Lettre / CV / Postuler : onglets en dossier, planche du 1.12 (paquet « score sobre »). Même modèle que les intercalaires de Trier.
+2. Langue de la lettre : trois options FR / DE / EN dans le contrôle segmenté des filtres (règle du 2.12 : un seul choix parmi peu d'options = contrôle segmenté). Piste #ECE9E1 en clair, #2C2722 en sombre ; option choisie #FFFFFF en clair, #3A342D en sombre, en gras 700 ; `role="radiogroup"`, chaque option en `role="radio"` avec `aria-checked`. Pas de menu « Français ⌄ » : la règle du 2.12 l'emporte sur la planche du 1.12 pour ce point.
+3. Titres de Postuler : en minuscules, seulement une majuscule au début (planche du 1.12). Pas de capitales, pas de `text-transform: uppercase`.
+4. CV adapté : préparé en même temps que la lettre, comme sur les planches. C'est un changement de comportement, annoncé en cinq lignes dans la PR. Kevin donne son accord, avec ces conditions :
+   - la lettre s'affiche dès qu'elle est prête, sans attendre le CV ;
+   - si le CV n'est pas prêt quand on ouvre l'étape 2, l'étape affiche l'état de chargement existant ;
+   - les deux appels passent par le compteur du budget de l'IA ; si le plafond du mois est atteint, le CV n'est préparé qu'à l'ouverture de l'étape 2 ;
+   - tests : lettre affichée avant le CV ; étape 2 ouverte trop tôt → chargement ; plafond atteint → aucun appel pour le CV avant l'étape 2.
+
+Captures planche | app à 390×844 et 1440×900, en clair et en sombre.
 
 ## Relance sur ordinateur et tri du jour sur téléphone (Kevin, 08.12.2026)
 
