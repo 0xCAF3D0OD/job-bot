@@ -302,6 +302,14 @@ async def score_if_unscored(runtime: Runtime, offer_id: int) -> None:
         await score_soon(runtime)
 
 
+def text_read_planned(offer: Offer) -> bool:
+    """La lecture de l'annonce complète est encore prévue (manual_offers.common)."""
+    # Import différé : le paquet manual_offers importe ce module (renotation après un texte).
+    from jobbot.manual_offers.common import text_read_planned as planned
+
+    return planned(offer)
+
+
 def has_text(offer: Offer) -> bool:
     """Rien à lire (ni texte, ni extrait de l'alerte) : la note est impossible, sans appel."""
     return bool((offer.description or "").strip() or (offer.snippet or "").strip())
@@ -629,7 +637,8 @@ async def score_offer(runtime: Runtime, offer_id: int) -> int | None:
     # Demande explicite (texte arrivé, correction, ajout) : les essais repartent de zéro.
     async with runtime.sessionmaker.begin() as session:
         if not has_text(offer):
-            await _store_no_text(session, offer_id, profile_hash(profile))
+            if not text_read_planned(offer):
+                await _store_no_text(session, offer_id, profile_hash(profile))
             return None
         await session.execute(
             update(Evaluation)
@@ -689,14 +698,16 @@ async def run_scoring(runtime: Runtime, *, rescore_profile: bool = False) -> Sco
         todo = await candidates(
             session, hash_, include_stale_profile=rescore_profile, has_profile=bool(profile)
         )
-    # Rien à lire : « Note impossible » tout de suite, sans appel ni décompte de la formule.
-    blank = [o for o in todo if not has_text(o)]
+    # Rien à lire : « Note impossible » tout de suite, sans appel ni décompte de la formule. Sauf si
+    # la lecture de l'annonce est encore prévue : l'offre reste « Pas encore notée » et sera notée
+    # avec son texte (diagnostic du 3.12.2026, décision de Kevin du 8.12).
+    blank = [o for o in todo if not has_text(o) and not text_read_planned(o)]
     if blank:
         async with runtime.sessionmaker.begin() as session:
             for offer in blank:
                 await _store_no_text(session, offer.id, hash_)
         result.no_text = len(blank)
-        todo = [o for o in todo if has_text(o)]
+    todo = [o for o in todo if has_text(o)]
     async with runtime.sessionmaker() as session:
         todo, result.limit_reached = await within_plan(session, todo)
         spend, budget, rate = await budget_state(session, datetime.now(UTC))

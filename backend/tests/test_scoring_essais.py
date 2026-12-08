@@ -15,6 +15,7 @@ from jobbot.api.app import create_app
 from jobbot.core.filter import Criteria
 from jobbot.db.models import Evaluation, Offer, OfferLink, OfferStatus, ProfileChunk
 from jobbot.filtering.service import save_criteria
+from jobbot.manual_offers.service import store_description
 from jobbot.runtime import Runtime
 from jobbot.scoring import backlog, service
 
@@ -89,7 +90,8 @@ async def test_offer_without_text_never_calls_the_ai(
     ai: Runtime,  # noqa: F811
     fake: FakeClient,  # noqa: F811
 ) -> None:
-    blank = await add_offer(ai, 1, status=OfferStatus.PREPARING)
+    # La lecture de l'annonce a déjà échoué : plus rien n'arrivera tout seul.
+    blank = await add_offer(ai, 1, status=OfferStatus.PREPARING, text_read="refused")
     await no_text(ai, blank)
     result = await service.run_scoring(ai)
     stored = await evaluation(ai, blank)
@@ -101,6 +103,47 @@ async def test_offer_without_text_never_calls_the_ai(
     async with ai.sessionmaker.begin() as session:
         await session.execute(update(Offer).values(description=FINAL_TEXT))
     assert await service.score_offer(ai, blank) == 78
+
+
+async def test_offer_waits_for_its_planned_reading_then_is_scored(
+    ai: Runtime,  # noqa: F811
+    fake: FakeClient,  # noqa: F811
+) -> None:
+    """Diagnostic du 3.12 : une offre jobup sans extrait passait en « Pas de note » avant que son
+    annonce soit lue, et y restait une fois le texte arrivé (décision de Kevin du 8.12)."""
+    waiting = await add_offer(ai, 1)
+    await no_text(ai, waiting)
+    result = await service.run_scoring(ai)
+    stored = await evaluation(ai, waiting)
+    # Lecture prévue : ni appel à l'IA, ni état final ; l'offre reste « Pas encore notée ».
+    assert fake.calls == [] and result.no_text == 0
+    assert stored is None or stored.score_final is None
+    assert await service.score_offer(ai, waiting) is None
+    stored = await evaluation(ai, waiting)
+    assert stored is None or stored.score_final is None
+    # Le texte est lu : la tâche de notation suivante la note.
+    await store_description(ai, waiting, FINAL_TEXT, "page")
+    result = await service.run_scoring(ai)
+    stored = await evaluation(ai, waiting)
+    assert result.scored == 1 and stored is not None and stored.score == 78
+
+
+async def test_text_arriving_lifts_note_impossible(
+    ai: Runtime,  # noqa: F811
+    fake: FakeClient,  # noqa: F811
+) -> None:
+    """Une offre déjà classée « sans texte » (avant la correction) est renotée quand son texte
+    arrive, sans demande de la personne."""
+    blocked = await add_offer(ai, 1, text_read="refused")
+    await no_text(ai, blocked)
+    await service.run_scoring(ai)
+    assert (await evaluation(ai, blocked)).score_final == "sans_texte"  # type: ignore[union-attr]
+    await store_description(ai, blocked, FINAL_TEXT, "collé")
+    stored = await evaluation(ai, blocked)
+    assert stored is not None and stored.score_final is None and stored.score_attempts == 0
+    result = await service.run_scoring(ai)
+    stored = await evaluation(ai, blocked)
+    assert result.scored == 1 and stored is not None and stored.score == 78
 
 
 async def test_three_failures_in_a_row_end_in_note_impossible(
