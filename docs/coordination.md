@@ -18,16 +18,17 @@ Un fichier hors de son territoire ne se modifie pas : la session s'arrête et le
 Deux PR qui modifient le même endroit d'un fichier entrent en conflit dès que l'une est fusionnée. Les fichiers que
 toutes les PR modifiaient (les tableaux de réservation, `CHANGELOG.md`, `docs/mobile/DECISIONS.md`) ne sont donc plus édités à la main :
 
-- **Le numéro de version est donné à la fusion.** Une PR dépose `changelog.d/<sujet>.md` (minuscules, chiffres et
-  tirets, par exemple `boutons-segmentes.md`), sans numéro. Sur main, après la fusion, l'action `changelog.yml` lui
-  donne le numéro suivant dans l'ordre de fusion, le renomme en `changelog.d/X.Y.Z.md` et assemble `CHANGELOG.md`.
-  La CI refuse une PR qui ajoute un fichier `changelog.d/X.Y.Z.md`.
+- **Le numéro de version suit l'ordre des fusions.** Une PR dépose `changelog.d/<sujet>.md` (minuscules, chiffres et
+  tirets, par exemple `boutons-segmentes.md`), sans numéro. `scripts/changelog.py` lui donne, à chaque assemblage,
+  le numéro qui suit le dernier `changelog.d/X.Y.Z.md`, dans l'ordre où main a reçu les fragments ; rien n'est
+  renommé, et `CHANGELOG.md` est assemblé hors de git (décision du 8.12). La CI refuse une PR qui ajoute un fichier
+  `changelog.d/X.Y.Z.md`.
 - **Une décision, un fichier.** Une décision de Kevin se note dans `docs/decisions/AAAA-MM-JJ-HHMM-sujet.md`
-  (l'heure est facultative), qui commence par un titre `## …`. Sur main, après la fusion, l'action `decisions.yml`
-  assemble `docs/mobile/DECISIONS.md`, trié par date. La CI refuse une PR qui modifie `docs/mobile/DECISIONS.md`.
+  (l'heure est facultative), qui commence par un titre `## …`. `docs/mobile/DECISIONS.md`, trié par date, est
+  assemblé hors de git (`make decisions`, branche « assemblage »). La CI refuse une PR qui l'ajoute à git.
 - **Pas de numéro avant la fusion** : ni dans la branche (`fix/<sujet>`, `feat/<sujet>`), ni dans le titre de la PR,
   ni dans les commits, ni dans un dossier de captures (`docs/captures/<sujet>/`). Le numéro se lit après la fusion,
-  dans `changelog.d/` ou `CHANGELOG.md`.
+  dans `CHANGELOG.md` (`make changelog`, ou la branche « assemblage »).
 - **Un numéro de cadrage par document.** Un nouveau `docs/NNN-<sujet>.md` prend le numéro suivant sur main.
   Deux PR ouvertes en même temps peuvent prendre le même : la CI (`scripts/docs_numeros.py`) le voit sur le
   commit de fusion de test, et la dernière arrivée prend le numéro libre suivant.

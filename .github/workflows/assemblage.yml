@@ -1,0 +1,43 @@
+# CHANGELOG.md et docs/mobile/DECISIONS.md, assemblés après chaque envoi sur main, hors de main (décision
+# de Kevin du 8.12, docs/decisions/2026-12-08-assemblage-hors-main.md) : aucune action ne pousse sur main,
+# qui peut donc exiger une branche à jour avant chaque fusion. Les deux fichiers ne sont plus suivis par
+# git ; pour les lire sans rien lancer, la branche « assemblage » = main + un commit qui les ajoute,
+# remplacée à chaque passage. Les images du serveur assemblent leur propre CHANGELOG.md (images.yml).
+name: Assemblage
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "changelog.d/**"
+      - "docs/decisions/**"
+      - "scripts/changelog.py"
+      - "scripts/decisions.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: assemblage
+  cancel-in-progress: true
+
+jobs:
+  assembler:
+    name: Assembler CHANGELOG.md et DECISIONS.md
+    runs-on: ubuntu-latest
+    steps:
+      # L'historique complet : le numéro d'une version suit l'ordre où main a reçu son fragment.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Assembler et pousser sur la branche assemblage (jamais sur main)
+        run: |
+          python3 scripts/changelog.py
+          python3 scripts/decisions.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -q -c assemblage
+          git add -f CHANGELOG.md docs/mobile/DECISIONS.md
+          git commit -q -m "chore: CHANGELOG.md et DECISIONS.md assemblés depuis ${GITHUB_SHA::9}"
+          git push -f origin assemblage

@@ -10,7 +10,7 @@ Commence par le [README](../README.md) et ses 3 schémas, qui te prendront 5 min
 | installer, déployer, configurer | [exploitation.md](exploitation.md) |
 | connaître les règles de sécurité | [securite.md](securite.md) |
 | savoir qui modifie quoi entre les sessions | [coordination.md](coordination.md) |
-| voir ce qui a changé, version par version | [CHANGELOG.md](../CHANGELOG.md) |
+| voir ce qui a changé, version par version | [CHANGELOG.md](https://github.com/0xCAF3D0OD/job-bot/blob/assemblage/CHANGELOG.md) (branche « assemblage » ; `make changelog` en local) |
 
 ## Les décisions numérotées (`NNN-sujet.md`)
 

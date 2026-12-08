@@ -16,9 +16,11 @@ La collecte des offres d'Indeed, à côté de jobup
 
 Sans ligne `État`, la version est « livrée ».
 
-Le numéro est donné à la fusion : sur main, l'action `changelog.yml` (`scripts/changelog.py --number`) renomme chaque
-fragment en `X.Y.Z.md`, le numéro suivant dans l'ordre de fusion, puis assemble `CHANGELOG.md`. Deux PR ne prennent
+Le numéro suit l'ordre des fusions : à chaque assemblage, `scripts/changelog.py` donne à chaque fragment le numéro
+qui suit le dernier `X.Y.Z.md`, dans l'ordre où main a reçu les fragments (l'historique de git). Rien n'est renommé
+et `CHANGELOG.md` n'est pas dans git (décision de Kevin du 8.12, `docs/decisions/2026-12-08-assemblage-hors-main.md`) :
+il est assemblé par `make changelog`, par les images du serveur, et sur la branche « assemblage ». Deux PR ne prennent
 donc jamais le même numéro, et aucune ne touche un fichier partagé.
 
-Ne crée pas de fichier `X.Y.Z.md` (la CI le refuse) et ne modifie pas `CHANGELOG.md`. En local : `make changelog` pour
+Ne crée pas de fichier `X.Y.Z.md` (la CI le refuse) et n'ajoute pas `CHANGELOG.md` à git. En local : `make changelog` pour
 voir l'assemblage, `make changelog-check` pour vérifier les fichiers.

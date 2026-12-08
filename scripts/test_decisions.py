@@ -49,7 +49,7 @@ class Decisions(unittest.TestCase):
         self.assertFalse(any("2026-11-15-bon.md" in error for error in errors))
 
     def test_les_fichiers_du_depot_sont_valides(self) -> None:
-        # DECISIONS.md n'est pas comparé : sur une PR, il est assemblé seulement après la fusion.
+        # DECISIONS.md n'est pas comparé : il est assemblé hors de git (décision du 8.12).
         self.assertEqual(decisions.check(), [])
 
 
