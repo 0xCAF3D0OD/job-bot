@@ -6,7 +6,8 @@ import { dateInSentence } from "../dates";
 // et ce qu'il faut faire ; « Ce n'est pas une agence » à droite sur ordinateur, dessous sur téléphone.
 // Marge, trait et écart de 12 px au lieu de 14 et 10 sur la planche : la grille de 4 (audit-grille). Agence connue par
 // son nom : « Agence de placement » ; annonce « pour notre client » seulement : « Probablement une agence de
-// placement ». Une candidature envoyée ces 90 derniers jours à un poste proche est dite dans la même ligne.
+// placement ». La phrase est celle de la planche, mot pour mot (décision de Kevin du 8.12,
+// docs/decisions/2026-12-08-onglet-offres-envoyees-agence.md). Une candidature envoyée ces 90 derniers jours à un poste proche est dite dans la même ligne.
 defineProps<{
   kind: "known" | "probable";
   company: string | null;
@@ -37,7 +38,7 @@ defineEmits<{ correct: [] }>();
       focusable="false"
     ><path d="M7 7h11l-3-3M17 17H6l3 3" /></svg></span>
     <div>
-      <b>{{ kind === "known" ? "Agence de placement" : "Probablement une agence de placement" }}</b>{{ company ?? "L’agence" }} recrute pour un client dont le nom n’est pas donné. Demande-le avant d’envoyer : tu évites de postuler deux fois au même poste.<span
+      <b>{{ kind === "known" ? "Agence de placement" : "Probablement une agence de placement" }}</b>Client non nommé : demande-le avant d’envoyer, pour ne pas postuler deux fois.<span
         v-if="duplicate"
         data-test="agency-duplicate"
       > Tu as déjà postulé {{ dateInSentence(duplicate.sent_at) }} à un poste proche : {{ duplicate.title }} chez {{ duplicate.company }}.</span>

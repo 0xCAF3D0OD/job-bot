@@ -540,7 +540,8 @@ describe("OffersView", () => {
     expect(chips.map((c) => c.text())).not.toContain("À vérifier");
     const note = wrapper.get("[data-test=agency-note]");
     expect(note.text()).toContain("Probablement une agence de placement");
-    expect(note.text()).toContain("Galaxi Consulting recrute pour un client");
+    expect(note.text()).toContain("Client non nommé : demande-le avant d’envoyer, pour ne pas postuler deux fois.");
+    expect(note.text()).not.toContain("recrute pour un client");
     // « Employeur caché » ne se répète pas dans la fiche : la ligne Agence suffit (Kevin, 16.11).
     expect(wrapper.text()).not.toContain("Employeur caché");
     expect(note.get("[data-test=agency-duplicate]").text()).toBe("Tu as déjà postulé le 4 novembre à un poste proche : DevOps Engineer chez Banque Exemple SA.");
