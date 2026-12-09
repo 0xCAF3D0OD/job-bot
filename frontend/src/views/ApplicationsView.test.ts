@@ -638,13 +638,24 @@ describe("Envoyées (maquette Envoyees, 7.11.2026)", () => {
 
   it("le tri enregistré pour le compte revient à l’arrivée sans ?tri (décision de Kevin du 15.11)", async () => {
     GET.mockImplementation((path: string) =>
-      Promise.resolve({ data: path === "/api/sent-sort" ? { sort: "anciennes" } : path === "/api/orp" ? month() : [application] }),
+      Promise.resolve({ data: path === "/api/sent-sort" ? { sort: "recentes" } : path === "/api/orp" ? month() : [application] }),
     );
     const { router } = await mountView("/candidatures/suivi");
-    expect(router.currentRoute.value.query.tri).toBe("anciennes");
+    expect(router.currentRoute.value.query.tri).toBe("recentes");
     expect(PUT).not.toHaveBeenCalledWith("/api/sent-sort", expect.anything());
     const { router: linked } = await mountView("/candidatures/suivi?tri=recentes");
     expect(linked.currentRoute.value.query.tri).toBe("recentes");
+  });
+
+  it("« Plus anciennes d’abord » retiré (Kevin, 8.12) : une ancienne adresse ou un ancien réglage revient à « À relancer d’abord », sans message", async () => {
+    GET.mockImplementation((path: string) =>
+      Promise.resolve({ data: path === "/api/sent-sort" ? { sort: "anciennes" } : path === "/api/orp" ? month() : [application] }),
+    );
+    const { wrapper, router } = await mountView("/candidatures/suivi");
+    expect(router.currentRoute.value.query.tri).toBeUndefined();
+    const { router: linked } = await mountView("/candidatures/suivi?tri=anciennes");
+    expect(linked.currentRoute.value.query.tri).toBeUndefined();
+    expect(wrapper.find("[role=alert], [role=status] .toast").exists()).toBe(false);
   });
 
   it("PR 39 : statuts avec leur nombre (0 masqué), un seul choisi, gardé dans l’adresse ; le tri", async () => {
@@ -676,15 +687,12 @@ describe("Envoyées (maquette Envoyees, 7.11.2026)", () => {
 
     // Le tri : « à relancer d'abord » garde les rubriques ; par date, une seule liste.
     const sort = wrapper.find("[data-test=sent-sort]");
-    expect(sort.findAll("option").map((o) => o.text())).toEqual(["Trier\u202f: à relancer d’abord", "Trier\u202f: plus récentes", "Trier\u202f: plus anciennes"]);
+    expect(sort.findAll("option").map((o) => o.text())).toEqual(["Trier\u202f: à relancer d’abord", "Trier\u202f: plus récentes"]);
     expect(wrapper.find("[data-test=sent-section-follow]").exists()).toBe(true);
-    await sort.setValue("anciennes");
-    await flushPromises();
-    expect(router.currentRoute.value.query.tri).toBe("anciennes");
-    expect(wrapper.findAll("[data-test^=sent-section-]")).toHaveLength(0);
-    expect(names()).toEqual(["Ancienne SA", "Silence SA", "Entretien SA", "Récente SA"]);
     await sort.setValue("recentes");
     await flushPromises();
+    expect(router.currentRoute.value.query.tri).toBe("recentes");
+    expect(wrapper.findAll("[data-test^=sent-section-]")).toHaveLength(0);
     expect(names()).toEqual(["Récente SA", "Entretien SA", "Silence SA", "Ancienne SA"]);    // Le choix est enregistré pour le compte (décision de Kevin du 15.11).
     expect(PUT).toHaveBeenLastCalledWith("/api/sent-sort", { body: { sort: "recentes" } });
   });
@@ -706,7 +714,7 @@ describe("Envoyées (maquette Envoyees, 7.11.2026)", () => {
     await wrapper.find("[data-test=sent-filters-open]").trigger("click");
     const panel = wrapper.find("[data-test=sent-filters-panel]");
     expect(panel.exists()).toBe(true);
-    expect(panel.findAll("[data-test^=sent-sort-]").map((b) => b.text())).toEqual(["À relancer d’abord", "Plus récentes d’abord", "Plus anciennes d’abord"]);
+    expect(panel.findAll("[data-test^=sent-sort-]").map((b) => b.text())).toEqual(["À relancer d’abord", "Plus récentes d’abord"]);
     await panel.find("[data-test=sent-status-entretien]").trigger("click");
     await flushPromises();
     expect(router.currentRoute.value.query.statut).toBe("entretien");

@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import { SENT_FILTERS, type SentFilter, type SentSort } from "../sentFilters";
-import { useFilterEntry } from "../filterHistory";
-import AppIcon from "./AppIcon.vue";
-import "../filterPanel.css";
+import { SENT_FILTERS, type SentFilter, type SentSort } from "../../lib/applications/sentFilters";
+import { useFilterEntry } from "../../filterHistory";
+import AppIcon from "../AppIcon.vue";
+import "../../filterPanel.css";
 
 // Le volet « Filtres » des Envoyées sur ordinateur (maquette du 14 novembre, §3 et §6 ; décision de Kevin du 14.11) :
 // le même volet que les Offres, à la place de la colonne liste. Les statuts (avec leur nombre) et le tri y passent :
-// « À relancer d’abord » (par défaut), « Plus récentes d’abord », et « Plus anciennes d’abord », gardé de main.
+// « À relancer d’abord » (par défaut) et « Plus récentes d’abord » (Kevin, 8.12, docs/decisions/2026-12-08-tri-envoyees.md :
+// « Plus anciennes d’abord » retiré, le même tri sur les deux appareils), en pastilles comme les choix du volet des Offres.
 const props = defineProps<{ filter: SentFilter; sort: SentSort; counts: Record<SentFilter, number>; total: number }>();
 const emit = defineEmits<{ "update:filter": [value: SentFilter]; "update:sort": [value: SentSort]; reset: []; close: [] }>();
 // Une entrée d’historique par application ; retour pendant l’ouverture ferme sans appliquer (Kevin, 17.11).
@@ -17,7 +18,6 @@ useFilterEntry(() => emit("close"));
 const SORTS: { value: SentSort; label: string }[] = [
   { value: "relancer", label: "À relancer d’abord" },
   { value: "recentes", label: "Plus récentes d’abord" },
-  { value: "anciennes", label: "Plus anciennes d’abord" },
 ];
 // Un statut à 0 est masqué, sauf celui qui est choisi (pour pouvoir le quitter).
 const shown = computed(() => SENT_FILTERS.filter((f) => f.value === "toutes" || props.counts[f.value] > 0 || f.value === props.filter));

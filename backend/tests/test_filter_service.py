@@ -284,11 +284,19 @@ async def test_api_sent_sort(api: AsyncClient, fresh: Runtime) -> None:
     async with fresh.engine.begin() as conn:
         await conn.execute(text("DELETE FROM settings WHERE key = 'sent_sort'"))
     assert (await api.get("/api/sent-sort")).json() == {"sort": "relancer"}
-    assert (await api.put("/api/sent-sort", json={"sort": "anciennes"})).json() == {
-        "sort": "anciennes"
+    assert (await api.put("/api/sent-sort", json={"sort": "recentes"})).json() == {
+        "sort": "recentes"
     }
-    assert (await api.get("/api/sent-sort")).json() == {"sort": "anciennes"}
+    assert (await api.get("/api/sent-sort")).json() == {"sort": "recentes"}
     assert (await api.put("/api/sent-sort", json={"sort": "hasard"})).status_code == 422
+    # « Plus anciennes d'abord » est retiré (Kevin, 8.12) : refusé à l'écriture, et un ancien
+    # réglage gardé avant revient à « À relancer d'abord ».
+    assert (await api.put("/api/sent-sort", json={"sort": "anciennes"})).status_code == 422
+    async with fresh.engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE settings SET value = '\"anciennes\"' WHERE key = 'sent_sort'")
+        )
+    assert (await api.get("/api/sent-sort")).json() == {"sort": "relancer"}
     async with fresh.engine.begin() as conn:
         await conn.execute(text("DELETE FROM settings WHERE key = 'sent_sort'"))
 
@@ -302,7 +310,7 @@ async def test_api_sent_sort_stays_with_its_account(
     C-1, C-4) : un autre compte garde le tri par défaut."""
     async with account_client(runtime) as owner, account_client(secured) as guest:
         await invite(owner, guest)
-        assert (await owner.put("/api/sent-sort", json={"sort": "anciennes"})).status_code == 200
+        assert (await owner.put("/api/sent-sort", json={"sort": "recentes"})).status_code == 200
         assert (await guest.get("/api/sent-sort")).json() == {"sort": "relancer"}
-        assert (await guest.put("/api/sent-sort", json={"sort": "recentes"})).status_code == 200
-        assert (await owner.get("/api/sent-sort")).json() == {"sort": "anciennes"}
+        assert (await guest.put("/api/sent-sort", json={"sort": "relancer"})).status_code == 200
+        assert (await owner.get("/api/sent-sort")).json() == {"sort": "recentes"}

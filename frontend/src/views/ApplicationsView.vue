@@ -52,11 +52,11 @@ import SentDetail from "../components/SentDetail.vue";
 import LinkedDetail from "../components/LinkedDetail.vue";
 import LinkedPin from "../components/LinkedPin.vue";
 import { usePhone } from "../composables/usePhone";
-import { sentCounts, sentFiltered, sentFilterOf, sentSorted, sentSortOf, type SentFilter, type SentSort } from "../sentFilters";
+import { sentCounts, sentFiltered, sentFilterOf, sentSorted, sentSortOf, type SentFilter, type SentSort } from "../lib/applications/sentFilters";
 import { sentSections, type SentSection } from "../sentList";
-import SentFilterPanel from "../components/SentFilterPanel.vue";
+import SentFilterPanel from "../components/applications/SentFilterPanel.vue";
 import SentFilters from "../components/SentFilters.vue";
-import SentPhoneFilters from "../components/SentPhoneFilters.vue";
+import SentPhoneFilters from "../components/applications/SentPhoneFilters.vue";
 // Les justificatifs du mois passé (§58 du 17.11) : seulement sur la page Suivi ORP du téléphone, chargés à part pour ne
 // pas peser sur les autres vues de Candidatures (limite de poids js-suivi).
 const OrpProofCard = defineAsyncComponent(() => import("../components/OrpProofCard.vue"));
@@ -124,8 +124,10 @@ function chooseSort(value: SentSort): void {
   syncSort();
 }
 function syncSort(): void {
-  if (route.name !== "applications" || sentSortOf(route.query.tri) === chosenSort.value) return;
-  void router.replace({ query: { ...route.query, tri: chosenSort.value === "relancer" ? undefined : chosenSort.value } });
+  // L'adresse dit exactement le tri : une ancienne ?tri=anciennes (retiré le 8.12) disparaît aussi de l'adresse.
+  const wanted = chosenSort.value === "relancer" ? undefined : chosenSort.value;
+  if (route.name !== "applications" || route.query.tri === wanted) return;
+  void router.replace({ query: { ...route.query, tri: wanted } });
 }
 watch(() => route.query.tri, syncSort);
 // Le tri est gardé pour le compte (décision de Kevin du 15.11) : sans ?tri dans l'adresse, le tri enregistré revient ;
@@ -134,9 +136,12 @@ function saveSort(sort: SentSort): void {
   Promise.resolve(api.PUT("/api/sent-sort", { body: { sort } })).catch(() => undefined);
 }
 onMounted(async () => {
-  if (route.query.tri !== undefined) return;
+  if (route.query.tri !== undefined) {
+    syncSort();
+    return;
+  }
   const saved = (await api.GET("/api/sent-sort").catch(() => undefined))?.data?.sort;
-  if ((saved === "recentes" || saved === "anciennes") && route.query.tri === undefined) chooseSort(saved);
+  if (saved === "recentes" && route.query.tri === undefined) chooseSort(saved);
 });
 const worded = computed(() => (wanted.value.length ? all.value.filter(matches) : all.value));
 const statusCounts = computed(() => sentCounts(worded.value));
@@ -157,7 +162,7 @@ function resetPhoneSentFilters(): void {
 const sections = computed<SentSection[]>(() => {
   const items = sentFiltered(worded.value, statusFilter.value);
   if (sentSort.value === "relancer") return sentSections(items);
-  return items.length ? [{ key: "earlier", title: "", items: sentSorted(items, sentSort.value) }] : [];
+  return items.length ? [{ key: "earlier", title: "", items: sentSorted(items) }] : [];
 });
 // L'objectif du mois (maquette Envoyees) : « 6 sur 10 », la barre, et ce qui reste d'ici l'échéance ORP (§11).
 const goal = computed(() => {

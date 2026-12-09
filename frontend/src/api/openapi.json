@@ -27252,8 +27252,7 @@
             "type": "string",
             "enum": [
               "relancer",
-              "recentes",
-              "anciennes"
+              "recentes"
             ],
             "title": "Sort",
             "default": "relancer"
@@ -27261,7 +27260,7 @@
         },
         "type": "object",
         "title": "SentSortModel",
-        "description": "Tri des Envoyées, gardé pour le compte (décision de Kevin du 15.11)."
+        "description": "Tri des Envoyées, gardé pour le compte (décision de Kevin du 15.11) : deux choix depuis le\n8.12 (docs/decisions/2026-12-08-tri-envoyees.md), « Plus anciennes d'abord » retiré."
       },
       "SettingsModel": {
         "properties": {
