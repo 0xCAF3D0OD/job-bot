@@ -11,6 +11,8 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - En-tête du téléphone : sur l'Accueil le logo et la cloche ; sur une page d'onglet le logo et le titre à 30 px (`--title-tab`) ; sur une sous-page le retour et le titre. Ni loupe ni menu du compte (2.11).
 - Couleurs : traduction des planches par les jetons de docs/mobile/tokens.css, dont `--line-strong`, `--field-border`, `--text-disabled` et les ombres `--shadow-*` (8.11). Le texte #8C8478 des planches ne sert jamais pour du texte : gris secondaire (13.11).
 - Orange d'action : #B4631F (sombre #F2B98E) ; « À creuser » en orange de note, jamais pour décorer (2.11, 18.11).
+- Grille de 4 : une valeur de planche hors de la grille (par exemple 14 px) s'arrondit sur la grille (16 px) et se signale comme écart dans la PR ; aucune exemption dans l'audit de grille (10.11).
+- Pastille neutre posée sur le fond beige (`--bg`) : fond `--pill-on-bg` et trait `--card-line` (16.11).
 - Une section n'est pas une carte : posée sur `--bg`, séparée par un trait `--line` et 24 px ; une carte (`--surface`, trait 1,5 px `--line-strong`, rayon `--radius-sm`) est cliquable en entier ; une information importante peut être dans une carte (résumé du mois ORP, en-tête et note d'une offre) (9.11).
 - Dans une carte cliquable, jamais de bouton ni de pastille d'action ; une information seule n'a pas de cadre, lignes séparées par `--line-soft` (8.11).
 - Une ligne à flèche est cliquable en entier ; toute liste en carte : carte en `padding: 0 12px`, ligne en `padding: 12px 4px`, flèche › à 16 px (8.11, 9.11, 19.11).
@@ -47,7 +49,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Lignes « À faire » : « Envoyer N candidatures · Lettres et CV déjà prêts » seulement si N ont lettre et CV prêts ; « Préparer M candidatures » pour le reste du rythme ; « Trier N offres · Pas encore vues » compte toutes les non vues ; le titre utilise les mêmes nombres ; sur ordinateur, le bloc « N offres à trier » disparaît à 0 et la numérotation se suit (3.12).
 - Barre ORP : « 10 candidatures d'ici le 5 … » à 0, « Encore N d'ici … » ensuite, état « Objectif atteint » à 0 restante, texte commun `orpLeftLine` (1.12, 8.12).
 - Titre d'un jour de rythme sur ordinateur : une ligne manuscrite sans point final (« 1 candidature à envoyer ») (18.11).
-- Jour de repos : ne bloque jamais une action, change seulement le ton (15.11).
+- Jour de repos : ne bloque jamais une action, change seulement le ton et coupe rappels et notifications, sauf les rappels d'échéance obligatoires (`orp_due`, `orp_meeting`), jamais coupés : ils partent si l'échéance tombe avant le prochain jour normal, sinon ils sont décalés (15.11).
 - Aujourd'hui ordinateur : l'éventail (OfferFan) remplace le livre ; notes de l'éventail sur une ligne avec « … » (15.11, 16.11).
 - Premiers pas d'Aujourd'hui : cinq lignes « N sur 5 », un seul composant de ligne ; croix « Masquer les premiers pas » 44 × 44 px avec bandeau « Annuler » (15.11).
 - Nouveau compte sans offre : carte « Des offres pour toi, en attendant » (Google Emplois) tant qu'aucune offre n'est arrivée (15.11).
@@ -174,6 +176,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Accord avant la première dictée : encart doux dans la zone de saisie, « Annuler » puis « Dicter » (2.12).
 - Liens légaux : téléphone, Compte › Confidentialité et aide (Mes données, L'IA et tes données, Protection des données, À propos de jobA1, Aide) ; « Données personnelles » devient « Protection des données » ; pages sans connexion : seul ce lien en bas ; page À propos (Conditions, Accessibilité, Version, mention GeoNames) (2.12).
 - Menu du compte sur ordinateur : « Tes droits » seul (1.12).
+- Entrée sur invitation seulement pour la phase de test : demandes de compte fermées par défaut, seul l'exploitant invite, bouton « Copier » sans « Partager » ni invitation par les membres (2.11).
 - Administration : page `/administration` à 4 onglets (Comptes, Invitations, Suivi, Plateforme), tout calculé dans le navigateur ; Plateforme : « Responsable du traitement » (obligatoire) et « Contact affiché » (repli sur le responsable), modifiés dans la ligne (champ de 440 px) ; vide « Non renseigné » ; ligne « Onglets désynchronisés » (2.12).
 - Tes droits : page dans Compte › Mon parcours et le menu ordinateur, export PDF, « Une question » vers l'Assistant (19.11, 1.12).
 - Langues de la plateforme : fonction maison `t()`, catalogues par page, français = texte du code, une langue reste « Bientôt » tant qu'elle n'est pas relue ; langue de l'interface et langue des documents séparées (17.11).
