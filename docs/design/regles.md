@@ -2,16 +2,15 @@
 
 Source : `docs/maquette/2026-11-15/LISEZMOI_CORRECTIONS.md`, paquet `jobA1_maquette_2026-11-15_rendezvous_code.zip` (177 planches dans `docs/maquette/2026-11-15/maquettes/`, captures dans `docs/maquette/2026-11-15/captures/`). Il remplace les paquets `jobA1_maquette_2026-11-15_etats_vides.zip`, `jobA1_maquette_2026-11-15_liaison_candidatures.zip`, `jobA1_maquette_2026-11-14_liaison_candidatures.zip` et `jobA1_maquette_2026-11-14_cartes_filtres_panneaux.zip`, ce dernier gardé comme historique dans `docs/maquette/2026-11-14/`.
 
-Les 16 sections ci-dessous sont recopiées mot pour mot, sans reformulation. Ce paquet remplace les paquets précédents pour tout ce qu'il couvre ; le paquet de référence du 13 novembre (`docs/mobile/maquettes/`) reste valable pour le reste. Les planches sans « Ordinateur » dans leur nom sont le téléphone, les autres l'ordinateur. Une décision de Kevin notée avec sa date dans son fichier de `docs/decisions/` passe avant ces règles. En cas de doute entre ce texte et une planche, la planche gagne (Kevin, 15.11).
+Les sections ci-dessous sont recopiées du paquet, sans reformulation. Depuis le nettoyage du 9.12.2026, les passages remplacés par une règle plus récente sont retirés et la section dit où est la règle qui les remplace ; le texte d'origine reste entier dans `docs/maquette/2026-11-15/LISEZMOI_CORRECTIONS.md`. Ce paquet remplace les paquets précédents pour tout ce qu'il couvre ; le paquet de référence du 13 novembre (`docs/mobile/maquettes/`) reste valable pour le reste. Ordre de priorité : `CLAUDE.md` §1 (une règle de `docs/regles-ecrans.md` passe avant ces sections). En cas de doute entre ce texte et une planche, la planche gagne (Kevin, 15.11).
 
 ---
 
 ## 1. Cartes d'offres (Offres, téléphone et ordinateur)
 
-- L'anneau de note est en haut à droite de la carte, sans libellé (« Proche », « À creuser » disparaissent de la liste). Le libellé reste dans la fiche de l'offre et dans le livre.
-- Même marge en haut et à droite : 20 px sur téléphone, 16 px sur ordinateur (la carte ordinateur passe de `padding: 0 18px` à `padding: 16px`, hauteur minimale 104 px inchangée).
-- Sur ordinateur, l'anneau a les mêmes séparations blanches en quatre quarts que sur téléphone (en sombre : couleur du fond de la carte).
-- Le nom (`aria-label`) de l'anneau garde le libellé : « Proche : 92 sur 100 ».
+Remplacé pour les cartes de liste par la tuile de note (« score sobre », `docs/regles-ecrans.md` §1, 1.12). Reste valable :
+- Même marge en haut et à droite : 20 px sur téléphone, 16 px sur ordinateur (hauteur minimale 104 px).
+- Le nom (`aria-label`) de la note garde le libellé : « Proche : 92 sur 100 ».
 - Les séparations en quatre quarts sont sur tous les anneaux de l'appli, quelle que soit leur taille : listes, fiche de l'offre, panneau Compatibilité, en-tête de Préparer, Relance. Couleur du fond derrière l'anneau (blanc en clair, fond de la carte en sombre).
 
 ## 2. Cartes de candidatures envoyées
@@ -36,7 +35,7 @@ Les menus déroulants de l'en-tête (Compte, Notifications) et les listes de ré
 
 ## 5. Système
 
-- Règle 1 (score) : sans libellé en liste, séparations blanches, marge égale.
+- Règle 1 (score) : sans libellé en liste, marge égale (affichage : section 1).
 - Règle 2 : l'objectif ORP est une barre, jamais un cercle (le « cercle liquide » est retiré).
 - Bouton compact : 44 px au minimum.
 
@@ -67,7 +66,7 @@ Les deux
 
 ## 8. Candidatures sur ordinateur : le détail en cartes (Offres et Envoyées)
 
-Le détail à droite n'est plus une grande carte blanche avec des colonnes et des traits : c'est une colonne de cartes empilées, 16 px entre elles, fond de page entre les cartes. Plus de trait vertical entre la liste et le détail, plus de trait bleu de liaison, plus de texte hors carte. Chaque carte a un seul rôle : titre, état, action, informations.
+Pour Offres et Envoyées, le détail à droite suit la section 11, qui remplace cette section ; Rendez-vous suit la section 14. Reste valable : le détail est une colonne de cartes, chaque carte a un seul rôle (titre, état, action, informations), et les cartes ci-dessous.
 
 Envoyées (planches CandidaturesOrdinateurB onglet Envoyées, CandidaturesOrdinateurStatut, RelanceOrdinateurV2)
 1. Carte titre : logo, poste, entreprise · lieu, ligne de statut (« Sans réponse · 57 jours », « Déclarée à l'ORP »), menu ⋯.
@@ -101,11 +100,11 @@ Les lignes à étiquette (étiquette grise 13 px au-dessus d'une valeur 15/700, 
 
 Remplace la partie « détail à droite » de la section 8 pour Offres et Envoyées. Planches : CandidaturesOrdinateurB et BSombre (onglets Offres et Envoyées), Statut, Ajouter, Spontanée. Captures : CandidaturesOrdinateurB(.png, --envoyees.png), BSombre, Liaison-fleche-encoche-zoom.png.
 
-Jetons à créer : trait de liaison (clair #D5D1C7, sombre #4E473E) et fond de carte sélectionnée dans une liste reliée à un détail (clair #EEF1FC, sombre #232B45). Ne pas changer la sélection ailleurs.
+Jetons `--linked-line` (trait de liaison, clair #D5D1C7, sombre #4E473E) et `--linked-selected-bg` (fond de carte sélectionnée dans une liste reliée à un détail, clair #EEF1FC, sombre #232B45). Ne pas changer la sélection ailleurs.
 
 Règle de mise en page : liste + détail = zone de détail ouverte reliée par une flèche ; page seule = cartes empilées (inchangé ailleurs).
 
-Liste (colonne de gauche, 532 px)
+Liste (colonne de gauche ; largeurs exactes du rail et des cartes : `docs/regles-ecrans.md` §3)
 - Cartes non sélectionnées : 480 px de large, 52 px d'écart avec la zone de détail. Le champ de filtre, « Plus de filtres » et la carte Objectif ORP s'alignent sur ce bord.
 - Carte sélectionnée : s'allonge de 28 px vers la droite (margin-right -28 px), fond #EEF1FC (sombre #232B45), contour 2 px #2445C2 (sombre #7D95FF), plus d'ombre.
 - Flèche : SVG 22 × 44 px soudé au contour de la carte, centré verticalement, pointe arrondie. Trait 2 px de la couleur du contour, remplissage du fond de la carte (tracé exact dans les planches, attribut data-arrow).
@@ -158,7 +157,7 @@ Règle générale
 
 Nouvelles planches (clair et sombre)
 - Premier passage, Offres, aucune alerte : CandidaturesOrdinateurVide, CandidaturesVide. Titre « Pas encore d'offre », pastille « Offres collectées chaque jour », boutons « Créer mes alertes » (principal) et « Ajouter une offre », lien « Faire une candidature spontanée ». L'en-tête affiche « Aucune recherche suivie ».
-- Premier passage, Offres, alertes créées mais rien de collecté : CandidaturesOrdinateurVideAlertes, CandidaturesVideAlertes. Titre « Tes alertes sont prêtes », pastille « Première collecte ce soir vers 18 h » (heure réelle de la prochaine collecte), boutons « Ajouter une offre » (principal) et « Voir mes alertes ». Le bouton « Créer mes alertes » ne doit jamais s'afficher si des recherches sont suivies (incohérence vue en production : « 4 recherches suivies » + « Créer mes alertes »).
+- Premier passage, Offres, alertes créées mais rien de collecté : CandidaturesOrdinateurVideAlertes, CandidaturesVideAlertes ; textes et boutons : `docs/regles-ecrans.md` §3 (planche du 2.12). Le bouton « Créer mes alertes » ne doit jamais s'afficher si des recherches sont suivies (incohérence vue en production : « 4 recherches suivies » + « Créer mes alertes »).
 - Envoyées sans candidature : EnvoyeesOrdinateurVide, EnvoyeesVide. Titre « Pas encore de candidature envoyée », pastille « Objectif ORP de novembre : 10 candidatures » (mois et objectif réels), bouton « Voir les offres à préparer ».
 - Rendez-vous sans rendez-vous : RendezVousOrdinateurVide, RendezVousVide. Titre « Aucun rendez-vous », pastille « jobA1 prépare ta feuille la veille », bouton « Ajouter un rendez-vous ».
 
@@ -181,14 +180,7 @@ Planches : CandidaturesOrdinateurB et BSombre (onglet Rendez-vous), Statut, Ajou
 
 ## 15. Saisie du code jobup (étape Alertes)
 
-Planches : OnboardingOrdinateurAlerteCode, …CodeRecu, …CodeExpire (et Sombre), OnboardingAlerteCode, …CodeRecu, …CodeExpire (et Sombre) ; AlertesOrdinateurSite (panneau « Alerte jobup » de Mes alertes, état code reçu).
-- Adresse au format sous-adressage : alertes+<nom>-<code>@joba1.ch (exemple alertes+kevin-0mwdr89t@joba1.ch). Téléphone : l'adresse passe à la ligne (overflow-wrap: anywhere), jamais tronquée.
-- Nouvelle étape 3 « Recopie le code de jobup », l'ancienne 3 devient 4 « Termine l'alerte sur jobup, puis reviens ici ».
-- Attente : cadre pointillé 56 px, roue de chargement, « En attente du code de jobup… ». Le cadre a role="status" aria-live="polite" : l'arrivée du code est annoncée.
-- Reçu : cadre plein, contour bleu 1,5 px, code 26/800 espacé (letter-spacing .14em, chiffres tabulaires), bouton « Copier » ; pastille verte « Reçu à 14 h 02 · valable 10 minutes » (heure réelle, durée réelle de jobup).
-- Expiré : cadre orange clair (#FDEDE3, texte #8A4A16 ; sombre #3A2A1E / #F2A766), « Code expiré », lien « Renvoyer » (aria-label « Renvoyer le code depuis jobup ») qui rouvre jobup. Le nouveau code remplace l'ancien dès réception.
-- Ordinateur : texte d'aide sous le titre de l'étape 3. Téléphone : pas de texte d'aide (place), l'étape 4 se lit en défilant.
-- La phrase d'explication sous le grand titre de l'étape est supprimée (ordinateur et téléphone), règle du texte flottant.
+Remplacé par l'alerte en pile (paquet alerte-pile du 2.12) et l'adresse `nom-code@joba1.ch` : `docs/regles-ecrans.md` §11.
 
 ## 16. Candidatures téléphone : bouton Ajouter
 
