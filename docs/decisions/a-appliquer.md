@@ -2,6 +2,15 @@
 
 Les décisions de Kevin prises mais pas encore appliquées dans le code, une ligne chacune : date, écran, décision, ce qu'on attend (décision du 9.12). La PR qui applique une ligne la retire, écrit sa règle dans le document de règles concerné (CLAUDE.md, docs/regles-ecrans.md, docs/regles-ui-ergonomie.md, docs/regles-securite-donnees.md) et range le détail dans docs/decisions/archive/. Rien d'interface ne s'applique avant la fin de D0b (gel du 9.12).
 
+- 2026-12-09 · Bilan › Résultats, téléphone et ordinateur · Refaire le téléphone d'après la planche, les blocs en plus de l'app sous « Le carnet » ; l'ordinateur suit l'onglet Résultats de BilanOrdinateur (ne pas demander de planche) (Q1).
+- 2026-12-09 · Fiche ORP, téléphone et ordinateur · Casse normale sur les deux formats, pas de capitales ; noms d'entreprise selon la règle d'affichage du 9.12 (Q2).
+- 2026-12-09 · Mon profil · Refaire d'après les planches, les blocs de l'app gardés sous « Mon parcours » (Q3).
+- 2026-12-09 · Objectif du mois · Construire la feuille dessinée et garder la page « Objectif ORP et sites » (Q4).
+- 2026-12-09 · Réglages · Une seule page Réglages ; Connexions : Get'emAll seulement (ni Gmail ni Canva) ; la section « Extension du navigateur » reste sur cette page (Q6).
+- 2026-12-09 · CV illisible, téléphone · Suivre la planche du 2.12 (Q7).
+- 2026-12-09 · Lecture du CV, ordinateur · Barre seule, comme la planche du 2.12 (Q8).
+- 2026-12-09 · Panneau de l'Assistant, ordinateur · Suivre la planche : bulle et pastilles d'action (Q9).
+- 2026-12-09 · Administration › Suivi · Garder les vrais noms des étapes de l'app ; la planche a tort (Q10).
 - 2026-12-09 · Trier, téléphone et ordinateur · Tri du jour : toujours 3 offres, même en retard ORP (remplace « jusqu'à 5 » de docs/124 §D) ; le serveur fixe la liste du jour à la première ouverture, jour de minuit à minuit heure de Zurich (migration acceptée), les deux appareils lisent la même liste ; une offre retirée ou expirée sort sans remplacement ; le téléphone garde les offres « Top du jour » dans le tri. Tests : même liste sur les deux appareils, rechargement, changement de jour, offre expirée → tri à 2. Annonce en 5 lignes dans la PR (accord donné). Fil « Limiter le tri du jour à 3 offres ».
 - 2026-12-09 · Toutes les listes et fiches · Noms d'entreprise tout en capitales : affichage seul en casse titre (« INFOMANIAK NETWORK SA » → « Infomaniak Network SA », « LA POSTE » → « La Poste ») ; restent en capitales SA, AG, Sàrl, Sagl, GmbH, SNC, Ltd, Inc, « & Cie » et un nom d'un seul mot de 4 lettres ou moins (UBS, CERN, CICR) ; un nom qui a déjà des minuscules ne change pas (« kDrive ») ; les données enregistrées restent telles quelles.
 - 2026-12-09 · Fiche d'une offre provisoire (Indeed) · Correction prête sur la branche claude/project-thread-msfyl0-offre-provisoire : 5 écarts, 2 questions à Kevin, et le risque qu'un logo noir sans fond disparaisse en mode sombre. Fil « Rendre la fiche offre Indeed conforme ».

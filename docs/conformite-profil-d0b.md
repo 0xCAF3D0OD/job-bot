@@ -57,7 +57,7 @@ Total : 12 conformes (dont 8 sur une planche remplacée), 10 avec écarts mineur
 **À refaire, en résumé**
 - **Mon profil**, téléphone et ordinateur : la planche a une carte CV d'une ligne, une carte « À faire » pour faire lire le CV, des puces de compétences, « Ce que je cherche » avec Postes, Lieux, Taux et contrat, Langues, Suivi ORP, et (ordinateur) un bouton « Changer d'image ». L'app a une jauge « Profil · 2 sur 5 », un grand encart pêche dans la carte CV, des groupes « Compétences trouvées », pas de Postes, d'autres critères (Télétravail, Types d'offres exclus), et des blocs absents des planches : « Effet des critères », « Écartées surtout pour », « Mon parcours ». Question 3.
 - **Objectif du mois** : la planche ouvre une feuille (téléphone) ou un panneau (ordinateur) avec − 10 + ; l'app envoie vers la page « Objectif ORP et sites » des Réglages. C'est un parcours, pas un style : question 4.
-- **Réglages** : liste des notifications (question 5) et place des connexions et de l'extension (question 6). Sur ordinateur, les lignes sont aussi plus basses que sur la planche (≈ 45 px au lieu de 60).
+- **Réglages** : liste des notifications (question 5, réglée le 9.12 : planches corrigées) et place des connexions et de l'extension (question 6). Sur ordinateur, les lignes sont aussi plus basses que sur la planche (≈ 45 px au lieu de 60).
 
 **Planches remplacées, à marquer dans maquette-map.md** : les huit états de l'e-mail du paquet confirmation-adresse et acces-coordonnees (n° 10 à 13, 27 à 30) dessinent la pastille « Repris de ton CV » et une ligne « icône + phrase » sous le champ. Le paquet etats-email-v2 du même jour les remplace (règle des messages : état ou action dans le champ, encart doux, encart orange, toast). L'app suit la v2 ; ces planches ne sont plus à comparer.
 
@@ -72,7 +72,7 @@ Total : 12 conformes (dont 8 sur une planche remplacée), 10 avec écarts mineur
 |---|---|---|---|---|---|
 | 3 | Mon profil, téléphone et ordinateur | ProfilTel, ProfilOrdinateur, ProfilOrdinateurCV (18.11) et ProfilTelOrp, ProfilOrdinateurOrp (2.12) : carte CV d'une ligne, carte « À faire », puces de compétences, Postes, Taux et contrat | L'app : jauge « Profil · 2 sur 5 », encart pêche du CV non lu, « Compétences trouvées », Télétravail et Types d'offres exclus, « Effet des critères », « Écartées surtout pour », « Mon parcours » | Les planches du 2.12 gardent la structure du 18.11 ; les blocs de l'app sont des fonctions de main absentes de toutes les planches. | Refaire la page d'après les planches, et garder sous « Mon parcours » les blocs de l'app absents des planches jusqu'à ce que tu dises lesquels retirer. |
 | 4 | Objectif du mois | ProfilTelObjectif, ProfilTelObjectifMax, ProfilOrdinateurObjectif (18.11) : feuille ou panneau − 10 +, maximum 99, « S'applique dès novembre » | L'app : la ligne Suivi ORP mène à la page « Objectif ORP et sites » (objectif, date limite, sites suivis) | Changement de parcours (nouvelle feuille, enregistrement depuis le profil). | Faire la feuille et le panneau de la planche, en gardant la page « Objectif ORP et sites » des Réglages pour la date limite et les sites. |
-| 5 | Réglages, notifications | Reglages (18.11), ReglagesOrdinateur (2.12) et docs/design/regles.md : 4 interrupteurs dont « E-mail en plus des notifications (Résumé du lundi) », puis « Notification de test » | L'app : 3 interrupteurs, puis « Recevoir sur mon téléphone » (ntfy) ; « Notification de test » seulement une fois relié | Aucun résumé par e-mail n'existe dans le code ; la règle dit aussi « pas de réglage pour un envoi qui n'existe pas ». | Garder l'app (pas d'interrupteur e-mail tant que le résumé n'existe pas) et faire corriger la planche et la règle ; « M'avertir dès » en 2e ligne partout, comme la planche du 2.12. |
+| 5 | Réglages, notifications | Réglée le 9.12 : la ligne « E-mail en plus des notifications » est retirée des 14 planches Réglages (docs/maquette/2026-12-02/LISEZMOI_REGLAGES_0912.md) et de docs/design/regles.md ; l'app ne change pas. | | | |
 | 6 | Réglages, connexions et extension | Reglages, ReglagesConnexions (18.11), ReglagesOrdinateurComplet (18.11) : sections « Connexions » (Gmail, Canva, Get'emAll) et « Extension du navigateur » (navigateurs reliés, « Tout retirer ») dans la page Réglages | L'app : page à part « Connexions » sur téléphone ; sur ordinateur une section Connexions avec l'extension ; Gmail et Canva n'existent pas | La planche ajoute deux connexions sans fonction et met tout sur une seule page. | Une seule page Réglages comme la planche, sections Connexions (Get'emAll seul) puis Extension du navigateur ; ne pas dessiner Gmail et Canva tant qu'ils n'existent pas. |
 
 ## Compte et Profil du téléphone
@@ -130,7 +130,7 @@ Total : 12 conformes (dont 8 sur une planche remplacée), 10 avec écarts mineur
 
 ### 14. Réglages (390) · à refaire
 ![Réglages](maquette/2026-12-09/conformite/d0b-profil/reglages.png)
-- Notifications : pas d'« E-mail en plus » ni de « Notification de test » ; carte ntfy à la place ; « M'avertir dès » en 2e ligne ; texte « Quand une offre te correspond, selon le seuil ci-dessous » (planche : « Quand une offre atteint le niveau choisi »). Question 5.
+- Notifications : pas de « Notification de test » (l'« E-mail en plus » est retiré des planches le 9.12, question 5 réglée) ; carte ntfy à la place ; « M'avertir dès » en 2e ligne ; texte « Quand une offre te correspond, selon le seuil ci-dessous » (planche : « Quand une offre atteint le niveau choisi »).
 - Pas de sections « Extension du navigateur » ni « Connexions » sur la page (question 6) ; sections « Recherche », « Données personnelles » et « Connexion » en plus (fonctions de main).
 
 ### 15. Langue de jobA1 (390) · conforme
@@ -194,7 +194,7 @@ Total : 12 conformes (dont 8 sur une planche remplacée), 10 avec écarts mineur
 
 ### 31. Réglages (1440) · à refaire
 ![Réglages](maquette/2026-12-09/conformite/d0b-profil/reglages-ordi.png)
-- Ligne ntfy à la place de « E-mail en plus » et « Notification de test » (question 5) ; lignes ≈ 45 px au lieu de 60. Sélecteur Clair / Sombre / Auto conforme.
+- Ligne ntfy à la place de « Notification de test » (« E-mail en plus » retiré des planches le 9.12) ; lignes ≈ 45 px au lieu de 60. Sélecteur Clair / Sombre / Auto conforme.
 
 ### 32. Réglages, page entière (1440) · à refaire
 ![Réglages, page entière](maquette/2026-12-09/conformite/d0b-profil/reglages-ordi-complet.png)
