@@ -289,6 +289,8 @@ const tags = computed(() => {
     ...(received ? [{ test: "received", text: /^\d/.test(received) ? `Reçue ${dateInSentence(o.first_seen_at)}` : `Reçue ${received}` }] : []),
   ];
 });
+// Offre provisoire sur téléphone (planche OffreProvisoire, paquet score sobre du 1.12) : l'en-tête n'a que la date.
+const headTags = computed(() => (sub.value && provisional.value ? tags.value.filter((t) => t.test === "received") : tags.value));
 // La date de réception sur la ligne de l'entreprise (téléphone) : « reçue hier », « reçue le 12 nov. ».
 const receivedLine = computed(() => {
   const at = props.offer.first_seen_at;
@@ -1243,7 +1245,7 @@ watch(
         >
           <span class="visually-hidden">Entreprise : </span>{{ offer.company ?? "Entreprise non indiquée"
           }} · <span class="visually-hidden">Lieu : </span>{{ (sub ? cityOnly(offer.location) : frenchName(offer.location)) || "Lieu non précisé"
-          }}<template v-if="sub && receivedLine">
+          }}<template v-if="sub && receivedLine && !provisional">
             · {{ receivedLine }}
           </template>
         </p>
@@ -1269,9 +1271,9 @@ watch(
         </RouterLink>
       </div>
       <!-- Téléphone (planche Offre du 18.11) : Taux, Contrat et Télétravail en grille ; la date passe sur la ligne de
-           l’entreprise. -->
+           l’entreprise. Offre provisoire (planche OffreProvisoire du 1.12) : pas de grille, la seule pastille « Reçue le … ». -->
       <dl
-        v-if="sub"
+        v-if="sub && !provisional"
         class="offer-grid"
         data-test="offer-grid"
       >
@@ -1290,7 +1292,7 @@ watch(
         data-test="offer-tags"
       >
         <li
-          v-for="tag in tags"
+          v-for="tag in headTags"
           :key="tag.test"
           :data-test="`tag-${tag.test}`"
         >
@@ -2168,6 +2170,8 @@ watch(
   .offer-blocks > .detail-offer > :not(.detail-head, .detail-title) { grid-column: 1 / -1; }
   .offer-blocks .detail-head { display: contents; }
   .offer-blocks .detail-top-actions { display: none; }
+  /* Un vrai logo : sans cadre ni fond (décision de Kevin du 4.12, point 4). */
+  .offer-blocks .detail-head > .logo.large.image { padding: 0; background: none; border: 0; }
   .offer-blocks .detail-head > .logo.large { width: var(--ob-56); height: var(--ob-56); border-radius: var(--radius-sm); }
   .offer-blocks .detail-title { gap: 0; }
   .offer-blocks .detail-title h2 { font-size: var(--font-section); line-height: var(--ob-28); font-weight: var(--weight-heavy); letter-spacing: 0; }
@@ -2202,6 +2206,8 @@ watch(
   .offer-provisional .match-lines { margin-top: var(--ob-gap); font-size: var(--font-label); line-height: var(--space-5); }
   .offer-provisional .compat-open { width: 100%; margin: var(--ob-gap) 0 calc(-1 * var(--ob-gap)); padding: 0; }
   .offer-provisional .compat-open > .icon { width: var(--space-5); height: var(--space-5); }
+  /* « Extrait de l'alerte » sous « Le poste » : 15/700 foncé, sans capitales (planche OffreProvisoire du 1.12). */
+  .offer-provisional .post-by { margin-top: var(--space-2); font-size: var(--font-label); letter-spacing: 0; text-transform: none; color: var(--text); }
   .offer-provisional .offer-company-cap { font-size: var(--font-body); font-weight: var(--weight-bold); letter-spacing: 0; text-transform: none; color: var(--text); }
   /* Lecture de l'annonce complète (prompt du 10 novembre, PR 13 ; OffreProvisoire) : tout reste DANS la carte, au
      retrait du contenu, jamais en pleine largeur. La ligne « jobA1 lit l'annonce complète… » 16 px sous le verdict ; le
