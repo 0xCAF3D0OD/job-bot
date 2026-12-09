@@ -18,7 +18,7 @@ Sans ligne `État`, la version est « livrée ».
 
 Le numéro suit l'ordre des fusions : à chaque assemblage, `scripts/changelog.py` donne à chaque fragment le numéro
 qui suit le dernier `X.Y.Z.md`, dans l'ordre où main a reçu les fragments (l'historique de git). Rien n'est renommé
-et `CHANGELOG.md` n'est pas dans git (décision de Kevin du 8.12, `docs/decisions/2026-12-08-assemblage-hors-main.md`) :
+et `CHANGELOG.md` n'est pas dans git (décision de Kevin du 8.12, `docs/decisions/archive/2026-12-08-assemblage-hors-main.md`) :
 il est assemblé par `make changelog`, par les images du serveur, et sur la branche « assemblage ». Deux PR ne prennent
 donc jamais le même numéro, et aucune ne touche un fichier partagé.
 

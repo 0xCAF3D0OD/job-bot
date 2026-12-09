@@ -367,7 +367,7 @@ Sources lues : `CLAUDE.md`, `docs/regles-ui-ergonomie.md` (370 lignes), `docs/de
 | regles-ui §6 : « Voile de chargement : au moins 1,2 s » | regles-ui §4 « Chargement » (Kevin 30.11) : blocs gris **tout de suite**, à la taille finale | Retirer la durée minimale, ou dire où elle vaut encore |
 | regles-ui §4 « Feuille du bas » : filtres appliqués par « Afficher N offres » | Mémoire (17.11) : « Filtres : toute fermeture applique » | Dire si le bouton reste et ce que fait la croix |
 | regles-ui §4 « Initiales d'entreprise » : jamais l'orange, fond accent / menthe / ciel | L'app : tuiles orange, noires (`style.css:3938-3940`) ; planches : tuile beige (conformite.md, écart commun 4) | Trois versions de la même règle : choisir celle de la planche |
-| Décision du 1.12 « score sobre » (`docs/decisions/2026-12-01-1515-score-sobre.md`, point 4) : initiales sans logo en texte gris (#596070, 17 px, 800), sans fond, téléphone et ordinateur | Validation de l'audit (3.12, ci-dessous) : initiales en tuile beige partout | Relevée le 4.12, à trancher avant F1 et E4 : texte gris sans fond, ou tuile beige |
+| Décision du 1.12 « score sobre » (`docs/decisions/archive/2026-12-01-1515-score-sobre.md`, point 4) : initiales sans logo en texte gris (#596070, 17 px, 800), sans fond, téléphone et ordinateur | Validation de l'audit (3.12, ci-dessous) : initiales en tuile beige partout | Relevée le 4.12, à trancher avant F1 et E4 : texte gris sans fond, ou tuile beige |
 | CLAUDE.md « Écran qui a sa planche : refaire le visuel à partir de zéro » (14.11, point 4) | Ta consigne de ce chantier : aucun changement d'interface pendant le nettoyage | Pas un vrai conflit : le nettoyage ne refait aucun écran. À préciser dans les conventions finales |
 
 ### Doublons
@@ -1238,7 +1238,7 @@ Ordre fixé par Kevin le 4.12 (une PR par lot, depuis main, une fusion à la foi
 - [x] Sécurité des bibliothèques (ajouté par Kevin le 7.12) : vite 8.3.8 (#1081), bibliothèques du serveur (#1082)
 - [x] E5 : texte de 18 à 24 px non gras sous 4,5:1 (ajouté le 7.12) (#1083)
 - [x] E6 : focus derrière le panneau Compte, 2.4.11 (ajouté le 7.12) (#1084)
-- [x] 10+ : pas de chantier (Kevin, 8.12, docs/decisions/2026-12-08-1539-fin-audit.md) ; rangement au fil de l'eau, règle de CLAUDE.md §6 (#1100)
+- [x] 10+ : pas de chantier (Kevin, 8.12, docs/decisions/archive/2026-12-08-1539-fin-audit.md) ; rangement au fil de l'eau, règle de CLAUDE.md §6 (#1100)
 
 Les cases se cochent dans une PR « docs: avancement de l'audit » ouverte après chaque série de fusions, jamais dans les PR de lot (décision de Kevin du 3.12, 17 h 32 : deux PR ouvertes ne modifient pas le même fichier).
 

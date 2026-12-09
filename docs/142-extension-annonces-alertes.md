@@ -112,8 +112,8 @@ maquette).
 ## 4 bis. L'alerte jobup suivie (section 42 de la maquette, 16.11.2026)
 
 Planches ExtAlerte, ExtAlerteCodeAttente, ExtAlerteCodeColle, ExtAlerteTerminee, ExtAlerteCodeSecours (et Sombre) ;
-règles de Kevin dans `docs/decisions/2026-11-16-2125-extension-alerte-jobup.md`, contrat avec la page jobA1 dans
-`docs/decisions/2026-11-16-2130-extension-contrat-page.md`. jobup seulement : jobs.ch et LinkedIn gardent le §4.
+règles de Kevin dans `docs/decisions/archive/2026-11-16-2125-extension-alerte-jobup.md`, contrat avec la page jobA1 dans
+`docs/decisions/archive/2026-11-16-2130-extension-contrat-page.md`. jobup seulement : jobs.ch et LinkedIn gardent le §4.
 
 - **La fenêtre** (`popup.js`, état `alerte-jobup`) : la liste en 4 étapes de jobA1 (Formulaire rempli ; Clique sur
   « Créer l'alerte » sur jobup ; Code de confirmation ; Valide le code sur jobup). Le résumé de la recherche est lu

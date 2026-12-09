@@ -1,8 +1,10 @@
 """Les décisions de Kevin, un fichier par décision, assemblées dans docs/mobile/DECISIONS.md.
 
-Chaque PR qui note une décision dépose un fichier `docs/decisions/AAAA-MM-JJ-sujet.md`, ou
-`docs/decisions/AAAA-MM-JJ-HHMM-sujet.md` quand l'heure est connue (sujet en minuscules, chiffres et
-tirets). Sa première ligne est un titre `## …`, la suite est le texte de la décision.
+Une décision appliquée devient une ligne du document de règles concerné, et son fichier va dans
+`docs/decisions/archive/AAAA-MM-JJ-sujet.md`, ou `…/AAAA-MM-JJ-HHMM-sujet.md` quand l'heure est connue
+(sujet en minuscules, chiffres et tirets ; décision de Kevin du 9.12). Sa première ligne est un titre
+`## …`, la suite est le texte de la décision. Les décisions pas encore appliquées sont des lignes de
+`docs/decisions/a-appliquer.md`, que ce script ne lit pas.
 `docs/mobile/DECISIONS.md`, trié par date puis par heure, est assemblé hors de git (décision de Kevin
 du 8.12 : aucune action ne pousse sur main) : `make decisions` en local, et la branche « assemblage »,
 tenue à jour par .github/workflows/assemblage.yml. Deux PR ne touchent jamais le même fichier.
@@ -20,6 +22,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FOLDER = ROOT / "docs" / "decisions"
+# Fichiers de docs/decisions/ qui ne sont pas des décisions.
+SKIPPED = {"README.md", "a-appliquer.md"}
 TARGET = ROOT / "docs" / "mobile" / "DECISIONS.md"
 NAME = re.compile(r"^(\d{4})-(\d{2})-(\d{2})(?:-(\d{2})(\d{2}))?-([a-z0-9][a-z0-9-]*)\.md$")
 
@@ -27,9 +31,9 @@ HEADER = """# Décisions données après la maquette du 13 novembre
 
 Une décision de Kevin donnée dans la conversation après le 13 novembre passe avant le paquet (LISEZMOI §2, CLAUDE.md).
 
-**Ce fichier est assemblé : ne le modifie pas.** Une décision se note dans son propre fichier,
-`docs/decisions/AAAA-MM-JJ-HHMM-sujet.md` (l'heure est facultative), qui commence par un titre `## …`
-(docs/decisions/README.md). `scripts/decisions.py` assemble ce fichier hors de git (`make decisions`,
+**Ce fichier est assemblé : ne le modifie pas.** C'est l'historique : pour travailler, on lit CLAUDE.md et
+les règles qu'il cite. Une décision appliquée a son fichier dans `docs/decisions/archive/` (l'heure est
+facultative dans le nom), qui commence par un titre `## …` (docs/decisions/README.md). `scripts/decisions.py` assemble ce fichier hors de git (`make decisions`,
 branche « assemblage »), trié par date puis par heure, la plus récente en bas.
 """
 
@@ -58,8 +62,17 @@ def entry(path: Path) -> str:
     return text
 
 
+def candidates(folder: Path) -> list[Path]:
+    """Les fichiers de décision : ceux de docs/decisions/archive/, et ceux posés à côté du README."""
+    paths = [p for p in folder.iterdir() if p.is_file() and p.name not in SKIPPED]
+    archive = folder / "archive"
+    if archive.is_dir():
+        paths += [p for p in archive.iterdir() if p.is_file() and p.name not in SKIPPED]
+    return paths
+
+
 def files(folder: Path = FOLDER) -> list[Path]:
-    return sorted((p for p in folder.iterdir() if p.suffix == ".md" and p.name != "README.md"), key=key)
+    return sorted((p for p in candidates(folder) if p.suffix == ".md"), key=key)
 
 
 def assemble(folder: Path = FOLDER) -> str:
@@ -68,9 +81,7 @@ def assemble(folder: Path = FOLDER) -> str:
 
 def check(folder: Path = FOLDER) -> list[str]:
     errors = []
-    for path in folder.iterdir():
-        if path.name == "README.md":
-            continue
+    for path in candidates(folder):
         try:
             key(path)
             entry(path)

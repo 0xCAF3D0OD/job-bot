@@ -27,7 +27,7 @@ Les cinq écarts communs du téléphone notés le 18.11 sont réglés, sauf le d
 1. Pastille sur le disque Candidatures : retirée.
 2. Icône Bilan : la planche récente dessine la même flèche ↗ que l'app.
 3. Encoche de la barre du bas : le fond est plein autour du disque, comme la planche.
-4. Logo d'initiales : tuile beige, comme la planche (décision du 4.12, docs/decisions/2026-12-04-initiales-tuile-beige.md).
+4. Logo d'initiales : tuile beige, comme la planche (décision du 4.12, docs/decisions/archive/2026-12-04-initiales-tuile-beige.md).
 5. **Pastille de l'onglet Rendez-vous** (orange « 1 ») : toujours absente. Tous les rendez-vous passés de la démo ont déjà leur compte rendu, donc rien n'est « à noter ». État à ajouter à la démo pour la vérifier (même cause que l'absence de la section « À noter » en 11 et 21).
 
 Nouveaux écarts communs :
@@ -281,7 +281,7 @@ Total : 0 conformes, 2 avec écarts mineurs, 0 à refaire. (18.11 : 0, 2 et 0.)
 
 ### 34. Accueil · écarts mineurs
 ![Accueil](maquette/2026-12-07/conformite/accueil/tel-accueil.png)
-- Titre « 2 candidatures à envoyer. » (Figtree et manuscrit) et « Relancer » dans « À faire » : écarts validés le 18.11 (docs/decisions/2026-11-18-0844-accueil-telephone.md).
+- Titre « 2 candidatures à envoyer. » (Figtree et manuscrit) et « Relancer » dans « À faire » : écarts validés le 18.11 (docs/decisions/archive/2026-11-18-0844-accueil-telephone.md).
 - La démo n'a pas de justificatif en retard (état à ajouter).
 - Rien de nouveau.
 

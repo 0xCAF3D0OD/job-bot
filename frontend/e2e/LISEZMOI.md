@@ -1,6 +1,6 @@
 # Test d'affichage
 
-Ce test fait échouer la CI quand un écran change sans le vouloir, ou quand il montre un défaut d'affichage. Il vient de la décision de Kevin du 18.11.2026, 9 h 25, point 3 (`docs/decisions/2026-11-18-0925-controle-visuel-pr.md`).
+Ce test fait échouer la CI quand un écran change sans le vouloir, ou quand il montre un défaut d'affichage. Il vient de la décision de Kevin du 18.11.2026, 9 h 25, point 3 (`docs/decisions/archive/2026-11-18-0925-controle-visuel-pr.md`).
 
 ## Ce qu'il vérifie
 

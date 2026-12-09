@@ -119,7 +119,7 @@ Ton essai du 2026-10-21 avec le compte « amy » : le code de jobup, envoyé à 
 
 ## Décembre 2026 — L'adresse sans « + » (décision de Kevin du 2.12)
 
-Indeed retire le « + » : `alertes+nom-code@joba1.ch` devient `alertes@joba1.ch`, son code n'arrive chez personne. Retour au format `nom-code@joba1.ch` (`JOBBOT_ALERT_DOMAIN=joba1.ch`), avec un catch-all Infomaniak vers `alertes@` (Service Mail, pas Starter). Les adresses `alertes+…` déjà données restent acceptées. Tout e-mail sans code connu est retiré de la boîte des invités à la collecte ; seul un compteur par jour reste. Voir `docs/decisions/2026-12-02-1155-adresse-sans-plus.md`.
+Indeed retire le « + » : `alertes+nom-code@joba1.ch` devient `alertes@joba1.ch`, son code n'arrive chez personne. Retour au format `nom-code@joba1.ch` (`JOBBOT_ALERT_DOMAIN=joba1.ch`), avec un catch-all Infomaniak vers `alertes@` (Service Mail, pas Starter). Les adresses `alertes+…` déjà données restent acceptées. Tout e-mail sans code connu est retiré de la boîte des invités à la collecte ; seul un compteur par jour reste. Voir `docs/decisions/archive/2026-12-02-1155-adresse-sans-plus.md`.
 
 ## 0.82.4 — La recherche publique de jobup coupée
 

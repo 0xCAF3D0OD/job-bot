@@ -1,0 +1,198 @@
+# Règles des écrans
+
+Les décisions de Kevin déjà appliquées dans le code, réécrites en une ligne chacune, rangées par écran (décision du 9.12 : « ne pas les empiler »). CLAUDE.md cite ce document : on n'a jamais besoin de lire docs/decisions/ pour travailler. La date entre parenthèses renvoie au fichier d'origine, dans docs/decisions/archive/, qui sert seulement d'historique. Une décision pas encore appliquée est une ligne de docs/decisions/a-appliquer.md.
+
+Quand une nouvelle décision est appliquée, sa règle remplace ici la ligne qu'elle change (on réécrit, on ne complète pas), et son fichier part dans l'archive dans la même PR.
+
+Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règles générales d'ergonomie : docs/regles-ui-ergonomie.md. Données des utilisateurs : docs/regles-securite-donnees.md.
+
+## 1. Identité, style et composants communs
+
+- Seuil unique à 820 px : téléphone jusqu'à 820 px, ordinateur au-delà ; entre 821 et 1327 px les conteneurs de 1280 et 880 px prennent `max-width` (2.11, 8.11).
+- Téléphone : 5 onglets (Accueil, Candidatures, Bilan, Assistant, Compte) ; l'ordinateur garde ses entrées. L'onglet s'appelle « Bilan » partout, jamais « Progresser » ; l'accueil s'appelle « Accueil » sur téléphone, adresse `/aujourdhui` (2.11, 8.11).
+- En-tête du téléphone : sur l'Accueil le logo et la cloche ; sur une page d'onglet le logo et le titre à 30 px (`--title-tab`) ; sur une sous-page le retour et le titre. Ni loupe ni menu du compte (2.11).
+- Rayons : `--radius-sm` 8, `--radius-card` 18, `--radius-block` 34, `--radius-pill` 999 (2.11, 8.11).
+- Couleurs : traduction des planches par les jetons de docs/mobile/tokens.css, dont `--line-strong`, `--field-border`, `--text-disabled` et les ombres `--shadow-*` (8.11). Le texte #8C8478 des planches ne sert jamais pour du texte : gris secondaire (13.11).
+- L'orange (#B4631F, sombre #F2B98E) est réservé à ce qui demande d'agir ; « À creuser » en orange de note, jamais pour décorer (2.11, 18.11).
+- Une section n'est pas une carte : posée sur `--bg`, séparée par un trait `--line` et 24 px ; une carte (`--surface`, trait 1,5 px `--line-strong`, rayon `--radius-sm`) est cliquable en entier ; une information importante peut être dans une carte (résumé du mois ORP, en-tête et note d'une offre) (9.11).
+- Dans une carte cliquable, jamais de bouton ni de pastille d'action ; une information seule n'a pas de cadre, lignes séparées par `--line-soft` (8.11).
+- Une ligne à flèche est cliquable en entier ; toute liste en carte : carte en `padding: 0 12px`, ligne en `padding: 12px 4px`, flèche › à 16 px (8.11, 9.11, 19.11).
+- Une ligne de liste qui mène ailleurs a une seule hauteur : pas de phrase grise sous le titre, l'aperçu va dans une pastille à droite (5.11).
+- Un trait sur un seul côté reste droit, sans coin arrondi (5.11).
+- Icônes décoratives sans fond, sauf l'icône Assistant de la barre du bas (8.11).
+- Hiérarchie des actions : tout ce qui est cliquable est bleu ; niveau 1 plein, niveau 2 à contour ; au plus un bouton plein visible par écran, hors bouton central de la barre du bas et bouton Envoyer de la zone de saisie (8.11, 18.11).
+- Boutons secondaires à contour gris : jeton `--button-outline` (#C9C5BA, sombre #4E473E) ; `--line-strong` reste pour les champs et séparateurs (15.11).
+- Boutons tonals pâles passés en contour : 1,5 px #2445C2, fond blanc, texte #1A3496 ; sombre #7D95FF, #221E1A, #AEBDFF (18.11).
+- Statut = un mot coloré après le titre (14 px, 700) ; sur ordinateur, dans les listes à traits, le statut reste à droite en texte coloré (8.11).
+- Une pastille neutre posée sur le fond beige prend le fond de pastille de la planche, alignée sur le texte au-dessus (16.11).
+- Champs à recopier : libellé 13 px, valeur 16 px 700, bouton copier de 44 px nommé « Copier <libellé> », annonce « Copié » (8.11).
+- Zone de saisie unique (Composer) pour tout message libre, un seul contour comme l'Assistant ; les champs de formulaire restent des champs (8.11, 30.11).
+- Date et heure : déclencheurs en pilule, sélecteur qui remplace le formulaire (plein écran sur téléphone), icône calendrier (CalendarDate) qui contient la date (8.11, 15.11).
+- Choix exclusifs (Permis, Disponibilité, Préavis, Rôle, Comment…) : `role="radiogroup"` et `role="radio"` avec `aria-checked`, jamais `aria-pressed` (17.11, 18.11).
+- Mode sombre : ce qui est devant est plus clair ; voile derrière les panneaux et feuilles en panneau : noir à 60 % en sombre (8.11, 16.11).
+- Panneaux latéraux non modaux sur ordinateur (cloche, compte, Assistant) : 420 px (Assistant 480 px) ; un clic à l'extérieur ferme (8.11).
+- Figures : une seule par écran : logo transformé (transitions, en-têtes), personnage (moments et écrans pleins, liste fermée de docs/141 §3), mascottes d'humeur (chargement, erreur, notifications) ; personnage 240 px sur ordinateur, 360 px aux premiers pas (6.11, 8.11).
+- Visages d'humeur dans les écrans vides, les erreurs et le chargement (2.11).
+- Note d'une offre : échelle unique 50 / 75 / 85 ; vert (#17734A) dès 75 « Proche », 85 et plus « Très proche », orange de 50 à 74 « À creuser », gris sous 50 « Loin » ; le chiffre est dans la tuile de note (ScoreTile, « score sobre ») et reste la seule couleur forte de la carte (5.11, 17.11, 1.12).
+- Initiales d'entreprise : tuile beige (#F1EEE7, lettres #3D4250 ; sombre #2C2722, #D9D2C7) ; 44 px, coins 12 (téléphone) ou 10 (ordinateur), lettres 15 px 700 ; dans le tri du jour sur téléphone lettres #1B1F2A (sombre #F3EEE6) 17 px 800 ; un vrai logo prend la place de la tuile, sans cadre ni fond (4.12).
+- Une information n'apparaît qu'une fois par carte : pas de pastille « Pas de note » à côté du carré « ? » (le carré garde le nom pour le lecteur d'écran) ; elle reste sur la fiche d'une offre écartée (3.12).
+- Textes : on comprend l'écran en 3 secondes, aucune phrase ne répète le titre ou l'image, un texte absent de la planche est retiré (18.11).
+- Bandeaux « Annuler » : une seule durée pour toute l'app, `UNDO_MS` dans useUndo.ts (6 s) ; sur téléphone le bandeau se pose au-dessus du bouton central (18.11, 19.11).
+- Mouvement : changement de page instantané ; seuls les éléments internes s'animent (`--motion-enter` 320 ms, `--motion-exit` 180 ms, `--motion-stagger` 40 ms, 5 éléments au plus) ; prefers-reduced-motion = fondu de 150 ms ; aucun clic bloqué (5.11, 19.11).
+- Chargement : les blocs gris s'affichent tout de suite, à la taille finale, sans voile minimal ; écrans pleins de chargement seulement quand l'attente bloque déjà l'écran (ChargementCV aux premiers pas, lancement à froid ≤ 1,2 s) ; au-delà de la durée habituelle + 50 %, « Ça prend un peu plus de temps » (17.11, 3.12).
+- Changement d'onglet : la page déjà affichée reste visible jusqu'à l'arrivée de la suivante, jamais de page vide (30.11).
+- Pied de page : sur ordinateur, collé en bas par le gabarit commun (`min-height: 100dvh`) ; sur téléphone, plus de pied de page (15.11, 2.12).
+- Barre du bas d'action du téléphone (`BottomBar`, bottom-bar.css) : la même partout, une ligne, padding 12 px 16 px plus la zone de sécurité ; icône Assistant au trait, disque actif à l'encre (17.11, 19.11, 30.11).
+- Filtres : toute fermeture de la feuille applique (la croix aussi) ; « Afficher N offres » donne le nombre ; un choix ne s'annule pas par le retour du navigateur ; les filtres des Offres restent jusqu'à la fermeture de l'onglet ; pastilles des filtres sur ordinateur à 36 px ; nombre sous un choix 12 px, 500, #596070 ; plus de phrase d'aide sous la note ni le type de note (16.11, 17.11, 18.11, 3.12).
+- Messages : règle des messages du 1.12 (format, place et ton des messages d'erreur et de confirmation), appliquée par l'audit de libellés (1.12).
+
+## 2. Accueil (téléphone) et Aujourd'hui (ordinateur)
+
+- Accueil téléphone d'après AccueilV2 : titre écrit à la main, ordre À faire → ORP → Top du jour → offres à trier, barre « Mois ORP », feuille « Top du jour » ; scène des 4 personnages à la place du rond orange (17.11, 18.11).
+- Une tâche bloquante ou en retard a un rond orange #B4631F sans numéro (18.11).
+- Lignes « À faire » : « Envoyer N candidatures · Lettres et CV déjà prêts » seulement si N ont lettre et CV prêts ; « Préparer M candidatures » pour le reste du rythme ; « Trier N offres · Pas encore vues » compte toutes les non vues ; le titre utilise les mêmes nombres ; sur ordinateur, le bloc « N offres à trier » disparaît à 0 et la numérotation se suit (3.12).
+- Barre ORP : « 10 candidatures d'ici le 5 … » à 0, « Encore N d'ici … » ensuite, état « Objectif atteint » à 0 restante, texte commun `orpLeftLine` (1.12, 8.12).
+- Titre d'un jour de rythme sur ordinateur : une ligne manuscrite sans point final (« 1 candidature à envoyer ») (18.11).
+- Jour de repos : ne bloque jamais une action, change seulement le ton (15.11).
+- Aujourd'hui ordinateur : l'éventail (OfferFan) remplace le livre ; notes de l'éventail sur une ligne avec « … » (15.11, 16.11).
+- Premiers pas d'Aujourd'hui : cinq lignes « N sur 5 », un seul composant de ligne ; croix « Masquer les premiers pas » 44 × 44 px avec bandeau « Annuler » (15.11).
+- Nouveau compte sans offre : carte « Des offres pour toi, en attendant » (Google Emplois) tant qu'aucune offre n'est arrivée (15.11).
+- Carte « Première candidature notée » : ligne « {Entreprise} · {date courte} », ne se ferme jamais seule (17.11).
+- Rappel des justificatifs en haut de l'Accueil : îlot avec les jetons des feuilles en îlot (17.11).
+- Compte changé dans un autre onglet : barre noire persistante « Recharger » / « Se reconnecter », role="alert", jamais avec un autre message (2.12).
+
+## 3. Candidatures › Offres
+
+- Liste téléphone : pas de phrase « n offres à traiter » au-dessus ni de « Il te manque » sur la carte ; pas de compteur au-dessus de la liste sur ordinateur (5.11, 18.11).
+- Pastille de l'onglet Offres : partout, sur tous les onglets de Candidatures, dès qu'une offre n'est pas encore vue ; rien à 0 (8.12).
+- États vides : avec une recherche suivie, « Tes alertes sont prêtes », « Ajouter une offre », « Voir mes alertes » ; alertes créées sans offre = planche CandidaturesVideAlertes, titre « Tes offres arrivent ce soir à 18 h » / « demain à 7 h » / « bientôt », sans heure inventée ; « Collecter maintenant » : « Collecte en cours… », barre noire « Aucune nouvelle offre pour l'instant » ou « La collecte n'a pas abouti » + « Réessayer » (15.11, 2.12).
+- Ordinateur : rien d'ouvert à l'arrivée, la colonne de droite montre la scène « Choisis une offre » (16.11).
+- Liaison carte → détail sur ordinateur : rail de 504 px, cartes de 480, jetons `--linked-line` et `--linked-selected-bg`, gardée même si une planche dessine autrement (15.11, 8.12).
+- Une offre qui change d'état reste à sa place avec sa pastille jusqu'au changement de liste ; « Écarter » la retire tout de suite (17.11, 19.11).
+- Offre renotée hors des filtres : reste ouverte, en tête, avec la pastille de sa nouvelle note (16.11).
+- Offre ajoutée à la main : notée comme les autres, quel que soit son statut (15.11).
+- Offre écartée par les critères et sans note : pas d'anneau, pastille neutre « Écartée » (16.11).
+- Offres sans note : « Pas encore notée » tant que la lecture de l'annonce est prévue ; à l'arrivée du texte la notation reprend (8.12).
+- Doublons : une offre déjà postulée n'encombre plus le fil, sans jamais cacher une vraie nouvelle offre (sûr / probable) (16.11).
+- Ajouter une offre : « Coller » et « Capture ou PDF » dans la barre du champ, téléphone et ordinateur ; une offre déjà là n'est pas recréée : message sous le champ avec icône info et « Annuler » (17.11, 18.11).
+- Agences de placement : détection sans IA (liste connue, phrases « pour notre client »), ligne « Agence de placement » seule sur la fiche, « C'est une agence de placement » dans le menu ⋯, phrase courte de la planche « Client non nommé : demande-le avant d'envoyer, pour ne pas postuler deux fois. » + « Ce n'est pas une agence » (16.11, 8.12).
+- Sélection multiple : lien « Sélectionner » d'après les planches §72q (19.11).
+- Feuille « Actions sur une offre » : les 3 lignes en plus de la planche restent ; « Remettre dans Nouvelles » seulement pour une offre gardée ou écartée (17.11).
+- Filtres Contrat et Distance : Contrat d'abord, Distance depuis le NPA (numéros postaux GeoNames, CC BY 4.0), « Toutes » par défaut et après « Tout effacer » (18.11).
+- Libellés des filtres : « Note minimale » 50 / 75 / 85 et +, « Type de note » Définitives / Provisoires, « Taux d'activité » ; seuils de « M'avertir dès » 85 / 75 / 50 (16.11, 17.11).
+
+## 4. Fiche d'une offre
+
+- Les quatre écrans Offre, OffreNonNotee, OffreExpiree, OffreAdresseTrouvee refaits d'après la planche Offre (18.11).
+- OffreNonNotee : anneau pointillé, « Pas encore notée », « Noter maintenant › » en ligne lien, pastille « Environ 10 secondes · compte dans ta formule » dessous (18.11).
+- « Voir la compatibilité » en bleu partout, offre provisoire comprise (16.11).
+- Un seul lien vers l'annonce : « Voir l'annonce complète » déplie sur place (« Masquer l'annonce ») ; ⋯ › « Ouvrir l'annonce sur le site » ↗ ; exception : OffreProvisoire Indeed garde « Voir l'annonce sur Indeed » (19.11).
+- « Refaire la note » : roue d'attente pendant le traitement ; accepte un PDF, PNG ou JPG, un seul, compté dans la formule (16.11, 17.11).
+- Titres d'offres lisibles, sans capitales criées (17.11).
+- Offre écartée : « Écartée le 12 nov. » et « Remettre dans le tri » (16.11).
+- Adresse du registre IDE copiée seulement dans un champ vide (17.11).
+- « Autres offres chez … » et la feuille de compatibilité chargés à part (18.11).
+
+## 5. Candidatures › Envoyées et détail d'une candidature
+
+- Filtres : Toutes, À relancer, Envoyée, Réponse reçue, Entretien, Refusée ; « Envoyée » regroupe les candidatures sans réponse (18.11).
+- Tri : « À relancer d'abord » (défaut) et « Plus récentes d'abord », le même sur les deux appareils, contrôle segmenté sur téléphone ; un ancien « Plus anciennes d'abord » revient au défaut sans message (8.12).
+- Vide : « Aucune candidature envoyée » (8.12).
+- Détail téléphone d'après EnvoyeeDetail : plus de carte « Pour l'ORP », l'état ORP est sur la ligne d'état de la carte du haut, à trois états (déclarée, à déclarer, infos à compléter) (18.11).
+- Une candidature ouverte a sa propre adresse (`?candidature=ID`) ; le retour ramène à la liste à la même position ; bouton rond flottant d'après la planche (17.11).
+- Relance : la carte « Relance conseillée » du détail fait foi ; « Relancer » depuis Aujourd'hui ou une notification ouvre Envoyées sur la plus ancienne candidature en attente (8.12).
+- Réponses des entreprises : transférées à la main vers l'adresse d'alertes ; sur téléphone, seule une invitation à un entretien notifie, une fois, même un jour de repos (16.11).
+
+## 6. Candidatures › Rendez-vous et entretiens
+
+- Pas de bouton Filtres ; groupes « À venir » et « Passés » (18.11).
+- Cartes sur deux lignes au plus : titre et pastille, puis délai ; pastille de l'entretien « À préparer » (16.11).
+- « À noter » : rendez-vous ORP passés sans note et entretiens passés sans point fait ; la pastille de l'onglet compte les rendez-vous à noter, partout, rien à 0 (19.11, 8.12).
+- Carte épinglée : même icône calendrier que les cartes de la liste (15.11).
+- Faire le point : page entière sur téléphone (`/entretien/<candidature>/faire-le-point`), panneau droit de Rendez-vous sur ordinateur ; « Voir le retour » ouvre le même panneau (18.11, 19.11).
+- Ajouter un entretien : panneau droit sur ordinateur, feuille îlot sur téléphone ; deux entretiens restent séparés (19.11).
+- « J'ai contacté quelqu'un » : Rôle et Comment en pastilles (18.11).
+
+## 7. Trier
+
+- Ordinateur : l'éventail remplace le livre ; chaque carte est un bouton (`aria-pressed`), focus 2 px décalé de 3 px (15.11).
+- Téléphone : planche TrierOffresV2 : intercalaires 1, 2, 3, rond central de la barre en pilule à glisser, « Écarter » et « Garder » restent, « Annuler » reste ; ni « 1 sur 3 » au-dessus ni « Lire toute l'annonce » (3.12, 8.12).
+
+## 8. Préparer (lettre, CV, Postuler)
+
+- Étapes Lettre / CV / Postuler en onglets dossier ; langue de la lettre en contrôle segmenté FR / DE / EN ; titres de Postuler en minuscules (8.12).
+- CV adapté préparé avec la première lettre ; la lettre s'affiche sans attendre le CV ; étape CV chargée à son ouverture (préchargée au survol ou au repos), squelette après 300 ms (17.11, 8.12).
+- Écriture de la lettre (ChargementLettre) : sans carte ni en-tête pendant l'écriture, sous-ligne et étapes vraies (19.11).
+- Champ de demande : 56 px, bouton « ↑ » de 40 px à 8 px des bords, zone tactile de 48 px (16.11).
+- « Avant ta lettre » préremplie depuis le CV, sans IA, seulement si la lecture est sûre ; coordonnées demandées seulement s'il en manque une (16.11, 30.11).
+- Carte « Ce CV » : « N changements, à vérifier » en orange `--warning` (15.11).
+- Ligne « Pourquoi » du CV : prompt cv-v1 en service, cv-v2 seulement pour `make mesure-pourquoi` (16.11).
+- Modèles : Classique en Georgia, bandeau pêche #F3B08A (15.11).
+- Postuler : coche verte sur Lettre.pdf et CV.pdf après le téléchargement (16.11).
+- CV traduit en entier dans sa langue ; demande vide sur le CV refusée, sans version ni décompte (30.11).
+- Panneau « Adapté pour cette offre » : « Annuler ce changement » aussi sur Profil ; titre d'une expérience déplacée = l'entreprise, sinon « Expériences » (19.11, 30.11).
+- Ma candidature › CV sur téléphone : planches MaCandidatureCV, MaCandidatureCVPourquoi, MaCandidatureCVRecherche (16.11).
+
+## 9. Bilan (ORP, Résultats, Formations)
+
+- Bilan ordinateur : planches du paquet du 16.11 (menus ouverts, mois déplié, fiche sombre) ; tâches à cocher et bandeau pêche des justificatifs, « Exporter le PDF » plein (16.11, 17.11).
+- Bilan › ORP téléphone : carte « Mois ORP · novembre · 7 sur 10 » qui déplie le mois ; cartes de recherche sur deux lignes (16.11).
+- Bilan › ORP reprend les fonctions de l'ancien « Suivi ORP » (redirigé) ; « Exporter » et « + Ajouter une recherche » sous la carte du mois ; mois ancien : encart orange « Pas encore remis à l'ORP » avec « Déjà remis » (1.12, 2.12).
+- « + Ajouter une recherche » sur téléphone : formulaire de candidature (Entreprise, Poste, « Envoyée le »), retour au Bilan ; « Exporter le formulaire (PDF) » porté par « Exporter » (2.12).
+- Remise ORP en pile : « Remettre octobre », trois étapes (exporter, envoyer, confirmer la date), écran poussé sur téléphone, volet de 440 px sur ordinateur ; seule l'étape 3 enregistre (2.12).
+- Justificatifs remis : « Annuler · 10 s », puis « Mois précédents » (1.12).
+- États du Bilan téléphone : BilanTropTot, BilanErreur, BilanFormationsVide ; Résultats en chargement par LoadingBlocks (16.11).
+- Formations : « Mes formations » d'abord, catalogue derrière « Voir le catalogue » ; plus de « Module terminé » ; « Noter l'avancement » sur toutes les formations en cours ; catalogue vide pour « Mon domaine » : titre « Rien dans le catalogue pour {domaine} » ; formations en soins avec diplômes acceptés et liens vérifiés (15.11, 16.11).
+- « Ton nom sur la feuille » : page à part, nom, conseiller ORP, office, enregistrés dans le compte (18.11).
+
+## 10. Profil et premiers pas
+
+- Premiers pas téléphone : en-tête et barre du bas des planches du 1.12, logo juste après la flèche de retour, marges de la barre comme la planche (1.12).
+- Premiers pas ordinateur : indicateur d'étapes en points reliés (OnboardingSteps.vue), étapes à venir en point gris 12 px #DCD8CE (sombre #4A443C) et trait pointillé (2.12).
+- Taux : un seul choix parmi « Tous, Dès 50 %… 100 % » ; CV pas lu : pastille orange « Ton CV n'a pas pu être lu » (17.11).
+- L'ORP n'est jamais choisi d'avance (1.12).
+- Recherche préparée : le 1er poste tel qu'écrit, recalculée tant qu'aucune alerte n'existe (1.12).
+- Langues : « Courant (C1-C2) », « Intermédiaire (B1-B2) », « Notions (A1-A2) », lues dans le CV (1.12, 2.12).
+- Coordonnées trouvées dans le CV : bloc « Tes coordonnées » en tête de la relecture du CV (16.11).
+- Remplacer ton CV : feuille (téléphone) ou fenêtre de 480 px (ordinateur), sans croix ; l'ancien document n'est effacé qu'après la lecture réussie du nouveau ; les ajouts manuels restent (2.12).
+- Ligne « Suivi ORP » du profil : « Inscrit · objectif » ou « Pas inscrit » (2.12).
+
+## 11. Alertes et extension
+
+- Une alerte n'est « créée » qu'à la réception d'un e-mail du site (18.11).
+- Adresse d'alerte : `nom-code@joba1.ch` pour tous les sites, l'ancien `alertes+nom-code` reste accepté (2.12).
+- Code d'inscription : affiché dans l'étape Alertes et dans « Messages des sites » ; relevé partagé de la boîte tant qu'une page attend (10 min au plus) ; trajet du code en 3 points, boîte aux lettres sur ordinateur (15.11, 16.11).
+- Alerte en pile : étape atteinte gardée côté serveur (1 à 3, ne baisse pas, effacée à la validation) ; poignée du téléphone absente à l'étape 1, glisser de 80 px ramène en arrière ; code expiré : OnboardingAlertePile3Expire ; après « J'ai validé l'alerte », Accueil (AccueilAlerteCreee) ; reprise par « Reprendre · étape N sur 3 » ; plus de pastille « Reçu à … » ni de carte « Terminer mon accueil » (2.12).
+- Ta recherche : un seul écran (planches AlertesOrdinateurVide et AlertesOrdinateurSite), une seule source, les critères du Profil (17.11).
+- Tes critères ont changé : encart orange et « Mettre à jour (les alertes) » ; une alerte déjà créée n'est jamais effacée (2.12).
+- Alertes reçues : page à part depuis Mes alertes e-mail (ligne « Alertes reçues › »), « 2 sur 10 », « Aucune offre lue », « Pas pu être lu » + « Réessayer » (ordinateur) ; ni filtres ni « Collecter maintenant » sur cette page ; aucun résumé des alertes (pastille ou phrase) sur Mes alertes (2.12, 8.12).
+- Alerte jobup : analyseur dédié `jobup-2` sans IA, relecture `jobbot reparse` (à blanc d'abord), `jobbot alertes-sans-offre` pour l'exploitant (2.12).
+- E-mails d'une recherche retirée : la ligne reste marquée retirée, l'alerte reste au journal sans donner d'offre (17.11).
+- « + Ajouter une recherche » d'alerte sur téléphone d'après la planche (2.12).
+- Extension : fenêtre sur « Créer une alerte » de jobup (4 règles du §42), choix « Avec l'extension / À la main » sur ordinateur, « Toute la Suisse » quand le lieu est vide, remplissage de Job-Room (ExtJobRoom) (16.11, 17.11, 1.12).
+
+## 12. Compte, Réglages et administration
+
+- Réglages ordinateur rangés comme ReglagesOutils ; « Retour aux réglages » au-dessus du titre ; formule sans limite affichée (17.11, 30.11).
+- Objectif ORP et sites : référence = message de Kevin du 16.11 (en-tête, cartes) (16.11).
+- Rythme et pause : « Dès qu'elles arrivent » en premier ; pause sur ordinateur dans une fenêtre centrée de 760 px, deux mois, flèches ‹ › de 44 px (18.11).
+- Apparence sur ordinateur : sélecteur « Clair / Sombre / Auto » dans la ligne (`role="radiogroup"`) (2.12).
+- Accord avant la première dictée : encart doux dans la zone de saisie, « Annuler » puis « Dicter » (2.12).
+- Liens légaux : téléphone, Compte › Confidentialité et aide (Mes données, L'IA et tes données, Protection des données, À propos de jobA1, Aide) ; « Données personnelles » devient « Protection des données » ; pages sans connexion : seul ce lien en bas ; page À propos (Conditions, Accessibilité, Version, mention GeoNames) (2.12).
+- Menu du compte sur ordinateur : « Tes droits » seul (1.12).
+- Administration : page `/administration` à 4 onglets (Comptes, Invitations, Suivi, Plateforme), tout calculé dans le navigateur ; Plateforme : « Responsable du traitement » (obligatoire) et « Contact affiché » (repli sur le responsable), modifiés dans la ligne (champ de 440 px) ; vide « Non renseigné » ; ligne « Onglets désynchronisés » (2.12).
+- Tes droits : page dans Compte › Mon parcours et le menu ordinateur, export PDF, « Une question » vers l'Assistant (19.11, 1.12).
+- Langues de la plateforme : fonction maison `t()`, catalogues par page, français = texte du code, une langue reste « Bientôt » tant qu'elle n'est pas relue ; langue de l'interface et langue des documents séparées (17.11).
+
+## 13. Notifications et Assistant
+
+- Notifications sur deux lignes (précisions du 1.12) ; les « relances à faire » sont remplacées par le lien vers Envoyées (1.12, 8.12).
+- Assistant chargé à la demande : le bouton reste dans le socle, le panneau se charge à l'ouverture (17.11).
+
+## 14. Poids et CI
+
+- Limites de JS et de CSS par page, fixées une fois et jamais relevées ; une PR qui dépasse compense sur sa page ou attend ; exceptions déjà accordées : `js-bienvenue-etapes` +200 o (16.11, 17.11).
+- Le poids de chaque PR est contrôlé en CI avant la fusion (job « Interface ») (19.11).
+- Quand main dépasse déjà une limite, une PR dont la mesure baisse ou reste égale passe ; seule une PR qui ajoute du poids reste bloquée (16.11).
+- Pages traduites : la page compte avec son catalogue le plus lourd (17.11).
+- Blocs chargés à part mesurés un à un sous la limite de leur page (fiche d'une offre) (18.11).
