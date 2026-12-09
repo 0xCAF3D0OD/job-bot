@@ -173,7 +173,7 @@ Classement du rangement du 9.12 (208 fichiers) : 190 intégrées aux règles, 11
 | [2026-12-01-1430-regle-des-messages](2026-12-01-1430-regle-des-messages.md) | intégrée aux règles | toast 4 s remplacé par 5 s partout (9.12) |
 | [2026-12-01-1515-score-sobre](2026-12-01-1515-score-sobre.md) | intégrée aux règles | — |
 | [2026-12-01-1554-bouton-bas-premiers-pas](2026-12-01-1554-bouton-bas-premiers-pas.md) | intégrée aux règles | — |
-| [2026-12-01-1646-justificatifs-remis](2026-12-01-1646-justificatifs-remis.md) | intégrée aux règles | — |
+| [2026-12-01-1646-justificatifs-remis](2026-12-01-1646-justificatifs-remis.md) | intégrée aux règles | « Annuler · 10 s » remplacé par 6 s (9.12, à appliquer) |
 | [2026-12-01-1646-relances-remplacees](2026-12-01-1646-relances-remplacees.md) | intégrée aux règles | — |
 | [2026-12-01-1700-extension-job-room](2026-12-01-1700-extension-job-room.md) | intégrée aux règles | — |
 | [2026-12-01-1700-notifications-deux-lignes](2026-12-01-1700-notifications-deux-lignes.md) | intégrée aux règles | — |
@@ -212,8 +212,8 @@ Classement du rangement du 9.12 (208 fichiers) : 190 intégrées aux règles, 11
 | [2026-12-08-1539-fin-audit](2026-12-08-1539-fin-audit.md) | intégrée aux règles | — |
 | [2026-12-08-assemblage-hors-main](2026-12-08-assemblage-hors-main.md) | intégrée aux règles | — |
 | [2026-12-08-audit-9-questions](2026-12-08-audit-9-questions.md) | à appliquer, en partie au moins | tout livré sauf le point 4, ligne d'une alerte sur téléphone (paquet absent) |
-| [2026-12-08-onglet-offres-envoyees-agence](2026-12-08-onglet-offres-envoyees-agence.md) | à appliquer, en partie au moins | livré dans l'app ; les copies de planches EnvoyeesOrdinateurVide sont à remplacer (paquet du 3.12 absent) |
+| [2026-12-08-onglet-offres-envoyees-agence](2026-12-08-onglet-offres-envoyees-agence.md) | intégrée aux règles | planches Envoyées vide rangées le 9.12 |
 | [2026-12-08-preparer-etapes-langue-cv](2026-12-08-preparer-etapes-langue-cv.md) | intégrée aux règles | — |
 | [2026-12-08-relance-tri-branches](2026-12-08-relance-tri-branches.md) | intégrée aux règles | — |
 | [2026-12-08-tri-envoyees](2026-12-08-tri-envoyees.md) | intégrée aux règles | — |
-| [2026-12-09-1439-consignes-maquette](2026-12-09-1439-consignes-maquette.md) | à appliquer, en partie au moins | règles écrites ; cartes de liste, carte d'offre téléphone, noms en capitales et « Annuler » sans équivalent attendent dans a-appliquer.md |
+| [2026-12-09-1439-consignes-maquette](2026-12-09-1439-consignes-maquette.md) | à appliquer, en partie au moins | règles écrites ; cartes de liste, carte d'offre téléphone, noms en capitales, InlineConfirm des actions rares et justificatifs à 6 s attendent dans a-appliquer.md ; planches Envoyées vide rangées |
