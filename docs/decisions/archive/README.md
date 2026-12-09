@@ -170,7 +170,7 @@ Classement du rangement du 9.12 (208 fichiers) : 190 intégrées aux règles, 11
 | [2026-12-01-1320-confirmation-adresse](2026-12-01-1320-confirmation-adresse.md) | intégrée aux règles | — |
 | [2026-12-01-1320-entete-barre-premiers-pas](2026-12-01-1320-entete-barre-premiers-pas.md) | intégrée aux règles | — |
 | [2026-12-01-1407-logo-gauche-premiers-pas](2026-12-01-1407-logo-gauche-premiers-pas.md) | intégrée aux règles | — |
-| [2026-12-01-1430-regle-des-messages](2026-12-01-1430-regle-des-messages.md) | intégrée aux règles | — |
+| [2026-12-01-1430-regle-des-messages](2026-12-01-1430-regle-des-messages.md) | intégrée aux règles | toast 4 s remplacé par 5 s partout (9.12) |
 | [2026-12-01-1515-score-sobre](2026-12-01-1515-score-sobre.md) | intégrée aux règles | — |
 | [2026-12-01-1554-bouton-bas-premiers-pas](2026-12-01-1554-bouton-bas-premiers-pas.md) | intégrée aux règles | — |
 | [2026-12-01-1646-justificatifs-remis](2026-12-01-1646-justificatifs-remis.md) | intégrée aux règles | — |
@@ -216,3 +216,4 @@ Classement du rangement du 9.12 (208 fichiers) : 190 intégrées aux règles, 11
 | [2026-12-08-preparer-etapes-langue-cv](2026-12-08-preparer-etapes-langue-cv.md) | intégrée aux règles | — |
 | [2026-12-08-relance-tri-branches](2026-12-08-relance-tri-branches.md) | intégrée aux règles | — |
 | [2026-12-08-tri-envoyees](2026-12-08-tri-envoyees.md) | intégrée aux règles | — |
+| [2026-12-09-1439-consignes-maquette](2026-12-09-1439-consignes-maquette.md) | à appliquer, en partie au moins | règles écrites ; cartes de liste, carte d'offre téléphone, noms en capitales et « Annuler » sans équivalent attendent dans a-appliquer.md |
