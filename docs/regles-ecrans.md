@@ -8,12 +8,9 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 ## 1. Identité, style et composants communs
 
-- Seuil unique à 820 px : téléphone jusqu'à 820 px, ordinateur au-delà ; entre 821 et 1327 px les conteneurs de 1280 et 880 px prennent `max-width` (2.11, 8.11).
-- Téléphone : 5 onglets (Accueil, Candidatures, Bilan, Assistant, Compte) ; l'ordinateur garde ses entrées. L'onglet s'appelle « Bilan » partout, jamais « Progresser » ; l'accueil s'appelle « Accueil » sur téléphone, adresse `/aujourdhui` (2.11, 8.11).
 - En-tête du téléphone : sur l'Accueil le logo et la cloche ; sur une page d'onglet le logo et le titre à 30 px (`--title-tab`) ; sur une sous-page le retour et le titre. Ni loupe ni menu du compte (2.11).
-- Rayons : `--radius-sm` 8, `--radius-card` 18, `--radius-block` 34, `--radius-pill` 999 (2.11, 8.11).
 - Couleurs : traduction des planches par les jetons de docs/mobile/tokens.css, dont `--line-strong`, `--field-border`, `--text-disabled` et les ombres `--shadow-*` (8.11). Le texte #8C8478 des planches ne sert jamais pour du texte : gris secondaire (13.11).
-- L'orange (#B4631F, sombre #F2B98E) est réservé à ce qui demande d'agir ; « À creuser » en orange de note, jamais pour décorer (2.11, 18.11).
+- Orange d'action : #B4631F (sombre #F2B98E) ; « À creuser » en orange de note, jamais pour décorer (2.11, 18.11).
 - Une section n'est pas une carte : posée sur `--bg`, séparée par un trait `--line` et 24 px ; une carte (`--surface`, trait 1,5 px `--line-strong`, rayon `--radius-sm`) est cliquable en entier ; une information importante peut être dans une carte (résumé du mois ORP, en-tête et note d'une offre) (9.11).
 - Dans une carte cliquable, jamais de bouton ni de pastille d'action ; une information seule n'a pas de cadre, lignes séparées par `--line-soft` (8.11).
 - Une ligne à flèche est cliquable en entier ; toute liste en carte : carte en `padding: 0 12px`, ligne en `padding: 12px 4px`, flèche › à 16 px (8.11, 9.11, 19.11).
@@ -31,17 +28,14 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Choix exclusifs (Permis, Disponibilité, Préavis, Rôle, Comment…) : `role="radiogroup"` et `role="radio"` avec `aria-checked`, jamais `aria-pressed` (17.11, 18.11).
 - Mode sombre : ce qui est devant est plus clair ; voile derrière les panneaux et feuilles en panneau : noir à 60 % en sombre (8.11, 16.11).
 - Panneaux latéraux non modaux sur ordinateur (cloche, compte, Assistant) : 420 px (Assistant 480 px) ; un clic à l'extérieur ferme (8.11).
-- Figures : une seule par écran : logo transformé (transitions, en-têtes), personnage (moments et écrans pleins, liste fermée de docs/141 §3), mascottes d'humeur (chargement, erreur, notifications) ; personnage 240 px sur ordinateur, 360 px aux premiers pas (6.11, 8.11).
-- Visages d'humeur dans les écrans vides, les erreurs et le chargement (2.11).
 - Note d'une offre : échelle unique 50 / 75 / 85 ; vert (#17734A) dès 75 « Proche », 85 et plus « Très proche », orange de 50 à 74 « À creuser », gris sous 50 « Loin » ; le chiffre est dans la tuile de note (ScoreTile, « score sobre ») et reste la seule couleur forte de la carte (5.11, 17.11, 1.12).
-- Initiales d'entreprise : tuile beige (#F1EEE7, lettres #3D4250 ; sombre #2C2722, #D9D2C7) ; 44 px, coins 12 (téléphone) ou 10 (ordinateur), lettres 15 px 700 ; dans le tri du jour sur téléphone lettres #1B1F2A (sombre #F3EEE6) 17 px 800 ; un vrai logo prend la place de la tuile, sans cadre ni fond (4.12).
-- Une information n'apparaît qu'une fois par carte : pas de pastille « Pas de note » à côté du carré « ? » (le carré garde le nom pour le lecteur d'écran) ; elle reste sur la fiche d'une offre écartée (3.12).
+- Initiales d'entreprise : une seule tuile beige, téléphone et ordinateur, jamais une autre couleur (`--logo-tile-bg`, `--logo-tile-fg` : #F1EEE7, lettres #3D4250 ; sombre #2C2722, #D9D2C7 ; contraste ≥ 4,5:1) ; 44 px, coins 12 (téléphone) ou 10 (ordinateur), lettres 15 px 700 ; dans le tri du jour sur téléphone lettres #1B1F2A (sombre #F3EEE6) 17 px 800 ; un vrai logo prend la place de la tuile, sans cadre ni fond (4.12).
+- Une information une fois par carte (CLAUDE.md §2) : pas de pastille « Pas de note » à côté du carré « ? » (le carré garde le nom pour le lecteur d'écran) ; elle reste sur la fiche d'une offre écartée (3.12).
 - Textes : on comprend l'écran en 3 secondes, aucune phrase ne répète le titre ou l'image, un texte absent de la planche est retiré (18.11).
 - Bandeaux « Annuler » : une seule durée pour toute l'app, `UNDO_MS` dans useUndo.ts (6 s) ; sur téléphone le bandeau se pose au-dessus du bouton central (18.11, 19.11).
-- Mouvement : changement de page instantané ; seuls les éléments internes s'animent (`--motion-enter` 320 ms, `--motion-exit` 180 ms, `--motion-stagger` 40 ms, 5 éléments au plus) ; prefers-reduced-motion = fondu de 150 ms ; aucun clic bloqué (5.11, 19.11).
-- Chargement : les blocs gris s'affichent tout de suite, à la taille finale, sans voile minimal ; écrans pleins de chargement seulement quand l'attente bloque déjà l'écran (ChargementCV aux premiers pas, lancement à froid ≤ 1,2 s) ; au-delà de la durée habituelle + 50 %, « Ça prend un peu plus de temps » (17.11, 3.12).
+- Chargement (règle générale : docs/regles-ui-ergonomie.md §4) : écrans pleins de chargement seulement quand l'attente bloque déjà l'écran (ChargementCV aux premiers pas, lancement à froid ≤ 1,2 s) ; au-delà de la durée habituelle + 50 %, « Ça prend un peu plus de temps » (17.11, 3.12).
 - Changement d'onglet : la page déjà affichée reste visible jusqu'à l'arrivée de la suivante, jamais de page vide (30.11).
-- Pied de page : sur ordinateur, collé en bas par le gabarit commun (`min-height: 100dvh`) ; sur téléphone, plus de pied de page (15.11, 2.12).
+- Pied de page (ordinateur seulement, docs/regles-ui-ergonomie.md §8) : collé en bas par le gabarit commun (`min-height: 100dvh`) (15.11, 2.12).
 - Barre du bas d'action du téléphone (`BottomBar`, bottom-bar.css) : la même partout, une ligne, padding 12 px 16 px plus la zone de sécurité ; icône Assistant au trait, disque actif à l'encre (17.11, 19.11, 30.11).
 - Filtres : toute fermeture de la feuille applique (la croix aussi) ; « Afficher N offres » donne le nombre ; un choix ne s'annule pas par le retour du navigateur ; les filtres des Offres restent jusqu'à la fermeture de l'onglet ; pastilles des filtres sur ordinateur à 36 px ; nombre sous un choix 12 px, 500, #596070 ; plus de phrase d'aide sous la note ni le type de note (16.11, 17.11, 18.11, 3.12).
 - Messages : règle des messages du 1.12 (format, place et ton des messages d'erreur et de confirmation), appliquée par l'audit de libellés (1.12).
@@ -65,7 +59,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 - Liste téléphone : pas de phrase « n offres à traiter » au-dessus ni de « Il te manque » sur la carte ; pas de compteur au-dessus de la liste sur ordinateur (5.11, 18.11).
 - Pastille de l'onglet Offres : partout, sur tous les onglets de Candidatures, dès qu'une offre n'est pas encore vue ; rien à 0 (8.12).
-- États vides : avec une recherche suivie, « Tes alertes sont prêtes », « Ajouter une offre », « Voir mes alertes » ; alertes créées sans offre = planche CandidaturesVideAlertes, titre « Tes offres arrivent ce soir à 18 h » / « demain à 7 h » / « bientôt », sans heure inventée ; « Collecter maintenant » : « Collecte en cours… », barre noire « Aucune nouvelle offre pour l'instant » ou « La collecte n'a pas abouti » + « Réessayer » (15.11, 2.12).
+- États vides : alertes créées sans offre = planche CandidaturesVideAlertes (remplace « Tes alertes sont prêtes » du 15.11), titre « Tes offres arrivent ce soir à 18 h » / « demain à 7 h » / « bientôt », sans heure inventée ; « Collecter maintenant » : « Collecte en cours… », barre noire « Aucune nouvelle offre pour l'instant » ou « La collecte n'a pas abouti » + « Réessayer » (15.11, 2.12).
 - Ordinateur : rien d'ouvert à l'arrivée, la colonne de droite montre la scène « Choisis une offre » (16.11).
 - Liaison carte → détail sur ordinateur : rail de 504 px, cartes de 480, jetons `--linked-line` et `--linked-selected-bg`, gardée même si une planche dessine autrement (15.11, 8.12).
 - Une offre qui change d'état reste à sa place avec sa pastille jusqu'au changement de liste ; « Écarter » la retire tout de suite (17.11, 19.11).
