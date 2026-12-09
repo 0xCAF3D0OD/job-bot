@@ -134,7 +134,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Bilan › ORP reprend les fonctions de l'ancien « Suivi ORP » (redirigé) ; « Exporter » et « + Ajouter une recherche » sous la carte du mois ; mois ancien : encart orange « Pas encore remis à l'ORP » avec « Déjà remis » (1.12, 2.12).
 - « + Ajouter une recherche » sur téléphone : formulaire de candidature (Entreprise, Poste, « Envoyée le »), retour au Bilan ; « Exporter le formulaire (PDF) » porté par « Exporter » (2.12).
 - Remise ORP en pile : « Remettre octobre », trois étapes (exporter, envoyer, confirmer la date), écran poussé sur téléphone, volet de 440 px sur ordinateur ; seule l'étape 3 enregistre (2.12).
-- Justificatifs remis : « Annuler · 10 s », puis « Mois précédents » (1.12).
+- Justificatifs remis : « Annuler » (10 s dans l'app, 6 s décidé le 9.12, voir a-appliquer), puis « Mois précédents » (1.12).
 - États du Bilan téléphone : BilanTropTot, BilanErreur, BilanFormationsVide ; Résultats en chargement par LoadingBlocks (16.11).
 - Formations : « Mes formations » d'abord, catalogue derrière « Voir le catalogue » ; plus de « Module terminé » ; « Noter l'avancement » sur toutes les formations en cours ; catalogue vide pour « Mon domaine » : titre « Rien dans le catalogue pour {domaine} » ; formations en soins avec diplômes acceptés et liens vérifiés (15.11, 16.11).
 - « Ton nom sur la feuille » : page à part, nom, conseiller ORP, office, enregistrés dans le compte (18.11).
