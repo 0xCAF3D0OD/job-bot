@@ -378,6 +378,19 @@ describe("OfferDetail sur téléphone, une sous-page (maquette Offre, docs/139 �
     vi.unstubAllGlobals();
   });
 
+  it("planche OffreProvisoire (1.12) : offre provisoire sur téléphone, sans grille, la seule pastille « Reçue le … », « Extrait de l’alerte »", async () => {
+    phone();
+    const wrapper = await mountDetail(
+      offer({ score: 52, description: null, snippet: "Empa recherche un Platform Engineer.", rate_min: 80, rate_max: 100, employment_type: null, text_reading: "refused" }),
+    );
+    expect(wrapper.find("[data-test=offer-grid]").exists()).toBe(false);
+    expect(wrapper.findAll("[data-test=offer-tags] li").map((t) => t.attributes("data-test"))).toEqual(["tag-received"]);
+    expect(wrapper.find("[data-test=tag-received]").text()).toMatch(/^Reçue /);
+    expect(wrapper.find("[data-test=detail-meta]").text()).not.toMatch(/reçue/);
+    expect(wrapper.find("[data-test=snippet-by]").text()).toBe("Extrait de l’alerte");
+    vi.unstubAllGlobals();
+  });
+
   it("§10.1 : « Voir la compatibilité » ouvre la feuille ; points « Critère : valeur », phrase entière sans libellé", async () => {
     phone();
     const wrapper = await mountDetail(
