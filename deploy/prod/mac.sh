@@ -19,7 +19,7 @@ sur_le_serveur() { "${SSH[@]}" -t "$SERVER" "bash ~/$REMOTE_DIR/deploy/prod/serv
 cd "$(git rev-parse --show-toplevel)"
 
 # Le commit à envoyer : REF s'il est donné, sinon le plus récent de main dont les tests et les
-# images ont réussi. (Le commit du changelog, poussé par le robot, n'a ni l'un ni l'autre.)
+# images ont réussi. (Aucun robot ne pousse plus sur main depuis le 8.12, mais REF peut viser un autre commit.)
 reussi() {  # reussi <workflow> <commit>
   [ "$(gh run list -R "$DEPOT" --workflow "$1" --commit "$2" --status success --limit 1 \
     --json databaseId -q length)" = "1" ]

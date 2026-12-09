@@ -92,7 +92,7 @@ class Depot(unittest.TestCase):
         self.write("frontend/src/style.css", CSS)
         self.write("frontend/src/stores.ts", "export const a = 1;\n")
         self.write("frontend/src/components/HomePhone.vue", "<template><div /></template>\n")
-        self.write("docs/mobile/DECISIONS.md", "# Décisions\n")
+        self.write("docs/decisions/2026-01-01-essai.md", "## Essai\n")
         self.write("CLAUDE.md", "# Consignes\n")
         self.git("add", "-A")
         self.git("commit", "-qm", "base")
@@ -123,7 +123,7 @@ class Depot(unittest.TestCase):
 
     def test_documentation_seule_aucun_audit(self) -> None:
         self.write("CLAUDE.md", "# Consignes\n- une règle\n")
-        self.write("docs/mobile/DECISIONS.md", "# Décisions\n- une décision\n")
+        self.write("docs/decisions/2026-01-01-essai.md", "## Essai\n- une décision\n")
         self.assertEqual(self.formats(), set())
 
     def test_style_du_telephone_seul(self) -> None:

@@ -12,7 +12,7 @@
 
 ## 2. Qui fait foi
 
-1. Une décision de Kevin donnée dans la conversation après le 13 novembre. Note-la avec la date dans son propre fichier `docs/decisions/AAAA-MM-JJ-HHMM-sujet.md` (docs/decisions/README.md) ; `docs/mobile/DECISIONS.md` les assemble sur main, ne le modifie pas.
+1. Une décision de Kevin donnée dans la conversation après le 13 novembre. Note-la avec la date dans son propre fichier `docs/decisions/AAAA-MM-JJ-HHMM-sujet.md` (docs/decisions/README.md) ; `docs/mobile/DECISIONS.md` n'est qu'un assemblage hors de git (`make decisions`, branche « assemblage ») : lis les fichiers de `docs/decisions/`.
 2. Les décisions du point 4 de ce fichier.
 3. Le dessin des planches de ce paquet.
 4. Le texte des prompts, du plus récent au plus ancien.
