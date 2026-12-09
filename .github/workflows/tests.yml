@@ -117,7 +117,7 @@ jobs:
       # La base de comparaison : sur une PR, la CI travaille sur le commit de fusion de test
       # (refs/pull/N/merge), dont le premier parent est main au moment du passage. Le base.sha de
       # l'événement, lui, reste l'ancien main : après une reprise de main dans la branche, tout ce que
-      # main apporte (des changelog.d/X.Y.Z.md numérotés à la fusion) compterait comme ajouté par la PR.
+      # main apporte (des fragments et des décisions déjà fusionnés) compterait comme ajouté par la PR.
       - name: Base de comparaison (main au moment du passage)
         if: github.event_name == 'pull_request'
         run: |
@@ -125,39 +125,29 @@ jobs:
           else git fetch -q origin "${{ github.base_ref }}" && base=$(git merge-base FETCH_HEAD HEAD); fi
           echo "BASE=$base" >> "$GITHUB_ENV"
           echo "Comparé à $base"
-      # Une PR ne touche aucun fichier partagé : elle dépose changelog.d/<sujet>.md, sans numéro (donné à
-      # la fusion par changelog.yml), et ne modifie ni CHANGELOG.md ni les anciens tableaux de réservation,
-      # que deux PR modifiaient au même endroit.
+      # Une PR ne touche aucun fichier partagé : elle dépose changelog.d/<sujet>.md, sans numéro (le
+      # numéro suit l'ordre des fusions, scripts/changelog.py), et ne modifie pas les anciens tableaux de
+      # réservation, que deux PR modifiaient au même endroit.
       - name: Aucun fichier partagé (numéro, tableaux)
         if: github.event_name == 'pull_request'
         run: |
           added=$(git diff --name-only --diff-filter=A "$BASE" HEAD)
-          changed=$(git diff --name-only "$BASE" HEAD)
           numbered=$(echo "$added" | grep -E '^changelog\.d/[0-9]+\.[0-9]+\.[0-9]+\.md$' || true)
-          if [ -n "$numbered" ] && ! echo "$changed" | grep -qx scripts/changelog.py; then
-            echo "::error::$numbered : le numéro est donné à la fusion. Renomme-le en changelog.d/<sujet>.md (minuscules, chiffres, tirets)."
+          if [ -n "$numbered" ]; then
+            echo "::error::$numbered : le numéro suit l'ordre des fusions. Renomme-le en changelog.d/<sujet>.md (minuscules, chiffres, tirets)."
             exit 1
           fi
           edited=$(git diff --name-only --diff-filter=AM "$BASE" HEAD)
           if echo "$edited" | grep -qx docs/versions.md; then
-            echo "::error file=docs/versions.md::docs/versions.md n'existe plus : le numéro est donné à la fusion, changelog.d/ fait foi."
+            echo "::error file=docs/versions.md::docs/versions.md n'existe plus : changelog.d/ fait foi."
             exit 1
           fi
-      - name: CHANGELOG.md n'est pas modifié à la main
-        if: github.event_name == 'pull_request'
+      # CHANGELOG.md et docs/mobile/DECISIONS.md sont assemblés hors de git (décision de Kevin du 8.12,
+      # docs/decisions/2026-12-08-assemblage-hors-main.md) : une PR ne les ajoute pas.
+      - name: CHANGELOG.md et DECISIONS.md restent hors de git
         run: |
-          changed=$(git diff --name-only "$BASE" HEAD)
-          if echo "$changed" | grep -qx CHANGELOG.md && ! echo "$changed" | grep -qx scripts/changelog.py; then
-            echo "::error file=CHANGELOG.md::CHANGELOG.md est assemblé sur main : ajoute plutôt changelog.d/<sujet>.md et laisse CHANGELOG.md tel quel."
-            exit 1
-          fi
-      # Même principe pour les décisions de Kevin : une PR dépose docs/decisions/AAAA-MM-JJ[-HHMM]-sujet.md,
-      # et docs/mobile/DECISIONS.md est assemblé sur main par decisions.yml.
-      - name: DECISIONS.md n'est pas modifié à la main
-        if: github.event_name == 'pull_request'
-        run: |
-          changed=$(git diff --name-only "$BASE" HEAD)
-          if echo "$changed" | grep -qx docs/mobile/DECISIONS.md && ! echo "$changed" | grep -qx scripts/decisions.py; then
-            echo "::error file=docs/mobile/DECISIONS.md::DECISIONS.md est assemblé sur main : ajoute plutôt docs/decisions/AAAA-MM-JJ-HHMM-sujet.md (titre « ## … » en première ligne) et laisse DECISIONS.md tel quel."
+          tracked=$(git ls-files CHANGELOG.md docs/mobile/DECISIONS.md)
+          if [ -n "$tracked" ]; then
+            echo "::error::$tracked : assemblé hors de git (make changelog, make decisions). Ajoute plutôt changelog.d/<sujet>.md ou docs/decisions/AAAA-MM-JJ-HHMM-sujet.md."
             exit 1
           fi

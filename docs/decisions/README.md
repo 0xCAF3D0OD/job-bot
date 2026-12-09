@@ -15,9 +15,9 @@ on la connaît (`AAAA-MM-JJ-sujet.md` sinon), puis le sujet en minuscules, chiff
 - Une nouvelle décision qui en remplace une ancienne a son propre fichier et le dit ; l'ancien fichier ne change pas.
 - Une précision donnée plus tard par Kevin sur la même décision peut s'ajouter à son fichier, avec sa date.
 
-Sur main, après chaque fusion, l'action `decisions.yml` (`scripts/decisions.py`) assemble `docs/mobile/DECISIONS.md`,
-trié par date puis par heure (une décision sans heure passe en tête de sa journée). Deux PR ne touchent donc jamais
-le même fichier, et il n'y a plus de conflit sur la fin de DECISIONS.md.
+`scripts/decisions.py` assemble `docs/mobile/DECISIONS.md`, trié par date puis par heure (une décision sans heure
+passe en tête de sa journée), hors de git (décision de Kevin du 8.12, `2026-12-08-assemblage-hors-main.md`) : aucune
+action ne pousse sur main. Pour le lire : `make decisions` en local, ou la branche « assemblage », tenue à jour après
+chaque envoi sur main par l'action `assemblage.yml` ([DECISIONS.md](https://github.com/0xCAF3D0OD/job-bot/blob/assemblage/docs/mobile/DECISIONS.md)).
 
-Ne modifie pas `docs/mobile/DECISIONS.md` (la CI le refuse). En local : `make decisions` pour voir l'assemblage,
-`make changelog-check` pour vérifier les noms et les titres.
+N'ajoute pas `docs/mobile/DECISIONS.md` à git (la CI le refuse). `make changelog-check` vérifie les noms et les titres.

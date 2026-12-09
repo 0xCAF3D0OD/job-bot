@@ -2,10 +2,10 @@
 
 Chaque PR qui note une décision dépose un fichier `docs/decisions/AAAA-MM-JJ-sujet.md`, ou
 `docs/decisions/AAAA-MM-JJ-HHMM-sujet.md` quand l'heure est connue (sujet en minuscules, chiffres et
-tirets). Sa première ligne est un titre `## …`, la suite est le texte de la décision. Sur main, après
-chaque fusion, une action GitHub assemble `docs/mobile/DECISIONS.md`, trié par date puis par heure
-(.github/workflows/decisions.yml). Deux PR ne touchent donc jamais le même fichier : plus de conflit
-sur la fin de DECISIONS.md.
+tirets). Sa première ligne est un titre `## …`, la suite est le texte de la décision.
+`docs/mobile/DECISIONS.md`, trié par date puis par heure, est assemblé hors de git (décision de Kevin
+du 8.12 : aucune action ne pousse sur main) : `make decisions` en local, et la branche « assemblage »,
+tenue à jour par .github/workflows/assemblage.yml. Deux PR ne touchent jamais le même fichier.
 
     python3 scripts/decisions.py            # assemble docs/mobile/DECISIONS.md
     python3 scripts/decisions.py --check    # vérifie les fichiers de docs/decisions (CI)
@@ -29,8 +29,8 @@ Une décision de Kevin donnée dans la conversation après le 13 novembre passe 
 
 **Ce fichier est assemblé : ne le modifie pas.** Une décision se note dans son propre fichier,
 `docs/decisions/AAAA-MM-JJ-HHMM-sujet.md` (l'heure est facultative), qui commence par un titre `## …`
-(docs/decisions/README.md). Sur main, `scripts/decisions.py` assemble ce fichier après chaque fusion,
-trié par date puis par heure, la plus récente en bas.
+(docs/decisions/README.md). `scripts/decisions.py` assemble ce fichier hors de git (`make decisions`,
+branche « assemblage »), trié par date puis par heure, la plus récente en bas.
 """
 
 

@@ -48,23 +48,24 @@ class Changelog(unittest.TestCase):
     def test_un_fragment_sans_numero_est_accepte(self) -> None:
         folder = self.folder({"1.6.40.md": "Avant\n", "boutons-segmentes.md": "Les boutons\n"})
         self.assertEqual(changelog.check(folder), [])
-        # Pas encore numéroté : il n'entre pas dans le tableau.
-        self.assertNotIn("Les boutons", changelog.assemble(folder))
+        # Il prend le numéro suivant à l'assemblage, sans être renommé (décision du 8.12).
+        self.assertIn("| 1.6.41 | Les boutons | livrée |", changelog.assemble(folder))
+        self.assertTrue((folder / "boutons-segmentes.md").exists())
 
     def test_les_fragments_numerotes_dans_l_ordre_de_fusion(self) -> None:
         folder = self.folder(
             {"1.6.76.md": "Avant\n", "a-fusionne-second.md": "B\n", "z-fusionne-premier.md": "A\n"}
         )
         merged = {"z-fusionne-premier.md": 1, "a-fusionne-second.md": 2}
-        renamed = changelog.number(folder, order=lambda path: (merged[path.name], path.name))
+        order = lambda path: (merged[path.name], path.name)  # noqa: E731
         self.assertEqual(
-            renamed,
-            [("z-fusionne-premier.md", "1.6.77.md"), ("a-fusionne-second.md", "1.6.78.md")],
+            [name for name, _ in changelog.numbered(folder, order)], ["1.6.76", "1.6.77", "1.6.78"]
         )
-        self.assertEqual(changelog.fragments(folder), [])
-        text = changelog.assemble(folder)
+        text = changelog.assemble(folder, order)
         self.assertIn("| 1.6.77 | A | livrée |", text)
         self.assertIn("| 1.6.78 | B | livrée |", text)
+        # Rien n'est renommé : aucun fichier à pousser sur main.
+        self.assertEqual(len(changelog.fragments(folder)), 2)
 
     def test_un_nom_de_fragment_invalide_est_signale(self) -> None:
         folder = self.folder({"Boutons Segmentés.md": "x\n", "1.6.x.md": "y\n"})

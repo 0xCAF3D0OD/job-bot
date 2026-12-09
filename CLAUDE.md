@@ -35,7 +35,7 @@ Une PR qui touche l'interface n'est prête que si ces points sont faits (décisi
 
 ## 4. Décisions
 
-Une décision de Kevin se note dans son propre fichier, docs/decisions/AAAA-MM-JJ-HHMM-sujet.md (l'heure est facultative ; minuscules, chiffres et tirets), qui commence par un titre « ## … ». Une décision qui en remplace une autre a son propre fichier et le dit. Ne jamais modifier docs/mobile/DECISIONS.md : il est assemblé sur main après chaque fusion (scripts/decisions.py, action decisions.yml) et la CI refuse une PR qui le modifie. Format détaillé : docs/decisions/README.md.
+Une décision de Kevin se note dans son propre fichier, docs/decisions/AAAA-MM-JJ-HHMM-sujet.md (l'heure est facultative ; minuscules, chiffres et tirets), qui commence par un titre « ## … ». Une décision qui en remplace une autre a son propre fichier et le dit. docs/mobile/DECISIONS.md et CHANGELOG.md sont assemblés hors de git (décision du 8.12, docs/decisions/2026-12-08-assemblage-hors-main.md : make decisions, make changelog, branche « assemblage ») ; aucune action ne pousse sur main, et la CI refuse une PR qui les ajoute. Format détaillé : docs/decisions/README.md.
 
 ## 5. Données des utilisateurs
 

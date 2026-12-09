@@ -73,7 +73,7 @@ demo: ## démo en local, données fictives (http://localhost:5200), Ctrl-C arrê
 DEMO_LOCAL := cd deploy/demo && DEMO_DOMAIN=http://localhost DEMO_HTTP_PORT=8280 DEMO_HTTPS_PORT=8643 \
 	DEMO_PUBLIC_URL=http://localhost:8280 docker compose -p joba1-demo-local
 
-demo-image: ## la démo en ligne dans Docker, sur http://localhost:8280 (make demo-image-stop pour l'arrêter)
+demo-image: changelog ## la démo en ligne dans Docker, sur http://localhost:8280 (make demo-image-stop pour l'arrêter)
 	$(DEMO_LOCAL) up -d --build --wait
 	@echo "Démo : http://localhost:8280"
 
@@ -128,10 +128,10 @@ test-affichage: ## test d'affichage (frontend/e2e) : 8 écrans × 4 formats, cap
 audit-tri: ## trier 3 offres (garder, écarter, garder) : boutons, clavier, « Annuler », « C’est trié ! » (390 et 1440 px ; DEMO_URL)
 	cd backend && uv run --with playwright python ../frontend/scripts/tri.py $(or $(DEMO_URL),http://localhost:5200)
 
-changelog: ## assemble CHANGELOG.md depuis changelog.d/ (sur main, l'action changelog.yml numérote et assemble)
+changelog: ## assemble CHANGELOG.md depuis changelog.d/ (hors de git ; numéros dans l'ordre des fusions)
 	python3 scripts/changelog.py
 
-decisions: ## assemble docs/mobile/DECISIONS.md depuis docs/decisions/ (sur main, l'action decisions.yml le fait)
+decisions: ## assemble docs/mobile/DECISIONS.md depuis docs/decisions/ (hors de git)
 	python3 scripts/decisions.py
 
 changelog-check: ## vérifie les fichiers de changelog.d/ et de docs/decisions/, l'assemblage et les numéros de docs/
