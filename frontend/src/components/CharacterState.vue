@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Scene } from "../troupe";
+import type { Scene } from "../lib/illustrations/troupe";
 import TroupeScene from "./TroupeScene.vue";
 
 // Un état montré par les 4 personnages du logo (§15 du 9 novembre) : la scène, le titre, une ligne, puis les

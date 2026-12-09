@@ -2,7 +2,7 @@ import { computed, shallowRef, watch } from "vue";
 import { useRoute, useRouter, type LocationQuery } from "vue-router";
 
 import type { OfferFacets, Source } from "../api/client";
-import { SCORE_CLOSE, SCORE_DIG, SCORE_VERY_CLOSE, sourceLabel } from "../format";
+import { SCORE_CLOSE, SCORE_DIG, SCORE_VERY_CLOSE, sourceLabel } from "../lib/format/format";
 import { t } from "../i18n";
 import { radioKey } from "../radioKey";
 

@@ -7,7 +7,7 @@ import BottomSheet from "../BottomSheet.vue";
 import CountBadge from "../CountBadge.vue";
 import OfferSearch from "../OfferSearch.vue";
 import { radioKey } from "../../radioKey";
-import { plural } from "../../format";
+import { plural } from "../../lib/format/format";
 import { SENT_FILTERS, type SentFilter, type SentSort } from "../../lib/applications/sentFilters";
 
 // Les filtres des Envoyées sur téléphone (maquette du 14 novembre, Envoyees, §3 et §6 de docs/design/regles.md) :

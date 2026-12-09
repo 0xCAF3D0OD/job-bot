@@ -2,7 +2,7 @@
 import { computed } from "vue";
 
 import type { OrpMonth } from "../api/client";
-import { orpChannel } from "../format";
+import { orpChannel } from "../lib/format/format";
 import AppIcon from "./AppIcon.vue";
 import CalendarDate from "./CalendarDate.vue";
 

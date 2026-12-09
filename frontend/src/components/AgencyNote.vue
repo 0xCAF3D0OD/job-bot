@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { dateInSentence } from "../dates";
+import { dateInSentence } from "../lib/dates/dates";
 
 // La ligne « Agence de placement » de la fiche (section 35 du 16.11, planches OffreAgence et
 // CandidaturesOrdinateurAgence) : sous l'entreprise, après un trait, le rond de 32 px aux deux flèches, le titre en gras

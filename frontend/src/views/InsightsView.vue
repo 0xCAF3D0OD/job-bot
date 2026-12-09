@@ -13,7 +13,7 @@ import BilanInterviews from "../components/bilan/BilanInterviews.vue";
 import LoadingBlocks, { type LoadingRow } from "../components/LoadingBlocks.vue";
 import NetworkError from "../components/NetworkError.vue";
 import { isNetworkError } from "../network";
-import { formatMonth } from "../format";
+import { formatMonth } from "../lib/format/format";
 import CopyButton from "../components/CopyButton.vue";
 import DisclosureRow from "../components/DisclosureRow.vue";
 import EmptyState from "../components/EmptyState.vue";
@@ -26,7 +26,7 @@ import {
   conclusion,
   interviewsLine,
   monthName,
-} from "../bilanText";
+} from "../lib/orp/bilanText";
 
 // Bilan › Résultats (docs/42 ; maquette Explorer, onglet Bilan, B13 et B14, Kevin, 2026-11-04). De haut en bas :
 // la phrase, la carte du site qui répond le plus (sans la bande bleue), la période, trois chiffres, la carte

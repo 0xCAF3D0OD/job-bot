@@ -2,9 +2,9 @@
 import { computed, ref } from "vue";
 
 import type { Application, ApplicationStatus, Interview, OrpRow } from "../api/client";
-import { nextStep } from "../applicationState";
-import { dateInSentence } from "../dates";
-import { applicationStatusLabel } from "../format";
+import { nextStep } from "../lib/applications/applicationState";
+import { dateInSentence } from "../lib/dates/dates";
+import { applicationStatusLabel } from "../lib/format/format";
 import FollowUpPanel from "./FollowUpPanel.vue";
 import OfferLine from "./OfferLine.vue";
 import SidePanel from "./SidePanel.vue";

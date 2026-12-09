@@ -2,8 +2,8 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import type { RouteLocationRaw } from "vue-router";
 
-import { dateInSentence } from "../dates";
-import { dayKey, ofMonth } from "../format";
+import { dateInSentence } from "../lib/dates/dates";
+import { dayKey, ofMonth } from "../lib/format/format";
 import AppIcon from "./AppIcon.vue";
 import IconButton from "./IconButton.vue";
 

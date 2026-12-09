@@ -3,7 +3,7 @@ import FormField from "./FormField.vue";
 import { ref } from "vue";
 
 import { api } from "../api/client";
-import { gapSkill } from "../format";
+import { gapSkill } from "../lib/format/format";
 import AppIcon from "./AppIcon.vue";
 import BusyButton from "./BusyButton.vue";
 import HoverNote from "./HoverNote.vue";

@@ -12,7 +12,7 @@ import HoverNote from "../components/HoverNote.vue";
 import SocialSignIn from "../components/SocialSignIn.vue";
 import PrivacyLink from "../components/PrivacyLink.vue";
 import { useAuth } from "../composables/useAuth";
-import { knownProviders, oauthMessage, type Provider } from "../oauthText";
+import { knownProviders, oauthMessage, type Provider } from "../lib/account/oauthText";
 
 // Page de connexion (maquettes Connexion, Sombre · Connexion et Connexion, ordinateur ; 2026-11-05) : le logo,
 // l'illustration (bandeau de 150 px sur téléphone, moitié gauche sur ordinateur), « Content de te revoir. », les

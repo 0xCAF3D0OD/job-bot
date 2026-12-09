@@ -5,7 +5,7 @@ import { api, type Application } from "../api/client";
 import type { components } from "../api/schema";
 import { applicationBody } from "../applicationBody";
 import { usePhone } from "../composables/usePhone";
-import { dateText, timeAndPlace } from "../rendezVous";
+import { dateText, timeAndPlace } from "../lib/orp/rendezVous";
 import AppIcon from "./AppIcon.vue";
 import BottomSheet from "./BottomSheet.vue";
 import BusyButton from "./BusyButton.vue";

@@ -2,7 +2,7 @@
 import { computed } from "vue";
 
 import type { components } from "../../api/schema";
-import { funnelText, STEPS, weakStep } from "../../bilanText";
+import { funnelText, STEPS, weakStep } from "../../lib/orp/bilanText";
 
 // La carte Parcours (maquette Explorer, onglet Bilan ; B13, 8d) : une barre par étape, à l'échelle des offres
 // reçues, puis l'encadré orange « Le plus de pertes ». Les cinq étapes de la maquette ; « Postes obtenus »

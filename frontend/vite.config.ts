@@ -44,7 +44,7 @@ export default defineConfig({
           groups: [
             {
               name: "commun",
-              test: /node_modules[\\/].*\.m?js$|src[\\/](api[\\/]client\.ts|icons\.ts|dates\.ts|lang\.ts|brandPaths\.ts|components[\\/]AppIcon\.vue)/,
+              test: /node_modules[\\/].*\.m?js$|src[\\/](api[\\/]client\.ts|icons\.ts|lib[\\/]dates[\\/]dates\.ts|lang\.ts|brandPaths\.ts|components[\\/]AppIcon\.vue)/,
             },
             // Pas de groupe « partage » (retiré le 16.11 après #795) : réunir les petits composants partagés allégeait
             // js-total de 2,7 Ko, mais chaque page qui en chargeait un les recevait tous (Trier, Alertes, Relances,

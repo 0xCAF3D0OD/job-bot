@@ -3,7 +3,7 @@ import { computed, defineAsyncComponent, h, nextTick, onMounted, onUnmounted, re
 import { useRoute, useRouter } from "vue-router";
 
 import { api, type Letter, type LetterLanguage, type Offer, type OrpMonth } from "../api/client";
-import { letterIdentity, type LetterIdentity } from "../letterIdentity";
+import { letterIdentity, type LetterIdentity } from "../lib/letters/letterIdentity";
 import DocPreview from "../components/DocPreview.vue";
 import LayoutSheetLink from "../components/LayoutSheetLink.vue";
 import { DOC_TEMPLATES, pdfHref, useDocTemplate } from "../composables/useDocTemplate";
@@ -36,13 +36,13 @@ import { useAssistant } from "../composables/useAssistant";
 import Composer from "../components/Composer.vue";
 import SuggestionChips from "../components/SuggestionChips.vue";
 import { MATCH_TITLE, pointParts } from "../compat";
-import { dateInSentence, dateWithTime } from "../dates";
-import { companyPlace, expiredText, scoreWord } from "../format";
+import { dateInSentence, dateWithTime } from "../lib/dates/dates";
+import { companyPlace, expiredText, scoreWord } from "../lib/format/format";
 import StatusPill from "../components/StatusPill.vue";
 import InlineConfirm from "../components/InlineConfirm.vue";
 import { usePlan } from "../composables/usePlan";
 import { offerUndo } from "../composables/useUndo";
-import { sentencesAt, withoutSentence } from "../letterSentences";
+import { sentencesAt, withoutSentence } from "../lib/letters/letterSentences";
 import PlanLimit from "../components/PlanLimit.vue";
 // Chargés à la demande (allègement (c), issue #797) : les écrans d'après l'envoi et les panneaux secondaires ne
 // pèsent pas sur l'ouverture de Préparer. Un panneau n'est monté qu'à sa première ouverture, puis reste en place.

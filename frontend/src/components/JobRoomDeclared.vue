@@ -2,7 +2,7 @@
 import { ref } from "vue";
 
 import { api } from "../api/client";
-import { dateInSentence } from "../dates";
+import { dateInSentence } from "../lib/dates/dates";
 import AppIcon from "./AppIcon.vue";
 
 // Saisie dans Job-Room (docs/70 §6) : « Marquer comme déclarée », ou la date et « Annuler ».

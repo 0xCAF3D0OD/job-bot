@@ -25,7 +25,7 @@ import {
   type Droits,
   type Prepared,
   type TopicKey,
-} from "../droits";
+} from "../lib/droits/droits";
 
 // « Tes droits » (planches Droits, DroitsOrdinateur, DroitsSituation et les six détails, §72r, §72t, §72v ; plan validé
 // par Kevin le 19.11). Les règles et leurs sources viennent de docs/droits (GET /api/droits) ; les chiffres sont

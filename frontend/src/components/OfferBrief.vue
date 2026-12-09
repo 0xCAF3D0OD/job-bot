@@ -2,7 +2,7 @@
 import { computed } from "vue";
 
 import type { Offer } from "../api/client";
-import { plural } from "../format";
+import { plural } from "../lib/format/format";
 import AppIcon from "./AppIcon.vue";
 
 // « Pour cette offre » (MODIFICATIONS du 8 novembre au soir, lot 15.1 ; capture PreparerOrdinateur) : « n points

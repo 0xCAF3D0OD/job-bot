@@ -2,7 +2,7 @@
 import { computed } from "vue";
 
 import type { InboxItem } from "../api/client";
-import { timeInCard } from "../dates";
+import { timeInCard } from "../lib/dates/dates";
 import { notificationKind, notificationLine } from "../notificationKinds";
 import AppIcon from "./AppIcon.vue";
 

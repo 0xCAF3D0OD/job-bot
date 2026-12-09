@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import { tileTone, type TileTone } from "../format";
+import { tileTone, type TileTone } from "../lib/format/format";
 
 // La note dans un carré plein (décision de Kevin du 01.12.2026, docs/decisions/2026-12-01-1515-score-sobre.md ;
 // paquet docs/maquette/2026-12-01/score-sobre) : remplace l'anneau partout (listes, Aujourd'hui, fiche, tri, préparer).

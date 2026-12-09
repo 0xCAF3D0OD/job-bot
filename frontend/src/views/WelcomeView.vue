@@ -25,8 +25,8 @@ import { useAuth } from "../composables/useAuth";
 import { useJobA1Extension } from "../composables/useJobA1Extension";
 import { usePhone } from "../composables/usePhone";
 import { offerUndo } from "../composables/useUndo";
-import { companyPlace, rateText, remoteText, scoreWord } from "../format";
-import { rateLabel } from "../searchCriteria";
+import { companyPlace, rateText, remoteText, scoreWord } from "../lib/format/format";
+import { rateLabel } from "../lib/alerts/searchCriteria";
 import { whyLine } from "../whyLine";
 import { displayTitle } from "../offerTitle";
 

@@ -3,8 +3,8 @@ import { computed, inject, ref, watch } from "vue";
 
 import type { AccountOut } from "../../api/client";
 import { PLATFORM_ADMIN } from "../../composables/usePlatformAdmin";
-import { dateInList, dayMonthShort, todayDay } from "../../dates";
-import { onDay } from "../../format";
+import { dateInList, dayMonthShort, todayDay } from "../../lib/dates/dates";
+import { onDay } from "../../lib/format/format";
 import AppIcon from "../AppIcon.vue";
 import CopyButton from "../CopyButton.vue";
 import InlineConfirm from "../InlineConfirm.vue";

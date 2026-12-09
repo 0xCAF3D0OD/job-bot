@@ -3,8 +3,8 @@ import { computed, defineAsyncComponent, nextTick, onMounted, ref, watch } from 
 
 import { alertsDigest } from "../alertsDigest";
 import { api } from "../api/client";
-import { dateInList } from "../dates";
-import { plural } from "../format";
+import { dateInList } from "../lib/dates/dates";
+import { plural } from "../lib/format/format";
 import { accountMenuRequest } from "../composables/useAccountMenu";
 import { useAuth } from "../composables/useAuth";
 import { useDismissLayer } from "../composables/useDismissLayer";

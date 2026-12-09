@@ -13,7 +13,7 @@ import {
   saveSearchCriteria,
   searchPlace,
   type SavedSearches,
-} from "../searchCriteria";
+} from "../lib/alerts/searchCriteria";
 import AppIcon from "./AppIcon.vue";
 import IconButton from "./IconButton.vue";
 import LoadingBlocks from "./LoadingBlocks.vue";

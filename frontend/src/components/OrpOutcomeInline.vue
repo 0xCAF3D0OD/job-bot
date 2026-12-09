@@ -4,7 +4,7 @@ import { computed, nextTick, onMounted, ref, toRef, watch } from "vue";
 import type { components } from "../api/schema";
 import { grow } from "../composables/useAutoGrow";
 import { useOrpOutcome } from "../composables/useOrpOutcome";
-import { dateText, timeAndPlace } from "../rendezVous";
+import { dateText, timeAndPlace } from "../lib/orp/rendezVous";
 import AppIcon from "./AppIcon.vue";
 import FormField from "./FormField.vue";
 

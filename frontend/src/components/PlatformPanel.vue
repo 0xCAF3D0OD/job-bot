@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { usePlatformAdmin } from "../composables/usePlatformAdmin";
-import { dateInList, dateInSentence } from "../dates";
-import { plural, untilDay } from "../format";
+import { dateInList, dateInSentence } from "../lib/dates/dates";
+import { plural, untilDay } from "../lib/format/format";
 import AppIcon from "./AppIcon.vue";
 import CopyButton from "./CopyButton.vue";
 import IconButton from "./IconButton.vue";

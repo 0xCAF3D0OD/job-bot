@@ -2,8 +2,8 @@ import { computed, type InjectionKey, onMounted, ref } from "vue";
 
 import { api, type AccountOut, type PlatformOut } from "../api/client";
 import type { MoreMenuItem } from "../components/MoreMenu.vue";
-import { dateInList, dateWithTime } from "../dates";
-import { onDay, plural, untilDay } from "../format";
+import { dateInList, dateWithTime } from "../lib/dates/dates";
+import { onDay, plural, untilDay } from "../lib/format/format";
 
 // L'administration de la plateforme (docs/65 §2, §4, §5), réservée à l'exploitant : l'état et les actions,
 // partagés par la rubrique Administration des Réglages sur téléphone (PlatformPanel) et la page à onglets

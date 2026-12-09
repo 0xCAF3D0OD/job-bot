@@ -3,8 +3,8 @@ import FormField from "./FormField.vue";
 import { computed, reactive, ref } from "vue";
 
 import { api, type Training } from "../api/client";
-import { onDay } from "../format";
-import { todayDay } from "../dates";
+import { onDay } from "../lib/format/format";
+import { todayDay } from "../lib/dates/dates";
 import { highlight, languageLabel } from "../newsLabels";
 import { FORMATS, KINDS, LEVELS, PRICES, SHORT_FORMATS, STATUSES, progressLabel } from "../trainingLabels";
 import AppIcon from "./AppIcon.vue";

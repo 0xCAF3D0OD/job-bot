@@ -3,7 +3,7 @@ import { computed, nextTick, reactive, ref, useId } from "vue";
 
 import type { components } from "../api/schema";
 import { offerUndo } from "../composables/useUndo";
-import { checkedCount, dateText, timeAndPlace } from "../rendezVous";
+import { checkedCount, dateText, timeAndPlace } from "../lib/orp/rendezVous";
 import type { SaveState } from "../sheetIdentity";
 import AppIcon from "./AppIcon.vue";
 import BottomSheet from "./BottomSheet.vue";

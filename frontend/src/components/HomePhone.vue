@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { companyPlace } from "../format";
+import { companyPlace } from "../lib/format/format";
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, reactive } from "vue";
 import type { RouteLocationRaw } from "vue-router";
 
 import type { Offer } from "../api/client";
-import { dateInSentence } from "../dates";
+import { dateInSentence } from "../lib/dates/dates";
 import AppIcon from "./AppIcon.vue";
 import OrpBar from "./OrpBar.vue";
 import ScoreTile from "./ScoreTile.vue";
 import TaskCheck from "./TaskCheck.vue";
 import TroupeScene from "./TroupeScene.vue";
-import { HOME_SCENE } from "../troupe";
+import { HOME_SCENE } from "../lib/illustrations/troupe";
 import { displayTitle } from "../offerTitle";
 
 // L'Accueil du téléphone, refait d'après la planche AccueilV2 (LISEZMOI du 17.11, §40, §54 et §61 ; mêmes blocs sur

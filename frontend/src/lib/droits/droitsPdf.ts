@@ -1,4 +1,4 @@
-import { dayLabel, todayDay } from "./dates";
+import { dayLabel, todayDay } from "../dates/dates";
 import { endLabel, holidaysValue, meetingLine, withNumber, type Droits } from "./droits";
 import { makePdf, type PdfLine } from "./pdf";
 

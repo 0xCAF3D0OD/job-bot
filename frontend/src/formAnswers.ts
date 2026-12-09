@@ -1,4 +1,4 @@
-import { dayLabel } from "./dates";
+import { dayLabel } from "./lib/dates/dates";
 
 // Les réponses pour les formulaires de candidature (récapitulatif du 11 novembre, PR 44 ; maquettes
 // CoordonneesOrdinateur et CoordonneesTel) : ce que la ligne affiche, ce que le panneau propose et ce qui est

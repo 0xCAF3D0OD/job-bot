@@ -4,7 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { api, type Offer } from "../api/client";
 import type { ComposerItem } from "../composer";
 import { usePhone } from "../composables/usePhone";
-import { sourceLabel } from "../format";
+import { sourceLabel } from "../lib/format/format";
 import AppIcon from "./AppIcon.vue";
 import BottomSheet from "./BottomSheet.vue";
 import Composer from "./Composer.vue";

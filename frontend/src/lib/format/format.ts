@@ -1,6 +1,6 @@
-import type { Offer } from "./api/client";
-import { dateInList, dateInSentence, dateWithTime } from "./dates";
-import { dateFormat, formatLocale } from "./lang";
+import type { Offer } from "../../api/client";
+import { dateInList, dateInSentence, dateWithTime } from "../dates/dates";
+import { dateFormat, formatLocale } from "../../lang";
 
 const SITE_NAMES: Record<string, string> = {
   jobup: "jobup",

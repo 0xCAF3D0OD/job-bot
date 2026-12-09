@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 
-import { tileTone } from "../format";
+import { tileTone } from "../lib/format/format";
 import ScoreTile from "./ScoreTile.vue";
 
 const mounted = (props: Record<string, unknown>) => mount(ScoreTile, { props: { score: null, ...props } });

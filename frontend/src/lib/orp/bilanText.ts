@@ -1,7 +1,7 @@
 // Les textes du Bilan (1.6.62, planche « 3 et 4. Bilan ») : la conclusion, la bande, et la phrase de
 // chaque repliable, tirés des chiffres de /api/insights. Fonctions pures, testées à part.
-import type { components } from "./api/schema";
-import { dateInList, dateInSentence } from "./dates";
+import type { components } from "../../api/schema";
+import { dateInList, dateInSentence } from "../dates/dates";
 
 type Report = components["schemas"]["SearchReportOut"];
 type Comparison = components["schemas"]["ComparisonOut"];

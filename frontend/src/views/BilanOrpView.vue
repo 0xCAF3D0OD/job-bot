@@ -20,9 +20,9 @@ import TaskCheck from "../components/TaskCheck.vue";
 import { usePageReady } from "../composables/usePageTransition";
 import { onReturn } from "../composables/useReturn";
 import { usePhone } from "../composables/usePhone";
-import { formatMonth, ofMonth, orpChannel, orpLeftLine, plural, shiftMonth } from "../format";
-import { dateText, meetingsToNote, pastTitle, timeAndPlace } from "../rendezVous";
-import { dateInSentence } from "../dates";
+import { formatMonth, ofMonth, orpChannel, orpLeftLine, plural, shiftMonth } from "../lib/format/format";
+import { dateText, meetingsToNote, pastTitle, timeAndPlace } from "../lib/orp/rendezVous";
+import { dateInSentence } from "../lib/dates/dates";
 import { isNetworkError } from "../network";
 
 // Bilan › ORP (docs/139 étape 8a, maquette Explorer ; B3 à B6, Kevin, 2026-11-04). De haut en bas :

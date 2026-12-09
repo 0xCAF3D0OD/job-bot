@@ -2,8 +2,8 @@
 import { nextTick, onMounted, ref } from "vue";
 
 import type { ApplicationStatus, ApplicationUpdate } from "../api/client";
-import { todayDay } from "../dates";
-import { applicationStatusLabel, methodLabel } from "../format";
+import { todayDay } from "../lib/dates/dates";
+import { applicationStatusLabel, methodLabel } from "../lib/format/format";
 import { email, useChecks, type Check } from "../validators";
 import FormField from "./FormField.vue";
 import DateField from "./DateField.vue";

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { IconName } from "../icons";
-import type { Scene } from "../troupe";
+import type { Scene } from "../lib/illustrations/troupe";
 import AppIcon from "./AppIcon.vue";
 import BrandMark from "./BrandMark.vue";
 import TroupeScene from "./TroupeScene.vue";

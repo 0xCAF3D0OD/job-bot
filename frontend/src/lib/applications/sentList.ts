@@ -1,7 +1,7 @@
-import type { Application } from "./api/client";
+import type { Application } from "../../api/client";
 import { followUpList } from "./applicationState";
-import { dateInList, daysSince, meetingChip, sentDay } from "./dates";
-import type { IconName } from "./icons";
+import { dateInList, daysSince, meetingChip, sentDay } from "../dates/dates";
+import type { IconName } from "../../icons";
 
 // Envoyées (maquette Envoyees, 7.11.2026) : les rubriques, les puces et le statut de chaque carte.
 

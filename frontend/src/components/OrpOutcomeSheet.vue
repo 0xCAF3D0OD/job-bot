@@ -6,7 +6,7 @@ import type { components } from "../api/schema";
 import { usePhone } from "../composables/usePhone";
 import { grow } from "../composables/useAutoGrow";
 import { useOrpOutcome } from "../composables/useOrpOutcome";
-import { dateText } from "../rendezVous";
+import { dateText } from "../lib/orp/rendezVous";
 import BottomSheet from "./BottomSheet.vue";
 import DateTimeField from "./DateTimeField.vue";
 import DateTimePanel from "./DateTimePanel.vue";

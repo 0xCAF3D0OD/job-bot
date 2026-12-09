@@ -8,7 +8,7 @@ import BusyButton from "./BusyButton.vue";
 import IconButton from "./IconButton.vue";
 import SidePanel from "./SidePanel.vue";
 import { secureAddress, senders, useChecks } from "../validators";
-import { onDay, plural } from "../format";
+import { onDay, plural } from "../lib/format/format";
 
 import { useAuth } from "../composables/useAuth";
 import { offerUndo } from "../composables/useUndo";

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { SearchDetail } from "../api/client";
-import { frenchName, rateText, sourceLabel } from "../format";
+import { frenchName, rateText, sourceLabel } from "../lib/format/format";
 import { displayTitle } from "../offerTitle";
 import AppIcon from "./AppIcon.vue";
 import StatusPill from "./StatusPill.vue";

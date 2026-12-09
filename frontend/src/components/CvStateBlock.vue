@@ -2,8 +2,8 @@
 import { computed, defineAsyncComponent, ref, watch } from "vue";
 
 import { api, type Chunk, type ChunkProposal, type DocumentOut } from "../api/client";
-import { dateInSentence } from "../dates";
-import { plural } from "../format";
+import { dateInSentence } from "../lib/dates/dates";
+import { plural } from "../lib/format/format";
 import { foundCount, foundDetail, useCvReading, type CvNotice } from "../composables/useCvReading";
 import ChunkProposals from "./ChunkProposals.vue";
 import ProfileCompletionPanel from "./ProfileCompletionPanel.vue";

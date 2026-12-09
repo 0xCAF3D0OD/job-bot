@@ -3,8 +3,8 @@
 // Chargé à part (defineAsyncComponent dans OfferDetail) pour garder la page Candidatures sous sa limite de poids.
 import { ref, watch } from "vue";
 import { api, type Offer } from "../api/client";
-import { dateInList } from "../dates";
-import { cityOnly, rateText, scoreWord } from "../format";
+import { dateInList } from "../lib/dates/dates";
+import { cityOnly, rateText, scoreWord } from "../lib/format/format";
 import { displayTitle } from "../offerTitle";
 import AppIcon from "./AppIcon.vue";
 

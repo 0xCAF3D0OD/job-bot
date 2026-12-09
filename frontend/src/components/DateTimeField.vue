@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 
 import AppIcon from "./AppIcon.vue";
-import { clockLabel, dayLabel, longDate, shortDate } from "../dates";
+import { clockLabel, dayLabel, longDate, shortDate } from "../lib/dates/dates";
 
 // Les déclencheurs date et heure en pilule (maquette du 8 novembre, docs/143, D26) : 52 px, bordure 1,5 px
 // --field-border, icône bleue, valeur en toutes lettres, chevron. Un clic ouvre le sélecteur (DateTimePanel), qui

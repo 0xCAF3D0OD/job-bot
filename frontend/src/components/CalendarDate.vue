@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import { monthCaps } from "../dates";
+import { monthCaps } from "../lib/dates/dates";
 
 // L'icône calendrier qui contient la date (maquette du 8 novembre, docs/143, D26 ; modèle
 // docs/mobile/calendrier-date.html) : au trait, mois abrégé en capitales en haut, jour en gras au centre. Remplace les

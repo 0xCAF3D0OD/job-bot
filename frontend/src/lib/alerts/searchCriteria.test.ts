@@ -7,7 +7,7 @@ const PATCH = vi.fn();
 const PUT = vi.fn();
 const POST = vi.fn();
 const DELETE = vi.fn();
-vi.mock("./api/client", () => ({
+vi.mock("../../api/client", () => ({
   api: {
     GET: (...a: unknown[]) => GET(...a),
     PUT: (...a: unknown[]) => PUT(...a),

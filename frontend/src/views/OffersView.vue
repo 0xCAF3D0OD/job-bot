@@ -32,7 +32,7 @@ import FaceState from "../components/FaceState.vue";
 import { applicationBody } from "../applicationBody";
 import { useAssistant } from "../composables/useAssistant";
 import { activeChips, activeCount, scoreLabel, toQuery, useOfferFilters, viewPatch, type View } from "../composables/useOfferFilters";
-import { SCORE_DIG, dayKey, dayName, plural } from "../format";
+import { SCORE_DIG, dayKey, dayName, plural } from "../lib/format/format";
 import LoadingBlocks, { type LoadingRow } from "../components/LoadingBlocks.vue";
 import NetworkError from "../components/NetworkError.vue";
 import { isNetworkError } from "../network";

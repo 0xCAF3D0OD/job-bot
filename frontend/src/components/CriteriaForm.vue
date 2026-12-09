@@ -11,7 +11,7 @@ import TagInput from "./TagInput.vue";
 import { placeLabel } from "../cantons";
 import { useAuth } from "../composables/useAuth";
 import { usePhone } from "../composables/usePhone";
-import { plural } from "../format";
+import { plural } from "../lib/format/format";
 
 import AppIcon from "./AppIcon.vue";
 import FilterOutcome from "./FilterOutcome.vue";

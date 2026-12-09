@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import { dateInSentence } from "../dates";
-import { formatMonth } from "../format";
+import { dateInSentence } from "../lib/dates/dates";
+import { formatMonth } from "../lib/format/format";
 import { usePhone } from "../composables/usePhone";
 import AppIcon from "./AppIcon.vue";
 import MomentScreen from "./MomentScreen.vue";

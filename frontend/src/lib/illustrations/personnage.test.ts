@@ -9,7 +9,7 @@ import { join, relative, resolve } from "node:path";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 
-import Illustration, { MAX_HEIGHT, POSE_WIDTH } from "./components/Illustration.vue";
+import Illustration, { MAX_HEIGHT, POSE_WIDTH } from "../../components/Illustration.vue";
 import type { Pose } from "./personnage";
 
 const SRC = resolve(process.cwd(), "src");

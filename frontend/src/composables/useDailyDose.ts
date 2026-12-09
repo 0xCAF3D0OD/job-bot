@@ -1,7 +1,7 @@
 import { computed, ref } from "vue";
 
 import { api, type Offer, type Today } from "../api/client";
-import { dayKey, orpPace } from "../format";
+import { dayKey, orpPace } from "../lib/format/format";
 
 // La dose du jour (docs/86, docs/124 §D) : les 3 meilleures offres à examiner ; 5 quand le mois ORP est
 // à rattraper. Partagée par Aujourd'hui et l'écran de tri (1.6.50).

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { Cv } from "./api/client";
+import type { Cv } from "../../api/client";
 import { canUndo, cvChanges, employerOf } from "./cvChanges";
 
 const BLOCKS = [

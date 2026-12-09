@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId } from "vue";
 
-import { dateInSentence } from "../dates";
+import { dateInSentence } from "../lib/dates/dates";
 import AppIcon from "./AppIcon.vue";
 import BottomSheet from "./BottomSheet.vue";
 import ScoreTile from "./ScoreTile.vue";

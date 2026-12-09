@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from "vue";
 
 import { api, type Application, type Offer } from "../api/client";
 import { applicationBody } from "../applicationBody";
-import { followUpList, noAnswerText } from "../applicationState";
+import { followUpList, noAnswerText } from "../lib/applications/applicationState";
 import AppIcon from "../components/AppIcon.vue";
 import BottomSheet from "../components/BottomSheet.vue";
 import CompanyLogo from "../components/CompanyLogo.vue";
@@ -17,8 +17,8 @@ import StatusPill from "../components/StatusPill.vue";
 import StepProgress from "../components/StepProgress.vue";
 import UndoToast from "../components/UndoToast.vue";
 import { offerUndo } from "../composables/useUndo";
-import { dateInSentence } from "../dates";
-import { companyPlace } from "../format";
+import { dateInSentence } from "../lib/dates/dates";
+import { companyPlace } from "../lib/format/format";
 
 // Les relances une à une (planche « Tri et panneau de commande », B2) : ouvertes depuis la carte
 // « À relancer » du Suivi, sur téléphone. Une candidature à la fois ; dans la barre du bas commune (Kevin, 30.11.2026),

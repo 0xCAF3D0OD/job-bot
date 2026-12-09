@@ -4,7 +4,7 @@ import { computed, nextTick, onMounted, reactive, ref, useId } from "vue";
 import { api } from "../api/client";
 import { usePhone } from "../composables/usePhone";
 import { usePlan } from "../composables/usePlan";
-import { dateInSentence } from "../dates";
+import { dateInSentence } from "../lib/dates/dates";
 import AppIcon from "./AppIcon.vue";
 import BusyButton from "./BusyButton.vue";
 import Composer from "./Composer.vue";

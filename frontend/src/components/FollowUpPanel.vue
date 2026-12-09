@@ -2,8 +2,8 @@
 import { computed, onMounted, ref, watch } from "vue";
 
 import { api, type Application } from "../api/client";
-import { daysSince } from "../dates";
-import { plural } from "../format";
+import { daysSince } from "../lib/dates/dates";
+import { plural } from "../lib/format/format";
 import BusyButton from "./BusyButton.vue";
 import CopyButton from "./CopyButton.vue";
 import FormField from "./FormField.vue";

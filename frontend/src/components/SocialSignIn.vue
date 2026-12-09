@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PROVIDER_LABEL, type Provider, startHref } from "../oauthText";
+import { PROVIDER_LABEL, type Provider, startHref } from "../lib/account/oauthText";
 
 // Se connecter avec un compte existant (docs/65, complément du 2026-11-05 ; maquette Connexion) : un bouton par
 // fournisseur configuré sur le serveur, dans l'ordre Apple, Google, Microsoft, aux couleurs officielles (Apple

@@ -1,5 +1,5 @@
-import { api, type AlertsPage } from "./api/client";
-import { cantonCode, cantonOfCity, placeLabel } from "./cantons";
+import { api, type AlertsPage } from "../../api/client";
+import { cantonCode, cantonOfCity, placeLabel } from "../../cantons";
 
 // « Ta recherche » (Kevin, 17.11) : une seule source, les critères du Profil. Les postes (gardés par les premiers pas,
 // 3 au plus), les lieux et le taux. Enregistrer met à jour les critères, puis recalcule les recherches des alertes :

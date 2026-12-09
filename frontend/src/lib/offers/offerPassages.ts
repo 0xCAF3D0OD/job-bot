@@ -1,4 +1,4 @@
-import type { Offer } from "./api/client";
+import type { Offer } from "../../api/client";
 
 // Les passages de l'annonce qui correspondent au profil (lot du 11 novembre au soir, PR 45 et 47) : une seule
 // source pour le tri et pour le détail d'une offre. Ce sont les citations données par l'IA avec la note

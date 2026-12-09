@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { fromQuery, toQuery, DEFAULT_FILTERS } from "./composables/useOfferFilters";
-import { remoteText } from "./format";
+import { remoteText } from "./lib/format/format";
 
 describe("télétravail (docs/26)", () => {
   it("rédige l’étiquette de la carte", () => {

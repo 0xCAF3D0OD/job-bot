@@ -14,8 +14,8 @@ import {
 import CvStateBlock from "./CvStateBlock.vue";
 import SidePanel from "./SidePanel.vue";
 import TagInput from "./TagInput.vue";
-import { dateInList } from "../dates";
-import { plural } from "../format";
+import { dateInList } from "../lib/dates/dates";
+import { plural } from "../lib/format/format";
 
 import AppIcon from "./AppIcon.vue";
 import BusyButton from "./BusyButton.vue";

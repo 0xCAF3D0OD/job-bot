@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addDays, addMonths, clockLabel, dayLabel, longDate, monthCaps, monthTitle, parseTypedDay, parseTypedTime, shortDate, typedDay } from "./dates";
+import { addDays, addMonths, clockLabel, dayLabel, longDate, monthCaps, monthTitle, parseTypedDay, parseTypedTime, shortDate, typedDay } from "./lib/dates/dates";
 
 describe("les dates du sélecteur (docs/143, D26)", () => {
   it("écrit le jour et l’heure en toutes lettres", () => {

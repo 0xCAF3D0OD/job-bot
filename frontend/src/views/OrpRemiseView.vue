@@ -7,8 +7,8 @@ import AppIcon from "../components/AppIcon.vue";
 import DateField from "../components/DateField.vue";
 import OrpRemisePile from "../components/OrpRemisePile.vue";
 import { handedMonth } from "../components/OrpSheet.vue";
-import { todayDay } from "../dates";
-import { formatMonth } from "../format";
+import { todayDay } from "../lib/dates/dates";
+import { formatMonth } from "../lib/format/format";
 
 // « Remettre octobre » sur téléphone (Kevin, 02.12.2026, docs/decisions/2026-12-02-1215-remise-orp-pile.md ; planches
 // OrpRemisePile et OrpRemisePileSombre) : l'en-tête « ← Bilan · ORP », le titre avec le mois en Caveat Brush, puis la

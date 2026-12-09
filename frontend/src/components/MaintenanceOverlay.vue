@@ -1,5 +1,5 @@
 <script lang="ts">
-import { SCENES, sceneFile, type Scene } from "../troupe";
+import { SCENES, sceneFile, type Scene } from "../lib/illustrations/troupe";
 
 // Les trois scènes sont chargées d'avance au premier moment libre et gardées en mémoire : pendant la
 // maintenance, le serveur ne répond peut-être plus ; hors ligne, plus rien n'arrive (docs/80 §2). Dans

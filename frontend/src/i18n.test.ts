@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 
-import { dateInList, dateInSentence } from "./dates";
-import { orpDueDay } from "./format";
+import { dateInList, dateInSentence } from "./lib/dates/dates";
+import { orpDueDay } from "./lib/format/format";
 import { addCatalog, setLang, t, tn } from "./i18n";
 import { ACTIVE, formatLocale, lang } from "./lang";
 import { LANGUAGES } from "./languages";

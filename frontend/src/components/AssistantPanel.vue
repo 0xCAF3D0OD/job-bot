@@ -5,9 +5,9 @@ import { useRoute, useRouter } from "vue-router";
 
 import { ACCOUNT_CHANGED_EVENT, accountHeaders } from "../api/accountTag";
 import { api, type ChatAction, PROFILE_HEADER, storedProfile, UNAUTHORIZED_EVENT } from "../api/client";
-import { dateInList } from "../dates";
+import { dateInList } from "../lib/dates/dates";
 import type { components } from "../api/schema";
-import { blocks, readEvents } from "../assistantText";
+import { blocks, readEvents } from "../lib/assistant/assistantText";
 import { focusBody, greetingText, shortCompany, suggestionsFor, useAssistant, useAssistantPlace } from "../composables/useAssistant";
 import { useDailyDose } from "../composables/useDailyDose";
 import { announceDataChanged } from "../composables/useDataChanged";

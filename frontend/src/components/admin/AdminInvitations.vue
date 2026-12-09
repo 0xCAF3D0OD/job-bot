@@ -2,7 +2,7 @@
 import { inject } from "vue";
 
 import { PLATFORM_ADMIN } from "../../composables/usePlatformAdmin";
-import { dayMonthShort, todayDay } from "../../dates";
+import { dayMonthShort, todayDay } from "../../lib/dates/dates";
 import CopyButton from "../CopyButton.vue";
 
 // L'onglet Invitations (planche AdministrationOrdinateurInvitations, 02.12.2026) : les demandes de compte ouvertes ou

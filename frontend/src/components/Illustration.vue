@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { Pose } from "../personnage";
+import type { Pose } from "../lib/illustrations/personnage";
 
 // Largeur des fichiers -400 (hauteur 400) : sert à fixer width et height, sans saut de mise en page.
 export const POSE_WIDTH: Record<Pose, number> = {
@@ -25,7 +25,7 @@ export const MAX_HEIGHT = { list: 200, full: 280, desktop: 400 } as const;
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 
-import { BUST, bustFile, poseFile } from "../personnage";
+import { BUST, bustFile, poseFile } from "../lib/illustrations/personnage";
 import { usePhone } from "../composables/usePhone";
 
 // `height` : la hauteur sur téléphone ; `desktopHeight` : sur ordinateur (dès 821 px), sinon la même.

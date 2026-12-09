@@ -6,7 +6,7 @@ import { api } from "../api/client";
 import type { components } from "../api/schema";
 import { useAuth } from "../composables/useAuth";
 import { UNDO_MS } from "../composables/useUndo";
-import { companyPlace, scoreWord } from "../format";
+import { companyPlace, scoreWord } from "../lib/format/format";
 import { applicationLine, companyLine, followMessage } from "../searchText";
 import AppIcon from "./AppIcon.vue";
 

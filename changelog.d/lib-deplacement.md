@@ -1,0 +1,1 @@
+Rangement : 20 utilitaires purs de l'interface et leurs tests déplacés dans frontend/src/lib/<domaine>/ (dates, format, alertes, candidatures, ORP, droits, lettres, offres, assistant, compte, illustrations), sans autre changement

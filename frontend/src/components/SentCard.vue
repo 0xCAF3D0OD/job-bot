@@ -4,8 +4,8 @@ import { useRoute } from "vue-router";
 
 import type { Application } from "../api/client";
 import { usePhone } from "../composables/usePhone";
-import { initials } from "../format";
-import { sentChips, sentStatus, sentWhen, type SentSectionKey } from "../sentList";
+import { initials } from "../lib/format/format";
+import { sentChips, sentStatus, sentWhen, type SentSectionKey } from "../lib/applications/sentList";
 import AppIcon from "./AppIcon.vue";
 import ListCard from "./ListCard.vue";
 

@@ -1,4 +1,4 @@
-import type { Cv } from "./api/client";
+import type { Cv } from "../../api/client";
 
 // Le panneau « Adapté pour cette offre » (MODIFICATIONS du 9 novembre, §14 ; maquette PreparerOrdinateurCVChangements) :
 // ce que la version adaptée change par rapport au CV d'origine, un point par changement. L'IA ne réécrit pas les blocs

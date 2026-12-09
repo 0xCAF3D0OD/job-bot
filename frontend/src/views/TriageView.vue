@@ -16,8 +16,8 @@ import { useFocusMode } from "../composables/useFocusMode";
 import { usePhone } from "../composables/usePhone";
 import { useTriage } from "../composables/useTriage";
 import { useUndo } from "../composables/useUndo";
-import { companyPlace, plural, scoreWord, triageTags } from "../format";
-import { buildExcerpt, matchedPassages, offerText, triagePoints } from "../offerPassages";
+import { companyPlace, plural, scoreWord, triageTags } from "../lib/format/format";
+import { buildExcerpt, matchedPassages, offerText, triagePoints } from "../lib/offers/offerPassages";
 import "../styles/triage.css";
 
 // Trier les offres (lot du 11 novembre au soir, PR 45 ; maquettes TrierOffresV2 et TrierOffresOrdinateurV2). Les

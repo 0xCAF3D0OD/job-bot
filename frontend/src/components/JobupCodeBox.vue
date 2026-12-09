@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 
 import { api } from "../api/client";
-import { timeOfDay } from "../dates";
+import { timeOfDay } from "../lib/dates/dates";
 import AppIcon from "./AppIcon.vue";
 
 // « Recopie le code de jobup » (section 15 du paquet du 15.11, planches OnboardingOrdinateurAlerteCode…,

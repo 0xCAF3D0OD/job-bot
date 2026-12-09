@@ -3,7 +3,7 @@ import { nextTick, onMounted, ref } from "vue";
 
 import { api } from "../api/client";
 import type { components } from "../api/schema";
-import { dateWithTime } from "../dates";
+import { dateWithTime } from "../lib/dates/dates";
 import AppIcon from "./AppIcon.vue";
 import SettingCard from "./SettingCard.vue";
 import SettingRow from "./SettingRow.vue";

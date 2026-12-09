@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import { formatMonth, orpLeftLine, orpPace } from "../format";
+import { formatMonth, orpLeftLine, orpPace } from "../lib/format/format";
 
 // La barre ORP (lot du 11 novembre au soir, PR 48), le seul dessin du mois ORP dans toute l'application : « Mois
 // ORP · novembre » et « 7 sur 10 », la barre, puis « Encore 3 d’ici le 5 décembre ». Accueil et Aujourd'hui

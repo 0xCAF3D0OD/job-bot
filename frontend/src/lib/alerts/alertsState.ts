@@ -1,6 +1,6 @@
-import type { AlertsPage } from "./api/client";
-import { sinceDays } from "./dates";
-import { onDay } from "./format";
+import type { AlertsPage } from "../../api/client";
+import { sinceDays } from "../dates/dates";
+import { onDay } from "../format/format";
 
 // L'état des alertes, recherche par recherche et site par site (planche « 6. Alertes ») : ce que dit
 // chaque ligne, la pastille de la recherche et la bande d'action. Fonctions pures, testées à part.

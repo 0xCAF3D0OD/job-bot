@@ -24,8 +24,8 @@ import OrpMeetingForm from "../components/OrpMeetingForm.vue";
 import OrpOutcomeSheet from "../components/OrpOutcomeSheet.vue";
 import RendezVousDesktop from "../components/RendezVousDesktop.vue";
 import HoverNote from "../components/HoverNote.vue";
-import { dateInSentence, meetingDate } from "../dates";
-import { formatMonth, plural } from "../format";
+import { dateInSentence, meetingDate } from "../lib/dates/dates";
+import { formatMonth, plural } from "../lib/format/format";
 import { usePlan } from "../composables/usePlan";
 import SavedStatus from "../components/SavedStatus.vue";
 import FieldSaveStatus from "../components/FieldSaveStatus.vue";
@@ -35,7 +35,7 @@ import { useSheetIdentity } from "../sheetIdentity";
 const InterviewPreparation = defineAsyncComponent(() => import("../components/InterviewPreparation.vue"));
 import RendezVousPhone from "../components/orp/RendezVousPhone.vue";
 import OfferSearch from "../components/OfferSearch.vue";
-import { appointmentMatches, interviewsToNote, meetingMatches, meetingsToNote, notedMeetings, searchWords, upcomingAppointments } from "../rendezVous";
+import { appointmentMatches, interviewsToNote, meetingMatches, meetingsToNote, notedMeetings, searchWords, upcomingAppointments } from "../lib/orp/rendezVous";
 import { usePhone } from "../composables/usePhone";
 
 // Une case enregistrée tout de suite : « Enregistré », annoncé (WCAG 4.1.3).

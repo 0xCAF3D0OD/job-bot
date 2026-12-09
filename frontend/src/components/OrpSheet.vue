@@ -13,7 +13,7 @@ import { nextTick, ref } from "vue";
 
 import { api, type OrpMonth, type Source } from "../api/client";
 import { printSheet } from "../composables/usePrint";
-import { formatMonth, phoneDisplay, sourceLabel } from "../format";
+import { formatMonth, phoneDisplay, sourceLabel } from "../lib/format/format";
 
 // Les preuves ORP du mois (docs/09), en version imprimée, et ce qu'il faut savoir avant de les
 // remettre. Le tableau à l'écran et la vue champ par champ sont partis en 0.67.4 (docs/85) :

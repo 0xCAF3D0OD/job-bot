@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import { timeOfDay } from "../dates";
-import { sourceLabel } from "../format";
+import { timeOfDay } from "../lib/dates/dates";
+import { sourceLabel } from "../lib/format/format";
 import CopyButton from "./CopyButton.vue";
 
 // Les codes des sites (docs/112) : le code de vérification qu'un site envoie à l'adresse

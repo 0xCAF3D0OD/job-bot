@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { InterviewInsights } from "../api/client";
-import { dateInSentence } from "../dates";
+import { dateInSentence } from "../lib/dates/dates";
 
 // Pistes de l'IA (docs/23 §3), affichées telles quelles.
 defineProps<{ coaching: NonNullable<InterviewInsights["coaching"]> }>();
