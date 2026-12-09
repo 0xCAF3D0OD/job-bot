@@ -76,7 +76,7 @@ Non comparés, notés dans leur rapport :
 
 Déjà tranchées par Kevin le 8.12 et rangées dans docs/decisions/archive/ (2026-12-08-audit-9-questions.md, 2026-12-08-onglet-offres-envoyees-agence.md, 2026-12-08-relance-tri-branches.md, 2026-12-08-preparer-etapes-langue-cv.md) : barre ORP de l'Accueil, questions 1 à 4 de Candidatures 2, questions 1 à 4 de Préparer, relance et Trier de Candidatures 1, nombre sur l'onglet Offres.
 
-Restent dix questions. Détail (planches A et B, différence) dans le rapport cité.
+Restaient dix questions, tranchées par Kevin le 9.12 : docs/decisions/archive/2026-12-09-audit-10-questions.md. Q5 est réglée (planches Réglages corrigées le 9.12) ; les autres attendent dans docs/decisions/a-appliquer.md. Détail (planches A et B, différence) dans le rapport cité.
 
 | # | Écran | Question | Recommandation |
 |---|---|---|---|
@@ -84,7 +84,7 @@ Restent dix questions. Détail (planches A et B, différence) dans le rapport ci
 | Q2 | Fiche ORP (Bilan) | Noms en capitales sur une planche, en casse normale sur l'autre. | Capitales sur les deux formats. |
 | Q3 | Mon profil (Profil) | La page de l'app ne suit pas les planches. | Refaire d'après les planches et garder les blocs de l'app sous « Mon parcours ». |
 | Q4 | Objectif du mois (Profil) | La planche dessine une feuille ; l'app a une page « Objectif ORP et sites ». | Construire la feuille et garder la page. |
-| Q5 | Notifications (Profil) | La planche montre un réglage « e-mail en plus » qui n'existe pas. | Garder l'app ; corriger la planche et la règle. |
+| Q5 | Notifications (Profil) | La planche montrait un réglage « e-mail en plus » qui n'existe pas. | Réglé le 9.12 : planches et règle corrigées, l'app ne change pas. |
 | Q6 | Réglages (Profil) | Connexions et Extension : page à part sur une planche, dans Réglages sur l'autre. | Une seule page Réglages, avec Get'emAll seulement, sans Gmail ni Canva. |
 | Q7 | CV illisible, téléphone (Premiers pas) | L'écran « Complétons ton profil » vient d'une planche remplacée, et la question 1 n'a pas de champ. | Suivre la planche du 2.12. |
 | Q8 | Lecture du CV, ordinateur (Premiers pas) | Liste des étapes (décision du 17.11) ou barre seule (planche du 2.12). | Barre seule, comme la planche du 2.12. |
