@@ -1,4 +1,4 @@
-"""Code mort du serveur (vulture), en mode avertissement (demande de Kevin du 9.12.2026).
+"""Code mort du serveur (vulture), bloquant en CI avec --strict (décisions de Kevin du 9.12.2026).
 
 Lance vulture sur backend/src, puis sépare ses résultats en deux listes :
   - « à examiner » : fonctions, méthodes, classes, variables ou branches que rien n'appelle ;

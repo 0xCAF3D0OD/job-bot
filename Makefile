@@ -146,12 +146,12 @@ i18n-check: ## les catalogues de langue : complets, variables, pluriels, pas de 
 poids: ## le budget de poids : JS, CSS et images, brut, gzip et brotli (docs/performance.md)
 	cd frontend && npm run -s poids
 
-css-inutilise: ## le CSS inutilisé sur Accueil, Candidatures et Bilan (couverture de Chrome ; DEMO_URL d'un build servi, docs/performance.md)
-	cd frontend && node scripts/css-inutilise.mjs $(or $(DEMO_URL),http://localhost:4173)
+css-inutilise: ## le CSS inutilisé sur Accueil, Candidatures et Bilan (couverture de Chrome ; DEMO_URL d'un build servi, docs/performance.md ; ARGS=--strict échoue s'il reste une règle « à retirer »)
+	cd frontend && node scripts/css-inutilise.mjs $(or $(DEMO_URL),http://localhost:4173) $(ARGS)
 
-code-mort: ## le code mort, en mode avertissement : knip (interface) et vulture avec ses exceptions (scripts/code_mort_serveur.py) ; le CSS : make css-inutilise
-	-cd frontend && npx knip --no-progress
-	python3 scripts/code_mort_serveur.py
+code-mort: ## le code mort, bloquant comme en CI : knip (interface) et vulture avec ses exceptions (scripts/code_mort_serveur.py) ; le CSS : make css-inutilise ARGS=--strict
+	cd frontend && npx knip --no-progress
+	python3 scripts/code_mort_serveur.py --strict
 
 lint: ## ruff, mypy, eslint
 	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy src tests

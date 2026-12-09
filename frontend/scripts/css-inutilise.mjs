@@ -16,6 +16,8 @@ import postcss from "postcss";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
 const BASE = process.argv[2] ?? "http://localhost:4173";
+// --strict : code de sortie 1 s'il reste une règle « à retirer » (contrôle bloquant de la CI, code-mort.yml).
+const STRICT = process.argv.includes("--strict");
 const PAGES = { Accueil: "/aujourdhui", Candidatures: "/candidatures/offres", Bilan: "/bilan" };
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1440, height: 900 }];
 const SCHEMES = ["light", "dark"];
@@ -137,3 +139,4 @@ console.log(`\nÀ retirer : ${toRemove.length} règles, ${total(toRemove)} Ko br
 for (const r of toRemove.sort((a, b) => b.bytes - a.bytes)) console.log(`  ${String(r.bytes).padStart(5)} o  ${r.selector}   [${r.dead.join(", ")}]`);
 console.log(`\nExceptions : ${excepted.length} règles, ${total(excepted)} Ko bruts (classes d'animation de docs/mouvement.md, à revoir le 9.2.2027).`);
 console.log(`\nSert ailleurs : ${elsewhere.length} règles, ${total(elsewhere)} Ko bruts (autres pages, états, fenêtres : à garder).`);
+if (STRICT && toRemove.length) process.exitCode = 1;
