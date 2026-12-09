@@ -69,6 +69,7 @@ OnboardingOrdinateurEtape3 et OnboardingOrdinateurEtape3Sombre (nouvelle) :
 - EnvoyeesOrdinateurAucuneOuverteSombre
 - EnvoyeesOrdinateurVide
 - EnvoyeesOrdinateurVideSombre
+- EnvoyeesVide, EnvoyeesVideSombre (9.12, voir LISEZMOI_ENVOYEES_VIDE_0912.md)
 - FairePointOrdinateur
 - FairePointOrdinateurSombre
 - Filtres

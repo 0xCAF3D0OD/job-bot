@@ -66,7 +66,7 @@ Règles :
 | ChoicePanel | Panneau à choix unique | Ordinateur, Réglages : un choix parmi plusieurs, en lignes radio. |
 | ChoiceMenu | Menu de choix | Ordinateur : une valeur à changer à côté de son libellé. |
 | MoreMenu | Menu « ⋯ » | Les actions secondaires d'une ligne ou d'une carte, toujours en dernier à droite. |
-| InlineConfirm | Confirmation sur place | Une action qui ne se rattrape pas. |
+| InlineConfirm | Confirmation sur place | Une action rare qui détruit (supprimer, révoquer) : confirmée avant, sans bandeau « Annuler ». |
 
 ### Boutons et champs
 
@@ -102,7 +102,7 @@ Règles :
 | EmptyState | État vide | Liste vide, aucun résultat, fin du tri. |
 | NetworkError | Pas de connexion | La page n'a pas pu se charger. |
 | AppToast | Toast noir | Confirmer une action qu'on vient de faire. |
-| UndoToast | Bandeau « Annuler » | Une action qui se rattrape (écarter, retirer). |
+| UndoToast | Bandeau « Annuler » | Une action fréquente qu'on peut refaire, avec un équivalent permanent (écarter une offre). |
 | FieldSaveStatus, SavedStatus | « Enregistré » | Sous un champ ou après une case qui s'enregistre seule. |
 | Illustration | Personnage | Un moment ou un écran plein, jamais un écran de travail. |
 | MoodAnimation | Petite mascotte d'humeur | Chargement, erreur dans la page, notifications. |
@@ -231,7 +231,8 @@ Messages (1er décembre) :
 - Encart orange : un avertissement qui reste tant que la situation dure.
 - Toast noir : la confirmation courte d'une action qu'on vient de faire, 5 s partout, jamais une information à lire pour continuer (9.12).
 - Pas de ligne « icône + phrase » posée seule sous un champ.
-- Bandeau « Annuler » : 6 s ; seulement pour une action qui a aussi un équivalent permanent ailleurs (ex. « Remettre dans le tri ») ; le compte s'arrête au survol et quand le bandeau a le focus (WCAG 2.2.1, 9.12).
+- Action rare qui détruit : InlineConfirm avant, sans bandeau « Annuler ». Action fréquente qu'on peut refaire : bandeau « Annuler » de 6 s, en pause au survol et au focus, avec un équivalent permanent (ex. « Remettre dans le tri ») (WCAG 2.2.1, 9.12).
+- Une seule durée de bandeau « Annuler » : 6 s, justificatifs ORP compris (9.12).
 
 Décisions du 8 décembre :
 
@@ -321,8 +322,5 @@ Une planche ne contient pas :
 - Rayons dessinés sans jeton : 20 px (carte de liste téléphone), 24 px (panneaux, feuilles), 12 et 10 px (tuile d'initiales), 16 px (encart doux) ; à nommer en jetons ou à ramener à l'échelle.
 - Carte d'offre du téléphone : la session Maquette la reprend avec le rayon de carte de liste (20), un padding sur la grille de 4 et la tuile --logo-tile-compact ; paquet à venir.
 - Encart doux et encart orange : pas encore de composant commun, chaque écran les dessine.
-- Envoyées vide sur ordinateur : les planches corrigées du paquet jobA1_maquette_2026-12-03_tout ne sont pas encore dans le projet.
-- Bandeau « Annuler » : plusieurs actions n'ont pas encore d'équivalent permanent (suppressions, cartes masquées, notifications lues) ; Kevin décide pour chacune.
-- Remise des justificatifs ORP : son « Annuler » dure 10 s (décision du 1.12), les autres 6 s ; à confirmer.
 - Feuille à choix unique qui se ferme au choix : décidée par Kevin le 17.11, pas encore écrite dans les règles des écrans.
 - Règles d'interface écrites avant la note en carré : elles décrivent encore l'anneau, le cercle liquide et « jamais de … dans une ligne de liste » ; à mettre à jour.
