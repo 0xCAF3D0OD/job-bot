@@ -3,7 +3,7 @@
 // (llm/claims.py) : après « . », « ! » ou « ? », devant une majuscule.
 const BOUNDARY = /(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Ý«"(])/g;
 
-export interface Span {
+interface Span {
   start: number;
   end: number;
 }

@@ -7,7 +7,7 @@ import { offerUndo } from "./useUndo";
 // l'éventail en petit d'Aujourd'hui sur ordinateur trient de la même façon. La pile ne change pas pendant le tri ; « Garder »
 // passe l'offre à l'état « Gardée » (`later`, décision de Kevin du 11 novembre), « Écarter » à `ignored` ; rien ne
 // part au serveur avant la fin des 6 secondes d'« Annuler ».
-export type TriageChoice = "keep" | "dismiss";
+type TriageChoice = "keep" | "dismiss";
 
 export function useTriage(dose: Ref<Offer[]>, moved: () => void = () => {}) {
   const queue = ref<Offer[]>([]);

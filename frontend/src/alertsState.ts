@@ -118,7 +118,7 @@ export function searchGroups(page: AlertsPage, now: Date): SearchGroup[] {
   });
 }
 
-export type Band =
+type Band =
   | { kind: "code"; site: string; title: string; summary: string; action: string }
   | { kind: "confirm"; site: string; url: string; searchId: number; title: string; summary: string; action: string }
   | { kind: "silent"; site: string; terms: string; title: string; summary: string; action: string };

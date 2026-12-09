@@ -865,7 +865,9 @@ async def test_api_exposes_only_the_quotes_found_in_the_offer(
     assert offer["passages"] == ["clusters Kubernetes"]
 
 
-AFTER = service.MANUAL_SCORED_SINCE + timedelta(hours=1)
+# Après le 16 novembre 2026, minuit à Zurich : les offres ajoutées à la main sont notées quel que
+# soit leur statut (décision de Kevin du 2026-11-15).
+AFTER = datetime(2026, 11, 16, 0, 0, tzinfo=UTC)
 
 
 async def test_manual_offer_is_scored_whatever_its_status(ai: Runtime, fake: FakeClient) -> None:

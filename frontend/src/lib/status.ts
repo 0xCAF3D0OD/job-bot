@@ -2,7 +2,7 @@ import type { StatusResponse } from "../api/client";
 
 export type Level = "ok" | "warn" | "down";
 
-export interface Indicator {
+interface Indicator {
   label: string;
   level: Level;
   detail: string;

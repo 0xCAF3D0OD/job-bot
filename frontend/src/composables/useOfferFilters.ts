@@ -223,7 +223,7 @@ export function rateCount(facets: ChoiceFacets, value: number | null): number {
 export function contractCount(facets: { contracts?: { value: string; count: number }[] }, value: Contract): number {
   return facets.contracts?.find((f) => f.value === value)?.count ?? 0;
 }
-export function contractLabel(value: Contract): string {
+function contractLabel(value: Contract): string {
   return CONTRACT_CHOICES.find((c) => c.value === value)?.label ?? value;
 }
 /** Cocher ou décocher un contrat, dans l'ordre des choix. */
@@ -235,7 +235,7 @@ export function toggleContract(current: Contract[], value: Contract): Contract[]
 export function distanceCount(facets: { distances?: { value: string; count: number }[] }, value: Distance | null): number {
   return facets.distances?.find((f) => f.value === (value ?? "all"))?.count ?? 0;
 }
-export function distanceLabel(value: Distance): string {
+function distanceLabel(value: Distance): string {
   return value === "unknown" ? UNKNOWN_PLACE_LABEL : `${value} km`;
 }
 

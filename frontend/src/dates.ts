@@ -178,7 +178,7 @@ export function dayToDate(day: string): Date {
 }
 
 /** Une Date (minuit UTC) en jour de calendrier « 2026-11-10 ». */
-export function dateToDay(date: Date): string {
+function dateToDay(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 

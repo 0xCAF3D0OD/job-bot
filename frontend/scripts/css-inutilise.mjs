@@ -102,8 +102,19 @@ for (const [page, map] of Object.entries(perPage)) {
   console.log(`  ${page.padEnd(13)} ${(total / 1000).toFixed(1)} Ko chargés, ${(kept / 1000).toFixed(1)} Ko servent (${Math.round((100 * kept) / total)} %)`);
 }
 
+// Exceptions (décision de Kevin du 9.12.2026) : les classes de transition de la boîte à outils des animations
+// (docs/mouvement.md), prêtes pour les zones pas encore animées. À retirer si toujours inutilisées au 9.2.2027.
+const EXCEPTIONS = new Set([
+  "motion-enter-active",
+  "motion-leave-active",
+  "motion-sheet-enter-active",
+  "motion-sheet-leave-active",
+  "motion-scrim-enter-active",
+  "motion-scrim-leave-active",
+]);
+
 // Les règles qui ne servent sur aucune des trois pages.
-const toRemove = [], elsewhere = [];
+const toRemove = [], elsewhere = [], excepted = [];
 for (const [url, { text, ranges }] of used) {
   const root = postcss.parse(text);
   root.walkRules((rule) => {
@@ -114,13 +125,15 @@ for (const [url, { text, ranges }] of used) {
     if (!classes.length) return;
     const bytes = end - start;
     // Une classe « morte » n'apparaît nulle part dans le code, même comme début d'un nom construit (`tone-${x}`).
-    const alive = classes.filter(isWritten);
+    const alive = classes.filter((c) => isWritten(c) || EXCEPTIONS.has(c));
     const media = rule.parent?.type === "atrule" ? ` @${rule.parent.name} ${rule.parent.params}` : "";
     const line = { selector: rule.selector.replace(/\s+/g, " ").slice(0, 110) + media, bytes, file: url.split("/").pop() };
-    (alive.length < classes.length ? toRemove : elsewhere).push({ ...line, dead: classes.filter((c) => !alive.includes(c)) });
+    const list = alive.length < classes.length ? toRemove : classes.some((c) => EXCEPTIONS.has(c) && !isWritten(c)) ? excepted : elsewhere;
+    list.push({ ...line, dead: classes.filter((c) => !alive.includes(c)) });
   });
 }
 const total = (list) => (list.reduce((n, r) => n + r.bytes, 0) / 1000).toFixed(1);
 console.log(`\nÀ retirer : ${toRemove.length} règles, ${total(toRemove)} Ko bruts (une classe au moins n'est écrite nulle part dans src/) :`);
 for (const r of toRemove.sort((a, b) => b.bytes - a.bytes)) console.log(`  ${String(r.bytes).padStart(5)} o  ${r.selector}   [${r.dead.join(", ")}]`);
+console.log(`\nExceptions : ${excepted.length} règles, ${total(excepted)} Ko bruts (classes d'animation de docs/mouvement.md, à revoir le 9.2.2027).`);
 console.log(`\nSert ailleurs : ${elsewhere.length} règles, ${total(elsewhere)} Ko bruts (autres pages, états, fenêtres : à garder).`);

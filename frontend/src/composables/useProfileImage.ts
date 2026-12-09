@@ -9,7 +9,7 @@ import { useAuth } from "./useAuth";
 // navigateur seulement : elle n'est jamais envoyée au serveur, à l'IA ni aux employeurs.
 
 export const AVATARS = ["Souriant", "Clin d'œil", "Casque", "Lunettes", "Bonnet", "Écharpe", "Café", "Étoile"] as const;
-export const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 // La photo est rangée au nom du compte (incident du 2026-11-09) : sur un navigateur partagé, un autre compte ne
 // voit jamais celle du précédent. L'ancienne clé, sans compte, est effacée sans être lue.
 const PHOTO_PREFIX = "joba1.profile-photo:";

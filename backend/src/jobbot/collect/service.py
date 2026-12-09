@@ -539,6 +539,9 @@ async def _collect_box(
         fetched=len(emails),
         new_searches=result.new_searches,
         new_offers=result.new_offers,
+        # Un compte seulement, sans identifiant ni adresse : pour diagnostiquer les alertes
+        # non rattachées (décision de Kevin du 9.12.2026).
+        unrouted=result.unrouted,
     )
 
 

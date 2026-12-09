@@ -5,8 +5,7 @@
 VERY_CLOSE = 85
 CLOSE = 75
 DIG = 50
-# Les trois valeurs de « M'avertir dès » ; le défaut est « Proche ».
-NOTIFY_LEVELS = (DIG, CLOSE, VERY_CLOSE)
+# Le défaut de « M'avertir dès » (85, 75 ou 50) est « Proche ».
 NOTIFY_DEFAULT = CLOSE
 
 
@@ -19,9 +18,3 @@ def word(score: int) -> str:
     if score >= DIG:
         return "À creuser"
     return "Loin"
-
-
-def nearest_level(value: int) -> int:
-    """Le niveau de « M'avertir dès » le plus proche d'une valeur d'avant (70 → 75, 55 → 50,
-    80 → 85) ; à égalité, le plus haut."""
-    return min(NOTIFY_LEVELS, key=lambda level: (abs(level - value), -level))

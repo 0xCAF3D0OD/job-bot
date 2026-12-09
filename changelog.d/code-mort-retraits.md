@@ -1,0 +1,1 @@
+Code mort retiré (décisions de Kevin du 9.12) : 13 types et 2 réexports inutilisés de l'interface, 47 mots `export` en trop, `as_json`, `failing`, `MANUAL_SCORED_SINCE`, `nearest_level` et `NOTIFY_LEVELS` ; le journal de fin de collecte donne le nombre d'e-mails non rattachés ; exceptions documentées pour `FAMILIES` et les classes d'animation

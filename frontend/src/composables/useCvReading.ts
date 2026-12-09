@@ -7,7 +7,7 @@ import { plural } from "../format";
 // La lecture du CV par l'IA (maquette du 10 novembre au soir, PR 21) : elle tourne sur le serveur et continue quand on
 // quitte la page ; la cloche prévient à la fin. L'état est partagé (Profil, Aujourd'hui, Documents) : un seul suivi
 // pour toute l'application, qui interroge le serveur toutes les 3 s tant qu'une lecture est en cours.
-export type CvState = "relire" | "cours" | "lu" | "indispo" | "illisible" | "fait";
+type CvState = "relire" | "cours" | "lu" | "indispo" | "illisible" | "fait";
 // Le message après un dépôt (PR 24) : même fichier jamais lu, même fichier déjà lu, nouveau fichier.
 export type CvNotice = "jamais" | "deja" | "nouveau";
 

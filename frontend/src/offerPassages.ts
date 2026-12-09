@@ -4,7 +4,7 @@ import type { Offer } from "./api/client";
 // source pour le tri et pour le détail d'une offre. Ce sont les citations données par l'IA avec la note
 // (score-v8), dont le serveur n'a gardé que celles retrouvées dans l'annonce, écrites comme dans l'annonce
 // (`passages`). Une note plus ancienne n'en a pas : ni surlignage ni légende.
-export interface Segment {
+interface Segment {
   text: string;
   mark: boolean;
 }
@@ -50,7 +50,7 @@ export function markSegments(text: string, passages: string[]): Segment[] {
   return out;
 }
 
-export interface Excerpt {
+interface Excerpt {
   segments: Segment[];
   // Le texte ne tient pas en entier : « Lire toute l’annonce ».
   built: boolean;

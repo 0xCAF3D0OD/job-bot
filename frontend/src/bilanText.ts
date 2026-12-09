@@ -8,7 +8,7 @@ type Comparison = components["schemas"]["ComparisonOut"];
 type Group = components["schemas"]["GroupOut"];
 type Funnel = components["schemas"]["FunnelOut"];
 type InterviewLine = components["schemas"]["InterviewLineOut"];
-export type Period = "recent" | "month" | "all";
+type Period = "recent" | "month" | "all";
 
 function capital(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);

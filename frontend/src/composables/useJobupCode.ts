@@ -10,7 +10,7 @@ import { api } from "../api/client";
 //   elle s'arrête, l'étape reste en attente (Kevin, 16.11) ; « expiré » seulement pour un code reçu puis périmé.
 // - Le serveur ne relève la boîte que si on le lui demande (« watch-code ») : dès l'affichage, puis chaque minute.
 // - `relisten` (premiers pas) : un code périmé relance l'écoute, le nouveau code s'affiche tout seul.
-export type JobupCode = { code: string; received_at: string; valid_minutes: number };
+type JobupCode = { code: string; received_at: string; valid_minutes: number };
 
 // - `resumeExpired` (pile de l'alerte rouverte à l'étape 3, Kevin, 2.12.2026) : au premier relevé, un dernier code déjà
 //   périmé montre tout de suite l'état « expiré » (OnboardingAlertePile3Expire) ; l'écoute continue.

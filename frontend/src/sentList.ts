@@ -40,7 +40,7 @@ export function sentSections(all: Application[], now: Date = new Date()): SentSe
   return groups.filter(([, items]) => items.length).map(([key, items]) => ({ key, title: TITLES[key], items }));
 }
 
-export type SentChip = { text: string; tone?: "green" };
+type SentChip = { text: string; tone?: "green" };
 
 export function sentChips(a: Application, section: SentSectionKey, now: Date = new Date()): SentChip[] {
   if (section === "follow") {
@@ -69,7 +69,7 @@ export function sentWhen(a: Application, section: SentSectionKey, now: Date = ne
   return sentDay(day(a), now).replace(/^le /, "");
 }
 
-export type SentStatus = { word: string; icon: IconName; tone: "peach" | "green" | "grey" | "muted" };
+type SentStatus = { word: string; icon: IconName; tone: "peach" | "green" | "grey" | "muted" };
 
 // Le statut : à droite de la carte sur ordinateur (une icône et un mot), en pastille au bout du titre sur téléphone
 // (Sans réponse : orange ; Entretien, Poste obtenu : vert ; les autres : neutre).

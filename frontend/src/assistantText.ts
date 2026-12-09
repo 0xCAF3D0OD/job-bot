@@ -1,8 +1,8 @@
 // Mise en forme des réponses de l'assistant (docs/24) : paragraphes, listes, gras et blocs
 // à copier. Pas de HTML interprété : le texte est découpé puis affiché par le gabarit.
 
-export type Inline = { text: string; bold: boolean; href?: string; external?: boolean };
-export type Block =
+type Inline = { text: string; bold: boolean; href?: string; external?: boolean };
+type Block =
   | { kind: "p"; lines: Inline[][] }
   | { kind: "list"; ordered: boolean; items: Inline[][] }
   | { kind: "code"; text: string };
@@ -88,7 +88,7 @@ export function blocks(text: string): Block[] {
   return found;
 }
 
-export type StreamEvent = { event: string; data: Record<string, unknown> };
+type StreamEvent = { event: string; data: Record<string, unknown> };
 
 // Découpe un flux SSE : rend les événements complets et le reste à compléter.
 export function readEvents(buffer: string): { events: StreamEvent[]; rest: string } {

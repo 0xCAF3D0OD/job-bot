@@ -29,16 +29,16 @@ export const MAINTENANCE_EVENT = "jobbot:maintenance";
 export const MAINTENANCE_READ_EVENT = "jobbot:maintenance-read";
 // Une écriture que la page fait d'elle-même, sans clic (la visite des Actualités…) : refusée
 // pendant une maintenance en lecture seule, elle est abandonnée sans message (docs/81 §2).
-export const BACKGROUND_HEADER = "X-Jobbot-Background";
+const BACKGROUND_HEADER = "X-Jobbot-Background";
 export const BACKGROUND = { headers: { [BACKGROUND_HEADER]: "1" } };
 // Une requête que la page sait reprendre seule (la lecture du CV des premiers pas, MODIFICATIONS_9 §5.2) : une
 // coupure ou un 502/504 ne pose pas la page d'attente, la page affiche « En pause » et réessaie. Seule une vraie
 // maintenance (réponse marquée « maintenance ») la pose encore.
-export const QUIET_HEADER = "X-Jobbot-Quiet";
+const QUIET_HEADER = "X-Jobbot-Quiet";
 export const QUIET = { headers: { [QUIET_HEADER]: "1" } };
 
 // Le compte que cet onglet affiche (bug 7) : voir accountTag.ts.
-export { ACCOUNT_CHANGED_EVENT, ACCOUNT_HEADER, accountHeaders, setAccountTag, shownAccountTag } from "./accountTag";
+export { ACCOUNT_CHANGED_EVENT, ACCOUNT_HEADER, setAccountTag } from "./accountTag";
 const SAFE = new Set(["GET", "HEAD", "OPTIONS"]);
 
 function maintenance(message: string | null = null): void {
@@ -95,7 +95,6 @@ api.use({
 type Schemas = components["schemas"];
 export type StatusResponse = Schemas["StatusResponse"];
 export type JobRun = Schemas["JobRunOut"];
-export type Highlight = Schemas["HighlightOut"];
 export type Search = Schemas["SearchOut"];
 export type SearchDetail = Schemas["SearchDetail"];
 export type Offer = Schemas["OfferOut"];
@@ -104,11 +103,9 @@ export type ChatAction = Schemas["ChatActionOut"];
 // Identifiant d'un site suivi (jobup, indeed, jobsch, linkedin, ou ajouté dans les Réglages).
 export type Source = string;
 export type SiteOut = Schemas["SiteOut"];
-export type ParseStatus = Schemas["ParseStatus"];
 export type CriteriaIn = Schemas["CriteriaIn"];
 export type Keywords = Schemas["KeywordsOut"];
 export type ContractType = Schemas["ContractType"];
-export type Language = Schemas["Language"];
 export type SettingsModel = Schemas["SettingsModel"];
 export type DocumentOut = Schemas["DocumentOut"];
 export type DocumentText = Schemas["DocumentText"];
@@ -117,21 +114,14 @@ export type ChunkIn = Schemas["ChunkIn"];
 export type ChunkKind = Schemas["ChunkKind"];
 export type OfferFacets = Schemas["OfferFacets"];
 export type ScoringStatus = Schemas["ScoringStatus"];
-export type ScorePoint = Schemas["ScorePoint"];
 export type ChunkProposal = Schemas["ChunkProposal"];
 export type Application = Schemas["ApplicationOut"];
-export type ApplicationIn = Schemas["ApplicationIn"];
 export type ApplicationUpdate = Schemas["ApplicationUpdate"];
-export type ApplicationPrefill = Schemas["ApplicationPrefill"];
-export type ApplicationMethod = Schemas["ApplicationMethod"];
 export type ApplicationStatus = Schemas["ApplicationStatus"];
-export type MonthSummary = Schemas["MonthSummary"];
 export type Identity = Schemas["Identity"];
 export type Letter = Schemas["LetterOut"];
-export type LetterParagraph = Schemas["LetterParagraph"];
 export type LetterLanguage = Letter["language"];
 export type Cv = Schemas["CvOut"];
-export type CvBlock = Schemas["CvBlock"];
 export type OrpMonth = Schemas["OrpMonthOut"];
 export type OrpRow = Schemas["OrpRowOut"];
 export type Today = Schemas["TodayOut"];
@@ -139,13 +129,10 @@ export type GoogleJobs = Schemas["GoogleJobsOut"];
 export type Contact = Schemas["ContactOut"];
 export type ContactIn = Schemas["ContactIn"];
 export type ContactsPage = Schemas["ContactsPage"];
-export type FilterKey = Schemas["OfferFiltersVisible"]["visible"][number];
 export type RegistryCandidate = Schemas["RegistryCandidate"];
 export type Inbox = Schemas["Inbox"];
 export type InboxItem = Schemas["NotificationOut"];
-export type NewsPreferences = Schemas["NewsPreferences"];
 export type Training = Schemas["TrainingOut"];
-export type TrainingMark = Schemas["TrainingMarkOut"];
 export type Profile = Schemas["ProfileOut"];
 export type ProfileList = Schemas["ProfileList"];
 export type Me = Schemas["Me"];

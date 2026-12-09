@@ -52,7 +52,7 @@ export function needsFeedback(a: Application): boolean {
   return day <= new Date().toISOString().slice(0, 10) && !a.interviews?.some((i) => i.held_at === day);
 }
 
-export type NextStep = {
+type NextStep = {
   key: "prepare" | "feedback" | "follow-up" | "no-answer" | "complete" | "manage";
   text: string;
   action: string;

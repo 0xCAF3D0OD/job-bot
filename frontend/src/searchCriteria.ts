@@ -13,7 +13,7 @@ export const limitMessage = (count: number): string => `${count} recherches · $
 export const RATES = [null, 50, 60, 70, 80, 90, 100] as const;
 export const rateLabel = (value: number | null): string => (value === null ? "Tous" : value === 100 ? "100 %" : `Dès ${value} %`);
 
-export interface SearchCriteria {
+interface SearchCriteria {
   roles: string[];
   places: string[];
   rate: number | null;
