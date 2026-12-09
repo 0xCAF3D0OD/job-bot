@@ -26,9 +26,9 @@ Méthode propre à cette zone :
 | 5 | Administration, Modifier une mention | AdministrationOrdinateurPlateformeModifier | 1440 | conforme |
 | 6 | Administration, connexion désactivée | AdministrationOrdinateurSansConnexion | 1440 | conforme |
 | 7 | Candidatures vides, aucune alerte | CandidaturesOrdinateurVide | 1440 | écart mineur |
-| 8 | Faire le point | FairePointOrdinateur | 1440 | écart mineur |
+| 8 | Faire le point | FairePointOrdinateur | 1440 | conforme |
 
-Total : 3 conformes, 4 avec écarts mineurs, 0 à refaire, 1 question (Q10).
+Total : 4 conformes, 3 avec écarts mineurs, 0 à refaire, 1 question (Q10).
 
 ## Question de maquette
 
@@ -79,10 +79,10 @@ Total : 3 conformes, 4 avec écarts mineurs, 0 à refaire, 1 question (Q10).
 - Le bloc est environ 50 px plus haut que sur la planche.
 - Pastille « 5 » sur l'onglet Offres : nombre de la démo (offres du jour), pas un écart de l'écran.
 
-### 8. Faire le point (1440) · écart mineur
+### 8. Faire le point (1440) · conforme
 ![Faire le point](maquette/2026-12-09/conformite/d0b-paquets/rdvo-point.png)
 - La planche se rend mal (sa liste et son panneau tombent sous la fenêtre, défaut de la planche) : comparée sur son contenu.
 - Liste À venir, À noter (ligne choisie surlignée), Passés ; panneau « Faire le point » avec la tuile de date orange, « Comment ça s'est passé ? » en trois pastilles, « La suite » en liste à choix, « Tes notes », « Enregistrer » plein : conforme, clair et sombre.
-- La ligne choisie a une pointe vers le panneau ; la planche n'a qu'un contour bleu.
+- La ligne choisie a une pointe vers le panneau ; la planche n'a qu'un contour bleu : voulu, la liaison carte vers détail reste (réponse 2 du 8.12, malgré les planches du 2.12).
 - La capture montre le formulaire vide, la planche un formulaire rempli (« Moyen », « J'attends une réponse », pastille « Relance conseillée… ») : même écran, autre moment.
 - Date du sous-titre différente de celle de la ligne : la capture ne change la date que dans la liste (données de la capture).
