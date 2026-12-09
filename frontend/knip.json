@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": ["scripts/*.mjs", "e2e/**/*.ts"],
+  "ignore": ["src/api/schema.d.ts", "src/version.d.ts"],
+  "ignoreDependencies": ["axe-core"]
+}
