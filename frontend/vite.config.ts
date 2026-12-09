@@ -8,7 +8,8 @@ import { defineConfig } from "vite";
 const apiTarget = process.env.JOBBOT_DEV_API_URL ?? "http://127.0.0.1:8000";
 
 // La version de l'app, pour la ligne « Version » de À propos (planche APropos du 02.12) : le dernier numéro de
-// CHANGELOG.md et le mois de la compilation, connus au build, sans appel au serveur.
+// CHANGELOG.md et le mois de la compilation, connus au build, sans appel au serveur. CHANGELOG.md n'est pas dans git
+// (décision du 8.12) : images.yml et make demo-image l'assemblent avant le build ; en local, make changelog.
 function appVersion(): string {
   let changelog = "";
   try {

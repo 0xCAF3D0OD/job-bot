@@ -33,7 +33,7 @@ import { useSheetIdentity } from "../sheetIdentity";
 // Ouverte à la demande (« Préparer l’entretien ») : chargée à ce moment-là, ce qui compense le poids des onglets
 // gardés (Kevin, 30.11.2026).
 const InterviewPreparation = defineAsyncComponent(() => import("../components/InterviewPreparation.vue"));
-import RendezVousPhone from "../components/RendezVousPhone.vue";
+import RendezVousPhone from "../components/orp/RendezVousPhone.vue";
 import OfferSearch from "../components/OfferSearch.vue";
 import { appointmentMatches, interviewsToNote, meetingMatches, meetingsToNote, notedMeetings, searchWords, upcomingAppointments } from "../rendezVous";
 import { usePhone } from "../composables/usePhone";
@@ -974,6 +974,9 @@ const LOADING_DESK: LoadingRow[] = [
 </template>
 
 <style>
+/* Liste Rendez-vous sur téléphone (planche RendezVous du 18.11) : le bloc « Préparer » vide de la vue téléphone ne
+   doit pas ajouter un écart de grille de 16 px avant « Derniers rendez-vous ORP » (16 px sur la planche, 40 avant). */
+.orp-meeting-sheet:empty { display: none; }
 /* « Noter ce qui a été convenu » dans le carnet (K28 de l'audit du 17.11) : la pilule bleu pâle de 48 px des planches
    BilanResultats et RendezVousPreparer, texte centré, 12 px sous la ligne du rendez-vous ; à sa largeur sur ordinateur. */
 .orp-log .orp-log-note {

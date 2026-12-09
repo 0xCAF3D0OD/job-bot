@@ -47,8 +47,10 @@ La démo n'a **aucun secret** : ni clé d'IA, ni boîte e-mail, ni mot de passe,
 8. **Lance la démo** (5 à 10 minutes la première fois, le temps de tout construire) :
 
    ```bash
-   docker compose up -d --build --wait
+   python3 ../../scripts/changelog.py && docker compose up -d --build --wait
    ```
+
+   `scripts/changelog.py` assemble d'abord `CHANGELOG.md` (hors de git depuis le 8.12) : la ligne « Version » de À propos le lit pendant la construction.
 
    À la fin, `docker compose ps` montre les quatre services : `db` et `api` « Up … (healthy) », `nightly` et `web` simplement « Up » (ils n'ont pas de contrôle de santé, c'est normal). Seul `web` publie des ports (80 et 443).
 
@@ -59,7 +61,7 @@ La démo n'a **aucun secret** : ni clé d'IA, ni boîte e-mail, ni mot de passe,
 ## Après chaque nouvelle version de jobA1
 
 ```bash
-cd ~/job-bot && git pull && cd deploy/demo && docker compose up -d --build --wait
+cd ~/job-bot && git pull && python3 scripts/changelog.py && cd deploy/demo && docker compose up -d --build --wait
 ```
 
 La démo est remplie à nouveau au redémarrage. Pendant les quelques secondes où l'API redémarre, les visiteurs voient la page « jobA1 revient dans un instant », qui disparaît toute seule (depuis 0.65, docs/79).

@@ -6,3 +6,5 @@ Kevin bloque lui-même le force push et la suppression de main, et veut pouvoir 
 - Pour les lire sans rien lancer : la branche « assemblage », c'est-à-dire main plus un commit qui ajoute les deux fichiers, remplacée après chaque envoi sur main par l'action assemblage.yml. Cette action remplace decisions.yml et changelog.yml.
 - Le numéro de version suit toujours l'ordre des fusions : à chaque assemblage, un fragment `changelog.d/<sujet>.md` prend le numéro qui suit le dernier `changelog.d/X.Y.Z.md`, dans l'ordre où main l'a reçu (historique de git, premier parent). Rien n'est renommé. Les fichiers déjà numérotés gardent leur numéro.
 - La CI refuse une PR qui ajoute `CHANGELOG.md` ou `docs/mobile/DECISIONS.md` à git, ou un fichier `changelog.d/X.Y.Z.md`.
+
+Confirmé par Kevin le 09.12.2026 (10 h 08, option A) : avant la fusion, tout ce qui lisait `CHANGELOG.md` ou `DECISIONS.md` dans le dépôt pointe vers les sources (`docs/decisions/`, `changelog.d/`) ou vers le fichier assemblé au build. Les textes d'historique (docs/AUDIT.md, docs/HISTORIQUE.md, docs/135, docs/coordination-historique.md, anciennes décisions, fragments numérotés) restent tels quels.

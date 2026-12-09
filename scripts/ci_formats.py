@@ -57,7 +57,7 @@ SCREEN_ANYWAY = [
 ONLY = {
     "frontend/src/components/HomePhone.vue": PHONE,  # TodayView : v-if="phone"
     "frontend/src/components/BottomNav.vue": PHONE,  # .tab-bar en display: none au-delà de 820 px
-    "frontend/src/components/RendezVousPhone.vue": PHONE,  # OrpMeetingView : v-if="compact" (téléphone)
+    "frontend/src/components/orp/RendezVousPhone.vue": PHONE,  # OrpMeetingView : v-if="compact" (téléphone)
     "frontend/src/components/RendezVousDesktop.vue": DESK,  # OrpMeetingView : wideView, dès 1024 px
     "frontend/src/components/OfferFilterSheet.vue": PHONE,  # OffersView : v-if="phone"
     "frontend/src/components/LayoutSheetLink.vue": PHONE,  # PreparationView et CvPanel : v-if="phone"
