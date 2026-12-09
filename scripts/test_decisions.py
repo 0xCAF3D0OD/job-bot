@@ -11,6 +11,7 @@ class Decisions(unittest.TestCase):
     def folder(self, files: dict[str, str]) -> Path:
         directory = Path(tempfile.mkdtemp())
         for name, text in files.items():
+            (directory / name).parent.mkdir(parents=True, exist_ok=True)
             (directory / name).write_text(text, encoding="utf-8")
         return directory
 
@@ -47,6 +48,19 @@ class Decisions(unittest.TestCase):
         errors = decisions.check(folder)
         self.assertEqual(len(errors), 6, errors)
         self.assertFalse(any("2026-11-15-bon.md" in error for error in errors))
+
+    def test_archive_lue_a_appliquer_ignore(self) -> None:
+        folder = self.folder(
+            {
+                "archive/2026-11-14-ancienne.md": "## Ancienne\n\n- a\n",
+                "2026-11-15-nouvelle.md": "## Nouvelle\n\n- b\n",
+                "a-appliquer.md": "# À appliquer\n\n- 2026-12-09 · Trier · x\n",
+                "archive/README.md": "x",
+            }
+        )
+        self.assertEqual(decisions.check(folder), [])
+        titles = [line for line in decisions.assemble(folder).splitlines() if line.startswith("## ")]
+        self.assertEqual(titles, ["## Ancienne", "## Nouvelle"])
 
     def test_les_fichiers_du_depot_sont_valides(self) -> None:
         # DECISIONS.md n'est pas comparé : il est assemblé hors de git (décision du 8.12).

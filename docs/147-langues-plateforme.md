@@ -2,7 +2,7 @@
 
 > Statut : **plan validé par Kevin le 2026-11-17** (13 h 30), avec six ajouts obligatoires et ses réponses aux questions. Aucun code encore : la PR 1 attend la planche ReglagesLangue redessinée par Kevin, la fusion de #833 et celle du fil Compte et Réglages.
 > Origine : la demande de Kevin du 2026-11-17 : « commencer à pouvoir choisir la langue de la plateforme […] anglais, allemand, italien, albanais, portugais et espagnol, en plus du français ».
-> Décisions : `docs/decisions/2026-11-17-1330-langues-plateforme.md`, `docs/decisions/2026-11-17-1417-poids-pages-traduites.md` (qui remplace `2026-11-17-1330-poids-catalogues-langues.md`).
+> Décisions : `docs/decisions/archive/2026-11-17-1330-langues-plateforme.md`, `docs/decisions/archive/2026-11-17-1417-poids-pages-traduites.md` (qui remplace `2026-11-17-1330-poids-catalogues-langues.md`).
 > Glossaire : `docs/i18n/` (un fichier par langue).
 
 ## 1. Les langues
@@ -73,7 +73,7 @@ Une langue non relue reste visible et grisée « Bientôt » dans le sélecteur,
 
 ## 8. Poids
 
-Voir `docs/decisions/2026-11-17-1417-poids-pages-traduites.md`. Chaque page est mesurée en français et, hors du français, avec i18n.ts, son catalogue et `commun` dans la langue la plus lourde. Les deux doivent rester sous la limite actuelle de la page : il n'y a pas de nouvelle limite. `poids.mjs` imprime le tableau page / langue / taille / limite / marge pour la PR.
+Voir `docs/decisions/archive/2026-11-17-1417-poids-pages-traduites.md`. Chaque page est mesurée en français et, hors du français, avec i18n.ts, son catalogue et `commun` dans la langue la plus lourde. Les deux doivent rester sous la limite actuelle de la page : il n'y a pas de nouvelle limite. `poids.mjs` imprime le tableau page / langue / taille / limite / marge pour la PR.
 
 ## 9. Reste ouvert
 

@@ -1,6 +1,6 @@
 # Le mouvement des éléments
 
-Décision de Kevin du 19.11.2026 (docs/decisions/2026-11-19-1115-mouvement-des-elements.md). Les variables et les
+Décision de Kevin du 19.11.2026 (docs/decisions/archive/2026-11-19-1115-mouvement-des-elements.md). Les variables et les
 utilitaires sont dans `frontend/src/motion.css`, chargé sur toutes les pages.
 
 **Changer de page reste instantané.** Seuls les éléments à l'intérieur d'une page s'animent. On n'anime que

@@ -57,7 +57,7 @@ Le 15 novembre 2026 (#726, ticket #664), css-total passe à 117,0 Ko et css-cand
 
 ## Les limites par page (16.11.2026)
 
-Décisions de Kevin du 16 novembre 2026 (issue #797, `docs/decisions/2026-11-16-1518-limites-par-page.md`).
+Décisions de Kevin du 16 novembre 2026 (issue #797, `docs/decisions/archive/2026-11-16-1518-limites-par-page.md`).
 
 **Règle** : le JS et le CSS ont des limites **par page**, fixées une seule fois et **jamais relevées**. Une PR qui dépasse compense sur sa propre page ou attend. Seule exception : une décision écrite dans `docs/decisions/` avec l'accord de Kevin. Pas de coupe de contenu utile pour gagner du poids.
 

@@ -106,6 +106,8 @@ Les données ORP et de recherche d'emploi touchent à l'aide sociale : on les tr
 
 **J-3.** Une erreur renvoyée au client ne contient ni trace, ni requête SQL, ni chemin de fichier. Le détail va au journal du serveur. *Réf. : Top 10 A10, CWE-209.*
 
+**J-5.** Décisions appliquées (docs/decisions/archive/) : le journal d'accès de Caddy remplace les identifiants des adresses par `:id` (17.11) ; un journal de connexion ne contient jamais l'identifiant tapé (numéro du compte, ou « connexion refusée »), un test le vérifie ; l'adresse IP est gardée complète seulement dans des journaux bornés à 14 jours, journaux Docker compris (2.12) ; un e-mail reçu à une adresse d'invité inconnue est retiré de la boîte sans ligne en base ni journal en clair, seul un compteur journalier reste (`guest_rejected_daily`, 2.12).
+
 **J-4.** Un incident qui touche des données personnelles suit `docs/securite.md` §5 ; s'il met probablement ces données en danger, il est annoncé au PFPDT dès que possible. *Réf. : nLPD art. 24, RGPD art. 33.*
 
 ## 7. L'IA et les services tiers
@@ -131,6 +133,8 @@ Les données ORP et de recherche d'emploi touchent à l'aide sociale : on les tr
 **V-4.** Chaque donnée a une durée de conservation écrite (dans `docs/securite.md` §2). Une donnée temporaire (discussion, notification, journal, e-mail brut) a sa tâche d'effacement. *Réf. : nLPD art. 6 al. 4, ISO 29100 (limitation de conservation).*
 
 **V-5.** Une donnée n'est utilisée que pour la finalité annoncée. Une nouvelle finalité (statistiques, entraînement d'un modèle, partage) passe d'abord par la page Confidentialité et le consentement. *Réf. : nLPD art. 6 al. 3, ISO 29100 (finalité).*
+
+**V-6.** Décisions appliquées (docs/decisions/archive/) : une restauration ne fait jamais revenir un compte supprimé (liste des suppressions, numéro et date, gardée 7 mois et rejouée après toute restauration) ; les copies des sauvegardes sur le Mac sont élaguées au-delà de 6 mois (2.12) ; remplacer son CV efface l'ancien fichier et son texte seulement après la lecture réussie du nouveau, les copies envoyées restent (2.12) ; une écriture qui porte un autre compte que celui connecté (`X-JobA1-Compte`) est refusée en 409 « compte_change », obligatoire dès le 17.12.2026 (2.12) ; le tableau des retours d'entretien est en lecture seule, limité à la personne connectée, sans texte libre dans la liste (17.11) ; aucune coordonnée ne part à l'IA, même pour lire une alerte (2.12).
 
 ## 9. Les coordonnées et la sortie des données
 
