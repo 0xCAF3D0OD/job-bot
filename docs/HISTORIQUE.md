@@ -1,6 +1,6 @@
 # Historique de jobA1
 
-Chronologie des étapes marquantes du projet, phase par phase. Tirée du classement des PR fermées de l'audit du code (docs/AUDIT.md §G), validé par Kevin le 7.12.2026.
+Chronologie des étapes marquantes du projet, phase par phase. Tirée du classement des PR fermées de l'audit du code (docs/archive/2026-12-03-audit-code.md §G), validé par Kevin le 7.12.2026.
 
 ## Comment c'est classé
 

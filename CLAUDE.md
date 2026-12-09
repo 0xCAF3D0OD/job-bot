@@ -1,6 +1,6 @@
 # Consignes pour Claude Code
 
-Réécrit au lot F1 de l'audit (docs/AUDIT.md §F). Ce fichier et les règles qu'il cite suffisent pour travailler : docs/regles-ecrans.md (règles par écran), docs/regles-ui-ergonomie.md, docs/design/regles.md, docs/regles-securite-donnees.md. On n'a jamais besoin de lire docs/decisions/ (§4).
+Réécrit au lot F1 de l'audit (résumé : docs/AUDIT.md). Ce fichier et les règles qu'il cite suffisent pour travailler : docs/regles-ecrans.md (règles par écran), docs/regles-ui-ergonomie.md, docs/design/regles.md, docs/regles-securite-donnees.md. On n'a jamais besoin de lire docs/decisions/ (§4). Au démarrage d'un fil : ce fichier, docs/decisions/a-appliquer.md, puis docs/passation.md.
 
 ## 1. Ce qui fait foi pour l'interface
 
@@ -47,5 +47,15 @@ Toute modification qui lit, écrit, envoie, journalise ou efface une donnée d'u
 - Avant chaque push : `make audits-ci` en local, et la CI doit passer du premier coup. Jamais de PR rouge : une PR reste en brouillon tant que la CI n'est pas verte, et toute PR rouge est corrigée.
 - Les limites de poids des pages ne se relèvent jamais : une PR qui dépasse compense ou attend.
 - Après une fusion, vérifier les conflits des PR encore ouvertes.
-- Rangement au fil de l'eau (décision du 8.12 ; pas de lots 10+) : tout lot qui touche un fichier le range au passage à sa place dans la structure cible de l'audit (docs/AUDIT.md, section C.3), dans un commit séparé « refactor: déplacement », avec la mise à jour des chemins écrits en dur (frontend/vite.config.ts, frontend/scripts/poids.mjs, scripts/ci_formats.py, .github/workflows/audit-regles.yml). Jamais de déplacement d'un fichier touché par un autre fil en cours.
+- Rangement au fil de l'eau (décision du 8.12 ; pas de lots 10+) : tout lot qui touche un fichier le range au passage à sa place dans la structure cible (docs/structure-cible.md), dans un commit séparé « refactor: déplacement », avec la mise à jour des chemins écrits en dur (frontend/vite.config.ts, frontend/scripts/poids.mjs, scripts/ci_formats.py, .github/workflows/audit-regles.yml). Jamais de déplacement d'un fichier touché par un autre fil en cours.
 - Ne pas toucher aux variables d'environnement, aux migrations de base de données ni à la configuration CI/CD sans que Kevin le demande.
+
+## 7. Travail dans les fils
+
+- Un fil par chantier ; une demande sans rapport part dans un autre fil.
+- Avant chaque PR, poster le plan ; à la fin, lister les écarts et les questions.
+- Questions groupées : un seul message numéroté, chaque question avec sa recommandation ; pas de question une par une pendant un lot.
+- Compte rendu à Kevin toujours dans ce format : Fusionné / Prêt à fusionner (dans l'ordre de fusion) / En cours / T'attend.
+- Ni tiret cadratin, ni nom d'utilisateur dans les docs : l'auteur des décisions est « Kevin ».
+- Chaque correction ou ajout d'interface se montre en image (avant et après) ; un lien vers le dossier d'images suffit.
+- Ne jamais supprimer une branche distante ni changer la protection de `main` sans l'accord de Kevin ; un code dont l'utilité est douteuse ne se supprime pas, il se liste à part.
