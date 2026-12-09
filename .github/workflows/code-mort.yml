@@ -1,6 +1,7 @@
-# Le code mort, en mode avertissement (demande de Kevin du 9.12.2026) : trois contrôles qui listent sans jamais
-# échouer, leur liste dans le résumé de chaque contrôle. On passe en mode bloquant (--strict, sans
-# continue-on-error) une fois la liste traitée.
+# Le code mort, en mode bloquant (décision de Kevin du 9.12.2026, après le traitement de la liste du mode
+# avertissement) : chaque contrôle échoue dès qu'il trouve quelque chose et écrit sa liste dans son résumé. Un faux
+# positif ne se tait pas en ignorant le contrôle : il devient une exception documentée (knip.json, règles de
+# scripts/code_mort_serveur.py, EXCEPTIONS de css-inutilise.mjs) avec sa raison.
 # - Interface : knip (fichiers, exports et dépendances inutilisés ; réglages et exceptions dans frontend/knip.json).
 # - Serveur : vulture, avec les exceptions documentées des usages dynamiques (scripts/code_mort_serveur.py).
 # - CSS : frontend/scripts/css-inutilise.mjs, couverture de Chrome sur la démo (Docker, comme en ligne).
@@ -33,7 +34,7 @@ jobs:
       - name: Dépendances de l'interface
         working-directory: frontend
         run: npm ci
-      - name: knip (avertissement)
+      - name: knip
         working-directory: frontend
         run: |
           set +e
@@ -41,8 +42,8 @@ jobs:
           code=$?
           cat knip.txt
           { echo "## Code mort de l'interface (knip)"; echo; echo '```'; cat knip.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          [ "$code" -ne 0 ] && echo "::warning::knip trouve du code inutilisé (liste dans le résumé ; mode avertissement)."
-          exit 0
+          [ "$code" -ne 0 ] && echo "::error::knip trouve du code inutilisé (liste dans le résumé)."
+          exit $code
 
   serveur:
     name: Serveur (vulture)
@@ -53,9 +54,10 @@ jobs:
       - name: Dépendances du serveur
         working-directory: backend
         run: uv sync --frozen
-      - name: vulture (avertissement)
+      - name: vulture
         run: |
-          python3 scripts/code_mort_serveur.py | tee -a "$GITHUB_STEP_SUMMARY"
+          set -o pipefail
+          python3 scripts/code_mort_serveur.py --strict | tee -a "$GITHUB_STEP_SUMMARY"
 
   css:
     name: CSS inutilisé
@@ -79,13 +81,15 @@ jobs:
         run: sh ../scripts/installer-chromium.sh npx playwright
       - name: La démo (Docker, http://localhost:8280)
         run: make demo-image
-      - name: css-inutilise.mjs (avertissement)
+      - name: css-inutilise.mjs
         run: |
           set +e
-          make -s css-inutilise DEMO_URL=$DEMO_URL > css.txt 2>&1
+          make -s css-inutilise DEMO_URL=$DEMO_URL ARGS=--strict > css.txt 2>&1
+          code=$?
           cat css.txt
           { echo "## CSS inutilisé (css-inutilise.mjs)"; echo; echo '```'; cat css.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          exit 0
+          [ "$code" -ne 0 ] && echo "::error::Du CSS n'est écrit nulle part dans src/ (liste « À retirer » dans le résumé)."
+          exit $code
       - name: Arrêter la démo
         if: always()
         run: make demo-image-stop
