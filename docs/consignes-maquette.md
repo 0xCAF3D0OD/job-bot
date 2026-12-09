@@ -2,12 +2,12 @@
 
 Pour la session qui dessine les planches de jobA1. But : qu'une planche se code telle quelle, avec les composants, les jetons et les règles d'aujourd'hui, sans écart à corriger après.
 
-État au 8 décembre 2026, après la fin de l'audit du code (règles finales du lot F1).
+État au 9 décembre 2026 (règles finales du lot F1 et décisions de Kevin du 9.12).
 
 ## 0. Ce qui fait foi
 
-- Dans l'ordre : une décision datée de Kevin, puis les décisions écrites du paquet (LISEZMOI), puis le dessin de la planche, puis ce document.
-- Une planche qui contredit une décision datée est une erreur de planche : la décision gagne.
+- Dans l'ordre : une décision de Kevin, puis les décisions écrites du paquet (LISEZMOI), puis le dessin de la planche, puis ce document.
+- Une planche qui contredit une décision de Kevin est une erreur de planche : la décision gagne.
 - Un écran ou un état que personne n'a demandé ne se dessine pas ; il se propose dans le LISEZMOI.
 - Une fonction qui existe dans l'app et manque sur la planche est signalée dans le LISEZMOI, jamais retirée en silence.
 
@@ -87,8 +87,8 @@ Règles :
 
 | Nom | Rôle | Quand l'utiliser |
 |---|---|---|
-| ScoreTile | Carré de note | La note d'une offre, partout ; carré pointillé « ? » si elle n'est pas notée. |
-| CompanyLogo | Logo ou tuile d'initiales | L'entreprise : son logo sans cadre, sinon la tuile beige d'initiales. |
+| ScoreTile | Carré de note | La note d'une offre, partout ; à contour sans fond si elle est provisoire ; carré pointillé « ? » si elle n'est pas notée. |
+| CompanyLogo | Logo ou tuile d'initiales | L'entreprise : son logo sans cadre, sinon la tuile beige d'initiales ; tuile compacte de 32 px dans une carte de liste fine. |
 | StatusPill | Pastille d'état | Un état en quelques mots, au bout de la ligne qu'il qualifie. |
 | CountBadge | Pastille de nombre | Un nombre sur un onglet ou sur la cloche. |
 | OrpBar | Barre de l'objectif ORP | Le seul dessin de l'objectif du mois. |
@@ -166,6 +166,7 @@ Règles :
 - Rayons : --radius-sm 8, --radius-card 18, --radius-block 34, --radius-pill 999.
 - Boutons : --btn-primary 54, --btn-secondary 52, --btn-tertiary 48, --btn-compact 40 ; cible minimale --target-min 44.
 - Champ de formulaire : --field-h 48.
+- Proposition de jeton (Kevin, 9.12) : --logo-tile-compact 32 px, tuile d'initiales réservée aux cartes de liste fines (carte d'offre sur téléphone).
 - Largeurs : --page-max 1020, --page-wide 1280 (Candidatures sur ordinateur), --measure 31 em (75 caractères au plus par ligne).
 - Seuil unique : 820 px ; en dessous, téléphone.
 
@@ -213,7 +214,11 @@ Note et cartes de liste (1er au 3 décembre) :
 - La note est un carré plein (ScoreTile) partout ; plus d'anneau.
 - Échelle : 75 et plus en vert, 50 à 74 en orange, moins de 50 en gris.
 - Offre pas notée : carré pointillé « ? » seul, sans pastille « Pas encore notée » ni « Pas de note » à côté.
-- Une seule couleur forte par carte, la note : les pastilles « Top du jour », « Gardée », « Provisoire », « Ajoutée par toi », « Agence » et « À vérifier » sont neutres, seule leur icône est colorée.
+- Une seule couleur forte par carte, la note : les pastilles « Top du jour » et « À vérifier » sont neutres, seule leur icône est colorée.
+- « Gardée » = signet 11 × 14 px, --icon-peach, juste après le titre, sans pastille ; une icône colorée, pas une exception (9.12).
+- « Provisoire » = ScoreTile à contour de 2 px, sans fond, de la couleur du chiffre ; nom lu « Note : N sur 100, provisoire » (9.12).
+- « Agence » s'écrit dans la ligne « Agence · Lieu », sans pastille (9.12).
+- « Ajoutée par toi » ne figure plus sur la carte (9.12).
 - « Offre expirée » et « Retirée » gardent l'orange : elles changent ce qu'on peut faire.
 - Carte de liste téléphone : bord --list-card-line, rayon 20, ombre --list-card-shadow en clair.
 - Jamais de retour à la ligne dans une carte de liste : titre, « entreprise · lieu » et pastilles sur une ligne, coupés par « … ».
@@ -224,19 +229,28 @@ Messages (1er décembre) :
 - État ou action dans le champ, à droite, seulement si la valeur et l'action tiennent sans être coupées.
 - Encart doux : une information neutre qui reste.
 - Encart orange : un avertissement qui reste tant que la situation dure.
-- Toast noir : la confirmation courte d'une action qu'on vient de faire, jamais une information à lire pour continuer.
+- Toast noir : la confirmation courte d'une action qu'on vient de faire, 5 s partout, jamais une information à lire pour continuer (9.12).
 - Pas de ligne « icône + phrase » posée seule sous un champ.
+- Bandeau « Annuler » : 6 s ; seulement pour une action qui a aussi un équivalent permanent ailleurs (ex. « Remettre dans le tri ») ; le compte s'arrête au survol et quand le bandeau a le focus (WCAG 2.2.1, 9.12).
 
 Décisions du 8 décembre :
 
-- Pastille de nombre sur l'onglet Offres dès qu'une offre n'est pas vue, sur Rendez-vous dès qu'un rendez-vous est à préparer ; rien à 0.
+- Pastille de nombre sur l'onglet Offres dès qu'une offre n'est pas vue, sur Rendez-vous dès qu'un rendez-vous est à noter (passé, sans notes) ; rien à 0.
 - Envoyées vide : « Aucune candidature envoyée ».
+- Tri des Envoyées : deux options, « À relancer d'abord » et « Plus récentes d'abord ».
 - Ordinateur : la carte ouverte d'une liste reste reliée au détail (flèche et encoche).
 - Alertes : aucun résumé « N recherches suivies » ; une ligne d'alerte sur téléphone = nom, lieux en gris, une case de 26 px par site.
 - Préparer : étapes en onglets en dossier, langue de la lettre en contrôle segmenté FR / DE / EN, titres de Postuler en minuscules.
 - Barre ORP : « 10 candidatures d'ici le 5 … » à 0, « Encore N d'ici … » ensuite, état « Objectif atteint » quand il ne reste rien.
 - Relance sur ordinateur : la carte « Relance conseillée » dans le détail, pas de panneau à droite.
 - Trier sur téléphone : intercalaires et curseur central Écarter <> Garder, sans « 1 sur 3 » au-dessus.
+
+Décisions du 9 décembre :
+
+- Tri du jour : toujours 3 offres, fixées par le serveur une fois par jour, les mêmes sur téléphone et sur ordinateur.
+- Noms d'entreprise écrits tout en capitales : affichés en casse normale (« COOP » devient « Coop ») ; les sigles connus (UBS, CFF, EPFL…) et les formes juridiques (SA, AG, Sàrl, GmbH…) gardent leur écriture ; un nom qui a déjà des minuscules ne change pas.
+- Réglages : une seule page ; Connexions = Get'emAll seulement ; la section « Extension du navigateur » reste.
+- Fiche ORP : en casse normale, sans capitales, téléphone et ordinateur.
 
 Règles de design en vigueur :
 
@@ -258,7 +272,6 @@ Règles de design en vigueur :
 - Liste en carte : la flèche › à 16 px du bord intérieur de la carte, dans toutes les listes.
 - Retour : une seule forme, la flèche « ← » de 24 px dans une zone de 48 px, puis le titre.
 - Icônes décoratives sans fond ni rond coloré derrière.
-- Bandeau « Annuler » : 6 s partout.
 - État vide : centré sous l'en-tête de page, en-tête inchangé, sans recherche ni filtres si la liste est vide faute de contenu.
 - Le personnage n'apparaît jamais sur un écran de travail (fiche d'offre, lettre, CV, formulaire) ; une seule figure par écran.
 - Dates : « 12 oct. » dans une liste, « le 12 octobre » dans une phrase, jamais « il y a 3 h ».
@@ -297,6 +310,7 @@ Une planche ne contient pas :
 - d'annotation, de cote ou de flèche d'explication dans le dessin : tout va dans le LISEZMOI ;
 - de données réelles d'une personne ni de texte de remplissage (« Lorem ipsum ») ;
 - d'anneau de note, de cercle liquide, de tuile d'initiales colorée ni de pastille « Pas encore notée » à côté du « ? » ;
+- de pastille « Gardée », « Provisoire », « Agence » ou « Ajoutée par toi » sur une carte de liste ;
 - plus d'un bouton plein, de phrase qui répète le titre ni de texte hors carte autre qu'un titre ou un lien ;
 - de valeur hors jetons qui n'est pas annoncée comme proposition ;
 - d'état intermédiaire faux (vide affiché pendant le chargement) ;
@@ -305,9 +319,10 @@ Une planche ne contient pas :
 ## Ce qui reste ouvert
 
 - Rayons dessinés sans jeton : 20 px (carte de liste téléphone), 24 px (panneaux, feuilles), 12 et 10 px (tuile d'initiales), 16 px (encart doux) ; à nommer en jetons ou à ramener à l'échelle.
-- Durée du toast noir : 4 s dans la règle des messages, 5 s dans l'app.
-- Carte « Objectif ORP » d'Envoyées : l'app dessine encore le cercle liquide, la règle dit « une barre, jamais un cercle ».
+- Carte d'offre du téléphone : la session Maquette la reprend avec le rayon de carte de liste (20), un padding sur la grille de 4 et la tuile --logo-tile-compact ; paquet à venir.
 - Encart doux et encart orange : pas encore de composant commun, chaque écran les dessine.
-- Envoyées vide sur ordinateur : les planches corrigées du paquet du 3.12 ne sont pas encore dans le projet.
-- Flèche › à 16 px et feuille à choix unique qui se ferme au choix : décidées par Kevin les 17 et 19.11, pas encore notées en décision datée.
+- Envoyées vide sur ordinateur : les planches corrigées du paquet jobA1_maquette_2026-12-03_tout ne sont pas encore dans le projet.
+- Bandeau « Annuler » : plusieurs actions n'ont pas encore d'équivalent permanent (suppressions, cartes masquées, notifications lues) ; Kevin décide pour chacune.
+- Remise des justificatifs ORP : son « Annuler » dure 10 s (décision du 1.12), les autres 6 s ; à confirmer.
+- Feuille à choix unique qui se ferme au choix : décidée par Kevin le 17.11, pas encore écrite dans les règles des écrans.
 - Règles d'interface écrites avant la note en carré : elles décrivent encore l'anneau, le cercle liquide et « jamais de … dans une ligne de liste » ; à mettre à jour.

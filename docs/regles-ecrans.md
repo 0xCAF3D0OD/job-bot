@@ -32,13 +32,13 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Initiales d'entreprise : une seule tuile beige, téléphone et ordinateur, jamais une autre couleur (`--logo-tile-bg`, `--logo-tile-fg` : #F1EEE7, lettres #3D4250 ; sombre #2C2722, #D9D2C7 ; contraste ≥ 4,5:1) ; 44 px, coins 12 (téléphone) ou 10 (ordinateur), lettres 15 px 700 ; dans le tri du jour sur téléphone lettres #1B1F2A (sombre #F3EEE6) 17 px 800 ; un vrai logo prend la place de la tuile, sans cadre ni fond (4.12).
 - Une information une fois par carte (CLAUDE.md §2) : pas de pastille « Pas de note » à côté du carré « ? » (le carré garde le nom pour le lecteur d'écran) ; elle reste sur la fiche d'une offre écartée (3.12).
 - Textes : on comprend l'écran en 3 secondes, aucune phrase ne répète le titre ou l'image, un texte absent de la planche est retiré (18.11).
-- Bandeaux « Annuler » : une seule durée pour toute l'app, `UNDO_MS` dans useUndo.ts (6 s) ; sur téléphone le bandeau se pose au-dessus du bouton central (18.11, 19.11).
+- Bandeaux « Annuler » : une seule durée pour toute l'app, `UNDO_MS` dans useUndo.ts (6 s) ; le compte s'arrête au survol et quand le bandeau a le focus ; une action annulable a aussi un équivalent permanent ailleurs (WCAG 2.2.1) ; sur téléphone le bandeau se pose au-dessus du bouton central (18.11, 19.11, 9.12).
 - Chargement (règle générale : docs/regles-ui-ergonomie.md §4) : écrans pleins de chargement seulement quand l'attente bloque déjà l'écran (ChargementCV aux premiers pas, lancement à froid ≤ 1,2 s) ; au-delà de la durée habituelle + 50 %, « Ça prend un peu plus de temps » (17.11, 3.12).
 - Changement d'onglet : la page déjà affichée reste visible jusqu'à l'arrivée de la suivante, jamais de page vide (30.11).
 - Pied de page (ordinateur seulement, docs/regles-ui-ergonomie.md §8) : collé en bas par le gabarit commun (`min-height: 100dvh`) (15.11, 2.12).
 - Barre du bas d'action du téléphone (`BottomBar`, bottom-bar.css) : la même partout, une ligne, padding 12 px 16 px plus la zone de sécurité ; icône Assistant au trait, disque actif à l'encre (17.11, 19.11, 30.11).
 - Filtres : toute fermeture de la feuille applique (la croix aussi) ; « Afficher N offres » donne le nombre ; un choix ne s'annule pas par le retour du navigateur ; les filtres des Offres restent jusqu'à la fermeture de l'onglet ; pastilles des filtres sur ordinateur à 36 px ; nombre sous un choix 12 px, 500, #596070 ; plus de phrase d'aide sous la note ni le type de note (16.11, 17.11, 18.11, 3.12).
-- Messages : règle des messages du 1.12 (format, place et ton des messages d'erreur et de confirmation), appliquée par l'audit de libellés (1.12).
+- Messages : règle des messages du 1.12 (format, place et ton des messages d'erreur et de confirmation), appliquée par l'audit de libellés ; toast noir 5 s partout, 8 s pour une erreur (1.12, 9.12).
 
 ## 2. Accueil (téléphone) et Aujourd'hui (ordinateur)
 
