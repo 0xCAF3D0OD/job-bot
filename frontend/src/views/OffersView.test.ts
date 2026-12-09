@@ -5,7 +5,7 @@ import { createMemoryHistory, createRouter, type Router } from "vue-router";
 
 import { fromQuery, toQuery } from "../composables/useOfferFilters";
 import { useUndo } from "../composables/useUndo";
-import { dayName } from "../format";
+import { dayName } from "../lib/format/format";
 import OffersView from "./OffersView.vue";
 
 const GET = vi.fn();

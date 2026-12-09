@@ -1,6 +1,6 @@
 """L'échelle unique de la note (décision de Kevin du 17.11.2026, LISEZMOI §65) : 85 Très proche,
 75 Proche, 50 À creuser, en dessous Loin. Les mêmes seuils que `SCORE_SCALE` de l'interface
-(frontend/src/format.ts) : le cercle, « M'avertir dès », le filtre Note et le Bilan."""
+(frontend/src/lib/format/format.ts) : le cercle, « M'avertir dès », le filtre Note et le Bilan."""
 
 VERY_CLOSE = 85
 CLOSE = 75

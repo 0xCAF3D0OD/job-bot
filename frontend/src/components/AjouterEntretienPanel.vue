@@ -2,7 +2,7 @@
 import { computed, nextTick, ref } from "vue";
 
 import { api, type Application } from "../api/client";
-import { todayDay } from "../dates";
+import { todayDay } from "../lib/dates/dates";
 import DateTimeField from "./DateTimeField.vue";
 import DateTimePanel from "./DateTimePanel.vue";
 import FormField from "./FormField.vue";

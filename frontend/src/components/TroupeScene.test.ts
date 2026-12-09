@@ -6,7 +6,7 @@ import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { useTheme } from "../composables/useTheme";
-import { SCENES, sceneFile, type Scene } from "../troupe";
+import { SCENES, sceneFile, type Scene } from "../lib/illustrations/troupe";
 import TroupeScene from "./TroupeScene.vue";
 
 // Les 4 personnages du logo (MODIFICATIONS du 9 novembre, §15).

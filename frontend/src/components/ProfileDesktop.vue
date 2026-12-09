@@ -17,7 +17,7 @@ import { cvSubtitle, useCvReading } from "../composables/useCvReading";
 import { useProfileImage } from "../composables/useProfileImage";
 import { useProfiles } from "../composables/useProfiles";
 import { useNarrow } from "../composables/usePhone";
-import { plural } from "../format";
+import { plural } from "../lib/format/format";
 
 // Profil en page unique, sur ordinateur (maquette ProfilOrdinateur ; PR 9b) et sur téléphone (maquette ProfilTel ;
 // prompt du 10 novembre, PR 20, décision B) : l'en-tête (image à pastille crayon, nom, poste · lieu, « Modifier »), Mon CV, Compétences trouvées, Ce que je

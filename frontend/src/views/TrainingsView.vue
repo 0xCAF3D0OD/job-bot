@@ -19,7 +19,7 @@ import { usePageReady } from "../composables/usePageTransition";
 import { onReturn } from "../composables/useReturn";
 import { usePhone } from "../composables/usePhone";
 import { usePlan } from "../composables/usePlan";
-import { plural } from "../format";
+import { plural } from "../lib/format/format";
 import { FUNDING, ORP_LINKS, SHORT_FORMATS, progressLabel } from "../trainingLabels";
 
 const { aiNote } = usePlan();

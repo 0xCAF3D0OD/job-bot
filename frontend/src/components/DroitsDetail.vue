@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import { keyword, sourcePill, type Droits, type DroitsTopic } from "../droits";
+import { keyword, sourcePill, type Droits, type DroitsTopic } from "../lib/droits/droits";
 
 // Un détail de « Tes droits » (planches DroitsVacances, DroitsFormation, DroitsGain, DroitsFrais, DroitsMaladie,
 // DroitsOpposition, §72r et §72v) : le grand mot-clé et sa phrase, « Comment ça marche » en lignes, la pastille source

@@ -8,7 +8,7 @@ import DisclosureRow from "./DisclosureRow.vue";
 import MoreMenu, { type MoreMenuItem } from "./MoreMenu.vue";
 import { offerUndo } from "../composables/useUndo";
 import MailboxAddress from "./MailboxAddress.vue";
-import { onDay } from "../format";
+import { onDay } from "../lib/format/format";
 import SavedStatus from "../components/SavedStatus.vue";
 
 // Une case enregistrée tout de suite : « Enregistré », annoncé (WCAG 4.1.3).

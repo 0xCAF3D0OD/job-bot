@@ -1,11 +1,11 @@
 // Candidatures › Rendez-vous sur téléphone (maquettes RendezVous et RendezVousSombre, 6.11.2026) : ce qui est
 // calculé, sans affichage, pour être testé seul. La liste « À venir » mêle le prochain rendez-vous ORP et les
 // entretiens d'embauche à venir (applications.interview_at), triés par date.
-import type { Application, Interview } from "./api/client";
-import type { components } from "./api/schema";
-import { dateInSentence, addDays, inDays, meetingDate, timeOfDay, todayDay } from "./dates";
-import { FEELINGS } from "./interviewLabels";
-import { plural } from "./format";
+import type { Application, Interview } from "../../api/client";
+import type { components } from "../../api/schema";
+import { dateInSentence, addDays, inDays, meetingDate, timeOfDay, todayDay } from "../dates/dates";
+import { FEELINGS } from "../../interviewLabels";
+import { plural } from "../format/format";
 
 type Meeting = components["schemas"]["MeetingOut"];
 type Preparation = components["schemas"]["PreparationOut"];

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
 
-import { initials } from "../format";
+import { initials } from "../lib/format/format";
 import AppIcon from "./AppIcon.vue";
 import LinkedArrow from "./LinkedArrow.vue";
 

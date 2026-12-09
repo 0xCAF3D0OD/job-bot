@@ -5,7 +5,7 @@ import { useRoute, useRouter } from "vue-router";
 import { api } from "../api/client";
 import "../components/bottom-bar.css";
 import AppIcon from "../components/AppIcon.vue";
-import { dayMonthShort, meetingInLine, monthCaps, todayDay } from "../dates";
+import { dayMonthShort, meetingInLine, monthCaps, todayDay } from "../lib/dates/dates";
 import { FEELINGS } from "../interviewLabels";
 
 // « Faire le point » sur un entretien passé, en page entière (planches FairePoint et FairePointSombre du 18.11 ; accord

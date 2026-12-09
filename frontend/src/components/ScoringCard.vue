@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 
 import { api, type ScoringStatus } from "../api/client";
-import { plural } from "../format";
+import { plural } from "../lib/format/format";
 import AppIcon from "./AppIcon.vue";
 import SettingCard from "./SettingCard.vue";
 import SettingRow from "./SettingRow.vue";

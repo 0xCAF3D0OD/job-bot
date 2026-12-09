@@ -8,7 +8,7 @@ import { useAuth } from "../composables/useAuth";
 import AppIcon from "./AppIcon.vue";
 import InlineConfirm from "./InlineConfirm.vue";
 import OrpSheet from "./OrpSheet.vue";
-import { plural } from "../format";
+import { plural } from "../lib/format/format";
 
 // Tes données (docs/65 §6) : ce qui est gardé et l'export complet, dans une carte (1.6.67) ; la suppression du
 // compte dans la sienne, en dessous (maquette Réglages, docs/139 étape 10b).

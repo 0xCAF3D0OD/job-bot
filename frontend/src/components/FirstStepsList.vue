@@ -3,8 +3,8 @@ import { computed } from "vue";
 import type { RouteLocationRaw } from "vue-router";
 
 import type { Today } from "../api/client";
-import { plural } from "../format";
-import { rateLabel } from "../searchCriteria";
+import { plural } from "../lib/format/format";
+import { rateLabel } from "../lib/alerts/searchCriteria";
 import AppIcon from "./AppIcon.vue";
 import IconButton from "./IconButton.vue";
 

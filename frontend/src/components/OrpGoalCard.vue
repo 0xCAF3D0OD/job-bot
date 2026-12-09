@@ -2,7 +2,7 @@
 import { computed } from "vue";
 
 import type { OrpMonth } from "../api/client";
-import { plural } from "../format";
+import { plural } from "../lib/format/format";
 import LiquidCircle from "./LiquidCircle.vue";
 
 // L'objectif ORP du mois (docs/139 étape 8, maquettes Explorer et Orp ; B3, B4, Kevin, 2026-11-04) : le cercle

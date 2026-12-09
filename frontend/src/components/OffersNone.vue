@@ -2,7 +2,7 @@
 import { computed, inject, ref, type Ref } from "vue";
 
 import { api, type GoogleJobs } from "../api/client";
-import { collectWhen } from "../format";
+import { collectWhen } from "../lib/format/format";
 import AppIcon from "./AppIcon.vue";
 import EmptyState from "./EmptyState.vue";
 

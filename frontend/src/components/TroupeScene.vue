@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from "vue";
 
 import { usePhone } from "../composables/usePhone";
 import { useTheme } from "../composables/useTheme";
-import { SCENES, sceneFile, type Scene } from "../troupe";
+import { SCENES, sceneFile, type Scene } from "../lib/illustrations/troupe";
 
 // Une scène des 4 personnages du logo (MODIFICATIONS du 9 novembre, §15 ; troupe.ts). Largeurs des maquettes :
 // la moitié du fichier, sur téléphone (`width`) et dès 1 024 px (`desktopWidth`), jamais plus que la place

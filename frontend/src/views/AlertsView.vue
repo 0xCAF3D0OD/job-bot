@@ -3,8 +3,8 @@ import { computed, defineAsyncComponent, nextTick, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 
 import { api, type AlertsPage } from "../api/client";
-import type { SavedSearches } from "../searchCriteria";
-import { alertsBand, searchGroups, type SearchGroup } from "../alertsState";
+import type { SavedSearches } from "../lib/alerts/searchCriteria";
+import { alertsBand, searchGroups, type SearchGroup } from "../lib/alerts/alertsState";
 import AlertsPhoneList from "../components/AlertsPhoneList.vue";
 import AlertsForward from "../components/AlertsForward.vue";
 import AlertsPanel from "../components/AlertsPanel.vue";
@@ -22,7 +22,7 @@ import { onReturn } from "../composables/useReturn";
 import { usePageReady } from "../composables/usePageTransition";
 import { usePhone } from "../composables/usePhone";
 import { offerUndo } from "../composables/useUndo";
-import { HOME_SCENE } from "../troupe";
+import { HOME_SCENE } from "../lib/illustrations/troupe";
 
 // Onglet Alertes (planche « 6. Alertes », 1.6.70, structure inspirée des pages des CFF) : la
 // conclusion, une seule bande d'action (§3), puis « Mes recherches » (une carte par recherche, une
@@ -145,7 +145,7 @@ async function add(): Promise<void> {
   // Une seule source, les critères du Profil (Kevin, 17.11) : le poste et le lieu s'y ajoutent, puis les recherches
   // sont recalculées (poste × lieu), avec les mêmes limites que le volet « Ta recherche ».
   const current = page.value;
-  const criteria = await import("../searchCriteria");
+  const criteria = await import("../lib/alerts/searchCriteria");
   const loaded = current && (await criteria.loadSearchCriteria(current));
   if (!current || !loaded) {
     addFailed.value = true;

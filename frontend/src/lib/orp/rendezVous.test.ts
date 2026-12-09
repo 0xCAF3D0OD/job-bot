@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { Application } from "./api/client";
-import type { components } from "./api/schema";
+import type { Application } from "../../api/client";
+import type { components } from "../../api/schema";
 import {
   appointmentMatches,
   meetingMatches,

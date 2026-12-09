@@ -4,7 +4,7 @@ import { RouterLink } from "vue-router";
 
 import { api } from "../../api/client";
 import type { components } from "../../api/schema";
-import { daysBefore, formatMonth, plural } from "../../format";
+import { daysBefore, formatMonth, plural } from "../../lib/format/format";
 import { isNetworkError } from "../../network";
 import AppIcon from "../AppIcon.vue";
 import EmptyState from "../EmptyState.vue";

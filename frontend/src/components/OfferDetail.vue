@@ -5,8 +5,8 @@ import { useRoute, useRouter } from "vue-router";
 
 import { api, type Offer, type RegistryCandidate } from "../api/client";
 import { MATCH_TITLE, pointParts } from "../compat";
-import { dateInList, dateInSentence } from "../dates";
-import { cityOnly, expiredText, frenchName, gapSkill, onDay, rateText, remoteText, scoreWord, sourceLabel } from "../format";
+import { dateInList, dateInSentence } from "../lib/dates/dates";
+import { cityOnly, expiredText, frenchName, gapSkill, onDay, rateText, remoteText, scoreWord, sourceLabel } from "../lib/format/format";
 import type { IconName } from "../icons";
 import AppIcon from "./AppIcon.vue";
 import AgencyNote from "./AgencyNote.vue";

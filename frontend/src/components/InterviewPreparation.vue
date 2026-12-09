@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 
 import { api, type Application, type InterviewInsights, type Offer, type Practice } from "../api/client";
-import { dateInList, meetingDate } from "../dates";
+import { dateInList, meetingDate } from "../lib/dates/dates";
 import { feelingText } from "../interviewLabels";
 import InterviewCoaching from "./InterviewCoaching.vue";
 import AiWriting from "./AiWriting.vue";

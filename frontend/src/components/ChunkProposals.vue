@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 
 import { api, QUIET, type Chunk, type ChunkKind, type ChunkProposal } from "../api/client";
-import { plural } from "../format";
+import { plural } from "../lib/format/format";
 import BusyButton from "./BusyButton.vue";
 import FormField from "./FormField.vue";
 

@@ -3,8 +3,8 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 
 import type { Offer } from "../api/client";
-import { dateInList, sentDay } from "../dates";
-import { rateText, remoteText } from "../format";
+import { dateInList, sentDay } from "../lib/dates/dates";
+import { rateText, remoteText } from "../lib/format/format";
 import ListCard from "./ListCard.vue";
 import ScoreTile from "./ScoreTile.vue";
 import { usePlan } from "../composables/usePlan";

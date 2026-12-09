@@ -2,8 +2,8 @@
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 import { api, type OrpMonth } from "../api/client";
-import { dateInSentence, todayDay } from "../dates";
-import { formatMonth, ofMonth, plural, shiftMonth } from "../format";
+import { dateInSentence, todayDay } from "../lib/dates/dates";
+import { formatMonth, ofMonth, plural, shiftMonth } from "../lib/format/format";
 import AppIcon from "./AppIcon.vue";
 import BottomSheet from "./BottomSheet.vue";
 import OrpSheet, { handedMonth } from "./OrpSheet.vue";

@@ -4,7 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { useRouter } from "vue-router";
 
 import { api, type Cv, type LetterLanguage, type Offer } from "../api/client";
-import { onDayAt } from "../format";
+import { onDayAt } from "../lib/format/format";
 import OfferBrief from "./OfferBrief.vue";
 import LayoutCard from "./LayoutCard.vue";
 import AiWriting from "./AiWriting.vue";
@@ -28,7 +28,7 @@ import GroupedList from "./GroupedList.vue";
 import GroupedRow from "./GroupedRow.vue";
 import SegmentedControl from "./SegmentedControl.vue";
 import SuggestionChips from "./SuggestionChips.vue";
-import { canUndo, cvChanges, type CvChange } from "../cvChanges";
+import { canUndo, cvChanges, type CvChange } from "../lib/letters/cvChanges";
 import DocSearch from "./DocSearch.vue";
 import { highlight, type Segment } from "../newsLabels";
 

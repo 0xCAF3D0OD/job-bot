@@ -3,7 +3,7 @@ import { computed, nextTick, ref, toRef, watch } from "vue";
 
 import type { Offer } from "../api/client";
 import { useTriage } from "../composables/useTriage";
-import { plural } from "../format";
+import { plural } from "../lib/format/format";
 import { displayTitle } from "../offerTitle";
 import AppIcon from "./AppIcon.vue";
 import OfferFan from "./OfferFan.vue";

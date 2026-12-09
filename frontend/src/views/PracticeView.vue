@@ -12,7 +12,7 @@ import { useFocusMode } from "../composables/useFocusMode";
 import { usePhone } from "../composables/usePhone";
 import { usePlan } from "../composables/usePlan";
 import { offerUndo } from "../composables/useUndo";
-import { meetingChip } from "../dates";
+import { meetingChip } from "../lib/dates/dates";
 import { FLAGS } from "../flags";
 
 // S'entraîner pour l'entretien (docs/75 ; récapitulatif du 11 novembre, PR 42 ; maquettes Entrainement et

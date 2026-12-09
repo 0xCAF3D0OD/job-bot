@@ -9,7 +9,7 @@ import NotificationCard from "../components/NotificationCard.vue";
 import NotificationRow from "../components/NotificationRow.vue";
 import { useInbox } from "../composables/useInbox";
 import { usePhone } from "../composables/usePhone";
-import { dayFamily, dayGroup } from "../dates";
+import { dayFamily, dayGroup } from "../lib/dates/dates";
 import "../blocks.css";
 
 // La page Notifications (maquette Notifications, docs/139 étape 9a ; décisions de Kevin du 2026-11-04) :

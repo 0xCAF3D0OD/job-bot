@@ -2,7 +2,7 @@
 import { onMounted, ref } from "vue";
 
 import { api } from "../api/client";
-import { onDay } from "../format";
+import { onDay } from "../lib/format/format";
 import type { components } from "../api/schema";
 import { browserName } from "../browserName";
 import AppIcon from "./AppIcon.vue";

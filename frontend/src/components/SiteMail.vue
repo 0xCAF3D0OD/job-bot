@@ -2,8 +2,8 @@
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 
 import { api } from "../api/client";
-import { dateInList, timeOfDay } from "../dates";
-import { sourceLabel } from "../format";
+import { dateInList, timeOfDay } from "../lib/dates/dates";
+import { sourceLabel } from "../lib/format/format";
 import BusyButton from "./BusyButton.vue";
 import IconButton from "./IconButton.vue";
 import SettingCard from "./SettingCard.vue";

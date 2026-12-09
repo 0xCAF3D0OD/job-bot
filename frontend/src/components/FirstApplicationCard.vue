@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
 
-import { dayMonthShort } from "../dates";
+import { dayMonthShort } from "../lib/dates/dates";
 import BrandMark from "./BrandMark.vue";
 import IconButton from "./IconButton.vue";
 

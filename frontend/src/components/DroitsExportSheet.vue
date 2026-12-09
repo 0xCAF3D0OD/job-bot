@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from "vue";
 
-import type { Droits } from "../droits";
-import { countExport, deliver, droitsPdf, EXPORT_FILE } from "../droitsPdf";
+import type { Droits } from "../lib/droits/droits";
+import { countExport, deliver, droitsPdf, EXPORT_FILE } from "../lib/droits/droitsPdf";
 import AppIcon from "./AppIcon.vue";
 import BottomSheet from "./BottomSheet.vue";
 

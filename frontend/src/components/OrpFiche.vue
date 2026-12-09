@@ -2,8 +2,8 @@
 import { computed, onMounted, ref, watch } from "vue";
 
 import { api, type OrpRow } from "../api/client";
-import { dateInSentence } from "../dates";
-import { plural } from "../format";
+import { dateInSentence } from "../lib/dates/dates";
+import { plural } from "../lib/format/format";
 import AppIcon from "./AppIcon.vue";
 import CopyField from "./CopyField.vue";
 import LoadingBlocks from "./LoadingBlocks.vue";

@@ -2,7 +2,7 @@
 import { computed } from "vue";
 
 import type { Application } from "../api/client";
-import { applicationStatusLabel, localDate, plural } from "../format";
+import { applicationStatusLabel, localDate, plural } from "../lib/format/format";
 
 // Calendrier du mois (docs/22 §3) : une pastille par candidature envoyée, repères entretien
 // et relance, point rouge si la ligne ORP est à compléter.

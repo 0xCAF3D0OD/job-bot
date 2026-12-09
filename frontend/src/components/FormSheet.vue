@@ -5,7 +5,7 @@ import { api, type Identity } from "../api/client";
 import { usePhone } from "../composables/usePhone";
 import CopyButton from "./CopyButton.vue";
 import AppIcon from "./AppIcon.vue";
-import { phoneDisplay } from "../format";
+import { phoneDisplay } from "../lib/format/format";
 
 // Fiche « Pour le formulaire » (docs/25 §5) : chaque valeur à copier dans le formulaire en
 // ligne de l'employeur, dans l'ordre habituel de ces formulaires. Une ligne par champ (maquette

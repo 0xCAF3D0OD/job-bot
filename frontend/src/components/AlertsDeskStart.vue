@@ -2,7 +2,7 @@
 import { computed } from "vue";
 
 import type { AlertsPage } from "../api/client";
-import { searchSummary, START_SITES } from "../alertsState";
+import { searchSummary, START_SITES } from "../lib/alerts/alertsState";
 import AppIcon from "./AppIcon.vue";
 import BlockRow from "./BlockRow.vue";
 import "../blocks.css";

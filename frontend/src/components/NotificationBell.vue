@@ -2,8 +2,8 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 
 import type { InboxItem } from "../api/client";
-import { timeInCard } from "../dates";
-import { plural } from "../format";
+import { timeInCard } from "../lib/dates/dates";
+import { plural } from "../lib/format/format";
 import { useDismissLayer } from "../composables/useDismissLayer";
 import { useInbox } from "../composables/useInbox";
 import { usePhone } from "../composables/usePhone";

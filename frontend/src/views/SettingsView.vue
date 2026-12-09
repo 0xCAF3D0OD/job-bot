@@ -30,7 +30,7 @@ import SettingRow from "../components/SettingRow.vue";
 import SitesPanel from "../components/SitesPanel.vue";
 
 import AiSpend from "../components/AiSpend.vue";
-import { SCORE_CLOSE, SCORE_DIG, SCORE_VERY_CLOSE } from "../format";
+import { SCORE_CLOSE, SCORE_DIG, SCORE_VERY_CLOSE } from "../lib/format/format";
 import FaceState from "../components/FaceState.vue";
 import LoadingBlocks from "../components/LoadingBlocks.vue";
 import { useReturnRow } from "../composables/useReturnRow";

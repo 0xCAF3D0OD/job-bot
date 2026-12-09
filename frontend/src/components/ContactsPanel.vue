@@ -3,7 +3,7 @@ import { onMounted, reactive, ref } from "vue";
 
 import { api, type Contact, type ContactIn, type ContactsPage } from "../api/client";
 import { CHANNELS, contactName, isoDay, ROLES, toFollowUp } from "../contactLabels";
-import { dateInSentence } from "../dates";
+import { dateInSentence } from "../lib/dates/dates";
 import AppIcon from "./AppIcon.vue";
 import BusyButton from "./BusyButton.vue";
 import CopyButton from "./CopyButton.vue";

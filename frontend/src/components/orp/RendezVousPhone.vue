@@ -17,9 +17,9 @@ import {
   interviewsToNote,
   meetingMatches,
   type InterviewToNote,
-} from "../../rendezVous";
-import { dateInSentence, dayMonthShort, todayDay } from "../../dates";
-import { plural } from "../../format";
+} from "../../lib/orp/rendezVous";
+import { dateInSentence, dayMonthShort, todayDay } from "../../lib/dates/dates";
+import { plural } from "../../lib/format/format";
 import { useSheetIdentity } from "../../sheetIdentity";
 import CalendarDate from "../CalendarDate.vue";
 import MeetingPrepSheet from "../MeetingPrepSheet.vue";

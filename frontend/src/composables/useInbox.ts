@@ -1,7 +1,7 @@
 import { computed, ref } from "vue";
 
 import { api, type Inbox, type InboxItem } from "../api/client";
-import { plural } from "../format";
+import { plural } from "../lib/format/format";
 import { offerUndo } from "./useUndo";
 
 // Les notifications (maquette Notifications, docs/139 étape 9) : une seule liste, partagée par la cloche et

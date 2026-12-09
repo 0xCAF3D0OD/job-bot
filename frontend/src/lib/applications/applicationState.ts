@@ -1,6 +1,6 @@
-import type { Application, OrpRow } from "./api/client";
-import { isoDay } from "./contactLabels";
-import { meetingDate, sinceDays } from "./dates";
+import type { Application, OrpRow } from "../../api/client";
+import { isoDay } from "../../contactLabels";
+import { meetingDate, sinceDays } from "../dates/dates";
 
 // Où en est une candidature (docs/38, docs/23) : partagé par la carte et le panneau du Suivi (docs/46).
 const REMIND_AFTER_DAYS = 10;

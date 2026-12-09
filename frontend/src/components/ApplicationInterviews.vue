@@ -3,10 +3,10 @@ import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 
 import type { Application, Interview } from "../api/client";
-import { interviewUpcoming, needsFeedback } from "../applicationState";
+import { interviewUpcoming, needsFeedback } from "../lib/applications/applicationState";
 import { useAssistant } from "../composables/useAssistant";
 import { usePhone } from "../composables/usePhone";
-import { dateInSentence, meetingDate } from "../dates";
+import { dateInSentence, meetingDate } from "../lib/dates/dates";
 import { feelingText, KINDS, NEXT_STEPS } from "../interviewLabels";
 import AjouterEntretienPanel from "./AjouterEntretienPanel.vue";
 import BottomSheet from "./BottomSheet.vue";

@@ -1,8 +1,8 @@
 import { computed, ref } from "vue";
 
 import { api, QUIET, type ChunkProposal, type DocumentOut } from "../api/client";
-import { dateInSentence } from "../dates";
-import { plural } from "../format";
+import { dateInSentence } from "../lib/dates/dates";
+import { plural } from "../lib/format/format";
 
 // La lecture du CV par l'IA (maquette du 10 novembre au soir, PR 21) : elle tourne sur le serveur et continue quand on
 // quitte la page ; la cloche prévient à la fin. L'état est partagé (Profil, Aujourd'hui, Documents) : un seul suivi

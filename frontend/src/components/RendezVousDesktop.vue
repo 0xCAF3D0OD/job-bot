@@ -8,7 +8,7 @@ import "./ListCard.vue";
 
 import type { Application } from "../api/client";
 import type { components } from "../api/schema";
-import { dateInSentence, inDays, meetingInLine, timeOfDay, todayDay } from "../dates";
+import { dateInSentence, inDays, meetingInLine, timeOfDay, todayDay } from "../lib/dates/dates";
 import { offerUndo } from "../composables/useUndo";
 import {
   checkedCount,
@@ -31,7 +31,7 @@ import {
   upcomingLabel,
   upcomingWhen,
   upcomingWhere,
-} from "../rendezVous";
+} from "../lib/orp/rendezVous";
 import AjouterEntretienPanel from "./AjouterEntretienPanel.vue";
 import AppIcon from "./AppIcon.vue";
 import CalendarDate from "./CalendarDate.vue";

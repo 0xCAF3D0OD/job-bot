@@ -2,7 +2,7 @@
 import { computed, ref, useId } from "vue";
 
 import type { AlertsPage } from "../api/client";
-import type { SearchGroup, SiteState } from "../alertsState";
+import type { SearchGroup, SiteState } from "../lib/alerts/alertsState";
 import AppIcon from "./AppIcon.vue";
 import BlockRow from "./BlockRow.vue";
 import BottomSheet from "./BottomSheet.vue";

@@ -1,7 +1,7 @@
 // Les textes de la recherche globale (série du 27.10, point 2) : la phrase de chaque résultat et
 // la confirmation de « Suivre cette recherche ». Fonctions pures, testées à part.
 import type { components } from "./api/schema";
-import { onDay, plural } from "./format";
+import { onDay, plural } from "./lib/format/format";
 
 type ApplicationHit = components["schemas"]["ApplicationHit"];
 type CompanyHit = components["schemas"]["CompanyHit"];

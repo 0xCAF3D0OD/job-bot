@@ -1,4 +1,4 @@
-import { api, QUIET, type Identity } from "./api/client";
+import { api, QUIET, type Identity } from "../../api/client";
 
 // Les coordonnées de l'en-tête d'une lettre (planche PreparerOrdinateurCoordonnees, §72o ; Kevin, 30.11) :
 // le profil d'abord, puis le CV pour les champs encore vides. S'il ne manque rien, aucune feuille : les coordonnées

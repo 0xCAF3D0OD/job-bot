@@ -2,7 +2,7 @@
 import { computed, ref } from "vue";
 
 import type { OrpMonth, OrpRow } from "../api/client";
-import { formatMonth, orpLeftLine } from "../format";
+import { formatMonth, orpLeftLine } from "../lib/format/format";
 import AppIcon from "./AppIcon.vue";
 import BlockRow from "./BlockRow.vue";
 import LiquidCircle from "./LiquidCircle.vue";

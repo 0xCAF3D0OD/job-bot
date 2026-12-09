@@ -4,7 +4,7 @@ import type { MoreMenuItem } from "./MoreMenu.vue";
 import AppIcon from "./AppIcon.vue";
 import BottomSheet from "./BottomSheet.vue";
 import CompanyLogo from "./CompanyLogo.vue";
-import { companyPlace } from "../format";
+import { companyPlace } from "../lib/format/format";
 
 // La feuille d'actions d'une offre (ActionsOffre, §45 du 17.11) : ouverte par le « ⋯ » de la page de l'offre, jamais
 // depuis la carte de la liste. Une feuille en îlot, courte, sans poignée : en-tête logo de 40 px, poste, entreprise · lieu

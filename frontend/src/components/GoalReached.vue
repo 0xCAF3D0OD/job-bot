@@ -2,7 +2,7 @@
 import { ref } from "vue";
 
 import type { OrpMonth } from "../api/client";
-import { ofMonth } from "../format";
+import { ofMonth } from "../lib/format/format";
 import AppIcon from "./AppIcon.vue";
 import TroupeScene from "./TroupeScene.vue";
 import OrpSheet from "./OrpSheet.vue";

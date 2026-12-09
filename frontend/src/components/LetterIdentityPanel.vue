@@ -3,7 +3,7 @@ import { computed, ref, watch } from "vue";
 
 import { api, type Identity } from "../api/client";
 import { useAuth } from "../composables/useAuth";
-import type { LetterKey } from "../letterIdentity";
+import type { LetterKey } from "../lib/letters/letterIdentity";
 import { postcode as checkPostcode } from "../validators";
 import FormField from "./FormField.vue";
 import SidePanel from "./SidePanel.vue";

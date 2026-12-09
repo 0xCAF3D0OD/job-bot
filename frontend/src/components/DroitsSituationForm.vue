@@ -2,7 +2,7 @@
 import { onMounted, ref } from "vue";
 
 import { api } from "../api/client";
-import type { Situation } from "../droits";
+import type { Situation } from "../lib/droits/droits";
 import AppIcon from "./AppIcon.vue";
 import FormField from "./FormField.vue";
 

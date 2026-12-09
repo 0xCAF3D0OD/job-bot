@@ -3,7 +3,7 @@ import { computed, ref, watch } from "vue";
 import { useRouter, type RouteLocationRaw } from "vue-router";
 import LinkedArrow from "./LinkedArrow.vue";
 
-import { companyPlace, initials } from "../format";
+import { companyPlace, initials } from "../lib/format/format";
 import { isBlankLogo } from "../logoImage";
 
 // La carte d'une liste de Candidatures (maquettes CandidaturesOrdinateur, Candidatures et Envoyees du 7.11.2026),

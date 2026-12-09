@@ -9,7 +9,7 @@ import AppIcon from "../components/AppIcon.vue";
 import KeptRouterView from "../components/KeptRouterView.vue";
 import CountBadge from "../components/CountBadge.vue";
 import FolderTabs, { type FolderTab } from "../components/FolderTabs.vue";
-import { plural } from "../format";
+import { plural } from "../lib/format/format";
 import { usePhone } from "../composables/usePhone";
 import { onReturn, useHere } from "../composables/useReturn";
 import { useOfferSelection } from "../composables/useOfferSelection";

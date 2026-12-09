@@ -1,5 +1,5 @@
-import type { components } from "./api/schema";
-import { dayLabel, dayMonthShort, inDays, meetingDate } from "./dates";
+import type { components } from "../../api/schema";
+import { dayLabel, dayMonthShort, inDays, meetingDate } from "../dates/dates";
 
 // « Tes droits » (§72r, §72t, §72v) : les textes viennent du serveur (docs/droits/regles.md), jamais écrits ici. Ce
 // fichier met les chiffres du compte dans ces textes, et prépare les messages des actions, sans IA ni envoi : la

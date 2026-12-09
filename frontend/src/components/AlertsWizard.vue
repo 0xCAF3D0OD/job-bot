@@ -2,7 +2,7 @@
 import { computed, nextTick, ref } from "vue";
 
 import { api, type AlertsPage } from "../api/client";
-import { searchSummary, START_SITES } from "../alertsState";
+import { searchSummary, START_SITES } from "../lib/alerts/alertsState";
 import AlertSiteSteps from "./AlertSiteSteps.vue";
 import AppIcon from "./AppIcon.vue";
 import IconButton from "./IconButton.vue";

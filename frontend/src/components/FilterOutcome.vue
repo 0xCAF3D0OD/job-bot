@@ -3,7 +3,7 @@ import { onMounted, ref } from "vue";
 
 import { api } from "../api/client";
 import type { components } from "../api/schema";
-import { plural } from "../format";
+import { plural } from "../lib/format/format";
 
 // Ce que donnent tes critères (docs/63 §2), sous le résumé : sur les 3 derniers mois, les offres reçues, celles qui
 // passent, et les raisons d'écart les plus fréquentes. Prompt du 10 novembre (PR 20, points 3 et 5) : des lignes au

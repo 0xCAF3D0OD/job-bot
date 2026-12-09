@@ -2,7 +2,7 @@
 import { computed } from "vue";
 
 import type { components } from "../../api/schema";
-import { COMPARE_TITLES, groupLabel } from "../../bilanText";
+import { COMPARE_TITLES, groupLabel } from "../../lib/orp/bilanText";
 
 // « Ce qui marche » déplié (1.6.62) : des barres de taux par site, avec un contact, après une relance.
 // Un groupe sans assez de données n'a pas de barre : une ligne en gris, le chiffre écrit (WCAG 1.4.1).

@@ -1,8 +1,8 @@
-import type { Application, OrpRow } from "./api/client";
+import type { Application, OrpRow } from "../../api/client";
 import { followUpDue, noAnswerDue } from "./applicationState";
-import { CHANNELS, ROLES } from "./contactLabels";
-import { dateInList, daysSince } from "./dates";
-import { feelingText } from "./interviewLabels";
+import { CHANNELS, ROLES } from "../../contactLabels";
+import { dateInList, daysSince } from "../dates/dates";
+import { feelingText } from "../../interviewLabels";
 
 // Le détail d'une candidature envoyée (MODIFICATIONS du 9 novembre, §8 ; maquettes CandidaturesOrdinateurB onglet
 // Envoyées, EnvoyeeDetail) : les mots de statut, le Suivi en 5 étapes (ordinateur) et l'Historique.

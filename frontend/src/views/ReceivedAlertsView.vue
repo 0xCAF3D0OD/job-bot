@@ -8,9 +8,9 @@ import ShowMore from "../components/ShowMore.vue";
 import { usePageReady } from "../composables/usePageTransition";
 import { usePhone } from "../composables/usePhone";
 import { UNDO_MS } from "../composables/useUndo";
-import { dayGroup } from "../dates";
+import { dayGroup } from "../lib/dates/dates";
 import { receivedAt, receivedOn } from "../receivedDates";
-import { plural, sourceLabel } from "../format";
+import { plural, sourceLabel } from "../lib/format/format";
 
 // Alertes reçues (planches AlertesRecues et AlertesRecuesOrdinateur du lot 6, Kevin 02.12.2026,
 // docs/decisions/2026-12-02-1630-alertes-recues.md) : une page ouverte depuis Mes alertes e-mail. Téléphone : les

@@ -7,7 +7,7 @@ import AppIcon from "./AppIcon.vue";
 import { useAuth } from "../composables/useAuth";
 import { usePageReady } from "../composables/usePageTransition";
 import { onReturn } from "../composables/useReturn";
-import { formatMonth, orpLeftLine, shiftMonth } from "../format";
+import { formatMonth, orpLeftLine, shiftMonth } from "../lib/format/format";
 
 // Le Bilan sur téléphone (LISEZMOI du 17.11, §52 et §54 ; planches BilanAccueil et BilanAccueilSombre) : trois
 // feuilles empilées, ORP, Résultats et Formations, chacune avec son lien vers la page de détail. Au défilement,

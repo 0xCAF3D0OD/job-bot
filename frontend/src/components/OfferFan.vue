@@ -2,8 +2,8 @@
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 
 import type { Offer } from "../api/client";
-import { companyPlace, scoreWord, triageTags } from "../format";
-import { buildExcerpt, matchedPassages, offerText, triagePoints } from "../offerPassages";
+import { companyPlace, scoreWord, triageTags } from "../lib/format/format";
+import { buildExcerpt, matchedPassages, offerText, triagePoints } from "../lib/offers/offerPassages";
 import { displayTitle } from "../offerTitle";
 import AppIcon from "./AppIcon.vue";
 import CompanyLogo from "./CompanyLogo.vue";

@@ -2,7 +2,7 @@
 import { computed } from "vue";
 
 import { firstTime } from "../composables/useIntro";
-import { orpPace } from "../format";
+import { orpPace } from "../lib/format/format";
 import FaceTile from "./FaceTile.vue";
 
 // Le mois ORP (docs/123 §2, Q), dans Aujourd'hui et le Bilan : la tuile du visage à droite du

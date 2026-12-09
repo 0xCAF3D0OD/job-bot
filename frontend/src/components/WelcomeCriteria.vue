@@ -10,7 +10,7 @@ import IconButton from "./IconButton.vue";
 import SidePanel from "./SidePanel.vue";
 import TagInput from "./TagInput.vue";
 // Les libellés communs du taux (décision du 17.11, OnboardingOrdinateurEtape2 « Dès 80 % ») : Tous, Dès 50 %… 100 %.
-import { rateLabel } from "../searchCriteria";
+import { rateLabel } from "../lib/alerts/searchCriteria";
 
 // Premiers pas, étape « Quel travail cherches-tu ? » (section 41 du paquet du 16.11, planches OnboardingOrdinateurEtape2
 // et OnboardingC, étape 2) : un seul bloc de 3 lignes (Postes recherchés en puces, Lieu, Taux d'activité), icône à

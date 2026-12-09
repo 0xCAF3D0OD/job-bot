@@ -2,8 +2,8 @@
 import { inject } from "vue";
 
 import { PLATFORM_ADMIN } from "../../composables/usePlatformAdmin";
-import { dayMonthShort, todayDay } from "../../dates";
-import { plural } from "../../format";
+import { dayMonthShort, todayDay } from "../../lib/dates/dates";
+import { plural } from "../../lib/format/format";
 import InlineConfirm from "../InlineConfirm.vue";
 import ProfilesPanel from "../ProfilesPanel.vue";
 

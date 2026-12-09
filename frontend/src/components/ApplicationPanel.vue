@@ -2,10 +2,10 @@
 import { computed, defineAsyncComponent, ref } from "vue";
 
 import { api, type Application, type ApplicationStatus, type Interview, type OrpRow } from "../api/client";
-import { noAnswerText, followUpDue, noAnswerDue } from "../applicationState";
+import { noAnswerText, followUpDue, noAnswerDue } from "../lib/applications/applicationState";
 import { useAssistant } from "../composables/useAssistant";
-import { dateInList, dateInSentence } from "../dates";
-import { applicationStatusLabel } from "../format";
+import { dateInList, dateInSentence } from "../lib/dates/dates";
+import { applicationStatusLabel } from "../lib/format/format";
 import { contactName, toFollowUp } from "../contactLabels";
 import AppIcon from "./AppIcon.vue";
 import DateField from "./DateField.vue";

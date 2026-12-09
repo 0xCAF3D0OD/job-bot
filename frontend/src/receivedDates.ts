@@ -1,4 +1,4 @@
-import { daysSince, timeOfDay } from "./dates";
+import { daysSince, timeOfDay } from "./lib/dates/dates";
 import { dateFormat } from "./lang";
 
 // Les dates de la page Alertes reçues (planches AlertesRecues, 02.12.2026), à part de dates.ts : elles ne pèsent que

@@ -16,7 +16,7 @@ import {
   shortDate,
   todayDay,
   typedDay,
-} from "../dates";
+} from "../lib/dates/dates";
 
 // Le sélecteur de date et heure (maquette du 8 novembre, docs/143, D26 ; LISEZMOI « Date et heure ») : il prend la
 // place du formulaire dans son conteneur (pas de popover) ; sur téléphone (`full`), il occupe l'écran avec « Valider »

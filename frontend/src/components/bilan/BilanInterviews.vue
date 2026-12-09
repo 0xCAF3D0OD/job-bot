@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { components } from "../../api/schema";
-import { dayShort } from "../../bilanText";
+import { dayShort } from "../../lib/orp/bilanText";
 import { feelingText, KINDS } from "../../interviewLabels";
 import InterviewInsights from "../InterviewInsights.vue";
 

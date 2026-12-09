@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import type { AlertsPage } from "./api/client";
+import type { AlertsPage } from "../../api/client";
 import { NOTHING_YET_DAYS, QUIET_DAYS, alertsBand, placeLabel, searchGroups, searchSummary, siteState } from "./alertsState";
-import { onDay } from "./format";
+import { onDay } from "../format/format";
 
 const NOW = new Date("2026-10-27T12:00:00Z");
 const ago = (days: number) => new Date(NOW.getTime() - days * 86_400_000).toISOString();

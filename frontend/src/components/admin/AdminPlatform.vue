@@ -5,7 +5,7 @@ import { useRouter } from "vue-router";
 
 import AppIcon from "../AppIcon.vue";
 import { PLATFORM_ADMIN } from "../../composables/usePlatformAdmin";
-import { dateInList, dateWithTime } from "../../dates";
+import { dateInList, dateWithTime } from "../../lib/dates/dates";
 
 // L'onglet Plateforme (planche AdministrationOrdinateurPlateforme, 02.12.2026) : les sauvegardes, l'IA de la
 // plateforme et la page « Protection des données ». Le message « accès à la base » en encart orange, en haut.

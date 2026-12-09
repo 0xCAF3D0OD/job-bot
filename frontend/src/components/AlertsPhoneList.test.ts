@@ -2,7 +2,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
 
-import { searchGroups } from "../alertsState";
+import { searchGroups } from "../lib/alerts/alertsState";
 import AlertsPhoneList from "./AlertsPhoneList.vue";
 
 const NOW = new Date("2026-11-08T12:00:00Z");

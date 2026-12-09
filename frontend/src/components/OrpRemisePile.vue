@@ -2,8 +2,8 @@
 import { computed, nextTick, ref } from "vue";
 
 import { api, type OrpMonth } from "../api/client";
-import { todayDay } from "../dates";
-import { formatMonth, ofMonth, plural } from "../format";
+import { todayDay } from "../lib/dates/dates";
+import { formatMonth, ofMonth, plural } from "../lib/format/format";
 import { usePileDrag } from "../composables/usePileDrag";
 import AppIcon from "./AppIcon.vue";
 import OrpSheet from "./OrpSheet.vue";

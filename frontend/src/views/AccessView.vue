@@ -8,7 +8,7 @@ import AppIcon from "../components/AppIcon.vue";
 import AuthIllustration from "../components/AuthIllustration.vue";
 import BrandMark from "../components/BrandMark.vue";
 import { useAuth } from "../composables/useAuth";
-import { untilDay } from "../format";
+import { untilDay } from "../lib/format/format";
 
 // Lien d'invitation reçu de l'exploitant (docs/65 §2) : choisir son identifiant et son mot de passe, puis la
 // plateforme. Planche Acces du 1.12.2026 (téléphone et ordinateur, clair et sombre ; accord de Kevin du 1.12) : un

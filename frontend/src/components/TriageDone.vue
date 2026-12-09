@@ -3,7 +3,7 @@ import { computed, ref } from "vue";
 
 import type { Offer } from "../api/client";
 import { usePhone } from "../composables/usePhone";
-import { companyPlace, plural } from "../format";
+import { companyPlace, plural } from "../lib/format/format";
 import { displayTitle } from "../offerTitle";
 import AppIcon from "./AppIcon.vue";
 import CompanyLogo from "./CompanyLogo.vue";

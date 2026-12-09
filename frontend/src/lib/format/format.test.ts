@@ -1,7 +1,7 @@
 // Jours de la liste des offres (docs/73 §3), à l'heure suisse.
 import { describe, expect, it } from "vitest";
 
-import { SCORE_CHOICES } from "./composables/useOfferFilters";
+import { SCORE_CHOICES } from "../../composables/useOfferFilters";
 import { SCORE_CLOSE, SCORE_DIG, SCORE_VERY_CLOSE, cityOnly, collectWhen, dayKey, dayName, dayShort, gapSkill, initials, orpChannel, orpDueDay, orpLeftLine, orpPace, remoteText, scoreWord } from "./format";
 
 // Dimanche 18 octobre 2026, 10 h à Zurich.

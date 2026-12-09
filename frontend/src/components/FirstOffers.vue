@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 
 import { api } from "../api/client";
-import { plural } from "../format";
+import { plural } from "../lib/format/format";
 import BusyButton from "./BusyButton.vue";
 
 // Les premières offres (docs/104, 0.80.0) : à la fin de l'accueil, jobA1 lit la recherche

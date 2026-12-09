@@ -3,7 +3,7 @@ import { computed, ref, useId, watch } from "vue";
 import { RouterLink, useRouter, type RouteLocationRaw } from "vue-router";
 
 import { usePhone } from "../composables/usePhone";
-import { cityOnly, frenchName, initials, scoreWord } from "../format";
+import { cityOnly, frenchName, initials, scoreWord } from "../lib/format/format";
 import { isBlankLogo } from "../logoImage";
 
 // La Ligne d'offre (planche « Ligne d'offre », composant 179:2912), la même partout : le logo ou

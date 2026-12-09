@@ -3,7 +3,7 @@ import { onMounted, ref } from "vue";
 
 import { api } from "../api/client";
 import type { components } from "../api/schema";
-import { dateInSentence } from "../dates";
+import { dateInSentence } from "../lib/dates/dates";
 import AppIcon from "./AppIcon.vue";
 import BusyButton from "./BusyButton.vue";
 import IconButton from "./IconButton.vue";

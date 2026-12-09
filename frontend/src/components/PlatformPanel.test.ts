@@ -1,7 +1,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { dateWithTime } from "../dates";
+import { dateWithTime } from "../lib/dates/dates";
 import PlatformPanel from "./PlatformPanel.vue";
 
 const GET = vi.fn();

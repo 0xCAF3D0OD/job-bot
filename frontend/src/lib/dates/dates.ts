@@ -3,7 +3,7 @@
 // hier, sinon la date ; l'heure seulement quand elle compte (« aujourd'hui à 14 h »).
 // Seule exception : la feuille ORP imprimée, qui reprend le format du formulaire officiel.
 
-import { dateFormat } from "./lang";
+import { dateFormat } from "../../lang";
 
 const ZONE = "Europe/Zurich";
 // Les formats d'affichage suivent la langue de l'interface (docs/147 §4) ; en français, fr-CH comme avant.

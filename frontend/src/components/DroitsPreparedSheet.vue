@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 
-import { parts, type Prepared } from "../droits";
-import { deliver, letterPdf, LETTER_FILE } from "../droitsPdf";
+import { parts, type Prepared } from "../lib/droits/droits";
+import { deliver, letterPdf, LETTER_FILE } from "../lib/droits/droitsPdf";
 import BottomSheet from "./BottomSheet.vue";
 
 // L'action d'un détail de « Tes droits » (Kevin 19.11, points 1 et 2) : la feuille « Message prêt », comme la relance

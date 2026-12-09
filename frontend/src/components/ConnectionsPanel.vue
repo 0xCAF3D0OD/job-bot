@@ -4,7 +4,7 @@ import { useRoute } from "vue-router";
 
 import { api } from "../api/client";
 import type { components } from "../api/schema";
-import { knownProviders, oauthMessage, PROVIDER_LABEL, type Provider, startHref } from "../oauthText";
+import { knownProviders, oauthMessage, PROVIDER_LABEL, type Provider, startHref } from "../lib/account/oauthText";
 import InlineConfirm from "./InlineConfirm.vue";
 import SettingCard from "./SettingCard.vue";
 import SettingRow from "./SettingRow.vue";

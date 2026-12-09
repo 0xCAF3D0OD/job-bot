@@ -2,10 +2,10 @@
 import { computed, defineAsyncComponent, ref, watch } from "vue";
 
 import { api, type Application, type ApplicationStatus, type ContactsPage, type Interview, type OrpRow } from "../api/client";
-import { followUpDue, noAnswerDue } from "../applicationState";
+import { followUpDue, noAnswerDue } from "../lib/applications/applicationState";
 import { useAssistant } from "../composables/useAssistant";
-import { applicationStatusLabel, companyPlace } from "../format";
-import { orpTodo as orpTodoOf, phoneSteps as stepsOnPhone, sentHistory, sentSteps, sentWords } from "../sentDetail";
+import { applicationStatusLabel, companyPlace } from "../lib/format/format";
+import { orpTodo as orpTodoOf, phoneSteps as stepsOnPhone, sentHistory, sentSteps, sentWords } from "../lib/applications/sentDetail";
 import AppIcon from "./AppIcon.vue";
 import ApplicationInterviews from "./ApplicationInterviews.vue";
 import NewMeetingSheet from "./NewMeetingSheet.vue";

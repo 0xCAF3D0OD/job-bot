@@ -6,7 +6,7 @@ import { join, relative, resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { cityOnly, companyPlace, frenchName, phoneDisplay, plural } from "./format";
+import { cityOnly, companyPlace, frenchName, phoneDisplay, plural } from "./lib/format/format";
 
 const SRC = resolve(process.cwd(), "src");
 

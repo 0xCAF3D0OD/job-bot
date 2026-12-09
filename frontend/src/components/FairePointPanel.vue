@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 
 import { api } from "../api/client";
-import { dayMonthShort, meetingInLine } from "../dates";
+import { dayMonthShort, meetingInLine } from "../lib/dates/dates";
 import { FEELINGS } from "../interviewLabels";
 import CalendarDate from "./CalendarDate.vue";
 
