@@ -217,7 +217,7 @@ export function appointmentMatches(item: Upcoming, words: string[]): boolean {
 // passés vont dans Rendez-vous. « À noter » tant que le point n'est pas fait, puis « Passés », pour garder tout
 // l'historique au même endroit.
 export type InterviewToNote = { key: string; at: string; application: Application; planned?: Planned };
-export type NotedInterview = { key: string; at: string; application: Application; interview: Interview };
+type NotedInterview = { key: string; at: string; application: Application; interview: Interview };
 
 /** Les entretiens passés dont le point n'est pas fait (aucun retour ce jour-là), du plus récent au plus ancien. */
 export function interviewsToNote(applications: Application[], now: Date = new Date()): InterviewToNote[] {

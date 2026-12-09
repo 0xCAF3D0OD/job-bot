@@ -21,7 +21,7 @@ const ORDER: Pose[] = ["debout", "bonjour", "cv", "marche", "assis", "perplexe",
 // Les poses sont servies telles quelles depuis public/personnage/ : pas d'adresses hachées dans le code (24
 // adresses, 1,2 Ko de moins dans le budget de poids, docs/117). `KIT` change quand le kit change, pour
 // que les navigateurs reprennent les nouvelles images.
-export const KIT = "20261108";
+const KIT = "20261108";
 export function poseFile(pose: Pose, size: 400 | 800): string {
   return `/personnage/perso-${String(ORDER.indexOf(pose) + 1).padStart(2, "0")}-${pose}-${size}.webp?v=${KIT}`;
 }

@@ -6,7 +6,7 @@ import { ref } from "vue";
 // valide le précédent ; la page qui se ferme l'envoie aussi (keepalive).
 export const UNDO_MS = 6000;
 
-export interface UndoOffer {
+interface UndoOffer {
   message: string;
   // Envoie l'action au serveur ; `false` si elle a échoué : ce qui était caché revient.
   commit: (keepalive: boolean) => Promise<boolean | void> | boolean | void;

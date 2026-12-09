@@ -5,7 +5,7 @@ import { dayKey, orpPace } from "../format";
 
 // La dose du jour (docs/86, docs/124 §D) : les 3 meilleures offres à examiner ; 5 quand le mois ORP est
 // à rattraper. Partagée par Aujourd'hui et l'écran de tri (1.6.50).
-export const DOSE = 3;
+const DOSE = 3;
 export const DOSE_CATCH_UP = 5;
 
 // Le tri du jour terminé (1.6.51) : l'écran de tri le note à la fin de la pile, sur cet appareil

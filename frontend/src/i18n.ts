@@ -10,7 +10,7 @@ import pages from "./locales/pages.json";
 // jamais un vide. La langue choisie, `<html lang>` et les formats sont dans lang.ts, chargé sur toutes les pages.
 
 // Une entrée de catalogue : une phrase, ou ses formes de pluriel (Intl.PluralRules de la langue).
-export type Plural = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
+type Plural = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
 type Catalog = Record<string, string | Plural>;
 const loaded = reactive<Record<string, Catalog>>({});
 
@@ -19,7 +19,7 @@ const loaded = reactive<Record<string, Catalog>>({});
 const FILES = import.meta.glob<Catalog>("./locales/*/*.json", { import: "default" });
 
 // Charge le catalogue d'une page dans la langue en cours (rien en français, rien s'il n'existe pas encore).
-export async function loadCatalog(page: string): Promise<void> {
+async function loadCatalog(page: string): Promise<void> {
   const code = lang.value;
   const id = `${code}/${page}`;
   const file = FILES[`./locales/${id}.json`];

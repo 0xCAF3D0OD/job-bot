@@ -31,7 +31,7 @@ export function canUndo(change: CvChange): boolean {
 // donc « Expériences » : jamais un morceau de phrase en titre.
 const LINKS = new Set(["de", "du", "des", "d", "la", "le", "les", "l", "et", "à", "&", "of", "the", "and", "und", "für", "der", "die", "das", "von"]);
 
-export function looksLikeCompany(name: string): boolean {
+function looksLikeCompany(name: string): boolean {
   const words = name.split(/[\s'’]+/).filter(Boolean);
   if (!words.length || words.length > 6) return false;
   if (!/^[\p{Lu}\d]/u.test(words[0]!)) return false;

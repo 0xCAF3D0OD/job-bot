@@ -24,7 +24,7 @@ function addDays(day: string, n: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-export type SentWord = { text: string; tone: "peach" | "green" | "grey" | "muted"; check?: boolean; test: string };
+type SentWord = { text: string; tone: "peach" | "green" | "grey" | "muted"; check?: boolean; test: string };
 
 // « Sans réponse · 57 jours » (#8A4A16), « ✓ Déclarée à l’ORP » (#17734A) : des mots colorés, pas de pastille.
 export function sentWords(a: Application, row: OrpRow | null | undefined, now: Date = new Date()): SentWord[] {
@@ -52,7 +52,7 @@ export function sentWords(a: Application, row: OrpRow | null | undefined, now: D
 // La ligne d'état ORP de l'en-tête du détail (Kevin, 18.11, points 9 et 10) quand il reste à faire : « À déclarer à
 // l'ORP › » en bleu, ou « À compléter pour l'ORP › » en orange si la déclaration manque d'informations. Les deux mènent
 // à la fiche ORP de la candidature. Déclarée et complète : « ✓ Déclarée à l'ORP » en vert, dans sentWords.
-export type OrpTodo = { text: string; tone: "blue" | "orange"; test: string };
+type OrpTodo = { text: string; tone: "blue" | "orange"; test: string };
 export function orpTodo(row: OrpRow | null | undefined): OrpTodo | null {
   if (!row) return null;
   if (!row.declared_at) return { text: "À déclarer à l’ORP", tone: "blue", test: "word-to-declare" };
@@ -60,7 +60,7 @@ export function orpTodo(row: OrpRow | null | undefined): OrpTodo | null {
   return null;
 }
 
-export type SentStep = { label: string; sub: string; state: "done" | "current" | "todo" };
+type SentStep = { label: string; sub: string; state: "done" | "current" | "todo" };
 
 const ANSWERS: Partial<Record<Application["status"], string>> = {
   reponse: "Reçue",
@@ -115,7 +115,7 @@ export function phoneSteps(a: Application): SentStep[] {
   }));
 }
 
-export type SentEvent = { day: string; date: string; title: string; detail: string };
+type SentEvent = { day: string; date: string; title: string; detail: string };
 
 function sentChannel(a: Application): string {
   if (a.method === "ecrit") return "Candidature envoyée par courrier";

@@ -24,7 +24,7 @@ async function cvGuess(): Promise<Partial<Record<LetterKey | "email", string | n
   }
 }
 
-export function missingKeys(identity: Identity): LetterKey[] {
+function missingKeys(identity: Identity): LetterKey[] {
   return LETTER_KEYS.filter((key) => !filled(identity[key]));
 }
 

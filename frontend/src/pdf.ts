@@ -37,7 +37,7 @@ const SPECIAL: Record<string, [number, number, number]> = {
 };
 
 /** Le texte tel que le PDF l'écrit : espaces fines et insécables ramenées à une espace. */
-export function pdfText(text: string): string {
+function pdfText(text: string): string {
   return text.replace(/[   ]/g, " ");
 }
 

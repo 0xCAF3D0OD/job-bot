@@ -24,6 +24,8 @@ Exceptions documentées (usages dynamiques) :
      renvoyée au client, vulture ne voit que l'absence de lecture en Python.
   9. Classes citées seulement dans une annotation entre guillemets (`list["ScorePoint"]`) : vulture ne lit pas
      ces références différées.
+  10. Noms gardés par décision (KEPT ci-dessous) : `FAMILIES` (db/policies.py), la table de référence des
+      familles de données, vérifiée par test_policies (décision de Kevin du 9.12.2026).
 
 Rien n'est supprimé par ce script. Usage : python3 scripts/code_mort_serveur.py [--strict]
 (--strict rend un code de sortie 1 s'il reste quelque chose « à examiner » ; sans lui, toujours 0).
@@ -48,6 +50,7 @@ LIBRARY = {
     "page_height", "page_width", "left_margin", "right_margin", "top_margin", "bottom_margin",
     "space_after", "space_before", "line_spacing", "line_spacing_rule", "left_indent", "alignment", "rgb",
 }
+KEPT = {"FAMILIES"}
 PERSISTED = {"BaseModel", "Base", "DeclarativeBase", "BaseSettings"}
 ENUMS = {"StrEnum", "Enum", "IntEnum"}
 LINE = re.compile(r"(?P<file>.+?):(?P<line>\d+): unused (?P<kind>\w+(?: \w+)?) '(?P<name>[^']+)' \((?P<conf>\d+)% confidence")
@@ -122,6 +125,9 @@ def main() -> int:
         path = BACKEND / m["file"]
         if m["name"] in NAMES:
             skipped.append((raw, "5. nom réservé (modèle, schéma)"))
+            continue
+        if m["name"] in KEPT:
+            skipped.append((raw, "10. gardé par décision (table de référence)"))
             continue
         if m["name"] in LIBRARY:
             skipped.append((raw, "6. nom fixé par une bibliothèque"))

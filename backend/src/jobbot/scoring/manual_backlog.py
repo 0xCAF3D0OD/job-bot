@@ -1,7 +1,8 @@
 """Note des anciennes offres ajoutées à la main et jamais notées, sur demande (décision de
 Kevin du 2026-11-15).
 
-Depuis MANUAL_SCORED_SINCE, une offre ajoutée à la main est notée quel que soit son statut.
+Depuis le 16 novembre 2026 (minuit à Zurich), une offre ajoutée à la main est notée quel que soit
+son statut.
 Celles d'avant (dont la 726, ajoutée puis écartée par les critères) ne sont pas reprises par la
 tâche des 10 minutes : `jobbot noter-offres-manuelles` les compte, par compte, avec le coût
 estimé ; `--lancer` les note, puis dit combien sont notées, en échec, et les jetons consommés.

@@ -25,7 +25,7 @@ export function withNumber(text: string, n: number): string {
 }
 
 /** « 19 nov. 2026 » : la date de vérification dans la pastille source. */
-export function verifiedLabel(day: string): string {
+function verifiedLabel(day: string): string {
   return `${dayMonthShort(day)} ${day.slice(0, 4)}`;
 }
 
@@ -71,7 +71,7 @@ export function holidaysValue(figures: Droits["figures"]): string | null {
 
 // Les messages préparés (Kevin 19.11, point 1) : les champs à compléter sont entre crochets, surlignés à l'affichage.
 export type Prepared = { title: string; to: string | null; text: string; letter?: boolean };
-export const TO_ADVISOR = "ta conseillère ou ton conseiller";
+const TO_ADVISOR = "ta conseillère ou ton conseiller";
 
 function greeting(advisor: string | null): string {
   return advisor ? `Bonjour ${advisor},` : "Bonjour,";

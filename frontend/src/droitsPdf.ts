@@ -7,7 +7,7 @@ import { makePdf, type PdfLine } from "./pdf";
 // « ••• » ; les règles générales restent.
 
 export type ExportChoice = { summary: boolean; duties: boolean; sources: boolean; hide: boolean };
-export const EXPORT_TITLE = "Mes droits au chômage";
+const EXPORT_TITLE = "Mes droits au chômage";
 export const EXPORT_FILE = "mes-droits-au-chomage.pdf";
 export const LETTER_FILE = "lettre-opposition.pdf";
 const HIDDEN = "•••";

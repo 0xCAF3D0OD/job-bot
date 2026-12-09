@@ -50,9 +50,6 @@ class Reason:
     text: str
     quotes: tuple[str, ...]
 
-    def as_json(self) -> dict[str, Any]:
-        return {"target": self.target, "text": self.text, "quotes": list(self.quotes)}
-
 
 def check(text: str, offer: str, *, removed: bool, words: tuple[str, ...] = ()) -> Reason | None:
     """La raison si elle est valable, sinon None. `offer` est le texte de l'offre passé par `fold`.

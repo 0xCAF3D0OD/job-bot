@@ -412,7 +412,7 @@ export function usePlatformAdmin() {
   };
 }
 
-export type PlatformAdmin = ReturnType<typeof usePlatformAdmin>;
+type PlatformAdmin = ReturnType<typeof usePlatformAdmin>;
 
 // La page /administration donne le même état à ses quatre onglets.
 export const PLATFORM_ADMIN: InjectionKey<PlatformAdmin> = Symbol("platform-admin");

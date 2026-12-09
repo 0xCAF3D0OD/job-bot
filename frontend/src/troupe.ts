@@ -52,7 +52,7 @@ export const SCENES: Record<Scene, { phone: number; desk: number; ratio: number 
 export const HOME_SCENE: Scene = "accueil-orp";
 
 // Servies telles quelles depuis public/troupe/ ; `TROUPE` change quand les images changent.
-export const TROUPE = "20261109";
+const TROUPE = "20261109";
 export function sceneFile(scene: Scene, width: number, dark: boolean): string {
   return `/troupe/${scene}${dark ? "-sombre" : ""}-${width}.webp?v=${TROUPE}`;
 }

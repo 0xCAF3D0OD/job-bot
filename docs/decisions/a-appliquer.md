@@ -2,6 +2,7 @@
 
 Les décisions de Kevin prises mais pas encore appliquées dans le code, une ligne chacune : date, écran, décision, ce qu'on attend (décision du 9.12). La PR qui applique une ligne la retire, écrit sa règle dans le document de règles concerné (CLAUDE.md, docs/regles-ecrans.md, docs/regles-ui-ergonomie.md, docs/regles-securite-donnees.md) et range le détail dans docs/decisions/archive/. Rien d'interface ne s'applique avant la fin de D0b (gel du 9.12).
 
+- 2026-12-09 · Toutes les pages (performance) · Chaque page n'utilise que 13 à 14 % du CSS qu'elle charge (313 Ko de règles servent ailleurs, mesure de css-inutilise.mjs) : lot de performance après l'audit, sortir de style.css le CSS propre à chaque page, avec le poids de chaque page mesuré avant et après.
 - 2026-12-09 · Bilan › Résultats, téléphone et ordinateur · Refaire le téléphone d'après la planche, les blocs en plus de l'app sous « Le carnet » ; l'ordinateur suit l'onglet Résultats de BilanOrdinateur (ne pas demander de planche) (Q1).
 - 2026-12-09 · Fiche ORP, téléphone et ordinateur · Casse normale sur les deux formats, pas de capitales ; noms d'entreprise selon la règle d'affichage du 9.12 (Q2).
 - 2026-12-09 · Mon profil · Refaire d'après les planches, les blocs de l'app gardés sous « Mon parcours » (Q3).

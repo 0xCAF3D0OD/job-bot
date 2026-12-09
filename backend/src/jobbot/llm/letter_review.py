@@ -148,9 +148,6 @@ class Review:
     def all_ok(self) -> bool:
         return all(c.ok for c in self.criteria)
 
-    def failing(self, key: str) -> bool:
-        return any(c.key == key and not c.ok for c in self.criteria)
-
     def as_dict(self) -> dict[str, Any]:
         return {
             "criteria": [asdict(c) for c in self.criteria],

@@ -11,7 +11,7 @@ export const NOTCH_HALF = 30;
 export const PIN_GAP = 12;
 export const PIN_HEIGHT = 76;
 
-export type PinSide = "top" | "bottom" | null;
+type PinSide = "top" | "bottom" | null;
 
 export function notchTop(arrowCenter: number, zoneTop: number): number {
   return Math.round((arrowCenter - zoneTop - NOTCH_HALF) * 10) / 10;

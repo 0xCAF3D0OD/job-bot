@@ -6,7 +6,7 @@ import { openLayerKind, pickerOpen } from "./useDismissLayer";
 import { usePhone } from "./usePhone";
 
 // Élément choisi sur la page (docs/24 §2.2), envoyé avec chaque question.
-export type AssistantFocus = {
+type AssistantFocus = {
   offerId?: number;
   applicationId?: number;
   day?: string;

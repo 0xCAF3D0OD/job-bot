@@ -67,13 +67,6 @@ FINAL_NO_TEXT = "sans_texte"
 FINAL_EMPTY = "reponse_vide"
 FINAL_ERROR = "erreur"
 FINAL_BACKLOG = "a_rattraper"
-# Offres ajoutées à la main : notées quel que soit leur statut à partir de ce moment (minuit
-# du 16 novembre 2026 à Zurich). Les plus anciennes jamais notées : commande ponctuelle
-# `jobbot noter-offres-manuelles` (décision de Kevin du 2026-11-15). Depuis A2, la migration 0087
-# met de côté (`a_rattraper`) toute offre jamais notée d'avant : cette date ne sert plus qu'à
-# la commande.
-MANUAL_SCORED_SINCE = datetime(2026, 11, 15, 23, 0, tzinfo=UTC)
-
 # Remplaçable en test par un faux client.
 make_client = client_factory
 

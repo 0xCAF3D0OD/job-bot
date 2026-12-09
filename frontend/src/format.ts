@@ -2,7 +2,7 @@ import type { Offer } from "./api/client";
 import { dateInList, dateInSentence, dateWithTime } from "./dates";
 import { dateFormat, formatLocale } from "./lang";
 
-export const SITE_NAMES: Record<string, string> = {
+const SITE_NAMES: Record<string, string> = {
   jobup: "jobup",
   indeed: "Indeed",
   jobroom: "Job-Room",
@@ -100,7 +100,7 @@ export function tileTone(score: number): TileTone {
 }
 
 // La note en mots (docs/121 §C.5), sur ces seuils.
-export type ScoreTone = "very-close" | "close" | "dig" | "far";
+type ScoreTone = "very-close" | "close" | "dig" | "far";
 export function scoreWord(score: number): { word: string; mood: "ravi" | "content" | "attentif" | "neutre"; tone: ScoreTone } {
   if (score >= SCORE_VERY_CLOSE) return { word: "Très proche", mood: "ravi", tone: "very-close" };
   if (score >= SCORE_CLOSE) return { word: "Proche", mood: "content", tone: "close" };
@@ -139,7 +139,7 @@ export function localDate(day: string): Date {
 
 // Le jour du mois suivant où les recherches sont à remettre à l'ORP (art. 26 al. 2 OACI, MODIFICATIONS du 9 novembre
 // §11). Le serveur reporte ce jour au premier jour ouvrable du canton (`due_date`) ; sans lui, le 5 tel quel.
-export const ORP_DEADLINE_DAY = 5;
+const ORP_DEADLINE_DAY = 5;
 
 const DAY_MONTH = () => dateFormat({ day: "numeric", month: "long" });
 /** L'échéance d'un mois ORP en toutes lettres, « 5 décembre » : celle du serveur, sinon le 5 du mois suivant. */
@@ -277,7 +277,7 @@ export function gapSkill(text: string): string | null {
 // rythme attendu suit les jours ouvrables (lundi à vendredi) passés avant aujourd'hui ; « En
 // retard de N candidatures » (1.6.26, au lieu de « On rattrape ») seulement quand le compte est
 // sous ce rythme, N l'écart avec lui. Sans objectif : rien à dire.
-export type OrpPace = {
+type OrpPace = {
   state: "reached" | "on-track" | "behind";
   mood: "ravi" | "content" | "attentif";
   word: string;

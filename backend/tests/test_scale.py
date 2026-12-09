@@ -4,7 +4,7 @@ proche de « M'avertir dès »."""
 import pytest
 
 from jobbot.insights.service import _score_band
-from jobbot.scoring.scale import NOTIFY_DEFAULT, nearest_level, word
+from jobbot.scoring.scale import NOTIFY_DEFAULT, word
 
 
 @pytest.mark.parametrize(
@@ -20,25 +20,6 @@ from jobbot.scoring.scale import NOTIFY_DEFAULT, nearest_level, word
 )
 def test_mots_aux_limites(score: int, expected: str) -> None:
     assert word(score) == expected
-
-
-@pytest.mark.parametrize(
-    ("value", "level"),
-    [
-        (50, 50),
-        (75, 75),
-        (85, 85),
-        (70, 75),
-        (55, 50),
-        (80, 85),
-        (62, 50),
-        (63, 75),
-        (0, 50),
-        (100, 85),
-    ],
-)
-def test_niveau_le_plus_proche(value: int, level: int) -> None:
-    assert nearest_level(value) == level
 
 
 def test_defaut_proche() -> None:
