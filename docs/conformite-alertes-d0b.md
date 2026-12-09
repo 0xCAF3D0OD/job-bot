@@ -7,12 +7,12 @@ Les écrans d'alertes déjà comparés avec Candidatures (AlertesTel, AlertesTel
 - CandidaturesOrdinateurVideAlertes (2.12), qui n'avait pas été comparée ;
 - la pile d'alerte des Premiers pas (2.12) : OnboardingAlertePile1 à 3 et Pile3Expire, OnboardingOrdinateurAlertePile1 à 3 et Pile3Expire, OnboardingOrdinateurAlerteExtPile, …ExtPileInstaller et …ExtPileSuivi.
 
-16 écrans, 32 planches avec les sombres. Les autres planches de l'alerte des Premiers pas (code en attente, reçu, expiré, compte jobup, extension hors pile) sont comparées avec les Premiers pas.
+18 écrans, 36 planches avec les sombres (dont l'état « attente » des deux planches Pile3Expire, paquet code-attente du 2.12). Les anciennes planches de l'alerte des Premiers pas (OnboardingAlerteDebut, Code, CodeRecu, CodeExpire, Compte*, et OnboardingOrdinateurAlerte, Code, CodeRecu, CodeExpire, Ext, ExtInstaller, ExtSuivi, Compte*) sont « retirées, historique seulement » d'après le LISEZMOI du paquet alerte-pile : elles ne sont pas comparées et sont à marquer « remplacée » dans maquette-map.md.
 
-Planches les plus récentes : le lot 6 du 2.12 (`docs/maquette/2026-12-02/maquettes/`) pour OnboardingAlertePile1 (sans poignée), OnboardingAlertePile2 et OnboardingOrdinateurAlertePile2 (adresse sans « + ») et les trois planches ExtPile ; le paquet alerte-pile du 2.12 pour les autres planches de la pile ; le lot du 2.12 pour CandidaturesOrdinateurVideAlertes ; le paquet §72 du 18.11 pour le reste.
+Planches les plus récentes : le lot 6 du 2.12 (`docs/maquette/2026-12-02/maquettes/`) pour OnboardingAlertePile1 (sans poignée), OnboardingAlertePile2 et OnboardingOrdinateurAlertePile2 (adresse sans « + ») et les trois planches ExtPile ; le paquet code-attente du 2.12 pour les deux planches Pile3Expire et leur état « attente » ; le paquet alerte-pile du 2.12 pour les autres planches de la pile ; le lot du 2.12 pour CandidaturesOrdinateurVideAlertes ; le paquet §72 du 18.11 pour le reste.
 
 Méthode propre à cette zone, en plus de celle de conformite.md :
-- **Pile** : `/bienvenue?etape=alerte`, avec `/api/welcome` à l'étape d'alerte 1, 2 ou 3 et le compte « pas encore accueilli ». Le dernier code jobup (`/api/alert-searches/codes/last`) est fixé : 482913 encore valable pour l'étape 3, un code périmé pour l'état expiré. L'adresse d'alerte est ajoutée (la démo n'en a pas). Elle garde l'ancien format `alertes+…` : le nouveau format sans « + » ne vaut que pour les nouveaux invités (décision 2026-12-02-1155), ce n'est pas un écart de l'écran.
+- **Pile** : `/bienvenue?etape=alerte`, avec `/api/welcome` à l'étape d'alerte 1, 2 ou 3 et le compte « pas encore accueilli ». Le dernier code jobup (`/api/alert-searches/codes/last`) est fixé : 482913 encore valable pour l'étape 3, un code périmé pour l'état expiré, aucun code pour l'état « attente » (planche rendue avec `e = attente`). L'adresse d'alerte est ajoutée (la démo n'en a pas). Elle garde l'ancien format `alertes+…` : le nouveau format sans « + » ne vaut que pour les nouveaux invités (décision 2026-12-02-1155), ce n'est pas un écart de l'écran.
 - **Choix « Avec l'extension / À la main »** : il ne s'affiche que sous Firefox (Kevin, 16.11). Les captures d'ordinateur de la pile sont faites avec un navigateur qui se présente comme Firefox. Extension installée : l'attribut que pose l'extension sur la page ; suivi en direct : les messages « formulaire rempli », « alerte envoyée », « code collé » que l'extension envoie à la page.
 - **Alerte à confirmer** : une demande de confirmation d'Indeed ajoutée à `/api/alert-searches`.
 - **Ne plus suivre** : écriture simulée.
@@ -25,21 +25,23 @@ Méthode propre à cette zone, en plus de celle de conformite.md :
 | 1 | Pile, ouvre jobup | OnboardingAlertePile1 | 2.12 (lot 6) | 390 | conforme |
 | 2 | Pile, colle l'adresse | OnboardingAlertePile2 | 2.12 (lot 6) | 390 | conforme |
 | 3 | Pile, recopie le code | OnboardingAlertePile3 | 2.12 (alerte-pile) | 390 | conforme |
-| 4 | Pile, code expiré | OnboardingAlertePile3Expire | 2.12 (alerte-pile) | 390 | conforme |
+| 4 | Pile, code expiré | OnboardingAlertePile3Expire | 2.12 (code-attente) | 390 | conforme |
 | 5 | Alerte à confirmer | AlertesTelConfirmer | 18.11 (§72) | 390 | écarts mineurs |
 | 6 | Ne plus suivre (toast) | AlertesTelNePlusSuivre | 18.11 (§72) | 390 | écarts mineurs |
 | 7 | Pile, ouvre jobup | OnboardingOrdinateurAlertePile1 | 2.12 (alerte-pile) | 1440 | conforme |
 | 8 | Pile, colle l'adresse | OnboardingOrdinateurAlertePile2 | 2.12 (lot 6) | 1440 | conforme |
 | 9 | Pile, recopie le code | OnboardingOrdinateurAlertePile3 | 2.12 (alerte-pile) | 1440 | conforme |
-| 10 | Pile, code expiré | OnboardingOrdinateurAlertePile3Expire | 2.12 (alerte-pile) | 1440 | conforme |
+| 10 | Pile, code expiré | OnboardingOrdinateurAlertePile3Expire | 2.12 (code-attente) | 1440 | conforme |
 | 11 | Pile, extension à installer | OnboardingOrdinateurAlerteExtPileInstaller | 2.12 (lot 6) | 1440 | conforme |
 | 12 | Pile, extension installée | OnboardingOrdinateurAlerteExtPile | 2.12 (lot 6) | 1440 | conforme |
 | 13 | Pile, extension, suivi en direct | OnboardingOrdinateurAlerteExtPileSuivi | 2.12 (lot 6) | 1440 | conforme |
 | 14 | Alertes, compte sans alerte | AlertesOrdinateurVide | 18.11 (§72) | 1440 | à refaire (liste) |
 | 15 | Ta recherche (panneau) | AlertesOrdinateurRecherche | 18.11 (§72) | 1440 | écarts mineurs |
 | 16 | Candidatures vides, avec des alertes | CandidaturesOrdinateurVideAlertes | 2.12 | 1440 | écarts mineurs |
+| 17 | Pile, code en attente | OnboardingAlertePile3Expire (e = attente) | 2.12 (code-attente) | 390 | conforme |
+| 18 | Pile, code en attente | OnboardingOrdinateurAlertePile3Expire (e = attente) | 2.12 (code-attente) | 1440 | conforme |
 
-Total : 11 conformes, 4 avec écarts mineurs, 1 à refaire. La pile d'alerte est conforme sur les deux formats, clair et sombre.
+Total : 13 conformes, 4 avec écarts mineurs, 1 à refaire. La pile d'alerte est conforme sur les deux formats, clair et sombre.
 
 **Correction d'un classement de D0a** : AlertesOrdinateurVide était « à refaire » dans conformite-candidatures-d0b.md (n° 17), parce que la liste des recherches avait été vidée. Sans aucune recherche, l'app ouvre l'assistant « Offres à recevoir », et aucune planche ne dessine ce cas. La planche dessine un compte qui a des recherches mais aucune alerte créée : dans cet état, l'app montre bien la carte « Ta recherche » et « À créer · 5 sites » (n° 14 ici). Il reste à refaire la liste des sites, pas l'écran entier. Le tableau récapitulatif de fin de D0b prend ce nouveau classement.
 
@@ -131,3 +133,13 @@ Aucune nouvelle question de maquette dans cette zone.
 - Même illustration, titre « Tes offres arrivent … », « Collecter maintenant », « Autres pistes » avec Google Emplois et candidature spontanée.
 - Le bloc est environ 65 px plus haut que sur la planche. L'heure (« à 13 h » au lieu de « ce soir à 18 h ») vient du rythme de la démo.
 - La pastille « 5 » sur l'onglet Offres vient d'une autre réponse, non modifiée pour la capture ; à revérifier avec un vrai compte neuf.
+
+## État « attente » du code
+
+### 17. Pile, code en attente (390) · conforme
+![Code en attente](maquette/2026-12-09/conformite/d0b-alertes/pile-tel-3attente.png)
+- Même écran que l'état expiré sans l'encart orange : cases vides en pointillés, « Rouvrir jobup » à contour, bouton du bas éteint.
+
+### 18. Pile, code en attente (1440) · conforme
+![Code en attente](maquette/2026-12-09/conformite/d0b-alertes/pile-ordi-3attente.png)
+- Comme le n° 17, avec « J'ai validé l'alerte » éteint dans le pied.
