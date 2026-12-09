@@ -11,6 +11,8 @@ COPY frontend/ ./
 # La vérification des types lit aussi les fichiers de l'extension (tests du remplissage).
 COPY extension/ /app/extension/
 # La ligne « Version » de À propos lit le dernier numéro de l'historique (vite.config.ts, appVersion).
+# CHANGELOG.md n'est pas dans git (décision du 8.12) : il est assemblé avant la construction, par images.yml
+# ou par make demo-image (python3 scripts/changelog.py).
 COPY CHANGELOG.md /app/CHANGELOG.md
 RUN npm run build
 
