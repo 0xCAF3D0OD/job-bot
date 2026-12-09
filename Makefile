@@ -12,7 +12,7 @@ REMOTE_DIR ?= joba1
 PROD := SERVER=$(SERVER) SSH_KEY=$(SSH_KEY) REMOTE_DIR=$(REMOTE_DIR) bash deploy/prod/mac.sh
 
 .PHONY: deploy deploy-install prod-etat prod-logs prod-ssh prod-reglages prod-mot-de-passe prod-sauvegardes prod-restaurer
-.PHONY: geonames-maj setup migrate update dev demo demo-image demo-image-stop test lint openapi check-openapi check mesure-pourquoi extension changelog changelog-check decisions audit-telephone audit-controles audit-grille audit-panneaux audit-rendez-vous audit-libelle audit-menu audit-tri test-affichage poids css-inutilise test-journal-caddy
+.PHONY: geonames-maj setup migrate update dev demo demo-image demo-image-stop test lint openapi check-openapi check mesure-pourquoi extension changelog changelog-check decisions audit-telephone audit-controles audit-grille audit-panneaux audit-rendez-vous audit-libelle audit-menu audit-tri test-affichage poids css-inutilise code-mort test-journal-caddy
 
 setup: ## installe les dépendances et crée les bases jobbot et jobbot_test
 	@command -v uv >/dev/null || { echo "uv manquant : brew install uv"; exit 1; }
@@ -148,6 +148,10 @@ poids: ## le budget de poids : JS, CSS et images, brut, gzip et brotli (docs/per
 
 css-inutilise: ## le CSS inutilisé sur Accueil, Candidatures et Bilan (couverture de Chrome ; DEMO_URL d'un build servi, docs/performance.md)
 	cd frontend && node scripts/css-inutilise.mjs $(or $(DEMO_URL),http://localhost:4173)
+
+code-mort: ## le code mort, en mode avertissement : knip (interface) et vulture avec ses exceptions (scripts/code_mort_serveur.py) ; le CSS : make css-inutilise
+	-cd frontend && npx knip --no-progress
+	python3 scripts/code_mort_serveur.py
 
 lint: ## ruff, mypy, eslint
 	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy src tests
