@@ -368,6 +368,9 @@ onMounted(async () => {
 type Reply = { label: string; to?: string; aria?: string };
 const greeting = ref("");
 const replies = ref<Reply[]>([]);
+// Le panneau de l'ordinateur s'ouvre comme la page (Q9 du 9.12, planche AssistantOrdinateur du 1.12) quand il y a
+// quelque chose à proposer (lettre, relances, rendez-vous ORP) ; sinon l'illustration et les questions générales.
+const proposals = ref(false);
 const dailyDose = useDailyDose();
 // « Mes droits au chômage » (§72r) : toujours proposé ; l'Assistant répond avec les règles de docs/droits.
 const RIGHTS_REPLY: Reply = { label: "Mes droits au chômage" };
@@ -394,14 +397,16 @@ async function loadGreeting(): Promise<void> {
     }
     if (today?.to_follow_up) list.push({ label: "Préparer les relances" });
     if (today?.orp_meeting_at) list.push({ label: "Préparer mon rendez-vous ORP" });
+    proposals.value = list.length > 0;
     replies.value = [...(list.length ? list : fallbackReplies()), RIGHTS_REPLY];
   } catch {
+    proposals.value = false;
     greeting.value = greetingText("", 0, 0);
     replies.value = [...fallbackReplies(), RIGHTS_REPLY];
   }
 }
 watch(
-  page,
+  () => page.value || open.value,
   (value) => {
     if (!value) return;
     if (!lines.value.length) void loadGreeting();
@@ -526,8 +531,9 @@ const headItems: MoreMenuItem[] = [
             data-test="assistant-new"
             @click="startOver"
           />
+          <!-- Panneau (planche AssistantOrdinateur du 1.12) : « Nouvelle » toujours là, la croix ronde à contour. -->
           <button
-            v-else-if="lines.length"
+            v-else
             type="button"
             class="link side-panel-action"
             aria-label="Nouvelle discussion"
@@ -545,6 +551,7 @@ const headItems: MoreMenuItem[] = [
           <IconButton
             v-if="!page"
             icon="close"
+            class="assistant-close"
             label="Fermer l’assistant"
             data-test="assistant-close"
             @click="layer.hide(true)"
@@ -565,14 +572,14 @@ const headItems: MoreMenuItem[] = [
         class="assistant-body"
         aria-live="polite"
       >
-        <template v-if="!lines.length && page">
+        <template v-if="!lines.length && (page || (proposals && greeting))">
           <div
             v-if="greeting"
             class="assistant-line assistant"
             data-test="assistant-greeting"
           >
             <AssistantMascot
-              :size="28"
+              :size="page ? 30 : 28"
               class="assistant-line-mascot"
             />
             <div class="assistant-bubble">
@@ -948,7 +955,7 @@ const headItems: MoreMenuItem[] = [
         <Composer
           ref="input"
           v-model="draft"
-          :placeholder="page ? 'Demande quelque chose…' : 'Demander à l’Assistant'"
+          placeholder="Demander à l’Assistant"
           send-label="Envoyer"
           stacked
           mic
@@ -972,3 +979,14 @@ const headItems: MoreMenuItem[] = [
     </div>
   </template>
 </template>
+
+<style>
+/* Chargé avec le panneau (règle « Assistant chargé à la demande ») : ces règles ne pèsent pas sur les autres pages. */
+/* Panneau de l'ordinateur (Q9 du 9.12, planche AssistantOrdinateur du 1.12) : les pastilles d'action à la suite, à
+   gauche, contour gris et texte foncé ; la croix ronde à contour de 44 px. */
+.side-panel-modeless .assistant-replies { flex-direction: row; flex-wrap: wrap; align-items: center; padding-left: 0; }
+.side-panel-modeless .assistant-reply { --reply-40: 40px; min-height: var(--reply-40); padding: 0 var(--space-4); border: 1.5px solid var(--line-strong); color: var(--text); font-size: var(--font-small); }
+.side-panel-modeless .assistant-close { width: var(--target-min); height: var(--target-min); border: 1.5px solid var(--button-outline); border-radius: var(--radius-pill); background: var(--surface); }
+/* Page Assistant du téléphone (planche Assistant du 19.11) : le crayon « Nouvelle discussion » en 20 px. */
+.assistant-page .assistant-head-actions .icon-button .icon { width: var(--space-5); height: var(--space-5); }
+</style>

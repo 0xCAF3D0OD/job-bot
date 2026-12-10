@@ -187,6 +187,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 - Notifications sur deux lignes (précisions du 1.12) ; les « relances à faire » sont remplacées par le lien vers Envoyées (1.12, 8.12).
 - Assistant chargé à la demande : le bouton reste dans le socle, le panneau se charge à l'ouverture (17.11).
+- Panneau de l'Assistant sur ordinateur : il s'ouvre comme la page du téléphone, sur la bulle de bienvenue et les pastilles d'action (lettre, relances, rendez-vous ORP), avec « Nouvelle » et la croix ronde ; l'illustration et les questions générales seulement s'il n'y a rien à proposer (planche AssistantOrdinateur du 1.12, 9.12).
 
 ## 14. Poids et CI
 
