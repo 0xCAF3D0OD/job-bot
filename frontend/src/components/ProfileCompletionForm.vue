@@ -117,6 +117,9 @@ onMounted(async () => {
       if (!row) rows.push({ name: cv.name, level, added: false });
       else if (row.level === "unknown") row.level = level;
     }
+    // Premiers pas sur ordinateur, étape 2 : les langues renseignées d'abord, comme la planche OnboardingOrdinateurEtape2
+    // (2.12) et le téléphone (WelcomeQuestions) ; l'ordre est fixé à l'ouverture, il ne bouge pas pendant la saisie.
+    if (props.desk && props.languagesOnly) rows.sort((a, b) => Number(a.level === "unknown") - Number(b.level === "unknown"));
     languages.value = rows;
   }
   if (who?.data) {
@@ -263,7 +266,7 @@ defineExpose({ save, saving, missingForLetter, levels });
             v-slot="f"
             :field-id="`pc-title-${index}`"
             label="Poste"
-            :hint="`Ex. : ${titlePlaceholder}`"
+            :hint="desk ? '' : `Ex. : ${titlePlaceholder}`"
           >
             <input
               :id="f.id"
@@ -294,7 +297,7 @@ defineExpose({ save, saving, missingForLetter, levels });
             v-slot="f"
             :field-id="`pc-start-${index}`"
             label="Début"
-            hint="Ex. : Mars 2021"
+            :hint="desk ? '' : 'Ex. : Mars 2021'"
           >
             <input
               :id="f.id"
@@ -332,7 +335,26 @@ defineExpose({ save, saving, missingForLetter, levels });
             aria-hidden="true"
           ><AppIcon name="done" /></span>J’y travaille encore
         </label>
-        <div class="pc-field">
+        <!-- Ordinateur (planche OnboardingOrdinateurProfil du 2.12) : le libellé dans la bordure, comme les autres champs. -->
+        <FormField
+          v-if="desk"
+          v-slot="f"
+          :field-id="`pc-tasks-${index}`"
+          label="Tâches principales"
+          :hint="`Ex. : ${example(experience.title)}.`"
+        >
+          <textarea
+            :id="f.id"
+            v-model="experience.tasks"
+            maxlength="2000"
+            :aria-describedby="f.describedby"
+            data-test="completion-tasks"
+          />
+        </FormField>
+        <div
+          v-else
+          class="pc-field"
+        >
           <label :for="`pc-tasks-${index}`">Tâches principales</label>
           <textarea
             :id="`pc-tasks-${index}`"
@@ -593,6 +615,10 @@ defineExpose({ save, saving, missingForLetter, levels });
 .pc-lang b { flex: 1; min-width: 0; font-size: var(--font-body); }
 .pc-lang .pc-lang-name-input { flex: 1; min-width: 0; }
 .pc select.pc-level { flex: none; width: var(--pc-level-w); max-width: calc(100% - 6rem); }
+/* Ordinateur : la liste du niveau étroite, calée à droite (planche OnboardingOrdinateurProfil du 2.12) ; la règle
+   commune des champs ci-dessus (largeur 100 %) l'emportait. */
+.pc-desk .pc-lang select.pc-level { width: var(--pc-level-w); margin-left: auto; }
+.pc-desk .form-field-box textarea { min-height: var(--pc-ta-h); line-height: var(--pc-lead-lh); }
 .pc .pc-level.pc-placeholder { color: var(--unset-text); }
 .pc-link { display: inline-flex; align-items: center; gap: var(--pc-link-gap); min-height: var(--target-min); margin-top: var(--pc-link-gap); padding: 0; border: 0; background: none; color: var(--primary-text); font: inherit; font-size: var(--pc-hint); font-weight: var(--weight-bold); cursor: pointer; }
 .pc-link .icon { width: 18px; height: 18px; }

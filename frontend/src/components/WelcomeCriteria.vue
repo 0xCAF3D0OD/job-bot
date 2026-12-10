@@ -316,6 +316,11 @@ button.wc-edit { flex: none; justify-content: center; gap: var(--wc-6); min-heig
 .wc-desk .wc-edit .icon { width: 16px; height: 16px; }
 .wc-steps { flex: none; display: flex; align-items: center; gap: var(--space-1); }
 .wc-desk .wc-steps { gap: var(--wc-gap); }
+/* L'interrupteur ORP de la planche OnboardingOrdinateurEtape2 (2.12) : 52 × 32 px, rond de 24 px à 4 px du bord. */
+.wc-desk { --wc-switch-w: 52px; --wc-switch-h: 32px; --wc-knob: 24px; --wc-knob-in: 4px; --wc-knob-run: 20px; }
+:root .wc-desk input[type="checkbox"][role="switch"] { width: var(--wc-switch-w); height: var(--wc-switch-h); }
+.wc-desk input[type="checkbox"][role="switch"]::after { top: var(--wc-knob-in); left: var(--wc-knob-in); width: var(--wc-knob); height: var(--wc-knob); }
+.wc-desk input[type="checkbox"][role="switch"]:checked::after { transform: translateX(var(--wc-knob-run)); }
 .wc-stepper { display: grid; place-items: center; width: var(--wc-step); height: var(--wc-step); min-height: var(--wc-step); padding: 0; border: 1.5px solid var(--field-border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font: inherit; font-size: var(--wc-20); }
 .wc-target { min-width: 28px; text-align: center; font-size: var(--wc-20); font-weight: var(--weight-heavy); }
 .wc-panel { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; border: 0; }

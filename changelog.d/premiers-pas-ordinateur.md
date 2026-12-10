@@ -1,0 +1,1 @@
+- Premiers pas sur ordinateur : lecture du CV avec la barre seule ; « Compléter le profil » refait d'après la planche du 2.12 (libellés dans la bordure, phrase courte, niveaux de langue étroits à droite) ; langues renseignées d'abord et interrupteur ORP de 52 px à l'étape 2 ; titre et liens du bas à leur place.
