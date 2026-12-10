@@ -1,0 +1,1 @@
+- Bilan › ORP : « À déclarer à l'ORP » dans une seule carte à traits (téléphone et ordinateur) ; sur ordinateur, le rond gris et la date en fin de ligne remplacent le calendrier ; au téléphone, la deuxième ligne ne laisse plus la date seule sur une troisième ligne.

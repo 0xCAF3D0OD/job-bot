@@ -123,11 +123,6 @@ function cal(iso: string): { day: number; month: number } {
   const d = new Date(iso);
   return { day: d.getDate(), month: d.getMonth() + 1 };
 }
-// « 22.10.2026 » du formulaire.
-function rowDay(row: OrpRow): { day: number; month: number } {
-  const [day, month] = row.date.split(".").map(Number);
-  return { day: day ?? 1, month: month ?? 1 };
-}
 // Le panneau « Pour l'ORP » (maquette BilanOrdinateurFiche) : la fiche à recopier dans Job-Room.
 const fiche = ref<Pending | null>(null);
 function onDeclared(): void {
@@ -357,27 +352,30 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
           <p class="bilan-section-sub">
             Envoyées en {{ pendingMonths }}, pas encore sur ta feuille de recherches.
           </p>
-          <button
-            v-for="row in pendingShown"
-            :key="row.application_id"
-            type="button"
-            class="bilan-card"
-            aria-haspopup="dialog"
-            :data-test="`orp-declare-${row.application_id}`"
-            @click="fiche = row"
-          >
-            <CalendarDate
-              v-bind="rowDay(row)"
-              tone="past"
-              :size="36"
-            />
-            <span class="bilan-card-what"><strong>{{ companyName(row.company) }}</strong><span>{{ row.job_title }} · {{ orpChannel(row.method) }}</span></span>
-            <span :class="['bilan-card-state', row.missing.length ? 'todo' : 'ok']">{{ row.missing.length ? "Infos à compléter" : "Prête" }}</span>
-            <span
-              class="list-chevron"
-              aria-hidden="true"
-            ><AppIcon name="chevron" /></span>
-          </button>
+          <!-- Une seule carte à traits (planche BilanOrdinateur du 2.12, paquet remise-orp) : le rond gris à gauche,
+               décoratif (toute la ligne ouvre la fiche), et la date à la fin de la deuxième ligne. -->
+          <div class="bilan-declare-list">
+            <button
+              v-for="row in pendingShown"
+              :key="row.application_id"
+              type="button"
+              class="bilan-card"
+              aria-haspopup="dialog"
+              :data-test="`orp-declare-${row.application_id}`"
+              @click="fiche = row"
+            >
+              <span
+                class="orp-declare-ring"
+                aria-hidden="true"
+              ><span /></span>
+              <span class="bilan-card-what"><strong>{{ companyName(row.company) }}</strong><span>{{ row.job_title }} · {{ orpChannel(row.method) }} · {{ shortDay(row) }}</span></span>
+              <span :class="['bilan-card-state', row.missing.length ? 'todo' : 'ok']">{{ row.missing.length ? "Infos à compléter" : "Prête" }}</span>
+              <span
+                class="list-chevron"
+                aria-hidden="true"
+              ><AppIcon name="chevron" /></span>
+            </button>
+          </div>
           <button
             v-if="!declareAll && !expanded && pending.length > DECLARE_SHOWN"
             type="button"
@@ -658,35 +656,38 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
                 À déclarer à l’ORP · {{ pending.length }}
               </h2>
             </div>
-            <div
-              v-for="row in phonePending"
-              :key="row.application_id"
-              class="bilan-card orp-declare-row"
-            >
-              <TaskCheck
-                :checked="checked.has(row.application_id)"
-                :label="checked.has(row.application_id) ? `Annuler : ${companyName(row.company)} pas encore déclarée` : `Marquer ${companyName(row.company)} comme déclarée`"
-                :busy="busyRows.has(row.application_id)"
-                :data-test="`orp-declare-check-${row.application_id}`"
-                @toggle="(on) => declare(row, on)"
-              />
-              <RouterLink
-                :to="ficheTo(row)"
-                class="orp-declare-link"
-                :data-test="`orp-declare-${row.application_id}`"
+            <!-- Une seule carte à traits (planches Orp, OrpMois et OrpMoisActions du 2.12). -->
+            <div class="bilan-declare-list">
+              <div
+                v-for="row in phonePending"
+                :key="row.application_id"
+                class="bilan-card orp-declare-row"
               >
-                <span class="bilan-card-what">
-                  <strong class="orp-phone-top"><span>{{ companyName(row.company) }}</span><span
-                    v-if="row.missing.length && !checked.has(row.application_id)"
-                    class="orp-phone-chip todo"
-                  >Infos à compléter</span></strong>
-                  <span>{{ checked.has(row.application_id) ? `Déclarée · ${checked.get(row.application_id)}` : `${row.job_title} · ${shortDay(row)}` }}</span>
-                </span>
-                <span
-                  class="list-chevron"
-                  aria-hidden="true"
-                ><AppIcon name="chevron" /></span>
-              </RouterLink>
+                <TaskCheck
+                  :checked="checked.has(row.application_id)"
+                  :label="checked.has(row.application_id) ? `Annuler : ${companyName(row.company)} pas encore déclarée` : `Marquer ${companyName(row.company)} comme déclarée`"
+                  :busy="busyRows.has(row.application_id)"
+                  :data-test="`orp-declare-check-${row.application_id}`"
+                  @toggle="(on) => declare(row, on)"
+                />
+                <RouterLink
+                  :to="ficheTo(row)"
+                  class="orp-declare-link"
+                  :data-test="`orp-declare-${row.application_id}`"
+                >
+                  <span class="bilan-card-what">
+                    <strong class="orp-phone-top"><span>{{ companyName(row.company) }}</span><span
+                      v-if="row.missing.length && !checked.has(row.application_id)"
+                      class="orp-phone-chip todo"
+                    >Infos à compléter</span></strong>
+                    <span>{{ checked.has(row.application_id) ? `Déclarée · ${checked.get(row.application_id)}` : `${row.job_title} · ${shortDay(row)}` }}</span>
+                  </span>
+                  <span
+                    class="list-chevron"
+                    aria-hidden="true"
+                  ><AppIcon name="chevron" /></span>
+                </RouterLink>
+              </div>
             </div>
           </section>
 
@@ -836,6 +837,17 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
 /* « À déclarer à l'ORP » (§61 du 17.11, planche Orp) : le cercle à cocher (zone de 44 px) à gauche, dans la marge de la
    carte ; le reste de la ligne ouvre la fiche. Cercle à 40 px du bord (42 sur la planche), texte à 74 (76). */
 .orp-phone .orp-declare-row { cursor: default; }
+/* Une seule carte à traits pour « À déclarer à l'ORP » (planches Orp, OrpMois, OrpMoisActions et BilanOrdinateur du
+   2.12) : bord de la carte autour, lignes sans bord ni arrondi, un trait de 1 px entre elles. */
+.bilan-declare-list { overflow: hidden; background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); }
+.bilan-declare-list > .bilan-card { margin: 0; border: 0; border-radius: 0; }
+.bilan-declare-list > .bilan-card + .bilan-card { border-top: 1px solid var(--line-soft); }
+.bilan-declare-list > .bilan-card:hover { border-color: var(--line-soft); background: var(--row-blocks); }
+/* Téléphone : la deuxième ligne tient sur une ligne, coupée par « … » (la date ne passe plus seule à la ligne). */
+.orp-declare-link .bilan-card-what > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Ordinateur : le rond gris de 26 px, trait de 2 px, dans une zone de 44 px collée au bord gauche (décoratif). */
+.orp-declare-ring { --orp-ring: 26px; --orp-ring-pull: -8px; flex: none; display: flex; align-items: center; justify-content: center; width: var(--target-min); height: var(--target-min); margin: var(--orp-ring-pull) 0 var(--orp-ring-pull) var(--orp-ring-pull); }
+.orp-declare-ring > span { width: var(--orp-ring); height: var(--orp-ring); box-sizing: border-box; border: 2px solid var(--field-border); border-radius: var(--radius-pill); }
 .orp-declare-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-3); align-self: stretch; color: inherit; text-decoration: none; }
 .orp-phone-chip { flex: none; padding: var(--space-1) var(--space-2); border-radius: var(--orp-chip-r); font-size: var(--font-caption); white-space: nowrap; }
 .orp-phone-chip.todo { background: var(--peach-soft); color: var(--peach-text); }
