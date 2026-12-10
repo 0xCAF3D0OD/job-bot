@@ -219,3 +219,43 @@ def test_version_names() -> None:
     assert version_name(4, "Insiste sur Kubernetes et sur le travail en équipe") == "Version 4"
     for instruction in ("plus court", "Une page", "ça ne tient pas sur une page", "Shorter"):
         assert version_name(2, instruction) == "Plus courte", instruction
+
+
+def _recipient_lines(recipient: Recipient, language: str = "fr") -> list[str]:
+    return assemble(
+        Identity(**IDENTITY), recipient, language, "Objet", ["Texte."], date(2026, 12, 10)
+    ).recipient
+
+
+def test_recipient_without_address() -> None:
+    """Décision de Kevin du 10.12 : sans adresse, le service puis le lieu de l'offre tel qu'il est
+    enregistré ; sans lieu, la ligne est omise (jamais de ville déduite)."""
+    assert _recipient_lines(Recipient("Pictet", place="Genève")) == [
+        "Pictet",
+        "Ressources humaines",
+        "Genève",
+    ]
+    assert _recipient_lines(Recipient("Pictet"), "en") == ["Pictet", "Human Resources"]
+    assert _recipient_lines(Recipient("Pictet", contact_name="Mme Dupont", place="Genève")) == [
+        "Pictet",
+        "À l'attention de Mme Dupont",
+        "Genève",
+    ]
+    # Une adresse connue fait foi : ni service ni lieu ajoutés.
+    assert _recipient_lines(Recipient("Acme SA", "Rue 1\n1003 Lausanne", place="Genève")) == [
+        "Acme SA",
+        "Rue 1",
+        "1003 Lausanne",
+    ]
+
+
+def test_the_name_appears_once_in_every_template() -> None:
+    """Moderne, Bandeau et Classique mettent le nom en tête : l'expéditeur ne le répète pas. Le
+    nom revient seulement à la signature."""
+    letter = assemble(
+        Identity(**IDENTITY), Recipient("Pictet"), "fr", "Objet", ["Texte."], date(2026, 12, 10)
+    )
+    for template in ("sobre", "moderne", "bandeau", "classique"):
+        pdf = letter_to_pdf(letter, template=template)
+        text = PdfReader(io.BytesIO(pdf)).pages[0].extract_text()
+        assert text.count(IDENTITY["name"]) == 2, template

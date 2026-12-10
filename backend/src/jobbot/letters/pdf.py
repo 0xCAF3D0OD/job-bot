@@ -190,15 +190,19 @@ def render_letter(
     # Jamais justifiée (WCAG 1.4.8) : les espaces inégaux gênent la lecture.
     body = ParagraphStyle("body", parent=base, alignment=TA_LEFT, spaceAfter=layout.gap)
     story: list[Flowable] = []
-    if template != "sobre" and letter.sender:
-        story += _name_block(letter.sender[0], None, template, 16)
+    sender = letter.sender
+    if template != "sobre" and sender:
+        story += _name_block(sender[0], None, template, 16)
+        # Le nom est déjà en tête : l'expéditeur ne le répète pas (décision de Kevin du 10.12.2026).
+        if letter.signature and sender[0] == letter.signature:
+            sender = sender[1:]
 
     def block(lines: list[str], style: ParagraphStyle = base, after: float = 18) -> None:
         if lines:
             story.append(Paragraph(_lines(lines), style))
             story.append(Spacer(1, layout.space(after)))
 
-    block(letter.sender)
+    block(sender)
     block(letter.recipient, right)
     block([letter.place_date], right, after=24)
     story.append(Paragraph(f"<b>{_text(letter.subject_line)}</b>", base))
