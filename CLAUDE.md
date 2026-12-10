@@ -1,6 +1,6 @@
 # Consignes pour Claude Code
 
-Réécrit au lot F1 de l'audit (résumé : docs/AUDIT.md). Ce fichier et les règles qu'il cite suffisent pour travailler : docs/regles-ecrans.md (règles par écran), docs/regles-ui-ergonomie.md, docs/design/regles.md, docs/regles-securite-donnees.md. On n'a jamais besoin de lire docs/decisions/ (§4). Au démarrage d'un fil : ce fichier, docs/decisions/a-appliquer.md, puis docs/passation.md.
+Réécrit au lot F1 de l'audit (résumé : docs/AUDIT.md). Ce fichier et les règles qu'il cite suffisent pour travailler : docs/regles-ecrans.md (règles par écran), docs/regles-ui-ergonomie.md, docs/design/regles.md, docs/regles-securite-donnees.md, docs/regles-lettre.md (lettre de motivation). On n'a jamais besoin de lire docs/decisions/ (§4). Au démarrage d'un fil : ce fichier, docs/decisions/a-appliquer.md, puis docs/passation.md.
 
 ## 1. Ce qui fait foi pour l'interface
 
@@ -36,7 +36,7 @@ Une PR qui touche l'interface n'est prête que si ces points sont faits (décisi
 
 ## 4. Décisions
 
-Les décisions ne s'empilent pas (décision du 9.12). Une décision de Kevin pas encore appliquée est une ligne de docs/decisions/a-appliquer.md (date, écran, décision, ce qu'on attend). La PR qui l'applique écrit sa règle en une ligne dans le document de règles concerné (ce fichier, docs/regles-ecrans.md, docs/regles-ui-ergonomie.md, docs/regles-securite-donnees.md), retire sa ligne de a-appliquer.md et range le texte complet dans docs/decisions/archive/AAAA-MM-JJ-HHMM-sujet.md (titre « ## … »). Une décision qui en remplace une autre réécrit la règle au lieu de la compléter. L'archive est l'historique, personne ne la lit pour travailler ; docs/mobile/DECISIONS.md et CHANGELOG.md en sont assemblés hors de git (make decisions, make changelog, branche « assemblage ») ; aucune action ne pousse sur main, et la CI refuse une PR qui les ajoute. Détail : docs/decisions/README.md.
+Les décisions ne s'empilent pas (décision du 9.12). Une décision de Kevin pas encore appliquée est une ligne de docs/decisions/a-appliquer.md (date, écran, décision, ce qu'on attend). La PR qui l'applique écrit sa règle en une ligne dans le document de règles concerné (ce fichier, docs/regles-ecrans.md, docs/regles-ui-ergonomie.md, docs/regles-securite-donnees.md, docs/regles-lettre.md), retire sa ligne de a-appliquer.md et range le texte complet dans docs/decisions/archive/AAAA-MM-JJ-HHMM-sujet.md (titre « ## … »). Une décision qui en remplace une autre réécrit la règle au lieu de la compléter. L'archive est l'historique, personne ne la lit pour travailler ; docs/mobile/DECISIONS.md et CHANGELOG.md en sont assemblés hors de git (make decisions, make changelog, branche « assemblage ») ; aucune action ne pousse sur main, et la CI refuse une PR qui les ajoute. Détail : docs/decisions/README.md.
 
 ## 5. Données des utilisateurs
 

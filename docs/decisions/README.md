@@ -3,7 +3,7 @@
 Décision de Kevin du 9.12 : les décisions ne s'empilent pas. Pour travailler, on lit CLAUDE.md et les règles qu'il cite ; on n'a jamais besoin de lire ce dossier.
 
 - **Décision prise, pas encore appliquée** : une ligne dans `a-appliquer.md`, avec sa date, l'écran concerné, la décision et ce qu'on attend. Pas de fichier à part.
-- **Décision appliquée** : dans la PR qui l'applique, sa règle devient une ligne du document de règles concerné (CLAUDE.md, `docs/regles-ecrans.md`, `docs/regles-ui-ergonomie.md`, `docs/regles-securite-donnees.md`), sa ligne quitte `a-appliquer.md`, et son texte complet va dans `archive/AAAA-MM-JJ-HHMM-sujet.md`.
+- **Décision appliquée** : dans la PR qui l'applique, sa règle devient une ligne du document de règles concerné (CLAUDE.md, `docs/regles-ecrans.md`, `docs/regles-ui-ergonomie.md`, `docs/regles-securite-donnees.md`, `docs/regles-lettre.md`), sa ligne quitte `a-appliquer.md`, et son texte complet va dans `archive/AAAA-MM-JJ-HHMM-sujet.md`.
 - **Décision qui en remplace une autre** : dans la même PR, la règle est réécrite (pas complétée) et l'ancienne décision reste dans l'archive, marquée remplacée dans `archive/README.md`.
 
 Un fichier d'archive s'appelle `AAAA-MM-JJ-HHMM-sujet.md` : la date, l'heure de la décision si on la connaît (`AAAA-MM-JJ-sujet.md` sinon), puis le sujet en minuscules, chiffres et tirets. Sa première ligne est un titre `## …`, la suite est le texte de la décision (liste, tableau ou phrases). Par exemple :

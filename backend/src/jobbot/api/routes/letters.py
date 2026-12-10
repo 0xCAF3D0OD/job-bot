@@ -26,7 +26,7 @@ from jobbot.letters.pdf import TEMPLATES, Template, letter_to_pdf
 from jobbot.letters.service import load_identity
 from jobbot.llm import claims as claims_check
 from jobbot.llm import letter as letter_llm
-from jobbot.llm import letter_review
+from jobbot.llm import letter_review, letter_rules
 from jobbot.llm.scoring import InvalidScore
 from jobbot.log import get_logger
 from jobbot.runtime import Runtime
@@ -348,7 +348,7 @@ async def _write(
         runtime, params, offer_id=offer_id, kind=DraftKind.LETTER, rate=ctx.rate
     )
     try:
-        output = letter_llm.parse_output(raw.text, ctx.chunks)
+        output = letter_llm.parse_output(raw.text, ctx.chunks, offer_text=ctx.offer.text)
     except InvalidScore:
         raise writing.unusable() from None
     # Une demande hors de portée (coordonnées, date, destinataire) : une ligne, pas de version.
@@ -430,6 +430,10 @@ async def _document_maker(runtime: Runtime, offer_id: int) -> DocumentMaker:
     return make
 
 
+# Ce qu'un raccourcissement ou une correction ne remplace pas : l'employeur et la référence relevés
+# à la rédaction (la référence vérifiée dans l'annonce).
+_KEPT = {"language", "refusal", "employer", "reference"}
+
 # Au plus deux raccourcissements par l'IA ; ensuite, la version la plus courte est gardée.
 SHORTEN_TRIES = 2
 
@@ -477,7 +481,7 @@ async def _fit_page(
             break
         if shorter.refusal:
             break
-        content = {**content, **shorter.model_dump(exclude={"language", "refusal", "employer"})}
+        content = {**content, **shorter.model_dump(exclude=_KEPT)}
         result = page_fit.fit(to_document(content, language), template)
         log.info(
             "letter_shortened",
@@ -508,6 +512,19 @@ def _same_letter(previous: dict[str, Any], content: dict[str, Any]) -> bool:
     base.setdefault("salutation", content.get("salutation"))
     base.setdefault("closing", content.get("closing"))
     return norm(base) == norm(content)
+
+
+def _issues(
+    ctx: writing.WritingContext, letter: dict[str, Any], language: str
+) -> list[letter_rules.Issue]:
+    """Les règles de rédaction que la lettre ne suit pas (docs/regles-lettre.md, sans l'IA)."""
+    return letter_rules.check(
+        letter,
+        language=language,
+        offer_title=ctx.offer.title,
+        offer_text=ctx.offer.text or "",
+        reference=letter.get("reference"),
+    )
 
 
 def _flags(ctx: writing.WritingContext, letter: dict[str, Any]) -> list[claims_check.Flag]:
@@ -549,7 +566,12 @@ async def _reviewed(
     )
     try:
         return letter_review.parse_review(
-            raw.text, letter, corrected=corrected, flags=flags, page=page
+            raw.text,
+            letter,
+            corrected=corrected,
+            flags=flags,
+            page=page,
+            issues=_issues(ctx, letter, language),
         )
     except InvalidScore:
         raise writing.unusable() from None
@@ -611,7 +633,9 @@ async def review_letter(request: Request, draft_id: int) -> LetterOut:
             language=language,  # type: ignore[arg-type]
             assessment=ctx.assessment,
             previous=letter,
-            instruction=letter_review.correction_instruction(review),
+            instruction=letter_review.correction_instruction(
+                review, _issues(ctx, letter, language)
+            ),
             forbidden=ctx.forbidden,
         )
         raw = await writing.call(
@@ -622,7 +646,7 @@ async def review_letter(request: Request, draft_id: int) -> LetterOut:
         except InvalidScore:
             fixed = None
         if fixed is not None and not fixed.refusal:
-            letter = {**letter, **fixed.model_dump(exclude={"language", "refusal", "employer"})}
+            letter = {**letter, **fixed.model_dump(exclude=_KEPT)}
             review = await _reviewed(
                 runtime,
                 ctx,
@@ -640,22 +664,31 @@ async def review_letter(request: Request, draft_id: int) -> LetterOut:
     remaining = _flags(ctx, letter)
     if remaining:
         letter = claims_check.drop(letter, remaining)
+    # Les règles de rédaction encore enfreintes : l'aveu et la logistique de trop sont retirés,
+    # « junior » aussi, les paragraphes au-delà du quatrième regroupés (letter_rules.enforce).
+    letter = letter_rules.enforce(letter, _issues(ctx, letter, language))
     # Une page A4 : la correction a pu rallonger la lettre.
     letter, _tries = await _fit_page(
         runtime, ctx, letter, language, template, to_document, offer_id=offer_id
     )
     measured = page_fit.fit(to_document(letter, language), template)
+    left = _issues(ctx, letter, language)
     review = letter_review.Review(
         [
             letter_review.Criterion(
                 c.key, c.label, *letter_review.page_check(measured.fits, measured.overflow_lines)
             )
             if c.key == "longueur"
+            else letter_review.Criterion(
+                c.key, c.label, *letter_review.rules_criterion(letter, left, review.consigne)
+            )
+            if c.key == "regles"
             else c
             for c in review.criteria
         ],
         review.claims,
         corrected=review.corrected,
+        consigne=review.consigne,
     )
     if fixed_claims or remaining:
         count = fixed_claims + len(remaining)

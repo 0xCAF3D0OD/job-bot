@@ -12,6 +12,12 @@ Les catégories se comparent entre langues (un bloc en français, une lettre en 
 se compare exactement. L'échelle, l'institution et les chiffres peuvent aussi venir de l'offre :
 une phrase sur l'employeur (« votre infrastructure à grande échelle ») n'affirme rien sur la
 personne.
+
+Une métrique (un nombre ou un intervalle suivi d'une unité : « 1-3 min », « 2-5 secondes ») est
+une chaîne figée du profil (décision de Kevin du 10.12.2026) : la lettre la recopie telle quelle,
+seule l'unité peut être traduite. Reformulée, arrondie ou adoucie (« one to five minutes »,
+« roughly five seconds »), elle est signalée même si chacun de ses nombres est dans la source
+(llm/letter_rules.py).
 """
 
 import re
@@ -19,6 +25,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from jobbot.core.normalize import normalize_text
+from jobbot.llm import letter_rules
 from jobbot.llm.scoring import ProfileChunkData
 
 # Chaque catégorie : ce que dit la lettre, et ce qui, dans la source, l'autorise (par défaut, les
@@ -210,15 +217,18 @@ def check(
 ) -> list[Flag]:
     """Les phrases de la lettre plus fortes que les blocs qu'elles citent (ou que le profil entier,
     sans bloc cité), et celles marquées « Pas vrai »."""
-    by_id = {c.id: normalize_text(f"{c.title} {c.content}") for c in chunks}
+    raw_by_id = {c.id: f"{c.title}\n{c.content}" for c in chunks}
+    by_id = {i: normalize_text(raw) for i, raw in raw_by_id.items()}
     whole = " ".join(by_id.values())
     offer = normalize_text(offer_text)
     flags: list[Flag] = []
     paragraphs = letter.get("paragraphs") or []
     assert isinstance(paragraphs, list)
     for index, paragraph in enumerate(paragraphs, start=1):
-        cited = [by_id[i] for i in paragraph.get("chunk_ids", []) if i in by_id]
+        cited_ids = [i for i in paragraph.get("chunk_ids", []) if i in by_id]
+        cited = [by_id[i] for i in cited_ids]
         source = " ".join(cited) if cited else whole
+        raw_sources = [raw_by_id[i] for i in cited_ids] if cited_ids else list(raw_by_id.values())
         supported = _supports(source)
         offer_supported = _supports(offer) & _FROM_OFFER
         source_numbers = _numbers(source) | _numbers(offer) | _durations(source)
@@ -232,6 +242,11 @@ def check(
             missing = sorted(_numbers(normalized) - source_numbers)
             if missing:
                 reasons.append("chiffre " + ", ".join(str(n) for n in missing))
+            reworded = letter_rules.metric_problems(
+                sentence, [*raw_sources, offer_text], years=_durations(source)
+            )
+            if reworded:
+                reasons.append("chiffre " + ", ".join(f"« {m} »" for m in reworded))
             if forbidden and _forbidden(sentence, forbidden):
                 reasons.append("marquée « Pas vrai »")
             if reasons:

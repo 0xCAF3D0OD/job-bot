@@ -12,7 +12,7 @@
 
 ## En cours
 
-Aucune PR de ce chantier n'est ouverte.
+- Fil « Corriger le générateur de lettres de motivation » (10.12) : règles de la lettre dans le prompt letter-v4 et vérifiées sans l'IA ([regles-lettre.md](regles-lettre.md)). Reste à faire dans une PR à part, avec captures : le nom en double (modèles Moderne, Bandeau, Classique) et le bloc destinataire sans adresse, sur le PDF et l'écran de Préparer.
 
 Fils en attente d'une réponse de Kevin :
 - « Rendre la fiche offre Indeed conforme » : correction prête sur sa branche (ligne dans a-appliquer.md).
@@ -28,6 +28,7 @@ Branches distantes : rien n'est supprimé sans l'accord de Kevin (CLAUDE.md §7)
 | Règles de travail et ordre des sources | [CLAUDE.md](../CLAUDE.md) |
 | Décisions prises, pas encore appliquées | [decisions/a-appliquer.md](decisions/a-appliquer.md) |
 | Règles par écran | [regles-ecrans.md](regles-ecrans.md) |
+| Règles de la lettre de motivation | [regles-lettre.md](regles-lettre.md) |
 | Conformité à la maquette | [conformite-recap-d0.md](conformite-recap-d0.md), puis les rapports par zone ; table planche → écran : [maquette-map.md](maquette-map.md) |
 | Consignes pour la session Maquette | [consignes-maquette.md](consignes-maquette.md) |
 | Structure de dossiers cible | [structure-cible.md](structure-cible.md) |

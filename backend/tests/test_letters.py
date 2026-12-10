@@ -48,7 +48,7 @@ def letter_json(chunk_ids: list[int], **extra: Any) -> str:
             "language": "fr",
             "subject": "Objet : Candidature au poste d'ingénieur DevOps junior",
             "paragraphs": [
-                {"text": "Votre annonce a retenu mon attention.", "chunk_ids": []},
+                {"text": "Je postule au poste d'ingénieur DevOps junior.", "chunk_ids": []},
                 {"text": "J'administre un cluster K3s.", "chunk_ids": [*chunk_ids, 999999]},
                 {"text": "  ", "chunk_ids": []},
             ],
@@ -484,7 +484,7 @@ async def test_review_all_ok_without_coordinates(
     assert all(c["ok"] for c in criteria) and reviewed["review"]["corrected"] is False
     assert len(fake.params) == 2
     sent = json.dumps(fake.params[1], ensure_ascii=False)
-    assert "<lettre>" in sent and "Votre annonce a retenu mon attention." in sent
+    assert "<lettre>" in sent and "Je postule au poste d'ingénieur DevOps junior." in sent
     for value in IDENTITY.values():
         assert value not in sent
 
@@ -535,6 +535,37 @@ async def test_review_removes_invention(api: AsyncClient, rt: Runtime, fake: Fak
     assert invention["ok"] is True and "retirée" in invention["reason"]
 
 
+async def test_review_enforces_the_writing_rules(
+    api: AsyncClient, rt: Runtime, fake: FakeClient
+) -> None:
+    """Règles de rédaction (10.12.2026) : un aveu de manque met « Règles » à revoir, part à la
+    correction avec sa phrase, et ce qui reste après la correction est retiré."""
+    offer_id, chunk_id = await setup_offer(rt)
+    admission = "Je n'ai pas encore d'expérience avec VMware."
+    paragraphs = [
+        {"text": "Je postule au poste d'ingénieur DevOps junior.", "chunk_ids": []},
+        {"text": f"J'administre un cluster K3s. {admission}", "chunk_ids": [chunk_id]},
+    ]
+    fake.response = [
+        answer(chunk_id, paragraphs=paragraphs),
+        review(),
+        answer(chunk_id, paragraphs=paragraphs),
+        review(),
+    ]
+    letter = (await api.post(f"/api/offers/{offer_id}/letters", json={})).json()
+    reviewed = (await api.post(f"/api/letters/{letter['id']}/review")).json()
+    assert len(fake.params) == 4
+    correction = fake.params[2]["messages"][0]["content"]
+    assert f"Pas d'aveu de manque ni de limite : « {admission} »" in correction
+    texts = [p["text"] for p in reviewed["paragraphs"]]
+    assert texts == [
+        "Je postule au poste d'ingénieur DevOps junior.",
+        "J'administre un cluster K3s.",
+    ]
+    rules = next(c for c in reviewed["review"]["criteria"] if c["key"] == "regles")
+    assert rules["ok"] is True, rules
+
+
 KEVIN_SENTENCE = (
     "alloremplacant.ch is a platform I built end to end and which runs in production for "
     "compulsory schooling in the canton of Vaud."
@@ -557,7 +588,7 @@ async def setup_allo(rt: Runtime) -> tuple[int, int]:
 
 def allo_letter(chunk_id: int, extra: str = "") -> list[dict[str, Any]]:
     return [
-        {"text": "Votre annonce a retenu mon attention.", "chunk_ids": []},
+        {"text": "Je postule au poste d'ingénieur DevOps junior.", "chunk_ids": []},
         {"text": f"{KEVIN_SENTENCE} {extra}".strip(), "chunk_ids": [chunk_id]},
     ]
 
@@ -622,7 +653,7 @@ async def test_false_claim_removed_then_forbidden(
     body = marked.json()
     assert body["letter"]["id"] == letter["id"]
     assert [p["text"] for p in body["letter"]["paragraphs"]] == [
-        "Votre annonce a retenu mon attention.",
+        "Je postule au poste d'ingénieur DevOps junior.",
         "The platform uses Vue.",
     ]
     claims = (await api.get("/api/forbidden-claims")).json()
@@ -643,7 +674,7 @@ async def test_false_claim_removed_then_forbidden(
         f"/api/letters/{letter['id']}/false-claim", json={"sentence": "The platform uses Vue."}
     )
     assert [p["text"] for p in whole.json()["letter"]["paragraphs"]] == [
-        "Votre annonce a retenu mon attention."
+        "Je postule au poste d'ingénieur DevOps junior."
     ]
 
 
