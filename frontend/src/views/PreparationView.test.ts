@@ -158,10 +158,14 @@ describe("PreparationView", () => {
     expect(sheet().classes()).toContain("tpl-bandeau");
     expect(sheet().attributes("data-template")).toBe("bandeau");
     expect(wrapper.find("[data-test=letter-head]").exists()).toBe(true);
+    // Le nom en tête n'est pas répété dans l'expéditeur, comme dans le PDF (décision du 10.12).
+    const sender = () => sheet().find(".letter-sender").findAll("span").map((s) => s.text());
+    expect(sender()).toEqual(["Rue du Test 1", "1020 Renens"]);
     template.value = "sobre";
     await flushPromises();
     expect(sheet().classes()).toContain("tpl-sobre");
     expect(wrapper.find("[data-test=letter-head]").exists()).toBe(false);
+    expect(sender()).toEqual(["Camille Exemple", "Rue du Test 1", "1020 Renens"]);
     template.value = "moderne";
   });
 

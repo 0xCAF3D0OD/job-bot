@@ -309,6 +309,12 @@ const versionsOpen = ref(false);
 const { template } = useDocTemplate();
 const letterOpen = ref(false);
 const previewName = computed(() => doc.value?.sender[0] || "Ton nom");
+// L'expéditeur sous le nom en tête : sans le nom, déjà écrit au-dessus (hors Sobre), comme le PDF.
+const senderLines = computed(() => {
+  const sender = doc.value?.sender ?? [];
+  const named = template.value !== "sobre" && sender[0] && sender[0] === doc.value?.signature;
+  return named ? sender.slice(1) : sender;
+});
 // « 1020 Renens » devient « Renens » sous le nom.
 const previewSub = computed(() => {
   const line = doc.value?.sender.find((l) => /^\d{4}\s/.test(l));
@@ -1677,7 +1683,7 @@ onMounted(() => void load());
               data-test="letter"
             >
               <!-- Le nom en tête, à la manière du modèle choisi, comme dans le PDF (letters/pdf.py) : le Sobre garde le
-                   nom dans l’expéditeur. -->
+                   nom dans l’expéditeur ; les autres ne le répètent pas dessous (décision de Kevin du 10.12.2026). -->
               <p
                 v-if="template !== 'sobre' && doc.sender[0]"
                 class="doc-head"
@@ -1687,7 +1693,7 @@ onMounted(() => void load());
               </p>
               <div class="letter-sender">
                 <span
-                  v-for="line in doc.sender"
+                  v-for="line in senderLines"
                   :key="line"
                 >{{ line }}</span>
               </div>
