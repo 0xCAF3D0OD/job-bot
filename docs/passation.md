@@ -12,7 +12,7 @@
 
 ## En cours
 
-- Fil « Corriger le générateur de lettres de motivation » (10.12) : règles de la lettre dans le prompt letter-v4 et vérifiées sans l'IA ([regles-lettre.md](regles-lettre.md)). PR #1140 (PDF compris). Reste à faire dans une PR à part, avec captures : le nom en double sur l'écran de Préparer (modèles Moderne, Bandeau, Classique).
+Aucun chantier en cours. Dernier fini (10.12) : « Corriger le générateur de lettres de motivation », règles dans [regles-lettre.md](regles-lettre.md), PR #1140, #1145 (PDF) et #1144 (écran de Préparer) fusionnées.
 
 Fils en attente d'une réponse de Kevin :
 - « Rendre la fiche offre Indeed conforme » : correction prête sur sa branche (ligne dans a-appliquer.md).
