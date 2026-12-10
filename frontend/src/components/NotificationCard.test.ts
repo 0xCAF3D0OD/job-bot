@@ -50,7 +50,7 @@ describe("NotificationCard (planche Notifications et décision de Kevin du 01.12
     ["follow_up", "send", false],
     ["orp_due", "alert-circle", true],
     ["budget", "alert-circle", true],
-    ["rhythm_week", "trend", false],
+    ["rhythm_week", "growth", false],
     ["orp_meeting", "calendar", false],
     ["site_code", "file", false],
   ])("%s : icône %s", (kind, icon, late) => {

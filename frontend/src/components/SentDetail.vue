@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref, watch } from "vue";
+import { companyName } from "../lib/format/companyName";
 
 import { api, type Application, type ApplicationStatus, type ContactsPage, type Interview, type OrpRow } from "../api/client";
 import { followUpDue, noAnswerDue } from "../lib/applications/applicationState";
@@ -78,7 +79,7 @@ const findRows = computed<SentRow[]>(() => {
   const rows = page.searches.map((s) => {
     const role = /\(([^)]*)\)$/.exec(s.label)?.[1];
     const label = s.label.replace(/\s*\([^)]*\)$/, "");
-    const sub = s.kind === "recruiting" ? `${page.company} sur LinkedIn` : s.kind === "team" ? (role ?? page.company) : `Sur LinkedIn, chez ${page.company}`;
+    const sub = s.kind === "recruiting" ? `${companyName(page.company)} sur LinkedIn` : s.kind === "team" ? (role ?? companyName(page.company)) : `Sur LinkedIn, chez ${companyName(page.company)}`;
     return { label, sub, href: s.url, download: false, test: `find-${s.kind}` };
   });
   if (page.website) rows.push({ label: "Site de l’employeur", sub: hostname(page.website), href: page.website, download: false, test: "find-website" });
@@ -129,7 +130,7 @@ const sentSummary = computed(() => {
 });
 const findSummary = computed(() => {
   const n = findRows.value.length;
-  return `${n} ${n > 1 ? "pistes" : "piste"} chez ${props.application.company}`;
+  return `${n} ${n > 1 ? "pistes" : "piste"} chez ${companyName(props.application.company)}`;
 });
 // Ordinateur (§8 point 4) : la ligne « Historique » dit le nombre d’étapes et la dernière ; elle déplie la liste,
 // « J’ai contacté quelqu’un » et les prises de contact, dans la même carte.
@@ -165,7 +166,7 @@ const menuItems = computed<MoreMenuItem[]>(() => {
           label: "Demander à l’assistant",
           test: "panel-ask",
           icon: "ai" as const,
-          run: () => assistant.askAbout({ applicationId: a.id, label: `candidature ${a.job_title} chez ${a.company}` }),
+          run: () => assistant.askAbout({ applicationId: a.id, label: `candidature ${a.job_title} chez ${companyName(a.company)}` }),
         }]
       : []),
     { label: "Supprimer", test: "panel-remove", icon: "trash", danger: true, separator: true, run: () => emit("remove", a) },

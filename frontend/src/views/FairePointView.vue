@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
+import { companyName } from "../lib/format/companyName";
 import { useRoute, useRouter } from "vue-router";
 
 import { api } from "../api/client";
@@ -115,7 +116,7 @@ async function save(): Promise<void> {
               Entretien · {{ debrief.job_title }}
             </p>
             <p class="faire-point-sub">
-              {{ debrief.company }} · {{ meetingInLine(debrief.interview_at) }}
+              {{ companyName(debrief.company) }} · {{ meetingInLine(debrief.interview_at) }}
             </p>
           </div>
         </div>

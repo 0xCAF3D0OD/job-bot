@@ -191,3 +191,25 @@ def test_the_writer_receives_the_frozen_metrics_and_the_reference() -> None:
     )
     assert parse_output(raw, [NAGRA], offer_text=OFFER).reference == "DOE/CRO/CK"
     assert parse_output(raw, [NAGRA], offer_text="Autre annonce").reference is None
+
+
+def test_an_explicit_enumeration_is_not_narrative_density() -> None:
+    """Réponse de Kevin du 10.12 : une pile après un deux-points ou entre parenthèses est libre."""
+    listed = "I built a serverless AWS stack: Lambda, API Gateway, S3 and CloudFront."
+    bracketed = "I built a serverless stack (Lambda, API Gateway, S3, CloudFront) for alerts."
+    narrative = "I used Lambda, S3, CloudFront and Docker to ship alerts."
+    assert "technologies" not in _rules(_letter(GOOD_OPENING, listed))
+    assert "technologies" not in _rules(_letter(GOOD_OPENING, bracketed))
+    assert "technologies" in _rules(_letter(GOOD_OPENING, narrative))
+
+
+def test_metrics_follow_the_language_but_keep_their_numbers() -> None:
+    """Le connecteur d'intervalle et le séparateur décimal suivent la langue de la lettre."""
+    source = ProfileChunkData(
+        3, "experience", "Nagra", "De 1-3 min à 2-5 s, 99,9 % de disponibilité."
+    )
+    fr = _letter("Chez Nagra, les déploiements sont passés de 1 à 3 min à 2 à 5 secondes.")
+    en = _letter("At Nagra, availability reached 99.9% and deployments 2 to 5 seconds.")
+    assert claims.check(fr, [source]) == []
+    assert claims.check(en, [source]) == []
+    assert claims.check(_letter("Availability reached 99.8%."), [source])

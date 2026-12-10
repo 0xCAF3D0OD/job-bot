@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import SceneIllustration from "./SceneIllustration.vue";
+import { companyName } from "../lib/format/companyName";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
@@ -229,7 +230,7 @@ async function onAttach(item: string | File): Promise<void> {
       .slice()
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .slice(0, 20)
-      .map((a) => ({ id: a.id, label: `${a.job_title} · ${shortCompany(a.company)}` }));
+      .map((a) => ({ id: a.id, label: `${a.job_title} · ${shortCompany(companyName(a.company))}` }));
   }
 }
 function pickApplication(choice: Pick): void {
@@ -386,8 +387,8 @@ async function loadGreeting(): Promise<void> {
     const letter = (current.data?.items ?? []).find((offer) => offer.status === "preparing");
     if (letter) {
       list.push({
-        label: `Préparer la lettre pour ${shortCompany(letter.company ?? "")}`,
-        aria: `Préparer la lettre pour ${letter.company}`,
+        label: `Préparer la lettre pour ${shortCompany(companyName(letter.company) ?? "")}`,
+        aria: `Préparer la lettre pour ${companyName(letter.company)}`,
         to: `/candidatures/offres/${letter.id}/preparer`,
       });
     }

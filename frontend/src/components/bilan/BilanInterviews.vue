@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { components } from "../../api/schema";
+import { companyName } from "../../lib/format/companyName";
 import { dayShort } from "../../lib/orp/bilanText";
 import { feelingText, KINDS } from "../../interviewLabels";
 import InterviewInsights from "../InterviewInsights.vue";
@@ -32,7 +33,7 @@ function state(line: components["schemas"]["InterviewLineOut"]): string {
       >
         <span class="bilan-interview-day">{{ dayShort.format(new Date(`${line.day}T12:00:00`)) }}</span>
         <span class="bilan-interview-main">
-          <strong>{{ line.company }}</strong>
+          <strong>{{ companyName(line.company) }}</strong>
           <span v-if="line.kind">{{ KINDS[line.kind] ?? line.kind }}</span>
         </span>
         <span :class="['bilan-interview-state', line.state]">{{ state(line) }}</span>

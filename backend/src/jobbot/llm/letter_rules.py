@@ -419,6 +419,15 @@ _TECH = _rx(
             "artifactory",
             "harbor",
             "trivy",
+            "cloudfront",
+            "api gateway",
+            "route 53",
+            "dynamodb",
+            "sqs",
+            "sns",
+            "rds",
+            "ecs",
+            "fargate",
             "selinux",
             "systemd",
             "git",
@@ -434,6 +443,16 @@ _TECH = _rx(
         )
     )
 )
+
+
+_PARENTHESES = re.compile(r"\([^()]*\)")
+
+
+def narrative(sentence: str) -> str:
+    """La partie narrative d'une phrase : sans ce qui suit un deux-points ni ce qui est entre
+    parenthèses. Une énumération assumée (« une pile AWS : Lambda, API Gateway, S3, CloudFront »)
+    ne compte pas dans la densité (décision de Kevin du 10.12.2026)."""
+    return _PARENTHESES.sub(" ", sentence).split(":", 1)[0]
 
 
 @dataclass(frozen=True)
@@ -577,15 +596,15 @@ def check(
                 issues.append(
                     Issue(index, sentence, "seniorite", "Jamais d'étiquette « junior » sur soi")
                 )
-            techs = {m.group(0) for m in _TECH.finditer(prepared)}
+            techs = {m.group(0) for m in _TECH.finditer(narrative(prepared))}
             if len(techs) > MAX_TECH_PER_SENTENCE:
                 issues.append(
                     Issue(
                         index,
                         sentence,
                         "technologies",
-                        f"{len(techs)} technologies dans une phrase : "
-                        f"{MAX_TECH_PER_SENTENCE} au plus",
+                        f"{len(techs)} technologies dans une phrase : {MAX_TECH_PER_SENTENCE}"
+                        " au plus, ou une énumération après deux-points ou entre parenthèses",
                     )
                 )
     if len(paragraphs) > MAX_PARAGRAPHS:

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
+import { companyName } from "../lib/format/companyName";
 import { useRouter } from "vue-router";
 
 import { api, type Application, type InterviewInsights, type Offer, type Practice } from "../api/client";
@@ -91,7 +92,7 @@ onMounted(async () => {
       data-test="interview-preparation"
     >
       <header class="preparation-sheet-head">
-        <h3>Préparer l’entretien · {{ application.company }}</h3>
+        <h3>Préparer l’entretien · {{ companyName(application.company) }}</h3>
         <IconButton
           icon="close"
           label="Fermer"

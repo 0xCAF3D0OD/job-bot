@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
+import { companyName } from "../lib/format/companyName";
 import { useRoute, useRouter } from "vue-router";
 import LinkedArrow from "./LinkedArrow.vue";
 import LinkedPin from "./LinkedPin.vue";
@@ -205,11 +206,11 @@ const pinned = computed(() => {
     key === "orp" && nextOrp.value
       ? { title: "Rendez-vous ORP", name: "ORP", at: nextOrp.value.at, tone: "orp" as const }
       : interview
-        ? { title: interview.application.job_title || "Poste non indiqué", name: interview.application.company || "Entreprise non indiquée", at: interview.at, tone: "blue" as const }
+        ? { title: interview.application.job_title || "Poste non indiqué", name: companyName(interview.application.company) || "Entreprise non indiquée", at: interview.at, tone: "blue" as const }
         : past
           ? { title: pastTitle(past.starts_at, now), name: "ORP", at: past.starts_at, tone: past.outcome_at ? ("past" as const) : ("orp" as const) }
           : point
-            ? { title: interviewTitle(point.application), name: point.application.company || "Entreprise non indiquée", at: point.at, tone: point.done ? ("past" as const) : ("orp" as const) }
+            ? { title: interviewTitle(point.application), name: companyName(point.application.company) || "Entreprise non indiquée", at: point.at, tone: point.done ? ("past" as const) : ("orp" as const) }
             : null;
   if (!found) return null;
   return { ...found, label: `Revenir au rendez-vous du ${dateInSentence(found.at).slice(3)}, ${found.name}, dans la liste` };
@@ -414,7 +415,7 @@ const list = ref<HTMLElement | null>(null);
               class="rdv-item-text"
             >
               <span class="rdv-item-title">{{ interviewTitle(item.application) }}</span>
-              <span class="rdv-item-sub">{{ [item.application.company, pointWhen(item.at)].filter(Boolean).join(" · ") }}</span>
+              <span class="rdv-item-sub">{{ [companyName(item.application.company), pointWhen(item.at)].filter(Boolean).join(" · ") }}</span>
             </span>
             <LinkedArrow v-if="selected === item.key" />
           </button>
@@ -744,7 +745,7 @@ const list = ref<HTMLElement | null>(null);
             <h1 id="rdv-detail-title">
               {{ selectedInterview.application.job_title || "Poste non indiqué" }}
             </h1>
-            <p>{{ [selectedInterview.application.company, `${dateText(selectedInterview.at)}, ${timeOfDay(selectedInterview.at)}`].filter(Boolean).join(" · ") }}</p>
+            <p>{{ [companyName(selectedInterview.application.company), `${dateText(selectedInterview.at)}, ${timeOfDay(selectedInterview.at)}`].filter(Boolean).join(" · ") }}</p>
             <p
               v-if="interviewFormat(selectedInterview.application) || interviewPlace(selectedInterview.application)"
               data-test="rdv-interview-where"

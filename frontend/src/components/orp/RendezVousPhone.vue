@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, ref } from "vue";
+import { companyName } from "../../lib/format/companyName";
 
 import type { Application } from "../../api/client";
 import type { components } from "../../api/schema";
@@ -107,7 +108,7 @@ const toNoteRows = computed<ToNoteRow[]>(() =>
 // « ORP du 13 octobre ».
 const orpTitle = (at: string): string => `ORP ${dateInSentence(at, now).replace(/^le /, "du ")}`;
 // « Entretien · Témoin Industrie · 5 nov. ».
-const pointLine = (item: InterviewToNote): string => `Entretien · ${item.application.company} · ${dayMonthShort(todayDay(new Date(item.at)))}`;
+const pointLine = (item: InterviewToNote): string => `Entretien · ${companyName(item.application.company)} · ${dayMonthShort(todayDay(new Date(item.at)))}`;
 const last = computed<Meeting | null>(() => notedMeetings(props.page, now).filter((m) => meetingMatches(m, words.value))[0] ?? null);
 // Maquette du 8 novembre (D26) : la date dans l'icône calendrier de 48 px (CalendarDate), plus de carré coloré.
 function cal(iso: string): { day: number; month: number } {

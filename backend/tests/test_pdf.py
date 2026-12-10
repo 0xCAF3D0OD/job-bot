@@ -40,8 +40,9 @@ def test_letter_pdf_in_each_template() -> None:
     for template, pdf in pages.items():
         text = PdfReader(io.BytesIO(pdf)).pages[0].extract_text()
         assert "Kubernetes et Terraform." in text, template
-        # Le nom une fois dans l'expéditeur ; deux fois quand le modèle le met en tête.
-        assert text.count("Jean Exemple") >= (2 if template == "sobre" else 3), template
+        # Le nom en tête (ou dans l'expéditeur pour le sobre), puis la signature : jamais répété
+        # dans l'expéditeur quand le modèle le met en tête (décision de Kevin du 10.12.2026).
+        assert text.count("Jean Exemple") == 2, template
     assert len(set(pages.values())) == 4
     # Times pour le classique.
     assert b"Times-Roman" in pages["classique"] and b"Times-Roman" not in pages["sobre"]

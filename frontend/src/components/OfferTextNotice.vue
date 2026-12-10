@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { companyName } from "../lib/format/companyName";
 
 import { api, type Offer } from "../api/client";
 import type { ComposerItem } from "../composer";
@@ -349,7 +350,7 @@ export function resetRequested(): void {
         rel="noopener noreferrer"
         :class="phone ? 'offer-text-link' : 'button-link'"
         data-test="search-company"
-      >Chercher sur le site de {{ company }}<AppIcon name="external" /><span class="visually-hidden"> (nouvel onglet)</span></a>
+      >Chercher sur le site de {{ companyName(company) }}<AppIcon name="external" /><span class="visually-hidden"> (nouvel onglet)</span></a>
       <button
         v-if="phone"
         type="button"

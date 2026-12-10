@@ -63,6 +63,7 @@ export const LIMITS = {
   "js-remise-orp": 93_000, // nouvelle page (02.12) : sa mesure + 5 %, même règle que les autres
   "js-faire-le-point": 84_100, // nouvelle page (18.11) : sa mesure + 5 %, même règle que les autres
   "js-notifications": 98_500,
+  "js-humeur": 86_800, // le visage animé chargé à part (10.12), mesure du 10.12 + 5 %
   "js-compte": 97_500,
   "js-droits": 97_500, // « Tes droits » (§72r), sous-page du Compte : la limite du Compte
   "js-profil": 135_800,
@@ -123,6 +124,7 @@ export const LIMITS = {
   "css-remise-orp": 57_300,
   "css-faire-le-point": 54_300,
   "css-notifications": 62_200,
+  "css-humeur": 55_700, // le visage animé chargé à part (10.12), mesure du 10.12 + 5 %
   "css-compte": 60_300,
   "css-droits": 60_300, // « Tes droits » (§72r), sous-page du Compte : la limite du Compte
   "css-profil": 64_300,
@@ -228,6 +230,9 @@ export const PAGES = {
   // « Remettre octobre » en pile sur téléphone (Kevin, 02.12.2026, décision 2026-12-02-1215).
   "remise-orp": ["views/OrpRemiseView.vue"],
   notifications: ["views/NotificationsView.vue"],
+  // Le visage animé des états (maquette Animations), chargé à part par FaceState depuis que Notifications ne l'importe
+  // plus (« Tout est lu » sur ordinateur, planche NotificationsOrdinateurVide, 10.12).
+  humeur: ["components/MoodAnimation.vue"],
   compte: ["views/AccountView.vue"],
   droits: ["views/DroitsView.vue"], // Compte › Tes droits
   // Profil avec la lecture du CV en cours (§53) : les étapes de ChargementCV, chargées seulement pendant la lecture.

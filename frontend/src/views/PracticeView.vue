@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from "vue";
+import { companyName } from "../lib/format/companyName";
 import { useRoute, useRouter } from "vue-router";
 
 import { api, type Practice, type PracticeDefaults } from "../api/client";
@@ -72,13 +73,13 @@ const lastIsRecruiter = computed(() => practice.value?.turns.at(-1)?.role === "r
 // La question à l'écran : la dernière parole du recruteur (une relance la remplace).
 const current = computed(() => (practice.value?.turns ?? []).filter((t) => t.role === "recruteur").at(-1) ?? null);
 const number = computed(() => Math.max(practice.value?.question ?? 1, 1));
-const company = computed(() => practice.value?.company ?? defaults.value?.company ?? "");
+const company = computed(() => companyName(practice.value?.company ?? defaults.value?.company ?? ""));
 // « Internship, Software Engineer · Lombard Odier · jeudi 19 nov., 14 h »
 const subtitle = computed(() => {
   const d = defaults.value;
   if (!d?.company) return "Un entretien type, sans candidature.";
   const when = d.interview_at ? meetingChip(d.interview_at).replace(/^./, (c) => c.toLowerCase()) : "";
-  return [d.job_title, d.company, when].filter(Boolean).join(" · ");
+  return [d.job_title, companyName(d.company), when].filter(Boolean).join(" · ");
 });
 const kindHelp = computed(() => KINDS.find((k) => k.value === kind.value)?.help ?? "");
 function languageName(value: Language): string {

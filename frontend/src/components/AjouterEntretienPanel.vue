@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
+import { companyName } from "../lib/format/companyName";
 
 import { api, type Application } from "../api/client";
 import { todayDay } from "../lib/dates/dates";
@@ -39,7 +40,7 @@ const message = ref("");
 const busy = ref(false);
 const form = ref<HTMLElement | null>(null);
 
-const line = computed(() => `${props.application.job_title || "Poste non indiqué"} · ${props.application.company}`);
+const line = computed(() => `${props.application.job_title || "Poste non indiqué"} · ${companyName(props.application.company)}`);
 
 function picked(value: { date: string; time: string }): void {
   day.value = value.date;

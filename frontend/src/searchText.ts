@@ -1,6 +1,7 @@
 // Les textes de la recherche globale (série du 27.10, point 2) : la phrase de chaque résultat et
 // la confirmation de « Suivre cette recherche ». Fonctions pures, testées à part.
 import type { components } from "./api/schema";
+import { companyName } from "./lib/format/companyName";
 import { onDay, plural } from "./lib/format/format";
 
 type ApplicationHit = components["schemas"]["ApplicationHit"];
@@ -16,9 +17,9 @@ export function andList(items: string[]): string {
 /** « Démo Data SA · envoyée le 12 oct. », ou l'entretien à venir. */
 export function applicationLine(hit: ApplicationHit, now: Date): string {
   if (hit.interview_at && Date.parse(hit.interview_at) > now.getTime()) {
-    return `${hit.company} · entretien ${onDay(hit.interview_at, now)}`;
+    return `${companyName(hit.company)} · entretien ${onDay(hit.interview_at, now)}`;
   }
-  return `${hit.company} · envoyée ${onDay(`${hit.sent_at}T12:00:00`, now)}`;
+  return `${companyName(hit.company)} · envoyée ${onDay(`${hit.sent_at}T12:00:00`, now)}`;
 }
 
 /** « 2 offres, 1 candidature ». */

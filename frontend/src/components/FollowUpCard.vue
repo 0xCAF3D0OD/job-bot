@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { companyName } from "../lib/format/companyName";
 
 import { api, type Application } from "../api/client";
 import AppIcon from "./AppIcon.vue";
@@ -29,8 +30,8 @@ const canMail = computed(() => !!props.application.contact_email);
 const channel = ref<"email" | "linkedin">(canMail.value ? "email" : "linkedin");
 const recipient = computed(() => {
   const a = props.application;
-  if (channel.value === "email") return a.contact_name || a.contact_email || a.company;
-  return a.contact_name || `Recrutement, ${a.company}`;
+  if (channel.value === "email") return a.contact_name || a.contact_email || companyName(a.company);
+  return a.contact_name || `Recrutement, ${companyName(a.company)}`;
 });
 const changeItems = computed<MoreMenuItem[]>(() => [
   ...(canMail.value && channel.value !== "email"
@@ -267,7 +268,7 @@ function draftCache(): Map<number, { subject: string; text: string }> {
     <span
       v-if="!failed"
       class="follow-card-help"
-    >Court et poli, à envoyer {{ channel === "email" ? "par e-mail" : "sur LinkedIn" }} à {{ application.company }}.</span>
+    >Court et poli, à envoyer {{ channel === "email" ? "par e-mail" : "sur LinkedIn" }} à {{ companyName(application.company) }}.</span>
     <button
       v-if="failed"
       type="button"

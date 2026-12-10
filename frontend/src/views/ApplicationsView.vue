@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onActivated, onDeactivated, onMounted, onUnmounted, ref, watch } from "vue";
+import { companyName } from "../lib/format/companyName";
 import { useRoute, useRouter } from "vue-router";
 
 import {
@@ -370,7 +371,7 @@ async function remove(application: Application): Promise<void> {
   all.value = before.filter((a) => a.id !== application.id);
   if (openId.value === application.id) openId.value = null;
   await offerUndo({
-    message: `Candidature chez ${application.company} supprimée`,
+    message: `Candidature chez ${companyName(application.company)} supprimée`,
     commit: async (keepalive) => {
       const { error } = await api.DELETE("/api/applications/{application_id}", {
         params: { path: { application_id: application.id } },
@@ -670,7 +671,7 @@ const LOADING_DESK: LoadingRow[] = [
   <MomentScreen
     v-if="interviewWon"
     scene="objectif"
-    :title="`Entretien décroché chez ${interviewWon.company}.`"
+    :title="`Entretien décroché chez ${companyName(interviewWon.company)}.`"
     line="Ta candidature a retenu l’attention."
     data-test="interview-moment"
   >
@@ -696,7 +697,7 @@ const LOADING_DESK: LoadingRow[] = [
   <MomentScreen
     v-else-if="refused"
     icon="mail"
-    :title="`Réponse de ${refused.company}.`"
+    :title="`Réponse de ${companyName(refused.company)}.`"
     line="Pas pour cette fois. Chaque candidature envoyée te rapproche d’un oui."
     data-test="refusal-moment"
   >
@@ -735,7 +736,7 @@ const LOADING_DESK: LoadingRow[] = [
     <aside
       v-if="shown"
       class="sent-detail"
-      :aria-label="shown.company"
+      :aria-label="companyName(shown.company)"
       data-test="sent-detail"
     >
       <LinkedDetail :list="sentList">
@@ -839,7 +840,7 @@ const LOADING_DESK: LoadingRow[] = [
         v-if="twoColumns && shown"
         side="top"
         :title="shown.job_title"
-        :sub="shown.company ?? 'Entreprise non indiquée'"
+        :sub="companyName(shown.company) ?? 'Entreprise non indiquée'"
         :name="shown.company ?? shown.job_title"
       />
       <div class="linked-cards">
@@ -1230,7 +1231,7 @@ const LOADING_DESK: LoadingRow[] = [
         v-if="twoColumns && shown"
         side="bottom"
         :title="shown.job_title"
-        :sub="shown.company ?? 'Entreprise non indiquée'"
+        :sub="companyName(shown.company) ?? 'Entreprise non indiquée'"
         :name="shown.company ?? shown.job_title"
       />
     </div>
@@ -1259,7 +1260,7 @@ const LOADING_DESK: LoadingRow[] = [
   <SidePanel
     v-else-if="opened && !twoColumns"
     open
-    :title="opened.company"
+    :title="companyName(opened.company)"
     @close="closeScreen"
   >
     <ApplicationPanel

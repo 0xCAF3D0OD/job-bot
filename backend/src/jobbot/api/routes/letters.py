@@ -170,10 +170,15 @@ async def _recipient(session: AsyncSession, offer: Offer, draft: Draft) -> Recip
     """La candidature enregistrée fait foi ; sinon l'offre et ce que l'IA a relevé."""
     application = await session.scalar(select(Application).where(Application.offer_id == offer.id))
     if application is not None:
-        return Recipient(application.company, application.company_address, application.contact_name)
+        return Recipient(
+            application.company,
+            application.company_address,
+            application.contact_name,
+            offer.location,
+        )
     employer = draft.content.get("employer") or {}
     address = offer.company_address or employer.get("address")
-    return Recipient(offer.company, address, employer.get("contact_name"))
+    return Recipient(offer.company, address, employer.get("contact_name"), offer.location)
 
 
 def _assembled(
@@ -412,18 +417,21 @@ async def _document_maker(runtime: Runtime, offer_id: int) -> DocumentMaker:
         application = await session.scalar(
             select(Application).where(Application.offer_id == offer_id)
         )
-        company, address = offer.company, offer.company_address
+        company, address, place = offer.company, offer.company_address, offer.location
     now = datetime.now(UTC)
 
     def make(content: dict[str, Any], language: str) -> LetterDocument:
         if application is not None:
             recipient = Recipient(
-                application.company, application.company_address, application.contact_name
+                application.company,
+                application.company_address,
+                application.contact_name,
+                place,
             )
         else:
             employer = content.get("employer") or {}
             recipient = Recipient(
-                company, address or employer.get("address"), employer.get("contact_name")
+                company, address or employer.get("address"), employer.get("contact_name"), place
             )
         return _assembled(identity, recipient, language, content, now)
 

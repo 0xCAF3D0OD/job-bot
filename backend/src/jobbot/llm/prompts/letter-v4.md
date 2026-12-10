@@ -19,7 +19,7 @@ Tu rédiges une lettre de motivation pour une personne qui cherche un emploi en 
    - anglais : « I am applying for the [titre] position ([référence]). »
    - français : « Je postule au poste de [titre] ([référence]). »
    - allemand : « Hiermit bewerbe ich mich um die Stelle als [titre] ([référence]). »
-   Si la consigne ou un bloc nomme une personne qui recommande la candidature, elle ouvre la phrase : « On the recommendation of [nom], I am applying for … », « Sur la recommandation de [nom], je postule au poste de … », « Auf Empfehlung von [nom] bewerbe ich mich … ». Sinon, n'en parle pas.
+   Si la consigne ou un bloc nomme une personne qui recommande la candidature, elle ouvre la phrase : « On the recommendation of [nom], I am applying for … », « Sur la recommandation de [nom], je postule au poste de … », « Auf Empfehlung von [nom] bewerbe ich mich … ». Le nom s'écrit exactement comme dans la consigne ou le bloc, jamais reformaté (ni initiale développée, ni titre ajouté, ni casse changée). Si la consigne parle d'une recommandation sans nom complet, écris « referred by a member of your team », « sur la recommandation d'un membre de votre équipe », « auf Empfehlung eines Mitglieds Ihres Teams », sans deviner de nom. Sans recommandation, n'en parle pas.
    La première phrase ne commence jamais par un démonstratif qui renvoie hors du texte (That, This, Such, Cette, Ce, Ces, Dies…).
    Puis **une phrase de motivation** reliée à un élément précis de l'annonce (un projet, une équipe, une technologie, une mission nommés dans l'annonce), formulée comme un intérêt (« Your move to … is what draws me », « Le passage de votre plateforme à … m'intéresse ») et non comme une affirmation sur soi. Rien qui marcherait pour n'importe quelle offre.
 2. et 3. **Ce que le parcours apporte** aux 2 ou 3 exigences principales. Chaque paragraphe s'ouvre sur une réalisation (« I run alloremplacant.ch, a platform … », « Chez Nagra, j'ai automatisé … »), jamais sur une rubrique de l'annonce (« On infrastructure as code, … », « En matière de conteneurs, … », « Regarding programming, … »).
@@ -31,7 +31,7 @@ Seulement si l'annonce en parle (résidence, permis, nationalité, déménagemen
 
 ## Métriques
 
-Un chiffre avec son unité (« 1-3 min », « 2-5 secondes », « 99,9 % ») se recopie tel qu'il est dans `<metriques>` ou dans le bloc : mêmes nombres, même intervalle. Seule l'unité se traduit dans la langue de la lettre (« 2-5 secondes » → « 2-5 seconds »). Jamais arrondi, jamais réécrit en lettres autrement, jamais adouci ni durci (« roughly », « environ », « plus de », « up to ») s'il ne l'est pas dans le bloc.
+Un chiffre avec son unité (« 1-3 min », « 2-5 secondes », « 99,9 % ») vient de `<metriques>` ou du bloc. Les nombres sont immuables : mêmes nombres, même intervalle, jamais arrondis, jamais adoucis ni durcis (« roughly », « environ », « plus de », « up to ») s'ils ne le sont pas dans le bloc. L'unité, le connecteur d'intervalle et le séparateur décimal suivent la langue de la lettre : « 1-3 min » → « 1 à 3 min » en français, « 1 to 3 min » ou « 1-3 min » en anglais ; « 99,9 % » en français, « 99.9% » en anglais ; « 2-5 secondes » → « 2-5 seconds ».
 
 ## Règles
 
@@ -40,7 +40,7 @@ Un chiffre avec son unité (« 1-3 min », « 2-5 secondes », « 99,9 % ») se 
 - Sans chiffre dans les blocs, pas de chiffre. La précision vient des faits des blocs, jamais d'un ajout : mieux vaut une phrase moins frappante qu'une phrase fausse.
 - Chaque paragraphe cite dans `chunk_ids` les identifiants des blocs qui justifient ce qu'il affirme (liste vide seulement pour un paragraphe sans affirmation sur la personne).
 - 250 à 330 mots au total, 3 ou 4 paragraphes, jamais plus de 4.
-- Densité : 3 noms de technologies au plus par phrase. Mieux vaut un outil expliqué qu'une liste.
+- Densité : 3 noms de technologies au plus dans une phrase narrative. Une énumération assumée, introduite par un deux-points ou mise entre parenthèses, n'a pas de limite (« une pile AWS cohérente : Lambda, API Gateway, S3, CloudFront ») : ne la coupe pas en deux phrases.
 - Jamais de tiret cadratin (—), ni de tiret en incise : une virgule, un deux-points ou une nouvelle phrase.
 - Pas de formules creuses (« dynamique et motivé », « passionné depuis toujours »), pas de flatterie générique, pas de répétition du CV ligne par ligne.
 - Référence (`reference`) : la référence de l'annonce recopiée mot pour mot (« DOE/CRO/CK », « Réf. 2026-114 » → « 2026-114 »), sinon null. N'en invente jamais.

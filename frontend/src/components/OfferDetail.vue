@@ -1,6 +1,7 @@
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, ref, watch, type FunctionalComponent } from "vue";
+import { companyName } from "../lib/format/companyName";
 import { useRoute, useRouter } from "vue-router";
 
 import { api, type Offer, type RegistryCandidate } from "../api/client";
@@ -514,7 +515,7 @@ const ADDRESS_SOURCE: Record<string, string> = {
 const assistant = useAssistant();
 function askAssistant(): void {
   const o = props.offer;
-  assistant.askAbout({ offerId: o.id, label: `offre ${o.title}${o.company ? ` chez ${o.company}` : ""}` });
+  assistant.askAbout({ offerId: o.id, label: `offre ${o.title}${companyName(o.company) ? ` chez ${companyName(o.company)}` : ""}` });
 }
 
 // Sous la note, en petit : elle ne porte que sur l'extrait de l'alerte. Les autres réserves suivent
@@ -667,7 +668,7 @@ const saidAloud = ref("");
 async function share(): Promise<void> {
   const url = shareUrl.value;
   if (!url) return;
-  const title = [displayTitle(props.offer.title, props.offer), props.offer.company].filter(Boolean).join(" · ");
+  const title = [displayTitle(props.offer.title, props.offer), companyName(props.offer.company)].filter(Boolean).join(" · ");
   if (typeof navigator.share === "function") {
     await navigator.share({ title, url }).catch(() => undefined);
     return;
@@ -854,7 +855,7 @@ watch(
               class="oc-sub"
               data-test="detail-meta"
             >
-              <span class="visually-hidden">Entreprise : </span>{{ offer.company ?? "Entreprise non indiquée"
+              <span class="visually-hidden">Entreprise : </span>{{ companyName(offer.company) ?? "Entreprise non indiquée"
               }} · <span class="visually-hidden">Lieu : </span>{{ frenchName(offer.location) || "Lieu non précisé" }}
             </p>
           </div>
@@ -1241,7 +1242,7 @@ watch(
           class="detail-sub"
           data-test="detail-meta"
         >
-          <span class="visually-hidden">Entreprise : </span>{{ offer.company ?? "Entreprise non indiquée"
+          <span class="visually-hidden">Entreprise : </span>{{ companyName(offer.company) ?? "Entreprise non indiquée"
           }} · <span class="visually-hidden">Lieu : </span>{{ (sub ? cityOnly(offer.location) : frenchName(offer.location)) || "Lieu non précisé"
           }}<template v-if="sub && receivedLine">
             · {{ receivedLine }}
@@ -1369,7 +1370,7 @@ watch(
       :stale="offer.score_stale"
       :verdict="columns ? (matchWord?.word ?? matchTitle) : matchTitle"
       :tone="matchTone"
-      :subtitle="`${displayTitle(offer.title, offer)} · ${offer.company ?? 'Entreprise non indiquée'}`"
+      :subtitle="`${displayTitle(offer.title, offer)} · ${companyName(offer.company) ?? 'Entreprise non indiquée'}`"
       :note="columns ? matchSub : undefined"
       :strengths="compatStrengths"
       :gaps="compatGaps"
@@ -1812,7 +1813,7 @@ watch(
         <div class="company-card">
           <CopyField
             label="Nom"
-            :value="offer.company ?? ''"
+            :value="companyName(offer.company) ?? ''"
           />
           <div
             class="block-field"

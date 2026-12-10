@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
+import { companyName } from "../lib/format/companyName";
 import { useRoute, useRouter } from "vue-router";
 
 import { api, type OrpMonth, type OrpRow } from "../api/client";
@@ -370,7 +371,7 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
               tone="past"
               :size="36"
             />
-            <span class="bilan-card-what"><strong>{{ row.company }}</strong><span>{{ row.job_title }} · {{ orpChannel(row.method) }}</span></span>
+            <span class="bilan-card-what"><strong>{{ companyName(row.company) }}</strong><span>{{ row.job_title }} · {{ orpChannel(row.method) }}</span></span>
             <span :class="['bilan-card-state', row.missing.length ? 'todo' : 'ok']">{{ row.missing.length ? "Infos à compléter" : "Prête" }}</span>
             <span
               class="list-chevron"
@@ -664,7 +665,7 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
             >
               <TaskCheck
                 :checked="checked.has(row.application_id)"
-                :label="checked.has(row.application_id) ? `Annuler : ${row.company} pas encore déclarée` : `Marquer ${row.company} comme déclarée`"
+                :label="checked.has(row.application_id) ? `Annuler : ${companyName(row.company)} pas encore déclarée` : `Marquer ${companyName(row.company)} comme déclarée`"
                 :busy="busyRows.has(row.application_id)"
                 :data-test="`orp-declare-check-${row.application_id}`"
                 @toggle="(on) => declare(row, on)"
@@ -675,7 +676,7 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
                 :data-test="`orp-declare-${row.application_id}`"
               >
                 <span class="bilan-card-what">
-                  <strong class="orp-phone-top"><span>{{ row.company }}</span><span
+                  <strong class="orp-phone-top"><span>{{ companyName(row.company) }}</span><span
                     v-if="row.missing.length && !checked.has(row.application_id)"
                     class="orp-phone-chip todo"
                   >Infos à compléter</span></strong>
@@ -710,7 +711,7 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
               @click="openSearch(row.application_id)"
             >
               <span class="bilan-card-what">
-                <strong class="orp-phone-top"><span>{{ row.company }}</span><span :class="['orp-phone-chip', row.missing.length ? 'todo' : 'ok']">{{ row.missing.length ? "Justificatif à joindre" : "Justificatif joint" }}</span></strong>
+                <strong class="orp-phone-top"><span>{{ companyName(row.company) }}</span><span :class="['orp-phone-chip', row.missing.length ? 'todo' : 'ok']">{{ row.missing.length ? "Justificatif à joindre" : "Justificatif joint" }}</span></strong>
                 <span>{{ row.job_title }} · {{ shortDay(row) }}</span>
               </span>
               <span
