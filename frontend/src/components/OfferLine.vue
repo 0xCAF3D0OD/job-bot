@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from "vue";
+import { companyName } from "../lib/format/companyName";
 import { RouterLink, useRouter, type RouteLocationRaw } from "vue-router";
 
 import { usePhone } from "../composables/usePhone";
@@ -83,7 +84,7 @@ const initial = computed(() => (phone.value ? initials(name.value) : name.value.
 // L'entreprise, puis le lieu ; deux morceaux, pour que seule l'entreprise se coupe (« … ») et jamais la ville.
 const place = computed(() => (phone.value ? cityOnly(props.location) : frenchName(props.location)) || "");
 const verdict = computed(() => (props.score === null || props.score === undefined ? null : scoreWord(props.score)));
-const label = computed(() => [props.title, props.company].filter(Boolean).join(", "));
+const label = computed(() => [props.title, companyName(props.company)].filter(Boolean).join(", "));
 const described = computed(() => [`${id}-sub`, props.note || props.state ? `${id}-more` : "", verdict.value ? `${id}-verdict` : ""].filter(Boolean).join(" "));
 </script>
 
@@ -135,7 +136,7 @@ const described = computed(() => [`${id}-sub`, props.note || props.state ? `${id
       ><span
         v-if="company"
         class="offer-line-company"
-      >{{ company }}</span><span
+      >{{ companyName(company) }}</span><span
         v-if="place"
         class="offer-line-place"
       >{{ company ? " · " : "" }}{{ place }}</span></span>

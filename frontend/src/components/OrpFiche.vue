@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
+import { companyName } from "../lib/format/companyName";
 
 import { api, type OrpRow } from "../api/client";
 import { dateInSentence } from "../lib/dates/dates";
@@ -79,7 +80,7 @@ const addressMissing = computed(() => !!row.value?.missing.length);
 // contactée »).
 const company = computed<Field[]>(() => {
   const fields: Field[] = [
-    { label: "Nom", value: value("Entreprise") },
+    { label: "Nom", value: companyName(value("Entreprise")) },
     { label: props.wide ? "Rue et numéro" : "Rue et n°", value: [value("Rue"), value("N°")].filter(Boolean).join(" ") },
     { label: "NPA et lieu", value: value("NPA / Lieu") },
     { label: "Pays", value: value("Pays"), choice: true },
@@ -126,7 +127,7 @@ async function declare(): Promise<void> {
             class="orp-fiche-who"
             data-test="orp-fiche-who"
           >
-            <strong>{{ row.company }}</strong>
+            <strong>{{ companyName(row.company) }}</strong>
             <span data-test="orp-fiche-sent">{{ wideLine }}</span>
           </div>
           <div
@@ -147,7 +148,7 @@ async function declare(): Promise<void> {
             Candidature
           </p>
           <h2 class="block-title">
-            {{ row.company }}
+            {{ companyName(row.company) }}
           </h2>
           <p class="block-help">
             {{ row.job_title }}

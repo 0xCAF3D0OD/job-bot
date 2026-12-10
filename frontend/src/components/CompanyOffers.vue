@@ -2,6 +2,7 @@
 // « Autres offres chez … » de la fiche d’une offre (planche Offre du 18.11), téléphone seulement.
 // Chargé à part (defineAsyncComponent dans OfferDetail) pour garder la page Candidatures sous sa limite de poids.
 import { ref, watch } from "vue";
+import { companyName } from "../lib/format/companyName";
 import { api, type Offer } from "../api/client";
 import { dateInList } from "../lib/dates/dates";
 import { cityOnly, rateText, scoreWord } from "../lib/format/format";
@@ -41,7 +42,7 @@ function siblingLine(o: Sibling): string {
     data-test="company-offers"
   >
     <h3 id="company-offers-title">
-      Autres offres chez {{ offer.company }} · {{ siblings.length }}
+      Autres offres chez {{ companyName(offer.company) }} · {{ siblings.length }}
     </h3>
     <RouterLink
       v-for="other in siblings.slice(0, SIBLINGS_MAX)"

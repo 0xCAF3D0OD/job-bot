@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
+import { companyName } from "../lib/format/companyName";
 import { useRouter } from "vue-router";
 
 import { api, type InterviewInsights } from "../api/client";
@@ -129,7 +130,7 @@ const summaryValue = computed(() =>
             v-for="(note, index) in data.went_well.slice(0, 6)"
             :key="index"
           >
-            {{ note.text }} <span class="hint">· {{ note.company }}{{ note.held_at ? `, ${dateInList(note.held_at)}` : "" }}</span>
+            {{ note.text }} <span class="hint">· {{ companyName(note.company) }}{{ note.held_at ? `, ${dateInList(note.held_at)}` : "" }}</span>
           </li>
         </ul>
       </section>
@@ -140,7 +141,7 @@ const summaryValue = computed(() =>
             v-for="(note, index) in data.went_badly.slice(0, 6)"
             :key="index"
           >
-            {{ note.text }} <span class="hint">· {{ note.company }}{{ note.held_at ? `, ${dateInList(note.held_at)}` : "" }}</span>
+            {{ note.text }} <span class="hint">· {{ companyName(note.company) }}{{ note.held_at ? `, ${dateInList(note.held_at)}` : "" }}</span>
           </li>
         </ul>
       </section>
@@ -162,7 +163,7 @@ const summaryValue = computed(() =>
             v-for="(note, index) in data.employer_feedback"
             :key="index"
           >
-            {{ note.text }} <span class="hint">· {{ note.company }}</span>
+            {{ note.text }} <span class="hint">· {{ companyName(note.company) }}</span>
           </li>
         </ul>
       </section>

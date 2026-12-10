@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import FormField from "./FormField.vue";
+import { companyName } from "../lib/format/companyName";
 import { computed, reactive, ref } from "vue";
 
 import { api, type Training } from "../api/client";
@@ -63,7 +64,7 @@ const fundingError = ref("");
 function argumentText(offers: number, matched: string[], examples: { title: string; company: string | null }[]): string {
   if (!offers) return "";
   const asked = matched.length ? matched.join(" ou ") : "ce que la formation apporte";
-  const samples = examples.map((e) => `« ${e.title} »${e.company ? ` chez ${e.company}` : ""}`);
+  const samples = examples.map((e) => `« ${e.title} »${companyName(e.company) ? ` chez ${companyName(e.company)}` : ""}`);
   const sample = samples.length ? `, par exemple ${samples.join(" et ")}` : "";
   return `Elle répond à ce que demandent les offres de mon domaine : sur les 90 derniers jours, ${offers === 1 ? "1 offre que j’ai reçue demandait" : `${offers} offres que j’ai reçues demandaient`} ${asked}${sample}.`;
 }

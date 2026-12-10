@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, h, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { companyName } from "../lib/format/companyName";
 import { useRoute, useRouter } from "vue-router";
 
 import { api, type Letter, type LetterLanguage, type Offer, type OrpMonth } from "../api/client";
@@ -279,7 +280,7 @@ function backToOffer(event: MouseEvent): void {
 }
 const assistant = useAssistant();
 watch(offer, (o) => {
-  if (o) assistant.setFocus({ offerId: o.id, label: `préparation : ${o.title}${o.company ? ` chez ${o.company}` : ""}` });
+  if (o) assistant.setFocus({ offerId: o.id, label: `préparation : ${o.title}${companyName(o.company) ? ` chez ${companyName(o.company)}` : ""}` });
 });
 onUnmounted(() => assistant.setFocus(null));
 const letters = ref<Letter[]>([]);
@@ -1178,7 +1179,7 @@ onMounted(() => void load());
               class="apl-card apl-contact"
               data-test="find-contact"
             >
-              <span>Trouver un contact chez {{ offer.company }}</span><AppIcon name="chevron" />
+              <span>Trouver un contact chez {{ companyName(offer.company) }}</span><AppIcon name="chevron" />
             </RouterLink>
           </template>
           <section
@@ -1318,7 +1319,7 @@ onMounted(() => void load());
               <div>
                 <dt>Nom</dt>
                 <dd :class="{ 'apply-empty': !offer.company }">
-                  {{ offer.company || "Non renseigné" }}
+                  {{ companyName(offer.company) || "Non renseigné" }}
                 </dd>
               </div>
               <div>
@@ -1368,7 +1369,7 @@ onMounted(() => void load());
             >
               <span class="prep-file-text">
                 <b>Contacts{{ contactsCount ? ` · ${contactsCount}` : "" }}</b>
-                <span class="prep-file-sub">{{ contactsCount ? "Voir à qui écrire" : `Trouver un contact chez ${offer.company}` }}</span>
+                <span class="prep-file-sub">{{ contactsCount ? "Voir à qui écrire" : `Trouver un contact chez ${companyName(offer.company)}` }}</span>
               </span>
               <AppIcon name="chevron" />
             </button>
@@ -1389,7 +1390,7 @@ onMounted(() => void load());
         <BottomSheet
           v-if="!phone && offer.company"
           :open="contactsOpen"
-          :title="`Contacts chez ${offer.company}`"
+          :title="`Contacts chez ${companyName(offer.company)}`"
           data-test="contacts-sheet"
           @close="contactsOpen = false"
         >
@@ -2208,7 +2209,7 @@ onMounted(() => void load());
     :stale="offer.score_stale"
     :verdict="MATCH_TITLE[verdict.tone] ?? ''"
     :tone="verdict.tone"
-    :subtitle="`${offer.title} · ${offer.company ?? 'Entreprise non indiquée'}`"
+    :subtitle="`${offer.title} · ${companyName(offer.company) ?? 'Entreprise non indiquée'}`"
     :strengths="compat.strengths"
     :gaps="compat.gaps"
     :how="compat.how"

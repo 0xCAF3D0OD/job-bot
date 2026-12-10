@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { companyName } from "../lib/format/companyName";
 
 import type { Application, ApplicationStatus, Interview, OrpRow } from "../api/client";
 import { nextStep } from "../lib/applications/applicationState";
@@ -99,7 +100,7 @@ function run(): void {
   <SidePanel
     v-if="followUpOpen"
     open
-    :title="application.company"
+    :title="companyName(application.company)"
     @close="followUpOpen = false"
   >
     <FollowUpPanel

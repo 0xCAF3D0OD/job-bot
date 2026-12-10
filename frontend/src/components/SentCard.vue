@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { companyName } from "../lib/format/companyName";
 import { useRoute } from "vue-router";
 
 import type { Application } from "../api/client";
@@ -45,8 +46,8 @@ const status = computed(() => sentStatus(props.application, props.section));
 // Ni colonne de statut ni puce : chaque information n'apparaît qu'une fois dans la carte.
 const { phone } = usePhone();
 const when = computed(() => sentWhen(props.application, props.section));
-const line = computed(() => [props.application.company, when.value].filter(Boolean).join(" · "));
-const label = computed(() => [props.application.job_title, props.application.company, status.value.word, when.value].filter(Boolean).join(", "));
+const line = computed(() => [companyName(props.application.company), when.value].filter(Boolean).join(" · "));
+const label = computed(() => [props.application.job_title, companyName(props.application.company), status.value.word, when.value].filter(Boolean).join(", "));
 const pillTone = computed(() => (status.value.tone === "peach" || status.value.tone === "green" ? status.value.tone : "neutral"));
 const href = computed(() => {
   const query = new URLSearchParams(to.value.query as Record<string, string>).toString();

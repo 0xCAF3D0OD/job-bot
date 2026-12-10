@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { companyName } from "../lib/format/companyName";
 
 import type { Offer } from "../api/client";
 import { companyPlace, scoreWord, triageTags } from "../lib/format/format";
@@ -84,7 +85,7 @@ const cards = computed(() => {
     // des points de suspension (Kevin, 16.11) ; la note entière dans l'aria-label.
     const points = triagePoints(offer);
     const score = offer.score == null ? null : Math.round(offer.score);
-    const company = offer.company || "Entreprise non indiquée";
+    const company = companyName(offer.company) || "Entreprise non indiquée";
     const text = props.mini ? "" : offerText(offer);
     return {
       offer,

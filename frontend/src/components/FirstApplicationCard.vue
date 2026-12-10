@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
+import { companyName } from "../lib/format/companyName";
 
 import { dayMonthShort } from "../lib/dates/dates";
 import BrandMark from "./BrandMark.vue";
@@ -22,7 +23,7 @@ const segments = computed(() =>
     i < props.count - 1 ? "done" : i === props.count - 1 ? "new" : "todo",
   ),
 );
-const line = computed(() => `${props.company} · ${dayMonthShort(props.sentAt)}`);
+const line = computed(() => `${companyName(props.company)} · ${dayMonthShort(props.sentAt)}`);
 const to = computed(() => ({ path: "/candidatures/suivi", query: { candidature: String(props.applicationId) } }));
 
 const leaving = ref(false);

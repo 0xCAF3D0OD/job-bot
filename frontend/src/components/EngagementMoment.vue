@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from "vue";
+import { companyName } from "../lib/format/companyName";
 
 import IconButton from "./IconButton.vue";
 import FaceMark from "./FaceMark.vue";
@@ -70,7 +71,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKey, true));
           Félicitations !
         </h3>
         <p>
-          {{ company ? `Engagement chez ${company}.` : "Un engagement." }}
+          {{ company ? `Engagement chez ${companyName(company)}.` : "Un engagement." }}
           Pense à le signaler à ton conseiller ORP.
         </p>
         <IconButton

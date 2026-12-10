@@ -1,6 +1,7 @@
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, ref } from "vue";
+import { companyName } from "../lib/format/companyName";
 import { RouterLink, type RouteLocationRaw } from "vue-router";
 
 import { api, type Offer, type Today } from "../api/client";
@@ -308,11 +309,11 @@ const deskTasks = computed<{ todo: DeskTask[]; later: DeskTask[] }>(() => {
     todo.push({ key: "meeting", test: "orp-meeting-soon", icon: "calendar", title: "Préparer le rendez-vous ORP", detail: `${dayAndTime(t.orp_meeting_at)} · ta feuille est prête`, action: "Voir", to: "/candidatures/rendez-vous-orp", tone: "normal" });
   }
   for (const item of t.upcoming_interviews ?? []) {
-    todo.push({ key: `interview-${item.application_id}`, test: "upcoming-interview", icon: "calendar", title: "Préparer l’entretien", detail: `${item.company} · ${dayAndTime(item.at).toLowerCase()}`, action: "Préparer", to: "/candidatures/suivi", tone: "interview" });
+    todo.push({ key: `interview-${item.application_id}`, test: "upcoming-interview", icon: "calendar", title: "Préparer l’entretien", detail: `${companyName(item.company)} · ${dayAndTime(item.at).toLowerCase()}`, action: "Préparer", to: "/candidatures/suivi", tone: "interview" });
   }
   if (orp && !orp.urgent) todo.push({ ...orp.task, tone: "normal" });
   for (const item of t.interviews_to_review ?? []) {
-    todo.push({ key: `review-${item.application_id}-${item.interview_on}`, test: "interview-to-review", icon: "clipboard-check", title: "Faire le point sur l’entretien", detail: `Chez ${item.company} : comment s’est-il passé ?`, action: "Faire le point", to: item.link, tone: "interview" });
+    todo.push({ key: `review-${item.application_id}-${item.interview_on}`, test: "interview-to-review", icon: "clipboard-check", title: "Faire le point sur l’entretien", detail: `Chez ${companyName(item.company)} : comment s’est-il passé ?`, action: "Faire le point", to: item.link, tone: "interview" });
   }
   if (t.alerts_waiting) {
     todo.push({ key: "alerts", test: "alerts-waiting", icon: "bell", title: `Vérifier ${plural(t.alerts_waiting, "alerte", "alertes")}`, detail: t.alerts_waiting === 1 ? "Créée hier, elle n’a encore rien envoyé" : "Créées depuis hier, elles n’ont encore rien envoyé", action: "Vérifier", to: "/candidatures/alertes", tone: "normal" });

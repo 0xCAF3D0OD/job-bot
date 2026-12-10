@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { SearchDetail } from "../api/client";
+import { companyName } from "../lib/format/companyName";
 import { frenchName, rateText, sourceLabel } from "../lib/format/format";
 import { displayTitle } from "../offerTitle";
 import AppIcon from "./AppIcon.vue";
@@ -51,7 +52,7 @@ defineProps<{ detail: SearchDetail }>();
         class="detail meta-line"
         data-test="detail-offer-meta"
       >
-        <span v-if="offer.company"><AppIcon name="building" /><span class="visually-hidden">Entreprise : </span>{{ offer.company }}</span>
+        <span v-if="companyName(offer.company)"><AppIcon name="building" /><span class="visually-hidden">Entreprise : </span>{{ companyName(offer.company) }}</span>
         <span v-if="offer.location"><AppIcon name="pin" /><span class="visually-hidden">Lieu : </span>{{ frenchName(offer.location) }}</span>
         <span v-if="rateText(offer.rate_min, offer.rate_max)"><AppIcon name="rate" /><span class="visually-hidden">Taux : </span>{{ rateText(offer.rate_min, offer.rate_max) }}</span>
       </span>

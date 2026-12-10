@@ -1,5 +1,6 @@
 <script lang="ts">
 import { ref as shared } from "vue";
+import { companyName } from "../lib/format/companyName";
 
 // La remise ORP en pile (Kevin, 02.12.2026, décision 2026-12-02-1215) : le mois que l’écran « Remettre … » vient
 // d’enregistrer. De retour au Bilan, la carte de ce mois (OrpProofCard) le reprend une fois pour montrer « … est
@@ -90,7 +91,7 @@ defineExpose({ printPdf });
             :key="row.application_id"
           >
             <td>{{ row.date }}</td>
-            <td>{{ [row.company, row.address].filter(Boolean).join(", ") }}</td>
+            <td>{{ [companyName(row.company), row.address].filter(Boolean).join(", ") }}</td>
             <td>{{ [row.contact, row.phone && phoneDisplay(row.phone)].filter(Boolean).join(", ") }}</td>
             <td>
               {{ row.job_title }}

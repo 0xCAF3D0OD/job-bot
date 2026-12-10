@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { companyName } from "../lib/format/companyName";
 
 import type { OrpMonth } from "../api/client";
 import { orpChannel } from "../lib/format/format";
@@ -53,7 +54,7 @@ const how = (method: string) => (/^[ée]lectronique$/i.test(method.trim()) ? "En
           tone="past"
           :size="36"
         />
-        <span class="bilan-card-what"><strong>{{ row.company }}</strong><span>{{ row.job_title }} · {{ orpChannel(row.method) }}</span></span>
+        <span class="bilan-card-what"><strong>{{ companyName(row.company) }}</strong><span>{{ row.job_title }} · {{ orpChannel(row.method) }}</span></span>
         <span :class="['bilan-card-state', row.missing.length ? 'todo' : 'ok']">{{ row.missing.length ? "Justificatif à joindre" : "Justificatif joint" }}</span>
         <span
           class="list-chevron"
@@ -80,7 +81,7 @@ const how = (method: string) => (/^[ée]lectronique$/i.test(method.trim()) ? "En
         @click="open && $emit('open', row.application_id)"
       >
         <span class="orp-day"><strong>{{ row.day }}</strong>{{ row.month }}</span>
-        <span class="orp-what"><strong>{{ row.company }}</strong><span class="orp-sub"><span class="orp-job">{{ row.job_title }}</span><span class="orp-channel"> · {{ how(row.method) }}</span></span></span>
+        <span class="orp-what"><strong>{{ companyName(row.company) }}</strong><span class="orp-sub"><span class="orp-job">{{ row.job_title }}</span><span class="orp-channel"> · {{ how(row.method) }}</span></span></span>
         <span
           v-if="row.missing.length"
           class="status-pill expired"
