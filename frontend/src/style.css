@@ -58,6 +58,8 @@
      score-sobre : #F1EEE7 et #3D4250, 8,7:1 ; sombre #2C2722 et #D9D2C7, 9,9:1). */
   --logo-tile-bg: #F1EEE7;
   --logo-tile-fg: #3D4250;
+  /* Tuile d'initiales compacte des cartes de liste fines (carte d'offre du téléphone ; Kevin, 9.12 et 10.12). */
+  --logo-tile-compact: 32px;
   /* L'éventail des offres à trier (§12 et §20 du 15 novembre) : les cartes orange et jaune (la bleue prend --primary) ;
      les mêmes en clair et en sombre. */
   --fan-orange: #F2853A;

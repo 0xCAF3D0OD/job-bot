@@ -51,8 +51,13 @@ describe("ScoreTile", () => {
   });
 
   it("note provisoire ou ancienne : dit dans le nom", () => {
-    expect(named({ score: 68, provisional: true }).attributes("aria-label")).toBe("Note : 68 sur 100, note provisoire");
+    expect(named({ score: 68, provisional: true }).attributes("aria-label")).toBe("Note : 68 sur 100, provisoire");
     expect(named({ score: 68, stale: true }).attributes("aria-label")).toBe("Note : 68 sur 100, calculée avec un ancien profil");
+  });
+
+  it("note provisoire : la classe du contour des cartes de liste (Kevin, 9.12), jamais sans note", () => {
+    expect(named({ score: 68, provisional: true }).classes()).toContain("provisional");
+    expect(named({ score: null, provisional: true }).classes()).not.toContain("provisional");
   });
 
   it("une seule échelle, clair et sombre : 49, 50, 74 et 75 donnent les couleurs du tableau du lot 5 (02.12)", () => {

@@ -1,0 +1,1 @@
+Cartes de la liste Offres : signet « Gardée » après le titre, « Agence · Lieu », note provisoire en contour, plus de pastille « Ajoutée par toi » ; sur téléphone, marges de 16 px et tuile d’initiales de 32 px

@@ -23,15 +23,17 @@ const props = withDefaults(
     // Sélection multiple (§72q, Kevin le 19.11) : la carte devient une case à cocher (role="checkbox"), la case de
     // 24 px (zone de 44) à la place du logo ; null hors du mode sélection.
     checked?: boolean | null;
+    // Ce qui remplace l'entreprise dans la deuxième ligne (« Agence · Lieu », décision de Kevin du 9.12).
+    lead?: string | null;
   }>(),
-  { company: null, location: null, logo: null, selected: false, checked: null },
+  { company: null, location: null, logo: null, selected: false, checked: null, lead: null },
 );
 const emit = defineEmits<{ select: [] }>();
 
 const router = useRouter();
 const href = computed(() => router.resolve(props.to).href);
 const name = computed(() => props.company || props.title);
-const sub = computed(() => companyPlace(props.company, props.location, true));
+const sub = computed(() => companyPlace(props.lead ?? props.company, props.location, true));
 
 // Une image qui ne charge pas, ou vide (un carré blanc générique) : les initiales colorées à la place.
 const logoFailed = ref(false);
@@ -104,7 +106,16 @@ function onKey(event: KeyboardEvent): void {
       <template v-else>{{ initials(name) }}</template>
     </span>
     <span class="list-card-text">
+      <!-- Une marque juste après le titre (signet « Gardée », décision du 9.12) : le titre se coupe avant elle. -->
       <span
+        v-if="$slots.mark"
+        class="list-card-head"
+      ><span
+        class="list-card-title"
+        data-test="list-card-title"
+      >{{ title }}</span><slot name="mark" /></span>
+      <span
+        v-else
         class="list-card-title"
         data-test="list-card-title"
       >{{ title }}</span>
@@ -167,6 +178,8 @@ function onKey(event: KeyboardEvent): void {
 .list-card-text { grid-area: text; align-self: end; min-width: 0; display: flex; flex-direction: column; gap: var(--card-3); }
 .list-card:not(:has(.list-card-chips)) .list-card-text { align-self: center; }
 .list-card-title, .list-card-sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.list-card-head { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
+.list-card-head > .list-card-title { min-width: 0; }
 .list-card-title { font-size: var(--font-body); font-weight: var(--weight-bold); line-height: var(--card-21); }
 .list-card-sub { font-size: var(--font-small); color: var(--text-secondary); }
 .list-card > .list-card-chips { grid-area: chips; align-self: start; display: flex; gap: var(--card-6); min-width: 0; margin-top: calc(var(--card-3) + var(--card-5)); overflow: hidden; }
@@ -201,7 +214,7 @@ function onKey(event: KeyboardEvent): void {
   .list-card-end { width: 72px; }
   .list-card > .list-card-chips { margin-top: var(--card-8); }
   .list-card > .list-card-chips > * { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--card-2) var(--card-8); border-radius: var(--chip-r); line-height: normal; }
-  .list-card > .list-card-chips > :not(.peach, .blue, .green, .warn, .kept, .agency, .expired) { color: var(--text-lead); }
+  .list-card > .list-card-chips > :not(.peach, .blue, .green, .warn, .expired) { color: var(--text-lead); }
 }
 /* Planches CandidaturesOrdinateur* : hors téléphone, coins de 10 ; la tuile reste beige (décision de Kevin du 4.12). */
 @media (min-width: 821px) {

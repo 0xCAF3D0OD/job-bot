@@ -51,25 +51,25 @@ function known(value: string | null | undefined): string | null {
   const text = value?.trim();
   return text && !UNKNOWN.test(text) ? text : null;
 }
-type Chip = { text: string; tone?: "peach" | "blue" | "warn" | "kept" | "agency" | "expired"; title?: string };
+type Chip = { text: string; tone?: "blue" | "warn" | "expired"; title?: string };
+// Cartes de liste (Kevin, 9.12) : « Gardée » est le signet après le titre, « Agence » remplace l'entreprise dans la
+// deuxième ligne (« Agence · Lieu »), « Provisoire » est le contour du carré de la note ; plus aucune de ces trois
+// pastilles, ni « Ajoutée par toi ».
+const kept = computed(() => props.offer.status === "later");
+const agency = computed(() => !!props.offer.agency);
 const chips = computed<Chip[]>(() => {
   const o = props.offer;
   const out: Chip[] = [];
   // Pastille neutre, en tête (Kevin, 16.11).
   if (props.outside) out.push({ text: "Hors de tes filtres" });
-  // Section 35 du 16.11 (CandidaturesOrdinateurAgence, OffreAgence) : « Agence » en premier dans la rangée. Le doute
-  // « Employeur caché : annonce d'agence » qu'elle dit déjà ne donne plus, seul, la pastille « À vérifier ».
-  const agency = !!o.agency;
-  if (agency) out.push({ text: "Agence", tone: "agency", title: "Agence de placement : elle recrute pour un client dont le nom n’est pas donné." });
-  const doubts = agency ? o.doubts?.filter((d) => d.kind !== "hidden_employer") : o.doubts;
+  // Le doute « Employeur caché : annonce d'agence », que la ligne « Agence · Lieu » dit déjà, ne donne pas, seul, la
+  // pastille « À vérifier » (section 35 du 16.11).
+  const doubts = agency.value ? o.doubts?.filter((d) => d.kind !== "hidden_employer") : o.doubts;
   // Sans profil, « Profil à compléter » dit pourquoi l'offre n'est pas notée.
   // Une offre écartée pendant la visite reste à sa place avec cette pastille (K5, Kevin le 17.11).
   if (setAside.value || o.status === "ignored") out.push({ text: "Écartée" });
   // Ni « Pas encore notée » ni « Pas de note » en pastille : le carré « ? » le dit déjà (score sobre, Kevin le
   // 01.12 ; « Pas de note » retirée par Kevin le 03.12, doublon). Le carré garde son nom pour le lecteur d'écran.
-  // « Gardée » (décision de Kevin du 11 novembre : le libellé de l'état `later`, partout), en tête, avec le
-  // marque-page orange (planche CandidaturesOrdinateurB du 13.11).
-  if (o.status === "later") out.push({ text: "Gardée", tone: "kept" });
   // Doublon probable (décision de Kevin du 16.11) : même titre chez la même entreprise qu'une candidature envoyée
   // depuis une autre fiche. L'offre reste visible, la pastille neutre le dit ; c'est toi qui décides.
   if (o.applied_before) out.push({ text: `Déjà postulé ${sentDay(o.applied_before)}` });
@@ -82,7 +82,6 @@ const chips = computed<Chip[]>(() => {
   else if (o.expired_at && o.status !== "applied") out.push(props.checked === null ? { text: "Retirée", tone: "warn" } : { text: "Offre expirée", tone: "expired" });
   // Sans profil, aucune offre n'est notée : la puce le dit, au lieu d'un « Pas encore notée » sans fin.
   if (profileEmpty.value && unscored.value && !setAside.value && !noScore.value && !out.length) out.push({ text: "Profil à compléter", tone: "warn", title: "Ajoute ton dernier poste dans Profil pour que jobA1 note les offres." });
-  if (!o.description && !o.spontaneous && o.score !== null && o.score !== undefined) out.push({ text: "Provisoire", tone: "peach" });
   const rate = rateText(o.rate_min, o.rate_max);
   if (rate) out.push({ text: rate });
   const contract = known(o.employment_type);
@@ -90,7 +89,6 @@ const chips = computed<Chip[]>(() => {
   const remote = remoteText(o, phone.value);
   if (remote) out.push({ text: remote });
   if (o.spontaneous) out.push({ text: "Spontanée", tone: "blue" });
-  else if (o.added_by_you) out.push({ text: "Ajoutée par toi", tone: "blue" });
   if (props.showDate) out.push({ text: `Reçue ${dateInList(o.first_seen_at)}` });
   return out;
 });
@@ -128,6 +126,7 @@ watch([chips, phone], () => void fit());
     :title="displayTitle(offer.title, offer)"
     :company="offer.company ?? 'Entreprise non indiquée'"
     :location="offer.location"
+    :lead="agency ? 'Agence' : null"
     :logo="offer.has_logo ? `/api/offers/${offer.id}/logo` : null"
     :to="to"
     :selected="selected"
@@ -136,6 +135,23 @@ watch([chips, phone], () => void fit());
     data-test="offer"
     @select="$emit('select')"
   >
+    <template
+      v-if="kept"
+      #mark
+    >
+      <svg
+        class="list-card-signet"
+        width="11"
+        height="14"
+        viewBox="0 0 12 15"
+        role="img"
+        aria-label="Gardée"
+        data-test="offer-kept"
+      ><path
+        d="M1 1.5A1.5 1.5 0 0 1 2.5 0h7A1.5 1.5 0 0 1 11 1.5V15L6 11.5 1 15z"
+        fill="currentColor"
+      /></svg>
+    </template>
     <template #chips>
       <span
         v-for="chip in chips.slice(0, fits)"
@@ -143,31 +159,7 @@ watch([chips, phone], () => void fit());
         :class="chip.tone"
         :title="chip.title"
         data-test="offer-chip"
-      ><svg
-        v-if="chip.tone === 'kept'"
-        class="chip-mark"
-        width="9"
-        height="12"
-        viewBox="0 0 12 15"
-        aria-hidden="true"
-        focusable="false"
-      ><path
-        d="M1 1.5A1.5 1.5 0 0 1 2.5 0h7A1.5 1.5 0 0 1 11 1.5V15L6 11.5 1 15z"
-        fill="#F2853A"
-      /></svg><svg
-        v-if="chip.tone === 'agency'"
-        class="chip-mark"
-        :width="phone ? 12 : 14"
-        :height="phone ? 12 : 14"
-        :stroke-width="phone ? 2.6 : 2.4"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-        focusable="false"
-      ><path d="M7 7h11l-3-3M17 17H6l3 3" /></svg>{{ chip.text }}</span>
+      >{{ chip.text }}</span>
       <span
         v-if="fits < chips.length"
         class="more"
@@ -199,24 +191,29 @@ watch([chips, phone], () => void fit());
 .list-card-offer > .list-card-chips > :not(.warn, .expired) { background: var(--chip-soft); color: var(--text-lead); font-weight: var(--weight-semibold); }
 /* « Offre expirée » en mode sélection (§72q) : l'orange de la pastille de la fiche (décision du 18.11, orange partout). */
 .list-card-chips > .expired { background: var(--orange-soft); color: var(--orange-text); font-weight: var(--weight-bold); }
-.chip-mark { flex: none; }
-.list-card-offer > .list-card-chips > .agency .chip-mark { color: var(--agency-text); }
+/* Signet « Gardée » (Kevin, 9.12) : 11 × 14 px juste après le titre, icône de couleur --icon-peach (contraste mesuré
+   le 9.12 : 3,92:1 au plus bas, sur la carte choisie). */
+.list-card-signet { flex: none; color: var(--icon-peach); }
+/* « Provisoire » (Kevin, 9.12) : le carré de la note à contour de 2 px, sans fond, de la couleur du chiffre. */
+.list-card-offer .score-tile-wrap.provisional .score-tile { background: transparent; border: 2px solid var(--tile-fg); }
 /* Initiales : la tuile beige de ListCard (décision de Kevin du 4.12, remplace le texte gris du 1.12). Un vrai logo prend
    sa place, à la même taille, sans cadre ni fond (score sobre, point 4). */
 .list-card-offer .list-card-logo.image { background: none; }
 @media (min-width: 1024px) {
   .list-card-offer { --tile: 2.5rem; }
 }
-/* Téléphone (planche Candidatures du 01.12) : 20 px de marge, trait de 1 px #ECE9E1 (#38322B en sombre), coins de 20 px,
-   ombre très légère en clair ; le carré en haut à droite ; les pastilles sur toute la largeur dessous, à 8 px, 6 px
-   entre elles. */
+/* Téléphone (planche Candidatures du 01.12, reprise par Kevin le 10.12 avec les jetons) : 16 px de marge trait compris
+   (grille de 4), trait de 1 px #ECE9E1 (#38322B en sombre), coins de 20 px (carte de liste), ombre très légère en clair ;
+   tuile d'initiales compacte de 32 px (--logo-tile-compact) ; le carré en haut à droite ; les pastilles sur toute la
+   largeur dessous, à 8 px, 6 px entre elles. */
 @media (max-width: 820px) {
   .list-card.list-card-offer {
- --offer-19: 19px; --offer-18: 18px; --offer-2: 2px; --offer-3: 3px; --offer-r: 20px;
+ --offer-pad: 15px; --offer-pad-on: 14px; --offer-2: 2px; --offer-3: 3px; --offer-r: 20px; --offer-tile-r: 10px;
     grid-template-areas: "logo text end" "chips chips chips"; row-gap: var(--space-2); height: auto;
-    padding: var(--offer-19); border: 1px solid var(--list-card-line); border-radius: var(--offer-r); box-shadow: var(--list-card-shadow);
+    padding: var(--offer-pad); border: 1px solid var(--list-card-line); border-radius: var(--offer-r); box-shadow: var(--list-card-shadow);
   }
-  .list-card.list-card-offer[aria-current="true"] { padding: var(--offer-18); }
+  .list-card.list-card-offer[aria-current="true"] { padding: var(--offer-pad-on); }
+  .list-card-offer .list-card-logo { width: var(--logo-tile-compact); height: var(--logo-tile-compact); border-radius: var(--offer-tile-r); font-size: var(--font-caption); }
   .list-card-offer .list-card-text { align-self: center; gap: var(--offer-2); }
   .list-card-offer .list-card-end:has(.score-tile) { justify-self: end; align-items: flex-end; }
   .list-card-offer > .list-card-chips { margin-top: 0; }
