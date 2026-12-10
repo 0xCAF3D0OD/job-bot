@@ -4,7 +4,6 @@ Les décisions de Kevin prises mais pas encore appliquées dans le code, une lig
 
 - 2026-12-09 · Toutes les pages (performance) · Chaque page n'utilise que 13 à 14 % du CSS qu'elle charge (313 Ko de règles servent ailleurs, mesure de css-inutilise.mjs) : lot de performance après l'audit, sortir de style.css le CSS propre à chaque page, avec le poids de chaque page mesuré avant et après.
 - 2026-12-09 · Bilan › Résultats, téléphone et ordinateur · Refaire le téléphone d'après la planche, les blocs en plus de l'app sous « Le carnet » ; l'ordinateur suit l'onglet Résultats de BilanOrdinateur (ne pas demander de planche) (Q1).
-- 2026-12-09 · Fiche ORP, téléphone et ordinateur · Casse normale sur les deux formats, pas de capitales dans les titres de section (les noms d'entreprise suivent déjà la règle du 9.12, docs/regles-ecrans.md §1) (Q2).
 - 2026-12-09 · Mon profil · Refaire d'après les planches, les blocs de l'app gardés sous « Mon parcours » (Q3).
 - 2026-12-09 · Objectif du mois · Construire la feuille dessinée et garder la page « Objectif ORP et sites » (Q4).
 - 2026-12-09 · Réglages · Une seule page Réglages ; Connexions : Get'emAll seulement (ni Gmail ni Canva) ; la section « Extension du navigateur » reste sur cette page (Q6).

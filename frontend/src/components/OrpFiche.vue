@@ -167,8 +167,9 @@ async function declare(): Promise<void> {
           <h2 class="block-title">
             Déclarer dans Job-Room
           </h2>
-          <p class="block-help">
-            Recopie ces infos dans ton formulaire de recherches. Le bouton copie copie la valeur.
+          <!-- Planche OrpFiche (§72 du 18.11) : la consigne en pastille grise. -->
+          <p class="orp-fiche-hint">
+            Recopie chaque valeur dans ton formulaire
           </p>
           <a
             :href="JOB_ROOM"
@@ -188,12 +189,14 @@ async function declare(): Promise<void> {
           >
             La recherche
           </h2>
-          <CopyField
-            v-for="f in search"
-            :key="f.label"
-            v-bind="f"
-            :tick="wide ? 'Case à cocher dans Job-Room' : undefined"
-          />
+          <div class="orp-fiche-fields">
+            <CopyField
+              v-for="f in search"
+              :key="f.label"
+              v-bind="f"
+              :tick="wide ? 'Case à cocher dans Job-Room' : undefined"
+            />
+          </div>
         </section>
         <section
           :class="{ block: !wide }"
@@ -205,27 +208,29 @@ async function declare(): Promise<void> {
           >
             L’entreprise
           </h2>
-          <CopyField
-            v-for="f in company"
-            :key="f.label"
-            v-bind="f"
-            :tick="wide ? 'Case à cocher dans Job-Room' : undefined"
-          >
-            <!-- « Compléter » (Kevin, 14.11, DECISIONS.md) : le mécanisme de « Ajouter » de l’écran de fin (§8), la
-                 candidature envoyée à modifier, le curseur dans l’adresse. Jamais bloquant. -->
-            <template
-              v-if="wide && addressMissing && f.label === 'Rue et numéro' && !f.value"
-              #action
+          <div class="orp-fiche-fields">
+            <CopyField
+              v-for="f in company"
+              :key="f.label"
+              v-bind="f"
+              :tick="wide ? 'Case à cocher dans Job-Room' : undefined"
             >
-              <RouterLink
-                :to="{ path: '/candidatures/suivi', query: { candidature: String(row.application_id), modifier: 'adresse' } }"
-                class="orp-fiche-complete"
-                data-test="orp-fiche-complete"
+              <!-- « Compléter » (Kevin, 14.11, DECISIONS.md) : le mécanisme de « Ajouter » de l’écran de fin (§8), la
+                 candidature envoyée à modifier, le curseur dans l’adresse. Jamais bloquant. -->
+              <template
+                v-if="wide && addressMissing && f.label === 'Rue et numéro' && !f.value"
+                #action
               >
-                Compléter<span class="visually-hidden"> l’adresse de l’entreprise</span>
-              </RouterLink>
-            </template>
-          </CopyField>
+                <RouterLink
+                  :to="{ path: '/candidatures/suivi', query: { candidature: String(row.application_id), modifier: 'adresse' } }"
+                  class="orp-fiche-complete"
+                  data-test="orp-fiche-complete"
+                >
+                  Compléter<span class="visually-hidden"> l’adresse de l’entreprise</span>
+                </RouterLink>
+              </template>
+            </CopyField>
+          </div>
         </section>
       </template>
     </div>
@@ -294,6 +299,21 @@ async function declare(): Promise<void> {
 .side-panel-head:has(> .orp-fiche-job-room) .side-panel-close { margin-left: 0; }
 .orp-fiche-job-room { --fj-6: 6px; --fj-14: 14px; flex: none; display: inline-flex; align-items: center; gap: var(--fj-6); height: 40px; padding: 0 var(--fj-14); border: 1.5px solid var(--primary-graphic); border-radius: var(--radius-pill); font-size: var(--font-small); font-weight: var(--weight-bold); color: var(--primary-text); text-decoration: none; }
 .orp-fiche-job-room .icon { width: 16px; height: 16px; }
+/* Titres de section en casse normale, téléphone et ordinateur (Q2, 9.12 ; planche OrpFiche du 18.11) : 15/18, 700, encre. */
+.orp-fiche-content .block-cap { --fiche-15: 15px; --fiche-18: 18px; font-size: var(--fiche-15); line-height: var(--fiche-18); letter-spacing: normal; text-transform: none; color: var(--text); }
+/* Téléphone (planche OrpFiche du 18.11) : la consigne en pastille 13/18 600 sur --line-soft ; les valeurs dans une carte
+   bordée (16 px sur les côtés, lignes de 16 px en haut et en bas, trait --line-soft) ; boutons copier ronds de 44 px au
+   contour bleu. */
+.orp-fiche-hint { --fiche-13: 13px; display: inline-flex; margin: var(--space-2) 0 var(--space-1); padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--line-soft); color: var(--text-lead); font-size: var(--fiche-13); line-height: var(--fiche-18, 18px); font-weight: var(--weight-semibold); }
+.orp-fiche-content:not(.orp-fiche-wide) .orp-fiche-fields { padding: 0 var(--space-4); background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); }
+.orp-fiche-content:not(.orp-fiche-wide) .orp-fiche-fields .block-field { padding: var(--space-4) 0; }
+.orp-fiche-content:not(.orp-fiche-wide) .orp-fiche-fields .block-field:first-child { border-top: 0; }
+/* La pastille « case à cocher » sur la carte blanche : pleine, sans trait (planche du 18.11 ; le trait du 16.11 la
+   détachait du fond beige, qu'elle ne touche plus). En sombre, le fond de page. */
+.orp-fiche-content:not(.orp-fiche-wide) .block-tick { background: var(--surface-muted); box-shadow: none; color: var(--text-tertiary); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .orp-fiche-content:not(.orp-fiche-wide) .block-tick { background: var(--bg); } }
+:root[data-theme="dark"] .orp-fiche-content:not(.orp-fiche-wide) .block-tick { background: var(--bg); }
+.orp-fiche-content:not(.orp-fiche-wide) .copy-button { width: var(--target-min); height: var(--target-min); border-color: var(--action); background: var(--surface); color: var(--action); }
 /* Ordinateur (lot 18, §10.3) : dans le panneau latéral de 480 px, les blocs sur leur fond et la barre en bas. */
 .side-panel-body:has(> .orp-fiche-content) { display: flex; flex-direction: column; padding: 0; }
 .side-panel-body > .orp-fiche-content { flex: 1 0 auto; }
