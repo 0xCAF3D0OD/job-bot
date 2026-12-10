@@ -1,0 +1,193 @@
+"""Les règles de rédaction de la lettre (décision de Kevin du 10.12.2026, docs/regles-lettre.md) :
+les phrases réelles de la lettre Pictet, une par règle, et leur version correcte. Sans l'IA."""
+
+from jobbot.llm import claims, letter_rules
+from jobbot.llm.letter import parse_output, request_params
+from jobbot.llm.scoring import OfferData, ProfileChunkData
+
+TITLE = "DevOps Engineer"
+OFFER = (
+    "Pictet is looking for a DevOps Engineer (Ref. DOE/CRO/CK) to join its platform team. "
+    "You treat the platform as a product. 3 years of experience. "
+    "Swiss resident or willing to relocate."
+)
+NAGRA = ProfileChunkData(
+    3,
+    "experience",
+    "Nagra, stage DevOps",
+    "Pipeline de déploiement : temps réduit de 1-3 min à 2-5 secondes.",
+)
+
+
+def _letter(*paragraphs: str, subject: str = "Application: DevOps Engineer") -> dict[str, object]:
+    return {
+        "subject": subject,
+        "paragraphs": [{"text": p, "chunk_ids": [3]} for p in paragraphs],
+    }
+
+
+def _rules(letter: dict[str, object], offer: str = OFFER) -> set[str]:
+    issues = letter_rules.check(
+        letter, language="en", offer_title=TITLE, offer_text=offer, reference="DOE/CRO/CK"
+    )
+    return {i.rule for i in issues}
+
+
+GOOD_OPENING = (
+    "I am applying for the DevOps Engineer position (DOE/CRO/CK). Your aim of running the "
+    "platform as a product is what draws me to this team."
+)
+GOOD_CLOSING = "I live in Renens. I would welcome the chance to discuss this with you."
+
+
+def test_a_good_letter_passes() -> None:
+    letter = _letter(
+        GOOD_OPENING,
+        "I run alloremplacant.ch, a platform built with Docker and Terraform.",
+        GOOD_CLOSING,
+    )
+    assert _rules(letter) == set()
+
+
+def test_the_admission_paragraph_is_flagged_and_dropped() -> None:
+    admission = (
+        "My experience comes mainly from internships and my own production platform rather "
+        "than three years in a single role, and my English is at B2 level."
+    )
+    letter = _letter(GOOD_OPENING, admission + " " + GOOD_CLOSING)
+    issues = letter_rules.check(letter, language="en", offer_title=TITLE, offer_text=OFFER)
+    assert [i.rule for i in issues] == ["aveu"]
+    kept = letter_rules.enforce(letter, issues)
+    assert kept["paragraphs"][1]["text"] == GOOD_CLOSING
+    # En français et en allemand aussi.
+    fr = "Mon expérience vient surtout de stages, et mon anglais est de niveau B2."
+    de = "Ich habe noch keine drei Jahre Berufserfahrung."
+    assert "aveu" in _rules(_letter(GOOD_OPENING, fr))
+    assert "aveu" in _rules(_letter(GOOD_OPENING, de))
+
+
+def test_a_demonstrative_first_sentence_is_flagged() -> None:
+    letter = _letter(
+        "That product-oriented view of a platform is exactly the kind of work I have been doing."
+    )
+    assert {"demonstratif", "ouverture"} <= _rules(letter)
+    assert "demonstratif" in _rules(_letter("Cette vision produit de la plateforme me parle."))
+
+
+def test_the_first_sentence_says_the_position_and_reference() -> None:
+    no_reference = _letter("I am applying for the DevOps Engineer position at Pictet.")
+    assert _rules(no_reference) == {"reference"}
+    fr = letter_rules.check(
+        _letter("Je postule au poste de DevOps Engineer (DOE/CRO/CK)."),
+        language="fr",
+        offer_title=TITLE,
+        offer_text=OFFER,
+        reference="DOE/CRO/CK",
+    )
+    assert fr == []
+    # Le référent ouvre la phrase sans la casser.
+    referred = _letter(
+        "On the recommendation of Anne Muster, I am applying for the DevOps Engineer position "
+        "(DOE/CRO/CK)."
+    )
+    assert _rules(referred) == set()
+
+
+def test_the_reference_is_kept_only_when_the_offer_has_it() -> None:
+    assert letter_rules.verified_reference(" DOE/CRO/CK ", OFFER) == "DOE/CRO/CK"
+    assert letter_rules.verified_reference("DOE-2026-1", OFFER) is None
+    assert letter_rules.verified_reference(None, OFFER) is None
+
+
+def test_paragraphs_open_on_an_achievement_not_a_category() -> None:
+    category = "On infrastructure as code and containers, I run alloremplacant.ch."
+    assert "categorie" in _rules(_letter(GOOD_OPENING, category))
+    assert "categorie" in _rules(_letter(GOOD_OPENING, "En matière de conteneurs, j'ai…"))
+    assert "categorie" not in _rules(_letter(GOOD_OPENING, "I run alloremplacant.ch."))
+
+
+def test_logistics_only_at_the_end_and_only_when_asked() -> None:
+    opening = (
+        "I am applying for the DevOps Engineer position (DOE/CRO/CK). I am a Swiss national "
+        "living in Renens, and Geneva is well within that area."
+    )
+    letter = _letter(opening, "I run alloremplacant.ch.", GOOD_CLOSING)
+    issues = letter_rules.check(
+        letter, language="en", offer_title=TITLE, offer_text=OFFER, reference="DOE/CRO/CK"
+    )
+    assert [(i.rule, i.paragraph) for i in issues] == [("logistique", 1)]
+    kept = letter_rules.enforce(letter, issues)
+    assert kept["paragraphs"][0]["text"] == (
+        "I am applying for the DevOps Engineer position (DOE/CRO/CK)."
+    )
+    # Une annonce qui n'en parle pas : la mention de la fin est retirée aussi.
+    silent = "Pictet is looking for a DevOps Engineer (Ref. DOE/CRO/CK)."
+    assert "logistique" in _rules(_letter(GOOD_OPENING, GOOD_CLOSING), offer=silent)
+
+
+def test_no_seniority_label() -> None:
+    letter = _letter(
+        "I am applying for the DevOps Engineer position (DOE/CRO/CK), a junior DevOps role.",
+        subject="Application for a junior DevOps role",
+    )
+    issues = letter_rules.check(
+        letter, language="en", offer_title=TITLE, offer_text=OFFER, reference="DOE/CRO/CK"
+    )
+    assert [(i.rule, i.paragraph) for i in issues] == [("seniorite", 0), ("seniorite", 1)]
+    fixed = letter_rules.enforce(letter, issues)
+    assert fixed["subject"] == "Application for a DevOps role"
+    assert "junior" not in fixed["paragraphs"][0]["text"]
+    # Le titre exact de l'annonce se cite tel quel.
+    junior_title = letter_rules.check(
+        _letter("I am applying for the Junior DevOps Engineer position."),
+        language="en",
+        offer_title="Junior DevOps Engineer",
+        offer_text="Junior DevOps Engineer",
+    )
+    assert junior_title == []
+
+
+def test_density() -> None:
+    eight = (
+        "At Nagra I worked with Docker, Kubernetes, Helm, Terraform, Ansible, GitLab CI, "
+        "Prometheus and Grafana."
+    )
+    assert "technologies" in _rules(_letter(GOOD_OPENING, eight))
+    five = _letter(GOOD_OPENING, "a.", "b.", "c.", GOOD_CLOSING)
+    issues = letter_rules.check(five, language="en", offer_title=TITLE, offer_text=OFFER)
+    assert "paragraphes" in {i.rule for i in issues}
+    merged = letter_rules.enforce(five, issues)
+    assert len(merged["paragraphs"]) == 4
+    assert merged["paragraphs"][3]["text"] == "c. " + GOOD_CLOSING
+
+
+def test_metrics_are_frozen_strings() -> None:
+    """Le CV dit 1-3 min vers 2-5 secondes ; la lettre avait écrit « one to five minutes to
+    roughly five seconds ». Chaque nombre est dans le profil : seul le contrôle des métriques le
+    voit."""
+    bad = _letter(
+        "At Nagra, deployments went down from one to five minutes to roughly five seconds."
+    )
+    flags = claims.check(bad, [NAGRA])
+    assert len(flags) == 1
+    assert flags[0].reasons == ("chiffre « one to five minutes », « five seconds »",)
+    good = _letter("At Nagra, deployments went down from 1-3 min to 2-5 seconds.")
+    assert claims.check(good, [NAGRA]) == []
+    # Adoucie, une métrique exacte n'est plus celle du profil.
+    soft = _letter("At Nagra, deployments went from about 1-3 minutes to 2-5 seconds.")
+    assert claims.check(soft, [NAGRA])
+
+
+def test_the_writer_receives_the_frozen_metrics_and_the_reference() -> None:
+    offer = OfferData(1, TITLE, "Pictet", "Genève", None, None, OFFER, False)
+    params = request_params("m", "low", [NAGRA], offer, language="en")
+    content = params["messages"][0]["content"]
+    assert "<metriques>\n- 1-3 min\n- 2-5 secondes\n</metriques>" in content
+    raw = (
+        '{"language": "en", "subject": "Application", "salutation": "Dear Sir or Madam,",'
+        ' "closing": "Yours faithfully,", "refusal": null, "reference": "DOE/CRO/CK",'
+        ' "paragraphs": [{"text": "I am applying.", "chunk_ids": [3]}],'
+        ' "employer": {"address": null, "contact_name": null, "contact_phone": null}}'
+    )
+    assert parse_output(raw, [NAGRA], offer_text=OFFER).reference == "DOE/CRO/CK"
+    assert parse_output(raw, [NAGRA], offer_text="Autre annonce").reference is None

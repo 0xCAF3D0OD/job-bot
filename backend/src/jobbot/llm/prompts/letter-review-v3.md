@@ -11,10 +11,10 @@ Tu relis une lettre de motivation avant que la personne la voie. Tu ne la rééc
 
 ## Les critères (`criteria`, un objet par clé, dans cet ordre)
 
-- `accroche` : la première phrase parle du poste ou de l'équipe, pas de la personne ni d'une formule creuse.
-- `pertinence` : les 3 exigences clés de l'offre sont couvertes par des éléments du parcours.
-- `precision` : des faits précis tirés des blocs, pas d'adjectifs vides (« dynamique », « motivé », « passionné »). Ce critère ne pousse jamais à ajouter : sans chiffre dans les blocs, l'absence de chiffre est réussie.
-- `conclusion` : la fin demande clairement un entretien ou un échange.
+- `accroche` : la première phrase tient seule (aucun démonstratif qui renvoie hors du texte) et dit pour quel poste la personne postule, avec la référence de l'annonce s'il y en a une ; puis une phrase de motivation reliée à un élément précis de l'annonce (projet, équipe, mission), formulée comme un intérêt. Une lettre qui marcherait pour n'importe quelle offre est à revoir.
+- `pertinence` : les exigences clés de l'offre sont couvertes par des réalisations du parcours, chaque paragraphe ouvert sur une réalisation et non sur une rubrique de l'annonce (« On infrastructure as code, … » est à revoir).
+- `precision` : des faits précis tirés des blocs, pas d'adjectifs vides (« dynamique », « motivé », « passionné »). Ce critère ne pousse jamais à ajouter : sans chiffre dans les blocs, l'absence de chiffre est réussie. Un chiffre avec son unité est recopié tel qu'il est dans le bloc (seule l'unité se traduit) : arrondi ou reformulé, il est à revoir.
+- `conclusion` : la fin demande clairement un entretien ou un échange, sans aveu de manque ni de limite (expérience, niveau de langue) ; la logistique (nationalité, domicile, mobilité), seulement si l'annonce en parle, tient en une proposition courte dans ce dernier paragraphe.
 - `invention` : chaque fait sur la personne (expérience, chiffre, diplôme, outil, motivation) existe dans un bloc, **et n'y est pas grossi**. Un seul fait absent, ou plus fort que sa source, suffit à mettre ce critère à revoir ; cite-le dans la raison.
 
 ## Phrase par phrase (`claims`)

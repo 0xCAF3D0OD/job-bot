@@ -12,6 +12,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, ValidationError
 
+from jobbot.llm import letter_rules
 from jobbot.llm.scoring import (
     InvalidScore,
     OfferData,
@@ -22,8 +23,13 @@ from jobbot.llm.scoring import (
 
 # v3 (30.10.2026) : ne jamais grossir un fait présent (statut, public, client, échelle, rôle), et
 # les affirmations marquées « Pas vrai » données comme interdites.
-PROMPT_VERSION = "letter-v3"
-INSTRUCTIONS = resources.files("jobbot.llm").joinpath("prompts/letter-v3.md").read_text("utf-8")
+# v4 (10.12.2026, critique de la lettre Pictet) : jamais d'aveu de manque, phrase 1 « I am applying
+# for [titre] ([référence]) », paragraphes ouverts sur une réalisation, logistique en fin de lettre
+# et seulement si l'annonce en parle, jamais « junior », une phrase de motivation liée à l'annonce,
+# métriques recopiées telles quelles, 4 paragraphes et 3 technologies par phrase au plus
+# (docs/regles-lettre.md, contrôles dans llm/letter_rules.py).
+PROMPT_VERSION = "letter-v4"
+INSTRUCTIONS = resources.files("jobbot.llm").joinpath("prompts/letter-v4.md").read_text("utf-8")
 MAX_TOKENS = 16_000
 Language = Literal["fr", "en", "de"]
 
@@ -48,6 +54,9 @@ class LetterOutput(BaseModel):
     paragraphs: list[Paragraph] = Field(min_length=1, max_length=6)
     closing: str | None = Field(default=None, max_length=300)
     employer: Employer = Field(default_factory=Employer)
+    # La référence de l'annonce (« DOE/CRO/CK »), recopiée par l'IA ; gardée seulement si l'annonce
+    # la contient mot pour mot (`parse_output`).
+    reference: str | None = Field(default=None, max_length=200)
     # Une consigne qui touche une partie que l'IA ne peut pas changer (coordonnées, date,
     # destinataire, signature) : une ligne qui le dit, et aucune version n'est créée.
     refusal: str | None = Field(default=None, max_length=200)
@@ -62,6 +71,7 @@ OUTPUT_SCHEMA: dict[str, Any] = {
         "salutation": {"type": "string"},
         "closing": {"type": "string"},
         "refusal": _NULLABLE,
+        "reference": _NULLABLE,
         "paragraphs": {
             "type": "array",
             "items": {
@@ -93,6 +103,7 @@ OUTPUT_SCHEMA: dict[str, Any] = {
         "closing",
         "employer",
         "refusal",
+        "reference",
     ],
     "additionalProperties": False,
 }
@@ -141,6 +152,10 @@ def request_params(
 ) -> dict[str, Any]:
     parts = [offer_message(offer), "\n\n", assessment_text(assessment)]
     parts.append(f"<langue>{language or 'auto'}</langue>")
+    frozen = letter_rules.frozen_metrics([f"{c.title}\n{c.content}" for c in chunks])
+    if frozen:
+        lines = "\n".join(f"- {metric}" for metric in frozen)
+        parts.append(f"\n\n<metriques>\n{lines}\n</metriques>")
     if forbidden:
         lines = "\n".join(f"- {claim}" for claim in forbidden)
         parts.append(f"\n\n<interdits>\n{lines}\n</interdits>")
@@ -180,8 +195,11 @@ def _clean(value: str | None) -> str | None:
     return value.strip() or None
 
 
-def parse_output(text: str, chunks: list[ProfileChunkData]) -> LetterOutput:
-    """Valide la réponse ; les identifiants de blocs inconnus sont retirés."""
+def parse_output(
+    text: str, chunks: list[ProfileChunkData], *, offer_text: str | None = None
+) -> LetterOutput:
+    """Valide la réponse ; les identifiants de blocs inconnus sont retirés, et la référence de
+    l'annonce aussi quand l'annonce (`offer_text`) ne la contient pas."""
     try:
         output = LetterOutput.model_validate(json.loads(text))
     except (json.JSONDecodeError, ValidationError) as exc:
@@ -215,4 +233,5 @@ def parse_output(text: str, chunks: list[ProfileChunkData]) -> LetterOutput:
         closing=closing or None,
         employer=employer,
         refusal=(output.refusal or "").strip() or None,
+        reference=letter_rules.verified_reference(output.reference, offer_text or ""),
     )

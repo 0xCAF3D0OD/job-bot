@@ -9,6 +9,10 @@ plus forte que son bloc (en production, utilisateurs, chiffre, institution, rôl
 `claims`, avec la citation du bloc et la phrase réécrite au niveau de la source, ou rien (la phrase
 est alors retirée). Le contrôle sans l'IA (llm/claims.py) lui signale les phrases suspectes, et les
 affirmations marquées « Pas vrai » lui sont données comme interdites.
+
+v3 (décision de Kevin du 10.12.2026) : « Règles » compte aussi les règles de rédaction vérifiées
+par le code (llm/letter_rules.py : aveu de manque, phrase 1, catégorie, logistique, « junior »,
+densité) ; la correction automatique reçoit chacune d'elles.
 """
 
 import json
@@ -19,6 +23,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, ValidationError
 
 from jobbot.llm import claims as claims_check
+from jobbot.llm import letter_rules
 from jobbot.llm.letter import no_dash
 from jobbot.llm.scoring import (
     InvalidScore,
@@ -28,9 +33,9 @@ from jobbot.llm.scoring import (
     profile_block,
 )
 
-PROMPT_VERSION = "letter-review-v2"
+PROMPT_VERSION = "letter-review-v3"
 INSTRUCTIONS = (
-    resources.files("jobbot.llm").joinpath("prompts/letter-review-v2.md").read_text("utf-8")
+    resources.files("jobbot.llm").joinpath("prompts/letter-review-v3.md").read_text("utf-8")
 )
 MAX_TOKENS = 4_000
 
@@ -139,6 +144,8 @@ class Review:
     criteria: list[Criterion]
     claims: list[Claim]
     corrected: bool = False
+    # L'avis de l'IA sur la langue et la consigne, seul (« Règles » le combine avec le code).
+    consigne: tuple[bool, str] = (True, "")
 
     @property
     def passed(self) -> int:
@@ -169,9 +176,12 @@ def page_check(fits: bool, overflow_lines: int) -> tuple[bool, str]:
 
 
 def deterministic(
-    letter: dict[str, Any], page: tuple[bool, str] | None = None
+    letter: dict[str, Any],
+    page: tuple[bool, str] | None = None,
+    issues: list[letter_rules.Issue] | None = None,
 ) -> dict[str, tuple[bool, str]]:
-    """Ce que le code vérifie seul : la longueur (le PDF mesuré, sinon les mots) et le tiret."""
+    """Ce que le code vérifie seul : la longueur (le PDF mesuré, sinon les mots), le tiret et les
+    règles de rédaction (`issues`, llm/letter_rules.py)."""
     words = sum(len(t.split()) for t in _texts(letter))
     length = page or (
         (True, f"{words} mots : tient sur une page.")
@@ -189,9 +199,26 @@ def deterministic(
     # Sans formule enregistrée, la lettre prend celle de sa langue (letters/document.py).
     if "—" in whole:
         rules = (False, "Un tiret cadratin reste : remplace-le par une virgule.")
+    elif issues:
+        rules = (False, _short(issues[0].text()))
     else:
         rules = (True, "Sans tiret cadratin.")
     return {"longueur": length, "regles": rules}
+
+
+def _short(text: str, limit: int = 200) -> str:
+    return text if len(text) <= limit else text[: limit - 2].rstrip() + " …"
+
+
+def rules_criterion(
+    letter: dict[str, Any], issues: list[letter_rules.Issue], consigne: tuple[bool, str]
+) -> tuple[bool, str]:
+    """« Règles » recalculé sur la lettre finale : le tiret et les règles du code ; si les deux
+    passent, l'avis de l'IA sur la langue et la consigne (`consigne`) fait foi."""
+    code_ok, code_reason = deterministic(letter, (True, ""), issues)["regles"]
+    if not code_ok:
+        return False, code_reason
+    return consigne if not consigne[0] else (True, consigne[1] or code_reason)
 
 
 def _letter_text(letter: dict[str, Any]) -> str:
@@ -251,6 +278,7 @@ def parse_review(
     corrected: bool = False,
     flags: list[claims_check.Flag] | None = None,
     page: tuple[bool, str] | None = None,
+    issues: list[letter_rules.Issue] | None = None,
 ) -> Review:
     """Les avis de l'IA, complétés par les vérifications du code, dans l'ordre de l'affichage.
     Une phrase signalée par le contrôle sans l'IA met « Aucune invention » à revoir, même si l'IA
@@ -262,7 +290,7 @@ def parse_review(
     seen = {c.key: c for c in ai.criteria}
     if set(AI_KEYS) - set(seen):
         raise InvalidScore("relecture incomplète")
-    checks = deterministic(letter, page)
+    checks = deterministic(letter, page, issues)
     criteria: list[Criterion] = []
     for key, label in LABELS.items():
         if key == "longueur":
@@ -285,12 +313,15 @@ def parse_review(
         for c in ai.claims
         if 1 <= c.paragraph <= count
     ]
-    return Review(criteria, stronger, corrected)
+    consigne = (seen["consigne"].ok, seen["consigne"].reason.strip())
+    return Review(criteria, stronger, corrected, consigne)
 
 
-def correction_instruction(review: Review) -> str:
-    """La consigne de l'unique correction automatique : ce qui est à revoir, et rien d'autre."""
+def correction_instruction(review: Review, issues: list[letter_rules.Issue] | None = None) -> str:
+    """La consigne de l'unique correction automatique : ce qui est à revoir, et rien d'autre.
+    Chaque règle de rédaction non suivie (`issues`) y figure avec sa phrase."""
     lines = [f"- {c.label} : {c.reason}" for c in review.criteria if not c.ok]
+    lines += letter_rules.correction_lines(issues or [])
     return (
         "Corrige la lettre selon cette relecture, sans rien changer d'autre :\n"
         + "\n".join(lines)
