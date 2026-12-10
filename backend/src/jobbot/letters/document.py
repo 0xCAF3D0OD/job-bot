@@ -41,6 +41,9 @@ CLOSING = {
 SUBJECT_PREFIX = {"fr": "Objet : ", "en": "Subject: ", "de": ""}
 ENCLOSURE = {"fr": "Annexe : curriculum vitae", "en": "Enclosure: CV", "de": "Beilage: Lebenslauf"}
 ATTENTION = {"fr": "À l'attention de ", "en": "For the attention of ", "de": "z. H. "}
+# Destinataire sans adresse connue (décision de Kevin du 10.12.2026) : le service, puis le lieu
+# de l'offre tel qu'il est enregistré ; sans lieu, la ligne est omise (jamais de ville déduite).
+DEPARTMENT = {"fr": "Ressources humaines", "en": "Human Resources", "de": "Personalabteilung"}
 
 
 @dataclass(frozen=True)
@@ -72,6 +75,8 @@ class Recipient:
     company: str | None
     address: str | None = None
     contact_name: str | None = None
+    # Le champ « lieu » de l'offre, pour le destinataire sans adresse connue.
+    place: str | None = None
 
 
 @dataclass
@@ -147,6 +152,11 @@ def assemble(
             for part in recipient.address.replace(",", "\n").splitlines()
             if part.strip()
         ]
+    elif recipient.company:
+        if not recipient.contact_name:
+            lines.append(DEPARTMENT[language])
+        if recipient.place and recipient.place.strip():
+            lines.append(recipient.place.strip())
     return LetterDocument(
         language=language,
         sender=sender,

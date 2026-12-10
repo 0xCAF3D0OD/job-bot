@@ -1,20 +1,41 @@
 # Règles de la lettre de motivation
 
-Ce que le générateur de lettres doit respecter, en français, en anglais et en allemand. Le prompt est [letter-v4.md](../backend/src/jobbot/llm/prompts/letter-v4.md), la relecture [letter-review-v3.md](../backend/src/jobbot/llm/prompts/letter-review-v3.md) ; ce qu'un code peut vérifier l'est sans l'IA dans [letter_rules.py](../backend/src/jobbot/llm/letter_rules.py) et [claims.py](../backend/src/jobbot/llm/claims.py), à chaque relecture : une phrase qui enfreint une règle part à la correction automatique, puis ce qui reste est retiré ou laisse « Règles » à revoir. Décision de Kevin du 10.12.2026 (critique de la lettre Pictet).
+Ce que le générateur de lettres respecte, en français, en anglais et en allemand. Décision de Kevin du 10.12.2026, après la critique de la lettre Pictet (DevOps) : chaque critique est devenue une règle. Le prompt est [letter-v4.md](../backend/src/jobbot/llm/prompts/letter-v4.md), la relecture [letter-review-v3.md](../backend/src/jobbot/llm/prompts/letter-review-v3.md). Ce qu'un code peut vérifier l'est sans l'IA à chaque relecture, dans [letter_rules.py](../backend/src/jobbot/llm/letter_rules.py) et [claims.py](../backend/src/jobbot/llm/claims.py) : une phrase en faute part à la correction automatique, puis le code règle ce qui reste.
 
-## Contenu
+Les contre-exemples sont les phrases réelles de la lettre Pictet. Les tests ([test_letter_rules.py](../backend/tests/test_letter_rules.py)) vérifient que chacune est refusée.
 
-1. Jamais de paragraphe ni de phrase d'écarts ou de limites (expérience, niveau de langue) : la comparaison profil / annonce sert à choisir quoi mettre en avant, pas à l'écrire. Contrôle : la phrase est retirée.
-2. La première phrase tient seule : aucun démonstratif (That, This, Such, Cette, Ce, Dies…) qui renvoie hors du texte. Contrôle : « Règles » à revoir.
-3. Phrase 1 : « I am applying for the [titre] position ([référence]) », « Je postule au poste de [titre] ([référence]) », « Hiermit bewerbe ich mich um die Stelle als [titre] ([référence]) ». La référence est relevée par l'IA et gardée seulement si l'annonce la contient mot pour mot. Un référent, s'il est donné dans la consigne ou un bloc, ouvre la phrase (« On the recommendation of … »). Candidature spontanée : « Je vous adresse ma candidature spontanée pour un poste de … ».
-4. Chaque paragraphe s'ouvre sur une réalisation, jamais sur une rubrique de l'annonce (« On infrastructure as code, … », « En matière de … »). Contrôle : « Règles » à revoir.
-5. Logistique (nationalité, domicile, permis, mobilité) : seulement si l'annonce en parle, une proposition courte dans le dernier paragraphe. Contrôle : ailleurs ou non demandée, la phrase est retirée.
-6. Jamais d'auto-étiquette de séniorité (junior, débutant, entry-level, Einsteiger), objet compris ; le titre exact de l'annonce se cite tel quel. Contrôle : le mot est retiré.
-7. Une phrase de motivation reliée à un élément précis de l'annonce, formulée comme un intérêt. Contrôle : critère « Accroche » de la relecture par l'IA.
-8. Les métriques (un nombre ou un intervalle suivi d'une unité : « 1-3 min », « 2-5 secondes », « 99,9 % ») sont des chaînes figées du profil, données à la rédaction dans `<metriques>` et recopiées telles quelles : mêmes nombres, seule l'unité se traduit, jamais arrondies ni adoucies (« roughly », « environ »). Contrôle : « Aucune invention » à revoir, puis la phrase est retirée.
-9. 4 paragraphes au plus (au-delà, les derniers sont regroupés avec le quatrième) et 3 noms de technologies au plus par phrase (« Règles » à revoir).
+## Contraintes dures
 
-## Ce qui ne change pas
+Une lettre affichée ne les enfreint jamais. Si la correction n'a pas suffi, le code retire la phrase ou le mot ; sinon « Règles » reste à revoir.
 
-- La lettre tient sur une page A4, mesurée sur le PDF réel ([fit.py](../backend/src/jobbot/letters/fit.py)).
-- Uniquement des faits des blocs du profil, jamais grossis ; jamais de tiret cadratin.
+1. **Aucun paragraphe ni phrase d'écarts ou de limites** (expérience, niveau de langue). La comparaison profil / annonce sert à choisir quoi mettre en avant, pas à l'écrire ; les écarts se traitent à l'oral. Code : la phrase est retirée.
+   Contre-exemple : « My experience comes mainly from internships and my own production platform rather than three years in a single role, and my English is at B2 level. »
+2. **Première phrase autonome**, sans démonstratif (That, This, Such, Cette, Ce, Dies…) qui renvoie hors du texte. Code : « Règles » à revoir.
+   Contre-exemple : « That product-oriented view of a platform is exactly the kind of work I have been doing. »
+3. **Phrase 1 dit le poste et la référence** : « I am applying for the [titre] position ([référence]) », « Je postule au poste de [titre] ([référence]) », « Hiermit bewerbe ich mich um die Stelle als [titre] ([référence]) ». La référence est relevée par l'IA et gardée seulement si l'annonce la contient mot pour mot. Un référent donné dans la consigne ou un bloc ouvre la phrase, son nom écrit tel quel, jamais reformaté ; une recommandation sans nom complet devient « referred by a member of your team », sans deviner. Code : « Règles » à revoir.
+   Contre-exemple : la lettre ne disait jamais pour quel poste elle était écrite ; la référence DOE/CRO/CK n'était que dans l'objet.
+4. **Jamais d'auto-étiquette de séniorité** (junior, débutant, entry-level, Einsteiger), objet compris. Le titre exact de l'annonce se cite tel quel. Code : le mot est retiré.
+   Contre-exemple : « … looking for a junior DevOps or platform engineering role … »
+5. **Métriques immuables** : un nombre ou un intervalle suivi d'une unité (« 1-3 min », « 2-5 secondes ») est une chaîne figée du profil, donnée à la rédaction dans `<metriques>`. Les nombres ne changent jamais, ni arrondis ni adoucis (« roughly », « environ ») ; l'unité, le connecteur d'intervalle et le séparateur décimal suivent la langue de la lettre (« 1-3 min » → « 1 à 3 min », « 99,9 % » → « 99.9% »). Code : « Aucune invention » à revoir, puis la phrase est retirée.
+   Contre-exemple : « down from one to five minutes to roughly five seconds », quand le CV dit 1-3 min vers 2-5 secondes.
+6. **Logistique** (nationalité, domicile, permis, mobilité) : seulement si l'annonce en parle, en une proposition courte dans le dernier paragraphe, sans répondre à une objection que personne n'a faite. Code : ailleurs ou non demandée, la phrase est retirée.
+   Contre-exemple, en première phrase : « I am a Swiss national living in Renens and looking for a junior DevOps or platform engineering role in French-speaking Switzerland, and Geneva is well within that area. »
+7. **4 paragraphes au plus**. Code : au-delà, les derniers sont regroupés avec le quatrième.
+8. Inchangées : uniquement des faits des blocs du profil, jamais grossis ; une page A4 mesurée sur le PDF réel ([fit.py](../backend/src/jobbot/letters/fit.py)) ; jamais de tiret cadratin.
+
+## Préférences de style
+
+Elles font une meilleure lettre ; une lettre qui les manque est « à revoir » dans la relecture et part à la correction, mais rien n'est retiré.
+
+9. **Ouvrir chaque paragraphe sur une réalisation**, pas sur une rubrique de l'annonce : « I run alloremplacant.ch, a platform in production… » plutôt que la case cochée. Code : « Règles » à revoir.
+   Contre-exemples : « On infrastructure as code and containers, I run… », « On programming and platform automation, my DevOps internship… »
+10. **Une phrase de motivation reliée à un élément précis de l'annonce** (projet, équipe, mission), formulée comme un intérêt et non comme une affirmation sur soi. Contrôle : critère « Accroche » de la relecture par l'IA.
+    Contre-exemple : rien ne disait pourquoi Pictet ni pourquoi cette équipe ; la lettre marchait pour n'importe quelle offre DevOps.
+11. **Densité narrative** : 3 noms de technologies au plus dans une phrase narrative. Une énumération assumée, après un deux-points ou entre parenthèses, n'a pas de limite (« une pile AWS cohérente : Lambda, API Gateway, S3, CloudFront »). Code : « Règles » à revoir.
+    Contre-exemple : la phrase du bloc Nagra qui enchaînait huit technologies.
+
+## Mise en page (PDF produit par jobA1)
+
+12. Le nom n'apparaît qu'une fois en tête : dans les modèles Moderne, Bandeau et Classique, le bloc expéditeur ne le répète pas (l'écran de Préparer suit dans une PR à part).
+13. Destinataire sans adresse connue : le nom de l'entreprise, « Ressources humaines » (« Human Resources », « Personalabteilung ») sauf si une personne de contact est connue, puis le champ lieu de l'offre tel qu'il est enregistré. Sans lieu, la ligne est omise : jamais de ville déduite.
+   Contre-exemple : « Pictet » seul en haut à droite.

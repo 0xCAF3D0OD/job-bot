@@ -350,7 +350,8 @@ def test_assemble_languages() -> None:
     )
     assert letter.place_date == "Renens, 5. Oktober 2026"
     assert letter.closing == "Freundliche Grüsse" and letter.subject_line == "Bewerbung"
-    assert letter.recipient == ["Beta AG"]
+    # Sans adresse ni lieu : le service seul (décision de Kevin du 10.12.2026).
+    assert letter.recipient == ["Beta AG", "Personalabteilung"]
 
 
 async def test_get_offer(api: AsyncClient, rt: Runtime) -> None:
