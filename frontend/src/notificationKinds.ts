@@ -18,7 +18,8 @@ const KINDS: Record<string, Kind> = {
   orp_meeting: { action: "Préparer", icon: "calendar" },
   interview: { action: "Préparer", icon: "calendar" },
   training_funding: { action: "Voir la formation", icon: "book" },
-  rhythm_week: { action: null, icon: "trend" },
+  // La courbe montante (planche Notifications du 16.11), la même que le Bilan de la barre du bas.
+  rhythm_week: { action: null, icon: "growth" },
   budget: { action: "Voir le budget", icon: "alert-circle", late: true },
   collect_failed: { action: "Voir", icon: "alert-circle", late: true },
   gmail_filter: { action: "Voir", icon: "alert-circle", late: true },

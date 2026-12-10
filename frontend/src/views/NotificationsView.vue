@@ -4,7 +4,6 @@ import { computed, onMounted, ref } from "vue";
 import type { InboxItem } from "../api/client";
 import AppIcon from "../components/AppIcon.vue";
 import FaceTransform from "../components/FaceTransform.vue";
-import MoodAnimation from "../components/MoodAnimation.vue";
 import NotificationCard from "../components/NotificationCard.vue";
 import NotificationRow from "../components/NotificationRow.vue";
 import { useInbox } from "../composables/useInbox";
@@ -78,7 +77,9 @@ onMounted(() => void refresh());
             {{ option.label }}
           </button>
         </div>
+        <!-- « Tout est lu » (planche NotificationsOrdinateurVide) : pas de bouton quand la liste affichée est vide. -->
         <button
+          v-if="shown.length"
           type="button"
           class="notifications-read-all"
           :disabled="!unread"
@@ -193,20 +194,20 @@ onMounted(() => void refresh());
         role="status"
         data-test="notifications-empty"
       >
-        <!-- « Tout est lu » : sur téléphone, le Sourire de 140 px et son ombre (corrections du 13.11 au soir, §7 ;
-             liseré clair en sombre) ; sur ordinateur, la cloche sonne dans l’arche, une fois (maquette Animations,
-             NotificationsOrdinateur ne dessine pas cet état). Un seul des trois par écran. -->
+        <!-- « Tout est lu » : le Sourire et son ombre (liseré clair en sombre), 140 px sur téléphone (corrections du
+             13.11 au soir, §7), 200 px sur ordinateur (planche NotificationsOrdinateurVide du 16.11). Un seul des trois
+             personnages par écran. -->
         <div
-          v-if="inbox.items.length && !wide"
+          v-if="inbox.items.length"
           class="notifications-perso"
           data-test="notifications-perso"
         >
           <img
             class="notifications-sourire"
-            src="/illustrations/sourire-pouce-140.webp"
-            srcset="/illustrations/sourire-pouce-140.webp 1x, /illustrations/sourire-pouce-280.webp 2x"
-            width="148"
-            height="140"
+            :src="wide ? '/illustrations/sourire-pouce-280.webp' : '/illustrations/sourire-pouce-140.webp'"
+            :srcset="wide ? undefined : '/illustrations/sourire-pouce-140.webp 1x, /illustrations/sourire-pouce-280.webp 2x'"
+            :width="wide ? 211 : 148"
+            :height="wide ? 200 : 140"
             alt=""
             aria-hidden="true"
             decoding="async"
@@ -217,10 +218,6 @@ onMounted(() => void refresh());
             aria-hidden="true"
           />
         </div>
-        <MoodAnimation
-          v-else-if="inbox.items.length"
-          kind="cloche"
-        />
         <FaceTransform
           v-else
           kind="alerts"
@@ -229,7 +226,17 @@ onMounted(() => void refresh());
         <h2 class="face-state-title">
           {{ inbox.items.length ? "Tout est lu" : "Aucune notification pour l’instant" }}
         </h2>
-        <p class="face-state-line">
+        <!-- Ordinateur, liste lue : la pastille à cloche de la planche ; sinon la phrase. -->
+        <p
+          v-if="wide && inbox.items.length"
+          class="notifications-empty-chip"
+        >
+          <AppIcon name="bell" />Offres et rappels ORP arrivent ici
+        </p>
+        <p
+          v-else
+          class="face-state-line"
+        >
           Les nouvelles offres et les rappels ORP arriveront ici.
         </p>
         <button
@@ -274,6 +281,16 @@ onMounted(() => void refresh());
 :root:not([data-theme="light"]) .notifications-perso { --perso-shadow: rgb(0 0 0 / 35%); }
 }
 :root[data-theme="dark"] .notifications-perso { --perso-shadow: rgb(0 0 0 / 35%); }
+/* Ordinateur (planches NotificationsOrdinateur et NotificationsOrdinateurVide du 16.11) : fond de page --bg ; « Tout est
+   lu » centré, Sourire de 200 px sans ombre, titre 28/34 800, pastille à cloche, bouton pilule de 52 px. */
+.band.page-blocks-wide:has(> .notifications-wide) { background: var(--bg); }
+.notifications-wide .notifications-empty { --notif-empty-title: 28px; --notif-empty-chip-pad: 6px; --notif-empty-gap: 28px; --notif-empty-bottom: 72px; --notif-empty-h: calc(100dvh - 260px); min-height: var(--notif-empty-h); box-sizing: border-box; align-content: center; gap: 0; padding: 0 0 var(--notif-empty-bottom); }
+.notifications-wide .notifications-perso-shadow { display: none; }
+.notifications-wide .notifications-sourire { height: var(--notif-empty-perso, 200px); }
+.notifications-wide .notifications-empty .face-state-title { margin-top: var(--space-6); font-size: var(--notif-empty-title); line-height: calc(var(--notif-empty-title) + var(--notif-empty-chip-pad)); font-weight: var(--weight-heavy); }
+.notifications-empty-chip { display: inline-flex; align-items: center; gap: var(--notif-empty-chip-pad); margin: var(--space-3) 0 0; padding: var(--notif-empty-chip-pad) var(--space-3); border-radius: var(--radius-pill); background: var(--primary-soft); color: var(--primary-text); font-size: var(--font-small); line-height: var(--space-5); font-weight: var(--weight-semibold); }
+.notifications-empty-chip .icon { width: var(--space-4); height: var(--space-4); }
+.notifications-wide .notifications-empty [data-test=show-all] { min-height: var(--btn-secondary); margin-top: var(--notif-empty-gap); padding: 0 var(--space-6); border: 1.5px solid var(--action); border-radius: var(--radius-pill); background: var(--surface); color: var(--primary-text); font-size: var(--font-body); font-weight: var(--weight-bold); }
 @media (max-width: 820px) {
 .notifications-page:not(.notifications-wide) { gap: var(--space-3); }
 .notifications-page:not(.notifications-wide) .notifications-empty { --notif-empty-h: calc(100dvh - 168px); min-height: var(--notif-empty-h); box-sizing: border-box; align-content: center; padding: var(--space-6); }
