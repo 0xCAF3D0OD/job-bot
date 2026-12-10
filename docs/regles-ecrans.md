@@ -76,6 +76,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Feuille « Actions sur une offre » : les 3 lignes en plus de la planche restent ; « Remettre dans Nouvelles » seulement pour une offre gardée ou écartée (17.11).
 - Filtres Contrat et Distance : Contrat d'abord, Distance depuis le NPA (numéros postaux GeoNames, CC BY 4.0), « Toutes » par défaut et après « Tout effacer » (18.11).
 - Libellés des filtres : « Note minimale » 50 / 75 / 85 et +, « Type de note » Définitives / Provisoires, « Taux d'activité » ; seuils de « M'avertir dès » 85 / 75 / 50 (16.11, 17.11).
+- Cartes de la liste : « Gardée » = signet 11 × 14 px en `--icon-peach` juste après le titre ; « Agence » remplace l'entreprise dans la ligne « Agence · Lieu » ; « Provisoire » = carré de la note à contour de 2 px sans fond, de la couleur du chiffre, lu « …, provisoire » ; ni pastille pour ces trois états ni « Ajoutée par toi » ; téléphone : rayon 20, 16 px de marge trait compris, tuile d'initiales `--logo-tile-compact` (32 px) (9.12, 10.12).
 
 ## 4. Fiche d'une offre
 

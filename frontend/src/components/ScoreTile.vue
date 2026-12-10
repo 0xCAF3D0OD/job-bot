@@ -30,14 +30,14 @@ const tone = computed<TileTone | null>(() => (value.value === null ? null : tile
 const label = computed(() =>
   value.value === null
     ? (props.unratedLabel ?? "Pas encore notée")
-    : `Note : ${value.value} sur 100${props.provisional ? ", note provisoire" : ""}${props.stale ? ", calculée avec un ancien profil" : ""}`,
+    : `Note : ${value.value} sur 100${props.provisional ? ", provisoire" : ""}${props.stale ? ", calculée avec un ancien profil" : ""}`,
 );
 const title = computed(() => (value.value === null ? (props.pending ?? label.value) : label.value));
 </script>
 
 <template>
   <span
-    :class="['score-tile-wrap', { stale }]"
+    :class="['score-tile-wrap', { stale, provisional: provisional && value !== null }]"
     role="img"
     :aria-label="label"
     :title="title"

@@ -533,9 +533,11 @@ describe("OffersView", () => {
       ]),
     );
     const wrapper = await mountAt("/offres?offre=11");
-    const chips = wrapper.get("[data-offer-row='11']").findAll("[data-test=offer-chip]");
-    expect(chips[0]?.text()).toBe("Agence");
-    expect(chips[0]?.classes()).toContain("agency");
+    const row = wrapper.get("[data-offer-row='11']");
+    const chips = row.findAll("[data-test=offer-chip]");
+    // Cartes de liste (Kevin, 9.12) : « Agence » dans la ligne « Agence · Lieu », plus de pastille.
+    expect(row.get(".list-card-sub").text()).toBe("Agence · Lausanne");
+    expect(chips.map((c) => c.text())).not.toContain("Agence");
     // Le doute d'agence est dit par « Agence » : pas de « À vérifier » en plus.
     expect(chips.map((c) => c.text())).not.toContain("À vérifier");
     const note = wrapper.get("[data-test=agency-note]");
@@ -711,7 +713,7 @@ describe("tri et candidature", () => {
     await flushPromises();
     const cards = wrapper.findAll("[data-test=offer]");
     expect(cards.map((c) => c.text().includes("Deux"))).toEqual([false, true, false]);
-    expect(cards[1]!.text()).toContain("Gardée");
+    expect(cards[1]!.find("[data-test=offer-kept]").attributes("aria-label")).toBe("Gardée");
     expect(useUndo().pending.value?.message).toBe("Déplacée dans Gardées");
     expect(useUndo().pending.value?.see).toBeTypeOf("function");
     // « Voir » : la liste Gardées ; en quittant la liste, l'offre n'est plus gardée en place.
@@ -1139,7 +1141,7 @@ describe("Offres, ajouter une offre (docs/111)", () => {
       await vi.advanceTimersByTimeAsync(5000);
       await flushPromises();
       // Ajoutée sans le texte de l'annonce : la note est provisoire, le nom du carré le dit.
-      expect(card().attributes("aria-label")).toBe("Note : 82 sur 100, note provisoire");
+      expect(card().attributes("aria-label")).toBe("Note : 82 sur 100, provisoire");
       await vi.advanceTimersByTimeAsync(20000);
       expect(reads() - before).toBe(2);
     } finally {
@@ -1172,11 +1174,10 @@ describe("Offres, ajouter une offre (docs/111)", () => {
     expect(wrapper.find("[data-offer-row='2']").classes()).not.toContain("offer-flash");
   });
 
-  it("l’étiquette « Ajoutée par toi » sur la carte", async () => {
+  it("pas d’étiquette « Ajoutée par toi » sur la carte (Kevin, 9.12)", async () => {
     mockOffers(page([offer(1, "Une", { added_by_you: true, links: [] })]));
     const wrapper = await mountAt("/offres");
-    const chip = wrapper.findAll("[data-test=offer-chip]").find((c) => c.text() === "Ajoutée par toi");
-    expect(chip?.classes()).toContain("blue");
+    expect(wrapper.findAll("[data-test=offer-chip]").map((c) => c.text())).not.toContain("Ajoutée par toi");
   });
 });
 
@@ -1281,7 +1282,9 @@ describe("À traiter (docs/139 étape 5b, C2 et C8)", () => {
     expect(titles).toEqual(["En préparation", "Aujourd’hui"]);
     const cards = wrapper.findAll("[data-test=offer]");
     expect(cards[0]!.text()).not.toContain("En préparation");
-    expect(cards[1]!.findAll("[data-test=offer-chip]").map((s) => s.text())).toEqual(["Gardée", "80–100 %", "CDI"]);
+    // « Gardée » : le signet juste après le titre, plus une pastille (Kevin, 9.12).
+    expect(cards[1]!.findAll("[data-test=offer-chip]").map((s) => s.text())).toEqual(["80–100 %", "CDI"]);
+    expect(cards[1]!.get(".list-card-head [data-test=offer-kept]").attributes("aria-label")).toBe("Gardée");
     // La carte de la maquette : logo, poste, « entreprise · lieu », puces, anneau ; rien d'autre.
     expect(cards[0]!.findAll("button")).toHaveLength(0);
     expect(cards[0]!.element.tagName).toBe("A");
