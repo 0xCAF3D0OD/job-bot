@@ -9,7 +9,8 @@ import "../blocks.css";
 
 // Mes alertes e-mail sur ordinateur, rien en place (planche AlertesOrdinateurVide du 17.11, option A de Kevin) : la
 // carte « Ta recherche » (postes · lieux, « Modifier »), puis « À créer » avec une ligne par site, qui ouvre le volet
-// du site (AlertesOrdinateurSite). Les familles et les lignes reprennent les styles de la liste des alertes.
+// du site (AlertesOrdinateurSite). La liste des sites suit la planche AlertesOrdinateurSite du 2.12 : une seule carte,
+// lignes séparées par un trait, et la pastille « Environ 2 minutes par site ».
 const props = defineProps<{ page: AlertsPage }>();
 const emit = defineEmits<{ edit: []; open: [site: string] }>();
 
@@ -76,19 +77,19 @@ const sites = computed(() =>
       >
         À créer · {{ sites.length }} {{ sites.length > 1 ? "sites" : "site" }}
       </h2>
-      <p class="alerts-family-help">
-        Environ 2 minutes par site. Tu peux en faire un seul maintenant et les autres plus tard.
-      </p>
-      <BlockRow
-        v-for="site in sites"
-        :key="site.slug"
-        :title="site.name"
-        :lines="lineOf(site.slug)"
-        :aside="{ text: 'À créer', tone: 'muted' }"
-        aria-haspopup="dialog"
-        :data-test="`alerts-start-${site.slug}`"
-        @click="emit('open', site.slug)"
-      />
+      <span class="alerts-start-time">Environ 2 minutes par site</span>
+      <div class="alerts-start-card">
+        <BlockRow
+          v-for="site in sites"
+          :key="site.slug"
+          :title="site.name"
+          :lines="lineOf(site.slug)"
+          :aside="{ text: 'À créer', tone: 'muted' }"
+          aria-haspopup="dialog"
+          :data-test="`alerts-start-${site.slug}`"
+          @click="emit('open', site.slug)"
+        />
+      </div>
     </section>
   </div>
 </template>
@@ -100,4 +101,11 @@ const sites = computed(() =>
 .alerts-families.desk .alerts-search-card .alerts-family-title { margin: 0; }
 .alerts-search-row { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-2); }
 .alerts-search-edit { flex: none; display: flex; align-items: center; gap: var(--space-3); min-height: var(--target-min); padding: 0; border: 0; background: none; color: var(--primary-text); font: inherit; font-size: var(--font-label); font-weight: var(--weight-bold); cursor: pointer; }
+/* « À créer » (AlertesOrdinateurSite du 2.12, derrière le volet) : pastille 13/18 600 sur --line-soft, 4 px dessous ;
+   une carte bordée de 18 px, lignes séparées par un trait de 1 px (--list-card-line), sans arrondi ni bord propre. */
+.alerts-start-time { --alerts-13: 13px; --alerts-18: 18px; --alerts-pill-y: 4px; --alerts-pill-x: 10px; align-self: flex-start; display: inline-flex; margin: 0 var(--space-1) var(--space-1); padding: var(--alerts-pill-y) var(--alerts-pill-x); border-radius: var(--radius-pill); background: var(--line-soft); color: var(--text-lead); font-size: var(--alerts-13); line-height: var(--alerts-18); font-weight: var(--weight-semibold); }
+.alerts-start-card { overflow: hidden; background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); }
+.alerts-families.desk .alerts-start-card .block-row { border: 0; border-radius: 0; }
+.alerts-families.desk .alerts-start-card .block-row + .block-row { border-top: 1px solid var(--list-card-line); }
+.alerts-families.desk .alerts-start-card .block-row:hover { background: var(--row-blocks); }
 </style>
