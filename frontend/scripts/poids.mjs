@@ -81,6 +81,7 @@ export const LIMITS = {
   "js-getemall": 96_300,
   "js-assistant": 99_200, // la page Assistant du téléphone, mesure du 17.11 + 5 %
   "js-compte-change": 85_700, // la barre « compte changé » (bug 7), mesure du 2.12 + 5 %
+  "js-recherche": 86_000, // le panneau de la recherche globale (allègement du 10.12), mesure du 10.12 + 5 %
   "js-suivi-assistant": 176_800, // pire cas : les limites de Suivi d'avant l'allègement
   "js-suivi-entretien": 176_800, // Suivi avec le formulaire d'entretien ouvert : les limites de Suivi d'avant
   "js-extension": 95_600,
@@ -147,6 +148,7 @@ export const LIMITS = {
   "css-introuvable": 60_000,
   "css-assistant": 53_600,
   "css-compte-change": 55_000, // la barre « compte changé » (bug 7), mesure du 2.12 + 5 %
+  "css-recherche": 54_200, // le panneau de la recherche globale (allègement du 10.12), mesure du 10.12 + 5 %
   "css-suivi-assistant": 73_600,
   "css-suivi-entretien": 73_600,
   images: 4_893_100,
@@ -276,6 +278,8 @@ export const PAGES = {
   assistant: ["components/AssistantPanel.vue"],
   // La barre « Ton compte a changé dans un autre onglet » (bug 7), chargée à part quand elle s'affiche.
   "compte-change": ["components/AccountChangedBar.vue"],
+  // Le panneau de la recherche globale de l'en-tête, chargé à sa première ouverture (allègement du 10.12).
+  recherche: ["components/GlobalSearchResults.vue"],
   // La page d'attente d'une entrée de menu sans écran, chargée à part (allègement du 3.12) : aucune entrée n'en a
   // besoin aujourd'hui.
   attente: ["views/PlaceholderView.vue"],
