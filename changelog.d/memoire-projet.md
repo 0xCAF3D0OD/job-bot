@@ -1,0 +1,1 @@
+Mémoire du projet relue : règles et préférences de travail qui n'étaient que là ajoutées à CLAUDE.md, docs/regles-ecrans.md et a-appliquer.md ; pièges de l'environnement rangés dans docs/archive/2026-12-09-memoire-projet.md
