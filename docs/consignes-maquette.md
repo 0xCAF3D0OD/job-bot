@@ -166,7 +166,7 @@ Règles :
 - Rayons : --radius-sm 8, --radius-card 18, --radius-block 34, --radius-pill 999.
 - Boutons : --btn-primary 54, --btn-secondary 52, --btn-tertiary 48, --btn-compact 40 ; cible minimale --target-min 44.
 - Champ de formulaire : --field-h 48.
-- Proposition de jeton (Kevin, 9.12) : --logo-tile-compact 32 px, tuile d'initiales réservée aux cartes de liste fines (carte d'offre sur téléphone).
+- Jeton --logo-tile-compact (Kevin, 9.12 et 10.12) : 32 px, tuile d'initiales réservée aux cartes de liste fines (carte d'offre sur téléphone).
 - Largeurs : --page-max 1020, --page-wide 1280 (Candidatures sur ordinateur), --measure 31 em (75 caractères au plus par ligne).
 - Seuil unique : 820 px ; en dessous, téléphone.
 
@@ -320,7 +320,7 @@ Une planche ne contient pas :
 ## Ce qui reste ouvert
 
 - Rayons dessinés sans jeton : 20 px (carte de liste téléphone), 24 px (panneaux, feuilles), 12 et 10 px (tuile d'initiales), 16 px (encart doux) ; à nommer en jetons ou à ramener à l'échelle.
-- Carte d'offre du téléphone : la session Maquette la reprend avec le rayon de carte de liste (20), un padding sur la grille de 4 et la tuile --logo-tile-compact ; paquet à venir.
+- Carte d'offre du téléphone : codée sans attendre de paquet (Kevin, 10.12) avec le rayon de carte de liste (20), des marges intérieures de 12 ou 16 et la tuile --logo-tile-compact ; la session Maquette aligne ses planches sur l'app.
 - Encart doux et encart orange : pas encore de composant commun, chaque écran les dessine.
 - Feuille à choix unique qui se ferme au choix : décidée par Kevin le 17.11, pas encore écrite dans les règles des écrans.
 - Règles d'interface écrites avant la note en carré : elles décrivent encore l'anneau, le cercle liquide et « jamais de … dans une ligne de liste » ; à mettre à jour.

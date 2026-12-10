@@ -98,7 +98,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Détail téléphone d'après EnvoyeeDetail : plus de carte « Pour l'ORP », l'état ORP est sur la ligne d'état de la carte du haut, à trois états (déclarée, à déclarer, infos à compléter) (18.11).
 - Une candidature ouverte a sa propre adresse (`?candidature=ID`) ; le retour ramène à la liste à la même position ; bouton rond flottant d'après la planche (17.11).
 - Relance : la carte « Relance conseillée » du détail fait foi ; « Relancer » depuis Aujourd'hui ou une notification ouvre Envoyées sur la plus ancienne candidature en attente (8.12).
-- Réponses des entreprises : transférées à la main vers l'adresse d'alertes ; sur téléphone, seule une invitation à un entretien notifie, une fois, même un jour de repos (16.11).
+- Réponses des entreprises : transférées à la main vers l'adresse d'alertes ; sur téléphone, seule une invitation à un entretien notifie, une fois, même un jour de repos ; une réponse ne change jamais le statut toute seule, la notification fait choisir : les planches EnvoyeesStatut et CandidaturesOrdinateurStatut (et leurs versions sombres) ont tort, leur bandeau n'est pas codé (16.11, 10.12).
 
 ## 6. Candidatures › Rendez-vous et entretiens
 
@@ -178,7 +178,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Liens légaux : téléphone, Compte › Confidentialité et aide (Mes données, L'IA et tes données, Protection des données, À propos de jobA1, Aide) ; « Données personnelles » devient « Protection des données » ; pages sans connexion : seul ce lien en bas ; page À propos (Conditions, Accessibilité, Version, mention GeoNames) (2.12).
 - Menu du compte sur ordinateur : « Tes droits » seul (1.12).
 - Entrée sur invitation seulement pour la phase de test : demandes de compte fermées par défaut, seul l'exploitant invite, bouton « Copier » sans « Partager » ni invitation par les membres (2.11).
-- Administration : page `/administration` à 4 onglets (Comptes, Invitations, Suivi, Plateforme), tout calculé dans le navigateur ; Plateforme : « Responsable du traitement » (obligatoire) et « Contact affiché » (repli sur le responsable), modifiés dans la ligne (champ de 440 px) ; vide « Non renseigné » ; ligne « Onglets désynchronisés » (2.12).
+- Administration : page `/administration` à 4 onglets (Comptes, Invitations, Suivi, Plateforme), tout calculé dans le navigateur ; Plateforme : « Responsable du traitement » (obligatoire) et « Contact affiché » (repli sur le responsable), modifiés dans la ligne (champ de 440 px) ; vide « Non renseigné » ; ligne « Onglets désynchronisés » ; Suivi garde les vrais noms des étapes de l'app, la planche a tort (2.12, 9.12).
 - Tes droits : page dans Compte › Mon parcours et le menu ordinateur, export PDF, « Une question » vers l'Assistant (19.11, 1.12).
 - Langues de la plateforme : fonction maison `t()`, catalogues par page, français = texte du code, une langue reste « Bientôt » tant qu'elle n'est pas relue ; langue de l'interface et langue des documents séparées (17.11).
 
