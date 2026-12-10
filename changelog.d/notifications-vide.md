@@ -1,0 +1,1 @@
+- Notifications sur ordinateur : « Tout est lu » refait d'après sa planche (Sourire, pastille à cloche, bouton pilule, plus de « Tout marquer comme lu » sur une liste vide), fond de page clair, courbe montante pour le bilan de la semaine.
