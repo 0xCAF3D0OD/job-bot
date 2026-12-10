@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { companyName } from "../lib/format/companyName";
 import { useRouter } from "vue-router";
 
 import type { Application, Interview } from "../api/client";
@@ -129,7 +130,7 @@ const interviewItems = computed<MoreMenuItem[]>(() => {
     <BottomSheet
       :open="adding"
       title="Ajouter un entretien"
-      :subtitle="`${application.job_title || 'Poste non indiqué'} · ${application.company}`"
+      :subtitle="`${application.job_title || 'Poste non indiqué'} · ${companyName(application.company)}`"
       data-test="interview-add-sheet"
       @close="adding = false"
     >

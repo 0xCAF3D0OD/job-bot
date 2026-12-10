@@ -2,6 +2,7 @@
 // calculé, sans affichage, pour être testé seul. La liste « À venir » mêle le prochain rendez-vous ORP et les
 // entretiens d'embauche à venir (applications.interview_at), triés par date.
 import type { Application, Interview } from "../../api/client";
+import { companyName } from "../format/companyName";
 import type { components } from "../../api/schema";
 import { dateInSentence, addDays, inDays, meetingDate, timeOfDay, todayDay } from "../dates/dates";
 import { FEELINGS } from "../../interviewLabels";
@@ -70,7 +71,7 @@ export function upcomingWhen(item: Upcoming, now: Date = new Date()): string {
 export function upcomingWhere(item: Upcoming): string {
   if (item.kind === "orp") return item.meeting.place?.trim() ?? "";
   const a = item.application;
-  return [a.company, interviewFormat(a), interviewPlace(a)].filter(Boolean).join(" · ");
+  return [companyName(a.company), interviewFormat(a), interviewPlace(a)].filter(Boolean).join(" · ");
 }
 
 /** La 2e ligne entière : « 9 h · dans 3 jours · ORP Renens ». */
@@ -82,7 +83,7 @@ export function upcomingLine(item: Upcoming, now: Date = new Date()): string {
  *  délai, lieu. « Rendez-vous ORP, feuille prête, mardi 19 novembre à 9 h, dans 3 jours, ORP Renens ». */
 export function upcomingLabel(item: Upcoming, chip: string, now: Date = new Date()): string {
   const title = item.kind === "orp" ? "Rendez-vous ORP" : item.application.job_title || "Poste non indiqué";
-  const company = item.kind === "orp" ? null : item.application.company;
+  const company = item.kind === "orp" ? null : companyName(item.application.company);
   const place = item.kind === "orp" ? item.meeting.place?.trim() : [interviewFormat(item.application), interviewPlace(item.application)].filter(Boolean).join(", ");
   const day = dateText(item.at);
   return [title, company, chip.toLowerCase(), `${day.charAt(0).toLowerCase()}${day.slice(1)} à ${timeOfDay(item.at)}`, inDays(item.at, now), place]

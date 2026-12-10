@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, watch } from "vue";
+import { companyName } from "../lib/format/companyName";
 
 import { api, type Application } from "../api/client";
 import type { components } from "../api/schema";
@@ -71,7 +72,7 @@ const candidates = computed(() =>
     .sort((a, b) => (b.sent_at ?? "").localeCompare(a.sent_at ?? "")),
 );
 function nameOf(a: Application): string {
-  return [a.job_title || "Poste non indiqué", a.company].filter(Boolean).join(" · ");
+  return [a.job_title || "Poste non indiqué", companyName(a.company)].filter(Boolean).join(" · ");
 }
 const picked = computed(() => candidates.value.find((a) => a.id === chosen.value) ?? null);
 

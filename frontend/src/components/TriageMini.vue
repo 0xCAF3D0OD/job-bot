@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, toRef, watch } from "vue";
+import { companyName } from "../lib/format/companyName";
 
 import type { Offer } from "../api/client";
 import { useTriage } from "../composables/useTriage";
@@ -31,7 +32,7 @@ const label = computed(() => {
   const o = current.value;
   if (!o) return "";
   const head = plural(total.value - index.value, "offre à trier", "offres à trier");
-  return `${head}, la première : ${displayTitle(o.title, o)} chez ${o.company || "une entreprise non indiquée"}`;
+  return `${head}, la première : ${displayTitle(o.title, o)} chez ${companyName(o.company) || "une entreprise non indiquée"}`;
 });
 </script>
 

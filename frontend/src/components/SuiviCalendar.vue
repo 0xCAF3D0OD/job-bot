@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { companyName } from "../lib/format/companyName";
 
 import type { Application } from "../api/client";
 import { applicationStatusLabel, localDate, plural } from "../lib/format/format";
@@ -152,7 +153,7 @@ function label(day: string): string {
                 v-for="application in (sentOn.get(day) ?? []).slice(0, MAX_DOTS)"
                 :key="application.id"
                 :class="['dot', application.status, { incomplete: incomplete.has(application.id) }]"
-                :title="`${application.company} · ${applicationStatusLabel[application.status ?? 'en_attente']}`"
+                :title="`${companyName(application.company)} · ${applicationStatusLabel[application.status ?? 'en_attente']}`"
                 aria-hidden="true"
               />
               <span

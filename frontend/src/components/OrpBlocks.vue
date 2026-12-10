@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { companyName } from "../lib/format/companyName";
 
 import type { OrpMonth, OrpRow } from "../api/client";
 import { formatMonth, orpLeftLine } from "../lib/format/format";
@@ -98,7 +99,7 @@ const ficheTo = (row: OrpRow) => ({ path: `/bilan/orp/candidature/${row.applicat
         <BlockRow
           v-for="row in visible"
           :key="row.application_id"
-          :title="row.company"
+          :title="companyName(row.company)"
           :status="row.missing.length ? { text: 'infos à compléter', tone: 'todo' } : null"
           :lines="[`${row.job_title} · ${how(row.method)}`, `Envoyée le ${day(row, 'long')}`]"
           :to="ficheTo(row)"
@@ -137,7 +138,7 @@ const ficheTo = (row: OrpRow) => ({ path: `/bilan/orp/candidature/${row.applicat
         <BlockRow
           v-for="row in declared"
           :key="row.application_id"
-          :title="row.company"
+          :title="companyName(row.company)"
           :status="row.missing.length ? { text: 'justificatif à joindre', tone: 'todo' } : { text: 'justificatif joint', tone: 'ok' }"
           :lines="[`${day(row, 'short')} · ${row.job_title}`]"
           :data-test="`orp-row-${row.application_id}`"

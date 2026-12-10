@@ -18,6 +18,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Une ligne à flèche est cliquable en entier ; toute liste en carte : carte en `padding: 0 12px`, ligne en `padding: 12px 4px`, flèche › à 16 px (8.11, 9.11, 19.11).
 - Une ligne de liste qui mène ailleurs a une seule hauteur : pas de phrase grise sous le titre, l'aperçu va dans une pastille à droite (5.11).
 - Un trait sur un seul côté reste droit, sans coin arrondi (5.11).
+- Noms d'entreprise : un nom tout en capitales s'affiche en casse normale, affichage seul (`companyName`, frontend/src/lib/format/companyName.ts) ; sigles de frontend/src/lib/format/sigles.ts gardés en capitales, formes juridiques dans leur écriture (SA, AG, Sàrl, Sagl, GmbH, SNC, Ltd, Inc, & Cie), petits mots en minuscules à l'intérieur du nom, majuscule après un trait d'union et une élision ; un nom qui a déjà des minuscules ne change pas (9.12).
 - Icônes décoratives sans fond, sauf l'icône Assistant de la barre du bas (8.11).
 - Hiérarchie des actions : tout ce qui est cliquable est bleu ; niveau 1 plein, niveau 2 à contour ; au plus un bouton plein visible par écran, hors bouton central de la barre du bas et bouton Envoyer de la zone de saisie (8.11, 18.11).
 - Boutons secondaires à contour gris : jeton `--button-outline` (#C9C5BA, sombre #4E473E) ; `--line-strong` reste pour les champs et séparateurs (15.11).

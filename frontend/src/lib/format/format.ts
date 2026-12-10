@@ -1,4 +1,5 @@
 import type { Offer } from "../../api/client";
+import { companyName } from "./companyName";
 import { dateInList, dateInSentence, dateWithTime } from "../dates/dates";
 import { dateFormat, formatLocale } from "../../lang";
 
@@ -235,7 +236,7 @@ export function frenchName(text: string | null | undefined): string | null {
 
 // L'entreprise et le lieu sur une ligne : « CICR · Genève ». `city` : la ville seule (cartes du téléphone).
 export function companyPlace(company: string | null | undefined, location: string | null | undefined, city = false): string {
-  return [frenchName(company), city ? cityOnly(location) : frenchName(location)].filter(Boolean).join(" · ");
+  return [frenchName(companyName(company)), city ? cityOnly(location) : frenchName(location)].filter(Boolean).join(" · ");
 }
 
 // Un numéro de téléphone affiché espacé (MODIFICATIONS du 9 novembre, Textes) : « +41764304321 » donne

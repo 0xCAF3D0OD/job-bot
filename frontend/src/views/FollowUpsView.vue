@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
+import { companyName } from "../lib/format/companyName";
 
 import { api, type Application, type Offer } from "../api/client";
 import { applicationBody } from "../applicationBody";
@@ -75,7 +76,7 @@ function archive(): void {
   archived.value += 1;
   next();
   void offerUndo({
-    message: `Classée sans réponse : ${a.company}.`,
+    message: `Classée sans réponse : ${companyName(a.company)}.`,
     commit: async (keepalive) => {
       const { response } = await api.PUT("/api/applications/{application_id}", {
         params: { path: { application_id: a.id } },

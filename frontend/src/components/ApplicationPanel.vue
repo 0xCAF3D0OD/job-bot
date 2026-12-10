@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref } from "vue";
+import { companyName } from "../lib/format/companyName";
 
 import { api, type Application, type ApplicationStatus, type Interview, type OrpRow } from "../api/client";
 import { noAnswerText, followUpDue, noAnswerDue } from "../lib/applications/applicationState";
@@ -104,7 +105,7 @@ const remoteAbroad = computed(
 const assistant = useAssistant();
 function askAssistant(): void {
   const a = props.application;
-  assistant.askAbout({ applicationId: a.id, label: `candidature ${a.job_title} chez ${a.company}` });
+  assistant.askAbout({ applicationId: a.id, label: `candidature ${a.job_title} chez ${companyName(a.company)}` });
 }
 const menuItems = computed<MoreMenuItem[]>(() => [
   { label: "Modifier", test: "panel-edit", icon: "pencil", run: () => emit("edit", props.application) },
@@ -263,7 +264,7 @@ const ContactsPanel = defineAsyncComponent(() => import("./ContactsPanel.vue"));
     <SidePanel
       v-if="followUpOpen"
       open
-      :title="application.company"
+      :title="companyName(application.company)"
       @close="followUpOpen = false"
     >
       <FollowUpPanel

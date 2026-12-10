@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
+import { companyName } from "../lib/format/companyName";
 
 import { api } from "../api/client";
 import { dayMonthShort, meetingInLine } from "../lib/dates/dates";
@@ -41,7 +42,7 @@ const line = computed(() => {
   const d = debrief.value;
   if (!d) return "";
   const when = meetingInLine(d.interview_at);
-  return `Entretien · ${d.job_title || "Poste non indiqué"} · ${d.company}, ${props.withTime ? when : when.replace(/, [^,]*$/, "")}`;
+  return `Entretien · ${d.job_title || "Poste non indiqué"} · ${companyName(d.company)}, ${props.withTime ? when : when.replace(/, [^,]*$/, "")}`;
 });
 const followUp = computed(() =>
   debrief.value && next.value === "reponse" ? `Relance conseillée le ${dayMonthShort(debrief.value.follow_up_on)} si rien d’ici là` : "",

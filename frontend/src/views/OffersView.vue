@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onActivated, onDeactivated, onMounted, onUnmounted, ref, Teleport, watch } from "vue";
+import { companyName } from "../lib/format/companyName";
 import { useRoute, useRouter } from "vue-router";
 
 import { api, type Offer, type OfferFacets, type OrpMonth } from "../api/client";
@@ -312,7 +313,7 @@ const choosing = computed(() => linked.value && !selected.value && !failed.value
 
 // L'offre ouverte est l'élément dont parle l'assistant (docs/24 §2.2).
 function focusAssistant(offer: Offer | null): void {
-  assistant.setFocus(offer ? { offerId: offer.id, label: `offre ${offer.title}${offer.company ? ` chez ${offer.company}` : ""}` } : null);
+  assistant.setFocus(offer ? { offerId: offer.id, label: `offre ${offer.title}${companyName(offer.company) ? ` chez ${companyName(offer.company)}` : ""}` } : null);
 }
 watch(selected, (offer) => {
   focusAssistant(offer);
@@ -1024,7 +1025,7 @@ const LOADING_DESK: LoadingRow[] = [
           v-if="linked && selected"
           side="top"
           :title="selected.title"
-          :sub="selected.company ?? 'Entreprise non indiquée'"
+          :sub="companyName(selected.company) ?? 'Entreprise non indiquée'"
           :name="selected.company ?? selected.title"
           :logo="selected.has_logo ? `/api/offers/${selected.id}/logo` : null"
         />
@@ -1341,7 +1342,7 @@ const LOADING_DESK: LoadingRow[] = [
           v-if="linked && selected"
           side="bottom"
           :title="selected.title"
-          :sub="selected.company ?? 'Entreprise non indiquée'"
+          :sub="companyName(selected.company) ?? 'Entreprise non indiquée'"
           :name="selected.company ?? selected.title"
           :logo="selected.has_logo ? `/api/offers/${selected.id}/logo` : null"
         />

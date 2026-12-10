@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { dateInSentence } from "../lib/dates/dates";
+import { companyName } from "../lib/format/companyName";
 
 // La ligne « Agence de placement » de la fiche (section 35 du 16.11, planches OffreAgence et
 // CandidaturesOrdinateurAgence) : sous l'entreprise, après un trait, le rond de 32 px aux deux flèches, le titre en gras
@@ -41,7 +42,7 @@ defineEmits<{ correct: [] }>();
       <b>{{ kind === "known" ? "Agence de placement" : "Probablement une agence de placement" }}</b>Client non nommé : demande-le avant d’envoyer, pour ne pas postuler deux fois.<span
         v-if="duplicate"
         data-test="agency-duplicate"
-      > Tu as déjà postulé {{ dateInSentence(duplicate.sent_at) }} à un poste proche : {{ duplicate.title }} chez {{ duplicate.company }}.</span>
+      > Tu as déjà postulé {{ dateInSentence(duplicate.sent_at) }} à un poste proche : {{ duplicate.title }} chez {{ companyName(duplicate.company) }}.</span>
     </div>
     <button
       type="button"

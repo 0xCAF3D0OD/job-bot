@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { companyName } from "../lib/format/companyName";
 
 import { dateInSentence } from "../lib/dates/dates";
 import { formatMonth } from "../lib/format/format";
@@ -66,7 +67,7 @@ const showCard = computed(() => props.count !== null || !!props.followUpOn || ad
   >
     <template v-if="desk">
       <p class="sent-desk-line">
-        {{ title }} chez {{ company }}.
+        {{ title }} chez {{ companyName(company) }}.
       </p>
       <div
         v-if="showCard"
@@ -132,7 +133,7 @@ const showCard = computed(() => props.count !== null || !!props.followUpOn || ad
     </template>
     <template v-else>
       <p>
-        {{ title }} chez {{ company }}.<template v-if="searches">
+        {{ title }} chez {{ companyName(company) }}.<template v-if="searches">
           Elle compte pour l’ORP : <strong data-test="sent-orp">{{ searches }}</strong> ce mois.
         </template>
       </p>

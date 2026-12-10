@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { companyName } from "../lib/format/companyName";
 
 import type { Interview, InterviewIn } from "../api/client";
 import AppIcon from "./AppIcon.vue";
@@ -109,7 +110,7 @@ function submit(): void {
       @submit.prevent="submit"
     >
       <h3>
-        Retour d’entretien · {{ company }}
+        Retour d’entretien · {{ companyName(company) }}
       </h3>
 
       <fieldset>

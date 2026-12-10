@@ -3,6 +3,7 @@ import { computed } from "vue";
 import type { RouteLocationRaw } from "vue-router";
 
 import type { components } from "../api/schema";
+import { companyName } from "../lib/format/companyName";
 import { companyPlace, scoreWord } from "../lib/format/format";
 import { applicationLine, companyLine, followMessage } from "../searchText";
 import AppIcon from "./AppIcon.vue";
@@ -225,7 +226,7 @@ const companyIds = computed(() => props.options.filter((option) => option.kind =
             aria-hidden="true"
           >{{ c.name.charAt(0).toUpperCase() }}</span>
           <span class="gs-text">
-            <strong>{{ c.name }}</strong>
+            <strong>{{ companyName(c.name) }}</strong>
             <span>{{ companyLine(c) }}</span>
           </span>
         </div>
