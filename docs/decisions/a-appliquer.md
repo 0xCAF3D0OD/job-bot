@@ -8,7 +8,6 @@ Les décisions de Kevin prises mais pas encore appliquées dans le code, une lig
 - 2026-12-09 · Mon profil · Refaire d'après les planches, les blocs de l'app gardés sous « Mon parcours » (Q3).
 - 2026-12-09 · Objectif du mois · Construire la feuille dessinée et garder la page « Objectif ORP et sites » (Q4).
 - 2026-12-09 · Réglages · Une seule page Réglages ; Connexions : Get'emAll seulement (ni Gmail ni Canva) ; la section « Extension du navigateur » reste sur cette page (Q6).
-- 2026-12-09 · CV illisible, téléphone · Suivre la planche du 2.12 (Q7).
 - 2026-12-09 · Lecture du CV, ordinateur · Barre seule, comme la planche du 2.12 (Q8).
 - 2026-12-09 · Panneau de l'Assistant, ordinateur · Suivre la planche : bulle et pastilles d'action (Q9).
 - 2026-12-09 · Trier, téléphone et ordinateur · Tri du jour : toujours 3 offres, même en retard ORP (remplace « jusqu'à 5 » de docs/124 §D) ; le serveur fixe la liste du jour à la première ouverture, jour de minuit à minuit heure de Zurich (migration acceptée), les deux appareils lisent la même liste ; une offre retirée ou expirée sort sans remplacement ; le téléphone garde les offres « Top du jour » dans le tri. Tests : même liste sur les deux appareils, rechargement, changement de jour, offre expirée → tri à 2. Annonce en 5 lignes dans la PR (accord donné). Fil « Limiter le tri du jour à 3 offres ».
