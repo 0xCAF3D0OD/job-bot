@@ -12,7 +12,7 @@
 
 ## En cours
 
-Aucun chantier en cours. Dernier fini (10.12) : « Corriger le générateur de lettres de motivation », règles dans [regles-lettre.md](regles-lettre.md), PR #1140, #1145 (PDF) et #1144 (écran de Préparer) fusionnées. Suite du 11.12 (lettre Auterion) : règles appliquées dès la rédaction, phrase 1 ajoutée par le code, aveux « To be transparent… » reconnus ; PR sur la branche claude/project-thread-ifbjcd.
+Aucun chantier en cours. Dernier fini (10.12) : « Corriger le générateur de lettres de motivation », règles dans [regles-lettre.md](regles-lettre.md), PR #1140, #1145 (PDF) et #1144 (écran de Préparer) fusionnées. Suite du 11.12 (lettre Auterion) : règles appliquées dès la rédaction, phrase 1 ajoutée par le code, aveux « To be transparent… » reconnus ; #1158 fusionnée. Suite (lettre et CV Auterion régénérés) : métrique réécrite retirée dès la rédaction et refusée à la traduction du CV, espace entre paragraphes fixe, accents des noms rétablis.
 
 Fils en attente d'une réponse de Kevin :
 - « Rendre la fiche offre Indeed conforme » : correction prête sur sa branche (ligne dans a-appliquer.md).

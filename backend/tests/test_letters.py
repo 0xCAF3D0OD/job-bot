@@ -564,6 +564,31 @@ async def test_review_enforces_the_writing_rules(
     assert rules["ok"] is True, rules
 
 
+async def test_a_reworded_metric_is_dropped_at_writing(
+    api: AsyncClient, rt: Runtime, fake: FakeClient
+) -> None:
+    """Règle 5 (Auterion, 11.12) : « 1-3 min » réécrit en « 1-5 minutes » ne passe pas, même
+    sans relecture ; le nom du projet reprend ses accents."""
+    offer_id, _ = await setup_offer(rt)
+    async with rt.sessionmaker.begin() as session:
+        chunk = ProfileChunk(
+            kind="experience",
+            title="Allô Remplaçant",
+            content="Scripts qui ont réduit l'analyse d'un projet de 1-3 min à 2-5 secondes.",
+        )
+        session.add(chunk)
+        await session.flush()
+        chunk_id = chunk.id
+    wrong = "The analysis of a project went from 1-5 minutes to around 5 seconds."
+    paragraphs = [
+        {"text": "Je postule au poste d'ingénieur DevOps junior.", "chunk_ids": []},
+        {"text": f"I built Allo Remplacant. {wrong}", "chunk_ids": [chunk_id]},
+    ]
+    fake.response = [answer(chunk_id, paragraphs=paragraphs)]
+    letter = (await api.post(f"/api/offers/{offer_id}/letters", json={})).json()
+    assert [p["text"] for p in letter["paragraphs"]][1] == "I built Allô Remplaçant."
+
+
 KEVIN_SENTENCE = (
     "alloremplacant.ch is a platform I built end to end and which runs in production for "
     "compulsory schooling in the canton of Vaud."
