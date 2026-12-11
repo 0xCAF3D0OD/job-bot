@@ -1,0 +1,1 @@
+- Pour l'ORP : titres de section en casse normale (téléphone et ordinateur) ; au téléphone, flèche de retour, consigne en pastille, valeurs dans une carte et boutons copier au contour bleu, d'après la planche OrpFiche du 18.11.
