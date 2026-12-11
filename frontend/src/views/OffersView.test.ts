@@ -535,8 +535,8 @@ describe("OffersView", () => {
     const wrapper = await mountAt("/offres?offre=11");
     const row = wrapper.get("[data-offer-row='11']");
     const chips = row.findAll("[data-test=offer-chip]");
-    // Cartes de liste (Kevin, 9.12) : « Agence » dans la ligne « Agence · Lieu », plus de pastille.
-    expect(row.get(".list-card-sub").text()).toBe("Agence · Lausanne");
+    // Cartes de liste : « Agence » devant le nom de l'agence (Kevin, 11.12), plus de pastille.
+    expect(row.get(".list-card-sub").text()).toBe("Agence Galaxi Consulting · Lausanne");
     expect(chips.map((c) => c.text())).not.toContain("Agence");
     // Le doute d'agence est dit par « Agence » : pas de « À vérifier » en plus.
     expect(chips.map((c) => c.text())).not.toContain("À vérifier");
