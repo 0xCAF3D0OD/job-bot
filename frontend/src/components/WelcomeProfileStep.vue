@@ -42,8 +42,9 @@ async function next(): Promise<void> {
 }
 const LEAD =
   "jobA1 n’a pas pu lire ton CV. Ces informations suffisent pour noter les offres et écrire tes lettres sans rien inventer. Seul ton nom est obligatoire.";
-// Ordinateur : la phrase courte de la planche OnboardingOrdinateurProfil (2.12).
-const LEAD_DESK = "jobA1 n’a pas pu lire ton CV. Seul ton nom est obligatoire.";
+// Ordinateur : pas de sous-titre sous le titre de page (Kevin, 11.12) ; « jobA1 n’a pas pu lire ton CV » passe dans
+// l’encart orange du fichier, « (facultatif) » dans le libellé de chaque champ sauf le nom (ProfileCompletionForm).
+const CV_UNREAD = "jobA1 n’a pas pu lire ton CV";
 const LEAD_NO_CV =
   "Ces informations suffisent pour noter les offres et écrire tes lettres sans rien inventer. Seul ton nom est obligatoire.";
 </script>
@@ -93,12 +94,15 @@ const LEAD_NO_CV =
         >
           Complétons ton profil
         </h1>
-        <p :class="desk ? 'wdk-lead wps-lead' : 'wps-lead'">
-          {{ props.cvName ? (desk ? LEAD_DESK : LEAD) : LEAD_NO_CV }}
+        <p
+          v-if="!desk"
+          class="wps-lead"
+        >
+          {{ props.cvName ? LEAD : LEAD_NO_CV }}
         </p>
         <div
           v-if="props.cvName"
-          class="wps-file"
+          :class="['wps-file', { 'wps-file-warn': desk }]"
           data-test="welcome-profile-file"
         >
           <AppIcon
@@ -106,8 +110,10 @@ const LEAD_NO_CV =
             class="wps-file-icon"
           />
           <span class="wps-file-text">
-            <b>{{ props.cvName }}</b>
-            <span>{{ props.cvReason }}</span>
+            <b v-if="desk">{{ CV_UNREAD }}</b>
+            <b v-else>{{ props.cvName }}</b>
+            <span v-if="desk">{{ props.cvName }} : {{ props.cvReason }}</span>
+            <span v-else>{{ props.cvReason }}</span>
           </span>
           <label class="wps-file-link">
             Essayer un autre fichier
@@ -224,11 +230,10 @@ const LEAD_NO_CV =
 .wps-title { margin: var(--space-3) 0 0; font-size: var(--wps-30); line-height: var(--wps-36); font-weight: var(--weight-heavy); letter-spacing: -0.4px; }
 .wps-title:focus { outline: none; }
 .wps-lead { margin: var(--space-3) 0 0; font-size: var(--font-body); line-height: var(--wps-24); color: var(--text-lead); }
-/* Sur ordinateur, la couleur de .wdk-lead (WelcomeView) l'emportait par l'ordre des feuilles ; l'étape étant chargée à
-   part depuis l'allègement (b), cet ordre change : la couleur est donc dite ici. */
-.wdk-lead.wps-lead { font-size: var(--wdk-18); line-height: var(--wdk-28); color: var(--text-tertiary); }
 .wps-file { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4); margin-top: var(--space-6); padding: var(--wps-pad); background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); }
 .wdk .wps-file { align-items: center; padding: var(--wps-desk-pad); }
+.wps-file-warn { background: var(--warning-box-bg); border-color: var(--warning-box-line); }
+.wps-file-warn .wps-file-text b, .wps-file-warn .wps-file-text span { color: var(--warning-box-text); }
 .wps-file-icon { flex: none; width: var(--wps-24); height: var(--wps-24); color: var(--file-error); stroke-width: 2; }
 .wps-file-text { flex: 1; min-width: 180px; }
 .wps-file-text b { display: block; font-size: var(--font-body); line-height: var(--wps-22); overflow-wrap: anywhere; }
@@ -239,6 +244,8 @@ const LEAD_NO_CV =
 .wps-form { margin-top: var(--pc-sec-gap, 36px); }
 .wps-foot-end { display: flex; align-items: center; gap: var(--space-6); }
 .wps-aside { padding-top: var(--wps-why-top); }
+/* Sans sous-titre (11.12), « À quoi ça sert » s’aligne sur le haut de l’encart du fichier. */
+.wdk .wps-aside { --wps-why-top: 100px; }
 .wps-why { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--wps-desk-pad); background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); }
 .wps-why-title { font-size: var(--wps-17); line-height: var(--wps-22); }
 .wps-why p { margin: 0; font-size: var(--wps-15); line-height: var(--wps-22); color: var(--text-lead); }

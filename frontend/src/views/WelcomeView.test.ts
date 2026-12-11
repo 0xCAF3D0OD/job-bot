@@ -795,6 +795,34 @@ describe("premiers pas sur ordinateur (MODIFICATIONS_9 §5, OnboardingOrdinateur
     expect(calls("/api/welcome").at(-1)).toEqual({ sources: { roles: "cv", places: "default", rate: "user" } });
   });
 
+  it("CV pas lu, « Complétons ton profil » : pas de sous-titre, l’encart orange du fichier, « (facultatif) » sauf le nom (Kevin, 11.12)", async () => {
+    const { wrapper } = await mountWelcome({ status: "pending", step: 2, goal: null, trade: null });
+    POST.mockImplementation((path: string) =>
+      Promise.resolve(
+        path === "/api/documents"
+          ? { data: { id: 3, filename: "cv.pdf" } }
+          : path === "/api/documents/{document_id}/understand"
+            ? { error: { detail: "lecture impossible" }, response: { status: 502 } }
+            : { data: {} },
+      ),
+    );
+    const input = wrapper.find("[data-test=cv-upload] input");
+    Object.defineProperty(input.element, "files", { value: [new File(["x"], "cv.pdf")] });
+    await input.trigger("change");
+    await flushPromises();
+    await click(wrapper, "welcome-continue");
+    const step = wrapper.get("[data-test=welcome-profile]");
+    expect(step.find(".wps-lead").exists()).toBe(false);
+    expect(step.text()).not.toContain("Seul ton nom est obligatoire");
+    const file = step.get("[data-test=welcome-profile-file]");
+    expect(file.classes()).toContain("wps-file-warn");
+    expect(file.get("b").text()).toBe("jobA1 n’a pas pu lire ton CV");
+    expect(file.text()).toContain("cv.pdf");
+    const labels = step.findAll(".form-field-label").map((label) => label.text());
+    expect(labels).toContain("Prénom et nom");
+    for (const label of ["Poste", "Employeur", "Adresse", "NPA", "Téléphone", "E-mail"]) expect(labels).toContain(`${label} (facultatif)`);
+  });
+
   it("la provenance revient avec l’état des premiers pas : « user » reste sans pastille", async () => {
     const { wrapper } = await mountWelcome({ status: "pending", step: 3, goal: null, trade: null, roles: ["DevOps"], sources: { roles: "user", places: "default", rate: "cv" } });
     expect(wrapper.get("[data-test=criteria-roles]").text()).not.toContain("Depuis ton CV");
