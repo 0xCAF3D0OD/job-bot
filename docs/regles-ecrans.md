@@ -147,6 +147,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 ## 10. Profil et premiers pas
 
 - Premiers pas téléphone : en-tête et barre du bas des planches du 1.12, logo juste après la flèche de retour, marges de la barre comme la planche (1.12).
+- Premiers pas téléphone, question des postes : sans poste proposé (CV illisible ou pas de CV), « Écris-en un ou plusieurs. » et le champ « Ex. DevOps, Développeur web » déjà ouvert ; dès qu'il y a un poste, « 3 postes au plus. » et les pastilles ; l'écran « Complétons ton profil » reste avant les questions (planche PremiersPas1PostesSansCV du 2.12, 9.12).
 - Premiers pas ordinateur : indicateur d'étapes en points reliés (OnboardingSteps.vue), étapes à venir en point gris 12 px #DCD8CE (sombre #4A443C) et trait pointillé (2.12).
 - Taux : un seul choix parmi « Tous, Dès 50 %… 100 % » ; CV pas lu : pastille orange « Ton CV n'a pas pu être lu » (17.11).
 - L'ORP n'est jamais choisi d'avance (1.12).

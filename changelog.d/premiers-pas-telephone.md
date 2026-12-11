@@ -1,0 +1,1 @@
+- Premiers pas sur téléphone : sans poste proposé, « Écris-en un ou plusieurs. » et le champ déjà ouvert (planche PremiersPas1PostesSansCV du 2.12) ; compteur « Recherches par mois » remonté de 7 px, à la place de la planche.
