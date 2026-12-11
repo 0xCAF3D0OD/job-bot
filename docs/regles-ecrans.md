@@ -142,10 +142,12 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - États du Bilan téléphone : BilanTropTot, BilanErreur, BilanFormationsVide ; Résultats en chargement par LoadingBlocks (16.11).
 - Formations : « Mes formations » d'abord, catalogue derrière « Voir le catalogue » ; plus de « Module terminé » ; « Noter l'avancement » sur toutes les formations en cours ; catalogue vide pour « Mon domaine » : titre « Rien dans le catalogue pour {domaine} » ; formations en soins avec diplômes acceptés et liens vérifiés (15.11, 16.11).
 - « Ton nom sur la feuille » : page à part, nom, conseiller ORP, office, enregistrés dans le compte (18.11).
+- Fiche « Pour l'ORP » : casse normale sur les deux formats, titres de section compris ; au téléphone, planche OrpFiche du 18.11 (§72) : consigne en pastille, valeurs dans une carte, boutons copier au contour bleu (9.12, 10.12).
 
 ## 10. Profil et premiers pas
 
 - Premiers pas téléphone : en-tête et barre du bas des planches du 1.12, logo juste après la flèche de retour, marges de la barre comme la planche (1.12).
+- Premiers pas téléphone, question des postes : sans poste proposé (CV illisible ou pas de CV), « Écris-en un ou plusieurs. » et le champ « Ex. DevOps, Développeur web » déjà ouvert ; dès qu'il y a un poste, « 3 postes au plus. » et les pastilles ; l'écran « Complétons ton profil » reste avant les questions (planche PremiersPas1PostesSansCV du 2.12, 9.12).
 - Premiers pas ordinateur, lecture du CV : la barre seule dans la carte du fichier, sans les étapes de ChargementCV (restées sur le téléphone) ; après 30 s, « Ça prend un peu plus de temps. » devant « Tu peux continuer, on termine en fond. » (planche OnboardingOrdinateurLecture du 2.12, remplace sur ce point la décision du 17.11, 9.12).
 - Premiers pas ordinateur : indicateur d'étapes en points reliés (OnboardingSteps.vue), étapes à venir en point gris 12 px #DCD8CE (sombre #4A443C) et trait pointillé (2.12).
 - Taux : un seul choix parmi « Tous, Dès 50 %… 100 % » ; CV pas lu : pastille orange « Ton CV n'a pas pu être lu » (17.11).
@@ -188,6 +190,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 - Notifications sur deux lignes (précisions du 1.12) ; les « relances à faire » sont remplacées par le lien vers Envoyées (1.12, 8.12).
 - Assistant chargé à la demande : le bouton reste dans le socle, le panneau se charge à l'ouverture (17.11).
+- Panneau de l'Assistant sur ordinateur : il s'ouvre comme la page du téléphone, sur la bulle de bienvenue et les pastilles d'action (lettre, relances, rendez-vous ORP), avec « Nouvelle » et la croix ronde ; l'illustration et les questions générales seulement s'il n'y a rien à proposer (planche AssistantOrdinateur du 1.12, 9.12).
 
 ## 14. Poids et CI
 

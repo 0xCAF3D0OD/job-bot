@@ -39,7 +39,10 @@ const QUESTIONS: Record<number, { title: string; help: string }> = {
   5: { title: "Combien de recherches par mois", help: "L’objectif fixé avec ton conseiller ORP." },
   6: { title: "Quelles langues parles-tu", help: "« Non renseigné » n’écarte aucune offre." },
 };
-const shown = computed(() => QUESTIONS[question.value] ?? QUESTIONS[1]!);
+// Aucun poste proposé (CV illisible ou pas de CV) : « Écris-en un ou plusieurs. » et le champ déjà ouvert, sans
+// « + Autre poste » (planche PremiersPas1PostesSansCV du 2.12, Q7 du 9.12). Dès qu'il y a un poste, pastilles et « 3 postes au plus. ».
+const noRoles = computed(() => question.value === 1 && !roles.value.length && !props.reading);
+const shown = computed(() => (noRoles.value ? { ...QUESTIONS[1]!, help: "Écris-en un ou plusieurs." } : QUESTIONS[question.value] ?? QUESTIONS[1]!));
 
 // 1. Postes : les postes proposés (CV ou saisis) en pastilles, cochées si choisies ; « + Autre poste » ouvre un champ.
 const newRole = ref("");
@@ -63,6 +66,8 @@ function addRole(): void {
   const role = newRole.value.trim().slice(0, 80);
   newRole.value = "";
   if (!role) return;
+  // Le premier poste écrit dans le champ ouvert d'office : le champ reste ouvert pour en écrire un autre.
+  if (noRoles.value) addingRole.value = true;
   const same = roles.value.find((r) => r.toLowerCase() === role.toLowerCase());
   if (!same) roles.value = [...roles.value, role];
   const name = same ?? role;
@@ -202,6 +207,7 @@ defineExpose({
             Lecture du CV…
           </p>
           <div
+            v-if="!noRoles"
             class="wq-chips"
             data-test="roles"
           >
@@ -232,15 +238,15 @@ defineExpose({
             </button>
           </div>
           <input
-            v-if="addingRole"
+            v-if="addingRole || noRoles"
             ref="roleInput"
             v-model="newRole"
             type="text"
             class="wq-field"
             maxlength="80"
             enterkeyhint="done"
-            placeholder="Autre poste"
-            aria-label="Autre poste"
+            :placeholder="noRoles ? 'Ex. DevOps, Développeur web' : 'Autre poste'"
+            :aria-label="noRoles ? 'Poste recherché' : 'Autre poste'"
             data-test="role-input"
             @keydown.enter.prevent="addRole"
             @blur="addRole"
@@ -461,7 +467,7 @@ defineExpose({
 .wq-chips + input.wq-field { margin-top: var(--space-3); }
 .wq-places { margin-top: var(--wq-14); }
 .wq-title + input.wq-field { margin-top: 0; }
-.wq-help + input.wq-field { margin-top: 0; }
+.wq-help + input.wq-field, .wq-cv + input.wq-field { margin-top: 0; }
 .wq-cards { display: flex; flex-direction: column; gap: var(--space-3); }
 .wq-card { display: flex; align-items: center; line-height: normal; gap: var(--space-3); padding: var(--space-4) var(--wq-18); border-radius: var(--wq-18); background: var(--surface); border: 1.5px solid var(--line); color: var(--text); text-align: left; white-space: normal; }
 .wq-card.on { background: var(--primary-soft); border-color: var(--primary-graphic); color: var(--primary-text); }
@@ -470,7 +476,7 @@ defineExpose({
 .wq-card-text span { display: block; margin-top: var(--wq-2); font-size: var(--font-small); line-height: var(--wq-20); font-weight: var(--weight-regular); color: var(--text-secondary); }
 .wq-steps { display: flex; align-items: center; justify-content: center; gap: var(--space-6); margin-top: var(--space-2); }
 .wq-stepper { display: grid; place-items: center; width: 59px; height: 59px; padding: 0; border-radius: 50%; border: 1.5px solid var(--button-outline); background: var(--surface); color: var(--text); font-size: var(--wq-26); font-weight: var(--weight-regular); }
-.wq-target { min-width: 70px; text-align: center; font-size: var(--wq-48); font-weight: var(--weight-heavy); }
+.wq-target { min-width: 70px; line-height: normal; text-align: center; font-size: var(--wq-48); font-weight: var(--weight-heavy); }
 .wq-langs { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--wq-18); overflow: hidden; }
 .wq-lang { display: flex; align-items: center; gap: var(--space-3); min-height: 60px; padding: 0 var(--space-4); }
 .wq-lang + .wq-lang { border-top: 1px solid var(--surface-muted); }

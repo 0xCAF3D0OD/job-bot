@@ -362,7 +362,7 @@ describe("La page Assistant du téléphone (étape 11a, décisions de Kevin du 2
     expect(replies.map((r) => r.text())).toEqual(["Préparer la lettre pour Alpstack", "Préparer les relances", "Préparer mon rendez-vous ORP", "Mes droits au chômage"]);
     expect(replies[0]!.attributes("href")).toBe("/candidatures/offres/12/preparer");
     expect(replies[1]!.element.tagName).toBe("BUTTON");
-    expect(wrapper.find("[data-test=composer-input]").attributes("placeholder")).toBe("Demande quelque chose…");
+    expect(wrapper.find("[data-test=composer-input]").attributes("placeholder")).toBe("Demander à l’Assistant");
     expect(wrapper.find("[data-test=composer-send]").attributes("aria-label")).toBe("Envoyer");
     // Maquette du 8 novembre (D25) : la zone de saisie commune, et la mention sous elle.
     expect(wrapper.find("[data-test=assistant-disclaimer]").text()).toBe("L’Assistant peut se tromper. Relis toujours avant d’envoyer.");
@@ -375,6 +375,34 @@ describe("La page Assistant du téléphone (étape 11a, décisions de Kevin du 2
     const { wrapper } = await mountPage({ ...TODAY, to_follow_up: 0, orp_meeting_at: null, rhythm: { research_today: true, pause_until: "2026-12-01" } });
     expect(wrapper.find("[data-test=assistant-greeting]").text()).toBe("Bonjour Kevin. Tout est à jour. Une question ?");
     expect(wrapper.findAll("[data-test=assistant-reply]").map((r) => r.text())).toContain("Que faire aujourd’hui ?");
+  });
+
+  it("ordinateur (Q9) : le panneau s’ouvre sur la bulle et les pastilles d’action, « Nouvelle » et la croix ; rien à proposer : l’illustration", async () => {
+    localStorage.clear();
+    const desk = async (today: Record<string, unknown>, preparing: Record<string, unknown>[]) => {
+      const { wrapper, router } = await mountPage(today, preparing);
+      wrapper.unmount();
+      vi.stubGlobal("matchMedia", (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia);
+      await router.push("/aujourdhui");
+      const assistant = useAssistant();
+      assistant.open.value = true;
+      const fresh = mount(AssistantPanel, { global: { plugins: [router] } });
+      await flushPromises();
+      return fresh;
+    };
+    const wrapper = await desk(TODAY, [{ id: 12, status: "preparing", company: "Alpstack" }]);
+    const panel = wrapper.get("[data-test=assistant-panel]");
+    expect(panel.classes()).not.toContain("assistant-page");
+    expect(panel.get("[data-test=assistant-greeting]").text()).toContain("On commence par quoi ?");
+    expect(panel.findAll("[data-test=assistant-reply]").map((r) => r.text())).toContain("Préparer les relances");
+    expect(panel.get("[data-test=assistant-new]").text()).toBe("Nouvelle");
+    expect(panel.find("[data-test=assistant-close]").exists()).toBe(true);
+    expect(panel.find("[data-test=assistant-suggestion]").exists()).toBe(false);
+    wrapper.unmount();
+    const empty = await desk({ ...TODAY, to_follow_up: 0, orp_meeting_at: null }, []);
+    const quiet = empty.get("[data-test=assistant-panel]");
+    expect(quiet.find("[data-test=assistant-greeting]").exists()).toBe(false);
+    expect(quiet.find("[data-test=assistant-suggestion]").exists()).toBe(true);
   });
 
   it("un jour de repos, les offres à trier restent comptées, comme sur Aujourd’hui (planche AujourdhuiOrdinateurV2, is_repos)", async () => {

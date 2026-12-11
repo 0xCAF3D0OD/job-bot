@@ -1,0 +1,1 @@
+- Mes alertes e-mail sur ordinateur, rien de créé : les sites « À créer » dans une seule carte à traits, pastille « Environ 2 minutes par site », pastille « Aucune alerte pour l'instant » neutre (planche AlertesOrdinateurSite du 2.12).

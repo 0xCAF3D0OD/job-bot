@@ -338,6 +338,17 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     // À la place, la pastille orange, même forme et même place (Kevin, 17.11, 15 h 07).
     expect(wrapper.get("[data-test=question-cv-unread]").text()).toBe("Ton CV n’a pas pu être lu");
     expect(wrapper.text()).not.toContain("Pré-rempli");
+    // Aucun poste proposé (PremiersPas1PostesSansCV, Q7 du 9.12) : « Écris-en un ou plusieurs. » et le champ ouvert.
+    expect(wrapper.get(".wq-help").text()).toBe("Écris-en un ou plusieurs.");
+    expect(wrapper.find("[data-test=role-other]").exists()).toBe(false);
+    const field = wrapper.get("[data-test=role-input]");
+    expect(field.attributes("placeholder")).toBe("Ex. DevOps, Développeur web");
+    // Un premier poste : la pastille cochée, « 3 postes au plus. », et le champ reste ouvert pour un autre.
+    await field.setValue("DevOps");
+    await field.trigger("keydown.enter");
+    expect(wrapper.get("[data-test=roles]").text()).toContain("DevOps");
+    expect(wrapper.get(".wq-help").text()).toBe("3 postes au plus.");
+    expect(wrapper.find("[data-test=role-input]").exists()).toBe(true);
   });
 
   it("sans CV : « Complétons ton profil », une expérience, les langues et le nom, puis les critères", async () => {
