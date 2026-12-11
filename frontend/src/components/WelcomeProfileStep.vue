@@ -42,6 +42,8 @@ async function next(): Promise<void> {
 }
 const LEAD =
   "jobA1 n’a pas pu lire ton CV. Ces informations suffisent pour noter les offres et écrire tes lettres sans rien inventer. Seul ton nom est obligatoire.";
+// Ordinateur : la phrase courte de la planche OnboardingOrdinateurProfil (2.12).
+const LEAD_DESK = "jobA1 n’a pas pu lire ton CV. Seul ton nom est obligatoire.";
 const LEAD_NO_CV =
   "Ces informations suffisent pour noter les offres et écrire tes lettres sans rien inventer. Seul ton nom est obligatoire.";
 </script>
@@ -92,7 +94,7 @@ const LEAD_NO_CV =
           Complétons ton profil
         </h1>
         <p :class="desk ? 'wdk-lead wps-lead' : 'wps-lead'">
-          {{ props.cvName ? LEAD : LEAD_NO_CV }}
+          {{ props.cvName ? (desk ? LEAD_DESK : LEAD) : LEAD_NO_CV }}
         </p>
         <div
           v-if="props.cvName"

@@ -826,6 +826,23 @@ describe("premiers pas sur ordinateur (MODIFICATIONS_9 §5, OnboardingOrdinateur
     expect(wrapper.get("[data-test=cv-summary]").text()).toBe("Lu : 1 poste trouvé");
   });
 
+  it("lecture du CV sur ordinateur : la barre seule (Q8), puis « Ça prend un peu plus de temps » après 30 s", async () => {
+    const { wrapper } = await mountWelcome();
+    vi.useFakeTimers();
+    POST.mockImplementation((path: string) => (path === "/api/documents" ? Promise.resolve({ data: { id: 3, filename: "cv.pdf" } }) : new Promise(() => {})));
+    const input = wrapper.find("[data-test=cv-upload] input");
+    Object.defineProperty(input.element, "files", { value: [new File(["x"], "cv.pdf")] });
+    await input.trigger("change");
+    await flushPromises();
+    const card = wrapper.get("[data-test=cv-done]");
+    expect(card.get("[data-test=cv-reading]").text()).toBe("Lecture…");
+    expect(card.find(".wdk-bar[role=progressbar]").exists()).toBe(true);
+    expect(card.find(".loading-steps-title").exists()).toBe(false);
+    expect(card.get(".wdk-file-note").text()).toBe("Tu peux continuer, on termine en fond.");
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(wrapper.get(".wdk-file-note").text()).toBe("Ça prend un peu plus de temps. Tu peux continuer, on termine en fond.");
+  });
+
   it("étape 2 : objectif ORP de 1 à 99 ; étape 3 : Garder sur une carte, puis Annuler", async () => {
     const { wrapper } = await mountWelcome({ status: "pending", step: 3, goal: null, trade: null }, { offers: [OFFER] });
     // Rien d'activé d'avance (Kevin, 1.12) : l'interrupteur ORP est éteint, l'objectif apparaît quand on l'allume.
