@@ -507,7 +507,10 @@ async def test_review_corrects_once(api: AsyncClient, rt: Runtime, fake: FakeCli
     assert len(fake.params) == 4
     correction = fake.params[2]["messages"][0]["content"]
     assert "Précision : Des adjectifs vides" in correction
-    assert reviewed["paragraphs"][0]["text"] == "J'administre des nœuds K3s avec Helm."
+    # La correction a perdu la phrase 1 : le code la remet (titre exact de l'annonce).
+    assert reviewed["paragraphs"][0]["text"] == (
+        "Je postule au poste d'Ingénieur DevOps junior. J'administre des nœuds K3s avec Helm."
+    )
     states = {c["key"]: c["ok"] for c in reviewed["review"]["criteria"]}
     # La seconde relecture fait foi, même avec un critère encore à revoir : pas de boucle.
     assert states["precision"] is True and states["conclusion"] is False
@@ -539,30 +542,24 @@ async def test_review_removes_invention(api: AsyncClient, rt: Runtime, fake: Fak
 async def test_review_enforces_the_writing_rules(
     api: AsyncClient, rt: Runtime, fake: FakeClient
 ) -> None:
-    """Règles de rédaction (10.12.2026) : un aveu de manque met « Règles » à revoir, part à la
-    correction avec sa phrase, et ce qui reste après la correction est retiré."""
+    """Règles de rédaction (10.12.2026, Auterion 11.12) : l'aveu de manque est retiré dès la
+    rédaction, sans attendre la relecture (que l'écran peut sauter sur erreur)."""
     offer_id, chunk_id = await setup_offer(rt)
     admission = "Je n'ai pas encore d'expérience avec VMware."
     paragraphs = [
         {"text": "Je postule au poste d'ingénieur DevOps junior.", "chunk_ids": []},
         {"text": f"J'administre un cluster K3s. {admission}", "chunk_ids": [chunk_id]},
     ]
-    fake.response = [
-        answer(chunk_id, paragraphs=paragraphs),
-        review(),
-        answer(chunk_id, paragraphs=paragraphs),
-        review(),
-    ]
+    fake.response = [answer(chunk_id, paragraphs=paragraphs), review()]
     letter = (await api.post(f"/api/offers/{offer_id}/letters", json={})).json()
-    reviewed = (await api.post(f"/api/letters/{letter['id']}/review")).json()
-    assert len(fake.params) == 4
-    correction = fake.params[2]["messages"][0]["content"]
-    assert f"Pas d'aveu de manque ni de limite : « {admission} »" in correction
-    texts = [p["text"] for p in reviewed["paragraphs"]]
-    assert texts == [
+    expected = [
         "Je postule au poste d'ingénieur DevOps junior.",
         "J'administre un cluster K3s.",
     ]
+    assert [p["text"] for p in letter["paragraphs"]] == expected
+    reviewed = (await api.post(f"/api/letters/{letter['id']}/review")).json()
+    assert len(fake.params) == 2
+    assert [p["text"] for p in reviewed["paragraphs"]] == expected
     rules = next(c for c in reviewed["review"]["criteria"] if c["key"] == "regles")
     assert rules["ok"] is True, rules
 

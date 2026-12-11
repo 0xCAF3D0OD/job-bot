@@ -12,7 +12,7 @@
 
 ## En cours
 
-Aucun chantier en cours. Dernier fini (10.12) : « Corriger le générateur de lettres de motivation », règles dans [regles-lettre.md](regles-lettre.md), PR #1140, #1145 (PDF) et #1144 (écran de Préparer) fusionnées.
+Aucun chantier en cours. Dernier fini (10.12) : « Corriger le générateur de lettres de motivation », règles dans [regles-lettre.md](regles-lettre.md), PR #1140, #1145 (PDF) et #1144 (écran de Préparer) fusionnées. Suite du 11.12 (lettre Auterion) : règles appliquées dès la rédaction, phrase 1 ajoutée par le code, aveux « To be transparent… » reconnus ; PR sur la branche claude/project-thread-ifbjcd.
 
 Fils en attente d'une réponse de Kevin :
 - « Rendre la fiche offre Indeed conforme » : correction prête sur sa branche (ligne dans a-appliquer.md).

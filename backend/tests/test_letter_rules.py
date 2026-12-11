@@ -213,3 +213,48 @@ def test_metrics_follow_the_language_but_keep_their_numbers() -> None:
     assert claims.check(fr, [source]) == []
     assert claims.check(en, [source]) == []
     assert claims.check(_letter("Availability reached 99.8%."), [source])
+
+
+AUTERION_OFFER = "Auterion is hiring a hands-on DevOps Engineer for its Web Apps team in Zurich."
+AUTERION = [
+    "Your advertisement for a hands-on DevOps Engineer within the Web Apps team caught my "
+    "attention because it combines ownership of cloud infrastructure with automation and "
+    "application work. I am looking for a junior DevOps or Platform Engineer role, and the scope "
+    "you describe matches both my technical profile and the way I like to work.",
+    "I provisioned a complete serverless AWS infrastructure with Terraform during my internship "
+    "at NAGRA Kudelski.",
+    "To be transparent: my experience consists of two internships plus my own production "
+    "platform, and Zurich is outside the French-speaking cantons where I have been searching so "
+    "far. My German is at B2 level and my English at B2, and I am genuinely interested in "
+    "working in a German-speaking environment. I would be glad to discuss how my profile fits "
+    "your team in an interview.",
+]
+
+
+def test_the_auterion_letter_is_fixed_without_the_review() -> None:
+    """Lettre envoyée le 11.12.2026 : pas de phrase 1, « junior », un paragraphe d'aveu. Le code
+    seul la remet aux contraintes dures, sans relecture par l'IA."""
+    letter = _letter(*AUTERION, subject="Application for the DevOps Engineer position")
+    issues = letter_rules.check(letter, language="en", offer_title=TITLE, offer_text=AUTERION_OFFER)
+    rules = {i.rule for i in issues}
+    assert {"ouverture", "seniorite", "aveu"} <= rules
+    opening = letter_rules.opening_sentence("en", TITLE, None)
+    fixed = letter_rules.enforce(letter, issues, opening=opening)
+    texts = [p["text"] for p in fixed["paragraphs"]]
+    assert texts[0].startswith("I am applying for the DevOps Engineer position. Your advertisement")
+    assert "junior" not in texts[0]
+    # Les deux phrases d'aveu partent (la seconde porte aussi le niveau B2) ; la demande
+    # d'entretien reste.
+    assert texts[2] == "I would be glad to discuss how my profile fits your team in an interview."
+    left = letter_rules.check(fixed, language="en", offer_title=TITLE, offer_text=AUTERION_OFFER)
+    assert {i.rule for i in left} <= {"demonstratif", "categorie", "technologies"}
+
+
+def test_the_opening_sentence_in_each_language() -> None:
+    assert letter_rules.opening_sentence("fr", "Ingénieur DevOps", "R-12") == (
+        "Je postule au poste d'Ingénieur DevOps (R-12)."
+    )
+    assert letter_rules.opening_sentence("de", "DevOps Engineer", None) == (
+        "Hiermit bewerbe ich mich um die Stelle als DevOps Engineer."
+    )
+    assert letter_rules.opening_sentence("en", "  ", None) is None

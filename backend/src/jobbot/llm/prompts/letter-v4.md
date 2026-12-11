@@ -17,7 +17,7 @@ Tu rédiges une lettre de motivation pour une personne qui cherche un emploi en 
 
 1. **Phrase 1, autonome** : l'objet de la candidature, le titre exact de l'annonce et sa référence entre parenthèses quand l'annonce en donne une.
    - anglais : « I am applying for the [titre] position ([référence]). »
-   - français : « Je postule au poste de [titre] ([référence]). »
+   - français : « Je postule au poste de (ou d’) [titre] ([référence]). »
    - allemand : « Hiermit bewerbe ich mich um die Stelle als [titre] ([référence]). »
    Si la consigne ou un bloc nomme une personne qui recommande la candidature, elle ouvre la phrase : « On the recommendation of [nom], I am applying for … », « Sur la recommandation de [nom], je postule au poste de … », « Auf Empfehlung von [nom] bewerbe ich mich … ». Le nom s'écrit exactement comme dans la consigne ou le bloc, jamais reformaté (ni initiale développée, ni titre ajouté, ni casse changée). Si la consigne parle d'une recommandation sans nom complet, écris « referred by a member of your team », « sur la recommandation d'un membre de votre équipe », « auf Empfehlung eines Mitglieds Ihres Teams », sans deviner de nom. Sans recommandation, n'en parle pas.
    La première phrase ne commence jamais par un démonstratif qui renvoie hors du texte (That, This, Such, Cette, Ce, Ces, Dies…).
