@@ -1,0 +1,1 @@
+- Assistant sur ordinateur : le panneau s'ouvre sur la bulle de bienvenue et les pastilles d'action, avec « Nouvelle » et la croix ronde (planche AssistantOrdinateur du 1.12) ; sur la page du téléphone, « Demander à l'Assistant » dans le champ et le crayon en 20 px.
