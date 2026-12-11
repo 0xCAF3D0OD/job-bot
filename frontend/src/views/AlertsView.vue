@@ -290,7 +290,7 @@ const LOADING_DESK: LoadingRow[] = [
       >
       <div>
         <h1>Mes alertes e-mail</h1>
-        <!-- AlertesOrdinateurVide du 17.11 : sous le titre, la pastille « Aucune alerte pour l’instant ». -->
+        <!-- AlertesOrdinateurVide du 17.11 et AlertesOrdinateurSite du 2.12 : sous le titre, la pastille neutre « Aucune alerte pour l’instant ». -->
         <p
           v-if="deskEmpty"
           class="status-pill alerts-empty-pill"
@@ -594,8 +594,9 @@ const LOADING_DESK: LoadingRow[] = [
 /* Sorti de style.css (allègement du 16.11, issue #797) : ces règles ne servent qu'ici, chargées avec ce composant. */
 .alerts-head-wide p { margin: var(--space-2) 0 0; font-size: var(--alerts-17); line-height: var(--alerts-26); color: var(--text-secondary); }
 .alerts-head-wide button { flex: none; white-space: nowrap; }
-/* La pastille « Aucune alerte pour l’instant » (AlertesOrdinateurVide du 17.11) : 14/20 600, cloche de 16 px. */
-.alerts-head-wide .alerts-empty-pill { gap: calc(var(--space-1) * 1.5); margin-top: calc(var(--space-5) / 2); padding: calc(var(--space-1) * 1.5) var(--space-3); font-size: var(--font-small); line-height: var(--space-5); color: var(--primary-text); }
+/* La pastille « Aucune alerte pour l’instant » (AlertesOrdinateurVide du 17.11) : 14/20 600, cloche de 16 px ; neutre,
+   --line-soft et --text-lead (AlertesOrdinateurSite du 2.12, la plus récente). */
+.alerts-head-wide .alerts-empty-pill { gap: calc(var(--space-1) * 1.5); margin-top: calc(var(--space-5) / 2); padding: calc(var(--space-1) * 1.5) var(--space-3); background: var(--line-soft); font-size: var(--font-small); line-height: var(--space-5); color: var(--text-lead); }
 .alerts-empty-pill .icon { width: 16px; height: 16px; }
 /* AlertesVide (§72c) : valeurs du HTML de la planche ; 40 px au-dessus de la scène et 28 px sur les côtés depuis le bord. */
 .alerts-vide { --vide-24: 24px; --vide-26: 26px; --vide-28: 28px; --vide-30: 30px; --vide-56: 56px; --vide-17: 17px; --vide-13: 0.8125rem; --vide-10: 10px; --vide-14: 14px; --vide-5: 5px; display: flex; flex-direction: column; align-items: center; text-align: center; padding: var(--vide-28) var(--space-2) var(--space-6); }
