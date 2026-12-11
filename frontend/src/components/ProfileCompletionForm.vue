@@ -266,6 +266,7 @@ defineExpose({ save, saving, missingForLetter, levels });
             v-slot="f"
             :field-id="`pc-title-${index}`"
             label="Poste"
+            :optional="desk"
             :hint="desk ? '' : `Ex. : ${titlePlaceholder}`"
           >
             <input
@@ -281,6 +282,7 @@ defineExpose({ save, saving, missingForLetter, levels });
             v-slot="f"
             :field-id="`pc-employer-${index}`"
             label="Employeur"
+            :optional="desk"
           >
             <input
               :id="f.id"
@@ -297,6 +299,7 @@ defineExpose({ save, saving, missingForLetter, levels });
             v-slot="f"
             :field-id="`pc-start-${index}`"
             label="Début"
+            :optional="desk"
             :hint="desk ? '' : 'Ex. : Mars 2021'"
           >
             <input
@@ -312,6 +315,7 @@ defineExpose({ save, saving, missingForLetter, levels });
             v-slot="f"
             :field-id="`pc-end-${index}`"
             label="Fin"
+            :optional="desk"
           >
             <input
               :id="f.id"
@@ -341,6 +345,7 @@ defineExpose({ save, saving, missingForLetter, levels });
           v-slot="f"
           :field-id="`pc-tasks-${index}`"
           label="Tâches principales"
+          :optional="desk"
           :hint="`Ex. : ${example(experience.title)}.`"
         >
           <textarea
@@ -456,7 +461,7 @@ defineExpose({ save, saving, missingForLetter, levels });
           v-slot="f"
           field-id="pc-name"
           :badge="cvMark('name') ? 'Du CV' : ''"
-          label="Prénom et nom (obligatoire)"
+          :label="desk ? 'Prénom et nom' : 'Prénom et nom (obligatoire)'"
         >
           <input
             :id="f.id"
@@ -475,6 +480,7 @@ defineExpose({ save, saving, missingForLetter, levels });
           field-id="pc-street"
           :badge="cvMark('street') ? 'Du CV' : ''"
           label="Adresse"
+          :optional="desk"
         >
           <input
             :id="f.id"
@@ -495,6 +501,7 @@ defineExpose({ save, saving, missingForLetter, levels });
             field-id="pc-postcode"
             :badge="cvMark('postcode') ? 'Du CV' : ''"
             label="NPA"
+            :optional="desk"
           >
             <input
               :id="f.id"
@@ -513,6 +520,7 @@ defineExpose({ save, saving, missingForLetter, levels });
             field-id="pc-city"
             :badge="cvMark('city') ? 'Du CV' : ''"
             label="Localité"
+            :optional="desk"
           >
             <input
               :id="f.id"
@@ -531,6 +539,7 @@ defineExpose({ save, saving, missingForLetter, levels });
             field-id="pc-phone"
             :badge="cvMark('phone') ? 'Du CV' : ''"
             label="Téléphone"
+            :optional="desk"
           >
             <input
               :id="f.id"
@@ -547,6 +556,7 @@ defineExpose({ save, saving, missingForLetter, levels });
             field-id="pc-email"
             :badge="cvMark('email') ? 'Du CV' : ''"
             label="E-mail"
+            :optional="desk"
             hint="Celui de ton compte"
           >
             <input
@@ -594,6 +604,8 @@ defineExpose({ save, saving, missingForLetter, levels });
 .pc-npa { display: grid; grid-template-columns: var(--pc-npa) minmax(0, 1fr); gap: var(--pc-pair-gap); }
 /* « NPA » et la marque « Du CV » tiennent ensemble dans la bordure : sans cela le libellé est coupé en « N. ». */
 .pc-npa-cv { --pc-npa: 136px; }
+/* « NPA (facultatif) » en entier dans la bordure (premiers pas sur ordinateur, 11.12). */
+.pc-desk .pc-npa { --pc-npa: 144px; }
 .pc-field { display: flex; flex-direction: column; gap: var(--pc-field-gap); min-width: 0; }
 .pc-field > label { font-size: var(--font-small); line-height: var(--pc-label-lh); font-weight: var(--weight-bold); color: var(--text); }
 .pc :is(.pc-lang input[type="text"], select) { width: 100%; padding: 0 var(--pc-input-pad); border-radius: var(--pc-input-radius); }
