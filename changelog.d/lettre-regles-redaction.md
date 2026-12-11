@@ -1,0 +1,1 @@
+Lettre de motivation : les règles dures (aveu de manque, « junior », logistique, phrase 1 avec le poste et la référence) sont appliquées dès la rédaction, sans attendre la relecture ; la phrase 1 manquante est ajoutée par le code ; « To be transparent… », « my experience consists of… » et « is outside the area… » sont reconnus comme aveux (docs/regles-lettre.md)

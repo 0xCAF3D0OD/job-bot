@@ -173,6 +173,20 @@ def _rx(*patterns: str) -> re.Pattern[str]:
 
 # Un aveu de manque ou de limite : se traite à l'oral, jamais dans la lettre.
 _ADMISSION = _rx(
+    # Les annonces d'un aveu (lettre Auterion du 11.12.2026 : « To be transparent: my experience
+    # consists of two internships… »).
+    r"to be (?:fully |completely )?(?:transparent|honest|frank|clear)",
+    r"in (?:all )?(?:transparency|honesty)",
+    r"(?:pour etre|en toute) (?:transparent|transparence|honnete|honnetete|franc|franchise)",
+    r"(?:ehrlich|offen) gesagt",
+    r"um (?:ehrlich|transparent) zu sein",
+    r"(?:experience|background) (?:consists|is limited|comes)"
+    r" (?:only |mainly |largely )?(?:of|to|from)",
+    r"(?:only|just) (?:two|three|\w+) internships",
+    r"(?:is|lies) outside (?:the|my)",
+    r"where i have been (?:searching|looking)",
+    r"(?:se trouve|est|sont|reste) en dehors (?:des|de la|de ma|du)",
+    r"ausserhalb (?:der|meiner|des)",
     r"rather than \w+ years",
     r"(?:do|does|did) not (?:yet )?have",
     r"don'?t (?:yet )?have",
@@ -623,10 +637,31 @@ def correction_lines(issues: list[Issue]) -> list[str]:
     return [f"- {issue.text()}" for issue in issues]
 
 
-def enforce(letter: dict[str, Any], issues: list[Issue]) -> dict[str, Any]:
-    """Ce que la correction a laissé et qu'un code peut régler sans rien inventer : la phrase
-    d'aveu ou de logistique retirée, le mot « junior » retiré, les paragraphes au-delà du
-    quatrième regroupés avec lui. Un paragraphe vidé disparaît, jamais la lettre entière."""
+_OPENING_TEXT = {
+    "en": "I am applying for the {title} position{ref}.",
+    "fr": "Je postule au poste {de}{title}{ref}.",
+    "de": "Hiermit bewerbe ich mich um die Stelle als {title}{ref}.",
+}
+
+
+def opening_sentence(language: str, title: str, reference: str | None) -> str | None:
+    """La phrase 1 écrite par le code, quand la lettre ne dit pas le poste : le titre exact de
+    l'annonce et sa référence vérifiée. None sans titre (candidature spontanée comprise)."""
+    title = " ".join((title or "").split())
+    if not title:
+        return None
+    ref = f" ({reference})" if reference else ""
+    de = "d'" if _prep(title[0]) in "aeiouyh" else "de "
+    return _OPENING_TEXT.get(language, _OPENING_TEXT["fr"]).format(title=title, ref=ref, de=de)
+
+
+def enforce(
+    letter: dict[str, Any], issues: list[Issue], *, opening: str | None = None
+) -> dict[str, Any]:
+    """Ce qu'un code peut régler sans rien inventer : la phrase d'aveu ou de logistique retirée,
+    le mot « junior » retiré, les paragraphes au-delà du quatrième regroupés avec lui, et la
+    phrase 1 (`opening`, le titre et la référence de l'annonce) ajoutée en tête quand la lettre
+    ne dit pas le poste. Un paragraphe vidé disparaît, jamais la lettre entière."""
     dropped: dict[int, set[str]] = {}
     for issue in issues:
         if issue.drop and issue.paragraph >= 1:
@@ -652,6 +687,9 @@ def enforce(letter: dict[str, Any], issues: list[Issue]) -> dict[str, Any]:
             "chunk_ids": list(dict.fromkeys(i for p in tail for i in p.get("chunk_ids", []))),
         }
         paragraphs = [*head, merged]
+    if opening and any(i.rule == "ouverture" for i in issues):
+        first = paragraphs[0]
+        paragraphs[0] = {**first, "text": f"{opening} {first['text']}".strip()}
     result = {**letter, "paragraphs": paragraphs}
     if 0 in seniority and letter.get("subject"):
         result["subject"] = _strip_seniority(letter["subject"]) or letter["subject"]

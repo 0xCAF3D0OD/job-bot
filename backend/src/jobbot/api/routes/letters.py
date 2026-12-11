@@ -370,6 +370,8 @@ async def _write(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             "Cette consigne ne change rien à la lettre : pas de nouvelle version.",
         )
+    # Les contraintes dures dès la rédaction : la relecture peut échouer sans que l'aveu reste.
+    content = _enforced(ctx, content, output.language)
     content, shortened = await _fit_page(
         runtime, ctx, content, output.language, template, to_document, offer_id=offer_id
     )
@@ -535,6 +537,20 @@ def _issues(
     )
 
 
+def _enforced(ctx: writing.WritingContext, letter: dict[str, Any], language: str) -> dict[str, Any]:
+    """Les contraintes dures que le code règle seul (letter_rules.enforce), à la rédaction comme
+    à la fin de la relecture : une lettre ne dépend jamais d'une relecture réussie pour ne pas
+    avouer ses manques (lettre Auterion du 11.12.2026). La phrase 1 n'est ajoutée que pour une
+    annonce, jamais pour une candidature spontanée."""
+    spontaneous = (ctx.offer.text or "").lstrip().startswith("Candidature spontanée")
+    opening = (
+        None
+        if spontaneous
+        else letter_rules.opening_sentence(language, ctx.offer.title, letter.get("reference"))
+    )
+    return letter_rules.enforce(letter, _issues(ctx, letter, language), opening=opening)
+
+
 def _flags(ctx: writing.WritingContext, letter: dict[str, Any]) -> list[claims_check.Flag]:
     """Les phrases plus fortes que leur source, ou marquées « Pas vrai » (sans l'IA)."""
     return claims_check.check(
@@ -674,7 +690,7 @@ async def review_letter(request: Request, draft_id: int) -> LetterOut:
         letter = claims_check.drop(letter, remaining)
     # Les règles de rédaction encore enfreintes : l'aveu et la logistique de trop sont retirés,
     # « junior » aussi, les paragraphes au-delà du quatrième regroupés (letter_rules.enforce).
-    letter = letter_rules.enforce(letter, _issues(ctx, letter, language))
+    letter = _enforced(ctx, letter, language)
     # Une page A4 : la correction a pu rallonger la lettre.
     letter, _tries = await _fit_page(
         runtime, ctx, letter, language, template, to_document, offer_id=offer_id
