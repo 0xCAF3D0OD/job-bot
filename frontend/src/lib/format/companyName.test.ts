@@ -30,6 +30,13 @@ describe("companyName (règle des noms d'entreprise, 9.12)", () => {
     expect(companyName("CHUV CENTRE HOSPITALIER")).toBe("CHUV Centre Hospitalier");
   });
 
+  it("garde les sigles ajoutés le 11.12", () => {
+    for (const sigle of ["UBP", "API", "LTM", "MSD", "SIX", "RUAG", "NVIDIA"]) {
+      expect(companyName(sigle)).toBe(sigle);
+      expect(companyName(`${sigle} SA`)).toBe(`${sigle} SA`);
+    }
+  });
+
   it("met les petits mots en minuscules seulement à l'intérieur du nom", () => {
     expect(companyName("LA POSTE")).toBe("La Poste");
     expect(companyName("ÉTAT DE VAUD")).toBe("État de Vaud");
