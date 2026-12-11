@@ -699,3 +699,23 @@ def enforce(
 def _strip_seniority(text: str) -> str:
     stripped = _SENIORITY_WORD.sub("", text)
     return " ".join(re.sub(r"\s+([,.;:])", r"\1", stripped).split())
+
+
+def _bare(text: str) -> str:
+    """Le texte sans accents ni cédilles, casse gardée."""
+    return "".join(unicodedata.normalize("NFKD", c)[:1] or c for c in text)
+
+
+def restore_names(letter: dict[str, Any], names: list[str]) -> dict[str, Any]:
+    """Un nom de projet ou d'entreprise s'écrit comme dans le profil : « Allo Remplacant » redevient
+    « Allô Remplaçant » (lettre Auterion du 11.12.2026). Seuls les noms accentués sont touchés, et
+    seulement leur forme exacte sans accents."""
+    accented = {_bare(n): n for n in (" ".join(n.split()) for n in names) if n and _bare(n) != n}
+    if not accented:
+        return letter
+    pattern = re.compile(r"(?<!\w)(" + "|".join(map(re.escape, accented)) + r")(?!\w)")
+    paragraphs = [
+        {**p, "text": pattern.sub(lambda m: accented[m.group(1)], p.get("text", ""))}
+        for p in letter.get("paragraphs") or []
+    ]
+    return {**letter, "paragraphs": paragraphs}

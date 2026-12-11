@@ -258,3 +258,12 @@ def test_the_opening_sentence_in_each_language() -> None:
         "Hiermit bewerbe ich mich um die Stelle als DevOps Engineer."
     )
     assert letter_rules.opening_sentence("en", "  ", None) is None
+
+
+def test_project_names_get_their_accents_back() -> None:
+    """Lettre Auterion (11.12) : « Allo Remplacant » au lieu de « Allô Remplaçant »."""
+    letter = _letter("I run Allo Remplacant, a platform in production.")
+    fixed = letter_rules.restore_names(letter, ["Allô Remplaçant", "NAGRA Kudelski"])
+    assert fixed["paragraphs"][0]["text"] == "I run Allô Remplaçant, a platform in production."
+    untouched = _letter("Allo, Remplacant-X stays as it is.")
+    assert letter_rules.restore_names(untouched, ["Allô Remplaçant"]) == untouched

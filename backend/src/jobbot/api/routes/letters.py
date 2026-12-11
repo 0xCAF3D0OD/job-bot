@@ -8,7 +8,7 @@ from collections.abc import Callable
 from dataclasses import asdict
 from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, cast
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
@@ -548,7 +548,16 @@ def _enforced(ctx: writing.WritingContext, letter: dict[str, Any], language: str
         if spontaneous
         else letter_rules.opening_sentence(language, ctx.offer.title, letter.get("reference"))
     )
-    return letter_rules.enforce(letter, _issues(ctx, letter, language), opening=opening)
+    letter = letter_rules.enforce(letter, _issues(ctx, letter, language), opening=opening)
+    # Une métrique réécrite (« 1-3 min » devenu « 1-5 minutes ») ne passe jamais, même sans
+    # relecture : la phrase part (docs/regles-lettre.md, règle 5).
+    reworded = [
+        flag
+        for flag in _flags(ctx, letter)
+        if any(reason.startswith("chiffre « ") for reason in flag.reasons)
+    ]
+    letter = cast(dict[str, Any], claims_check.drop(letter, reworded))
+    return letter_rules.restore_names(letter, [chunk.title for chunk in ctx.chunks])
 
 
 def _flags(ctx: writing.WritingContext, letter: dict[str, Any]) -> list[claims_check.Flag]:
