@@ -1,0 +1,1 @@
+- Formations : l'avancement écrit d'une formation en cours tient sur une ligne au téléphone (il passait à un mot par ligne) ; encart « L'ORP peut financer une formation » à la hauteur de sa planche, trait gris en sombre.

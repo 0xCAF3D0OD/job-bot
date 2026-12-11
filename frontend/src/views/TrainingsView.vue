@@ -695,10 +695,13 @@ const LOADING_DESK: LoadingRow[] = [{ h: 83 }, { h: 202, gap: 32 }, { h: 107, ga
   .bilan-page-formations > .band { padding: 0; border-top: 0; }
   .bilan-page-formations > .band > .container { padding: 0; }
 }
-.trainings-overview { --tw-10: 10px; --tw-14: 14px; --tw-18: 18px; --tw-15: 0.9375rem; --tw-13: 0.8125rem; --tw-bar: 6px; --tw-lh: 21px; --tw-row: 56px; display: grid; gap: var(--space-8); }
+.trainings-overview { --tw-2: 2px; --tw-orp-lh: 1.2; --tw-10: 10px; --tw-14: 14px; --tw-18: 18px; --tw-15: 0.9375rem; --tw-13: 0.8125rem; --tw-bar: 6px; --tw-lh: 21px; --tw-row: 56px; display: grid; gap: var(--space-8); }
 .training-orp-card { display: flex; align-items: center; gap: var(--space-4); padding: var(--tw-18) var(--space-6); background: var(--surface); border: 1px solid var(--water); border-radius: var(--radius-card); box-shadow: var(--shadow-band-card); }
 .training-orp-card > span:first-child { display: grid; flex: 1; min-width: 0; }
 .training-orp-card > span > span { font-size: var(--font-small); color: var(--text-secondary); }
+/* En sombre, le trait gris des cartes (#38322B, planches BilanFormationsSombre et BilanOrdinateurFormVideSombre), pas le bleu. */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .training-orp-card { border-color: var(--list-card-line); } }
+:root[data-theme="dark"] .training-orp-card { border-color: var(--list-card-line); }
 .training-orp-how { display: inline-flex; flex: none; align-items: center; gap: var(--space-1); min-height: var(--target-min); font-size: var(--tw-15); font-weight: var(--weight-bold); color: var(--primary-text); text-decoration: none; }
 .training-block { display: grid; gap: var(--tw-10); }
 .training-block .bilan-section-head h2 { font-size: var(--font-title); }
@@ -759,8 +762,10 @@ const LOADING_DESK: LoadingRow[] = [{ h: 83 }, { h: 202, gap: 32 }, { h: 107, ga
    icône, titre sur une ligne, « organisme · format » et le prix en pastille, signet rond de 44 px. */
 @media (max-width: 820px) {
   .trainings-overview { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
-  .training-orp-card { gap: var(--space-3); width: 100%; padding: var(--space-4); color: var(--text); font: inherit; font-weight: var(--weight-regular); text-align: left; }
-  .training-orp-card strong { font-size: var(--tw-15); }
+  /* Planche BilanFormations : 14 px sur 16 px de marge, sous-titre 13 px, 2 px sous le titre. */
+  .training-orp-card { gap: var(--space-3); width: 100%; padding: var(--tw-14) var(--space-4); color: var(--text); font: inherit; font-weight: var(--weight-regular); text-align: left; }
+  .training-orp-card strong { font-size: var(--tw-15); line-height: var(--tw-orp-lh); }
+  .training-orp-card > span > span { margin-top: var(--tw-2); font-size: var(--tw-13); line-height: var(--tw-orp-lh); }
   .training-orp-card > span > span { font-size: var(--tw-13); }
   .training-block { gap: var(--space-2); }
   .training-block .bilan-section-head h2, .trainings .training-section h2 { font-size: var(--td-17); }
@@ -773,6 +778,9 @@ const LOADING_DESK: LoadingRow[] = [{ h: 83 }, { h: 202, gap: 32 }, { h: 107, ga
   .training-now .training-modules { grid-template-columns: 1fr; row-gap: var(--space-2); margin-top: var(--space-3); }
   .training-now .training-modules-line { grid-row: 2; grid-column: 1; }
   .training-now > .training-current-progress { margin-top: var(--space-3); font-size: var(--font-small); color: var(--text-lead); }
+  /* Le texte libre sur toute la largeur, les deux actions dessous (planche BilanFormations, §72 du 18.11) : sur une seule
+     colonne à côté des actions, il passait à un mot par ligne. */
+  .training-now > .training-current-progress, .training-now > .training-current-progress + .training-now-actions { grid-column: 1 / -1; }
   .training-now-actions { margin-top: var(--space-3); }
   .training-kept-row { padding: var(--space-3) var(--space-4); }
   .training-kept-row, .training-row-open { min-height: 68px; }
