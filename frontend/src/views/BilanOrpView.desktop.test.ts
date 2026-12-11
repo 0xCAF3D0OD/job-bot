@@ -98,9 +98,9 @@ describe("Bilan › ORP sur ordinateur (maquette du 9 novembre)", () => {
     expect(declare.find(".bilan-section-sub").text()).toBe("Envoyées en octobre, pas encore sur ta feuille de recherches.");
     const cards = declare.findAll("button.bilan-card");
     expect(cards).toHaveLength(3);
-    expect(cards[0]!.find(".bilan-card-what").text()).toBe("CERNDevOps Engineer · formulaire en ligne");
+    expect(cards[0]!.find(".bilan-card-what").text()).toBe("CERNDevOps Engineer · formulaire en ligne · 7 oct.");
     expect(cards[0]!.find(".bilan-card-state").text()).toBe("Prête");
-    expect(cards[2]!.find(".bilan-card-what").text()).toBe("Qim infoDevOps Engineer · e-mail");
+    expect(cards[2]!.find(".bilan-card-what").text()).toBe("Qim infoDevOps Engineer · e-mail · 22 oct.");
     expect(cards[2]!.find(".bilan-card-state").classes()).toContain("todo");
     expect(cards[2]!.find(".bilan-card-state").text()).toBe("Infos à compléter");
     expect(cards[0]!.attributes("aria-haspopup")).toBe("dialog");
