@@ -2,15 +2,15 @@ import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
 
-import { useAssistant } from "../composables/useAssistant";
-import { DATA_CHANGED_EVENT } from "../composables/useDataChanged";
+import { useAssistant } from "../../composables/useAssistant";
+import { DATA_CHANGED_EVENT } from "../../composables/useDataChanged";
 import AssistantPanel from "./AssistantPanel.vue";
 
 const GET = vi.fn();
 const POST = vi.fn();
 const DELETE = vi.fn();
-vi.mock("../api/client", async (original) => ({
-  ...(await original<typeof import("../api/client")>()),
+vi.mock("../../api/client", async (original) => ({
+  ...(await original<typeof import("../../api/client")>()),
   api: { GET: (...a: unknown[]) => GET(...a), POST: (...a: unknown[]) => POST(...a), DELETE: (...a: unknown[]) => DELETE(...a) },
 }));
 // Une seule instance à la fois : le panneau d'un test précédent ne doit pas répondre au suivant.

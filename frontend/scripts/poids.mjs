@@ -168,7 +168,7 @@ export const PAGES = {
   // Aujourd'hui charge ensuite, à part, son bloc selon l'écran : l'accueil du téléphone ou le mini-tri de l'ordinateur ;
   // et, une seule fois, la carte « Première candidature notée » (section 44), comptée dans le pire cas des deux.
   "accueil-telephone": ["views/TodayView.vue", "components/HomePhone.vue", "components/FirstApplicationCard.vue"],
-  "accueil-ordinateur": ["views/TodayView.vue", "components/TriageMini.vue", "components/FirstApplicationCard.vue"],
+  "accueil-ordinateur": ["views/TodayView.vue", "components/offers/TriageMini.vue", "components/FirstApplicationCard.vue"],
   // Le rappel des justificatifs (§57 du 17.11), chargé à part les jours où un mois est à remettre : l'Accueil du
   // téléphone avec lui, sous la même limite que sans lui.
   "accueil-telephone-rappel": ["views/TodayView.vue", "components/HomePhone.vue", "components/FirstApplicationCard.vue", "components/OrpReminder.vue"],
@@ -280,7 +280,7 @@ export const PAGES = {
   // L'Assistant chargé à la demande (allègement du 17.11, choix de Kevin) : la page Assistant du téléphone, et le pire
   // cas, Suivi (la page la plus lourde) avec le panneau ouvert, qui garde les limites de Suivi d'avant l'allègement :
   // ouvrir l'Assistant ne coûte jamais plus qu'avant.
-  assistant: ["components/AssistantPanel.vue"],
+  assistant: ["components/assistant/AssistantPanel.vue"],
   // La barre « Ton compte a changé dans un autre onglet » (bug 7), chargée à part quand elle s'affiche.
   "compte-change": ["components/AccountChangedBar.vue"],
   // Le panneau de la recherche globale de l'en-tête, chargé à sa première ouverture (allègement du 10.12).
@@ -288,7 +288,7 @@ export const PAGES = {
   // La page d'attente d'une entrée de menu sans écran, chargée à part (allègement du 3.12) : aucune entrée n'en a
   // besoin aujourd'hui.
   attente: ["views/PlaceholderView.vue"],
-  "suivi-assistant": ["views/JobsView.vue", "views/ApplicationsView.vue", "components/AssistantPanel.vue"],
+  "suivi-assistant": ["views/JobsView.vue", "views/ApplicationsView.vue", "components/assistant/AssistantPanel.vue"],
   // Le formulaire d'entretien chargé à la demande (audit du 17.11) : Suivi avec le formulaire ouvert garde les limites
   // de Suivi, ouvrir le formulaire ne coûte jamais plus qu'avant.
   "suivi-entretien": ["views/JobsView.vue", "views/ApplicationsView.vue", "components/InterviewForm.vue"],

@@ -3,12 +3,12 @@ import { flushPromises, mount, RouterLinkStub } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
 
-import type { Offer } from "../api/client";
-import { useUndo } from "../composables/useUndo";
+import type { Offer } from "../../api/client";
+import { useUndo } from "../../composables/useUndo";
 import TriageMini from "./TriageMini.vue";
 
 const PATCH = vi.fn();
-vi.mock("../api/client", () => ({ api: { PATCH: (...a: unknown[]) => PATCH(...a) } }));
+vi.mock("../../api/client", () => ({ api: { PATCH: (...a: unknown[]) => PATCH(...a) } }));
 
 const offer = (id: number, title: string, score: number): Offer =>
   ({ id, title, company: "Acme SA", location: "Lausanne", score, description: "Vous exploitez nos clusters Kubernetes au quotidien.", snippet: null, passages: ["clusters Kubernetes"], has_logo: false, strengths: [{ text: "Kubernetes · Terraform" }], gaps: [{ text: "Anglais ? à vérifier" }] }) as unknown as Offer;

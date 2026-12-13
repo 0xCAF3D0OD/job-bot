@@ -1,30 +1,30 @@
 <script setup lang="ts">
-import SceneIllustration from "./SceneIllustration.vue";
-import { companyName } from "../lib/format/companyName";
+import SceneIllustration from "../SceneIllustration.vue";
+import { companyName } from "../../lib/format/companyName";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
-import { ACCOUNT_CHANGED_EVENT, accountHeaders } from "../api/accountTag";
-import { api, type ChatAction, PROFILE_HEADER, storedProfile, UNAUTHORIZED_EVENT } from "../api/client";
-import { dateInList } from "../lib/dates/dates";
-import type { components } from "../api/schema";
-import { blocks, readEvents } from "../lib/assistant/assistantText";
-import { focusBody, greetingText, shortCompany, suggestionsFor, useAssistant, useAssistantPlace } from "../composables/useAssistant";
-import { useDailyDose } from "../composables/useDailyDose";
-import { announceDataChanged } from "../composables/useDataChanged";
-import { useDismissLayer } from "../composables/useDismissLayer";
-import { usePhone } from "../composables/usePhone";
-import AppIcon from "./AppIcon.vue";
-import BrandMark from "./BrandMark.vue";
-import Composer from "./Composer.vue";
-import CopyButton from "./CopyButton.vue";
-import IconButton from "./IconButton.vue";
-import InlineConfirm from "./InlineConfirm.vue";
-import AssistantMascot, { type MascotMood } from "./AssistantMascot.vue";
-import EngagementMoment from "./EngagementMoment.vue";
-import MoreMenu, { type MoreMenuItem } from "./MoreMenu.vue";
-import PlanLimit from "./PlanLimit.vue";
-import { usePlan } from "../composables/usePlan";
+import { ACCOUNT_CHANGED_EVENT, accountHeaders } from "../../api/accountTag";
+import { api, type ChatAction, PROFILE_HEADER, storedProfile, UNAUTHORIZED_EVENT } from "../../api/client";
+import { dateInList } from "../../lib/dates/dates";
+import type { components } from "../../api/schema";
+import { blocks, readEvents } from "../../lib/assistant/assistantText";
+import { focusBody, greetingText, shortCompany, suggestionsFor, useAssistant, useAssistantPlace } from "../../composables/useAssistant";
+import { useDailyDose } from "../../composables/useDailyDose";
+import { announceDataChanged } from "../../composables/useDataChanged";
+import { useDismissLayer } from "../../composables/useDismissLayer";
+import { usePhone } from "../../composables/usePhone";
+import AppIcon from "../AppIcon.vue";
+import BrandMark from "../BrandMark.vue";
+import Composer from "../Composer.vue";
+import CopyButton from "../CopyButton.vue";
+import IconButton from "../IconButton.vue";
+import InlineConfirm from "../InlineConfirm.vue";
+import AssistantMascot, { type MascotMood } from "../AssistantMascot.vue";
+import EngagementMoment from "../EngagementMoment.vue";
+import MoreMenu, { type MoreMenuItem } from "../MoreMenu.vue";
+import PlanLimit from "../PlanLimit.vue";
+import { usePlan } from "../../composables/usePlan";
 
 type Conversation = components["schemas"]["ConversationOut"];
 // Propositions de l'assistant (docs/52) : affichées sous sa réponse, faites sur un clic.

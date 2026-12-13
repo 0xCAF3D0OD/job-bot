@@ -47,7 +47,7 @@ import { usePageReady } from "../composables/usePageTransition";
 // L'Accueil du téléphone et l'éventail en petit de l'ordinateur sont chargés à part : chaque appareil ne reçoit que sa
 // moitié (budget de poids du premier affichage). Le chargement part tout de suite, en même temps que les données.
 const loadHomePhone = () => import("../components/HomePhone.vue");
-const loadTriageMini = () => import("../components/TriageMini.vue");
+const loadTriageMini = () => import("../components/offers/TriageMini.vue");
 const HomePhone = defineAsyncComponent(loadHomePhone);
 const TriageMini = defineAsyncComponent(loadTriageMini);
 // « Première candidature notée » ne s'affiche qu'une fois : chargée à part, elle ne pèse pas sur l'Accueil.
