@@ -11,7 +11,7 @@ import { offerUndo } from "./useUndo";
 // La liste du jour est fixée par le serveur (/api/triage, 9.12) : les offres déjà triées sont en tête et le tri reprend
 // à la première encore à examiner, après un rechargement comme sur l'autre appareil. Le choix est noté tout de suite
 // sur l'offre (son statut), pour qu'un éventail recréé (fenêtre réduite puis agrandie) reprenne au même endroit.
-export type TriageChoice = "keep" | "dismiss";
+type TriageChoice = "keep" | "dismiss";
 
 export function useTriage(dose: Ref<Offer[]>, moved: () => void = () => {}) {
   const queue = ref<Offer[]>([]);

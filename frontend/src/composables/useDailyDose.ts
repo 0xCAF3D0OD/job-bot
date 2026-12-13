@@ -13,7 +13,7 @@ export function isUnsorted(offer: Offer): boolean {
 }
 
 // Les offres déjà triées d'abord, dans l'ordre du serveur, puis celles qui restent.
-export function triageOrder(offers: Offer[]): Offer[] {
+function triageOrder(offers: Offer[]): Offer[] {
   return [...offers.filter((o) => !isUnsorted(o)), ...offers.filter(isUnsorted)];
 }
 
