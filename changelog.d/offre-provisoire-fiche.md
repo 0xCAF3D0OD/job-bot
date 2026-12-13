@@ -1,0 +1,1 @@
+Fiche d'une offre provisoire (téléphone) conforme à sa planche : date en pastille, sans grille Taux · Contrat · Télétravail, « Extrait de l’alerte », logo sans cadre, pastille « Provisoire » retirée quand la ligne « ! » est là ; « Modifier l’adresse » passe dans le menu ⋯ de la fiche

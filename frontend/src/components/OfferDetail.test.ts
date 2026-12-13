@@ -243,7 +243,8 @@ describe("OfferDetail, partie Entreprise rangée (docs/74)", () => {
     const section = known.find("[data-test=company-section]");
     await section.find("[data-test=company-more]").trigger("click");
     const labels = section.findAll("[role=menuitem]").map((item) => item.text());
-    expect(labels).toEqual(["Modifier l’adresse", "Chercher l’adresse", "Chercher l’offre chez l’employeur"]);
+    // « Modifier l’adresse » a quitté ce menu pour le ⋯ de la fiche (Kevin, 13.12).
+    expect(labels).toEqual(["Chercher l’adresse", "Chercher l’offre chez l’employeur"]);
 
     const missing = await mountDetail(offer());
     expect(missing.find("[data-test=address] .block-field-value").text()).toBe("Non renseignée");
@@ -388,6 +389,22 @@ describe("OfferDetail sur téléphone, une sous-page (maquette Offre, docs/139 �
     expect(wrapper.find("[data-test=tag-received]").text()).toMatch(/^Reçue /);
     expect(wrapper.find("[data-test=detail-meta]").text()).not.toMatch(/reçue/);
     expect(wrapper.find("[data-test=snippet-by]").text()).toBe("Extrait de l’alerte");
+    vi.unstubAllGlobals();
+  });
+
+  it("Kevin, 13.12 : offre provisoire avec une ligne « ! », pas de pastille « Provisoire » ; « Modifier l’adresse » en dernier dans le ⋯", async () => {
+    phone();
+    const wrapper = await mountDetail(
+      offer({ score: 52, description: null, level: "senior", level_detail: "Poste d’architecte ; ton profil vise un niveau junior.", company_address: "Rue 1\n1201 Genève", company_address_source: "page" }),
+    );
+    expect(wrapper.find("[data-test=match-lines] li.gap").text()).toContain("Poste d’architecte");
+    expect(wrapper.find("[data-test=provisional]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=company-section] .section-more").text()).not.toContain("Modifier l’adresse");
+    const sheet = wrapper.findComponent({ name: "OfferActionSheet" });
+    const extra = sheet.props("extra") as { test: string }[];
+    expect(extra.at(-1)?.test).toBe("edit-address");
+    const sansManque = await mountDetail(offer({ score: 52, description: null }));
+    expect(sansManque.find("[data-test=provisional]").exists()).toBe(true);
     vi.unstubAllGlobals();
   });
 
