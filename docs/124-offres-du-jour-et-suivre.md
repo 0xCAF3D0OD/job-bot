@@ -1,5 +1,6 @@
 # 124 — Les offres du jour une par une, et l'étape « Suivre » (version 0.97.0)
 
+> Remplacé pour la dose le 2026-12-09 : toujours 3 offres, fixées par le serveur pour la journée (docs/regles-ecrans.md §7).
 > Statut : **validé** le 2026-10-22 (« oui pour tout, vas-y ») : la dose de 3, 5 quand le mois est à rattraper ; « Garder » passe l'offre en « À préparer » ; le balayage en plus des boutons ; la date de relance par candidature ; D et G en 0.97.0.
 > Origine : l'audit des concurrents du 2026-10-21 (points 3 et 5 ; plan D et G). Ta demande du 2026-10-22 : « écris le cadrage 124 ».
 > Se construit sur docs/86 (le bon rythme, la dose du jour), docs/95 (Aujourd'hui), docs/47 et docs/51 (Préparer), docs/108 (Annuler plutôt que confirmer), docs/123 (le visage du 1).

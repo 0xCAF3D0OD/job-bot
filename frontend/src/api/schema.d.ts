@@ -3198,6 +3198,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/triage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Triage Day */
+        get: operations["getTriageDay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/insights": {
         parameters: {
             query?: never;
@@ -10080,6 +10097,20 @@ export interface components {
         TrainingsInProgress: {
             /** In Progress */
             in_progress: number;
+        };
+        /**
+         * TriageDay
+         * @description Les offres du jour, dans l'ordre du tri. Une offre déjà triée y reste avec son statut
+         *     (« later » gardée, « ignored » écartée) : le tri reprend à la première encore à examiner.
+         */
+        TriageDay: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Offers */
+            offers: components["schemas"]["OfferOut"][];
         };
         /**
          * Understanding
@@ -16995,6 +17026,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getTriageDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TriageDay"];
                 };
             };
         };

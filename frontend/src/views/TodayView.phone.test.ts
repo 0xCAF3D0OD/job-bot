@@ -14,7 +14,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-const OFFER = { id: 1, title: "Ingénieur DevOps", company: "Acme SA", location: "Lausanne, VD", score: 82, links: [] };
+const OFFER = { id: 1, title: "Ingénieur DevOps", company: "Acme SA", location: "Lausanne, VD", score: 82, links: [], keywords_asks: [] };
 function day(extra: Record<string, unknown> = {}) {
   return {
     first_steps: ["cv", "criteria", "alerts", "keep", "send"].map((key) => ({ key, done: true })),
@@ -30,9 +30,10 @@ function day(extra: Record<string, unknown> = {}) {
     ...extra,
   };
 }
-async function mountView(today: unknown) {
+// `triage` : la liste du jour fixée par le serveur ; par défaut les deux offres, pas encore triées.
+async function mountView(today: unknown, triage: unknown[] = [OFFER, { ...OFFER, id: 2 }]) {
   GET.mockImplementation((path: string) =>
-    Promise.resolve({ data: path === "/api/today" ? today : path === "/api/insights" ? { highlight: null } : { items: [OFFER, { ...OFFER, id: 2 }] } }),
+    Promise.resolve({ data: path === "/api/today" ? today : path === "/api/insights" ? { highlight: null } : path === "/api/triage" ? { day: "2026-11-17", offers: triage } : { items: [OFFER, { ...OFFER, id: 2 }] } }),
   );
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/aujourdhui/tri", name: "triage", component: { template: "<div />" } }, { path: "/:any(.*)*", component: { template: "<div />" } }] });
   const wrapper = mount(TodayView, { global: { plugins: [router] } });
@@ -45,8 +46,8 @@ async function mountView(today: unknown) {
 
 describe("Accueil du téléphone : les offres (planche AccueilV2, §40 du 17.11)", () => {
   it("après le tri du jour, les meilleures restent dans « Top du jour » ; plus rien « à trier » ; la ville sans canton", async () => {
-    localStorage.setItem(`jobA1.tri.${new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Zurich" })}`, "1");
-    const wrapper = await mountView(day());
+    // La liste du jour triée (sur ce téléphone ou sur l'ordinateur) : les deux offres ont leur statut.
+    const wrapper = await mountView(day(), [{ ...OFFER, status: "later" }, { ...OFFER, id: 2, status: "ignored" }]);
     expect(wrapper.findAll("[data-test=home-top-offer]")).toHaveLength(2);
     expect(wrapper.find("[data-test=home-top-offer]").text()).toContain("Acme SA · Lausanne");
     expect(wrapper.find("[data-test=home-top-offer]").text()).not.toContain("VD");

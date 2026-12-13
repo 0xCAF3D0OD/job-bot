@@ -1,0 +1,1 @@
+Tri du jour : toujours 3 offres, fixées par le serveur pour la journée (heure de Zurich), la même liste sur téléphone et ordinateur ; une offre retirée ou expirée sort sans être remplacée ; le tri reprend où il en est et la ligne « Trier » disparaît quand la liste est finie

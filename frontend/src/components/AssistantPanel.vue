@@ -384,7 +384,7 @@ async function loadGreeting(): Promise<void> {
     ]);
     const today = dailyDose.today.value;
     const name = who?.data?.name?.trim().split(/\s+/)[0] ?? "";
-    const offers = dailyDose.triagePending.value ? dailyDose.dose.value.length : 0;
+    const offers = dailyDose.triagePending.value ? dailyDose.left.value : 0;
     greeting.value = greetingText(name, offers, today?.to_follow_up ?? 0);
     const list: Reply[] = [];
     const letter = (current.data?.items ?? []).find((offer) => offer.status === "preparing");

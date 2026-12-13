@@ -1,4 +1,4 @@
-// Aujourd'hui et « Trier les offres » lisent la même source et le même filtre (useDailyDose : pickDose,
+// Aujourd'hui et « Trier les offres » lisent la même liste du jour (useDailyDose : /api/triage,
 // isTriagePending) : si Aujourd'hui annonce « Trier N offres », Trier montre N offres, quel que soit le jour.
 // Bug du 15 novembre : un dimanche, Aujourd'hui annonçait « Trier 3 offres » et Trier « Jour de repos ».
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
@@ -39,7 +39,7 @@ const offer = (id: number, score: number) => ({
   first_seen_at: "2026-11-14T08:00:00Z",
 });
 
-// `behind` : le mois ORP en retard, la dose passe à 5.
+// `behind` : le mois ORP en retard ; la liste du jour reste à 3 offres (9.12).
 function day(restDay: boolean, behind: boolean) {
   return {
     first_steps: ["cv", "criteria", "alerts", "keep", "send"].map((key) => ({ key, done: true })),
@@ -62,6 +62,8 @@ function mockApi(restDay: boolean, behind: boolean, offers: unknown[]): void {
     if (path === "/api/today") return Promise.resolve({ data: day(restDay, behind) });
     if (path === "/api/identity") return Promise.resolve({ data: { name: "Kevin" } });
     if (path === "/api/offers" && init?.params?.query?.view === "to_review") return Promise.resolve({ data: { items: offers } });
+    // La liste du jour, fixée par le serveur : 3 offres au plus, même en retard ORP (9.12).
+    if (path === "/api/triage") return Promise.resolve({ data: { day: "2026-11-15", offers: offers.slice(0, 3) } });
     return Promise.resolve({ data: { items: [] } });
   });
 }
@@ -92,8 +94,8 @@ describe("Aujourd’hui et Trier comptent les mêmes offres", () => {
   it.each([
     ["un dimanche (jour de repos)", SUNDAY, true, false, 3],
     ["un mercredi", WEDNESDAY, false, false, 3],
-    ["un dimanche, mois ORP en retard", SUNDAY, true, true, 5],
-    ["un mercredi, mois ORP en retard", WEDNESDAY, false, true, 5],
+    ["un dimanche, mois ORP en retard", SUNDAY, true, true, 3],
+    ["un mercredi, mois ORP en retard", WEDNESDAY, false, true, 3],
   ])("%s : « Trier N offres » sur Aujourd’hui, N offres sur Trier", async (_label, now, restDay, behind, expected) => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(now);
