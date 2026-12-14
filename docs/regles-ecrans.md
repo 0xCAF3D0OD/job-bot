@@ -150,6 +150,8 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 - Bilan ordinateur : planches du paquet du 16.11 (menus ouverts, mois déplié, fiche sombre) ; tâches à cocher et bandeau pêche des justificatifs, « Exporter le PDF » plein (16.11, 17.11).
 - Bilan › ORP téléphone : carte « Mois ORP · novembre · 7 sur 10 » qui déplie le mois ; cartes de recherche sur deux lignes (16.11).
+- « À déclarer à l'ORP · N » : les trois premières, puis « Voir l'autre » ou « Voir les N autres » qui montre la suite sur place, sur téléphone comme sur ordinateur ; aucune phrase sous un titre de section du Bilan (14.12, remplace « pas de Afficher l'autre » du 16.11).
+- Sans réseau, le Bilan dit « Pas de connexion » (NetworkError) sur les deux appareils ; « Bilan indisponible » reste pour une autre erreur (14.12).
 - Bilan › ORP reprend les fonctions de l'ancien « Suivi ORP » (redirigé) ; « Exporter » et « + Ajouter une recherche » sous la carte du mois ; mois ancien : encart orange « Pas encore remis à l'ORP » avec « Déjà remis » (1.12, 2.12).
 - « + Ajouter une recherche » sur téléphone : formulaire de candidature (Entreprise, Poste, « Envoyée le »), retour au Bilan ; « Exporter le formulaire (PDF) » porté par « Exporter » (2.12).
 - Remise ORP en pile : « Remettre octobre », trois étapes (exporter, envoyer, confirmer la date), écran poussé sur téléphone, volet de 440 px sur ordinateur ; seule l'étape 3 enregistre (2.12).
