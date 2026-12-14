@@ -5,7 +5,8 @@ import { createMemoryHistory, createRouter } from "vue-router";
 
 vi.mock("../composables/usePhone", () => ({
   PHONE_QUERY: "",
-  usePhone: () => ({ phone: ref(true) }),
+  // 390 px : la requête « moins de 360 px » ne correspond pas.
+  usePhone: (query?: string) => ({ phone: ref(!query?.includes("359.98px")) }),
   useNarrow: () => ({ phone: ref(true) }),
 }));
 const GET = vi.fn();
