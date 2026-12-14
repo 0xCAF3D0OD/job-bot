@@ -93,6 +93,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Offre écartée : « Écartée le 12 nov. » et « Remettre dans le tri » (16.11).
 - Adresse du registre IDE copiée seulement dans un champ vide (17.11).
 - « Autres offres chez … » et la feuille de compatibilité chargés à part (18.11).
+- Fiche d'une offre, téléphone et ordinateur (14.12) : Taux, Contrat et Télétravail tous inconnus, ni grille ni lignes Contrat et Taux dans « L'offre en bref » ; un ou deux inconnus, « Non précisé ». Annonce sans texte : un seul message, « Annonce illisible » (--text), « [Site] bloque la lecture : jobA1 ne peut pas la noter. », puis « Donner l'annonce » à contour, « Ouvrir sur [site] ↗ » et « Chercher sur le site de [entreprise] ↗ » ; lisible mais trop courte : « Annonce trop courte » et « Donner l'annonce » ; plus de « Note impossible ». « Le poste » sans extrait ne s'affiche pas, ni « Voir l'annonce sur [site] » à côté d'« Annonce illisible ». Menu ⋯ du téléphone : sans « Écarter l'offre » quand la barre du bas l'a, à l'encre sinon ; séparateurs d'un trait de 1 px --line ; feuille collée aux bords, coins arrondis en haut seulement.
 
 ## 5. Candidatures › Envoyées et détail d'une candidature
 
