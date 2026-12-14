@@ -64,3 +64,22 @@ describe("ScoringCard", () => {
     expect(wrapper.find("[data-test=scoring-message]").text()).toContain("Renotation lancée");
   });
 });
+
+describe("ScoringCard, IA non configurée (audit du 14.12, n° 54)", () => {
+  it("une phrase simple pour un compte ; le renvoi au README pour l’exploitant seulement", async () => {
+    const { useAuth } = await import("../composables/useAuth");
+    const { me } = useAuth();
+    GET.mockResolvedValue({ data: { ...base, configured: false } });
+    me.value = { authenticated: true, username: "camille", setup_needed: false, auth_enabled: true, is_owner: false, welcome: "done", demo: false, orp_followed: true };
+    const user = mount(ScoringCard);
+    await flushPromises();
+    expect(user.text()).toContain("Elle ne note pas les offres sur cette plateforme.");
+    expect(user.text()).not.toContain("README");
+    me.value = { ...me.value, is_owner: true };
+    GET.mockResolvedValue({ data: { ...base, configured: false } });
+    const owner = mount(ScoringCard);
+    await flushPromises();
+    expect(owner.text()).toContain("Réglage d’installation, voir le README.");
+    me.value = null;
+  });
+});
