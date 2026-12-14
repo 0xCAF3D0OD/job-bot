@@ -171,6 +171,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 ## 11. Alertes et extension
 
 - Une alerte n'est « créée » qu'à la réception d'un e-mail du site (18.11).
+- Carte d'alerte sur téléphone : chaque ligne (lieux, « site · état ») tient sur une ligne, coupée par « … », même à 320 px (14.12).
 - Adresse d'alerte : `nom-code@joba1.ch` pour tous les sites, l'ancien `alertes+nom-code` reste accepté (2.12).
 - Code d'inscription : affiché dans l'étape Alertes et dans « Messages des sites » ; relevé partagé de la boîte tant qu'une page attend (10 min au plus) ; trajet du code en 3 points, boîte aux lettres sur ordinateur (15.11, 16.11).
 - Alerte en pile : étape atteinte gardée côté serveur (1 à 3, ne baisse pas, effacée à la validation) ; poignée du téléphone absente à l'étape 1, glisser de 80 px ramène en arrière ; code expiré : OnboardingAlertePile3Expire ; après « J'ai validé l'alerte », Accueil (AccueilAlerteCreee) ; reprise par « Reprendre · étape N sur 3 » ; plus de pastille « Reçu à … » ni de carte « Terminer mon accueil » (2.12).
