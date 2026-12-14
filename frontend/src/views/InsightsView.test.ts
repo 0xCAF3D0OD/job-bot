@@ -63,12 +63,13 @@ function report(extra: Record<string, unknown> = {}) {
 }
 
 // Chaque adresse reçoit sa propre réponse : le Bilan n'est servi qu'à /api/insights.
-function serve(insights: Record<string, unknown> | Error, today: Record<string, unknown> | null = null) {
+function serve(insights: Record<string, unknown> | Error, today: Record<string, unknown> | null = null, meetings: Record<string, unknown> | null = null) {
   GET.mockImplementation((path: string) => {
     if (path === "/api/insights") {
       return insights instanceof Error ? Promise.reject(insights) : Promise.resolve({ data: insights });
     }
     if (path === "/api/today") return Promise.resolve({ data: today ?? undefined });
+    if (path === "/api/orp-meeting" && meetings) return Promise.resolve({ data: meetings });
     return Promise.resolve({ data: undefined });
   });
 }
@@ -268,5 +269,29 @@ describe("Bilan (docs/42, docs/55)", () => {
     // Les blocs de l'app viennent après.
     const order = [...wrapper.find(".bilan").element.children].map((e) => e.getAttribute("data-test") ?? e.className);
     expect(order.indexOf("bilan-blocks")).toBeLessThan(order.indexOf("bilan-main"));
+  });
+
+  it("« Le carnet » : les rendez-vous ORP passés à noter, « Noter ce qui a été convenu » ouvre leur feuille (Kevin, 14.12)", async () => {
+    const empty = { advisor: null, outcome_at: null, agreed_target: null, measures: [], assignments: null, note: null, asked: [], next_starts_at: null, sheet_text: null };
+    const toNote = { ...empty, id: 4, starts_at: "2026-10-30T10:00:00Z", place: "ORP Renens" };
+    const noted = { ...empty, id: 5, starts_at: "2026-09-15T08:00:00Z", place: "ORP Renens", outcome_at: "2026-09-15T10:00:00Z" };
+    serve(report(), null, { meeting: null, preparation: null, past: [toNote, noted], target: 10, trainings: [] });
+    const { wrapper } = await mountView();
+    const carnet = wrapper.get("[data-test=bilan-carnet]");
+    expect(carnet.get("h2").text()).toBe("Le carnet");
+    expect(carnet.get(".res-head span").text()).toBe("1 rendez-vous");
+    expect(carnet.findAll(".res-carnet")).toHaveLength(1);
+    expect(carnet.get(".res-carnet-what").text()).toBe("Vendredi 30 octobre, 11 hORP Renens · pas encore noté");
+    expect(carnet.get("[data-test=bilan-carnet-note]").attributes("href")).toBe("/candidatures/rendez-vous-orp?convenu=4");
+    // Après « Ce qui bloque », avant les blocs de l’app (ordre de la planche).
+    const order = [...wrapper.find(".bilan").element.children].map((e) => e.getAttribute("data-test") ?? e.className);
+    expect(order.indexOf("bilan-blocks")).toBeLessThan(order.indexOf("bilan-carnet"));
+    expect(order.indexOf("bilan-carnet")).toBeLessThan(order.indexOf("bilan-main"));
+  });
+
+  it("« Le carnet » absent quand rien n’est à noter", async () => {
+    serve(report(), null, { meeting: null, preparation: null, past: [], target: 10, trainings: [] });
+    const { wrapper } = await mountView();
+    expect(wrapper.find("[data-test=bilan-carnet]").exists()).toBe(false);
   });
 });
