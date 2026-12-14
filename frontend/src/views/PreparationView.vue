@@ -2261,6 +2261,7 @@ onMounted(() => void load());
 /* Audit du 14.12, n° 28 (planche MaCandidatureV2) : sur téléphone, la lettre n'est plus une carte dans une carte. La
    ligne « Moderne · Français · Changer » et la feuille sont posées sur le fond ; le titre reste pour les lecteurs
    d'écran. */
+:root:has(.demo-banner-under-head) .demo-banner:not(.demo-banner-under-head) { display: none; }
 .doc-card.doc-card-flat { padding: 0; background: none; border: 0; border-radius: 0; }
 .doc-card.doc-card-flat .doc-layout-titles h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .doc-card.doc-card-flat .doc-preview { padding: 0; background: none; border-radius: 0; }
