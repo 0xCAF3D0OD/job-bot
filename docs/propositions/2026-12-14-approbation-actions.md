@@ -6,7 +6,7 @@ Proposition du 14.12.2026, à la demande de Kevin. Rien n'est appliqué : ce doc
 
 1. Un commit dont le message contient « [maj-captures] » lance le job « Références » de `.github/workflows/affichage.yml`.
 2. Ce job reprend les captures de référence et les pousse sur la branche de la PR avec le jeton de la CI (`GITHUB_TOKEN`, auteur github-actions[bot]).
-3. Ce push met à jour la PR. GitHub crée alors les exécutions `pull_request` (Tests, Affichage, Audit téléphone, Code mort, Captures de la PR) dans l'état « approbation requise » (`action_required`) : c'est la règle de GitHub pour une PR créée ou mise à jour avec `GITHUB_TOKEN` (documentation GitHub, « GITHUB_TOKEN », exceptions de « events triggered by the GITHUB_TOKEN will not create a new workflow run »). Aucun réglage du dépôt ne lève cette règle pour `GITHUB_TOKEN`.
+3. Ce push met à jour la PR. GitHub crée alors les exécutions `pull_request` (Tests, Affichage, Audit téléphone, Code mort, Captures de la PR) dans l'état « approbation requise » (`action_required`) : c'est la règle de GitHub pour une PR créée ou mise à jour avec `GITHUB_TOKEN` (documentation GitHub, « GITHUB_TOKEN », exceptions de « events triggered by the GITHUB_TOKEN will not create a new workflow run »). La documentation ne cite aucun réglage du dépôt qui lève cette règle pour `GITHUB_TOKEN` ; elle renvoie au jeton d'une GitHub App ou à un jeton personnel.
 4. Tant que personne n'a cliqué « Approve workflows to run », la PR n'a aucun contrôle sur son dernier commit.
 
 Constaté le 14.12 sur 12 PR (#1168, #1170, #1171, #1173, #1176, #1177, #1179, #1180, #1186, #1187, #1188, #1190).
