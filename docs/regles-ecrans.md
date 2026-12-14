@@ -200,6 +200,8 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Administration : page `/administration` à 4 onglets (Comptes, Invitations, Suivi, Plateforme), tout calculé dans le navigateur ; Plateforme : « Responsable du traitement » (obligatoire) et « Contact affiché » (repli sur le responsable), modifiés dans la ligne (champ de 440 px) ; vide « Non renseigné » ; ligne « Onglets désynchronisés » ; Suivi garde les vrais noms des étapes de l'app, la planche a tort (2.12, 9.12).
 - Tes droits : page dans Compte › Mon parcours et le menu ordinateur, export PDF, « Une question » vers l'Assistant (19.11, 1.12).
 - Langues de la plateforme : fonction maison `t()`, catalogues par page, français = texte du code, une langue reste « Bientôt » tant qu'elle n'est pas relue ; langue de l'interface et langue des documents séparées (17.11).
+- État du service : sans jargon pour un compte (« Elle ne note pas les offres sur cette plateforme. », « une partie du service ne répond pas pour l'instant ») ; le renvoi au README reste pour l'exploitant (14.12).
+- Liens texte des pages sans connexion (À propos, Protection des données) : zone de clic de 44 px sur téléphone ; « Annuler » de Relier ce navigateur : 44 px aussi sur ordinateur (14.12).
 - La plateforme (page publique) : les maquettes de l'app dessinées sur la page gardent les couleurs pleines des jetons (pas d'opacité qui baisse le contraste sous 4,5:1) et aucun texte sous 12 px (14.12).
 
 ## 13. Notifications et Assistant
