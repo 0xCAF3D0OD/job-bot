@@ -12,12 +12,11 @@
 
 ## En cours
 
-Aucun chantier en cours. Dernier fini (10.12) : « Corriger le générateur de lettres de motivation », règles dans [regles-lettre.md](regles-lettre.md), PR #1140, #1145 (PDF) et #1144 (écran de Préparer) fusionnées. Suite du 11.12 (lettre Auterion) : règles appliquées dès la rédaction, phrase 1 ajoutée par le code, aveux « To be transparent… » reconnus ; #1158 fusionnée. Suite (lettre et CV Auterion régénérés) : métrique réécrite retirée dès la rédaction et refusée à la traduction du CV, espace entre paragraphes fixe, accents des noms rétablis (#1159 fusionnée). 14.12 : titre du CV sans séniorité, certification une seule fois (Formation), jamais « obtenue » sans date. Le chiffre du bloc NAGRA attend le choix de Kevin (bloc du profil, rien à coder).
+Aucun chantier en cours. Dernier fini (10.12) : « Corriger le générateur de lettres de motivation », règles dans [regles-lettre.md](regles-lettre.md), PR #1140, #1145 (PDF) et #1144 (écran de Préparer) fusionnées. Suite du 11.12 (lettre Auterion) : règles appliquées dès la rédaction, phrase 1 ajoutée par le code, aveux « To be transparent… » reconnus ; #1158 fusionnée. Suite (lettre et CV Auterion régénérés) : métrique réécrite retirée dès la rédaction et refusée à la traduction du CV, espace entre paragraphes fixe, accents des noms rétablis (#1159 fusionnée). 14.12 : titre du CV sans séniorité, certification une seule fois (Formation), jamais « obtenue » sans date (#1163). Le chiffre du bloc NAGRA attend le choix de Kevin (bloc du profil, rien à coder). Fini le 14.12 : « Limiter le tri du jour à 3 offres », 3 offres fixées par le serveur pour le jour de Zurich, même liste sur téléphone et ordinateur (règle dans [regles-ecrans.md](regles-ecrans.md) §7), #1161 fusionnée.
 
 Fils en attente d'une réponse de Kevin :
 - « Rendre la fiche offre Indeed conforme » : correction prête sur sa branche (ligne dans a-appliquer.md).
 - « Finir l'alerte en pile de l'onboarding » et « Recevoir les codes d'inscription d'Indeed et LinkedIn » : bloqués depuis le 2.12.
-- « Limiter le tri du jour à 3 offres » : décision consignée dans a-appliquer.md, à coder.
 
 Branches distantes : rien n'est supprimé sans l'accord de Kevin (CLAUDE.md §7).
 
