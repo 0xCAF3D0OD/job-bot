@@ -42,6 +42,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Barre du bas d'action du téléphone (`BottomBar`, bottom-bar.css) : la même partout, une ligne, padding 12 px 16 px plus la zone de sécurité ; icône Assistant au trait, disque actif à l'encre (17.11, 19.11, 30.11).
 - Filtres : toute fermeture de la feuille applique (la croix aussi) ; « Afficher N offres » donne le nombre ; un choix ne s'annule pas par le retour du navigateur ; les filtres des Offres restent jusqu'à la fermeture de l'onglet ; pastilles des filtres sur ordinateur à 36 px ; nombre sous un choix 12 px, 500, #596070 ; plus de phrase d'aide sous la note ni le type de note (16.11, 17.11, 18.11, 3.12).
 - Messages : règle des messages du 1.12 (format, place et ton des messages d'erreur et de confirmation), appliquée par l'audit de libellés ; toast noir 5 s partout, 8 s pour une erreur (1.12, 9.12).
+- Connexion perdue : la fenêtre « jobA1 se met à jour » ne s'ouvre que si l'API ou Caddy répond « en maintenance », ou si /api/maintenance l'annonce ; un serveur qui ne répond pas, ou un 502/504 sans maintenance, laisse la page montrer son erreur (« Pas de connexion ») (14.12).
 
 ## 2. Accueil (téléphone) et Aujourd'hui (ordinateur)
 
