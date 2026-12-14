@@ -155,6 +155,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 ## 10. Profil et premiers pas
 
+- Démo : un CV fictif déposé (« CV Camille Exemple.txt », écrit depuis les blocs du profil, qui y sont rattachés) ; jamais « Aucun CV déposé » à côté de compétences trouvées (14.12).
 - Premiers pas téléphone : en-tête et barre du bas des planches du 1.12, logo juste après la flèche de retour, marges de la barre comme la planche (1.12).
 - Premiers pas téléphone, question des postes : sans poste proposé (CV illisible ou pas de CV), « Écris-en un ou plusieurs. » et le champ « Ex. DevOps, Développeur web » déjà ouvert ; dès qu'il y a un poste, « 3 postes au plus. » et les pastilles ; l'écran « Complétons ton profil » reste avant les questions (planche PremiersPas1PostesSansCV du 2.12, 9.12).
 - Premiers pas ordinateur, lecture du CV : la barre seule dans la carte du fichier, sans les étapes de ChargementCV (restées sur le téléphone) ; après 30 s, « Ça prend un peu plus de temps. » devant « Tu peux continuer, on termine en fond. » (planche OnboardingOrdinateurLecture du 2.12, remplace sur ce point la décision du 17.11, 9.12).
