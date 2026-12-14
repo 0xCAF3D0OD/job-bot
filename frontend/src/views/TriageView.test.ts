@@ -32,20 +32,21 @@ const offer = (id: number, title: string, score: number, more: Record<string, un
   employment_type: "CDI",
   rate_min: 80,
   rate_max: 100,
-  description: "Vous exploitez nos clusters Kubernetes au quotidien.",
+  description: "Notre équipe grandit à Lausanne. Vous exploitez nos clusters Kubernetes au quotidien, avec Terraform. L'allemand est un atout.",
   snippet: null,
   passages: ["clusters Kubernetes"],
   strengths: [{ text: "Kubernetes : 40 services en production.", chunk_ids: [1] }, { text: "Terraform : Azure et AWS.", chunk_ids: [2] }, { text: "CI/CD : GitLab.", chunk_ids: [3] }],
   gaps: [{ text: "Allemand : demandé, à vérifier.", chunk_ids: [] }],
-  keywords_asks: [],
+  keywords_asks: [{ text: "Kubernetes", covered: true }, { text: "Terraform", covered: true }, { text: "Allemand", covered: false }],
   links: [],
   ...more,
 });
 // Un mois déjà atteint : jamais en retard, la dose reste à 3 quel que soit le jour où le test tourne.
 const TODAY = { month_count: 10, month_target: 10, month: "2026-10", rhythm: { research_today: true } };
 
-function mockApi(offers: unknown[], today: Record<string, unknown> = TODAY): void {
-  GET.mockImplementation((path: string) => Promise.resolve({ data: path === "/api/today" ? today : { items: offers, offers: offers.slice(0, 3) } }));
+// La liste du jour vient du serveur : 3 offres au plus (9.12), sauf `dose` (les intercalaires se testent jusqu'à 5).
+function mockApi(offers: unknown[], today: Record<string, unknown> = TODAY, dose = 3): void {
+  GET.mockImplementation((path: string) => Promise.resolve({ data: path === "/api/today" ? today : { items: offers, offers: offers.slice(0, dose) } }));
 }
 
 async function mountTriage() {
@@ -90,38 +91,43 @@ describe("Trier les offres, téléphone (PR 45)", () => {
     const order = ["DevOps", "Acme SA", "Très proche", "CDI", "clusters Kubernetes", "Kubernetes : 40 services"].map((t) => text.indexOf(t));
     expect(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1]!))).toBe(true);
     expect(wrapper.find("[data-test=triage-tags]").text()).toContain("80–100 %");
-    // L'onglet « Offre 1 sur 3 » sur la carte, les onglets 2 et 3 sur la pile (planche TrierOffresV2) ; ni signet, ni
+    // L'onglet « Offre 1 sur 3 » sur la carte, les intercalaires 2 et 3 sur la pile (planche TrierOffresV2) ; ni signet, ni
     // points de position (Kevin 3.12) ; pas de touches dessinées sur téléphone.
     expect(wrapper.find("[data-test=triage-position]").text()).toBe("Offre 1 sur 3");
-    expect(wrapper.findAll(".tri-tab-near, .tri-tab-far").map((t) => t.text())).toEqual(["2", "3"]);
+    expect(wrapper.findAll("[data-test=triage-tab]").map((t) => t.text())).toEqual(["2", "3"]);
     expect(wrapper.find(".signet-mark").exists()).toBe(false);
     expect(wrapper.find("[data-test=triage-counter]").exists()).toBe(false);
     expect(wrapper.find("[data-test=triage-keys]").exists()).toBe(false);
   });
 
-  it("l’extrait surligne les passages retrouvés, avec sa légende en texte ; trois points au plus, un seul à vérifier", async () => {
+  it("la citation : la phrase qui contient le plus de compétences du profil, surlignées ; trois points sur une ligne", async () => {
     asPhone();
-    mockApi([offer(1, "DevOps", 90)]);
+    const long = "Python : scripts et services en production chaque jour.";
+    mockApi([offer(1, "DevOps", 90, { location: "Lausanne, VD", strengths: [{ text: long, chunk_ids: [1] }, { text: "Terraform : Azure et AWS.", chunk_ids: [2] }] })]);
     const { wrapper } = await mountTriage();
-    const marks = wrapper.findAll("[data-test=triage-excerpt] mark");
-    expect(marks.map((m) => m.text())).toEqual(["clusters Kubernetes"]);
-    expect(wrapper.find("[data-test=triage-legend]").text()).toBe("1 point retrouvé");
+    const quote = wrapper.find("[data-test=triage-excerpt]");
+    // Pas la première phrase : celle qui nomme Kubernetes et Terraform (Kevin 14.12).
+    expect(quote.find("p").text()).toMatch(/^«\s+Vous exploitez nos clusters Kubernetes au quotidien, avec Terraform\.\s+»$/);
+    expect(wrapper.findAll("[data-test=triage-excerpt] mark").map((m) => m.text())).toEqual(["Kubernetes", "Terraform"]);
+    expect(wrapper.find("[data-test=triage-legend]").text()).toBe("2 points retrouvés");
+    // Le lieu sans canton quand la ville suffit.
+    expect(wrapper.find(".tri-sub").text()).toBe("Acme SA · Lausanne");
+    // Une raison sur une ligne : 40 caractères au plus, « … » en dernier recours ; le texte entier reste lu.
     const points = wrapper.findAll("[data-test=triage-points] li");
     expect(points).toHaveLength(3);
+    expect(points[0]!.find(".tri-point-text > [aria-hidden=true]").text()).toBe("Python : scripts et services en…");
+    expect(points[0]!.find(".visually-hidden").text()).toBe(`Retrouvé : ${long}`);
     expect(points[2]!.text()).toContain("À vérifier : Allemand");
     // Plus de « Lire toute l’annonce » (Kevin 3.12) : « Voir l’offre complète » mène à l'offre.
     expect(wrapper.find("[data-test=triage-read]").exists()).toBe(false);
     expect(wrapper.find("[data-test=triage-full]").attributes("href")).toBe("/candidatures/offres?offre=1");
   });
 
-  it("sans passage retrouvé : ni surlignage ni légende, le début de l’annonce et « Voir l’offre complète »", async () => {
+  it("aucune phrase avec une compétence du profil : pas de citation, jamais le début de l’annonce", async () => {
     asPhone();
-    const long = "Notre entreprise familiale grandit chaque année depuis cinquante ans. ".repeat(12);
-    mockApi([offer(7, "DevOps", 90, { passages: [], description: long })]);
+    mockApi([offer(7, "DevOps", 90, { keywords_asks: [{ text: "Kubernetes", covered: false }] })]);
     const { wrapper } = await mountTriage();
-    expect(wrapper.find("[data-test=triage-excerpt] mark").exists()).toBe(false);
-    expect(wrapper.find("[data-test=triage-legend]").exists()).toBe(false);
-    expect(wrapper.find("[data-test=triage-excerpt]").text()).toContain("Notre entreprise familiale");
+    expect(wrapper.find("[data-test=triage-excerpt]").exists()).toBe(false);
     expect(wrapper.find("[data-test=triage-full]").attributes("href")).toBe("/candidatures/offres?offre=7");
   });
 
@@ -138,6 +144,11 @@ describe("Trier les offres, téléphone (PR 45)", () => {
   it("le rond glissé à droite affiche « Lâche pour garder » et garde l’offre ; lâché avant, rien ne change", async () => {
     asPhone();
     mockApi([offer(1, "DevOps", 90), offer(2, "SRE", 80), offer(3, "Cloud", 75)]);
+    // La barre fait 342 px et le rond 52 px : la course va jusqu'à 139 px de chaque côté (6 px du bord), armée à 80 %.
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const width = this.classList.contains("tri-knob") ? 52 : this.classList.contains("tri-slider") ? 342 : 0;
+      return { width, height: 0, top: 0, left: 0, right: width, bottom: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+    });
     const { wrapper } = await mountTriage();
     const knob = () => wrapper.find("[data-test=triage-knob]");
     // jsdom n'a pas PointerEvent : un MouseEvent du même nom porte clientX.
@@ -156,6 +167,9 @@ describe("Trier les offres, téléphone (PR 45)", () => {
     await slide("pointerdown", 200);
     await slide("pointermove", 320);
     expect(wrapper.find(".tri-fill").text()).toBe("Lâche pour garder");
+    // Le rond va jusqu'au bout de la barre (Kevin 14.12), pas plus loin.
+    await slide("pointermove", 600);
+    expect(wrapper.find(".tri-slider").attributes("style")).toContain("--dx: 139px");
     await slide("pointerup");
     await flushPromises();
     expect(wrapper.find("[data-test=triage-title]").text()).toBe("SRE");
@@ -170,6 +184,7 @@ describe("Trier les offres, téléphone (PR 45)", () => {
     expect(group.find("[data-test=triage-dismiss]").exists()).toBe(true);
     expect(group.find("[data-test=triage-keep]").exists()).toBe(true);
     expect(knob().attributes("aria-hidden")).toBe("true");
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockRestore();
   });
 });
 
@@ -319,5 +334,38 @@ describe("Trier les offres : la fin (PR 45)", () => {
     const rest = (await mountTriage()).wrapper;
     expect(rest.find("[data-test=triage-empty]").exists()).toBe(false);
     expect(rest.find("[data-test=triage-count]").text()).toBe("1 offre pour toi");
+  });
+
+  describe("les intercalaires (Kevin 14.12)", () => {
+    const offers = (n: number) => Array.from({ length: n }, (_, k) => offer(k + 1, `Poste ${k + 1}`, 90 - k));
+    const tabs = (wrapper: VueWrapper) => wrapper.findAll("[data-test=triage-tab]");
+    const z = (el: { attributes: (n: string) => string | undefined }) => Number(/z-index: (\d+)/.exec(el.attributes("style") ?? "")?.[1]);
+
+    it.each([5, 3, 1])("%i offres : un intercalaire par offre, numérotés de gauche à droite, chacun derrière le précédent", async (n) => {
+      asPhone();
+      mockApi(offers(n), TODAY, n);
+      const { wrapper } = await mountTriage();
+      expect(wrapper.find("[data-test=triage-position]").text()).toBe(`Offre 1 sur ${n}`);
+      expect(tabs(wrapper).map((t) => t.text())).toEqual(Array.from({ length: n - 1 }, (_, k) => String(k + 2)));
+      // Ordre du DOM (clavier, lecteur d'écran) : 1, 2, 3… ; z-index décroissant, l'onglet de la carte devant tout.
+      const front = wrapper.find("[data-test=triage-position]");
+      const all = [front, ...tabs(wrapper)];
+      const html = wrapper.find(".tri-deck").html();
+      expect(all.map((t) => html.indexOf(t.html()))).toEqual([...all.map((t) => html.indexOf(t.html()))].sort((a, b) => a - b));
+      const order = all.map(z);
+      expect(order).toEqual([...order].sort((a, b) => b - a));
+      expect(new Set(order).size).toBe(order.length);
+    });
+
+    it("une offre triée retire son intercalaire : les suivants avancent et gardent leur numéro", async () => {
+      asPhone();
+      mockApi(offers(5), TODAY, 5);
+      const { wrapper } = await mountTriage();
+      await wrapper.find("[data-test=triage-keep]").trigger("click");
+      await flushPromises();
+      expect(wrapper.find("[data-test=triage-position]").text()).toBe("Offre 2 sur 5");
+      expect(tabs(wrapper).map((t) => t.text())).toEqual(["3", "4", "5"]);
+      expect(tabs(wrapper)[0]!.classes()).toContain("tri-tab-near");
+    });
   });
 });

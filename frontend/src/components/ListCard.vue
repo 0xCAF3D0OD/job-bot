@@ -23,7 +23,7 @@ const props = withDefaults(
     // Sélection multiple (§72q, Kevin le 19.11) : la carte devient une case à cocher (role="checkbox"), la case de
     // 24 px (zone de 44) à la place du logo ; null hors du mode sélection.
     checked?: boolean | null;
-    // Ce qui remplace l'entreprise dans la deuxième ligne (« Agence · Lieu », décision de Kevin du 9.12).
+    // Le mot mis devant l'entreprise dans la deuxième ligne (« Agence Adecco · Lieu », Kevin, 11.12).
     lead?: string | null;
   }>(),
   { company: null, location: null, logo: null, selected: false, checked: null, lead: null },
@@ -33,7 +33,15 @@ const emit = defineEmits<{ select: [] }>();
 const router = useRouter();
 const href = computed(() => router.resolve(props.to).href);
 const name = computed(() => props.company || props.title);
-const sub = computed(() => companyPlace(props.lead ?? props.company, props.location, true));
+// « Agence » en premier (Kevin, 11.12) : le mot n'est jamais coupé par « … », qui ne prend que la fin de la ligne.
+// Un nom qui commence déjà par ce mot ne le répète pas ; sans nom, « Agence · Lieu ».
+const sub = computed(() => {
+  const line = companyPlace(props.company, props.location, true);
+  const lead = props.lead;
+  if (!lead) return line;
+  if (!props.company?.trim()) return companyPlace(lead, props.location, true);
+  return line.toLocaleLowerCase("fr-CH").startsWith(lead.toLocaleLowerCase("fr-CH")) ? line : `${lead} ${line}`;
+});
 
 // Une image qui ne charge pas, ou vide (un carré blanc générique) : les initiales colorées à la place.
 const logoFailed = ref(false);
