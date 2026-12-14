@@ -71,7 +71,9 @@ def test_a_certification_is_obtained_only_with_a_date() -> None:
 def test_the_letter_check_flags_an_undated_certification() -> None:
     from jobbot.llm import claims
 
-    letter = {"paragraphs": [{"text": "I am CKA certified. I run K3s.", "chunk_ids": [4]}]}
+    letter: dict[str, object] = {
+        "paragraphs": [{"text": "I am CKA certified. I run K3s.", "chunk_ids": [4]}]
+    }
     flags = claims.check(letter, [CKA])
     assert [f.sentence for f in flags] == ["I am CKA certified."]
     assert "certification obtenue sans date" in flags[0].reasons
