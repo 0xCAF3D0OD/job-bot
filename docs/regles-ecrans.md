@@ -98,6 +98,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 ## 5. Candidatures › Envoyées et détail d'une candidature
 
+- Relance dans la démo : aucun brouillon demandé au serveur ni message gardé ; le message d'exemple (le modèle simple du serveur, signé « [ton prénom et nom] ») s'affiche et se modifie sur place, sans erreur 403 (14.12).
 - Filtres : Toutes, À relancer, Envoyée, Réponse reçue, Entretien, Refusée ; « Envoyée » regroupe les candidatures sans réponse (18.11).
 - Tri : « À relancer d'abord » (défaut) et « Plus récentes d'abord », le même sur les deux appareils, contrôle segmenté sur téléphone ; un ancien « Plus anciennes d'abord » revient au défaut sans message (8.12).
 - Vide : « Aucune candidature envoyée » (8.12).
