@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildExcerpt, markSegments, matchedPassages } from "./offerPassages";
+import { buildExcerpt, markSegments, matchedPassages, oneLine, skillQuote } from "./offerPassages";
 
 describe("passages de l'annonce retrouvés dans le profil", () => {
   it("lit les passages vérifiés par le serveur, rien pour une note plus ancienne", () => {
@@ -52,5 +52,49 @@ describe("passages de l'annonce retrouvés dans le profil", () => {
     expect(excerpt.segments).toHaveLength(1);
     expect(text.startsWith(excerpt.segments[0]!.text)).toBe(true);
     expect(excerpt.segments[0]!.text.length).toBeGreaterThan(300);
+  });
+});
+
+describe("skillQuote (Kevin 14.12)", () => {
+  const asks = (...words: string[]) => words.map((text) => ({ text, covered: true }));
+  it("prend la phrase qui contient le plus de compétences, pas la première", () => {
+    const quote = skillQuote({
+      description: "Python est un plus. Vous travaillez avec Kubernetes, Terraform et Python.\nAvantages : vélo.",
+      snippet: null,
+      keywords_asks: asks("Kubernetes", "Terraform", "Python"),
+    });
+    expect(quote!.segments.map((s) => s.text).join("")).toBe("Vous travaillez avec Kubernetes, Terraform et Python.");
+    expect(quote!.segments.filter((s) => s.mark).map((s) => s.text)).toEqual(["Kubernetes", "Terraform", "Python"]);
+    expect(quote!.count).toBe(3);
+  });
+  it("ne surligne qu'un mot entier et ignore les compétences non couvertes", () => {
+    const quote = skillQuote({
+      description: "Google Cloud demandé. Go et Rust en production.",
+      snippet: null,
+      keywords_asks: [{ text: "Go", covered: true }, { text: "Rust", covered: false }],
+    });
+    expect(quote!.segments.map((s) => s.text).join("")).toBe("Go et Rust en production.");
+    expect(quote!.segments.filter((s) => s.mark).map((s) => s.text)).toEqual(["Go"]);
+  });
+  it("aucune phrase ou aucune compétence couverte : pas de citation", () => {
+    expect(skillQuote({ description: "Une belle équipe.", snippet: null, keywords_asks: asks("Kubernetes") })).toBeNull();
+    expect(skillQuote({ description: "Kubernetes.", snippet: null, keywords_asks: [] })).toBeNull();
+  });
+  it("200 caractères au plus, coupée entre deux mots, la compétence gardée", () => {
+    const long = `${"Notre équipe ".repeat(20)}travaille avec Kubernetes ${"tous les jours ".repeat(20)}`;
+    const quote = skillQuote({ description: long, snippet: null, keywords_asks: asks("Kubernetes") });
+    const text = quote!.segments.map((s) => s.text).join("");
+    expect(text.length).toBeLessThanOrEqual(200);
+    expect(text.startsWith("(…) ")).toBe(true);
+    expect(text.endsWith(" (…)")).toBe(true);
+    expect(quote!.segments.some((s) => s.mark && s.text === "Kubernetes")).toBe(true);
+  });
+});
+
+describe("oneLine (Kevin 14.12)", () => {
+  it("garde un texte court, coupe un texte long entre deux mots avec « … »", () => {
+    expect(oneLine("Terraform : Azure et AWS.")).toBe("Terraform : Azure et AWS.");
+    expect(oneLine("Python : scripts et services en production.")).toBe("Python : scripts et services en…");
+    expect(oneLine("Python : scripts et services en production.").length).toBeLessThanOrEqual(40);
   });
 });
