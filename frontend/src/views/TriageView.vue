@@ -563,7 +563,7 @@ onMounted(load);
   --tri-pas: min(var(--tp-pile-tab-w) + var(--t-10), (100% - var(--tp-tab-w) - var(--t-10) - var(--tp-pile-tab-w)) / var(--tri-steps, 1));
   left: calc(var(--tp-tab-w) + var(--t-10) + var(--k, 0) * var(--tri-pas));
   /* Le numéro au milieu de la partie visible, à droite, quand le précédent recouvre la gauche de l'intercalaire (320 px). */
-  justify-content: flex-end; padding-inline-end: calc((min(var(--tri-pas), var(--tp-pile-tab-w)) - 1ch) / 2);
+  justify-content: flex-end; padding-inline-end: round(down, (min(var(--tri-pas), var(--tp-pile-tab-w)) - 1ch) / 2, var(--space-1));
 }
 .tri-tab-near { top: calc(-1 * (var(--tp-pile-tab-h) + var(--space-1))); background: var(--tri-pile-near); border-color: var(--tri-pile-near-line); }
 .tri-tab-far { top: calc(-1 * (var(--tp-pile-tab-h) + var(--space-3))); background: var(--tri-pile-far); border-color: var(--tri-pile-far-line); }
