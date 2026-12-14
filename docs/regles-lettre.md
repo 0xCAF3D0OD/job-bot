@@ -23,6 +23,8 @@ Une lettre affichée ne les enfreint jamais. Si la correction n'a pas suffi, le 
 7. **4 paragraphes au plus**. Code : au-delà, les derniers sont regroupés avec le quatrième.
 8. Inchangées : uniquement des faits des blocs du profil, jamais grossis ; une page A4 mesurée sur le PDF réel ([fit.py](../backend/src/jobbot/letters/fit.py)) ; jamais de tiret cadratin.
 
+**Certifications** (Kevin, 14.12) : une certification n'apparaît comme obtenue (« certified », « certifié », « zertifiziert », « I hold ») que si le profil donne une date d'obtention ; sinon elle se dit en préparation. Code : la phrase est retirée dès la rédaction, de la lettre comme du résumé du CV ([cv_rules.py](../backend/src/jobbot/llm/cv_rules.py)).
+
 ## Préférences de style
 
 Elles font une meilleure lettre ; une lettre qui les manque est « à revoir » dans la relecture et part à la correction, mais rien n'est retiré.
@@ -41,3 +43,8 @@ Elles font une meilleure lettre ; une lettre qui les manque est « à revoir » 
    Contre-exemple : « Pictet » seul en haut à droite.
 14. L'espace entre les paragraphes du corps ne se resserre jamais pour tenir sur une page (à 6 pt, ils semblaient collés : lettre Auterion, 11.12) ; seuls les blocs de l'en-tête, l'interligne, les marges et la taille bougent.
 15. Un nom de projet ou d'entreprise s'écrit comme dans le profil, accents compris (« Allô Remplaçant », jamais « Allo Remplacant ») : le code remet les accents.
+
+## CV (Kevin, 11.12, confirmé le 14.12)
+
+16. Le titre ne dit jamais de séniorité : ni « Junior », ni un mot plus fort (« Senior », « Lead », « Expert »). Exemple : « DevOps / Platform Engineer ». Code : le mot est retiré du titre.
+17. Une certification n'apparaît qu'une fois, dans Formation (« Certified Kubernetes Administrator (CKA) : en préparation, examen prévu en décembre 2026 »). Code : une phrase qui la cite dans le résumé, une expérience ou une compétence est retirée.

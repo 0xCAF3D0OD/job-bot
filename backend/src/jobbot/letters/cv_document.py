@@ -13,7 +13,9 @@ from docx import Document as new_docx
 from docx.shared import Cm, Pt, RGBColor
 
 from jobbot.letters.document import Identity
+from jobbot.llm import cv_rules
 from jobbot.llm.cv import is_language_block
+from jobbot.llm.letter_rules import sentences
 from jobbot.llm.scoring import ProfileChunkData
 
 HEADINGS = {
@@ -119,24 +121,42 @@ def assemble_cv(
     """`translations` : titre et texte de blocs traduits dans la langue du CV (cv_translate)."""
     headings = HEADINGS[language]
     translated = translations or {}
+    kept = [chunks[i] for i in chunk_ids if i in chunks]  # sans les blocs supprimés depuis
+    texts = {c.id: translated.get(c.id, (c.title, c.content)) for c in kept}
+    # Une certification n'apparaît qu'une fois, dans Formation (Kevin, 11.12.2026).
+    certifications = cv_rules.certification_names(
+        [
+            f"{title}. {content}"
+            for c in kept
+            if c.kind == "formation"
+            for title, content in [texts[c.id]]
+        ]
+    )
+    sources = [c.content for c in chunks.values()]
     grouped: dict[str, list[CvItem]] = {key: [] for key in ORDER}
-    for chunk_id in chunk_ids:
-        chunk = chunks.get(chunk_id)
-        if chunk is None:  # bloc supprimé ou désactivé depuis
-            continue
+    for chunk in kept:
         key = section_of(chunk)
         if key not in grouped:
             continue
-        title, content = translated.get(chunk.id, (chunk.title, chunk.content))
+        title, content = texts[chunk.id]
+        if key != "formation":
+            content = cv_rules.without_certifications(content, certifications)
+            if not content:
+                continue
         grouped[key].append(
             CvItem(chunk.id, None if key == "langues" else title, highlight(content, keywords))
         )
+    summary = " ".join(
+        s
+        for s in sentences(cv_rules.without_certifications(summary, certifications))
+        if not cv_rules.obtained_without_date(s, sources)
+    )
     city = " ".join(x for x in (identity.postcode, identity.city) if x)
     address = ", ".join(x for x in (identity.street, city) if x)
     return CvDocument(
         language=language,
         name=identity.name or "",
-        headline=headline,
+        headline=cv_rules.clean_headline(headline),
         contacts=[
             x for x in (address, identity.phone, identity.email, short_url(identity.linkedin)) if x
         ],
