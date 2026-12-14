@@ -129,11 +129,15 @@ const chips = computed(() => activeChips(filters.value));
 // Aucune offre avec ces filtres, sur téléphone (AucuneOffre, §13 et §17 du 15 novembre) : les filtres actifs passent en
 // pastilles sous le titre, sans la rangée du haut ni le bloc « Autres offres ».
 const phoneEmptyFiltered = computed(() => phone.value && !loading.value && items.value.length === 0 && activeCount(filters.value) > 0);
-// « Note 75 et +, Taux dès 80 %. Élargis un critère pour voir plus d'offres. » (pastilles nommées, §65)
-const emptyFiltersLine = computed(() => {
-  const q = filters.value.q.trim();
-  const parts = [...(q ? [`Recherche « ${q} »`] : []), ...chips.value.map((chip) => chip.label)];
-  return `${parts.join(", ")}. Élargis un critère pour voir plus d’offres.`;
+// Ordinateur aussi (AucuneOffreOrdinateur du 2.12) : les pastilles sous le titre de l'état vide, pas au-dessus de la recherche.
+const chipsInEmpty = computed(() => (phone.value || wide.value) && !loading.value && items.value.length === 0 && activeCount(filters.value) > 0);
+// « Voir aussi les offres à creuser (N) » (point 9, Kevin, 11.12) : avec un plancher de note au-dessus de 50, le nombre
+// d'offres notées de 50 au plancher, avec les autres filtres ; lu dans facets.scores (tranches de 5 points, calculées
+// sans le filtre de note), rien de plus demandé au serveur. Le lien abaisse le plancher à 50.
+const digCount = computed(() => {
+  const min = filters.value.minScore;
+  if (min === null || min <= SCORE_DIG || filters.value.maxScore !== null) return 0;
+  return facets.value.scores.slice(SCORE_DIG / 5, Math.ceil(min / 5)).reduce((sum, n) => sum + n, 0);
 });
 // Aucune offre avec des filtres : sur ordinateur, l'écran prend toute la largeur (AucuneOffreOrdinateur).
 const emptyWithFilters = computed(() => !loading.value && items.value.length === 0 && activeCount(filters.value) > 0);
@@ -983,7 +987,7 @@ const LOADING_DESK: LoadingRow[] = [
       </div>
     </component>
     <OfferFilterChips
-      v-if="!phoneEmptyFiltered && !selection.selecting.value"
+      v-if="!chipsInEmpty && !selection.selecting.value"
       :chips="chips"
       @update="(patch) => update(patch, true)"
       @reset="reset(true)"
@@ -1123,7 +1127,6 @@ const LOADING_DESK: LoadingRow[] = [
             data-test="offers-empty"
           >
             <div
-              v-if="phone"
               class="offers-empty-chips"
               role="group"
               aria-label="Filtres actifs"
@@ -1139,9 +1142,6 @@ const LOADING_DESK: LoadingRow[] = [
                 {{ chip.label }}<AppIcon name="close" />
               </button>
             </div>
-            <p v-else>
-              {{ emptyFiltersLine }}
-            </p>
             <div class="face-state-actions">
               <button
                 v-if="wide && !phone"
@@ -1169,6 +1169,15 @@ const LOADING_DESK: LoadingRow[] = [
               @click="reset(true)"
             >
               Tout effacer
+            </button>
+            <button
+              v-if="wide && !phone && digCount"
+              type="button"
+              class="link offers-empty-dig"
+              data-test="offers-empty-dig"
+              @click="update({ minScore: SCORE_DIG }, true)"
+            >
+              Voir aussi les offres à creuser ({{ digCount }})<AppIcon name="chevron" />
             </button>
             <!-- Sous un trait de 420 px (§2.7, AucuneOffreOrdinateur) : la candidature spontanée, qui ouvre « Ajouter ». -->
             <div
@@ -1611,9 +1620,10 @@ const LOADING_DESK: LoadingRow[] = [
   .offers-grid.offers-grid-empty { height: auto; }
   .offers-grid-empty :deep(.linked-list > .linked-cards) { overflow-y: visible; }
   .offers-grid-empty .offers-list-tools { max-width: var(--empty-tools); }
-  .offers-grid-empty .offers-list :deep(.character-state-wide) { margin-inline: auto; }
+  .offers-grid-empty .offers-list :deep(.character-state-wide) { --troupe-max: 400px; margin-inline: auto; }
   .offers-empty-reset { border-color: var(--button-outline); background: var(--surface); color: var(--text); }
 }
+.offers-empty-dig { --empty-15: 15px; display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--target-min); margin-top: var(--space-5); font-size: var(--empty-15); font-weight: var(--weight-bold); color: var(--primary-text); }
 .offers-empty-spontaneous { --empty-420: 420px; --empty-15: 15px; display: grid; justify-items: center; gap: var(--space-1); width: min(var(--empty-420), 100%); margin: var(--space-8) auto 0; padding-top: var(--space-8); border-top: 1px solid var(--line); }
 .offers-empty-spontaneous p { margin: 0; font-size: var(--empty-15); color: var(--text-secondary); }
 .offers-empty-spontaneous .link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--target-min); font-size: var(--empty-15); font-weight: var(--weight-bold); color: var(--primary-text); }
