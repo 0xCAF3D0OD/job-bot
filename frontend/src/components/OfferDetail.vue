@@ -299,7 +299,7 @@ const receivedLine = computed(() => {
   const day = dateInList(at);
   return /^\d/.test(day) ? `reçue le ${day}` : `reçue ${day}`;
 });
-// La grille de la planche Offre : trois cases toujours là ; une valeur inconnue le dit.
+// La grille de la planche Offre : une valeur inconnue dit « Non précisé » ; les trois inconnues, pas de grille (Kevin, 14.12).
 const gridCells = computed(() => {
   const o = props.offer;
   const remote =
@@ -310,6 +310,7 @@ const gridCells = computed(() => {
     { test: "remote", label: "Télétravail", value: remote },
   ];
 });
+const gridKnown = computed(() => gridCells.value.some((cell) => cell.value !== "Non précisé"));
 const facts = computed<Fact[]>(() => {
   const o = props.offer;
   const list: Fact[] = [];
@@ -490,6 +491,18 @@ const markCount = computed(() => markedParts.value.flat().filter((part) => part.
 // « Donner l’annonce pour la noter » (tête à plat, §11 du 15 novembre) déplie « Donner l’annonce » de la carte Candidature.
 const textNotice = ref<InstanceType<typeof OfferTextNotice> | null>(null);
 const partial = computed(() => !props.offer.description && !props.offer.spontaneous);
+// Un seul message quand l'annonce manque ou ne suffit pas (Kevin, 14.12) : plus de « Note impossible » ni de sa phrase ;
+// la carte de l'annonce dit tout (« Annonce illisible » ou « Annonce trop courte », puis « Donner l'annonce »).
+const noText = computed(() => !scored.value && finalCause.value === "sans_texte");
+const tooShort = computed(() => noText.value && !partial.value);
+// La carte « Annonce illisible » a déjà « Ouvrir sur [site] » : pas de second lien vers l'annonce dans « Le poste ».
+const refusedShown = computed(() => partial.value && props.offer.text_reading === "refused");
+// « Le poste » sans extrait ni texte ne s'affiche pas (Kevin, 14.12), sauf pour garder le menu des autres sites et les
+// réserves sur l'annonce (« À vérifier », langues), qui y sont rangés.
+const postShown = computed(
+  () =>
+    !!props.offer.description || !!props.offer.snippet?.trim() || !!summaryParts.value.length || announceItems.value.length > 0 || facts.value.length > 0,
+);
 const gaps = computed(() => (partial.value ? [] : (props.offer.gaps ?? []).slice(0, POINTS_MAX)));
 // Notée sur l'extrait seulement : pastille « Provisoire », anneau pâli, sous-titre qui le dit.
 const provisional = computed(() => partial.value && scored.value);
@@ -559,8 +572,9 @@ const brief = computed(() => {
     { label: "Taux d’activité", value: rateText(o.rate_min, o.rate_max) || "Non précisé", test: "brief-rate" },
     { label: "Reçue", value: receivedText.value, test: "brief-received" },
   ];
-  // Un champ manquant se dit en gris, sans gras (§11 du 15 novembre).
-  return rows.map((row) => ({ ...row, missing: row.value === "Non précisé" }));
+  // Un champ manquant se dit en gris, sans gras (§11 du 15 novembre). Contrat, taux et télétravail tous inconnus : ni
+  // Contrat ni Taux (Kevin, 14.12, la règle de la grille du téléphone).
+  return rows.filter((row) => gridKnown.value || (row.test !== "brief-contract" && row.test !== "brief-rate")).map((row) => ({ ...row, missing: row.value === "Non précisé" }));
 });
 async function copyLink(): Promise<void> {
   const url = shareUrl.value;
@@ -912,6 +926,7 @@ watch(
           </RouterLink>
         </div>
         <div
+          v-if="!noText"
           class="oc-note-line"
           data-test="section-for-you"
         >
@@ -983,7 +998,7 @@ watch(
           </button>
         </div>
         <p
-          v-if="!scored && (needsProfile || finalCause || unrated)"
+          v-if="!scored && !noText && (needsProfile || finalCause || unrated)"
           class="oc-note-sub"
           data-test="match-sub"
         >
@@ -1068,17 +1083,21 @@ watch(
           Candidature
         </h3>
         <div
-          v-if="partial"
+          v-if="partial || tooShort"
           class="oc-row oc-row-refused"
         >
           <OfferTextNotice
             ref="textNotice"
             :offer="offer"
+            :short="tooShort"
             @changed="emit('changed', true)"
             @refresh="emit('changed')"
           />
         </div>
-        <div class="oc-row oc-post">
+        <div
+          v-if="postShown"
+          class="oc-row oc-post"
+        >
           <div class="oc-post-head">
             <span
               id="post-title"
@@ -1103,10 +1122,10 @@ watch(
             </p>
           </template>
           <p
-            v-else-if="!offer.description"
+            v-else-if="!offer.description && offer.snippet"
             class="oc-text"
           >
-            {{ offer.snippet || "Pas d’extrait dans l’alerte : le texte complet est sur le site de l’employeur." }}
+            {{ offer.snippet }}
           </p>
           <div
             v-if="offer.description && (textOpen || !summaryParts.length)"
@@ -1203,7 +1222,7 @@ watch(
           </div>
         </dl>
         <a
-          v-if="postLink"
+          v-if="postLink && !(refusedShown && !offer.employer_url)"
           :href="postLink.url"
           target="_blank"
           rel="noopener noreferrer"
@@ -1284,7 +1303,7 @@ watch(
       <!-- Téléphone (planche Offre du 18.11) : Taux, Contrat et Télétravail en grille ; la date passe sur la ligne de
            l’entreprise. Offre provisoire (planche OffreProvisoire du 1.12) : pas de grille, la seule pastille « Reçue le … ». -->
       <dl
-        v-if="sub && !provisional"
+        v-if="sub && !provisional && gridKnown"
         class="offer-grid"
         data-test="offer-grid"
       >
@@ -1298,7 +1317,7 @@ watch(
         </div>
       </dl>
       <ul
-        v-else
+        v-else-if="!sub || provisional"
         class="offer-tags"
         data-test="offer-tags"
       >
@@ -1370,6 +1389,7 @@ watch(
       :offer="sheetOpen ? offer : null"
       :extra="sheetExtra"
       sent-title="J’ai déjà postulé"
+      :discardable="!withBar"
       @close="sheetOpen = false"
       @discard="sheetOpen = false; emit('status', 'ignored')"
       @sent="sheetOpen = false; emit('applied')"
@@ -1446,10 +1466,13 @@ watch(
         </section>
         <section
           :class="['detail-card', 'match-card', { 'detail-section': columns, 'grille-info': sub }]"
-          aria-labelledby="match-title"
+          :aria-labelledby="noText ? 'offer-text-title' : 'match-title'"
           data-test="section-for-you"
         >
-          <div :class="['match-head', { 'match-head-alone': columns && !scored }]">
+          <div
+            v-if="!noText"
+            :class="['match-head', { 'match-head-alone': columns && !scored }]"
+          >
             <!-- Score sobre (Kevin, 01.12) : le carré de la note, ou le carré « ? » en pointillés tant qu'elle n'est pas faite. -->
             <ScoreTile
               v-if="scored || unrated"
@@ -1556,8 +1579,9 @@ watch(
             </li>
           </ul>
           <OfferTextNotice
-            v-if="partial"
+            v-if="partial || tooShort"
             :offer="offer"
+            :short="tooShort"
             @changed="emit('changed', true)"
             @refresh="emit('changed')"
           />
@@ -1659,6 +1683,7 @@ watch(
         <!-- Le poste (O6) : le résumé rédigé par jobA1, dit comme tel ; l'annonce complète se déplie sur place ;
          « Postuler chez l’employeur » à côté (O7) ; les réserves sur l’annonce dessous. -->
         <section
+          v-if="postShown"
           :class="['detail-post', { 'detail-section': columns }]"
           aria-labelledby="post-title"
           data-test="section-ad"
@@ -1677,7 +1702,7 @@ watch(
           </div>
           <!-- Note provisoire : l'extrait de l'alerte, dit comme tel (maquette OffreProvisoire). -->
           <p
-            v-if="partial"
+            v-if="partial && offer.snippet"
             class="post-by"
             data-test="snippet-by"
           >
@@ -1715,10 +1740,10 @@ watch(
             </p>
           </template>
           <p
-            v-else-if="!offer.description"
+            v-else-if="!offer.description && offer.snippet"
             class="detail-snippet"
           >
-            {{ offer.snippet || "Pas d’extrait dans l’alerte : le texte complet de l’annonce est sur le site." }}
+            {{ offer.snippet }}
           </p>
           <div
             v-if="offer.description && (textOpen || !summaryParts.length)"
@@ -1761,7 +1786,7 @@ watch(
               <span class="with-icon">Masquer l’annonce<AppIcon name="chevron-up" /></span>
             </button>
             <a
-              v-if="postLink && !columns && offer.status !== 'applied' && partial"
+              v-if="postLink && !columns && offer.status !== 'applied' && partial && !refusedShown"
               :href="postLink.url"
               target="_blank"
               rel="noopener noreferrer"
@@ -2179,6 +2204,10 @@ watch(
     margin: 0 var(--ob-margin); padding: var(--space-6) 0; background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none;
   }
   .offer-blocks .match-card + .detail-post { border-top: 0; padding-top: var(--space-5); }
+  /* « Le poste » absent (sans extrait, 14.12) : « L'entreprise » garde l'écart d'une section sous la carte de la note. */
+  .offer-blocks .match-card + .detail-more-rows:has(.company-card) { padding-top: var(--space-6); }
+  /* La carte de l'annonce seule dans la carte de la note (un seul message, 14.12) : ni trait ni écart au-dessus. */
+  .offer-blocks .match-card .offer-text-refused:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
   .offer-blocks > .detail-offer { display: grid; grid-template-columns: var(--ob-56) minmax(0, 1fr); column-gap: var(--ob-gap); row-gap: 0; align-items: center; }
   .offer-blocks > .detail-offer > :not(.detail-head, .detail-title) { grid-column: 1 / -1; }
   .offer-blocks .detail-head { display: contents; }
