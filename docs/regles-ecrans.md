@@ -139,6 +139,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - CV traduit en entier dans sa langue ; demande vide sur le CV refusée, sans version ni décompte (30.11).
 - Panneau « Adapté pour cette offre » : « Annuler ce changement » aussi sur Profil ; titre d'une expérience déplacée = l'entreprise, sinon « Expériences » (19.11, 30.11).
 - Ma candidature › CV sur téléphone : planches MaCandidatureCV, MaCandidatureCVPourquoi, MaCandidatureCVRecherche (16.11).
+- Lettre sur téléphone posée sur le fond, sans carte ni cadre autour ; feuille blanche en sombre comme sur ordinateur (exception « papier ») ; bandeau Démo sous la tête « ← Ma candidature » (14.12).
 
 ## 9. Bilan (ORP, Résultats, Formations)
 
