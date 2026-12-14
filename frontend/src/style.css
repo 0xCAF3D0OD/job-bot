@@ -2633,8 +2633,8 @@ button.secondary.danger, button.secondary.danger:hover:not(:disabled) { color: v
      au-dessus de la barre : --nav-spacer garde cette zone vide sous le contenu. */
   :root { --tabbar-h: var(--nav-height); }
   .tab-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; align-items: start; height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding: var(--space-2) 0 env(safe-area-inset-bottom); }
-  /* Sous le creux, le fond de la page et jamais le contenu qui défile (planches du 18.11, Kevin le 18.11). */
-  .tab-bar { background: var(--bg); }
+  /* Sous le creux, ce qui passe derrière (le bloc de l'Accueil, une carte) : la barre n'a pas de fond, seule sa
+     forme découpée (::before) est peinte, sans trait gris le long du creux (Kevin, 14.12 ; remplace le fond de page du 18.11). */
   .tab-bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--surface); border-top: 1px solid var(--line); }
   .tab-bar.has-notch::before {
     /* Le creux, une image deux fois plus large que la barre et centrée sur lui : placée à (100 % − --notch-x), son
@@ -2642,10 +2642,6 @@ button.secondary.danger, button.secondary.danger:hover:not(:disabled) { color: v
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='42'%3E%3Csvg x='50%25' overflow='visible'%3E%3Cpath transform='translate(-52 0)' d='M0 0A12.48 12.48 0 0 1 12.13 9.57A41 41 0 0 0 91.87 9.57A12.48 12.48 0 0 1 104 0Z'/%3E%3C/svg%3E%3C/svg%3E") no-repeat calc(100% - var(--notch-x)) 0 / 200% 42px, linear-gradient(#000, #000);
     -webkit-mask-composite: xor;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='42'%3E%3Csvg x='50%25' overflow='visible'%3E%3Cpath transform='translate(-52 0)' d='M0 0A12.48 12.48 0 0 1 12.13 9.57A41 41 0 0 0 91.87 9.57A12.48 12.48 0 0 1 104 0Z'/%3E%3C/svg%3E%3C/svg%3E") no-repeat calc(100% - var(--notch-x)) 0 / 200% 42px exclude, linear-gradient(#000, #000);
-  }
-  .tab-bar.has-notch::after {
-    content: ""; position: absolute; z-index: -1; top: 0; left: calc(var(--notch-x) - 52px); width: 104px; height: 42px; background: var(--line); pointer-events: none;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 42'%3E%3Cpath d='M0 0A12.48 12.48 0 0 1 12.13 9.57A41 41 0 0 0 91.87 9.57A12.48 12.48 0 0 1 104 0' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 42'%3E%3Cpath d='M0 0A12.48 12.48 0 0 1 12.13 9.57A41 41 0 0 0 91.87 9.57A12.48 12.48 0 0 1 104 0' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
   }
   /* Le creux glisse vers l'onglet choisi, le rond apparaît en douceur (2026-11-05, Kevin). */
   .tab-bar { transition: --notch-x var(--t-standard) var(--ease-standard); }
