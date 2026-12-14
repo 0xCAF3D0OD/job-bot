@@ -9,7 +9,6 @@ import AppIcon from "../components/AppIcon.vue";
 import KeptRouterView from "../components/KeptRouterView.vue";
 import CountBadge from "../components/CountBadge.vue";
 import FolderTabs, { type FolderTab } from "../components/FolderTabs.vue";
-import { plural } from "../lib/format/format";
 import { usePhone } from "../composables/usePhone";
 import { onReturn, useHere } from "../composables/useReturn";
 import { useOfferSelection } from "../composables/useOfferSelection";
@@ -20,7 +19,7 @@ import { useOfferSelection } from "../composables/useOfferSelection";
 // Sur téléphone (maquette Candidatures) : « Alertes » monte dans l'en-tête, à côté du titre, et les vues
 // sont un contrôle segmenté ; la vue ouverte y pose ses outils (#jobs-tools : recherche, « Ajouter »).
 // Ordinateur dès 1 024 px (maquette du 8 novembre, CandidaturesOrdinateurB) : à droite des vues, « Mes alertes
-// e-mail » et le nombre de recherches suivies, puis « + Ajouter », qui ouvre le panneau d'ajout (une offre ou une candidature spontanée, §2.6 du 9 novembre).
+// e-mail », puis « + Ajouter », qui ouvre le panneau d'ajout (une offre ou une candidature spontanée, §2.6 du 9 novembre).
 const route = useRoute();
 const router = useRouter();
 const followed = ref<number | null>(null);
@@ -36,10 +35,9 @@ const { selecting } = useOfferSelection();
 const tab = computed<JobsTab>(() => (route.meta.tab as JobsTab | undefined) ?? "offres");
 const counts = ref({ offres: 0, suivi: 0, alertes: 0, "rendez-vous": 0 });
 const fresh = ref({ offres: 0, "rendez-vous": 0 });
-// Les onglets et la rangée « Mes alertes e-mail » ne se peignent qu'avec leurs nombres (audit A7, lot R6) : sinon
-// « Offres 5 » pousse les onglets de 32 px et « 3 recherches suivies » pousse « Mes alertes e-mail » de 174 px.
-// La place reste gardée (visibility), rien ne bouge en dessous.
-const countsReady = ref(false);
+// Les onglets, « Mes alertes e-mail » et « Ajouter » sont là dès le chargement (rapport d'audit du 14.12, n° 9 ;
+// consignes de maquette § 3) : seules les pastilles arrivent avec leurs nombres. Plus de « N recherches suivies » à
+// côté de « Mes alertes e-mail » (n° 8, décision du 8.12).
 
 // Le titre reste « Candidatures » (docs/88) : le segment choisi dit où l'on est.
 type View = Exclude<JobsTab, "alertes">;
@@ -80,11 +78,7 @@ function badge(key: JobsTab): number {
 }
 
 async function refresh(): Promise<void> {
-  try {
-    await readCounts();
-  } finally {
-    countsReady.value = true;
-  }
+  await readCounts();
 }
 
 async function readCounts(): Promise<void> {
@@ -138,7 +132,7 @@ const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "
        (un grand vide sous le titre). -->
   <div
     v-show="!alertsPage"
-    :class="['jobs-head', 'jobs-candidatures', 'folder-head', { wide: tab === 'offres', 'counts-pending': !countsReady }]"
+    :class="['jobs-head', 'jobs-candidatures', 'folder-head', { wide: tab === 'offres' }]"
   >
     <div
       v-if="!(phone && selecting)"
@@ -202,11 +196,6 @@ const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "
       >
         <AppIcon name="mail" />Mes alertes e-mail
       </RouterLink>
-      <span
-        v-if="followed !== null"
-        class="jobs-alerts-count"
-        data-test="jobs-alerts-count"
-      >{{ followed ? plural(followed, "recherche suivie", "recherches suivies") : "Aucune recherche suivie" }}</span>
       <button
         type="button"
         class="secondary jobs-add"
@@ -227,7 +216,6 @@ const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "
 /* Sorti de style.css (allègement du 16.11, issue #797) : ces règles ne servent qu'ici, chargées avec ce composant. */
 /* La hauteur de la recherche (48 px) et son écart, gardés vides le temps du chargement (audit K16). */
 .jobs-head .jobs-tools.jobs-tools-reserve:empty { display: block; min-height: var(--field-h); margin: 0 0 var(--space-3); }
-.jobs-head.counts-pending .jobs-segments, .jobs-head.counts-pending .jobs-actions { visibility: hidden; }
 .jobs-filter-slot { flex: none; width: var(--target-min); height: var(--target-min); }
 .topbar-page-tools:has([data-test=filters-toggle], [data-test=sent-filters-toggle]) .jobs-filter-slot { display: none; }
 @media (min-width: 1024px) {
@@ -238,6 +226,6 @@ const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "
 .jobs-head .jobs-segments { order: 2; height: auto; padding: 0; border: 0; }
 .jobs-actions { order: 3; display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3) auto; }
 .jobs-actions { --alerts-gap: 28px; --add-pad: 18px; }
-.jobs-alerts-count { margin-right: var(--alerts-gap); font-size: var(--font-label); font-weight: var(--weight-semibold); color: var(--text-secondary); }
+.jobs-actions .jobs-alerts-link { margin-right: var(--alerts-gap); }
 }
 </style>

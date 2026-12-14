@@ -33,16 +33,17 @@ async function mountJobs(path: string) {
 }
 
 describe("JobsView (docs/19 §2, docs/139 étape 5a)", () => {
-  it("les onglets et « Mes alertes e-mail » ne se peignent qu'avec leurs nombres (audit A7)", async () => {
+  it("les onglets sont là dès le chargement, seules les pastilles attendent leurs nombres (audit du 14.12, n° 9)", async () => {
     let answer: (v: unknown) => void = () => undefined;
     GET.mockImplementation((path: string) =>
       path === "/api/today" ? new Promise((r) => (answer = r)) : Promise.resolve({ data: { incomplete: 0 } }),
     );
     const { wrapper } = await mountJobs("/candidatures/suivi");
-    expect(wrapper.find(".jobs-head").classes()).toContain("counts-pending");
+    expect(wrapper.find(".jobs-head").classes()).not.toContain("counts-pending");
+    expect(wrapper.find("[data-test=jobs-tab-offres]").text()).toBe("Offres");
     answer({ data: { to_review: 5 } });
     await flushPromises();
-    expect(wrapper.find(".jobs-head").classes()).not.toContain("counts-pending");
+    expect(wrapper.find("[data-test=jobs-tab-offres]").text()).toBe("Offres 5");
   });
 
   it("trois vues Offres · Envoyées · Rendez-vous, « Alertes » à côté du titre, pastilles, mois conservé", async () => {
@@ -80,18 +81,15 @@ describe("JobsView (docs/19 §2, docs/139 étape 5a)", () => {
     expect(GET).toHaveBeenCalledTimes(6); // pastilles et recherches suivies relues au changement de vue
   });
 
-  it("« N recherches suivies » : le même nombre que Mes alertes, les recherches dont une alerte existe (capture du 20.11)", async () => {
+  it("ordinateur : « Mes alertes e-mail » sans « N recherches suivies » (audit du 14.12, n° 8 ; décision du 8.12)", async () => {
     const cell = (status: string, created: string | null) => ({ status, created_at: created, received_at: status === "received" ? "2026-11-19T08:00:00Z" : null });
-    const searches = [
-      { active: true, cells: [cell("received", "2026-11-10T08:00:00Z")] },
-      { active: true, cells: [cell("created", "2026-11-18T08:00:00Z")] },
-      { active: true, cells: [cell("todo", null)] }, // pas encore d'alerte : pas suivie
-      { active: false, cells: [cell("received", "2026-11-10T08:00:00Z")] },
-    ];
+    const searches = [{ active: true, cells: [cell("received", "2026-11-10T08:00:00Z")] }];
     GET.mockImplementation((path: string) => Promise.resolve({ data: path === "/api/alert-searches" ? { searches } : {} }));
     vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("1024px"), addEventListener() {}, removeEventListener() {} }));
     const { wrapper } = await mountJobs("/candidatures/offres");
-    expect(wrapper.find("[data-test=jobs-alerts-count]").text()).toBe("2 recherches suivies");
+    expect(wrapper.find(".jobs-actions [data-test=jobs-alerts]").text()).toBe("Mes alertes e-mail");
+    expect(wrapper.find("[data-test=jobs-alerts-count]").exists()).toBe(false);
+    expect(wrapper.find(".jobs-actions").text()).not.toContain("suivie");
   });
 
   it("l’en-tête suit la largeur de l’onglet : Offres à 1 280 px, les autres à 1 020 (1.6.29)", async () => {

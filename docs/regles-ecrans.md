@@ -78,6 +78,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Filtres Contrat et Distance : Contrat d'abord, Distance depuis le NPA (numéros postaux GeoNames, CC BY 4.0), « Toutes » par défaut et après « Tout effacer » (18.11).
 - Libellés des filtres : « Note minimale » 50 / 75 / 85 et +, « Type de note » Définitives / Provisoires, « Taux d'activité » ; seuils de « M'avertir dès » 85 / 75 / 50 (16.11, 17.11).
 - Cartes de la liste : « Gardée » = signet 11 × 14 px en `--icon-peach` juste après le titre ; « Agence » remplace l'entreprise dans la ligne « Agence · Lieu » ; « Provisoire » = carré de la note à contour de 2 px sans fond, de la couleur du chiffre, lu « …, provisoire » ; ni pastille pour ces trois états ni « Ajoutée par toi » ; téléphone : rayon 20, 16 px de marge trait compris, tuile d'initiales `--logo-tile-compact` (32 px) (9.12, 10.12).
+- En-tête de Candidatures : titre, onglets, « Mes alertes e-mail » et « Ajouter » affichés dès le chargement, seules les pastilles attendent leurs nombres ; pas de « N recherches suivies » à côté de « Mes alertes e-mail » (14.12).
 
 ## 4. Fiche d'une offre
 
