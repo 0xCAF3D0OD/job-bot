@@ -238,6 +238,15 @@ describe("OffersView", () => {
     expect(bare.find("[data-test=offers-none-spontaneous]").exists()).toBe(true);
   });
 
+  it("sous 360 px, l’exemple du champ est « Rechercher » et le nom lu garde le détail (Kevin, 14.12, point 7)", async () => {
+    vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("359.98px"), addEventListener() {}, removeEventListener() {} }));
+    const wrapper = await mountAt("/offres");
+    const field = wrapper.get("[data-test=search]");
+    expect(field.attributes("placeholder")).toBe("Rechercher");
+    expect(field.attributes("aria-label")).toBe("Rechercher un poste, une entreprise, un lieu");
+    vi.unstubAllGlobals();
+  });
+
   it("compte neuf sur ordinateur large : pas de ligne « Ajouter une offre », « + Ajouter » est dans l’en-tête (planches du 2.12)", async () => {
     vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("1024px"), addEventListener() {}, removeEventListener() {} }));
     const none = { to_review: 0, filtered_out: 0, later: 0, in_progress: 0, expired: 0, all: 0 };
@@ -394,9 +403,10 @@ describe("OffersView", () => {
     const wrapper = await mountAt("/offres");
     await openFilters(wrapper);
     expect(wrapper.find("[data-test=pop-view-pending]").attributes("aria-pressed")).toBe("true");
-    expect(wrapper.find("[data-test=pop-view-pending]").text()).toMatch(/^Toutes · \d+$/);
+    expect(wrapper.find("[data-test=pop-view-pending] .filter-panel-label").text()).toBe("Toutes");
+    expect(wrapper.find("[data-test=pop-view-pending] .filter-panel-sub").text()).toMatch(/^\d+$/);
     // L'ordre du parcours d'une offre, « Toutes » (le choix par défaut) en dernier (section 38 du 16.11).
-    expect(wrapper.findAll("[data-test^=pop-view-]").map((b) => b.text().split(" · ")[0])).toEqual(["Nouvelles", "Gardées", "En préparation", "Toutes"]);
+    expect(wrapper.findAll("[data-test^=pop-view-]").map((b) => b.find(".filter-panel-label").text())).toEqual(["Nouvelles", "Gardées", "En préparation", "Toutes"]);
     await wrapper.find("[data-test=pop-score-75]").trigger("click");
     await flushPromises();
     expect(router.currentRoute.value.query).toEqual({ note: "75" });
@@ -440,17 +450,17 @@ describe("OffersView", () => {
     expect(lastQuery()).toMatchObject({ view: "pending", min_score: 75 });
   });
 
-  it("groupe « Type de note » (PR 26, section 31) : Toutes, Définitives · n, Provisoires · n en boutons radio ; le choix part à l’API et dans l’adresse", async () => {
+  it("groupe « Type de note » (PR 26, section 31) : Toutes, Définitives, Provisoires (nombre dessous) en boutons radio ; le choix part à l’API et dans l’adresse", async () => {
     const wrapper = await mountAt("/offres");
     await openFilters(wrapper);
     const group = wrapper.find("[role=radiogroup][aria-labelledby=pop-basis]");
-    expect(group.findAll("[role=radio]").map((b) => b.text())).toEqual(["Toutes", "Définitives · 104", "Provisoires · 312"]);
+    expect(group.findAll("[role=radio]").map((b) => (b.find(".filter-panel-label").exists() ? b.find(".filter-panel-label") : b).text())).toEqual(["Toutes", "Définitives", "Provisoires"]);
     expect(wrapper.find("[data-test=pop-basis-all]").attributes("aria-checked")).toBe("true");
     await wrapper.find("[data-test=pop-basis-provisional]").trigger("click");
     await flushPromises();
     expect(router.currentRoute.value.query).toEqual({ base: "provisoire" });
     expect(lastQuery()).toMatchObject({ basis: "provisional" });
-    expect(group.findAll("[aria-checked=true]").map((b) => b.text())).toEqual(["Provisoires · 312"]);
+    expect(group.findAll("[aria-checked=true]").map((b) => b.text())).toEqual(["Provisoires312"]);
     // Les flèches passent au choix voisin (un seul arrêt de tabulation).
     await wrapper.find("[data-test=pop-basis-provisional]").trigger("keydown", { key: "ArrowLeft" });
     await flushPromises();

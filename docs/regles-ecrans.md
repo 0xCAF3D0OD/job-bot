@@ -80,7 +80,8 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Libellés des filtres : « Note minimale » 50 / 75 / 85 et +, « Type de note » Définitives / Provisoires, « Taux d'activité » ; seuils de « M'avertir dès » 85 / 75 / 50 (16.11, 17.11).
 - Cartes de la liste : « Gardée » = signet 11 × 14 px en `--icon-peach` juste après le titre ; offre d'agence : ligne « Agence Adecco · Lieu », le mot « Agence » devant le nom de l'agence pour que « … » ne le coupe jamais, sans le répéter si le nom le porte déjà, « Agence · Lieu » sans nom (11.12) ; « Provisoire » = carré de la note à contour de 2 px sans fond, de la couleur du chiffre, lu « …, provisoire » ; ni pastille pour ces trois états ni « Ajoutée par toi » ; téléphone : rayon 20, 16 px de marge trait compris, tuile d'initiales `--logo-tile-compact` (32 px) (9.12, 10.12).
 - En-tête de Candidatures : titre, onglets, « Mes alertes e-mail » et « Ajouter » affichés dès le chargement, seules les pastilles attendent leurs nombres ; pas de « N recherches suivies » à côté de « Mes alertes e-mail » (14.12).
-- Sous 360 px seulement : « Alertes » devient l'icône enveloppe (nom lu « Alertes »), titre de page à 22 px (`--font-section`), exemple du champ « Rechercher » ; au-dessus, rien ne change (14.12).
+- Sous 360 px seulement : « Alertes » devient l'icône enveloppe (nom lu « Alertes »), titre de page à 22 px (`--font-section`), exemple du champ « Rechercher », nom lu du champ d'Offres « Rechercher un poste, une entreprise, un lieu » ; au-dessus, rien ne change (14.12).
+- Volet Filtres de l'ordinateur (Offres et Envoyées) : titre « Filtres » à gauche, « Retour à la liste » à droite ; dans tous les groupes, le nombre sous le libellé du choix, jamais « · n » sur la ligne (14.12).
 
 ## 4. Fiche d'une offre
 

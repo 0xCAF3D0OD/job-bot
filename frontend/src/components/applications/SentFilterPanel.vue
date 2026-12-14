@@ -59,11 +59,13 @@ const showLabel = computed(() => `Afficher ${props.total} ${props.total > 1 ? "c
             v-for="choice in shown"
             :key="choice.value"
             type="button"
+            class="filter-panel-counted"
             :aria-pressed="filter === choice.value"
             :data-test="`sent-status-${choice.value}`"
             @click="emit('update:filter', choice.value)"
           >
-            {{ choice.label }} · {{ counts[choice.value] }}
+            <!-- Le nombre sous le choix, comme sur Offres (Kevin, 14.12, écart n° 11 de l'audit). -->
+            <span class="filter-panel-label">{{ choice.label }}</span><span class="filter-panel-sub">{{ counts[choice.value] }}</span>
           </button>
         </div>
       </div>
