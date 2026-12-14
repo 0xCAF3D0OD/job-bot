@@ -9,11 +9,13 @@ import { companyPlace } from "../lib/format/format";
 // La feuille d'actions d'une offre (ActionsOffre, §45 du 17.11) : ouverte par le « ⋯ » de la page de l'offre, jamais
 // depuis la carte de la liste. Une feuille en îlot, courte, sans poignée : en-tête logo de 40 px, poste, entreprise · lieu
 // et croix ronde (plus de « Annuler »). Les actions en lignes simples, « J'ai déjà postulé » puis celles de la fiche
-// (`extra`, dans leur ordre : Signaler comme expirée, Cette note ne me correspond pas, Partager…) ; après une bande de
-// 8 px, « Écarter l'offre » en rouge, en dernier (« Annuler » 6 s dans le message, docs/108).
-withDefaults(defineProps<{ offer: Offer | null; extra?: MoreMenuItem[]; sentTitle?: string }>(), {
+// (`extra`, dans leur ordre : Signaler comme expirée, Cette note ne me correspond pas, Partager…). « Écarter l'offre »
+// n'y est plus quand la barre du bas l'a déjà (Kevin, 14.12, `discardable` faux) ; ailleurs elle reste, en dernier, à
+// l'encre (--text, jamais rouge). Tous les séparateurs : le même trait de 1 px --line, sans bande épaisse.
+withDefaults(defineProps<{ offer: Offer | null; extra?: MoreMenuItem[]; sentTitle?: string; discardable?: boolean }>(), {
   extra: () => [],
   sentTitle: "Marquer comme envoyée",
+  discardable: true,
 });
 const emit = defineEmits<{ close: []; discard: [offer: Offer]; sent: [offer: Offer] }>();
 </script>
@@ -56,7 +58,7 @@ const emit = defineEmits<{ close: []; discard: [offer: Offer]; sent: [offer: Off
         </button>
       </div>
       <div
-        v-if="offer.status !== 'ignored'"
+        v-if="discardable && offer.status !== 'ignored'"
         class="offer-actions-end"
       >
         <button
@@ -74,8 +76,14 @@ const emit = defineEmits<{ close: []; discard: [offer: Offer]; sent: [offer: Off
 
 <style scoped>
 /* ActionsOffre : en-tête logo 40 px (rayon 11) et titre 18/24 ; lignes de 56 px, 16/600, icône 22 bleue à 12 px du texte,
-   trait #E5E2D9 au-dessus de chacune ; bande #ECE9E1 de 8 px, 12 px sous la dernière ligne, puis « Écarter » rouge. */
+   trait --line de 1 px au-dessus de chacune, « Écarter » compris (14.12 : plus de bande de 8 px ni de rouge). */
 .offer-actions-sheet { --act-row: 56px; }
+/* Collée aux bords gauche, droit et bas, coins arrondis en haut seulement (BottomSheet des consignes, Kevin le 14.12) ;
+   la zone de sécurité du bas reste sous les actions. */
+@media (max-width: 820px) {
+  .offer-actions-sheet.sheet { inset: auto 0 0; border-bottom: 0; border-radius: var(--sheet-radius) var(--sheet-radius) 0 0; }
+  .offer-actions-sheet :deep(.sheet-inner) { padding-bottom: calc(var(--sheet-pad) + env(safe-area-inset-bottom)); }
+}
 .offer-actions-sheet :deep(.sheet-head) { gap: var(--space-3); }
 .offer-actions-sheet :deep(.logo) { flex: none; width: var(--btn-compact); height: var(--btn-compact); }
 .offer-actions-sheet :deep(.sheet-title) { font-size: var(--font-title); line-height: var(--space-6); }
@@ -87,7 +95,4 @@ const emit = defineEmits<{ close: []; discard: [offer: Offer]; sent: [offer: Off
   color: var(--text); font-size: var(--font-body); font-weight: var(--weight-semibold); text-align: left;
 }
 .offer-action .icon { flex: none; width: var(--title-sub); height: var(--title-sub); color: var(--primary-graphic); stroke-width: 2.2; }
-.offer-actions-end { margin: var(--space-3) calc(var(--sheet-pad) * -1) 0; padding: 0 var(--sheet-pad); border-top: var(--space-2) solid var(--surface-muted); }
-.offer-actions-end .offer-action { border-top: 0; }
-.offer-actions-discard, .offer-actions-discard .icon { color: var(--danger); }
 </style>
