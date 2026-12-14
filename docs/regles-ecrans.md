@@ -76,8 +76,9 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Sélection multiple : lien « Sélectionner » d'après les planches §72q (19.11).
 - Feuille « Actions sur une offre » : les 3 lignes en plus de la planche restent ; « Remettre dans Nouvelles » seulement pour une offre gardée ou écartée (17.11).
 - Filtres Contrat et Distance : Contrat d'abord, Distance depuis le NPA (numéros postaux GeoNames, CC BY 4.0), « Toutes » par défaut et après « Tout effacer » (18.11).
+- Aucune offre avec ces filtres, ordinateur (AucuneOffreOrdinateur du 2.12) : scène de 400 px, titre 28/34, les filtres actifs en pastilles retirables sous le titre (plus de rangée au-dessus de la recherche ni de phrase), boutons de 52 px ; sous « Tout effacer » et « Modifier les filtres », le lien « Voir aussi les offres à creuser (N) » quand la note minimale dépasse 50 : N = offres notées de 50 à la note minimale avec les autres filtres (facets.scores), le lien met la note minimale à 50 ; puis la candidature spontanée (11.12).
 - Libellés des filtres : « Note minimale » 50 / 75 / 85 et +, « Type de note » Définitives / Provisoires, « Taux d'activité » ; seuils de « M'avertir dès » 85 / 75 / 50 (16.11, 17.11).
-- Cartes de la liste : « Gardée » = signet 11 × 14 px en `--icon-peach` juste après le titre ; « Agence » remplace l'entreprise dans la ligne « Agence · Lieu » ; « Provisoire » = carré de la note à contour de 2 px sans fond, de la couleur du chiffre, lu « …, provisoire » ; ni pastille pour ces trois états ni « Ajoutée par toi » ; téléphone : rayon 20, 16 px de marge trait compris, tuile d'initiales `--logo-tile-compact` (32 px) (9.12, 10.12).
+- Cartes de la liste : « Gardée » = signet 11 × 14 px en `--icon-peach` juste après le titre ; offre d'agence : ligne « Agence Adecco · Lieu », le mot « Agence » devant le nom de l'agence pour que « … » ne le coupe jamais, sans le répéter si le nom le porte déjà, « Agence · Lieu » sans nom (11.12) ; « Provisoire » = carré de la note à contour de 2 px sans fond, de la couleur du chiffre, lu « …, provisoire » ; ni pastille pour ces trois états ni « Ajoutée par toi » ; téléphone : rayon 20, 16 px de marge trait compris, tuile d'initiales `--logo-tile-compact` (32 px) (9.12, 10.12).
 
 ## 4. Fiche d'une offre
 
@@ -93,6 +94,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Offre écartée : « Écartée le 12 nov. » et « Remettre dans le tri » (16.11).
 - Adresse du registre IDE copiée seulement dans un champ vide (17.11).
 - « Autres offres chez … » et la feuille de compatibilité chargés à part (18.11).
+- Fiche d'une offre, téléphone et ordinateur (14.12) : Taux, Contrat et Télétravail tous inconnus, ni grille ni lignes Contrat et Taux dans « L'offre en bref » ; un ou deux inconnus, « Non précisé ». Annonce sans texte : un seul message, « Annonce illisible » (--text), « [Site] bloque la lecture : jobA1 ne peut pas la noter. », puis « Donner l'annonce » à contour, « Ouvrir sur [site] ↗ » et « Chercher sur le site de [entreprise] ↗ » ; lisible mais trop courte : « Annonce trop courte » et « Donner l'annonce » ; plus de « Note impossible ». « Le poste » sans extrait ne s'affiche pas, ni « Voir l'annonce sur [site] » à côté d'« Annonce illisible ». Menu ⋯ du téléphone : sans « Écarter l'offre » quand la barre du bas l'a, à l'encre sinon ; séparateurs d'un trait de 1 px --line ; feuille collée aux bords, coins arrondis en haut seulement.
 
 ## 5. Candidatures › Envoyées et détail d'une candidature
 
@@ -118,7 +120,10 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 - Tri du jour : 3 offres au plus, même en retard ORP, les mieux notées encore à examiner, fixées par le serveur à la première ouverture du jour (minuit à minuit, heure de Zurich, `GET /api/triage`) ; la même liste sur téléphone et ordinateur, offres « Top du jour » comprises ; une offre retirée ou expirée sort sans être remplacée ; une offre triée reste dans la liste et le tri reprend à la suivante ; les autres offres non vues restent dans Candidatures › Offres et le badge (9.12).
 - Ordinateur : l'éventail remplace le livre ; chaque carte est un bouton (`aria-pressed`), focus 2 px décalé de 3 px (15.11).
-- Téléphone : planche TrierOffresV2 : intercalaires 1, 2, 3, rond central de la barre en pilule à glisser, « Écarter » et « Garder » restent, « Annuler » reste ; ni « 1 sur 3 » au-dessus ni « Lire toute l'annonce » (3.12, 8.12).
+- Téléphone : planche TrierOffresV2 : rond central de la barre en pilule à glisser, « Écarter » et « Garder » restent, « Annuler » reste ; ni « 1 sur 3 » au-dessus ni « Lire toute l'annonce » (3.12, 8.12).
+- Téléphone, intercalaires : un par offre à trier, numérotés 1 → N de gauche à droite (« Offre 1 sur N » devant, environ 150 px, les autres environ 56 px qui se chevauchent), chacun derrière le précédent, ordre du clavier 1 → N ; une offre triée retire le sien, les suivants avancent et gardent leur numéro ; rien ne déborde à 320 px (14.12).
+- Téléphone, rond à glisser : il va jusqu'au bout de la barre (6 px du bord) ; « Lâche pour garder / écarter » à 80 % de la course (14.12).
+- Téléphone, carte : titre sur 2 lignes au plus avec « … » ; lieu sans canton quand la ville suffit (« Genève ») ; jamais « il y a » ; pastilles contrat · taux · télétravail seulement si l'offre a la donnée ; citation = la phrase de l'annonce qui contient le plus de compétences du profil, 200 caractères au plus, ces mots surlignés, sinon pas de citation ; raisons sur une ligne, 40 caractères au plus (consigne de l'IA), « … » en dernier recours ; signet de « Garder » plein (14.12).
 
 ## 8. Préparer (lettre, CV, Postuler)
 
