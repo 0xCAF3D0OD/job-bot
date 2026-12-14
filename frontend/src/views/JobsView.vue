@@ -30,6 +30,8 @@ const nextCollectAt = ref<string | null>(null);
 provide("nextCollectAt", nextCollectAt);
 const { phone } = usePhone();
 const { phone: wide } = usePhone("(min-width: 1024px)");
+// Sous 360 px, « Alertes » devient l’enveloppe (Kevin, 14.12, point 7).
+const { phone: tiny } = usePhone("(max-width: 359.98px)");
 // Sélection multiple des offres (§72q) : sur téléphone, le titre laisse la place à « N sélectionnées ».
 const { selecting } = useOfferSelection();
 const tab = computed<JobsTab>(() => (route.meta.tab as JobsTab | undefined) ?? "offres");
@@ -152,7 +154,11 @@ const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "
           :aria-current="tab === 'alertes' ? 'page' : undefined"
           data-test="jobs-alerts"
         >
-          Alertes<CountBadge
+          <!-- Sous 360 px, « Alertes » devient l'enveloppe ; le mot reste pour le lecteur d'écran (Kevin, 14.12, point 7). -->
+          <AppIcon
+            v-if="tiny"
+            name="mail"
+          /><span :class="{ 'visually-hidden': tiny }">Alertes</span><CountBadge
             v-if="counts.alertes"
             class="tab-count"
             :title="`${counts.alertes} alertes créées sans rien envoyé`"
@@ -218,6 +224,12 @@ const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "
 .jobs-head .jobs-tools.jobs-tools-reserve:empty { display: block; min-height: var(--field-h); margin: 0 0 var(--space-3); }
 .jobs-filter-slot { flex: none; width: var(--target-min); height: var(--target-min); }
 .topbar-page-tools:has([data-test=filters-toggle], [data-test=sent-filters-toggle]) .jobs-filter-slot { display: none; }
+/* Sous 360 px, « Candidatures » tient en entier : titre à 22 px (--font-section) et « Alertes » en icône (Kevin, 14.12,
+   point 7 ; écart n° 6 de l'audit). Au-dessus, rien ne change. */
+@media (max-width: 359.98px) {
+  :root:has(.jobs-candidatures) .topbar-title { font-size: var(--font-section); }
+  .topbar-page-tools .jobs-alerts-link { position: relative; padding: 0 var(--space-1); }
+}
 @media (min-width: 1024px) {
 /* Onglets dossier (§47 du 17.11) : la ligne traverse l'en-tête sous le titre, les onglets et les actions ; le titre
    est remonté de 8 px, « Mes alertes e-mail » et « Ajouter » de 12 px (6 et 10 sur la planche, mis sur la grille de 4). */

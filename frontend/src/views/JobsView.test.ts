@@ -68,6 +68,7 @@ describe("JobsView (docs/19 §2, docs/139 étape 5a)", () => {
     // Alertes : un lien à côté du titre (C1), marqué quand on y est.
     const alerts = wrapper.find(".jobs-title [data-test=jobs-alerts]");
     expect(alerts.text()).toBe("Alertes1");
+    // Sous 360 px, l’enveloppe remplace le mot, gardé pour le lecteur d’écran (Kevin, 14.12, point 7).
     expect(alerts.attributes("aria-current")).toBe("page");
     expect(tabs.some((t) => t.attributes("aria-current") === "page")).toBe(false);
     expect(tabs[1]!.attributes("href")).toBe("/candidatures/suivi?mois=2026-09");
