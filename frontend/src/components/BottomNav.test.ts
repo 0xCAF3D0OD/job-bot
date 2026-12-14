@@ -7,6 +7,8 @@ vi.mock("../api/client", () => ({ api: { GET: () => Promise.resolve({ data: { to
 vi.mock("../composables/useJobsMemory", () => ({ useJobsMemory: () => ({ last: ref("/candidatures/suivi"), menuLink: () => "/candidatures/suivi" }) }));
 const assistant = { available: ref(true), known: ref(true) };
 vi.mock("../composables/useAssistant", () => ({ useAssistant: () => assistant }));
+const auth = { me: ref<{ demo: boolean } | null>(null) };
+vi.mock("../composables/useAuth", () => ({ useAuth: () => auth }));
 
 import BottomNav from "./BottomNav.vue";
 
@@ -28,6 +30,7 @@ function makeRouter() {
 beforeEach(() => {
   assistant.available.value = true;
   assistant.known.value = true;
+  auth.me.value = null;
 });
 
 describe("La barre du bas du téléphone (docs/139, D1 et D4 du 2026-11-02)", () => {
@@ -125,5 +128,16 @@ describe("La barre du bas du téléphone (docs/139, D1 et D4 du 2026-11-02)", ()
     expect(wrapper.find("[data-test=tab-assistant]").exists()).toBe(false);
     expect(wrapper.findAll("[data-test=tab-bar] > *")).toHaveLength(4);
     expect(wrapper.find("[data-test=tab-bar]").attributes("style")).toContain("--notch-x: 62.5%");
+  });
+
+  it("la démo, sans IA, garde ses cinq onglets : Assistant ouvre sa page (Kevin, 14.12, écart n° 5)", async () => {
+    assistant.available.value = false;
+    auth.me.value = { demo: true };
+    const router = makeRouter();
+    await router.push("/bilan");
+    const wrapper = mount(BottomNav, { global: { plugins: [router] } });
+    await flushPromises();
+    expect(wrapper.find("[data-test=tab-assistant]").attributes("href")).toBe("/assistant");
+    expect(wrapper.findAll("[data-test=tab-bar] > *")).toHaveLength(5);
   });
 });

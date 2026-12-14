@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { useRoute } from "vue-router";
 
 import { useAssistant } from "../composables/useAssistant";
+import { useAuth } from "../composables/useAuth";
 import { useFocusMode } from "../composables/useFocusMode";
 import { useJobsMemory } from "../composables/useJobsMemory";
 import AppIcon from "./AppIcon.vue";
@@ -19,6 +20,8 @@ const HIDDEN = new Set(["preparation", "welcome", "triage", "settings", "notific
 const route = useRoute();
 const { menuLink } = useJobsMemory();
 const { available: assistantAvailable, known: assistantKnown } = useAssistant();
+// La démo garde ses 5 onglets : Assistant y ouvre une page « pas disponible dans la démo » (Kevin, 14.12, écart n° 5).
+const { me } = useAuth();
 
 const { focus } = useFocusMode();
 const visible = computed(() => assistantKnown.value && !HIDDEN.has(String(route.name)) && !route.meta.bare && !focus.value);
@@ -29,7 +32,7 @@ const tabs = computed<Tab[]>(() => {
     { name: "today", label: "Accueil", icon: "home", to: "/aujourdhui", active: route.path.startsWith("/aujourdhui") },
     { name: "jobs", label: "Candidatures", icon: "briefcase", to: menuLink(route.path), active: route.path.startsWith("/candidatures") },
   ];
-  if (assistantAvailable.value) list.push({ name: "assistant", label: "Assistant", icon: "assistant", to: "/assistant", active: route.name === "assistant" });
+  if (assistantAvailable.value || me.value?.demo) list.push({ name: "assistant", label: "Assistant", icon: "assistant", to: "/assistant", active: route.name === "assistant" });
   list.push(
     { name: "bilan", label: "Bilan", icon: "growth", to: "/bilan", active: route.path.startsWith("/bilan") },
     {
