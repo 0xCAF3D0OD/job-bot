@@ -26,7 +26,7 @@ Ne note que l'adéquation au profil, pas l'attrait de l'offre. Sois exigeant : u
 - `strengths` : 2 à 4 points forts. Chacun cite dans `chunk_ids` le ou les identifiants des blocs qui le prouvent. Un point fort sans bloc qui le prouve est interdit.
 - `gaps` : 2 à 4 manques (exigences de l'offre absentes du profil, ou préférences/rédhibitoires du profil contredits par l'offre). `chunk_ids` cite le bloc concerné s'il y en a un, sinon reste vide.
 
-Chaque point commence par son mot clé suivi de « : » (« Kubernetes : plateforme de 40 services en production. ») et tient en 12 mots au plus. Mets les plus importants en premier : seuls les trois premiers s'affichent. N'affirme jamais sur la personne quelque chose qui n'est pas dans un bloc.
+Chaque point commence par son mot clé suivi de « : » (« Kubernetes : 40 services en production. ») et tient sur une ligne : 40 caractères au plus, espaces compris. Mets les plus importants en premier : seuls les trois premiers s'affichent. N'affirme jamais sur la personne quelque chose qui n'est pas dans un bloc.
 
 Chaque point a aussi `short` : sa forme courte, écrite à la main sur une carte, 28 caractères au plus espaces compris (« Kubernetes en production », « 5 ans de SRE »). Pas de « : », pas de point final, pas de mot coupé ni de points de suspension : reformule pour que ça tienne. Si le point exprime un doute (à vérifier, non précisé, pas sûr), la forme courte finit par « ? » (« Allemand courant ? »).
 
