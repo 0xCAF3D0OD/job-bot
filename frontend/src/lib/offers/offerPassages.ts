@@ -124,3 +124,71 @@ export function triagePoints(
   const found = (offer.strengths ?? []).slice(0, check ? 2 : 3).map((s) => ({ ...s, ok: true }));
   return check ? [...found, { ...check, ok: false }] : found;
 }
+
+// La citation de Trier sur téléphone (Kevin 14.12, planche TrierOffresV2) : la phrase de l'annonce qui contient le plus
+// de compétences du profil (les mots clés demandés que le profil couvre), 200 caractères au plus, ces mots surlignés.
+// Aucune phrase qui en contient : pas de citation (jamais le début de l'annonce).
+const QUOTE_MAX = 200;
+
+function skillFinder(skills: string[]): RegExp | null {
+  const parts = [...new Set(skills.map((s) => s.trim()).filter(Boolean))]
+    .sort((a, b) => b.length - a.length)
+    .map((s) => escape(s).replace(/\s+/g, "\\s+"));
+  return parts.length ? new RegExp(`(?<![\\p{L}\\p{N}])(?:${parts.join("|")})(?![\\p{L}\\p{N}])`, "giu") : null;
+}
+
+function segmentsBy(text: string, re: RegExp): Segment[] {
+  const out: Segment[] = [];
+  let last = 0;
+  for (const m of text.matchAll(re)) {
+    if (m.index > last) out.push({ text: text.slice(last, m.index), mark: false });
+    out.push({ text: m[0], mark: true });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push({ text: text.slice(last), mark: false });
+  return out;
+}
+
+/** Les phrases d'une annonce : coupées après « . ! ? ; », aux retours à la ligne et aux puces. */
+function sentences(raw: string): string[] {
+  return raw
+    .split(/(?<=[.!?;])\s+|\s*[\n\r•▪◦]+\s*/u)
+    .map((s) => s.replace(/\s+/g, " ").trim())
+    .filter((s) => s.length > 1);
+}
+
+export function skillQuote(
+  offer: Pick<Offer, "description" | "snippet" | "keywords_asks">,
+  max = QUOTE_MAX,
+): Excerpt | null {
+  const re = skillFinder((offer.keywords_asks ?? []).filter((k) => k.covered).map((k) => k.text));
+  if (!re) return null;
+  let best: { text: string; count: number } | null = null;
+  for (const text of sentences(offer.description || offer.snippet || "")) {
+    const count = new Set([...text.matchAll(re)].map((m) => m[0].toLowerCase())).size;
+    if (count && (!best || count > best.count)) best = { text, count };
+  }
+  if (!best) return null;
+  let text = best.text;
+  let built = false;
+  if (text.length > max) {
+    // Trop longue : la fenêtre qui part un peu avant la première compétence, coupée entre deux mots.
+    const first = text.search(re);
+    const start = wordStart(text, Math.min(first - AROUND, text.length - max));
+    let end = start + max - 8;
+    while (end > start && !/\s/.test(text[end]!)) end--;
+    text = `${start > 0 ? "(…) " : ""}${text.slice(start, end).trim()} (…)`;
+    built = true;
+  }
+  const segments = segmentsBy(text, re);
+  return { segments, built, count: new Set(segments.filter((s) => s.mark).map((s) => s.text.toLowerCase())).size };
+}
+
+/** Une raison sur une ligne (Kevin 14.12) : 40 caractères au plus, coupée entre deux mots avec « … » en dernier recours. */
+export function oneLine(text: string, max = 40): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  let end = max - 1;
+  while (end > 0 && clean[end] !== " ") end--;
+  return `${clean.slice(0, end || max - 1).replace(/[\s,;:.–-]+$/u, "")}…`;
+}
