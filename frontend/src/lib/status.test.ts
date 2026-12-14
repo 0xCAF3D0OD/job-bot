@@ -90,4 +90,8 @@ describe("compte invité (docs/108 §3)", () => {
     const guest = { ok: true, collect: status().collect } as StatusResponse;
     expect(indicators(guest, NOW)).toEqual([{ label: "Plateforme", level: "ok", detail: "fonctionne" }]);
   });
+  it("un souci : une phrase pour l’utilisateur, sans renvoi à l’équipe (audit du 14.12, n° 54)", () => {
+    const guest = { ok: false, collect: status().collect } as StatusResponse;
+    expect(indicators(guest, NOW)).toEqual([{ label: "Plateforme", level: "warn", detail: "une partie du service ne répond pas pour l’instant" }]);
+  });
 });
