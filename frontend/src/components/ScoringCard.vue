@@ -6,7 +6,10 @@ import { plural } from "../lib/format/format";
 import AppIcon from "./AppIcon.vue";
 import SettingCard from "./SettingCard.vue";
 import SettingRow from "./SettingRow.vue";
+import { useAuth } from "../composables/useAuth";
 
+// Audit du 14.12, n° 54 : le renvoi au README est pour l'exploitant ; les autres comptes lisent une phrase simple.
+const { me } = useAuth();
 const status = ref<ScoringStatus | null>(null);
 // Offres déjà notées dont le télétravail n'est pas relevé (docs/26 §2).
 const remote = ref<{ pending: number; estimate_usd: string } | null>(null);
@@ -93,7 +96,7 @@ defineExpose({ load });
   >
     <SettingRow
       title="Intelligence artificielle"
-      :description="status.configured ? 'Elle note les offres.' : 'Réglage d’installation, voir le README.'"
+      :description="status.configured ? 'Elle note les offres.' : me?.is_owner ? 'Réglage d’installation, voir le README.' : 'Elle ne note pas les offres sur cette plateforme.'"
     >
       <span :class="['state-word', status.configured ? 'ok' : 'warn']">{{ status.configured ? "Active" : "Non configurée" }}</span>
     </SettingRow>
