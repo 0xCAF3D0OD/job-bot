@@ -91,10 +91,18 @@ onMounted(async () => {
         data-test="extension-install"
       ><span class="with-icon">Installer l’extension<AppIcon name="external" /><span class="visually-hidden"> (Firefox, nouvel onglet)</span></span></a>
     </SettingRow>
+    <!-- Audit du 14.12, n° 42 : pas d'adresse technique dans la phrase ; elle se copie d'un bouton. -->
     <SettingRow
       title="Relier l’extension"
-      :description="`Dans l’onglet « Relier jobA1 » qui s’ouvre, indique ${origin}, puis « Relier » et « Relier ce navigateur ».`"
-    />
+      description="Dans l’onglet « Relier jobA1 » qui s’ouvre, colle l’adresse, puis « Relier » et « Relier ce navigateur »."
+    >
+      <CopyButton
+        :value="origin"
+        text="l’adresse de jobA1"
+        word="Copier l’adresse"
+        test-id="extension-origin-copy"
+      />
+    </SettingRow>
     <SettingRow
       v-for="token in tokens"
       :key="token.id"
