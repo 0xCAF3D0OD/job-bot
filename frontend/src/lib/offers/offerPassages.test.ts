@@ -91,10 +91,11 @@ describe("skillQuote (Kevin 14.12)", () => {
   });
 });
 
-describe("oneLine (Kevin 14.12)", () => {
+describe("oneLine (Kevin 14.12 : 32 caractères)", () => {
   it("garde un texte court, coupe un texte long entre deux mots avec « … »", () => {
     expect(oneLine("Terraform : Azure et AWS.")).toBe("Terraform : Azure et AWS.");
     expect(oneLine("Python : scripts et services en production.")).toBe("Python : scripts et services en…");
-    expect(oneLine("Python : scripts et services en production.").length).toBeLessThanOrEqual(40);
+    expect(oneLine("Python : scripts et services en production.").length).toBeLessThanOrEqual(32);
+    expect(oneLine("Terraform : infrastructure sur Azure et AWS.")).toBe("Terraform : infrastructure sur…");
   });
 });

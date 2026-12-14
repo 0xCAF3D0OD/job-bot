@@ -250,6 +250,12 @@ Décisions du 9 décembre :
 
 - Tri du jour : toujours 3 offres, fixées par le serveur une fois par jour, les mêmes sur téléphone et sur ordinateur.
 - Noms d'entreprise écrits tout en capitales : affichés en casse normale (« COOP » devient « Coop ») ; les sigles connus (UBS, CFF, EPFL…) et les formes juridiques (SA, AG, Sàrl, GmbH…) gardent leur écriture ; un nom qui a déjà des minuscules ne change pas.
+
+Décisions du 14 décembre (Trier sur téléphone) :
+
+- Intercalaires : un par offre à trier, numérotés 1 → N de gauche à droite, chacun derrière le précédent ; le premier environ 150 px, les autres environ 56 px qui se chevauchent ; une offre triée retire le sien.
+- Rond à glisser : il va jusqu'au bout de la barre ; « Lâche pour garder » à 80 % de la course.
+- Carte : titre sur 2 lignes au plus, lieu sans canton (« Genève »), jamais « il y a » ; pastilles contrat · taux · télétravail, seulement si la donnée existe (pas de pastille de trajet) ; citation = la phrase de l'annonce qui contient le plus de compétences du profil, 200 caractères au plus, ces mots surlignés, sinon aucune ; raisons sur une ligne, 32 caractères au plus ; signet de « Garder » plein.
 - Réglages : une seule page ; Connexions = Get'emAll seulement ; la section « Extension du navigateur » reste.
 - Fiche ORP : en casse normale, sans capitales, téléphone et ordinateur.
 

@@ -112,7 +112,7 @@ describe("Trier les offres, téléphone (PR 45)", () => {
     expect(wrapper.find("[data-test=triage-legend]").text()).toBe("2 points retrouvés");
     // Le lieu sans canton quand la ville suffit.
     expect(wrapper.find(".tri-sub").text()).toBe("Acme SA · Lausanne");
-    // Une raison sur une ligne : 40 caractères au plus, « … » en dernier recours ; le texte entier reste lu.
+    // Une raison sur une ligne : 32 caractères au plus, « … » en dernier recours ; le texte entier reste lu.
     const points = wrapper.findAll("[data-test=triage-points] li");
     expect(points).toHaveLength(3);
     expect(points[0]!.find(".tri-point-text > [aria-hidden=true]").text()).toBe("Python : scripts et services en…");
