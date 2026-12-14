@@ -766,8 +766,8 @@ const LOADING_DESK: LoadingRow[] = [
       ref="sentList"
       :class="['sent-col', { 'linked-list': twoColumns && !noneSent }]"
     >
-      <!-- Ordinateur : les filtres au-dessus de la liste. L'objectif ORP du mois n'est plus en haut d'Envoyées (Kevin, 3.12,
-           appliqué le 14.12) : il reste sur l'Accueil et dans le Bilan. -->
+      <!-- Ordinateur : les filtres au-dessus de la liste. L’objectif ORP du mois n'est plus en haut d'Envoyées (Kevin, 3.12,
+           appliqué le 14.12) : il reste sur l’Accueil et dans le Bilan. -->
       <div
         v-if="orp && !orpPage && twoColumns && loaded && all.length"
         class="sent-tools"
