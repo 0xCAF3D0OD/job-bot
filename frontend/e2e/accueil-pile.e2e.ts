@@ -52,9 +52,16 @@ for (const blocs of [2, 3, 4]) {
       });
       // Le dernier bloc en entier : il finit au-dessus de la zone gardée vide pour la barre d'onglets.
       expect(basDernier).toBeLessThanOrEqual(zoneBas + 1);
-      // Un dernier bloc plus haut que la place sous la pile (4 blocs à 667 px, Trier à 3 lignes) ne peut pas être vu en
-      // entier à sa place collée : son contenu reste visible et il passe sur les titres du dessus (question à Kevin, 14.12).
-      if (hautDernier > zoneBas - entete - (hauts.length - 1) * PAS + 1) return;
+      // Sous 740 px de haut, un dernier bloc plus haut que la place sous la pile colle une place plus haut, sur le titre
+      // du bloc précédent, et se lit en entier (Kevin, 14.12, 13 h 14). Au-dessus de 740 px, chaque titre reste visible.
+      const place = zoneBas - entete - (hauts.length - 1) * PAS;
+      if (hautDernier > place + 1) {
+        expect(hauteur, "au-dessus de 740 px, la pile complète").toBeLessThan(740);
+        // Il ne recouvre que le titre du bloc précédent : celui d'avant reste lisible (au moins la moitié de sa bande).
+        const rang = hauts.length - 1;
+        expect(hauts[rang]!, "dernier bloc, sur le seul titre précédent").toBeGreaterThanOrEqual(entete + (rang - 2) * PAS + PAS / 2);
+        return;
+      }
       hauts.forEach((haut, rang) => expect(Math.round(haut), `bloc ${rang + 1}`).toBe(Math.round(entete + rang * PAS)));
     });
   }
