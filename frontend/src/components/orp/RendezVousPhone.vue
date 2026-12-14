@@ -453,7 +453,7 @@ function cal(iso: string): { day: number; month: number } {
   min-height: var(--btn-tertiary); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--primary-soft);
   color: var(--primary-text); font: inherit; font-size: calc(var(--font-small) + 1px); font-weight: var(--weight-bold); cursor: pointer;
 }
-.rdv-edit-note { --rdv-text-h: 1.4em; align-self: flex-start; min-height: var(--target-min); margin: 0 0 round(down, calc((var(--rdv-text-h) - var(--target-min)) / 2), var(--space-1)) var(--rdv-col); padding: 0; border-radius: 0; background: transparent; }
+.rdv-edit-note { --rdv-text-h: 1.4em; align-self: flex-start; min-height: var(--target-min); margin: 0 0 calc(round(down, (var(--rdv-text-h) - var(--target-min)) / 2, var(--space-1))) var(--rdv-col); padding: 0; border-radius: 0; background: transparent; }
 .rdv-log {
   align-items: center; justify-content: space-between; width: 100%; min-height: var(--btn-secondary);
   padding: 0 var(--space-4); font: inherit; text-align: left; cursor: pointer;
