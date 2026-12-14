@@ -164,6 +164,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Premiers pas ordinateur, lecture du CV : la barre seule dans la carte du fichier, sans les étapes de ChargementCV (restées sur le téléphone) ; après 30 s, « Ça prend un peu plus de temps. » devant « Tu peux continuer, on termine en fond. » (planche OnboardingOrdinateurLecture du 2.12, remplace sur ce point la décision du 17.11, 9.12).
 - Premiers pas ordinateur, « Complétons ton profil » : pas de sous-titre sous le titre ; CV pas lu : « jobA1 n'a pas pu lire ton CV » en tête de l'encart orange du fichier, au-dessus du formulaire ; « (facultatif) » dans le libellé de chaque champ sauf « Prénom et nom » ; l'encart « À quoi ça sert » reste, sans personnage (écran de formulaire) (Kevin, 11.12).
 - Premiers pas ordinateur : indicateur d'étapes en points reliés (OnboardingSteps.vue), étapes à venir en point gris 12 px #DCD8CE (sombre #4A443C) et trait pointillé (2.12).
+- Mon profil, téléphone : une sous-page, la barre « ← Mon profil » seule, sans l'en-tête de l'app au logo (planche ProfilTel, 14.12).
 - Taux : un seul choix parmi « Tous, Dès 50 %… 100 % » ; CV pas lu : pastille orange « Ton CV n'a pas pu être lu » (17.11).
 - L'ORP n'est jamais choisi d'avance (1.12).
 - Recherche préparée : le 1er poste tel qu'écrit, recalculée tant qu'aucune alerte n'existe (1.12).

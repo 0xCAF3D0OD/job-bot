@@ -157,3 +157,12 @@ describe("demander un compte (docs/102)", () => {
     expect(router.currentRoute.value.fullPath).toBe("/aujourdhui");
   });
 });
+
+describe("Mon profil sur téléphone (Kevin, 14.12)", () => {
+  it("est une sous-page : sa barre « ← Mon profil » seule, sans l’en-tête de l’app", async () => {
+    const { router } = await import("./router");
+    const profile = router.getRoutes().find((route) => route.name === "profile");
+    expect(profile?.meta.barePhone).toBe(true);
+    expect(router.getRoutes().find((route) => route.name === "account")?.meta.barePhone).toBe(false);
+  });
+});
