@@ -1,0 +1,1 @@
+CV : le titre ne dit plus « Junior » ni un mot plus fort ; une certification n'apparaît qu'une fois, dans Formation ; lettre et CV ne disent jamais obtenue une certification que le profil ne date pas (docs/regles-lettre.md)
