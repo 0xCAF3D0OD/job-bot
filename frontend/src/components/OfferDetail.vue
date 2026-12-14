@@ -969,14 +969,6 @@ watch(
               class="aside-pill"
               data-test="aside-pill"
             >Pas de note</span>
-            <button
-              type="button"
-              class="oc-note-link"
-              data-test="back-to-triage"
-              @click="emit('status', 'to_review')"
-            >
-              Remettre dans le tri<AppIcon name="chevron" />
-            </button>
           </template>
           <button
             v-else-if="needsProfile"
@@ -1008,16 +1000,18 @@ watch(
           >
             Donner l’annonce pour la noter<AppIcon name="chevron" />
           </button>
-          <button
-            v-if="backToTriage"
-            type="button"
-            class="oc-note-link"
-            data-test="back-to-triage"
-            @click="emit('status', 'to_review')"
-          >
-            Remettre dans le tri<AppIcon name="chevron" />
-          </button>
         </div>
+        <!-- Offre écartée (réponse de Kevin du 14.12 sur #1183) : « Remettre dans le tri » en bouton à contour, toujours
+             visible dans la carte de la note, l’équivalent durable du bandeau « Annuler ». -->
+        <button
+          v-if="aside || backToTriage"
+          type="button"
+          class="secondary back-to-triage"
+          data-test="back-to-triage"
+          @click="emit('status', 'to_review')"
+        >
+          Remettre dans le tri
+        </button>
         <p
           v-if="!scored && !noText && (needsProfile || finalCause || unrated)"
           class="oc-note-sub"
@@ -1617,29 +1611,28 @@ watch(
           <!-- Téléphone (§10.1) et ordinateur (MODIFICATIONS du 9 novembre, §2.1) : une seule ligne cliquable, « Voir la
                compatibilité », sur la ligne de texte du verdict ; le détail est dans le panneau. -->
           <button
-            v-if="(sub || columns) && scored || aside"
+            v-if="(sub || columns) && scored"
             type="button"
             class="compat-open"
-            :aria-haspopup="scored ? 'dialog' : undefined"
-            :data-test="scored ? 'compat-open' : 'back-to-triage'"
-            @click="scored ? (compatOpen = true) : emit('status', 'to_review')"
+            aria-haspopup="dialog"
+            data-test="compat-open"
+            @click="compatOpen = true"
           >
             <!-- « Voir la compatibilité » sur téléphone comme sur ordinateur (décision de Kevin du 15.11) ; sur téléphone,
-                 aligné sur le contenu de la carte, chevron à droite, que la note soit provisoire ou non. Offre écartée
-                 sans note (§30 du 16.11) : « Remettre dans le tri », même style. -->
-            {{ scored ? "Voir la compatibilité" : "Remettre dans le tri" }}
+                 aligné sur le contenu de la carte, chevron à droite, que la note soit provisoire ou non. -->
+            Voir la compatibilité
             <AppIcon name="chevron" />
           </button>
-          <!-- Audit du 14.12, n° 12 : une offre écartée notée garde aussi « Remettre dans le tri », même style. -->
+          <!-- Offre écartée, notée ou non (§30 du 16.11 ; réponse de Kevin du 14.12 sur #1183) : « Remettre dans le tri »
+               en bouton à contour, toujours visible dans la carte, l’équivalent durable du bandeau « Annuler ». -->
           <button
-            v-if="backToTriage && sub"
+            v-if="aside || (backToTriage && sub)"
             type="button"
-            class="compat-open"
+            class="secondary back-to-triage"
             data-test="back-to-triage"
             @click="emit('status', 'to_review')"
           >
             Remettre dans le tri
-            <AppIcon name="chevron" />
           </button>
           <DisclosureRow
             v-if="noteDetail && !sub && !columns"
@@ -2167,6 +2160,8 @@ watch(
 .oc-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); padding: var(--oc-14) var(--oc-x) var(--oc-head-top); border-top: 1px solid var(--line); }
 .oc-actions > :is(a, button) { display: inline-flex; align-items: center; justify-content: center; min-height: var(--oc-pill); padding: 0 var(--oc-22); border-radius: var(--oc-pill-r); font-size: var(--font-label); white-space: nowrap; }
 .oc-actions > .button-link.primary-link { padding: 0 var(--space-6); border: 0; background: var(--action); color: var(--on-action); font-weight: var(--weight-bold); }
+/* « Remettre dans le tri » sur ordinateur (réponse de Kevin du 14.12 sur #1183) : bouton à contour sous le verdict. */
+.back-to-triage { align-self: flex-start; min-height: var(--target-min); margin-top: var(--space-3); padding: 0 var(--space-5); }
 .oc-actions > button.secondary { border: var(--action-line, 1.5px) solid var(--button-outline); background: var(--surface); color: var(--text); font-weight: var(--weight-semibold); }
 .oc-brief .oc-card-title { padding-bottom: var(--space-2); }
 .oc-brief-grid { display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding-bottom: var(--space-2); }
@@ -2266,9 +2261,9 @@ watch(
     border-radius: 0 0 var(--radius-card) var(--radius-card); background: none; color: var(--primary-text); font: inherit; font-size: var(--font-label); font-weight: var(--weight-bold); text-align: left; cursor: pointer;
   }
   .offer-blocks .compat-open > .icon { flex: none; width: var(--ob-24); height: var(--ob-24); }
-  /* Deux lignes de bas de carte (offre écartée notée, audit du 14.12 n° 12) : la seconde suit la première, sous un filet. */
-  .offer-blocks .compat-open:has(+ .compat-open) { margin-bottom: 0; border-radius: 0; }
-  .offer-blocks .compat-open + .compat-open { margin-top: 0; }
+  /* « Remettre dans le tri » (offre écartée, réponse de Kevin du 14.12 sur #1183) : bouton à contour pleine largeur de la
+     carte, 48 px comme « Écarter » de la barre du bas, sous le verdict. */
+  .offer-blocks .back-to-triage { width: 100%; min-height: var(--ob-48); margin-top: var(--ob-gap); justify-content: center; text-align: center; }
   .offer-blocks .match-now { --now-pad: var(--ob-pad); }
   /* Offre provisoire (OffreProvisoire, §17 du 15 novembre) : l'en-tête sans carte, sur le fond : logo de 56 px, 12 px, titre
      28/34, entreprise et lieu 16 px, pastilles à contour (trait de 1 px, rayon 8) ; dans la carte de la note, les points

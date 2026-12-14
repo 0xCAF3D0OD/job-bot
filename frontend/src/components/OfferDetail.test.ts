@@ -614,6 +614,8 @@ describe("OfferDetail sur téléphone, une sous-page (maquette Offre, docs/139 �
     expect(wrapper.get("[data-test=match-sub]").text()).toBe("Écartée le 14 déc.");
     expect(wrapper.find("[data-test=compat-open]").exists()).toBe(true);
     expect(wrapper.find("[data-test=offer-discard]").exists()).toBe(false);
+    // Réponse de Kevin du 14.12 (#1183) : un bouton à contour, toujours visible dans la carte de la note.
+    expect(wrapper.get("[data-test=back-to-triage]").classes()).toContain("secondary");
     await wrapper.get("[data-test=back-to-triage]").trigger("click");
     expect(wrapper.emitted("status")).toEqual([["to_review"]]);
     vi.unstubAllGlobals();
@@ -767,6 +769,8 @@ describe("OfferDetail sur ordinateur, deux colonnes (lot 13.1)", () => {
     expect(wrapper.get("[data-test=match-title]").text()).toBe("Écartée le 12 nov.");
     expect(wrapper.get("[data-test=aside-pill]").text()).toBe("Pas de note");
     expect(wrapper.find("[data-test=offer-discard]").exists()).toBe(false);
+    // Réponse de Kevin du 14.12 (#1183) : un bouton à contour, toujours visible dans la carte de la note.
+    expect(wrapper.get("[data-test=back-to-triage]").classes()).toContain("secondary");
     await wrapper.get("[data-test=back-to-triage]").trigger("click");
     expect(wrapper.emitted("status")).toEqual([["to_review"]]);
     // Une autre année : l'année est dite.
@@ -779,6 +783,8 @@ describe("OfferDetail sur ordinateur, deux colonnes (lot 13.1)", () => {
     const wrapper = await mountDetail(offer({ score: 35, status: "filtered_out", set_aside_at: `${new Date().getFullYear()}-12-14T09:00:00Z` }));
     expect(wrapper.get("[data-test=match-title]").text()).toBe("Loin · 35 sur 100 · Écartée le 14 déc.");
     expect(wrapper.find("[data-test=offer-discard]").exists()).toBe(false);
+    // Réponse de Kevin du 14.12 (#1183) : un bouton à contour, toujours visible dans la carte de la note.
+    expect(wrapper.get("[data-test=back-to-triage]").classes()).toContain("secondary");
     await wrapper.get("[data-test=back-to-triage]").trigger("click");
     expect(wrapper.emitted("status")).toEqual([["to_review"]]);
   });
@@ -790,6 +796,8 @@ describe("OfferDetail sur ordinateur, deux colonnes (lot 13.1)", () => {
     expect(wrapper.get("[data-test=match-sub]").text()).toBe("Pas de note : jobA1 ne note pas les offres écartées.");
     expect(wrapper.find("[data-test=offer-discard]").exists()).toBe(false);
     expect(wrapper.find("[data-test=prepare]").exists()).toBe(true);
+    // Réponse de Kevin du 14.12 (#1183) : un bouton à contour, toujours visible dans la carte de la note.
+    expect(wrapper.get("[data-test=back-to-triage]").classes()).toContain("secondary");
     await wrapper.get("[data-test=back-to-triage]").trigger("click");
     expect(wrapper.emitted("status")).toEqual([["to_review"]]);
   });
