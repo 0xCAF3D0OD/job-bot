@@ -47,7 +47,7 @@ Téléphone
 - Retour : une seule forme, la flèche « ← » de 24 px dans un bouton de 48 px, couleur du texte, puis le titre de la page. Plus de chevron « ‹ » ni de « ‹ nom de la page précédente » en bleu. Détail d'une envoyée : « ← Candidature ».
 - Fiche d'offre : mêmes icônes en haut (retour, marque-page, ⋯) et même bouton « Préparer ma candidature » que l'offre soit sûre ou provisoire. Plus d'icône Partager, plus d'étincelle.
 - ORP sur téléphone : c'est l'onglet ORP de la page Bilan (titre « Bilan », onglets ORP / Résultats / Formations), plus de page « Suivi ORP » ni de page « Progresser ».
-- Compte : les lignes utilisent la flèche ronde, pas le chevron ; même en-tête « Compte » sans logo.
+- Compte : les lignes utilisent la flèche ronde, pas le chevron ; en-tête logo + titre « Compte » à 30 px (`--title-tab`), comme tous les onglets (Candidatures, Bilan, Assistant, Compte) (Kevin, 14.12).
 
 Ordinateur
 - Envoyées : la rangée de filtres est exactement celle d'Offres (champ + « Plus de filtres »), sous la carte Objectif ORP. Plus de bouton « Trier », plus de puces de statut, plus de trait bleu reliant la carte au détail (la carte sélectionnée est déjà marquée par sa bordure et son fond).
