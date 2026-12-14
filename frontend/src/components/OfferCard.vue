@@ -52,8 +52,8 @@ function known(value: string | null | undefined): string | null {
   return text && !UNKNOWN.test(text) ? text : null;
 }
 type Chip = { text: string; tone?: "blue" | "warn" | "expired"; title?: string };
-// Cartes de liste (Kevin, 9.12) : « Gardée » est le signet après le titre, « Agence » remplace l'entreprise dans la
-// deuxième ligne (« Agence · Lieu »), « Provisoire » est le contour du carré de la note ; plus aucune de ces trois
+// Cartes de liste (Kevin, 9.12) : « Gardée » est le signet après le titre, « Agence » se met devant le nom de l'agence
+// dans la deuxième ligne (« Agence Adecco · Lieu », 11.12), « Provisoire » est le contour du carré de la note ; plus aucune de ces trois
 // pastilles, ni « Ajoutée par toi ».
 const kept = computed(() => props.offer.status === "later");
 const agency = computed(() => !!props.offer.agency);
@@ -62,7 +62,7 @@ const chips = computed<Chip[]>(() => {
   const out: Chip[] = [];
   // Pastille neutre, en tête (Kevin, 16.11).
   if (props.outside) out.push({ text: "Hors de tes filtres" });
-  // Le doute « Employeur caché : annonce d'agence », que la ligne « Agence · Lieu » dit déjà, ne donne pas, seul, la
+  // Le doute « Employeur caché : annonce d'agence », que la ligne « Agence … · Lieu » dit déjà, ne donne pas, seul, la
   // pastille « À vérifier » (section 35 du 16.11).
   const doubts = agency.value ? o.doubts?.filter((d) => d.kind !== "hidden_employer") : o.doubts;
   // Sans profil, « Profil à compléter » dit pourquoi l'offre n'est pas notée.
@@ -124,7 +124,7 @@ watch([chips, phone], () => void fit());
   <ListCard
     ref="card"
     :title="displayTitle(offer.title, offer)"
-    :company="offer.company ?? 'Entreprise non indiquée'"
+    :company="offer.company ?? (agency ? null : 'Entreprise non indiquée')"
     :location="offer.location"
     :lead="agency ? 'Agence' : null"
     :logo="offer.has_logo ? `/api/offers/${offer.id}/logo` : null"

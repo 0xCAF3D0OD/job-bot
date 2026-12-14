@@ -43,13 +43,13 @@ withDefaults(
 /* Valeurs de la maquette AucuneOffre (390 px) : le titre à 22 px en gras, 8 px sous la scène. */
 .character-state-scene { margin-inline: auto; }
 .character-state-title { margin-top: var(--space-2); font-size: var(--font-section); font-weight: var(--weight-bold); }
-/* Ordinateur (maquette du 8 novembre, AucuneOffreOrdinateur) : le titre de 34/42 en 800, la phrase de 18/28, les
-   boutons de 44 côte à côte. */
+/* Ordinateur (AucuneOffreOrdinateur) : le titre en 800, la phrase de 18/28, les boutons côte à côte. */
 @media (min-width: 1024px) {
-  .character-state-wide { --cs-34: 34px; --cs-42: 42px; --cs-18: 18px; --cs-28: 28px; --cs-10: 10px; padding-block: var(--space-12); }
-  .character-state-wide .character-state-title { margin-top: var(--space-6); font-size: var(--cs-34); line-height: var(--cs-42); font-weight: var(--weight-heavy); }
+  .character-state-wide { --cs-28t: 28px; --cs-34: 34px; --cs-52: 52px; --cs-18: 18px; --cs-28: 28px; --cs-10: 10px; padding-block: var(--space-12); }
+  /* AucuneOffreOrdinateur du 2.12 : titre 28/34 à 28 px de la scène, boutons de 52 px en 16. */
+  .character-state-wide .character-state-title { margin-top: var(--cs-28t); font-size: var(--cs-28t); line-height: var(--cs-34); font-weight: var(--weight-heavy); }
   .character-state-wide .face-state-line { max-width: 560px; font-size: var(--cs-18); line-height: var(--cs-28); color: var(--text-secondary); }
   .character-state-wide :deep(.face-state-actions) { display: flex; justify-content: center; gap: var(--cs-10); margin-top: var(--space-6); }
-  .character-state-wide :deep(.face-state-actions button) { min-height: var(--target-min); padding: 0 var(--space-5); border-radius: var(--radius-pill); font-size: var(--font-label); }
+  .character-state-wide :deep(.face-state-actions button) { min-height: var(--cs-52); padding: 0 var(--space-6); border-radius: var(--radius-pill); font-size: var(--font-body); }
 }
 </style>

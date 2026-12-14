@@ -1,0 +1,1 @@
+Trier sur téléphone : un intercalaire par offre, chacun derrière le précédent ; le rond va jusqu'au bout de la barre ; la citation est la phrase qui nomme le plus de compétences du profil (sinon aucune) ; raisons sur une ligne de 40 caractères ; titre sur 2 lignes, lieu sans canton, signet plein

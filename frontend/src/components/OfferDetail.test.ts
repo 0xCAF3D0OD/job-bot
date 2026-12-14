@@ -128,7 +128,7 @@ describe("OfferDetail, recherche d’adresse (audit du 17.11, K6)", () => {
 
 describe("OfferDetail, l’essentiel en haut (docs/21 §5)", () => {
   it("tête : « Préparer » et « Écarter », le reste dans ⋯, le lien de l’annonce dans « Le poste » (étape 6b)", async () => {
-    const wrapper = await mountDetail(offer());
+    const wrapper = await mountDetail(offer({ snippet: "Extrait de l’alerte." }));
     const triage = wrapper.find("[data-test=triage]");
     expect(triage.findAll("a")).toHaveLength(1);
     expect(triage.find("[data-test=prepare]").text()).toBe("Préparer ma candidature");
@@ -375,7 +375,10 @@ describe("OfferDetail sur téléphone, une sous-page (maquette Offre, docs/139 �
     expect(wrapper.find("[data-test=summary] mark").exists()).toBe(false);
     expect(wrapper.find("[data-test=summary-legend]").exists()).toBe(false);
     expect(wrapper.find("[data-test=company-offers]").exists()).toBe(false);
-    expect(wrapper.findAll("[data-test=offer-grid] dd").map((d) => d.text())).toEqual(["Non précisé", "Non précisé", "Non précisé"]);
+    // Les trois inconnues : pas de grille ; une ou deux inconnues : « Non précisé » pour celles-là (Kevin, 14.12).
+    expect(wrapper.find("[data-test=offer-grid]").exists()).toBe(false);
+    await wrapper.setProps({ offer: offer({ summary_role: "Un poste.", strengths: [], employment_type: "CDI" }) as never });
+    expect(wrapper.findAll("[data-test=offer-grid] dd").map((d) => d.text())).toEqual(["Non précisé", "CDI", "Non précisé"]);
     vi.unstubAllGlobals();
   });
 
@@ -529,7 +532,24 @@ describe("OfferDetail sur téléphone, une sous-page (maquette Offre, docs/139 �
     vi.unstubAllGlobals();
   });
 
-  it("la feuille « ⋯ » (ActionsOffre, §45) : J’ai déjà postulé, les actions de la fiche, puis Écarter en dernier ; croix, pas d’Annuler", async () => {
+  it("annonce illisible (Kevin, 14.12) : un seul message, pas de grille vide, pas de « Le poste » sans extrait", async () => {
+    phone();
+    const wrapper = await mountDetail(
+      offer({ score: null, score_final: "sans_texte", text_reading: "refused", company: "Swissquote", links: [{ source: "linkedin", url: "https://www.linkedin.com/jobs/view/1" }] }),
+    );
+    expect(wrapper.find("[data-test=match-title]").exists()).toBe(false);
+    expect(wrapper.get("[data-test=refused-title]").text()).toBe("Annonce illisible");
+    expect(wrapper.get("[data-test=open-source]").text()).toContain("Ouvrir sur LinkedIn");
+    expect(wrapper.find("[data-test=offer-grid]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=offer-tags]").exists()).toBe(false);
+    expect(wrapper.find("section[data-test=section-ad]").exists()).toBe(false);
+    expect(wrapper.text()).not.toContain("Voir l’annonce sur LinkedIn");
+    await wrapper.setProps({ offer: offer({ score: null, score_final: "sans_texte", text_reading: "refused", snippet: "Un extrait." }) as never });
+    expect(wrapper.get("section[data-test=section-ad]").text()).toContain("Un extrait.");
+    expect(wrapper.find("section[data-test=section-ad] [data-test=apply]").exists()).toBe(false);
+    vi.unstubAllGlobals();
+  });
+  it("la feuille « ⋯ » (ActionsOffre, §45) : J’ai déjà postulé, les actions de la fiche ; Écarter est dans la barre du bas (14.12) ; croix, pas d’Annuler", async () => {
     phone();
     const wrapper = await mountDetail(offer({ score: 78, why: "x", summary_role: "x" }));
     await wrapper.find("[data-test=detail-more]").trigger("click");
@@ -544,12 +564,11 @@ describe("OfferDetail sur téléphone, une sous-page (maquette Offre, docs/139 �
       "Cette note ne me correspond pas",
       "Ouvrir l’annonce sur le site",
       "Partager",
-      "Écarter l’offre",
     ]);
     // « Ouvrir l'annonce sur le site » juste avant « Partager » (§72l, Kevin, 19.11).
     expect(titles[titles.indexOf("Partager") - 1]).toBe("Ouvrir l’annonce sur le site");
-    expect(titles.at(-1)).toBe("Écarter l’offre");
-    expect(sheet.find(".offer-actions-end [data-test=offer-action-discard]").exists()).toBe(true);
+    expect(sheet.find("[data-test=offer-action-discard]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=offer-discard]").exists()).toBe(true);
     expect(sheet.find("[data-test=offer-actions-cancel]").exists()).toBe(false);
     expect(sheet.find("[data-test=sheet-close]").attributes("aria-label")).toBe("Fermer");
     expect(sheet.find("[data-test=sheet-handle]").exists()).toBe(false);
@@ -585,7 +604,7 @@ describe("OfferDetail sur ordinateur, deux colonnes (lot 13.1)", () => {
 
   it("le détail relié (maquette du 15 novembre, §18) : en-tête en carte avec la ligne de note, puis Candidature et L’offre en bref", async () => {
     desktop();
-    const wrapper = await mountDetail(offer({ score: 60, snippet: "Kubernetes", employment_type: null, rate_min: null, rate_max: null }));
+    const wrapper = await mountDetail(offer({ score: 60, snippet: "Kubernetes", employment_type: null, rate_min: null, rate_max: null, remote: "hybrid" }));
     // §18 : l'en-tête est la première carte : titre, entreprise, puis sous un filet « [libellé] · [note] sur 100 ».
     const head = wrapper.get("header[data-test=section-offer]");
     expect(head.classes()).toContain("oc-card");
@@ -674,10 +693,27 @@ describe("OfferDetail sur ordinateur, deux colonnes (lot 13.1)", () => {
 
   it("A2 : note impossible, une ligne selon la cause ; « Réessayer » après un échec de l’IA (Kevin, 16.11)", async () => {
     desktop();
-    const short = await mountDetail(offer({ score: null, score_final: "sans_texte" }));
-    expect(short.get("[data-test=match-title]").text()).toBe("Note impossible");
-    expect(short.get("[data-test=match-sub]").text()).toBe("L’annonce est trop courte pour être notée.");
+    // Un seul message (Kevin, 14.12) : plus de « Note impossible » ni de sa phrase. Lisible mais trop courte : « Annonce
+    // trop courte » et « Donner l’annonce » ; sans texte et site bloqué : « Annonce illisible ».
+    const short = await mountDetail(offer({ score: null, score_final: "sans_texte", description: "Court." }));
+    expect(short.find("[data-test=match-title]").exists()).toBe(false);
+    expect(short.find("[data-test=match-sub]").exists()).toBe(false);
+    expect(short.get("[data-test=refused-title]").text()).toBe("Annonce trop courte");
+    expect(short.find("[data-test=refused-text]").exists()).toBe(false);
+    expect(short.get("[data-test=give-offer]").text()).toBe("Donner l’annonce");
+    expect(short.find("[data-test=open-source]").exists()).toBe(false);
     expect(short.find("[data-test=retry-score]").exists()).toBe(false);
+    const blocked = await mountDetail(offer({ score: null, score_final: "sans_texte", text_reading: "refused", company: "Swissquote", links: [{ source: "linkedin", url: "https://www.linkedin.com/jobs/view/1" }] }));
+    expect(blocked.find("[data-test=match-title]").exists()).toBe(false);
+    expect(blocked.get("[data-test=refused-title]").text()).toBe("Annonce illisible");
+    expect(blocked.get("[data-test=refused-text]").text()).toBe("LinkedIn bloque la lecture : jobA1 ne peut pas la noter.");
+    expect(blocked.findAll(".offer-text-acts > *").map((el) => el.attributes("data-test"))).toEqual(["give-offer", "open-source", "search-company"]);
+    expect(blocked.text()).not.toContain("Note impossible");
+    expect(blocked.text()).not.toContain("Pas d’extrait");
+    // Contrat, taux et télétravail inconnus : ni Contrat ni Taux dans « L’offre en bref » (14.12).
+    expect(blocked.get("[data-test=offer-brief]").findAll("dt").map((dt) => dt.text())).toEqual(["Lieu", "Reçue"]);
+    // Le lien vers l'annonce est déjà dans « Annonce illisible » : pas de second « Voir l’annonce sur LinkedIn ».
+    expect(blocked.find("[data-test=brief-link]").exists()).toBe(false);
     POST.mockResolvedValue({ data: { score: 70 } });
     const failed = await mountDetail(offer({ score: null, score_final: "erreur" }));
     expect(failed.get("[data-test=match-sub]").text()).toBe("La note n’a pas pu être calculée.");
