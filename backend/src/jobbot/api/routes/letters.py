@@ -554,7 +554,10 @@ def _enforced(ctx: writing.WritingContext, letter: dict[str, Any], language: str
     reworded = [
         flag
         for flag in _flags(ctx, letter)
-        if any(reason.startswith("chiffre « ") for reason in flag.reasons)
+        if any(
+            reason.startswith("chiffre « ") or reason == "certification obtenue sans date"
+            for reason in flag.reasons
+        )
     ]
     letter = cast(dict[str, Any], claims_check.drop(letter, reworded))
     return letter_rules.restore_names(letter, [chunk.title for chunk in ctx.chunks])
