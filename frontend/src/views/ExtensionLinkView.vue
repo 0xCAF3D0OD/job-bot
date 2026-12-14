@@ -103,7 +103,7 @@ onBeforeUnmount(stop);
         >
           Le lien n’a pas pu être créé. Réessaie.
         </p>
-        <div class="form-actions">
+        <div class="form-actions extension-link-actions">
           <button
             type="button"
             class="primary"
@@ -131,3 +131,10 @@ onBeforeUnmount(stop);
     </div>
   </section>
 </template>
+
+<style>
+/* Audit du 14.12, n° 56 : « Annuler » a une zone de clic de 24 px de haut au moins sur ordinateur (44 sur téléphone),
+   sans changer son aspect. */
+.extension-link-actions .link { position: relative; }
+.extension-link-actions .link::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 2.75rem); height: max(100%, 2.75rem); transform: translate(-50%, -50%); }
+</style>
