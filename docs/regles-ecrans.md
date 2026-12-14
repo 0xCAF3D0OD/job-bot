@@ -120,6 +120,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 - Tri du jour : 3 offres au plus, même en retard ORP, les mieux notées encore à examiner, fixées par le serveur à la première ouverture du jour (minuit à minuit, heure de Zurich, `GET /api/triage`) ; la même liste sur téléphone et ordinateur, offres « Top du jour » comprises ; une offre retirée ou expirée sort sans être remplacée ; une offre triée reste dans la liste et le tri reprend à la suivante ; les autres offres non vues restent dans Candidatures › Offres et le badge (9.12).
 - Ordinateur : l'éventail remplace le livre ; chaque carte est un bouton (`aria-pressed`), focus 2 px décalé de 3 px (15.11).
+- Ordinateur, mode sombre : la tuile de note de la carte bleue de devant a le fond des cartes sombres et le chiffre en bleu des notes, jamais de fond blanc (14.12).
 - Téléphone : planche TrierOffresV2 : rond central de la barre en pilule à glisser, « Écarter » et « Garder » restent, « Annuler » reste ; ni « 1 sur 3 » au-dessus ni « Lire toute l'annonce » (3.12, 8.12).
 - Téléphone, intercalaires : un par offre à trier, numérotés 1 → N de gauche à droite (« Offre 1 sur N » devant, environ 150 px, les autres environ 56 px qui se chevauchent), chacun derrière le précédent, ordre du clavier 1 → N ; une offre triée retire le sien, les suivants avancent et gardent leur numéro ; rien ne déborde à 320 px (14.12).
 - Téléphone, rond à glisser : il va jusqu'au bout de la barre (6 px du bord) ; « Lâche pour garder / écarter » à 80 % de la course (14.12).
