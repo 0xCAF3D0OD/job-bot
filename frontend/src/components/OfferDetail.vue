@@ -351,16 +351,22 @@ const setAside = computed(
 // traiter (sa note part alors, dans le plafond du jour) ; « Écarter » disparaît.
 const aside = computed(() => setAside.value && !finalCause.value);
 const discarded = computed(() => props.offer.status === "ignored" || props.offer.status === "filtered_out");
-const matchTitle = computed(() => {
-  if (matchWord.value) return MATCH_TITLE[matchWord.value.tone]!;
-  if (finalCause.value) return "Note impossible";
-  if (!setAside.value) return "Pas encore notée";
+const discardedLabel = computed(() => {
   const at = props.offer.set_aside_at;
   if (!at) return "Écartée";
   // « 12 nov. », l'année seulement si ce n'est pas l'année en cours (décision du 16.11) ; ici plutôt que dans dates.ts,
   // pour ne pas alourdir le socle commun à toutes les pages.
   const year = new Date(at).getFullYear() === new Date().getFullYear() ? undefined : "numeric";
   return `Écartée le ${new Date(at).toLocaleDateString("fr-CH", { day: "numeric", month: "short", year, timeZone: "Europe/Zurich" })}`;
+});
+// Audit du 14.12, n° 12 : une offre écartée qui a une note (ou dont la note a échoué) le dit aussi, sous le verdict,
+// et garde « Remettre dans le tri » dans la carte : l'équivalent permanent de « Annuler » (regles-ecrans §1).
+const backToTriage = computed(() => discarded.value && !aside.value);
+const matchTitle = computed(() => {
+  if (matchWord.value) return MATCH_TITLE[matchWord.value.tone]!;
+  if (finalCause.value) return "Note impossible";
+  if (!setAside.value) return "Pas encore notée";
+  return discardedLabel.value;
 });
 // Sans profil, la note n'arrive jamais : la fiche le dit et envoie vers Profil › Expériences (test du 10 novembre).
 const { empty: profileEmpty, refresh: refreshProfile } = useProfileEmpty();
@@ -426,9 +432,10 @@ async function profileSaved(): Promise<void> {
 const matchSub = computed(() => {
   const o = props.offer;
   if (needsProfile.value) return "Il manque ton profil pour noter cette offre.";
-  if (finalCause.value === "sans_texte") return "L’annonce est trop courte pour être notée.";
-  if (finalCause.value) return "La note n’a pas pu être calculée.";
+  if (finalCause.value === "sans_texte") return discarded.value ? `${discardedLabel.value} · annonce trop courte pour être notée` : "L’annonce est trop courte pour être notée.";
+  if (finalCause.value) return discarded.value ? `${discardedLabel.value} · note impossible à calculer` : "La note n’a pas pu être calculée.";
   if (!scored.value) return setAside.value ? "Pas de note : jobA1 ne note pas les offres écartées." : "jobA1 n’a pas encore comparé cette offre à ton profil.";
+  if (discarded.value) return discardedLabel.value;
   // Le chiffre est dans l'anneau (D12) : la phrase dit seulement sur quoi il repose (maquette Offre).
   // Note provisoire (maquette OffreProvisoire du 10 novembre) : pendant la lecture automatique de l'annonce, elle
   // attend le texte complet ; si le site bloque la lecture, les exigences n'ont pas pu être vérifiées.
@@ -596,7 +603,8 @@ const desktopItems = computed<MoreMenuItem[]>(() => {
   const items: MoreMenuItem[] = [];
   if (shareUrl.value) items.push({ label: "Ouvrir l’annonce sur le site", test: "open-ad", icon: "external", href: shareUrl.value });
   if (o.status === "later") items.push({ label: "Remettre dans Nouvelles", test: "back-to-review", icon: "refresh", run: () => emit("status", "to_review") });
-  else if (o.status !== "applied") items.push({ label: "Garder pour plus tard", test: "later", icon: "clock", run: () => emit("status", "later") });
+  if (discarded.value) items.push({ label: "Remettre dans le tri", test: "back-to-review", icon: "refresh", run: () => emit("status", "to_review") });
+  if (o.status !== "later" && o.status !== "applied") items.push({ label: "Garder pour plus tard", test: "later", icon: "clock", run: () => emit("status", "later") });
   if (shareUrl.value) items.push({ label: "Copier le lien", test: "copy-link", icon: "link", run: () => void copyLink() });
   if (withBar.value && scored.value) {
     items.push({ label: "Signaler une erreur dans l’offre", test: "score-correction-menu", icon: "flag", separator: true, run: () => (correcting.value = true) });
@@ -623,14 +631,15 @@ const menuItems = computed<MoreMenuItem[]>(() => {
   items.push(...nearbyItem.value);
   if (o.status !== "applied") {
     items.push({ label: "J’ai déjà postulé", test: "mark-applied", icon: "check-circle", run: () => emit("applied") });
-    // « Remettre dans Nouvelles » seulement pour une offre gardée ou écartée (Kevin, 17.11, planche ActionsOffre).
-  if (o.status === "later" || o.status === "ignored") {
-      items.push({ label: "Remettre dans Nouvelles", test: "back-to-review", icon: "refresh", run: () => emit("status", "to_review") });
-    } else {
-      items.push({ label: "Plus tard", test: "later", icon: "clock", run: () => emit("status", "later") });
-      // Un seul mot pour une action (étape 6, O8) : « Écarter », comme dans la feuille de la liste.
-      items.push({ label: "Écarter", test: "ignore", icon: "x-circle", run: () => emit("status", "ignored") });
+    // « Remettre dans Nouvelles » seulement pour une offre gardée (Kevin, 17.11, planche ActionsOffre) ; écartée, même
+    // par le filtre : « Remettre dans le tri » (16.11, audit du 14.12 n° 12).
+    if (o.status === "later" || discarded.value) {
+      items.push({ label: discarded.value ? "Remettre dans le tri" : "Remettre dans Nouvelles", test: "back-to-review", icon: "refresh", run: () => emit("status", "to_review") });
     }
+    // Une offre écartée par le filtre garde « Plus tard » et « Écarter », comme avant (rien n'est retiré).
+    if (o.status !== "later" && o.status !== "ignored") items.push({ label: "Plus tard", test: "later", icon: "clock", run: () => emit("status", "later") });
+    // Un seul mot pour une action (étape 6, O8) : « Écarter », comme dans la feuille de la liste.
+    if (o.status !== "later" && o.status !== "ignored") items.push({ label: "Écarter", test: "ignore", icon: "x-circle", run: () => emit("status", "ignored") });
     items.push(
       o.expired_at
         ? { label: "Pas expirée", test: "not-expired", icon: "refresh", run: () => emit("expiry", false) }
@@ -654,9 +663,10 @@ const sheetOpen = ref(false);
 const sheetExtra = computed<MoreMenuItem[]>(() => {
   const o = props.offer;
   const items: MoreMenuItem[] = [...nearbyItem.value];
-  // « Remettre dans Nouvelles » seulement pour une offre gardée ou écartée (Kevin, 17.11, planche ActionsOffre).
-  if (o.status === "later" || o.status === "ignored") {
-    items.push({ label: "Remettre dans Nouvelles", test: "back-to-review", icon: "undo", run: () => emit("status", "to_review") });
+  // « Remettre dans Nouvelles » pour une offre gardée (Kevin, 17.11, planche ActionsOffre) ; « Remettre dans le tri »
+  // pour une offre écartée, même par le filtre (16.11, audit du 14.12 n° 12).
+  if (o.status === "later" || discarded.value) {
+    items.push({ label: discarded.value ? "Remettre dans le tri" : "Remettre dans Nouvelles", test: "back-to-review", icon: "undo", run: () => emit("status", "to_review") });
   }
   // Ordre de la planche ActionsOffre (et ActionsOffreGardee) du §72l : Demander à l'assistant, agence, expirée, note,
   // puis « Ouvrir l'annonce sur le site » et « Partager ».
@@ -682,7 +692,9 @@ const sheetExtra = computed<MoreMenuItem[]>(() => {
 });
 // Sauvegarder (O2) : l'état « Plus tard », qui existe déjà ; le signet est plein quand l'offre y est.
 const saved = computed(() => props.offer.status === "later");
-const canSave = computed(() => ["to_review", "later"].includes(props.offer.status));
+// Audit du 14.12, n° 14 : le signet est sur toutes les fiches (design/regles §6), sauf une candidature envoyée ; il
+// garde l'offre pour plus tard, comme « Garder pour plus tard » du menu, quel que soit son état.
+const canSave = computed(() => props.offer.status !== "applied");
 function toggleSaved(): void {
   emit("status", saved.value ? "to_review" : "later");
   saidAloud.value = saved.value ? "Offre remise dans Nouvelles." : "Offre gardée pour plus tard.";
@@ -935,7 +947,7 @@ watch(
             :class="['match-title', `is-${matchTone}`]"
             data-test="match-title"
           >
-            {{ matchWord ? `${matchWord.word} · ${offer.score} sur 100` : matchTitle }}
+            {{ matchWord ? `${matchWord.word} · ${offer.score} sur 100${backToTriage ? ` · ${discardedLabel}` : ""}` : matchTitle }}
           </h3>
           <span
             v-if="provisional"
@@ -995,6 +1007,15 @@ watch(
             @click="textNotice?.give()"
           >
             Donner l’annonce pour la noter<AppIcon name="chevron" />
+          </button>
+          <button
+            v-if="backToTriage"
+            type="button"
+            class="oc-note-link"
+            data-test="back-to-triage"
+            @click="emit('status', 'to_review')"
+          >
+            Remettre dans le tri<AppIcon name="chevron" />
           </button>
         </div>
         <p
@@ -1607,6 +1628,17 @@ watch(
                  aligné sur le contenu de la carte, chevron à droite, que la note soit provisoire ou non. Offre écartée
                  sans note (§30 du 16.11) : « Remettre dans le tri », même style. -->
             {{ scored ? "Voir la compatibilité" : "Remettre dans le tri" }}
+            <AppIcon name="chevron" />
+          </button>
+          <!-- Audit du 14.12, n° 12 : une offre écartée notée garde aussi « Remettre dans le tri », même style. -->
+          <button
+            v-if="backToTriage && sub"
+            type="button"
+            class="compat-open"
+            data-test="back-to-triage"
+            @click="emit('status', 'to_review')"
+          >
+            Remettre dans le tri
             <AppIcon name="chevron" />
           </button>
           <DisclosureRow
@@ -2234,6 +2266,9 @@ watch(
     border-radius: 0 0 var(--radius-card) var(--radius-card); background: none; color: var(--primary-text); font: inherit; font-size: var(--font-label); font-weight: var(--weight-bold); text-align: left; cursor: pointer;
   }
   .offer-blocks .compat-open > .icon { flex: none; width: var(--ob-24); height: var(--ob-24); }
+  /* Deux lignes de bas de carte (offre écartée notée, audit du 14.12 n° 12) : la seconde suit la première, sous un filet. */
+  .offer-blocks .compat-open:has(+ .compat-open) { margin-bottom: 0; border-radius: 0; }
+  .offer-blocks .compat-open + .compat-open { margin-top: 0; }
   .offer-blocks .match-now { --now-pad: var(--ob-pad); }
   /* Offre provisoire (OffreProvisoire, §17 du 15 novembre) : l'en-tête sans carte, sur le fond : logo de 56 px, 12 px, titre
      28/34, entreprise et lieu 16 px, pastilles à contour (trait de 1 px, rayon 8) ; dans la carte de la note, les points

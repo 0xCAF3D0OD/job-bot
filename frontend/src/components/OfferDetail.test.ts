@@ -579,14 +579,43 @@ describe("OfferDetail sur téléphone, une sous-page (maquette Offre, docs/139 �
     vi.unstubAllGlobals();
   });
 
-  it("la feuille « ⋯ » : « Remettre dans Nouvelles » seulement pour une offre gardée ou écartée (Kevin, 17.11)", async () => {
+  it("la feuille « ⋯ » : « Remettre dans Nouvelles » pour une offre gardée (17.11), « Remettre dans le tri » pour une écartée, même par le filtre (audit du 14.12, n° 12)", async () => {
     phone();
-    for (const [status, shown] of [["later", true], ["ignored", true], ["preparing", false], ["to_review", false]] as const) {
+    for (const [status, label] of [["later", "Remettre dans Nouvelles"], ["ignored", "Remettre dans le tri"], ["filtered_out", "Remettre dans le tri"], ["preparing", null], ["to_review", null]] as const) {
       const wrapper = await mountDetail(offer({ status }));
       await wrapper.find("[data-test=detail-more]").trigger("click");
-      expect(wrapper.find("[data-test=offer-actions] [data-test=offer-action-back-to-review]").exists()).toBe(shown);
+      const item = wrapper.find("[data-test=offer-actions] [data-test=offer-action-back-to-review]");
+      expect(item.exists()).toBe(label !== null);
+      if (label) expect(item.text()).toContain(label);
       wrapper.unmount();
     }
+    vi.unstubAllGlobals();
+  });
+
+  it("audit du 14.12, n° 14 : le signet est sur toutes les fiches, sauf une candidature envoyée", async () => {
+    phone();
+    for (const [status, shown] of [["to_review", true], ["later", true], ["preparing", true], ["ignored", true], ["filtered_out", true], ["applied", false]] as const) {
+      const wrapper = await mountDetail(offer({ status }));
+      const save = wrapper.find("[data-test=offer-subhead] [data-test=offer-save]");
+      expect(save.exists()).toBe(shown);
+      if (shown) {
+        expect(save.attributes("aria-label")).toBe("Garder pour plus tard");
+        await save.trigger("click");
+        expect(wrapper.emitted("status")).toEqual([[status === "later" ? "to_review" : "later"]]);
+      }
+      wrapper.unmount();
+    }
+    vi.unstubAllGlobals();
+  });
+
+  it("audit du 14.12, n° 12 : une offre écartée notée dit « Écartée le … » sous le verdict et garde « Remettre dans le tri »", async () => {
+    phone();
+    const wrapper = await mountDetail(offer({ score: 35, status: "ignored", set_aside_at: `${new Date().getFullYear()}-12-14T09:00:00Z` }));
+    expect(wrapper.get("[data-test=match-sub]").text()).toBe("Écartée le 14 déc.");
+    expect(wrapper.find("[data-test=compat-open]").exists()).toBe(true);
+    expect(wrapper.find("[data-test=offer-discard]").exists()).toBe(false);
+    await wrapper.get("[data-test=back-to-triage]").trigger("click");
+    expect(wrapper.emitted("status")).toEqual([["to_review"]]);
     vi.unstubAllGlobals();
   });
 
@@ -743,6 +772,15 @@ describe("OfferDetail sur ordinateur, deux colonnes (lot 13.1)", () => {
     // Une autre année : l'année est dite.
     const old = await mountDetail(offer({ score: null, status: "filtered_out", set_aside_at: "2024-11-12T09:00:00Z" }));
     expect(old.get("[data-test=match-title]").text()).toBe("Écartée le 12 nov. 2024");
+  });
+
+  it("audit du 14.12, n° 12 : sur ordinateur, une offre écartée notée a « Écartée le … » et « Remettre dans le tri » ; le menu aussi", async () => {
+    desktop();
+    const wrapper = await mountDetail(offer({ score: 35, status: "filtered_out", set_aside_at: `${new Date().getFullYear()}-12-14T09:00:00Z` }));
+    expect(wrapper.get("[data-test=match-title]").text()).toBe("Loin · 35 sur 100 · Écartée le 14 déc.");
+    expect(wrapper.find("[data-test=offer-discard]").exists()).toBe(false);
+    await wrapper.get("[data-test=back-to-triage]").trigger("click");
+    expect(wrapper.emitted("status")).toEqual([["to_review"]]);
   });
 
   it("§30 sur téléphone : la carte de note finit par « Remettre dans le tri », « Préparer ma candidature » seul en bas", async () => {
