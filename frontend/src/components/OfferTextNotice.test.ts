@@ -128,9 +128,9 @@ describe("OfferDetail, annonce complète lue automatiquement (prompt du 10 novem
     expect(url.searchParams.get("q")).toBe('"Ingénieur DevOps" "SpeciTec"');
     expect(search.attributes("target")).toBe("_blank");
     expect(search.attributes("rel")).toContain("noopener");
-    // Les deux liens viennent avant le bouton, sur la même rangée.
+    // Le bouton à contour d'abord, puis les deux liens (Kevin, 14.12).
     const row = block.find(".offer-text-acts").element.children;
-    expect(Array.from(row).map((e) => e.getAttribute("data-test"))).toEqual(["open-source", "search-company", "give-offer"]);
+    expect(Array.from(row).map((e) => e.getAttribute("data-test"))).toEqual(["give-offer", "open-source", "search-company"]);
     expect(block.find("[data-test=give-offer]").text()).toBe("Donner l’annonce");
     expect(block.find("[data-test=give-offer] svg").exists()).toBe(false);
     expect(wrapper.find("[data-test=text-reading]").exists()).toBe(false);
@@ -193,7 +193,7 @@ describe("OfferDetail, annonce complète lue automatiquement (prompt du 10 novem
     // Téléphone : liens texte empilés (« Ouvrir l’annonce sur Indeed », « Chercher sur le site de SpeciTec »), puis le bouton.
     expect(wrapper.find(".offer-text-acts").classes()).toContain("is-phone");
     expect(wrapper.find("[data-test=open-source]").classes()).toContain("offer-text-link");
-    expect(wrapper.find("[data-test=open-source]").text()).toBe("Ouvrir l’annonce sur Indeed (nouvel onglet)");
+    expect(wrapper.find("[data-test=open-source]").text()).toBe("Ouvrir sur Indeed (nouvel onglet)");
     expect(wrapper.find("[data-test=open-source]").attributes("href")).toBe("https://ch.indeed.com/viewjob?jk=1");
     expect(wrapper.find("[data-test=search-company]").text()).toBe("Chercher sur le site de SpeciTec (nouvel onglet)");
     const open = wrapper.find("[data-test=give-offer]");
