@@ -47,12 +47,9 @@ defineEmits<{ open: [] }>();
    quand la zone de saisie a le focus et que les puces de retouche apparaissent. */
 .doc-preview.doc-preview-tall { --doc-preview-h: 384px; height: var(--doc-preview-h); transition: height var(--t-state); }
 .doc-preview.doc-preview-tall.doc-preview-composing { --doc-preview-h: 300px; }
-/* Le papier en clair, puis en sombre (PreparerSombre : la page brune, le bleu éclairci du Moderne). */
+/* Le papier, blanc en clair comme en sombre : c'est l'aperçu du PDF (exception « papier » de docs/consignes-maquette.md §5 ;
+   audit du 14.12, n° 29, Kevin : même feuille blanche que l'ordinateur). */
 .doc-preview-page { --paper: #fff; --ink: #1B1F2A; --ink-body: #3D4250; --ink-sub: #596070; --blue: #2445C2; --serif-paper: #FFFDF8; }
-:root[data-theme="dark"] .doc-preview-page { --paper: var(--surface); --ink: var(--text); --ink-body: #D6CFC4; --ink-sub: var(--text-secondary); --blue: var(--primary-graphic); --serif-paper: #26211C; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .doc-preview-page { --paper: var(--surface); --ink: var(--text); --ink-body: #D6CFC4; --ink-sub: var(--text-secondary); --blue: var(--primary-graphic); --serif-paper: #26211C; }
-}
 .doc-preview-page { display: grid; align-content: start; height: 100%; border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: var(--paper); color: var(--ink); box-shadow: var(--paper-shadow); overflow: hidden; transition: background-color var(--t-state); }
 .doc-preview-head { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4) var(--space-2); }
 .doc-preview-head strong { font-size: var(--font-body); font-weight: var(--weight-bold); }

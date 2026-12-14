@@ -8,6 +8,7 @@ import { DEMO_REFUSED_EVENT, UNAUTHORIZED_EVENT } from "./api/client";
 
 import AppIcon from "./components/AppIcon.vue";
 import AppHeader from "./components/AppHeader.vue";
+import DemoBanner from "./components/DemoBanner.vue";
 import BottomNav from "./components/BottomNav.vue";
 import AssistantLauncher from "./components/AssistantLauncher.vue";
 import AppToast from "./components/AppToast.vue";
@@ -138,19 +139,7 @@ onUnmounted(() => {
       <span class="with-icon"><AppIcon name="arrow-left" />Revenir à {{ mainProfile.name }}</span>
     </button>
   </div>
-  <div
-    v-if="me?.demo && !bare"
-    class="demo-banner"
-    role="region"
-    aria-label="Démo"
-    data-test="demo-banner"
-  >
-    <strong>Démo</strong>
-    <span>Données fictives : rien de ce que tu fais n’est enregistré.</span>
-    <RouterLink to="/la-plateforme">
-      Découvrir jobA1
-    </RouterLink>
-  </div>
+  <DemoBanner v-if="me?.demo && !bare" />
   <!-- Le bandeau « Annuler » (docs/108 §1). -->
   <UndoToast v-if="!tabChange" />
   <AppToast
