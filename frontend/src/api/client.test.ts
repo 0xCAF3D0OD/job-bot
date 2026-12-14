@@ -60,21 +60,46 @@ describe("démo publique (docs/72)", () => {
 });
 
 describe("maintenance (docs/79)", () => {
-  it("la page d’attente pour une maintenance, un serveur qui ne répond pas, pas pour une autre erreur", async () => {
+  it("la page d’attente pour une maintenance, pas pour une autre erreur", async () => {
     const heard: (string | null)[] = [];
     const listener = (event: Event) => heard.push((event as CustomEvent<string | null>).detail);
     window.addEventListener(MAINTENANCE_EVENT, listener);
+    // /api/maintenance : aucune maintenance en cours.
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ active: false, mode: "complete", message: null, bypass: false }), { status: 200 })));
     await api.GET("/api/orp", respond(503, { detail: "…", maintenance: true, message: "Dix minutes" }));
-    // L'intermédiaire (Vite, Caddy) quand l'API redémarre : 502, sans corps JSON.
-    await api.GET("/api/orp", { fetch: async () => new Response("", { status: 502 }) });
-    await expect(api.GET("/api/orp", { fetch: () => Promise.reject(new TypeError("Failed to fetch")) })).rejects.toThrow();
     // Une IA indisponible (503 de la route), une requête annulée : pas de maintenance.
     await api.GET("/api/orp", respond(503, { detail: "IA momentanément indisponible, réessayer" }));
     await expect(
       api.GET("/api/orp", { fetch: () => Promise.reject(new DOMException("annulée", "AbortError")) }),
     ).rejects.toThrow();
     window.removeEventListener(MAINTENANCE_EVENT, listener);
-    expect(heard).toEqual(["Dix minutes", null, null]);
+    expect(heard).toEqual(["Dix minutes"]);
+  });
+
+  it("serveur qui ne répond pas ou 502 : la page d’attente seulement si /api/maintenance l’annonce (audit du 14.12, n° 55)", async () => {
+    const heard: (string | null)[] = [];
+    const listener = (event: Event) => heard.push((event as CustomEvent<string | null>).detail);
+    window.addEventListener(MAINTENANCE_EVENT, listener);
+    const state = { active: false, mode: "complete", message: null as string | null, bypass: false };
+    const ask = vi.fn(async () => new Response(JSON.stringify(state), { status: 200 }));
+    vi.stubGlobal("fetch", ask);
+    // L'API ne répond plus, sans maintenance : la page garde son erreur (« Pas de connexion »).
+    await expect(api.GET("/api/orp", { fetch: () => Promise.reject(new TypeError("Failed to fetch")) })).rejects.toThrow();
+    await api.GET("/api/orp", { fetch: async () => new Response("", { status: 502 }) });
+    await vi.waitFor(() => expect(ask).toHaveBeenCalledTimes(2));
+    expect(heard).toEqual([]);
+    // /api/maintenance injoignable : pas de page d'attente non plus.
+    ask.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    await api.GET("/api/orp", { fetch: async () => new Response("", { status: 504 }) });
+    expect(heard).toEqual([]);
+    // Une mise à jour en cours : la page d'attente.
+    state.active = true;
+    await api.GET("/api/orp", { fetch: async () => new Response("", { status: 502 }) });
+    // Caddy pendant le redémarrage de l'API : sa réponse « en maintenance ».
+    ask.mockResolvedValueOnce(new Response(JSON.stringify({ maintenance: true, message: null }), { status: 503 }));
+    await expect(api.GET("/api/orp", { fetch: () => Promise.reject(new TypeError("Failed to fetch")) })).rejects.toThrow();
+    await vi.waitFor(() => expect(heard).toEqual([null, null]));
+    window.removeEventListener(MAINTENANCE_EVENT, listener);
   });
 
   it("hors ligne, pas de page d’attente : la page montre « Connexion perdue » (maquette ErreurConnexion)", async () => {
