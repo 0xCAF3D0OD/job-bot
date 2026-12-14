@@ -17,7 +17,7 @@ import { usePhone } from "../composables/usePhone";
 import { useTriage } from "../composables/useTriage";
 import { useUndo } from "../composables/useUndo";
 import { companyPlace, plural, scoreWord, triageTags } from "../lib/format/format";
-import { buildExcerpt, matchedPassages, offerText, triagePoints } from "../lib/offers/offerPassages";
+import { oneLine, skillQuote, triagePoints } from "../lib/offers/offerPassages";
 import "../styles/triage.css";
 
 // Trier les offres (lot du 11 novembre au soir, PR 45 ; maquettes TrierOffresV2 et TrierOffresOrdinateurV2). Les
@@ -48,39 +48,44 @@ onBeforeUnmount(() => (focus.value = false));
 const word = computed(() => (current.value?.score == null ? null : scoreWord(current.value.score)));
 // Contrat, taux, puis télétravail : toujours en étiquettes, pour rester lisibles quand le titre est coupé.
 const tags = computed(() => (current.value ? triageTags(current.value) : []));
-const excerpt = computed(() => {
-  const o = current.value;
-  const text = o ? offerText(o) : "";
-  return text ? buildExcerpt(text, matchedPassages(o!)) : null;
-});
+// La citation (Kevin 14.12) : la phrase de l'annonce qui contient le plus de compétences du profil, sinon rien.
+const excerpt = computed(() => (current.value ? skillQuote(current.value) : null));
 const points = computed(() => (current.value ? triagePoints(current.value) : []));
 // « Proche de ton profil » (planche TrierOffresV2) : le mot de l'échelle, suivi de « de ton profil » quand l'offre est proche.
 const wordLong = computed(() => (word.value && ["close", "very-close"].includes(word.value.tone) ? `${word.value.word} de ton profil` : word.value?.word ?? ""));
-// Les onglets des offres suivantes sur la pile : « 2 », « 3 »… deux au plus, la plus proche d'abord.
-const nextTabs = computed(() => Array.from({ length: Math.min(2, Math.max(0, total.value - index.value - 1)) }, (_, k) => index.value + k + 2));
+// Les intercalaires des offres suivantes (Kevin 14.12) : un par offre encore à trier, avec son numéro d'origine, de
+// gauche à droite ; chacun passe derrière le précédent. Une offre triée retire le sien et les suivants avancent.
+const nextTabs = computed(() => Array.from({ length: Math.max(0, total.value - index.value - 1) }, (_, k) => index.value + k + 2));
 
-// Le rond à glisser (planches TrierOffresCurseurGauche et Droite, Kevin 3.12) : il suit le doigt sur 95 px au plus de
-// chaque côté (les positions des planches) ; au-delà de 80 % de la course, « Lâche pour écarter / garder » ; lâché là,
-// l'offre est triée comme avec le bouton (et « Annuler » reste). Lâché avant, il revient au milieu.
-const SLIDE_MAX = 95;
-const SLIDE_ARM = 76;
-const drag = ref({ active: false, start: 0, dx: 0 });
-const armed = computed<"dismiss" | "keep" | null>(() => (drag.value.dx <= -SLIDE_ARM ? "dismiss" : drag.value.dx >= SLIDE_ARM ? "keep" : null));
+// Le rond à glisser (planches TrierOffresCurseurGauche et Droite, Kevin 3.12) : il suit le doigt jusqu'au bout de la
+// barre (Kevin 14.12 : à 6 px du bord, comme au repos) ; au-delà de 80 % de la course, « Lâche pour écarter / garder » ;
+// lâché là, l'offre est triée comme avec le bouton (et « Annuler » reste). Lâché avant, il revient au milieu.
+const SLIDE_INSET = 6;
+const SLIDE_ARM = 0.8;
+const drag = ref({ active: false, start: 0, dx: 0, max: 0 });
+const armed = computed<"dismiss" | "keep" | null>(() => {
+  const { dx, max } = drag.value;
+  if (!max) return null;
+  return dx <= -max * SLIDE_ARM ? "dismiss" : dx >= max * SLIDE_ARM ? "keep" : null;
+});
 function dragStart(event: PointerEvent): void {
-  (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
-  drag.value = { active: true, start: event.clientX, dx: 0 };
+  const knob = event.currentTarget as HTMLElement;
+  knob.setPointerCapture?.(event.pointerId);
+  const bar = knob.parentElement?.getBoundingClientRect().width ?? 0;
+  const max = Math.max(0, (bar - knob.getBoundingClientRect().width) / 2 - SLIDE_INSET);
+  drag.value = { active: true, start: event.clientX, dx: 0, max };
 }
 function dragMove(event: PointerEvent): void {
   if (!drag.value.active) return;
-  drag.value.dx = Math.max(-SLIDE_MAX, Math.min(SLIDE_MAX, event.clientX - drag.value.start));
+  drag.value.dx = Math.max(-drag.value.max, Math.min(drag.value.max, event.clientX - drag.value.start));
 }
 function dragEnd(): void {
   const choice = armed.value;
-  drag.value = { active: false, start: 0, dx: 0 };
+  drag.value = { active: false, start: 0, dx: 0, max: 0 };
   if (choice) decide(choice);
 }
 function dragCancel(): void {
-  drag.value = { active: false, start: 0, dx: 0 };
+  drag.value = { active: false, start: 0, dx: 0, max: 0 };
 }
 
 // Ordinateur : l'éventail montre les offres par groupes de 3, dans l'ordre de la pile. Une offre gardée y reste, avec
@@ -230,25 +235,30 @@ onMounted(load);
         v-if="phone"
         class="tri-stage"
       >
-        <div class="tri-deck">
-          <template
-            v-for="(n, k) in nextTabs"
-            :key="n"
-          >
-            <span
-              :class="['tri-pile', k === 0 ? 'tri-pile-near' : 'tri-pile-far']"
-              aria-hidden="true"
-            />
-            <span
-              :class="['tri-tab', k === 0 ? 'tri-tab-near' : 'tri-tab-far']"
-              aria-hidden="true"
-            >{{ n }}</span>
-          </template>
+        <div
+          class="tri-deck"
+          :style="{ '--tri-steps': Math.max(1, nextTabs.length - 1), '--tri-card-z': nextTabs.length + 1 }"
+        >
+          <span
+            v-for="(n, k) in nextTabs.slice(0, 2)"
+            :key="`pile-${n}`"
+            :class="['tri-pile', k === 0 ? 'tri-pile-near' : 'tri-pile-far']"
+            aria-hidden="true"
+          />
           <span
             class="tri-tab tri-tab-front"
+            :style="{ zIndex: nextTabs.length + 2 }"
             aria-hidden="true"
             data-test="triage-position"
           >Offre {{ index + 1 }} sur {{ total }}</span>
+          <span
+            v-for="(n, k) in nextTabs"
+            :key="`tab-${n}`"
+            :class="['tri-tab', k === 0 ? 'tri-tab-near' : 'tri-tab-far']"
+            :style="{ '--k': k, zIndex: nextTabs.length - k }"
+            aria-hidden="true"
+            data-test="triage-tab"
+          >{{ n }}</span>
           <Transition name="tri-fly">
             <section
               :key="current.id"
@@ -272,7 +282,7 @@ onMounted(load);
                     {{ current.title }}
                   </h2>
                   <p class="tri-sub">
-                    {{ companyPlace(current.company || "Entreprise non indiquée", current.location) }}
+                    {{ companyPlace(current.company || "Entreprise non indiquée", current.location, true) }}
                   </p>
                 </div>
               </div>
@@ -342,7 +352,7 @@ onMounted(load);
                       v-if="point.ok"
                       name="tick"
                     /><template v-else>?</template></span>
-                    <span><span class="visually-hidden">{{ point.ok ? "Retrouvé : " : "À vérifier : " }}</span>{{ point.text }}</span>
+                    <span class="tri-point-text"><span class="visually-hidden">{{ point.ok ? "Retrouvé : " : "À vérifier : " }}{{ point.text }}</span><span aria-hidden="true">{{ oneLine(point.text) }}</span></span>
                   </li>
                 </ul>
               </template>
@@ -529,7 +539,7 @@ onMounted(load);
    derrière, la barre en pilule collée en bas. Valeurs de la planche ramenées à la grille de 4 : marges de 22 (24), 18
    (16), 14 (16) ; le reste tel quel. La carte grandit avec son contenu ; si l'écran est trop court, la page défile. */
 .tri-phone {
-  --tp-tab-w: 136px; --tp-tab-h: 40px; --tp-tab-r: 16px; --tp-pile-tab-w: 52px; --tp-pile-tab-h: 34px; --tp-pile-tab-r: 14px;
+  --tp-tab-w: 150px; --tp-tab-h: 40px; --tp-tab-r: 16px; --tp-pile-tab-w: 56px; --tp-pile-tab-h: 34px; --tp-pile-tab-r: 14px;
   --tp-card-r: 20px; --tp-card-min: 580px; --tp-line: 1.5px; --tp-logo-w: 48px; --tp-logo-h: 56px; --tp-21: 1.3125rem; --tp-27: 1.6875rem;
   --tp-tile: 56px; --tp-tag-h: 32px; --tp-tag-r: 16px; --tp-27lh: 27px; --tp-pt: 24px; --tp-bar: 64px; --tp-knob: 52px; --tp-knob-in: 6px;
   --tp-mark-r: 3px; --tp-56: 56px; --tp-28: 28px;
@@ -547,12 +557,20 @@ onMounted(load);
 .tri-pile-near { left: var(--t-10); right: var(--t-10); top: calc(-1 * var(--space-2)); background: var(--tri-pile-near); border-color: var(--tri-pile-near-line); }
 .tri-tab { position: absolute; display: flex; justify-content: center; box-sizing: border-box; border: var(--tp-line) solid; border-bottom: 0; font-weight: var(--weight-bold); }
 .tri-tab-near, .tri-tab-far { width: var(--tp-pile-tab-w); height: calc(var(--tp-pile-tab-h) + var(--space-1)); padding-top: var(--space-1); border-radius: var(--tp-pile-tab-r) var(--tp-pile-tab-r) 0 0; color: var(--tri-tab-ink); font-size: var(--t-14); }
-.tri-tab-near { left: calc(var(--tp-tab-w) + var(--t-10)); top: calc(-1 * (var(--tp-pile-tab-h) + var(--space-1))); background: var(--tri-pile-near); border-color: var(--tri-pile-near-line); }
-.tri-tab-far { left: calc(var(--tp-tab-w) + var(--tp-pile-tab-w) + var(--t-10) + var(--t-10)); top: calc(-1 * (var(--tp-pile-tab-h) + var(--space-3))); background: var(--tri-pile-far); border-color: var(--tri-pile-far-line); }
+/* Les intercalaires suivants (Kevin 14.12) : le 2 à 10 px de l'onglet de la carte, puis un pas de 66 px au plus (comme la
+   planche), réduit pour que le dernier tienne dans la carte ; ils se chevauchent alors, chacun derrière le précédent. */
+.tri-tab-near, .tri-tab-far {
+  --tri-pas: min(var(--tp-pile-tab-w) + var(--t-10), (100% - var(--tp-tab-w) - var(--t-10) - var(--tp-pile-tab-w)) / var(--tri-steps, 1));
+  left: calc(var(--tp-tab-w) + var(--t-10) + var(--k, 0) * var(--tri-pas));
+  /* Le numéro au milieu de la partie visible, à droite, quand le précédent recouvre la gauche de l'intercalaire (320 px). */
+  justify-content: flex-end; padding-inline-end: calc((min(var(--tri-pas), var(--tp-pile-tab-w)) - 1ch) / 2);
+}
+.tri-tab-near { top: calc(-1 * (var(--tp-pile-tab-h) + var(--space-1))); background: var(--tri-pile-near); border-color: var(--tri-pile-near-line); }
+.tri-tab-far { top: calc(-1 * (var(--tp-pile-tab-h) + var(--space-3))); background: var(--tri-pile-far); border-color: var(--tri-pile-far-line); }
 .tri-tab-front { left: 0; top: calc(-1 * var(--tp-tab-h) + var(--space-2)); z-index: 3; width: var(--tp-tab-w); height: var(--tp-tab-h); padding-top: var(--space-2); border-radius: var(--tp-tab-r) var(--tp-tab-r) 0 0; border-color: var(--tri-edge); background: var(--surface); color: var(--text); font-size: var(--t-15); font-weight: var(--weight-heavy); }
 .tri-tab-front::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--space-1)); height: var(--space-2); background: var(--surface); }
 .tri-phone .tri-offer {
-  z-index: 2; display: flex; flex-direction: column; box-sizing: border-box; min-height: var(--tp-card-min); padding: var(--space-6) var(--space-6) var(--space-2);
+  z-index: var(--tri-card-z, 2); display: flex; flex-direction: column; box-sizing: border-box; min-height: var(--tp-card-min); padding: var(--space-6) var(--space-6) var(--space-2);
   border: var(--tp-line) solid var(--tri-edge); border-radius: 0 var(--tp-card-r) var(--tp-card-r) var(--tp-card-r); background: var(--surface); box-shadow: var(--tri-shadow);
 }
 .tri-phone .tri-top { display: flex; align-items: center; gap: var(--space-4); }
@@ -562,7 +580,7 @@ onMounted(load);
 .tri-phone .tri-logo:not(.image) { --tri-initials: 17px; border: 0; background: var(--logo-tile-bg); color: var(--text); font-size: var(--tri-initials); font-weight: var(--weight-heavy); }
 .tri-phone .tri-logo.image { background: none; border: 0; }
 .tri-phone .tri-names { flex: 1; min-width: 0; }
-.tri-phone .tri-title { font-size: var(--tp-21); line-height: var(--tp-27); font-weight: var(--weight-heavy); }
+.tri-phone .tri-title { -webkit-line-clamp: 2; font-size: var(--tp-21); line-height: var(--tp-27); font-weight: var(--weight-heavy); }
 .tri-phone .tri-sub { margin-top: var(--space-1); font-size: var(--t-15); line-height: var(--t-20); }
 .tri-rule { width: 100%; height: 1px; margin: var(--space-4) 0; border: 0; background: var(--tri-hr); }
 .tri-phone .tri-score { --tile: var(--tp-tile); gap: var(--space-4); }
@@ -575,6 +593,10 @@ onMounted(load);
 .tri-phone .tri-quote mark { border-radius: var(--tp-mark-r); }
 .tri-phone .tri-points { gap: var(--space-4); }
 .tri-phone .tri-points li { align-items: center; font-size: var(--t-16); line-height: var(--t-22); }
+/* Une raison sur une ligne (Kevin 14.12) : 40 caractères au plus ; « … » si l'écran est encore trop étroit. */
+.tri-phone .tri-point-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Le signet de « Garder » est plein, comme sur la planche. */
+.tri-slider :deep(.icon-bookmark path) { fill: currentColor; }
 .tri-phone .tri-dot { width: var(--tp-pt); height: var(--tp-pt); font-size: var(--t-14); }
 .tri-phone .tri-dot.ok { background: var(--tri-pt-ok); color: var(--tri-pt-ok-ink); }
 /* « Voir l'offre complète » en bas de la carte : un vide extensible le pousse (pas de marge auto, hors grille de 4). */
@@ -583,7 +605,7 @@ onMounted(load);
 .tri-full :deep(svg) { width: var(--space-4); height: var(--space-4); }
 /* La barre du bas : collée en bas de l'écran, 16 px 20 px, 28 px dessous. */
 .tri-phone .tri-foot { position: sticky; bottom: 0; z-index: 4; margin-top: auto; padding: var(--space-4) var(--space-5) calc(var(--tp-28) + env(safe-area-inset-bottom)); background: var(--bg); }
-.tri-slider { position: relative; height: var(--tp-bar); border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 0 0 var(--tp-line) var(--tri-edge); overflow: hidden; touch-action: none; }
+.tri-slider { position: relative; user-select: none; height: var(--tp-bar); border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 0 0 var(--tp-line) var(--tri-edge); overflow: hidden; touch-action: none; }
 .tri-slider button { position: absolute; top: 0; bottom: 0; width: 50%; display: flex; align-items: center; gap: var(--space-2); min-height: 0; padding: 0 var(--space-6); border: 0; border-radius: 0; background: transparent; box-shadow: none; font-size: var(--t-16); font-weight: var(--weight-bold); }
 .tri-slider .tri-dismiss { left: 0; color: var(--tri-tag-text); }
 .tri-slider .tri-keep { right: 0; justify-content: flex-end; color: var(--primary-text); }
