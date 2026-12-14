@@ -2,10 +2,10 @@
 
 Le PDF est construit avec le modèle choisi et ses pages comptées. S'il déborde, la mise en page
 se resserre, sans l'IA, dans cet ordre et seulement jusqu'à ce que la lettre tienne :
-l'espacement entre les paragraphes, l'interligne (jamais sous 1,25), les marges (jamais sous
-2 cm), la taille du texte (jamais sous 10,5 pt). Si la mise en page la plus serrée déborde
-encore, `excess_words` dit combien de mots retirer, d'après le débordement mesuré : la route
-demande alors à l'IA une cible chiffrée.
+l'espacement entre les blocs (jamais entre les paragraphes du corps), l'interligne (jamais
+sous 1,25), les marges (jamais sous 2 cm), la taille du texte (jamais sous 10,5 pt). Si la mise
+en page la plus serrée déborde encore, `excess_words` dit combien de mots retirer, d'après le
+débordement mesuré : la route demande alors à l'IA une cible chiffrée.
 
 Le Word reprend la mise en page choisie ici (letters/document.py), pour un rendu identique.
 """
@@ -27,9 +27,10 @@ def _steps() -> list[Layout]:
     resserrements d'avant."""
     steps = [DEFAULT_LAYOUT]
     current = DEFAULT_LAYOUT
-    # 1. L'espacement entre les paragraphes (et entre les blocs de l'en-tête).
-    for gap, blocks in ((8, 0.85), (6, 0.7), (4, 0.55)):
-        current = replace(current, gap=gap, blocks=blocks)
+    # 1. L'espacement entre les blocs de l'en-tête et les formules. Celui entre les paragraphes
+    #    du corps ne bouge jamais : à 6 pt, ils semblaient collés (lettre Auterion, 11.12.2026).
+    for blocks in (0.85, 0.7, 0.55):
+        current = replace(current, blocks=blocks)
         steps.append(current)
     # 2. L'interligne, jamais sous 1,25.
     for ratio in (1.28, MIN_LEADING):

@@ -386,8 +386,16 @@ async function upload(file: File): Promise<void> {
 
 // Le CV lu par l'IA (docs/121 §A), sans les coordonnées. Sans IA, plafond atteint ou erreur : pas de
 // compétences, et l'étape 3 part de ce qui est déjà enregistré.
+// Au-delà de la durée habituelle + 50 % (20 s, donc 30 s), la phrase le dit au lieu d'une barre qui ne bouge plus
+// (docs/regles-ecrans.md, Chargement) : la barre seule de l'ordinateur n'a plus les étapes de LoadingSteps pour cela.
+const readSlow = ref(false);
+let slowTimer: ReturnType<typeof setTimeout> | undefined;
+onUnmounted(() => clearTimeout(slowTimer));
 async function understand(documentId: number): Promise<void> {
   reading.value = true;
+  readSlow.value = false;
+  clearTimeout(slowTimer);
+  slowTimer = setTimeout(() => (readSlow.value = true), 30_000);
   stopRetry();
   try {
     const { data, response } = await api.POST("/api/documents/{document_id}/understand", { params: { path: { document_id: documentId } }, ...QUIET });
@@ -418,6 +426,8 @@ async function understand(documentId: number): Promise<void> {
     if (cvId.value === documentId) pause(documentId);
   } finally {
     reading.value = false;
+    clearTimeout(slowTimer);
+    readSlow.value = false;
   }
 }
 
@@ -826,19 +836,10 @@ async function finish(to: string): Promise<void> {
                 </label>
               </div>
               <template v-if="readState === 'reading' || readState === 'paused'">
-                <!-- §53 sur ordinateur (Kevin, 17.11) : la lecture ne bloque pas ; seul le style de ChargementCV entre
-                     dans la carte. En pause, la barre orange arrêtée reste. -->
-                <LoadingSteps
-                  v-if="readState === 'reading'"
-                  class="wdk-loading"
-                  :lines="CV_LINES"
-                  :steps="CV_STEPS"
-                  :every-ms="5000"
-                  :done="readDone"
-                  label="Lecture du CV"
-                />
+                <!-- Ordinateur (Q8 du 9.12, planche OnboardingOrdinateurLecture du 2.12) : la lecture ne bloque pas ; la
+                     barre seule, sans les étapes de ChargementCV (elles restent sur le téléphone, où l’on attend). En
+                     pause, la barre orange arrêtée. -->
                 <div
-                  v-else
                   class="wdk-bar"
                   role="progressbar"
                   aria-label="Lecture du CV"
@@ -846,7 +847,7 @@ async function finish(to: string): Promise<void> {
                   <span />
                 </div>
                 <p class="wdk-file-note">
-                  {{ readState === "paused" ? "Ton CV est enregistré. La lecture reprend toute seule." : "Tu peux continuer, on termine en fond." }}
+                  {{ readState === "paused" ? "Ton CV est enregistré. La lecture reprend toute seule." : readSlow ? "Ça prend un peu plus de temps. Tu peux continuer, on termine en fond." : "Tu peux continuer, on termine en fond." }}
                 </p>
               </template>
               <p
@@ -1743,7 +1744,7 @@ async function finish(to: string): Promise<void> {
 .wdk-cap { --wdk-15: 15px; margin: 0; font-size: var(--wdk-15); line-height: var(--wdk-16); font-weight: var(--weight-bold); color: var(--text); }
 .wdk-title { margin: var(--space-3) 0 0; font-size: var(--wdk-40); line-height: var(--wdk-48); font-weight: var(--weight-heavy); letter-spacing: -0.4px; }
 .wdk-title:focus { outline: none; }
-.wdk-title .welcome-hand { margin: 0; font-size: 1.45em; line-height: var(--leading-none); color: var(--primary-graphic); transform: none; animation: none; }
+.wdk-title .welcome-hand { margin: 0; font-size: 1.45em; line-height: inherit; color: var(--primary-graphic); transform: none; animation: none; }
 .wdk-lead { margin: var(--space-3) 0 0; font-size: var(--wdk-18); line-height: var(--wdk-28); color: var(--text-tertiary); }
 .wdk-card { box-sizing: border-box; padding: var(--wdk-pad); background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); }
 .wdk-drop { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); margin-top: var(--space-8); padding: var(--space-8) var(--space-6); background: var(--surface); border: 2px dashed var(--field-border); border-radius: var(--radius-card); text-align: center; cursor: pointer; }
@@ -1769,11 +1770,10 @@ async function finish(to: string): Promise<void> {
 .wdk-file.paused .wdk-bar span { background: var(--warning); animation-play-state: paused; }
 @keyframes wdk-read { from { width: 8%; } to { width: 92%; } }
 @media (prefers-reduced-motion: reduce) { .wdk-bar span { animation: none; } }
-.wdk-loading { margin-top: var(--space-5); }
 .wdk-file-note { margin: var(--space-2) 0 0; font-size: var(--font-small); line-height: var(--wdk-20); color: var(--text-secondary); }
 .wdk-found { display: flex; align-items: center; gap: var(--space-1); margin: var(--space-3) 0 0; font-size: var(--wdk-13); line-height: var(--wdk-16); font-weight: var(--weight-bold); color: var(--success); }
 .wdk-found .icon { width: var(--space-4); height: var(--space-4); }
-.wdk-note { display: flex; gap: var(--space-3); margin: var(--space-5) 0 0; font-size: var(--font-small); line-height: var(--wdk-20); color: var(--text-secondary); }
+.wdk-note { display: flex; gap: var(--space-3); margin: var(--space-5) 0 var(--space-4); font-size: var(--font-small); line-height: var(--wdk-20); color: var(--text-secondary); }
 .wdk-note .icon { flex: none; width: var(--wdk-18); height: var(--wdk-18); }
 .wdk-note a { padding: var(--space-1) 0; color: var(--primary-text); font-weight: var(--weight-bold); }
 .wdk-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-8); padding: var(--space-6) 0 var(--wdk-40); }

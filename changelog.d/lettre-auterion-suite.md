@@ -1,0 +1,1 @@
+Lettre et CV : un chiffre réécrit (« 1-3 min » devenu « 1-5 minutes ») est retiré de la lettre dès la rédaction et refusé à la traduction du CV ; l'espace entre les paragraphes de la lettre ne se resserre plus pour tenir sur une page ; les noms de projet gardent leurs accents (docs/regles-lettre.md)

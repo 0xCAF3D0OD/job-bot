@@ -290,6 +290,8 @@ const tags = computed(() => {
     ...(received ? [{ test: "received", text: /^\d/.test(received) ? `Reçue ${dateInSentence(o.first_seen_at)}` : `Reçue ${received}` }] : []),
   ];
 });
+// Offre provisoire sur téléphone (planche OffreProvisoire, paquet score sobre du 1.12) : l'en-tête n'a que la date.
+const headTags = computed(() => (sub.value && provisional.value ? tags.value.filter((t) => t.test === "received") : tags.value));
 // La date de réception sur la ligne de l'entreprise (téléphone) : « reçue hier », « reçue le 12 nov. ».
 const receivedLine = computed(() => {
   const at = props.offer.first_seen_at;
@@ -443,6 +445,8 @@ const matchLines = computed(() => [
   ...gaps.value.map((p) => ({ mark: "gap" as const, text: pointTitle(p.text) })),
   ...(props.offer.level && props.offer.level_detail ? [{ mark: "gap" as const, text: props.offer.level_detail }] : []),
 ]);
+// La liste des points de la carte, sur téléphone (offre provisoire) ou écran moyen, a-t-elle une ligne « ! » ?
+const gapShown = computed(() => (sub.value ? provisional.value : !columns.value) && matchLines.value.some((l) => l.mark === "gap"));
 const noteDetail = computed(() => {
   const o = props.offer;
   return !!(o.why || o.level || strengths.value.length || gaps.value.length || scoreNote.value || scored.value);
@@ -568,6 +572,11 @@ async function copyLink(): Promise<void> {
     saidAloud.value = "Copie impossible.";
   }
 }
+// « Modifier l’adresse » : dernière entrée du menu ⋯ de la fiche, téléphone et ordinateur (Kevin, 13.12 ; elle était
+// dans le titre « L'entreprise », en double avec la ligne de la carte).
+const addressItem = computed<MoreMenuItem[]>(() =>
+  props.offer.company_address ? [{ label: "Modifier l’adresse", test: "edit-address", icon: "pencil", run: startAddress }] : [],
+);
 const desktopItems = computed<MoreMenuItem[]>(() => {
   const o = props.offer;
   const items: MoreMenuItem[] = [];
@@ -590,6 +599,7 @@ const desktopItems = computed<MoreMenuItem[]>(() => {
   }
   if (assistant.available.value) items.push({ label: "Demander à l’assistant", test: "ask-assistant", icon: "ai", run: askAssistant });
   items.unshift(...nearbyItem.value);
+  items.push(...addressItem.value);
   return items;
 });
 const menuItems = computed<MoreMenuItem[]>(() => {
@@ -620,6 +630,7 @@ const menuItems = computed<MoreMenuItem[]>(() => {
   if (assistant.available.value) {
     items.push({ label: "Demander à l’assistant", test: "ask-assistant", icon: "ai", run: askAssistant });
   }
+  items.push(...addressItem.value);
   return items;
 });
 
@@ -652,6 +663,7 @@ const sheetExtra = computed<MoreMenuItem[]>(() => {
   if (url) items.push({ label: "Ouvrir l’annonce sur le site", test: "open-ad", icon: "external", run: () => void window.open(url, "_blank", "noopener,noreferrer") });
   // Lot 18 (maquette Offre) : l'en-tête n'a plus que retour, garder et « … » ; Partager passe dans la feuille.
   if (url) items.push({ label: "Partager", test: "share", icon: "share-nodes", run: () => void share() });
+  items.push(...addressItem.value);
   return items;
 });
 // Sauvegarder (O2) : l'état « Plus tard », qui existe déjà ; le signet est plein quand l'offre y est.
@@ -726,7 +738,7 @@ const website = computed(() => {
 const companyItems = computed<MoreMenuItem[]>(() => {
   const o = props.offer;
   const items: MoreMenuItem[] = [];
-  if (o.company_address) items.push({ label: "Modifier l’adresse", test: "edit-address", icon: "pencil", run: startAddress });
+  // « Modifier l'adresse » quitte le titre « L'entreprise » : dernière entrée du menu ⋯ de la fiche (Kevin, 13.12).
   if (o.company && o.company_address_source !== "manual" && o.company_address_source !== "page") {
     items.push({
       label: "Chercher l’adresse",
@@ -1244,7 +1256,7 @@ watch(
         >
           <span class="visually-hidden">Entreprise : </span>{{ companyName(offer.company) ?? "Entreprise non indiquée"
           }} · <span class="visually-hidden">Lieu : </span>{{ (sub ? cityOnly(offer.location) : frenchName(offer.location)) || "Lieu non précisé"
-          }}<template v-if="sub && receivedLine">
+          }}<template v-if="sub && receivedLine && !provisional">
             · {{ receivedLine }}
           </template>
         </p>
@@ -1270,9 +1282,9 @@ watch(
         </RouterLink>
       </div>
       <!-- Téléphone (planche Offre du 18.11) : Taux, Contrat et Télétravail en grille ; la date passe sur la ligne de
-           l’entreprise. -->
+           l’entreprise. Offre provisoire (planche OffreProvisoire du 1.12) : pas de grille, la seule pastille « Reçue le … ». -->
       <dl
-        v-if="sub"
+        v-if="sub && !provisional"
         class="offer-grid"
         data-test="offer-grid"
       >
@@ -1291,7 +1303,7 @@ watch(
         data-test="offer-tags"
       >
         <li
-          v-for="tag in tags"
+          v-for="tag in headTags"
           :key="tag.test"
           :data-test="`tag-${tag.test}`"
         >
@@ -1454,8 +1466,10 @@ watch(
                 >
                   {{ matchTitle }}
                 </h3>
+                <!-- Une information une fois par carte (Kevin, 13.12) : quand la ligne « ! » d'une offre provisoire est
+                     dans la carte, elle le dit déjà ; la pastille « Provisoire » est retirée, le carré garde « …, provisoire ». -->
                 <span
-                  v-if="provisional"
+                  v-if="provisional && !gapShown"
                   class="provisional-pill"
                   data-test="provisional"
                 >Provisoire</span>
@@ -2169,6 +2183,8 @@ watch(
   .offer-blocks > .detail-offer > :not(.detail-head, .detail-title) { grid-column: 1 / -1; }
   .offer-blocks .detail-head { display: contents; }
   .offer-blocks .detail-top-actions { display: none; }
+  /* Un vrai logo : sans cadre ni fond (décision de Kevin du 4.12, point 4). */
+  .offer-blocks .detail-head > .logo.large.image { padding: 0; background: none; border: 0; }
   .offer-blocks .detail-head > .logo.large { width: var(--ob-56); height: var(--ob-56); border-radius: var(--radius-sm); }
   .offer-blocks .detail-title { gap: 0; }
   .offer-blocks .detail-title h2 { font-size: var(--font-section); line-height: var(--ob-28); font-weight: var(--weight-heavy); letter-spacing: 0; }
@@ -2203,6 +2219,8 @@ watch(
   .offer-provisional .match-lines { margin-top: var(--ob-gap); font-size: var(--font-label); line-height: var(--space-5); }
   .offer-provisional .compat-open { width: 100%; margin: var(--ob-gap) 0 calc(-1 * var(--ob-gap)); padding: 0; }
   .offer-provisional .compat-open > .icon { width: var(--space-5); height: var(--space-5); }
+  /* « Extrait de l'alerte » sous « Le poste » : 15/700 foncé, sans capitales (planche OffreProvisoire du 1.12). */
+  .offer-provisional .post-by { margin-top: var(--space-2); font-size: var(--font-label); letter-spacing: 0; text-transform: none; color: var(--text); }
   .offer-provisional .offer-company-cap { font-size: var(--font-body); font-weight: var(--weight-bold); letter-spacing: 0; text-transform: none; color: var(--text); }
   /* Lecture de l'annonce complète (prompt du 10 novembre, PR 13 ; OffreProvisoire) : tout reste DANS la carte, au
      retrait du contenu, jamais en pleine largeur. La ligne « jobA1 lit l'annonce complète… » 16 px sous le verdict ; le

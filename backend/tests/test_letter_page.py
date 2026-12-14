@@ -88,11 +88,12 @@ def document(words: int):  # type: ignore[no-untyped-def]
 
 
 def test_layout_steps_respect_the_limits() -> None:
-    """Dans l'ordre : espacements, interligne (1,25 au moins), marges (2 cm), taille (10,5 pt)."""
+    """Dans l'ordre : espacements des blocs, interligne (1,25 au moins), marges (2 cm), taille
+    (10,5 pt). L'espace entre les paragraphes du corps ne bouge jamais (Auterion, 11.12)."""
     steps = fit.STEPS
     assert steps[0] == DEFAULT_LAYOUT
     for before, after in pairwise(steps):
-        assert after.gap <= before.gap and after.side <= before.side
+        assert after.gap == DEFAULT_LAYOUT.gap and after.side <= before.side
         assert after.size <= before.size
     assert all(s.leading / s.size >= fit.MIN_LEADING - 0.001 for s in steps)
     assert min(s.side for s in steps) == fit.MIN_SIDE == 2.0
@@ -101,9 +102,9 @@ def test_layout_steps_respect_the_limits() -> None:
     # la taille.
     first_change = {
         name: next(i for i, s in enumerate(steps) if getattr(s, name) != getattr(steps[0], name))
-        for name in ("gap", "leading", "side", "size")
+        for name in ("blocks", "leading", "side", "size")
     }
-    assert first_change["gap"] < first_change["leading"] < first_change["side"]
+    assert first_change["blocks"] < first_change["leading"] < first_change["side"]
     assert first_change["side"] < first_change["size"]
 
 

@@ -204,7 +204,7 @@ Classement du rangement du 9.12 (208 fichiers) : 190 intégrées aux règles, 11
 | [2026-12-02-1635-suppression-compte](2026-12-02-1635-suppression-compte.md) | à appliquer, en partie au moins | points 1, 2 et les textes livrés ; points 3 et 4 attendent leurs planches |
 | [2026-12-02-2100-relecture-erreurs](2026-12-02-2100-relecture-erreurs.md) | à appliquer, en partie au moins | livré ; « Réessayer » sur téléphone attend la planche du détail d'une alerte |
 | [2026-12-03-1136-tri-telephone](2026-12-03-1136-tri-telephone.md) | intégrée aux règles | — |
-| [2026-12-03-1245-accueil-lignes](2026-12-03-1245-accueil-lignes.md) | intégrée aux règles | — |
+| [2026-12-03-1245-accueil-lignes](2026-12-03-1245-accueil-lignes.md) | intégrée aux règles | ligne « Trier » remplacée par la liste du jour (9.12, tri-du-jour-trois-offres) |
 | [2026-12-03-1245-pas-de-note-carte](2026-12-03-1245-pas-de-note-carte.md) | intégrée aux règles | — |
 | [2026-12-03-1327-contradictions-regles](2026-12-03-1327-contradictions-regles.md) | intégrée aux règles | — |
 | [2026-12-04-initiales-tuile-beige](2026-12-04-initiales-tuile-beige.md) | intégrée aux règles | — |
@@ -217,3 +217,4 @@ Classement du rangement du 9.12 (208 fichiers) : 190 intégrées aux règles, 11
 | [2026-12-08-relance-tri-branches](2026-12-08-relance-tri-branches.md) | intégrée aux règles | — |
 | [2026-12-08-tri-envoyees](2026-12-08-tri-envoyees.md) | intégrée aux règles | — |
 | [2026-12-09-1439-consignes-maquette](2026-12-09-1439-consignes-maquette.md) | à appliquer, en partie au moins | règles écrites ; cartes de liste, carte d'offre téléphone, noms en capitales, InlineConfirm des actions rares et justificatifs à 6 s attendent dans a-appliquer.md ; planches Envoyées vide rangées |
+| [2026-12-09-tri-du-jour-trois-offres](2026-12-09-tri-du-jour-trois-offres.md) | intégrée aux règles | remplace « jusqu'à 5 » (docs/124 §D) et la ligne « Trier » du 3.12 |

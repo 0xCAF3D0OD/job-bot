@@ -491,3 +491,24 @@ def test_foreign_sentences() -> None:
         "Since novembre 2026",
     ]
     assert foreign_sentences(["Seit April 2024 bei der Firma."], "de") == []
+
+
+def test_a_translation_that_changes_a_metric_is_not_kept() -> None:
+    """CV Auterion (11.12) : une traduction ne change jamais un chiffre ; sinon le bloc reste dans
+    sa langue d'origine, jamais faux."""
+    import json
+
+    from jobbot.llm.cv_translate import parse_output
+    from jobbot.llm.scoring import ProfileChunkData
+
+    chunk = ProfileChunkData(
+        1, "experience", "Nagra", "Scripts : analyse d'un projet de 1-3 min à 2-5 secondes."
+    )
+
+    def answer(content: str) -> str:
+        return json.dumps({"blocks": [{"id": 1, "title": "Nagra", "content": content}]})
+
+    good = parse_output(answer("Scripts: project analysis from 1-3 min to 2-5 seconds."), [chunk])
+    assert "1" in good
+    wrong = "Scripts: project analysis from 1-5 minutes to about 5 seconds."
+    assert parse_output(answer(wrong), [chunk]) == {}

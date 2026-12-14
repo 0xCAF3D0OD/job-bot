@@ -11,7 +11,7 @@ import ScoreTile from "../components/ScoreTile.vue";
 import TriageDone from "../components/TriageDone.vue";
 import UndoToast from "../components/UndoToast.vue";
 import { useArrowKeys } from "../composables/useArrowKeys";
-import { markTriageDone, useDailyDose } from "../composables/useDailyDose";
+import { useDailyDose } from "../composables/useDailyDose";
 import { useFocusMode } from "../composables/useFocusMode";
 import { usePhone } from "../composables/usePhone";
 import { useTriage } from "../composables/useTriage";
@@ -44,7 +44,6 @@ const done = computed(() => loaded.value && finished.value);
 // Sur téléphone, la page de tri remplace l'en-tête et la barre du bas (maquette) ; la fin du tri aussi.
 watch(phone, (now) => (focus.value = now), { immediate: true });
 onBeforeUnmount(() => (focus.value = false));
-watch(done, (now) => now && markTriageDone());
 
 const word = computed(() => (current.value?.score == null ? null : scoreWord(current.value.score)));
 // Contrat, taux, puis télétravail : toujours en étiquettes, pour rester lisibles quand le titre est coupé.

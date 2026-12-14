@@ -895,7 +895,7 @@ describe("détail allégé et adresse", () => {
     await wrapper.find("[data-test=more]").trigger("click");
     expect(wrapper.find("[data-test=back-to-review]").exists()).toBe(true);
 
-    await wrapper.find("[data-test=company-more]").trigger("click");
+    // « Modifier l’adresse » : dernière entrée du menu ⋯ de la fiche (Kevin, 13.12), plus dans le titre « L’entreprise ».
     await wrapper.find("[data-test=edit-address]").trigger("click");
     await wrapper.find("[data-test=address-input]").setValue("Rue du Port 2\n1201 Genève");
     await wrapper.find("[data-test=save-address]").trigger("submit");

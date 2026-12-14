@@ -769,38 +769,42 @@ async def list_offers(
             for v, c in sorted(canton_rows, key=lambda row: (-row[1], row[0]))
         ],
     )
+    return OfferPage(
+        items=await offers_out(runtime, offers, corrections),
+        total=total,
+        counts=counts,
+        facets=facets,
+    )
+
+
+async def offers_out(
+    runtime: Runtime, offers: Sequence[Offer], corrections: Corrections | None = None
+) -> list[OfferOut]:
+    """Les offres telles que la liste les rend : liens, note, logo, langues à vérifier. Partagé
+    par la page Offres et le tri du jour (`/api/triage`)."""
     ids = [offer.id for offer in offers]
     links, evaluations = await _links(runtime, ids), await _evaluations(runtime, ids)
     async with runtime.sessionmaker() as session:
+        if corrections is None:
+            corrections = await load_corrections(session)
         current_hash = profile_hash(await active_profile(session))
         criteria = await load_criteria(session)
         recent = await _sent_if_agency(session, offers, corrections)
         posts = await applied_before(session)
     logos = await _logo_keys(runtime)
-    return OfferPage(
-        items=[
-            _with_languages(
-                _with_logo(
-                    _offer_out(
-                        o,
-                        links[o.id],
-                        evaluations.get(o.id),
-                        current_hash,
-                        corrections,
-                        recent,
-                        posts,
-                    ),
-                    logos,
+    return [
+        _with_languages(
+            _with_logo(
+                _offer_out(
+                    o, links[o.id], evaluations.get(o.id), current_hash, corrections, recent, posts
                 ),
-                o,
-                criteria,
-            )
-            for o in offers
-        ],
-        total=total,
-        counts=counts,
-        facets=facets,
-    )
+                logos,
+            ),
+            o,
+            criteria,
+        )
+        for o in offers
+    ]
 
 
 @router.get("/offers/{offer_id}", operation_id="getOffer")
