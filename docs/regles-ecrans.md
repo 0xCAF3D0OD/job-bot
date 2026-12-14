@@ -49,7 +49,8 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Une tâche bloquante ou en retard a un rond orange #B4631F sans numéro (18.11).
 - Lignes « À faire » : « Envoyer N candidatures · Lettres et CV déjà prêts » seulement si N ont lettre et CV prêts ; « Préparer M candidatures » pour le reste du rythme ; « Trier N offres · Pas encore vues » compte les offres pas encore triées de la liste du jour (§7) et disparaît quand elle est finie ; le titre utilise les mêmes nombres ; sur ordinateur, le bloc « N offres à trier » disparaît à 0 et la numérotation se suit (3.12, 9.12).
 - Barre ORP : « 10 candidatures d'ici le 5 … » à 0, « Encore N d'ici … » ensuite, état « Objectif atteint » à 0 restante, texte commun `orpLeftLine` (1.12, 8.12).
-- Titre d'un jour de rythme sur ordinateur : une ligne manuscrite sans point final (« 1 candidature à envoyer ») (18.11).
+- Titre : la fin manuscrite n'a jamais de point final, téléphone et ordinateur (« 1 candidature à envoyer », « Jour de repos ») ; aucune phrase sous le titre, sans exception (18.11, 14.12).
+- Ligne « Trier » : « Pas encore vues » sur les deux appareils ; « Garder » de l'éventail en bouton bleu plein, paire « Écarter » à contour + « Garder » plein comme Trier (14.12).
 - Jour de repos : ne bloque jamais une action, change seulement le ton et coupe rappels et notifications, sauf les rappels d'échéance obligatoires (`orp_due`, `orp_meeting`), jamais coupés : ils partent si l'échéance tombe avant le prochain jour normal, sinon ils sont décalés (15.11).
 - Aujourd'hui ordinateur : l'éventail (OfferFan) remplace le livre ; notes de l'éventail sur une ligne avec « … » (15.11, 16.11).
 - Premiers pas d'Aujourd'hui : cinq lignes « N sur 5 », un seul composant de ligne ; croix « Masquer les premiers pas » 44 × 44 px avec bandeau « Annuler » (15.11).
