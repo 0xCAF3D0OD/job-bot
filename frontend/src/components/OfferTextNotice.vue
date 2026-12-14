@@ -26,7 +26,9 @@ import FormField from "./FormField.vue";
 // Plus de « Lire l'annonce » ni de bande « Il manque l'annonce complète ». `done` est montré par la fiche (« Note
 // refaite sur l'annonce complète. »). Si la fiche s'ouvre avant la tâche de fond, la lecture est demandée tout de suite
 // (une fois par offre) ; si le site est lent, jobA1 réessaie une fois de lui-même et la fiche se recharge un moment.
-const props = defineProps<{ offer: Offer }>();
+// `short` (Kevin, 14.12) : l'annonce est lisible mais trop courte pour être notée ; un seul message, « Annonce trop
+// courte », et « Donner l'annonce ».
+const props = withDefaults(defineProps<{ offer: Offer; short?: boolean }>(), { short: false });
 // `changed` : le texte est enregistré, ou la lecture a abouti, et l'offre est renotée (`true`, Kevin 16.11 : la liste
 // la garde même hors de ses filtres) ; `refresh` : relire l'offre (la lecture continue).
 const emit = defineEmits<{ changed: [rescored: true]; refresh: [] }>();
@@ -35,7 +37,9 @@ const MIN_TEXT = 200;
 
 // Le serveur dit l'état ; la réponse d'une lecture demandée d'ici peut le devancer (refus).
 const refusedHere = ref(false);
-const state = computed(() => (refusedHere.value || props.offer.text_reading === "refused" ? "refused" : "reading"));
+const state = computed(() =>
+  props.short ? "short" : refusedHere.value || props.offer.text_reading === "refused" ? "refused" : "reading",
+);
 
 // La phrase de l'indicateur entre dans la région vivante après son ouverture : un lecteur d'écran l'annonce.
 const announce = ref("");
@@ -98,9 +102,15 @@ const { phone } = usePhone();
 // Le site d'où vient l'offre (« Indeed bloque la lecture. ») ; inconnu : « Ce site », et pas de lien « Ouvrir sur ».
 const sourceLink = computed(() => props.offer.links.find((l) => l.source !== "manual" && !l.url.startsWith("https://annonce-collee.invalid/")));
 const site = computed(() => (sourceLink.value ? (sourceLabel[sourceLink.value.source] ?? "Ce site") : "Ce site"));
-const blocker = computed(() => `${site.value} bloque la lecture. Trouve l’annonce complète, puis donne-la à jobA1.`);
-// Sur téléphone, le libellé est plus long (« Ouvrir l'annonce sur Indeed »), comme sur la planche OffreProvisoire.
-const openLabel = computed(() => `${phone.value ? "Ouvrir l’annonce sur" : "Ouvrir sur"} ${site.value}`);
+// Un seul message (Kevin, 14.12) : « LinkedIn bloque la lecture : jobA1 ne peut pas la noter. » Une note provisoire
+// (calculée sur l'extrait) garde l'ancienne phrase : dire « ne peut pas la noter » à côté d'une note serait faux.
+const blocker = computed(() =>
+  props.offer.score === null || props.offer.score === undefined
+    ? `${site.value} bloque la lecture : jobA1 ne peut pas la noter.`
+    : `${site.value} bloque la lecture. Trouve l’annonce complète, puis donne-la à jobA1.`,
+);
+// « Ouvrir sur LinkedIn ↗ », téléphone et ordinateur (Kevin, 14.12).
+const openLabel = computed(() => `Ouvrir sur ${site.value}`);
 const company = computed(() => props.offer.company?.trim() ?? "");
 const searchUrl = computed(() => `https://www.google.com/search?${new URLSearchParams({ q: `"${props.offer.title}" "${company.value}"` })}`);
 
@@ -326,31 +336,18 @@ export function resetRequested(): void {
       id="offer-text-title"
       data-test="refused-title"
     >
-      Annonce illisible
+      {{ state === "short" ? "Annonce trop courte" : "Annonce illisible" }}
     </h4>
-    <p data-test="refused-text">
+    <p
+      v-if="state === 'refused'"
+      data-test="refused-text"
+    >
       {{ blocker }}
     </p>
     <div
       class="offer-text-acts"
       :class="{ 'is-phone': phone }"
     >
-      <a
-        v-if="sourceLink"
-        :href="sourceLink.url"
-        target="_blank"
-        rel="noopener noreferrer"
-        :class="phone ? 'offer-text-link' : 'button-link'"
-        data-test="open-source"
-      >{{ openLabel }}<AppIcon name="external" /><span class="visually-hidden"> (nouvel onglet)</span></a>
-      <a
-        v-if="company"
-        :href="searchUrl"
-        target="_blank"
-        rel="noopener noreferrer"
-        :class="phone ? 'offer-text-link' : 'button-link'"
-        data-test="search-company"
-      >Chercher sur le site de {{ companyName(company) }}<AppIcon name="external" /><span class="visually-hidden"> (nouvel onglet)</span></a>
       <button
         v-if="phone"
         type="button"
@@ -372,6 +369,22 @@ export function resetRequested(): void {
       >
         Donner l’annonce
       </button>
+      <a
+        v-if="sourceLink && state === 'refused'"
+        :href="sourceLink.url"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="offer-text-link"
+        data-test="open-source"
+      >{{ openLabel }}<AppIcon name="external" /><span class="visually-hidden"> (nouvel onglet)</span></a>
+      <a
+        v-if="company && state === 'refused'"
+        :href="searchUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="offer-text-link"
+        data-test="search-company"
+      >Chercher sur le site de {{ companyName(company) }}<AppIcon name="external" /><span class="visually-hidden"> (nouvel onglet)</span></a>
     </div>
     <div
       v-if="!phone"
