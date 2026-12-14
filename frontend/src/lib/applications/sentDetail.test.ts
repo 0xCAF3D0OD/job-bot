@@ -52,6 +52,11 @@ describe("Le Suivi en 5 étapes", () => {
     expect(steps[3]!.state).toBe("todo");
   });
 
+  it("hors du mois suivi : l’étape ORP faite, sans date ni tiret cadratin (audit du 14.12, n° 17)", () => {
+    const steps = sentSteps(base, null, now);
+    expect(steps[2]).toEqual({ label: "Déclarée ORP", sub: "", state: "done" });
+  });
+
   it("une réponse reçue : tout est fait, la relance n’était pas utile", () => {
     const steps = sentSteps({ ...(base as object), status: "entretien" } as never, declared, now);
     expect(steps.every((s) => s.state === "done")).toBe(true);
