@@ -6,7 +6,7 @@ import { useAssistant } from "../composables/useAssistant";
 import AssistantLauncher from "./AssistantLauncher.vue";
 
 const panel = vi.hoisted(() => ({ loaded: 0 }));
-vi.mock("./AssistantPanel.vue", async () => {
+vi.mock("./assistant/AssistantPanel.vue", async () => {
   const { defineComponent, h, onMounted } = await import("vue");
   panel.loaded += 1;
   return {

@@ -2,15 +2,15 @@ import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
 
-import { useAssistant } from "../composables/useAssistant";
-import { DATA_CHANGED_EVENT } from "../composables/useDataChanged";
+import { useAssistant } from "../../composables/useAssistant";
+import { DATA_CHANGED_EVENT } from "../../composables/useDataChanged";
 import AssistantPanel from "./AssistantPanel.vue";
 
 const GET = vi.fn();
 const POST = vi.fn();
 const DELETE = vi.fn();
-vi.mock("../api/client", async (original) => ({
-  ...(await original<typeof import("../api/client")>()),
+vi.mock("../../api/client", async (original) => ({
+  ...(await original<typeof import("../../api/client")>()),
   api: { GET: (...a: unknown[]) => GET(...a), POST: (...a: unknown[]) => POST(...a), DELETE: (...a: unknown[]) => DELETE(...a) },
 }));
 // Une seule instance à la fois : le panneau d'un test précédent ne doit pas répondre au suivant.
@@ -321,6 +321,8 @@ describe("La page Assistant du téléphone (étape 11a, décisions de Kevin du 2
       if (path === "/api/assistant/status") return Promise.resolve({ data: { available: true, model: "x" } });
       if (path === "/api/today") return Promise.resolve({ data: today });
       if (path === "/api/identity") return Promise.resolve({ data: { name: "Kevin Di Nocera" } });
+      // La liste du tri du jour, fixée par le serveur : 3 offres au plus (9.12).
+      if (path === "/api/triage") return Promise.resolve({ data: { day: "2026-11-11", offers: [{ id: 1, score: 90 }, { id: 2, score: 80 }, { id: 3, score: 75 }] } });
       if (path === "/api/offers" && options?.params?.query?.view === "to_review") {
         return Promise.resolve({ data: { items: [{ id: 1, score: 90 }, { id: 2, score: 80 }, { id: 3, score: 75 }, { id: 4, score: 72 }] } });
       }

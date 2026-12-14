@@ -8512,6 +8512,27 @@
         }
       }
     },
+    "/api/triage": {
+      "get": {
+        "tags": [
+          "triage"
+        ],
+        "summary": "Get Triage Day",
+        "operationId": "getTriageDay",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TriageDay"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/insights": {
       "get": {
         "tags": [
@@ -29143,6 +29164,29 @@
           "in_progress"
         ],
         "title": "TrainingsInProgress"
+      },
+      "TriageDay": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/OfferOut"
+            },
+            "type": "array",
+            "title": "Offers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "offers"
+        ],
+        "title": "TriageDay",
+        "description": "Les offres du jour, dans l'ordre du tri. Une offre déjà triée y reste avec son statut\n(« later » gardée, « ignored » écartée) : le tri reprend à la première encore à examiner."
       },
       "Understanding": {
         "properties": {

@@ -45,7 +45,7 @@ const offer = (id: number, title: string, score: number, more: Record<string, un
 const TODAY = { month_count: 10, month_target: 10, month: "2026-10", rhythm: { research_today: true } };
 
 function mockApi(offers: unknown[], today: Record<string, unknown> = TODAY): void {
-  GET.mockImplementation((path: string) => Promise.resolve({ data: path === "/api/today" ? today : { items: offers } }));
+  GET.mockImplementation((path: string) => Promise.resolve({ data: path === "/api/today" ? today : { items: offers, offers: offers.slice(0, 3) } }));
 }
 
 async function mountTriage() {
@@ -79,7 +79,7 @@ describe("Trier les offres, téléphone (PR 45)", () => {
     mockApi([offer(1, "DevOps", 90), offer(2, "SRE", 80), offer(3, "Cloud", 75), offer(4, "Data", 70)]);
     const { wrapper } = await mountTriage();
     expect(wrapper.find("h1").text()).toBe("Trier les offres");
-    // La dose du jour : 3 offres (5 si le mois est en retard), comme Aujourd'hui. Jamais un nombre en dur.
+    // La liste du jour fixée par le serveur (3 offres au plus, 9.12), comme Aujourd'hui.
     expect(wrapper.find("[data-test=triage-count]").text()).toBe("3 offres pour toi");
     const region = wrapper.find("[data-test=triage-offer]");
     expect(region.attributes("aria-label")).toBe("Offre 1 sur 3");

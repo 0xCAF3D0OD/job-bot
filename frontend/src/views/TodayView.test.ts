@@ -12,6 +12,7 @@ vi.mock("../api/client", () => ({
     GET: (...a: unknown[]) => GET(...a),
     PUT: (...a: unknown[]) => PUT(...a),
     POST: vi.fn(),
+    PATCH: () => Promise.resolve({ response: { ok: true } }),
   },
 }));
 afterEach(() => vi.resetAllMocks());
@@ -58,7 +59,7 @@ function today(extra: Record<string, unknown> = {}) {
 const OFFER = { id: 1, title: "Ingénieur DevOps", company: "Acme SA", location: "Lausanne", score: 82, why: "Kubernetes : dans ton profil.", first_seen_at: "2026-10-14T08:00:00Z", links: [] };
 
 function mockGet(day: unknown): void {
-  GET.mockImplementation((path: string) => Promise.resolve({ data: path === "/api/today" ? day : path === "/api/identity" ? { name: "Kevin Exemple" } : { items: [OFFER] } }));
+  GET.mockImplementation((path: string) => Promise.resolve({ data: path === "/api/today" ? day : path === "/api/identity" ? { name: "Kevin Exemple" } : { items: [OFFER], offers: [OFFER] } }));
 }
 
 async function mountView() {
@@ -388,7 +389,7 @@ describe("Aujourd’hui sur ordinateur (maquette AujourdhuiOrdinateurV2 du 13 no
             ],
           },
         });
-      return Promise.resolve({ data: { items: [{ ...OFFER, score: 90 }] } });
+      return Promise.resolve({ data: { items: [{ ...OFFER, score: 90 }], offers: [{ ...OFFER, score: 90 }] } });
     });
     const wrapper = await mountView();
     const section = wrapper.find("[data-test=today-tasks]");
@@ -487,14 +488,38 @@ describe("Aujourd’hui sur ordinateur (maquette AujourdhuiOrdinateurV2 du 13 no
     expect(wrapper.find("h1").text().replace(/\s+/g, " ")).toBe("2 candidatures à envoyer");
   });
 
-  it("des offres non vues sans note : « Trier » reste, et mène aux nouvelles", async () => {
+  it("« Trier » compte les offres du jour pas encore triées (Kevin, 13.12) ; la liste finie, la ligne disparaît", async () => {
     onFirstOfOctober();
-    mockLines({ to_review: 4 });
+    // 277 offres non vues en tout : elles restent dans Candidatures › Offres, pas dans le tri du jour.
+    const offers = [{ ...OFFER, id: 1, status: "later" }, { ...OFFER, id: 2, status: "to_review" }, { ...OFFER, id: 3, status: "to_review" }];
+    GET.mockImplementation((path: string) =>
+      Promise.resolve({ data: path === "/api/today" ? today({ to_follow_up: 0, follow_ups: [], orp_due_month: null, orp_due_date: null, rhythm: rhythm(), to_review: 277 }) : path === "/api/triage" ? { day: "2026-10-01", offers } : { items: [] } }),
+    );
     const wrapper = await mountView();
     const triage = wrapper.find("[data-test=triage]");
-    expect(triage.find("strong").text()).toBe("Trier 4 offres");
-    expect(triage.attributes("href")).toBe("/candidatures/offres?statut=to_review");
-    expect(wrapper.find("[data-test=today-sub]").text()).toBe("C’est ton rythme pour rester dans l’objectif ORP. 4 offres sont à trier.");
+    expect(triage.find("strong").text()).toBe("Trier 2 offres");
+    expect(triage.attributes("href")).toBe("/aujourdhui/tri");
+    expect(wrapper.find("[data-test=today-sub]").text()).toBe("C’est ton rythme pour rester dans l’objectif ORP. 2 offres sont à trier.");
+    // L'éventail reprend à la 2e offre de la liste : « 2 sur 3 ».
+    expect(wrapper.find("[data-test=triage-mini-count]").text()).toBe("2 sur 3");
+    // Les deux dernières triées : plus de ligne « Trier », l'éventail dit « Tri terminé · À demain ».
+    await wrapper.find("[data-test=triage-mini-keep]").trigger("click");
+    await wrapper.find("[data-test=triage-mini-dismiss]").trigger("click");
+    await flushPromises();
+    expect(wrapper.find("[data-test=triage]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=today-sub]").text()).toBe("C’est ton rythme pour rester dans l’objectif ORP.");
+    expect(wrapper.find("[data-test=triage-mini-done]").exists()).toBe(true);
+  });
+
+  it("liste du jour déjà finie au chargement (rechargement, ou fini sur le téléphone) : ni « Trier » ni éventail", async () => {
+    onFirstOfOctober();
+    const offers = [{ ...OFFER, id: 1, status: "later" }, { ...OFFER, id: 2, status: "ignored" }];
+    GET.mockImplementation((path: string) =>
+      Promise.resolve({ data: path === "/api/today" ? today({ to_follow_up: 0, follow_ups: [], orp_due_month: null, orp_due_date: null, rhythm: rhythm(), to_review: 277 }) : path === "/api/triage" ? { day: "2026-10-01", offers } : { items: [] } }),
+    );
+    const wrapper = await mountView();
+    expect(wrapper.find("[data-test=triage]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=triage-mini]").exists()).toBe(false);
   });
 
   it("la bande ORP de la colonne de droite : le mois, la semaine, et « Voir le suivi »", async () => {

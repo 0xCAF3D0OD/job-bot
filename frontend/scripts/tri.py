@@ -10,10 +10,9 @@ pour écartée), dans l'ordre.
 Le week-end, la démo est en « Jour de repos » et le tri ne s'affiche pas : la réponse de /api/today est reprise
 avec « research_today » à vrai, pour que l'audit donne le même résultat tous les jours de la semaine.
 
-La dose dépend aussi du rythme ORP : la démo a six candidatures sur dix ce mois, ce qui est « dans les temps » au
-début du mois et « en retard » vers la fin (dès le 15e jour ouvrable environ), et la dose passe alors de 3 à 5 offres
-(useDailyDose, DOSE_CATCH_UP). La même réponse est donc reprise avec l'objectif du mois atteint, pour que l'audit
-trie toujours la dose normale de 3, quel que soit le jour du mois.
+Le tri du jour compte 3 offres au plus, fixées par le serveur (/api/triage, 9.12), même quand le mois ORP est en
+retard. La réponse de /api/today reste reprise avec l'objectif du mois atteint, pour que l'accroche d'Aujourd'hui soit
+la même quel que soit le jour du mois.
 
     make audit-tri DEMO_URL=http://localhost:5200
 """
