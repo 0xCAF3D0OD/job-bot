@@ -69,7 +69,7 @@ function mountView(serve = true) {
         RouterLink: { props: ["to"], template: "<a :data-to=\"JSON.stringify(to)\"><slot /></a>" },
         OrpSheet: true,
         OrpFiche: { props: ["applicationId", "month"], template: "<div data-test=\"fiche\">{{ applicationId }} {{ month }}</div>" },
-        SidePanel: { props: ["open", "title"], template: "<div v-if=\"open\">{{ title }}<slot /></div>" },
+        SidePanel: { props: ["open", "title", "panelClass"], template: "<div v-if=\"open\" :class=\"panelClass\">{{ title }}<slot /></div>" },
       },
     },
   });
@@ -95,7 +95,7 @@ describe("Bilan › ORP sur ordinateur (maquette du 9 novembre)", () => {
     await flushPromises();
     const declare = wrapper.find("[data-test=orp-to-declare]");
     expect(declare.find("h2").text()).toBe("À déclarer à l’ORP · 4");
-    expect(declare.find(".bilan-section-sub").text()).toBe("Envoyées en octobre, pas encore sur ta feuille de recherches.");
+    expect(declare.find(".bilan-section-sub").exists()).toBe(false);
     const cards = declare.findAll("button.bilan-card");
     expect(cards).toHaveLength(3);
     expect(cards[0]!.find(".bilan-card-what").text()).toBe("CERNDevOps Engineer · formulaire en ligne · 7 oct.");
@@ -109,7 +109,7 @@ describe("Bilan › ORP sur ordinateur (maquette du 9 novembre)", () => {
     await more.trigger("click");
     expect(declare.findAll("button.bilan-card")).toHaveLength(4);
     await cards[2]!.trigger("click");
-    const panel = wrapper.find("[data-test=orp-fiche-panel]");
+    const panel = wrapper.find(".orp-fiche-panel");
     expect(panel.text()).toContain("Pour l’ORP");
     expect(panel.find("[data-test=fiche]").text()).toBe("3 2026-10");
   });
@@ -120,9 +120,8 @@ describe("Bilan › ORP sur ordinateur (maquette du 9 novembre)", () => {
     const searches = wrapper.find("[data-test=orp-searches]");
     expect(searches.find("h2").text()).toBe("Recherches de novembre");
     expect(searches.find(".bilan-section-head span").text()).toBe("4 ce mois");
-    expect(searches.find("[data-test=orp-proof-note]").text()).toBe(
-      "Déjà déclarées. Garde un justificatif pour chacune.",
-    );
+    // Rapport d'audit du 14.12, n° 32 : plus de phrase d'explication sous le titre de section.
+    expect(searches.find("[data-test=orp-proof-note]").exists()).toBe(false);
     const states = searches.findAll(".bilan-card-state").map((s) => s.text());
     expect(states).toEqual(["Justificatif à joindre", "Justificatif joint"]);
     expect(searches.find("[data-test=orp-all]").text()).toBe("Voir tout le mois et les justificatifs");

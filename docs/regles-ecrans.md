@@ -10,6 +10,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 - En-tête du téléphone : sur l'Accueil le logo et la cloche ; sur une page d'onglet le logo et le titre à 30 px (`--title-tab`) ; sur une sous-page le retour et le titre. Ni loupe ni menu du compte (2.11).
 - Couleurs : traduction des planches par les jetons de docs/mobile/tokens.css, dont `--line-strong`, `--field-border`, `--text-disabled` et les ombres `--shadow-*` (8.11). Le texte #8C8478 des planches ne sert jamais pour du texte : gris secondaire (13.11).
+- Connexion, Mot de passe oublié, Inscription : aucune phrase sous le titre ; « Se connecter » une seule fois par page (dans l'en-tête sur Inscription) ; liens de l'en-tête à 44 px de haut sur téléphone (14.12).
 - Bouton principal plein : bleu (`--primary`, texte `--on-primary`), jamais noir, aussi dans la remise ORP en pile et les premiers pas ; sur le fond bleu de l'accueil des premiers pas, plein inversé (fond clair, texte bleu) (14.12).
 - Orange d'action : #B4631F (sombre #F2B98E) ; « À creuser » en orange de note, jamais pour décorer (2.11, 18.11).
 - Grille de 4 : une valeur de planche hors de la grille (par exemple 14 px) s'arrondit sur la grille (16 px) et se signale comme écart dans la PR ; aucune exemption dans l'audit de grille (10.11).
@@ -41,8 +42,10 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Changement d'onglet : la page déjà affichée reste visible jusqu'à l'arrivée de la suivante, jamais de page vide (30.11).
 - Pied de page (ordinateur seulement, docs/regles-ui-ergonomie.md §8) : collé en bas par le gabarit commun (`min-height: 100dvh`) (15.11, 2.12).
 - Barre du bas d'action du téléphone (`BottomBar`, bottom-bar.css) : la même partout, une ligne, padding 12 px 16 px plus la zone de sécurité ; icône Assistant au trait, disque actif à l'encre (17.11, 19.11, 30.11).
+- Barre d'onglets du téléphone : le creux autour du rond actif laisse voir ce qui passe derrière (bloc de l'Accueil, carte), sans fond ni trait gris le long du creux (14.12).
 - Filtres : toute fermeture de la feuille applique (la croix aussi) ; « Afficher N offres » donne le nombre ; un choix ne s'annule pas par le retour du navigateur ; les filtres des Offres restent jusqu'à la fermeture de l'onglet ; pastilles des filtres sur ordinateur à 36 px ; nombre sous un choix 12 px, 500, #596070 ; plus de phrase d'aide sous la note ni le type de note (16.11, 17.11, 18.11, 3.12).
 - Messages : règle des messages du 1.12 (format, place et ton des messages d'erreur et de confirmation), appliquée par l'audit de libellés ; toast noir 5 s partout, 8 s pour une erreur (1.12, 9.12).
+- Connexion perdue : la fenêtre « jobA1 se met à jour » ne s'ouvre que si l'API ou Caddy répond « en maintenance », ou si /api/maintenance l'annonce ; un serveur qui ne répond pas, ou un 502/504 sans maintenance, laisse la page montrer son erreur (« Pas de connexion ») (14.12).
 
 ## 2. Accueil (téléphone) et Aujourd'hui (ordinateur)
 
@@ -117,6 +120,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Faire le point : page entière sur téléphone (`/entretien/<candidature>/faire-le-point`), panneau droit de Rendez-vous sur ordinateur ; « Voir le retour » ouvre le même panneau (18.11, 19.11).
 - Ajouter un entretien : panneau droit sur ordinateur, feuille îlot sur téléphone ; deux entretiens restent séparés (19.11).
 - « J'ai contacté quelqu'un » : Rôle et Comment en pastilles (18.11).
+- Rendez-vous, téléphone : titres de rubrique alignés sur le bord des cartes ; dans la carte du dernier rendez-vous ORP, « Objectif », « Mesure », « Prochain » et « Modifier » partent de la colonne du titre, et la marge sous « Modifier » est celle de la carte ; « Ajouter » de « Aucun rendez-vous à venir » à contour ; plus de phrase sur les entretiens d'embauche sous cette carte (14.12).
 
 ## 7. Trier
 
@@ -147,6 +151,8 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 - Bilan ordinateur : planches du paquet du 16.11 (menus ouverts, mois déplié, fiche sombre) ; tâches à cocher et bandeau pêche des justificatifs, « Exporter le PDF » plein (16.11, 17.11).
 - Bilan › ORP téléphone : carte « Mois ORP · novembre · 7 sur 10 » qui déplie le mois ; cartes de recherche sur deux lignes (16.11).
+- « À déclarer à l'ORP · N » : les trois premières, puis « Voir l'autre » ou « Voir les N autres » qui montre la suite sur place, sur téléphone comme sur ordinateur ; aucune phrase sous un titre de section du Bilan (14.12, remplace « pas de Afficher l'autre » du 16.11).
+- Sans réseau, le Bilan dit « Pas de connexion » (NetworkError) sur les deux appareils ; « Bilan indisponible » reste pour une autre erreur (14.12).
 - Bilan › ORP reprend les fonctions de l'ancien « Suivi ORP » (redirigé) ; « Exporter » et « + Ajouter une recherche » sous la carte du mois ; mois ancien : encart orange « Pas encore remis à l'ORP » avec « Déjà remis » (1.12, 2.12).
 - « + Ajouter une recherche » sur téléphone : formulaire de candidature (Entreprise, Poste, « Envoyée le »), retour au Bilan ; « Exporter le formulaire (PDF) » porté par « Exporter » (2.12).
 - Remise ORP en pile : « Remettre octobre », trois étapes (exporter, envoyer, confirmer la date), écran poussé sur téléphone, volet de 440 px sur ordinateur ; seule l'étape 3 enregistre (2.12).
@@ -155,6 +161,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Formations : « Mes formations » d'abord, catalogue derrière « Voir le catalogue » ; plus de « Module terminé » ; « Noter l'avancement » sur toutes les formations en cours ; catalogue vide pour « Mon domaine » : titre « Rien dans le catalogue pour {domaine} » ; formations en soins avec diplômes acceptés et liens vérifiés (15.11, 16.11).
 - « Ton nom sur la feuille » : page à part, nom, conseiller ORP, office, enregistrés dans le compte (18.11).
 - Fiche « Pour l'ORP » : casse normale sur les deux formats, titres de section compris ; au téléphone, planche OrpFiche du 18.11 (§72) : consigne en pastille, valeurs dans une carte, boutons copier au contour bleu (9.12, 10.12).
+- Résultats sur téléphone : « Le mois en bref » puis « Ce qui bloque » comme la planche BilanResultats (mêmes données que l'ordinateur), puis les blocs de l'app ; aucune phrase hors carte, la période est dite dans « Réponses en 3 mois » (14.12).
 
 ## 10. Profil et premiers pas
 
@@ -163,6 +170,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Premiers pas ordinateur, lecture du CV : la barre seule dans la carte du fichier, sans les étapes de ChargementCV (restées sur le téléphone) ; après 30 s, « Ça prend un peu plus de temps. » devant « Tu peux continuer, on termine en fond. » (planche OnboardingOrdinateurLecture du 2.12, remplace sur ce point la décision du 17.11, 9.12).
 - Premiers pas ordinateur, « Complétons ton profil » : pas de sous-titre sous le titre ; CV pas lu : « jobA1 n'a pas pu lire ton CV » en tête de l'encart orange du fichier, au-dessus du formulaire ; « (facultatif) » dans le libellé de chaque champ sauf « Prénom et nom » ; l'encart « À quoi ça sert » reste, sans personnage (écran de formulaire) (Kevin, 11.12).
 - Premiers pas ordinateur : indicateur d'étapes en points reliés (OnboardingSteps.vue), étapes à venir en point gris 12 px #DCD8CE (sombre #4A443C) et trait pointillé (2.12).
+- Mon profil, téléphone : une sous-page, la barre « ← Mon profil » seule, sans l'en-tête de l'app au logo (planche ProfilTel, 14.12).
 - Taux : un seul choix parmi « Tous, Dès 50 %… 100 % » ; CV pas lu : pastille orange « Ton CV n'a pas pu être lu » (17.11).
 - L'ORP n'est jamais choisi d'avance (1.12).
 - Recherche préparée : le 1er poste tel qu'écrit, recalculée tant qu'aucune alerte n'existe (1.12).
@@ -199,6 +207,8 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Administration : page `/administration` à 4 onglets (Comptes, Invitations, Suivi, Plateforme), tout calculé dans le navigateur ; Plateforme : « Responsable du traitement » (obligatoire) et « Contact affiché » (repli sur le responsable), modifiés dans la ligne (champ de 440 px) ; vide « Non renseigné » ; ligne « Onglets désynchronisés » ; Suivi garde les vrais noms des étapes de l'app, la planche a tort (2.12, 9.12).
 - Tes droits : page dans Compte › Mon parcours et le menu ordinateur, export PDF, « Une question » vers l'Assistant (19.11, 1.12).
 - Langues de la plateforme : fonction maison `t()`, catalogues par page, français = texte du code, une langue reste « Bientôt » tant qu'elle n'est pas relue ; langue de l'interface et langue des documents séparées (17.11).
+- État du service : sans jargon pour un compte (« Elle ne note pas les offres sur cette plateforme. », « une partie du service ne répond pas pour l'instant ») ; le renvoi au README reste pour l'exploitant (14.12).
+- Liens texte des pages sans connexion (À propos, Protection des données) : zone de clic de 44 px sur téléphone ; « Annuler » de Relier ce navigateur : 44 px aussi sur ordinateur (14.12).
 - La plateforme (page publique) : les maquettes de l'app dessinées sur la page gardent les couleurs pleines des jetons (pas d'opacité qui baisse le contraste sous 4,5:1) et aucun texte sous 12 px (14.12).
 
 ## 13. Notifications et Assistant
