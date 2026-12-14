@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import TroupeScene from "../components/TroupeScene.vue";
 import { useAssistant } from "../composables/useAssistant";
 import { useAuth } from "../composables/useAuth";
 
@@ -16,22 +15,16 @@ const { available } = useAssistant();
     class="band assistant-demo"
     data-test="assistant-demo"
   >
-    <!-- La mise en page des états à personnages (CharacterState), sans le composant : il resterait sinon dans un
-         morceau partagé avec Candidatures. -->
-    <div class="face-state character-state">
-      <TroupeScene
-        scene="groupe"
-        class="character-state-scene"
-      />
-      <h1 class="face-state-title character-state-title">
-        L’assistant n’est pas disponible dans la démo.
-      </h1>
-    </div>
+    <!-- Le texte seul, dicté par Kevin (14.12) : sans planche, pas de personnage (docs/141 : les 4 personnages du logo
+         restent aux écrans de leur liste). -->
+    <h1 class="assistant-demo-title">
+      L’assistant n’est pas disponible dans la démo.
+    </h1>
   </section>
 </template>
 
 <style scoped>
-/* Les valeurs de CharacterState (maquette AucuneOffre, 390 px) : titre à 22 px en gras, 8 px sous la scène. */
-.character-state-scene { margin-inline: auto; }
-.character-state-title { margin-top: var(--space-2); font-size: var(--font-section); font-weight: var(--weight-bold); }
+/* Titre de section à 22 px en gras, centré dans la page (valeurs de CharacterState, sans sa scène). */
+.assistant-demo { display: grid; place-items: center; min-height: 50vh; padding-inline: var(--space-5); text-align: center; }
+.assistant-demo-title { margin: 0; font-size: var(--font-section); font-weight: var(--weight-bold); }
 </style>
