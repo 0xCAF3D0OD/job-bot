@@ -47,7 +47,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 - Accueil téléphone d'après AccueilV2 : titre écrit à la main, ordre À faire → ORP → Top du jour → offres à trier, barre « Mois ORP », feuille « Top du jour » ; scène des 4 personnages à la place du rond orange (17.11, 18.11).
 - Une tâche bloquante ou en retard a un rond orange #B4631F sans numéro (18.11).
-- Lignes « À faire » : « Envoyer N candidatures · Lettres et CV déjà prêts » seulement si N ont lettre et CV prêts ; « Préparer M candidatures » pour le reste du rythme ; « Trier N offres · Pas encore vues » compte toutes les non vues ; le titre utilise les mêmes nombres ; sur ordinateur, le bloc « N offres à trier » disparaît à 0 et la numérotation se suit (3.12).
+- Lignes « À faire » : « Envoyer N candidatures · Lettres et CV déjà prêts » seulement si N ont lettre et CV prêts ; « Préparer M candidatures » pour le reste du rythme ; « Trier N offres · Pas encore vues » compte les offres pas encore triées de la liste du jour (§7) et disparaît quand elle est finie ; le titre utilise les mêmes nombres ; sur ordinateur, le bloc « N offres à trier » disparaît à 0 et la numérotation se suit (3.12, 9.12).
 - Barre ORP : « 10 candidatures d'ici le 5 … » à 0, « Encore N d'ici … » ensuite, état « Objectif atteint » à 0 restante, texte commun `orpLeftLine` (1.12, 8.12).
 - Titre d'un jour de rythme sur ordinateur : une ligne manuscrite sans point final (« 1 candidature à envoyer ») (18.11).
 - Jour de repos : ne bloque jamais une action, change seulement le ton et coupe rappels et notifications, sauf les rappels d'échéance obligatoires (`orp_due`, `orp_meeting`), jamais coupés : ils partent si l'échéance tombe avant le prochain jour normal, sinon ils sont décalés (15.11).
@@ -85,6 +85,9 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Les quatre écrans Offre, OffreNonNotee, OffreExpiree, OffreAdresseTrouvee refaits d'après la planche Offre (18.11).
 - OffreNonNotee : anneau pointillé, « Pas encore notée », « Noter maintenant › » en ligne lien, pastille « Environ 10 secondes · compte dans ta formule » dessous (18.11).
 - « Voir la compatibilité » en bleu partout, offre provisoire comprise (16.11).
+- Offre provisoire, téléphone (planche OffreProvisoire du 1.12) : ni grille Taux · Contrat · Télétravail ni date sur la ligne de l'entreprise, la seule pastille « Reçue le … » ; sous « Le poste », « Extrait de l'alerte » en 15/700 foncé ; la ligne « ! » de ce qui manque reste dans la carte de la note, et alors la pastille « Provisoire » est retirée (une information une fois), le carré de la note garde son nom « …, provisoire » (9.12, 13.12).
+- Logo d'entreprise de la fiche : sans cadre ni fond (4.12).
+- « Modifier l'adresse » : la ligne de la carte « L'entreprise » et la dernière entrée du menu ⋯ de la fiche, téléphone et ordinateur ; plus dans le titre « L'entreprise » (13.12).
 - Un seul lien vers l'annonce : « Voir l'annonce complète » déplie sur place (« Masquer l'annonce ») ; ⋯ › « Ouvrir l'annonce sur le site » ↗ ; exception : OffreProvisoire Indeed garde « Voir l'annonce sur Indeed » (19.11).
 - « Refaire la note » : roue d'attente pendant le traitement ; accepte un PDF, PNG ou JPG, un seul, compté dans la formule (16.11, 17.11).
 - Titres d'offres lisibles, sans capitales criées (17.11).
@@ -114,6 +117,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 ## 7. Trier
 
+- Tri du jour : 3 offres au plus, même en retard ORP, les mieux notées encore à examiner, fixées par le serveur à la première ouverture du jour (minuit à minuit, heure de Zurich, `GET /api/triage`) ; la même liste sur téléphone et ordinateur, offres « Top du jour » comprises ; une offre retirée ou expirée sort sans être remplacée ; une offre triée reste dans la liste et le tri reprend à la suivante ; les autres offres non vues restent dans Candidatures › Offres et le badge (9.12).
 - Ordinateur : l'éventail remplace le livre ; chaque carte est un bouton (`aria-pressed`), focus 2 px décalé de 3 px (15.11).
 - Téléphone : planche TrierOffresV2 : intercalaires 1, 2, 3, rond central de la barre en pilule à glisser, « Écarter » et « Garder » restent, « Annuler » reste ; ni « 1 sur 3 » au-dessus ni « Lire toute l'annonce » (3.12, 8.12).
 
@@ -149,6 +153,8 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 - Premiers pas téléphone : en-tête et barre du bas des planches du 1.12, logo juste après la flèche de retour, marges de la barre comme la planche (1.12).
 - Premiers pas téléphone, question des postes : sans poste proposé (CV illisible ou pas de CV), « Écris-en un ou plusieurs. » et le champ « Ex. DevOps, Développeur web » déjà ouvert ; dès qu'il y a un poste, « 3 postes au plus. » et les pastilles ; l'écran « Complétons ton profil » reste avant les questions (planche PremiersPas1PostesSansCV du 2.12, 9.12).
+- Premiers pas ordinateur, lecture du CV : la barre seule dans la carte du fichier, sans les étapes de ChargementCV (restées sur le téléphone) ; après 30 s, « Ça prend un peu plus de temps. » devant « Tu peux continuer, on termine en fond. » (planche OnboardingOrdinateurLecture du 2.12, remplace sur ce point la décision du 17.11, 9.12).
+- Premiers pas ordinateur, « Complétons ton profil » : pas de sous-titre sous le titre ; CV pas lu : « jobA1 n'a pas pu lire ton CV » en tête de l'encart orange du fichier, au-dessus du formulaire ; « (facultatif) » dans le libellé de chaque champ sauf « Prénom et nom » ; l'encart « À quoi ça sert » reste, sans personnage (écran de formulaire) (Kevin, 11.12).
 - Premiers pas ordinateur : indicateur d'étapes en points reliés (OnboardingSteps.vue), étapes à venir en point gris 12 px #DCD8CE (sombre #4A443C) et trait pointillé (2.12).
 - Taux : un seul choix parmi « Tous, Dès 50 %… 100 % » ; CV pas lu : pastille orange « Ton CV n'a pas pu être lu » (17.11).
 - L'ORP n'est jamais choisi d'avance (1.12).

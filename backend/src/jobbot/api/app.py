@@ -54,6 +54,7 @@ from jobbot.api.routes import (
     status,
     today,
     trainings,
+    triage,
     welcome,
 )
 from jobbot.auth.middleware import AuthMiddleware
@@ -165,6 +166,7 @@ def create_app(settings: Settings, runtime: Runtime | None = None) -> FastAPI:
     app.include_router(certificates.router)
     app.include_router(rhythm.router)
     app.include_router(today.router)
+    app.include_router(triage.router)
     app.include_router(insights.router)
     app.include_router(registry.router)
     app.include_router(sites.router)

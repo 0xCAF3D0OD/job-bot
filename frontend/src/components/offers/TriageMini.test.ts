@@ -1,13 +1,14 @@
 // L'éventail en petit d'Aujourd'hui sur ordinateur (§20 du 15 novembre) : on trie sur place.
 import { flushPromises, mount, RouterLinkStub } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { reactive } from "vue";
 
-import type { Offer } from "../api/client";
-import { useUndo } from "../composables/useUndo";
+import type { Offer } from "../../api/client";
+import { useUndo } from "../../composables/useUndo";
 import TriageMini from "./TriageMini.vue";
 
 const PATCH = vi.fn();
-vi.mock("../api/client", () => ({ api: { PATCH: (...a: unknown[]) => PATCH(...a) } }));
+vi.mock("../../api/client", () => ({ api: { PATCH: (...a: unknown[]) => PATCH(...a) } }));
 
 const offer = (id: number, title: string, score: number): Offer =>
   ({ id, title, company: "Acme SA", location: "Lausanne", score, description: "Vous exploitez nos clusters Kubernetes au quotidien.", snippet: null, passages: ["clusters Kubernetes"], has_logo: false, strengths: [{ text: "Kubernetes · Terraform" }], gaps: [{ text: "Anglais ? à vérifier" }] }) as unknown as Offer;
@@ -81,5 +82,25 @@ describe("L’éventail en petit d’Aujourd’hui (§20)", () => {
     expect(view.emitted("resumed")).toHaveLength(1);
     expect(view.find("[data-test=fan-card] b").text()).toBe("DevOps");
     expect(PATCH).not.toHaveBeenCalled();
+  });
+
+  it("la liste du jour reprend où elle en est : une offre déjà triée (rechargement, ou sur le téléphone) n'est plus proposée", () => {
+    const sorted = { ...offer(1, "DevOps", 90), status: "later" } as Offer;
+    const view = mount(TriageMini, { props: { offers: [sorted, offer(2, "SRE", 80), offer(3, "Cloud", 75)] }, global: { stubs: { RouterLink: RouterLinkStub } } });
+    expect(view.find("h2").text()).toBe("3 offres à trier");
+    expect(view.find("[data-test=triage-mini-count]").text()).toBe("2 sur 3");
+    expect(view.findAll("[data-test=fan-card]").map((c) => c.find("b").text())).toEqual(["SRE", "Cloud"]);
+    view.unmount();
+  });
+
+  it("un éventail recréé (fenêtre réduite puis agrandie) garde les choix déjà faits, sans proposer d'autres offres", async () => {
+    const offers = reactive([offer(1, "DevOps", 90), offer(2, "SRE", 80)]) as Offer[];
+    const first = mount(TriageMini, { props: { offers }, global: { stubs: { RouterLink: RouterLinkStub } } });
+    await first.find("[data-test=triage-mini-keep]").trigger("click");
+    first.unmount();
+    const again = mount(TriageMini, { props: { offers }, global: { stubs: { RouterLink: RouterLinkStub } } });
+    expect(again.find("[data-test=triage-mini-count]").text()).toBe("2 sur 2");
+    expect(again.find("[data-test=fan-card] b").text()).toBe("SRE");
+    again.unmount();
   });
 });

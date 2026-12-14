@@ -17,6 +17,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field, ValidationError
 
+from jobbot.llm import letter_rules
 from jobbot.llm.letter import Language
 from jobbot.llm.scoring import InvalidScore, ProfileChunkData
 
@@ -388,7 +389,9 @@ def request_params(
 
 
 def parse_output(text: str, chunks: list[ProfileChunkData]) -> dict[str, dict[str, str]]:
-    """{id: {hash, title, content}} pour les blocs demandés ; un bloc oublié ou vide n'y est pas."""
+    """{id: {hash, title, content}} pour les blocs demandés ; un bloc oublié ou vide n'y est pas,
+    ni un bloc dont la traduction change un chiffre (« 1-3 min » devenu « 1-5 minutes ») : il
+    reste alors dans sa langue, jamais faux (lettre Auterion, 11.12.2026)."""
     try:
         output = _Output.model_validate(json.loads(text))
     except (json.JSONDecodeError, ValidationError) as exc:
@@ -401,5 +404,8 @@ def parse_output(text: str, chunks: list[ProfileChunkData]) -> dict[str, dict[st
             "content": b.content.strip(),
         }
         for b in output.blocks
-        if b.id in asked and b.title.strip() and b.content.strip()
+        if b.id in asked
+        and b.title.strip()
+        and b.content.strip()
+        and not letter_rules.metric_problems(b.content, [asked[b.id].content])
     }

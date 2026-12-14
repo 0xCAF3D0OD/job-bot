@@ -22,7 +22,7 @@ import { HOME_SCENE } from "../lib/illustrations/troupe";
 import { usePhone } from "../composables/usePhone";
 import { useCollect } from "../composables/useCollect";
 import { useCvReading } from "../composables/useCvReading";
-import { DOSE_CATCH_UP, isTriagePending, markTriageDone, pickDose, triageDoneToday, unmarkTriageDone } from "../composables/useDailyDose";
+import { isTriagePending, isUnsorted, loadTriageDay } from "../composables/useDailyDose";
 import { dateInList, dateInSentence, inDays, timeOfDay } from "../lib/dates/dates";
 import { SCORE_VERY_CLOSE, dailyPace, daysBefore, localDate, ofMonth, plural } from "../lib/format/format";
 import type { IconName } from "../icons";
@@ -47,7 +47,7 @@ import { usePageReady } from "../composables/usePageTransition";
 // L'Accueil du téléphone et l'éventail en petit de l'ordinateur sont chargés à part : chaque appareil ne reçoit que sa
 // moitié (budget de poids du premier affichage). Le chargement part tout de suite, en même temps que les données.
 const loadHomePhone = () => import("../components/HomePhone.vue");
-const loadTriageMini = () => import("../components/TriageMini.vue");
+const loadTriageMini = () => import("../components/offers/TriageMini.vue");
 const HomePhone = defineAsyncComponent(loadHomePhone);
 const TriageMini = defineAsyncComponent(loadTriageMini);
 // « Première candidature notée » ne s'affiche qu'une fois : chargée à part, elle ne pèse pas sur l'Accueil.
@@ -59,11 +59,11 @@ void (phone.value ? loadHomePhone() : loadTriageMini());
 // Le prénom de « Bonjour Kevin. » : le premier mot du nom des Coordonnées.
 const firstName = ref<string | null>(null);
 usePageReady("today", () => !!today.value);
+// Les meilleures offres encore à examiner : la feuille « Top du jour » (§40) et « Choisir pour moi ».
+const BEST = 5;
 const best = ref<Offer[]>([]);
 // Les offres en cours (gardées, en préparation) : la feuille « Top du jour » du téléphone les compte aussi (§40).
 const inProgress = ref<Offer[]>([]);
-// Le tri du jour fini sur cet appareil (l'écran de tri et l'éventail en petit le notent à la fin de la pile).
-const triageDone = ref(false);
 // L'éventail en petit reste ouvert jusqu'au prochain chargement de la page, même le tri fini : « Annuler » y remet l'offre.
 const miniOpen = ref(false);
 // Un jour de repos (docs/86) : tout est facultatif, la liste devient « Si tu veux avancer ».
@@ -88,8 +88,9 @@ function untilDay(day: string): string {
   return dateInSentence(`${day}T12:00:00`).replace(/^le /, "");
 }
 
-// La dose du jour (docs/86) : 3 offres ; 5 quand le mois ORP est à rattraper (docs/124 §D).
-const dose = computed(() => pickDose(today.value, best.value));
+// Le tri du jour (docs/regles-ecrans.md §7) : 3 offres au plus, fixées par le serveur pour la journée, les mêmes sur
+// téléphone et ordinateur ; les offres triées y restent avec leur statut (en tête), le tri reprend à la suivante.
+const dose = ref<Offer[]>([]);
 // Les premiers pas (docs/128) : tant qu'il en manque, la carte remplace la phrase et le tri ; le mois
 // ORP reste, le reste attend.
 const starting = computed(() => {
@@ -99,7 +100,10 @@ const starting = computed(() => {
 // Le tri à faire : une tâche « Trier » sur ordinateur, les offres de la dose sur téléphone. Un jour de repos aussi
 // (planches AujourdhuiOrdinateurV2 et AccueilV2, état « repos », 14 novembre) : « Offres à trier » comme en semaine.
 // Même règle que la page « Trier les offres » (useDailyDose) : le compteur d'ici et la pile de Trier ne divergent pas.
-const triagePending = computed(() => isTriagePending(today.value, dose.value, triageDone.value));
+const triagePending = computed(() => isTriagePending(today.value, dose.value));
+// Les offres du jour pas encore triées. Un choix dans l'éventail est noté tout de suite sur l'offre (useTriage) : la
+// ligne « Trier » se met à jour sans attendre.
+const left = computed(() => dose.value.filter(isUnsorted));
 // Les lignes « Envoyer », « Préparer » et « Trier » d'« À faire », et le titre qui les annonce (Kevin, 3.12.2026,
 // docs/decisions/2026-12-03-1245-accueil-lignes.md, paquet accueil-preparer du 2.12) : une ligne n'apparaît que si elle
 // mène à quelque chose de faisable, et le titre dit les mêmes nombres.
@@ -113,14 +117,10 @@ const toPrepare = computed(() => {
 });
 // Le nombre du titre : « Envoyer » et « Préparer » ensemble, au moins le rythme du jour.
 const sendCount = computed(() => readyToSend.value + toPrepare.value);
-// « Trier N offres · Pas encore vues » : la ligne est là dès qu'une offre n'a pas été vue, même pas encore notée ; ni
-// le tri du jour fini ni « Top du jour » ne la retirent. Le nombre est celui de l'écran où elle mène : la pile du jour
-// s'il en reste une (les mêmes offres que « Trier les offres », bug du 15.11), sinon toutes les offres non vues, dans
-// Candidatures › Offres › Nouvelles. En pause, rien n'est proposé.
-const unseen = computed(() => {
-  if (rhythmPaused.value) return 0;
-  return triagePending.value ? dose.value.length : today.value?.to_review ?? 0;
-});
+// « Trier N offres · Pas encore vues » (Kevin, 13.12) : les offres de la liste du jour pas encore triées, le même
+// nombre que « Trier les offres » ; la ligne disparaît quand la liste est finie. Les autres offres non vues restent
+// dans Candidatures › Offres et dans le badge de l'onglet. En pause, rien n'est proposé.
+const unseen = computed(() => (rhythmPaused.value ? 0 : left.value.length));
 // « Relire ton CV » (maquette du 10 novembre, PR 22) : en tête de « À faire » tant qu'un CV lisible n'a jamais été lu ;
 // la ligne part dès que la lecture a trouvé quelque chose (état « lu »).
 const reading = useCvReading();
@@ -292,16 +292,15 @@ const deskTasks = computed<{ todo: DeskTask[]; later: DeskTask[] }>(() => {
     });
   }
   if (unseen.value) {
-    const near = dose.value.filter((o) => (o.score ?? 0) >= SCORE_VERY_CLOSE).length;
+    const near = left.value.filter((o) => (o.score ?? 0) >= SCORE_VERY_CLOSE).length;
     todo.push({
       key: "triage",
       test: "triage",
       icon: "filter",
       title: `Trier ${plural(unseen.value, "offre", "offres")}`,
-      detail: near && triagePending.value ? `Dont ${near} très ${near === 1 ? "proche" : "proches"} de ton profil` : "La meilleure d’abord",
+      detail: near ? `Dont ${near} très ${near === 1 ? "proche" : "proches"} de ton profil` : "La meilleure d’abord",
       action: "Trier",
-      // La pile du jour s'il en reste une ; sinon (tri du jour fini, offres pas encore notées) la liste des nouvelles.
-      to: triagePending.value ? { name: "triage" } : { path: "/candidatures/offres", query: { statut: "to_review" } },
+      to: { name: "triage" },
       tone: "normal",
     });
   }
@@ -377,12 +376,9 @@ const topOffers = computed<Offer[]>(() => {
     .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
     .slice(0, 3);
 });
-// « N offres à trier » (§40) : les offres de la dose du jour, jamais celles de « Top du jour » ; 3 lignes au plus, le
-// titre suit le nombre. Zéro : la feuille est absente.
-const toSort = computed<Offer[]>(() => {
-  const top = new Set(topOffers.value.map((o) => o.id));
-  return triagePending.value ? dose.value.filter((o) => !top.has(o.id)) : [];
-});
+// « N offres à trier » (§40) : les offres du jour pas encore triées, celles de « Top du jour » comprises (la même liste
+// que l'ordinateur, Kevin 9.12) ; 3 lignes au plus, le titre suit le nombre. Zéro : la feuille est absente.
+const toSort = computed<Offer[]>(() => (triagePending.value ? left.value : []));
 // « À faire » du téléphone (AccueilV2) : les tâches de l'ordinateur, numérotées, avec leur ligne de détail ; « Trier »
 // compte les offres de la feuille « à trier » ; la relance garde sa place à la fin.
 const phoneTasks = computed<HomeTask[]>(() =>
@@ -394,13 +390,6 @@ const phoneTasks = computed<HomeTask[]>(() =>
     return [{ key: task.key, test: task.test, verb, rest: rest.join(" "), detail: task.detail.replace(/\.$/, ""), to: task.to, tone: task.tone, ...(task.check ? { check: true } : {}) }];
   }),
 );
-
-// L'éventail en petit finit le tri (ou « Annuler » le reprend) : la tâche « Trier » suit.
-function onMiniDone(done: boolean): void {
-  triageDone.value = done;
-  if (done) markTriageDone();
-  else unmarkTriageDone();
-}
 
 // La collecte seulement quand elle tourne ou a plus d'un jour de retard (docs/131 §B.6).
 const collectNote = computed(() => {
@@ -433,14 +422,14 @@ async function load(): Promise<void> {
   }
 }
 async function fetchAll(): Promise<void> {
-  const [day, offers, current] = await Promise.all([
+  const [day, offers, current, triage] = await Promise.all([
     api.GET("/api/today"),
-    // La dose du jour (docs/86) : les meilleures, pas toute la pile.
-    api.GET("/api/offers", { params: { query: { view: "to_review", sort: "score", limit: DOSE_CATCH_UP } } }),
+    api.GET("/api/offers", { params: { query: { view: "to_review", sort: "score", limit: BEST } } }),
     api.GET("/api/offers", { params: { query: { view: "in_progress", sort: "activity", limit: 100 } } }),
+    loadTriageDay(),
   ]);
   today.value = day.data ?? null;
-  triageDone.value = triageDoneToday();
+  dose.value = triage;
   goalWon.value = !!today.value && firstGoal(today.value.month, today.value.month_count, today.value.month_target);
   // Montrée une fois : on le dit au serveur, elle ne revient plus (docs/128 §1).
   if (today.value?.first_steps_finished && !stepsWon.value) {
@@ -853,8 +842,6 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
       <TriageMini
         v-if="miniOpen && !starting"
         :offers="dose"
-        @done="onMiniDone(true)"
-        @resumed="onMiniDone(false)"
       />
       <!-- Rien à trier : le bloc disparaît (Kevin, 3.12.2026, AujourdhuiOrdinateurV2 état « rien »), sauf pour un compte
            sans offre encore (AujourdhuiOrdinateurNouveau). -->

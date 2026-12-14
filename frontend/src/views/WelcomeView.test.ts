@@ -795,6 +795,34 @@ describe("premiers pas sur ordinateur (MODIFICATIONS_9 §5, OnboardingOrdinateur
     expect(calls("/api/welcome").at(-1)).toEqual({ sources: { roles: "cv", places: "default", rate: "user" } });
   });
 
+  it("CV pas lu, « Complétons ton profil » : pas de sous-titre, l’encart orange du fichier, « (facultatif) » sauf le nom (Kevin, 11.12)", async () => {
+    const { wrapper } = await mountWelcome({ status: "pending", step: 2, goal: null, trade: null });
+    POST.mockImplementation((path: string) =>
+      Promise.resolve(
+        path === "/api/documents"
+          ? { data: { id: 3, filename: "cv.pdf" } }
+          : path === "/api/documents/{document_id}/understand"
+            ? { error: { detail: "lecture impossible" }, response: { status: 502 } }
+            : { data: {} },
+      ),
+    );
+    const input = wrapper.find("[data-test=cv-upload] input");
+    Object.defineProperty(input.element, "files", { value: [new File(["x"], "cv.pdf")] });
+    await input.trigger("change");
+    await flushPromises();
+    await click(wrapper, "welcome-continue");
+    const step = wrapper.get("[data-test=welcome-profile]");
+    expect(step.find(".wps-lead").exists()).toBe(false);
+    expect(step.text()).not.toContain("Seul ton nom est obligatoire");
+    const file = step.get("[data-test=welcome-profile-file]");
+    expect(file.classes()).toContain("wps-file-warn");
+    expect(file.get("b").text()).toBe("jobA1 n’a pas pu lire ton CV");
+    expect(file.text()).toContain("cv.pdf");
+    const labels = step.findAll(".form-field-label").map((label) => label.text());
+    expect(labels).toContain("Prénom et nom");
+    for (const label of ["Poste", "Employeur", "Adresse", "NPA", "Téléphone", "E-mail"]) expect(labels).toContain(`${label} (facultatif)`);
+  });
+
   it("la provenance revient avec l’état des premiers pas : « user » reste sans pastille", async () => {
     const { wrapper } = await mountWelcome({ status: "pending", step: 3, goal: null, trade: null, roles: ["DevOps"], sources: { roles: "user", places: "default", rate: "cv" } });
     expect(wrapper.get("[data-test=criteria-roles]").text()).not.toContain("Depuis ton CV");
@@ -824,6 +852,23 @@ describe("premiers pas sur ordinateur (MODIFICATIONS_9 §5, OnboardingOrdinateur
     await vi.advanceTimersByTimeAsync(400); // la fin de la lecture se montre 0,4 s (§53)
     await flushPromises();
     expect(wrapper.get("[data-test=cv-summary]").text()).toBe("Lu : 1 poste trouvé");
+  });
+
+  it("lecture du CV sur ordinateur : la barre seule (Q8), puis « Ça prend un peu plus de temps » après 30 s", async () => {
+    const { wrapper } = await mountWelcome();
+    vi.useFakeTimers();
+    POST.mockImplementation((path: string) => (path === "/api/documents" ? Promise.resolve({ data: { id: 3, filename: "cv.pdf" } }) : new Promise(() => {})));
+    const input = wrapper.find("[data-test=cv-upload] input");
+    Object.defineProperty(input.element, "files", { value: [new File(["x"], "cv.pdf")] });
+    await input.trigger("change");
+    await flushPromises();
+    const card = wrapper.get("[data-test=cv-done]");
+    expect(card.get("[data-test=cv-reading]").text()).toBe("Lecture…");
+    expect(card.find(".wdk-bar[role=progressbar]").exists()).toBe(true);
+    expect(card.find(".loading-steps-title").exists()).toBe(false);
+    expect(card.get(".wdk-file-note").text()).toBe("Tu peux continuer, on termine en fond.");
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(wrapper.get(".wdk-file-note").text()).toBe("Ça prend un peu plus de temps. Tu peux continuer, on termine en fond.");
   });
 
   it("étape 2 : objectif ORP de 1 à 99 ; étape 3 : Garder sur une carte, puis Annuler", async () => {

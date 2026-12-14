@@ -47,6 +47,9 @@ async function type(wrapper: Awaited<ReturnType<typeof mountSearch>>["wrapper"],
   // La recherche part 250 ms après la dernière frappe.
   await new Promise((resolve) => setTimeout(resolve, 300));
   await flushPromises();
+  // La liste des résultats est chargée à part (import dynamique) : attendre qu'elle soit là.
+  await vi.dynamicImportSettled();
+  await flushPromises();
   return input;
 }
 

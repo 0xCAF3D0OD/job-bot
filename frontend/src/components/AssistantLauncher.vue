@@ -8,7 +8,7 @@ import AssistantMascot from "./AssistantMascot.vue";
 // télécharge qu'à la première ouverture : bouton, question posée d'ailleurs ou page Assistant du téléphone
 // (allègement du 17.11, choix de Kevin). Le bouton est le même que celui du panneau, qui prend le relais une fois chargé ;
 // pendant le chargement, il reste affiché, pour que le focus y revienne à la fermeture.
-const AssistantPanel = defineAsyncComponent(() => import("./AssistantPanel.vue"));
+const AssistantPanel = defineAsyncComponent(() => import("./assistant/AssistantPanel.vue"));
 
 const { available, open, check } = useAssistant();
 const { page, quiet, fabHidden } = useAssistantPlace();
