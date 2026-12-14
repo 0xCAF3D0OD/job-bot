@@ -492,7 +492,7 @@ defineExpose({
 /* L'écran et « Continuer » de WelcomeView pendant les questions : foncé, le guillemet de 22 px à droite. Ces règles
    viennent avec ce fichier, chargé seulement sur téléphone. */
 .welcome-questions { gap: 0; padding-top: 0; }
-.welcome-cta.welcome-ink { --welcome-ink-size: 17px; padding: 0 var(--space-6); border: 0; background: var(--text); color: var(--bg); font-size: var(--welcome-ink-size); }
+.welcome-cta.welcome-ink { --welcome-ink-size: 17px; padding: 0 var(--space-6); border: 0; background: var(--primary); color: var(--on-primary); font-size: var(--welcome-ink-size); }
 /* « Continuer » sans choix (PremiersPas4Orp, maquette 1796122751) : gris, texte #8A8F9C (sombre #8A8278). */
 .welcome-cta.welcome-ink[aria-disabled="true"] { --wq-off-text: #8A8F9C; background: var(--line); color: var(--wq-off-text); cursor: default; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .welcome-cta.welcome-ink[aria-disabled="true"] { --wq-off-text: #8A8278; } }
