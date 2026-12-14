@@ -119,6 +119,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Faire le point : page entière sur téléphone (`/entretien/<candidature>/faire-le-point`), panneau droit de Rendez-vous sur ordinateur ; « Voir le retour » ouvre le même panneau (18.11, 19.11).
 - Ajouter un entretien : panneau droit sur ordinateur, feuille îlot sur téléphone ; deux entretiens restent séparés (19.11).
 - « J'ai contacté quelqu'un » : Rôle et Comment en pastilles (18.11).
+- Rendez-vous, téléphone : titres de rubrique alignés sur le bord des cartes ; dans la carte du dernier rendez-vous ORP, « Objectif », « Mesure », « Prochain » et « Modifier » partent de la colonne du titre, et la marge sous « Modifier » est celle de la carte ; « Ajouter » de « Aucun rendez-vous à venir » à contour ; plus de phrase sur les entretiens d'embauche sous cette carte (14.12).
 
 ## 7. Trier
 
