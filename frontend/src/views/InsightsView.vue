@@ -13,7 +13,7 @@ import BilanInterviews from "../components/bilan/BilanInterviews.vue";
 import LoadingBlocks, { type LoadingRow } from "../components/LoadingBlocks.vue";
 import NetworkError from "../components/NetworkError.vue";
 import { isNetworkError } from "../network";
-import { formatMonth } from "../lib/format/format";
+import { daysBefore, formatMonth, plural } from "../lib/format/format";
 import CopyButton from "../components/CopyButton.vue";
 import DisclosureRow from "../components/DisclosureRow.vue";
 import EmptyState from "../components/EmptyState.vue";
@@ -23,20 +23,25 @@ import { usePhone } from "../composables/usePhone";
 import {
   bestComparison,
   bestSite,
-  conclusion,
   interviewsLine,
   monthName,
 } from "../lib/orp/bilanText";
 
-// Bilan › Résultats (docs/42 ; maquette Explorer, onglet Bilan, B13 et B14, Kevin, 2026-11-04). De haut en bas :
-// la phrase, la carte du site qui répond le plus (sans la bande bleue), la période, trois chiffres, la carte
-// Parcours, puis les lignes « Mois par mois » (vers le Suivi ORP), « Ce qui marche » et « Entretiens ».
-// Sur ordinateur, les mêmes blocs en deux colonnes.
+// Bilan › Résultats sur téléphone, refait d'après la planche BilanResultats (paquet du 16.11 ; décision de Kevin du
+// 9.12 ; audit du 14.12, n° 36) : « Le mois en bref », « Ce qui bloque », puis les blocs de l'app que la planche ne
+// dessine pas (la carte du site qui répond le plus, les trois chiffres, le parcours, « Mois par mois », « Ce qui
+// marche », « Entretiens », « Pour l'ORP »). Aucune phrase hors carte (Kevin, 14.12) : la période des chiffres est dans
+// « Ce qui bloque ». Sur ordinateur, la colonne unique de BilanResultsWide.
 type Insights = components["schemas"]["SearchReportOut"];
+type MonthFacts = components["schemas"]["MonthFactsOut"];
+type Today = components["schemas"]["TodayOut"];
+const SOURCES_SHOWN = 4;
 type Period = "recent" | "month" | "all";
 
 const route = useRoute();
 const insights = ref<Insights | null>(null);
+const months = ref<MonthFacts[]>([]);
+const today = ref<Today | null>(null);
 const { phone } = usePhone();
 const error = ref("");
 const offline = ref(false);
@@ -61,11 +66,18 @@ async function load(): Promise<void> {
   error.value = "";
   offline.value = false;
   try {
-    const { data } = await api.GET("/api/insights", {
-      params: { query: period.value === "month" ? { period: "month", month: month.value } : { period: period.value } },
-    });
+    const [{ data }, meeting, day] = await Promise.all([
+      api.GET("/api/insights", {
+        params: { query: period.value === "month" ? { period: "month", month: month.value } : { period: period.value } },
+      }),
+      api.GET("/api/orp-meeting").catch(() => null),
+      api.GET("/api/today").catch(() => null),
+    ]);
     if (!data) throw new Error();
     insights.value = data;
+    // Le mois en cours d'abord, comme sur ordinateur.
+    months.value = [...(meeting?.data?.preparation?.months ?? [])].sort((a, b) => b.month.localeCompare(a.month));
+    today.value = day?.data ?? null;
   } catch (cause) {
     offline.value = isNetworkError(cause);
     error.value = "Bilan indisponible pour l’instant.";
@@ -92,22 +104,42 @@ watch([() => route.query, phone], () => void load());
 onMounted(() => void load());
 onReturn(load);
 
-// La conclusion, la bande et la phrase de chaque repliable (1.6.62, planche « 3 et 4. Bilan »).
-const summary = computed(() => (insights.value ? conclusion(insights.value, period.value) : null));
+// La bande et la phrase de chaque repliable (1.6.62, planche « 3 et 4. Bilan »).
 const site = computed(() => (insights.value ? bestSite(insights.value.comparisons) : null));
 // « Le résumé d'octobre à copier », « Le résumé de mai à copier ».
 const orpDescription = computed(() => {
   const name = monthName(month.value);
   return `Le résumé ${/^[aeiou]/.test(name) ? "d’" : "de "}${name} à copier`;
 });
-// Sur téléphone, plus de sélecteur : une ligne dit la période des chiffres (Kevin, 6.11).
-const periodLine = computed(() => {
-  if (period.value === "month") return `En ${formatMonth(month.value).toLowerCase()}`;
-  return period.value === "all" ? "Depuis le début" : "Sur les 3 derniers mois";
+// Sur téléphone, plus de sélecteur ni de ligne hors carte : « Réponses en 3 mois » (ou « en octobre 2026 ») dans
+// « Ce qui bloque » dit la période des chiffres (Kevin, 6.11 et 14.12).
+const periodWords = computed(() => {
+  if (period.value === "month") return `en ${formatMonth(month.value).toLowerCase()}`;
+  return period.value === "all" ? "depuis le début" : "en 3 mois";
 });
-// Le squelette des Résultats sur téléphone (Kevin, 30.11.2026 : à la taille du contenu final ; remplace les trois blocs
-// de BilanChargement), mesuré sur la démo à 390 px : la période, la phrase, la carte du site, les chiffres, le parcours.
-const LOADING_PHONE: LoadingRow[] = [{ h: 21, w: "70%" }, { h: 47, gap: 8 }, { h: 149, gap: 16 }, { h: 74, gap: 16 }, { h: 271, gap: 16 }];
+// « Le mois en bref » et « Ce qui bloque » : les mêmes données que sur ordinateur (BilanResultsWide).
+const monthTitle = (m: string) => formatMonth(m).replace(/^./, (c) => c.toUpperCase());
+const monthLines = computed(() =>
+  months.value.map((m) => ({
+    month: m.month,
+    title: monthTitle(m.month),
+    count: m.target ? `${m.count} sur ${m.target}` : String(m.count),
+    part: m.target ? Math.min(100, Math.round((m.count / m.target) * 100)) : null,
+    answered: plural(m.answered, "réponse", "réponses"),
+    interviews: plural(m.interviews, "entretien", "entretiens"),
+  })),
+);
+const sources = computed(() =>
+  [...(insights.value?.comparisons.find((c) => c.key === "source")?.groups ?? [])]
+    .filter((g) => g.total > 0)
+    .sort((a, b) => b.total - a.total)
+    .slice(0, SOURCES_SHOWN),
+);
+const waiting = computed(() => today.value?.to_follow_up ?? 0);
+const oldest = computed(() => Math.max(0, ...(today.value?.follow_ups ?? []).map((f) => daysBefore(f.sent_at))));
+// Le squelette des Résultats sur téléphone (Kevin, 30.11.2026 : à la taille du contenu final), à la taille des deux
+// premiers blocs de la planche mesurés sur la démo à 390 px.
+const LOADING_PHONE: LoadingRow[] = [{ h: 199 }, { h: 315, gap: 24 }];
 </script>
 
 <template>
@@ -120,22 +152,6 @@ const LOADING_PHONE: LoadingRow[] = [{ h: 21, w: "70%" }, { h: 47, gap: 8 }, { h
     v-else
     class="jobs-body insights"
   >
-    <p
-      v-if="insights && insights.funnel.applications > 0"
-      class="insights-period-line"
-      data-test="insights-period-line"
-    >
-      {{ periodLine }}
-    </p>
-    <!-- La phrase (règles §3.2) : l'état général, comparé à la période d'avant. -->
-    <p
-      v-if="insights && summary && insights.funnel.applications > 0"
-      class="bilan-sentence"
-      data-test="headline"
-    >
-      {{ summary.before }}<strong>{{ summary.accent }}</strong>{{ summary.after }}
-    </p>
-
     <NetworkError
       v-if="error && offline"
       @retry="load()"
@@ -172,6 +188,88 @@ const LOADING_PHONE: LoadingRow[] = [{ h: 21, w: "70%" }, { h: 47, gap: 8 }, { h
       v-if="insights"
       class="bilan"
     >
+      <!-- Les deux blocs de la planche BilanResultats, dans son ordre et à ses valeurs. -->
+      <template v-if="insights.funnel.applications > 0">
+        <section
+          v-if="monthLines.length"
+          class="res-block"
+          aria-labelledby="insights-months-title"
+          data-test="bilan-months"
+        >
+          <div class="res-head">
+            <h2 id="insights-months-title">
+              Le mois en bref
+            </h2>
+          </div>
+          <ul class="res-card">
+            <li
+              v-for="m in monthLines"
+              :key="m.month"
+              class="res-month"
+              :data-test="`bilan-month-${m.month}`"
+            >
+              <div class="res-month-top">
+                <span>{{ m.title }}</span><span>{{ m.count }}</span>
+              </div>
+              <div
+                v-if="m.part !== null"
+                class="res-bar"
+                aria-hidden="true"
+              >
+                <div :style="{ width: `${m.part}%` }" />
+              </div>
+              <span class="res-month-line"><span>{{ m.answered }}</span><span>{{ m.interviews }}</span></span>
+            </li>
+          </ul>
+        </section>
+        <section
+          class="res-block"
+          aria-labelledby="insights-blocks-title"
+          data-test="bilan-blocks"
+        >
+          <div class="res-head">
+            <h2 id="insights-blocks-title">
+              Ce qui bloque
+            </h2>
+            <span>sur {{ plural(insights.funnel.applications, "candidature", "candidatures") }}</span>
+          </div>
+          <ul class="res-card">
+            <li
+              class="res-row"
+              data-test="bilan-block-responses"
+            >
+              <span class="res-what">Réponses {{ periodWords }}</span>
+              <strong :class="{ warn: insights.funnel.responses === 0 }">{{ insights.funnel.responses }}</strong>
+            </li>
+            <li
+              v-for="source in sources"
+              :key="source.key"
+              class="res-row"
+              :data-test="`bilan-block-source-${source.key}`"
+            >
+              <span class="res-what">{{ source.label }}<span>{{ plural(source.total, "candidature", "candidatures") }}</span></span>
+              <strong>{{ plural(source.responses, "réponse", "réponses") }}</strong>
+            </li>
+            <li
+              v-if="waiting"
+              class="res-row"
+              data-test="bilan-block-waiting"
+            >
+              <span class="res-what">Jamais relancées<span v-if="oldest">{{ waiting === 1 ? "Elle attend" : "La plus ancienne attend" }} depuis {{ plural(oldest, "jour", "jours") }}</span></span>
+              <strong class="warn">{{ waiting }}</strong>
+            </li>
+            <li v-if="waiting">
+              <RouterLink
+                to="/candidatures/suivi"
+                class="res-action"
+                data-test="bilan-block-action"
+              >
+                {{ waiting === 1 ? "Relancer la candidature" : `Relancer les ${waiting} candidatures` }}<AppIcon name="chevron" />
+              </RouterLink>
+            </li>
+          </ul>
+        </section>
+      </template>
       <div class="bilan-main">
         <!-- Le site qui répond le plus, et le cibler dans les alertes ; sans site qui se détache, rien. -->
         <ActionBand
@@ -321,9 +419,24 @@ const LOADING_PHONE: LoadingRow[] = [{ h: 21, w: "70%" }, { h: 47, gap: 8 }, { h
 </style>
 
 <style scoped>
+.insights { --ins-13: 0.8125rem; --ins-17: 1.0625rem; --ins-52: 52px; --res-2: 2px; --res-6: 6px; --res-13: 0.8125rem; --res-15: 0.9375rem; --res-52: 52px; --res-56: 56px; --res-lh: 21px; }
 /* Bilan › Résultats sur téléphone (maquette Progresser, Kevin 2026-11-06) : la phrase en gras d'un bloc, sans mot
    en bleu ; des tuiles de 72 px (chiffre sans interligne, libellé serré) ; le parcours en lignes de 26 px. */
-.insights-period-line { margin: 0 0 var(--space-2); color: var(--text-secondary); font-size: var(--font-small); }
+/* Planche BilanResultats (paquet du 16.11), valeurs du HTML posées sur la grille de 4 : blocs espacés de 22 → 24 px ;
+   titre 17/700 à 4 px du bord, 8 px au-dessus de la carte ; carte à filet --line, rayon 18 ; mois 12/20, barre de 6 ;
+   lignes de 52 px au moins (10 → 12/20, écart 12) ; action de 48 px. Les classes res-* viennent de BilanResultsWide. */
+.insights .bilan { gap: var(--space-6); }
+.insights .res-block { display: flex; flex-direction: column; gap: var(--space-2); }
+.insights .res-head { display: flex; align-items: baseline; justify-content: space-between; margin: 0 var(--space-1); }
+.insights .res-head h2 { margin: 0; font-size: var(--ins-17); font-weight: var(--weight-bold); }
+.insights .res-head span { font-size: var(--ins-13); color: var(--text-secondary); }
+.insights .res-card { border: 1px solid var(--line); }
+.insights .res-card > li + li { border-top-color: var(--line-soft); }
+.insights .res-month { padding: var(--space-3) var(--space-5); }
+.insights .res-month-line { display: flex; gap: var(--space-4); }
+.insights .res-row { gap: var(--space-3); min-height: var(--ins-52); padding: var(--space-3) var(--space-5); }
+.insights .res-what { line-height: var(--space-5); }
+.insights .res-action { min-height: var(--space-12); }
 @media (max-width: 820px) {
   .bilan-sentence strong { color: inherit; }
   .insights :deep(.bilan-figures strong) { line-height: var(--leading-none); }
