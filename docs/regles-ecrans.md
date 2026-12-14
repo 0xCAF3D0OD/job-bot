@@ -10,6 +10,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 - En-tête du téléphone : sur l'Accueil le logo et la cloche ; sur une page d'onglet le logo et le titre à 30 px (`--title-tab`) ; sur une sous-page le retour et le titre. Ni loupe ni menu du compte (2.11).
 - Couleurs : traduction des planches par les jetons de docs/mobile/tokens.css, dont `--line-strong`, `--field-border`, `--text-disabled` et les ombres `--shadow-*` (8.11). Le texte #8C8478 des planches ne sert jamais pour du texte : gris secondaire (13.11).
+- Bouton principal plein : bleu (`--primary`, texte `--on-primary`), jamais noir, aussi dans la remise ORP en pile et les premiers pas ; sur le fond bleu de l'accueil des premiers pas, plein inversé (fond clair, texte bleu) (14.12).
 - Orange d'action : #B4631F (sombre #F2B98E) ; « À creuser » en orange de note, jamais pour décorer (2.11, 18.11).
 - Grille de 4 : une valeur de planche hors de la grille (par exemple 14 px) s'arrondit sur la grille (16 px) et se signale comme écart dans la PR ; aucune exemption dans l'audit de grille (10.11).
 - Pastille neutre posée sur le fond beige (`--bg`) : fond `--pill-on-bg` et trait `--card-line` (16.11).
@@ -98,6 +99,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 ## 5. Candidatures › Envoyées et détail d'une candidature
 
+- Relance dans la démo : aucun brouillon demandé au serveur ni message gardé ; le message d'exemple (le modèle simple du serveur, signé « [ton prénom et nom] ») s'affiche et se modifie sur place, sans erreur 403 (14.12).
 - Filtres : Toutes, À relancer, Envoyée, Réponse reçue, Entretien, Refusée ; « Envoyée » regroupe les candidatures sans réponse (18.11).
 - Tri : « À relancer d'abord » (défaut) et « Plus récentes d'abord », le même sur les deux appareils, contrôle segmenté sur téléphone ; un ancien « Plus anciennes d'abord » revient au défaut sans message (8.12).
 - Vide : « Aucune candidature envoyée » (8.12).
@@ -139,6 +141,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - CV traduit en entier dans sa langue ; demande vide sur le CV refusée, sans version ni décompte (30.11).
 - Panneau « Adapté pour cette offre » : « Annuler ce changement » aussi sur Profil ; titre d'une expérience déplacée = l'entreprise, sinon « Expériences » (19.11, 30.11).
 - Ma candidature › CV sur téléphone : planches MaCandidatureCV, MaCandidatureCVPourquoi, MaCandidatureCVRecherche (16.11).
+- Lettre sur téléphone posée sur le fond, sans carte ni cadre autour ; feuille blanche en sombre comme sur ordinateur (exception « papier ») ; bandeau Démo sous la tête « ← Ma candidature » (14.12).
 
 ## 9. Bilan (ORP, Résultats, Formations)
 
@@ -160,6 +163,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Premiers pas ordinateur, lecture du CV : la barre seule dans la carte du fichier, sans les étapes de ChargementCV (restées sur le téléphone) ; après 30 s, « Ça prend un peu plus de temps. » devant « Tu peux continuer, on termine en fond. » (planche OnboardingOrdinateurLecture du 2.12, remplace sur ce point la décision du 17.11, 9.12).
 - Premiers pas ordinateur, « Complétons ton profil » : pas de sous-titre sous le titre ; CV pas lu : « jobA1 n'a pas pu lire ton CV » en tête de l'encart orange du fichier, au-dessus du formulaire ; « (facultatif) » dans le libellé de chaque champ sauf « Prénom et nom » ; l'encart « À quoi ça sert » reste, sans personnage (écran de formulaire) (Kevin, 11.12).
 - Premiers pas ordinateur : indicateur d'étapes en points reliés (OnboardingSteps.vue), étapes à venir en point gris 12 px #DCD8CE (sombre #4A443C) et trait pointillé (2.12).
+- Mon profil, téléphone : une sous-page, la barre « ← Mon profil » seule, sans l'en-tête de l'app au logo (planche ProfilTel, 14.12).
 - Taux : un seul choix parmi « Tous, Dès 50 %… 100 % » ; CV pas lu : pastille orange « Ton CV n'a pas pu être lu » (17.11).
 - L'ORP n'est jamais choisi d'avance (1.12).
 - Recherche préparée : le 1er poste tel qu'écrit, recalculée tant qu'aucune alerte n'existe (1.12).
@@ -196,6 +200,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Administration : page `/administration` à 4 onglets (Comptes, Invitations, Suivi, Plateforme), tout calculé dans le navigateur ; Plateforme : « Responsable du traitement » (obligatoire) et « Contact affiché » (repli sur le responsable), modifiés dans la ligne (champ de 440 px) ; vide « Non renseigné » ; ligne « Onglets désynchronisés » ; Suivi garde les vrais noms des étapes de l'app, la planche a tort (2.12, 9.12).
 - Tes droits : page dans Compte › Mon parcours et le menu ordinateur, export PDF, « Une question » vers l'Assistant (19.11, 1.12).
 - Langues de la plateforme : fonction maison `t()`, catalogues par page, français = texte du code, une langue reste « Bientôt » tant qu'elle n'est pas relue ; langue de l'interface et langue des documents séparées (17.11).
+- La plateforme (page publique) : les maquettes de l'app dessinées sur la page gardent les couleurs pleines des jetons (pas d'opacité qui baisse le contraste sous 4,5:1) et aucun texte sous 12 px (14.12).
 
 ## 13. Notifications et Assistant
 
