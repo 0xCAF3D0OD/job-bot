@@ -25,15 +25,17 @@ const props = withDefaults(
     checked?: boolean | null;
     // Ce qui remplace l'entreprise dans la deuxième ligne (« Agence · Lieu », décision de Kevin du 9.12).
     lead?: string | null;
+    // Ce qui finit la deuxième ligne, après le lieu : la date d'une candidature envoyée (« · 12 sept. », Kevin le 14.12).
+    after?: string | null;
   }>(),
-  { company: null, location: null, logo: null, selected: false, checked: null, lead: null },
+  { company: null, location: null, logo: null, selected: false, checked: null, lead: null, after: null },
 );
 const emit = defineEmits<{ select: [] }>();
 
 const router = useRouter();
 const href = computed(() => router.resolve(props.to).href);
 const name = computed(() => props.company || props.title);
-const sub = computed(() => companyPlace(props.lead ?? props.company, props.location, true));
+const sub = computed(() => [companyPlace(props.lead ?? props.company, props.location, true), props.after].filter(Boolean).join(" · "));
 
 // Une image qui ne charge pas, ou vide (un carré blanc générique) : les initiales colorées à la place.
 const logoFailed = ref(false);

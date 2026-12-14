@@ -43,7 +43,7 @@ import { needsFeedback } from "../lib/applications/applicationState";
 import { useAssistant } from "../composables/useAssistant";
 import { onReturn } from "../composables/useReturn";
 import { dateInList, dateInSentence } from "../lib/dates/dates";
-import { formatMonth, ofMonth, orpLeftLine, plural, shiftMonth } from "../lib/format/format";
+import { formatMonth, ofMonth, plural, shiftMonth } from "../lib/format/format";
 import { useDataChanged } from "../composables/useDataChanged";
 import { usePageReady } from "../composables/usePageTransition";
 import { offerUndo } from "../composables/useUndo";
@@ -164,15 +164,6 @@ const sections = computed<SentSection[]>(() => {
   const items = sentFiltered(worded.value, statusFilter.value);
   if (sentSort.value === "relancer") return sentSections(items);
   return items.length ? [{ key: "earlier", title: "", items: sentSorted(items) }] : [];
-});
-// L'objectif du mois (maquette Envoyees) : « 6 sur 10 », la barre, et ce qui reste d'ici l'échéance ORP (§11).
-const goal = computed(() => {
-  const data = orp.value;
-  if (!data?.target) return null;
-  return {
-    percent: Math.min(100, Math.round((data.count / data.target) * 100)),
-    left: orpLeftLine(data.count, data.target, data.month, data.due_date),
-  };
 });
 let wordsTimer: ReturnType<typeof setTimeout> | undefined;
 watch(words, (value) => {
@@ -654,12 +645,12 @@ onUnmounted(() => assistant.setFocus(null));
 onDeactivated(() => assistant.setFocus(null));
 onActivated(focusAssistant);
 onReturn(load);
-// Le squelette d'Envoyées (Kevin, 30.11.2026 : à la taille du contenu final) : la carte de l'objectif ORP (et les filtres
-// sur ordinateur), le titre du jour, puis les cartes, mesurés sur la démo à 390 et 1440 px.
+// Le squelette d'Envoyées (Kevin, 30.11.2026 : à la taille du contenu final) : le titre de la rubrique, puis les cartes
+// (et les filtres sur ordinateur), mesurés sur la démo à 390 et 1440 px. Plus de carte de l'objectif ORP (14.12).
 const LOADING_PHONE: LoadingRow[] = [
-  { h: 100 }, { h: 40, gap: 18, w: "45%", bar: 18 }, { h: 87, gap: 10 }, { h: 87, gap: 10 }, { h: 87, gap: 10 }, { h: 87, gap: 10 },
+  { h: 40, w: "45%", bar: 18 }, { h: 87, gap: 10 }, { h: 87, gap: 10 }, { h: 87, gap: 10 }, { h: 87, gap: 10 },
 ];
-// Ordinateur : l'objectif et les filtres ont leur place grise dans `.sent-tools`, au-dessus de la liste, comme une fois
+// Ordinateur : les filtres ont leur place grise dans `.sent-tools`, au-dessus de la liste, comme une fois
 // chargés (audit A4, lot R6) : la liste ne descend plus quand ils arrivent ; ici, le titre du jour puis les cartes.
 const LOADING_DESK: LoadingRow[] = [
   { h: 24, gap: 8, w: "35%" },
@@ -769,48 +760,20 @@ const LOADING_DESK: LoadingRow[] = [
         />
       </LinkedDetail>
     </aside>
-    <!-- Ordinateur (§11 du 15 novembre) : la colonne liste, reliée au détail ; l’objectif et les filtres restent en
+    <!-- Ordinateur (§11 du 15 novembre) : la colonne liste, reliée au détail ; les filtres restent en
          haut, seules les cartes défilent. Ailleurs, la colonne n’existe pas pour la mise en page (display: contents). -->
     <div
       ref="sentList"
       :class="['sent-col', { 'linked-list': twoColumns && !noneSent }]"
     >
+      <!-- Ordinateur : les filtres au-dessus de la liste. L'objectif ORP du mois n'est plus en haut d'Envoyées (Kevin, 3.12,
+           appliqué le 14.12) : il reste sur l'Accueil et dans le Bilan. -->
       <div
-        v-if="orp && !orpPage && !(noneSent && orp.target)"
+        v-if="orp && !orpPage && twoColumns && loaded && all.length"
         class="sent-tools"
         :data-linked-tools="twoColumns || undefined"
       >
-        <!-- L’objectif du mois, vers le Suivi ORP (maquette Envoyees) : le nombre, la barre, ce qui reste. Téléphone
-             (planche du 14 novembre) : sans chevron ni « voir le bilan », la carte reste un lien. -->
-        <RouterLink
-          :to="goal ? '/bilan/orp' : { path: '/reglages', query: { rubrique: 'recherche' } }"
-          class="sent-goal"
-          data-test="goal"
-        >
-          <span class="sent-goal-head">
-            <span>Objectif ORP {{ ofMonth(orp.month) }}</span>
-            <span
-              class="sent-goal-count"
-              data-test="goal-count"
-            >{{ goal ? `${orp.count} sur ${orp.target}` : "À indiquer" }}<AppIcon
-              v-if="!phone"
-              name="chevron"
-              class="sent-goal-chevron"
-            /></span>
-          </span>
-          <span
-            v-if="goal"
-            role="progressbar"
-            :aria-valuenow="orp.count"
-            aria-valuemin="0"
-            :aria-valuemax="orp.target ?? 0"
-            aria-label="Objectif ORP"
-            class="sent-goal-bar"
-          ><span :style="{ width: `${goal.percent}%` }" /></span>
-          <span class="sent-goal-left">{{ goal ? (phone ? goal.left : `${goal.left} · voir le bilan`) : "Le nombre de recherches que l’ORP te demande chaque mois" }}</span>
-        </RouterLink>
         <SentFilters
-          v-if="twoColumns && loaded && all.length"
           v-model:words="words"
           v-model:filter="statusFilter"
           v-model:sort="sentSort"
@@ -820,7 +783,7 @@ const LOADING_DESK: LoadingRow[] = [
           @open="sentFiltersOpen = true"
         />
       </div>
-      <!-- Le temps du chargement, sur ordinateur : la place de l’objectif et des filtres (une seule annonce, dans la liste). -->
+      <!-- Le temps du chargement, sur ordinateur : la place des filtres (une seule annonce, dans la liste). -->
       <div
         v-else-if="twoColumns && !orpPage && !orp && !offline"
         class="sent-tools"
@@ -829,11 +792,7 @@ const LOADING_DESK: LoadingRow[] = [
       >
         <span
           class="loading-block"
-          style="height: 90px"
-        />
-        <span
-          class="loading-block"
-          style="height: 44px; margin-top: 14px; margin-bottom: 4px"
+          style="height: 44px; margin-bottom: 4px"
         />
       </div>
       <LinkedPin

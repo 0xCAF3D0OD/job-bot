@@ -3677,7 +3677,7 @@ main:focus { outline: none; }
 .orp-month-band-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); font-size: var(--font-label); }
 .orp-month-band-bar { height: 8px; border-radius: var(--radius-pill); background: var(--surface-muted); overflow: hidden; }
 .orp-month-band-bar span { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--primary-graphic); }
-.orp-month-band-line, .sent-goal-left, .panel-row-detail { font-size: var(--label-caps); color: var(--text-secondary); }
+.orp-month-band-line, .panel-row-detail { font-size: var(--label-caps); color: var(--text-secondary); }
 /* --- Bilan sur ordinateur (maquette du 8 novembre, BilanOrdinateur) ---
    La bande d'Aujourd'hui : « Bilan » à gauche, les onglets à droite ; la carte du mois à cheval ; des sections en
    lignes séparées par un trait, dans une carte blanche ; écart 32 entre les blocs. */
@@ -4403,21 +4403,11 @@ button.orp-export { justify-content: center; min-height: var(--btn-primary); bor
   ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
 }
 
-/* --- Envoyées (maquette Envoyees, 7.11.2026) : l'objectif ORP et sa barre de 8 px, puis les rubriques de cartes.
+/* --- Envoyées (maquette Envoyees, 7.11.2026) : les rubriques de cartes (plus d'objectif ORP en haut, 14.12).
    Sur ordinateur, la colonne de la liste d'À traiter (560 px). --- */
-.sent-goal {
-  --goal-10: 10px; --goal-14: 14px; --goal-15: 15px; --goal-bar: 8px;
-  display: flex; flex-direction: column; gap: var(--goal-10); margin-bottom: var(--goal-10); padding: var(--goal-14) var(--space-4);
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); color: var(--text); text-decoration: none;
-}
-.sent-goal-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); font-size: var(--goal-15); font-weight: var(--weight-bold); }
-.sent-goal-bar { display: block; height: var(--goal-bar); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--surface-muted) 70%, var(--surface)); overflow: hidden; }
-.sent-goal-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--primary-graphic); }
 .sent-none { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-8) 0; font-weight: var(--weight-semibold); }
 .sent-none p { margin: 0; }
-@media (min-width: 1024px) { .sent-goal, .sent-list, .sent-filters, .sent-none { max-width: 560px; } }
-/* Téléphone, planche Envoyees du 14 novembre : 20 px de marge intérieure de chaque côté. */
-@media (max-width: 820px) { .sent-goal { padding-inline: var(--space-5); } }
+@media (min-width: 1024px) { .sent-list, .sent-filters, .sent-none { max-width: 560px; } }
 
 /* ---- Composants partagés de la maquette du 8 novembre (docs/143, lot 2) ---- */
 
@@ -4707,18 +4697,14 @@ a.panel-row:hover { background: var(--band); }
   /* Le volet Filtres (maquette du 14 novembre, §3) prend la place de la colonne liste. */
   .jobs-body.sent-panel-open > :not(.sent-detail, .sent-filter-panel) { display: none; }
   .sent-columns > .sent-detail { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; min-height: 0; }
-  .sent-columns :is(.sent-goal, .sent-list, .sent-filters, .sent-none) { max-width: none; }
-  .linked-list .sent-goal { --goal-18: 18px; --goal-16: 16px; padding-inline: var(--goal-18); margin-bottom: var(--goal-14); }
-  .linked-list .sent-goal-head { line-height: var(--goal-18); }
-  .linked-list .sent-goal-left { margin-top: calc(var(--goal-16) - var(--goal-18)); line-height: var(--goal-16); }
+  .sent-columns :is(.sent-list, .sent-filters, .sent-none) { max-width: none; }
   .linked-list > .sent-tools .sent-filters-row .filters-search { --search-40: 40px; border: 1.5px solid var(--field-border); padding-left: var(--search-40); }
   .linked-list > .sent-tools .sent-filters-row .filters-search-wrap .icon { left: 14px; }
   :root:has(.sent-columns) .app-footer { display: none; }
 }
 /* Téléphone (§8.3) : l'écran poussé du détail d'une candidature envoyée, par-dessus la barre d'onglets. */
 .sent-screen { position: fixed; inset: 0; z-index: 44; overflow-y: auto; background: var(--bg); }
-.sent-goal-count { display: inline-flex; align-items: center; gap: var(--space-2); }
-.today-orp-chevron, .sent-goal-chevron { width: 16px; height: 16px; color: var(--text-secondary); }
+.today-orp-chevron { width: 16px; height: 16px; color: var(--text-secondary); }
 
 /* Notifications sur ordinateur (maquette du 8 novembre, NotificationsOrdinateur) : 880 px, le titre et les onglets sur
    une ligne, les jours en titres de 18, une carte par jour, des lignes sans icône (D23) au point « non lue » à gauche. */

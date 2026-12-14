@@ -103,6 +103,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Une candidature ouverte a sa propre adresse (`?candidature=ID`) ; le retour ramène à la liste à la même position ; bouton rond flottant d'après la planche (17.11).
 - Relance : la carte « Relance conseillée » du détail fait foi ; « Relancer » depuis Aujourd'hui ou une notification ouvre Envoyées sur la plus ancienne candidature en attente (8.12).
 - Réponses des entreprises : transférées à la main vers l'adresse d'alertes ; sur téléphone, seule une invitation à un entretien notifie, une fois, même un jour de repos ; une réponse ne change jamais le statut toute seule, la notification fait choisir : les planches EnvoyeesStatut et CandidaturesOrdinateurStatut (et leurs versions sombres) ont tort, leur bandeau n'est pas codé (16.11, 10.12).
+- Envoyées, téléphone et ordinateur : plus de carte « Objectif ORP » en haut (elle reste sur l'Accueil et dans le Bilan) ; dans « À relancer », ni pastille ni colonne « Sans réponse », le nom lu de la carte garde le statut ; la date en date de liste (« 12 sept. », jamais « il y a 93 j ») à la fin de la ligne de l'entreprise, sans puce (3.12, appliqué le 14.12).
 
 ## 6. Candidatures › Rendez-vous et entretiens
 
