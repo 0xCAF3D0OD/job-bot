@@ -172,8 +172,9 @@ export const routes: RouteRecordRaw[] = [
         name: entry.name,
         component: views[entry.name] ?? PlaceholderView,
         props: views[entry.name] ? false : { entry },
-        // Aujourd'hui reste montée quand on change d'onglet (KeptRouterView, Kevin 30.11.2026).
-        meta: { keep: entry.name === "today" },
+        // Aujourd'hui reste montée quand on change d'onglet (KeptRouterView, Kevin 30.11.2026). Mon profil est une
+        // sous-page sur téléphone : sa barre « ← Mon profil » seule, sans l'en-tête de l'app (Kevin, 14.12).
+        meta: { keep: entry.name === "today", barePhone: entry.name === "profile" },
       }),
     ),
   {
