@@ -262,6 +262,35 @@ describe("OffersView", () => {
     vi.unstubAllGlobals();
   });
 
+  it("ordinateur large, aucune offre avec « Proche et + » : « Voir aussi les offres à creuser (N) » abaisse la note à 50 (Kevin, 11.12)", async () => {
+    vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("1024px"), addEventListener() {}, removeEventListener() {} }));
+    const scores = Array.from({ length: 20 }, () => 0);
+    scores[8] = 4; // 40 à 44 : « Loin », pas compté
+    scores[10] = 3; // 50 à 54
+    scores[14] = 2; // 70 à 74
+    const empty = page([]);
+    mockOffers({ data: { ...empty.data, facets: { ...empty.data.facets, scores } } });
+    const wrapper = await mountAt("/offres?note=75");
+    const dig = wrapper.get("[data-test=offers-empty] [data-test=offers-empty-dig]");
+    expect(dig.text()).toBe("Voir aussi les offres à creuser (5)");
+    // Sous les boutons, au-dessus de la candidature spontanée.
+    const html = wrapper.get("[data-test=offers-empty]").html();
+    expect(html.indexOf("offers-empty-dig")).toBeLessThan(html.indexOf("offers-empty-spontaneous"));
+    await dig.trigger("click");
+    await flushPromises();
+    expect(router.currentRoute.value.query.note).toBe("50");
+    vi.unstubAllGlobals();
+  });
+
+  it("ordinateur large, aucune offre avec un filtre sans note : pas de lien « à creuser »", async () => {
+    vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("1024px"), addEventListener() {}, removeEventListener() {} }));
+    const empty = page([]);
+    mockOffers({ data: { ...empty.data, facets: { ...empty.data.facets, scores: Array.from({ length: 20 }, () => 1) } } });
+    const wrapper = await mountAt("/offres?canton=VD");
+    expect(wrapper.find("[data-test=offers-empty-dig]").exists()).toBe(false);
+    vi.unstubAllGlobals();
+  });
+
   it("ordinateur large : pas de compteur au-dessus de la liste (Kevin, 18.11, point 6)", async () => {
     vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("1024px"), addEventListener() {}, removeEventListener() {} }));
     mockOffers(page([offer(1, "Une"), offer(2, "Deux"), offer(3, "Trois")]));
