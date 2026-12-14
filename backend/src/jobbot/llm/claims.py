@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from jobbot.core.normalize import normalize_text
-from jobbot.llm import letter_rules
+from jobbot.llm import cv_rules, letter_rules
 from jobbot.llm.scoring import ProfileChunkData
 
 # Chaque catégorie : ce que dit la lettre, et ce qui, dans la source, l'autorise (par défaut, les
@@ -247,6 +247,8 @@ def check(
             )
             if reworded:
                 reasons.append("chiffre " + ", ".join(f"« {m} »" for m in reworded))
+            if cv_rules.obtained_without_date(sentence, list(raw_by_id.values())):
+                reasons.append("certification obtenue sans date")
             if forbidden and _forbidden(sentence, forbidden):
                 reasons.append("marquée « Pas vrai »")
             if reasons:
