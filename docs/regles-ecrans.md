@@ -84,6 +84,9 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Les quatre écrans Offre, OffreNonNotee, OffreExpiree, OffreAdresseTrouvee refaits d'après la planche Offre (18.11).
 - OffreNonNotee : anneau pointillé, « Pas encore notée », « Noter maintenant › » en ligne lien, pastille « Environ 10 secondes · compte dans ta formule » dessous (18.11).
 - « Voir la compatibilité » en bleu partout, offre provisoire comprise (16.11).
+- Offre provisoire, téléphone (planche OffreProvisoire du 1.12) : ni grille Taux · Contrat · Télétravail ni date sur la ligne de l'entreprise, la seule pastille « Reçue le … » ; sous « Le poste », « Extrait de l'alerte » en 15/700 foncé ; la ligne « ! » de ce qui manque reste dans la carte de la note, et alors la pastille « Provisoire » est retirée (une information une fois), le carré de la note garde son nom « …, provisoire » (9.12, 13.12).
+- Logo d'entreprise de la fiche : sans cadre ni fond (4.12).
+- « Modifier l'adresse » : la ligne de la carte « L'entreprise » et la dernière entrée du menu ⋯ de la fiche, téléphone et ordinateur ; plus dans le titre « L'entreprise » (13.12).
 - Un seul lien vers l'annonce : « Voir l'annonce complète » déplie sur place (« Masquer l'annonce ») ; ⋯ › « Ouvrir l'annonce sur le site » ↗ ; exception : OffreProvisoire Indeed garde « Voir l'annonce sur Indeed » (19.11).
 - « Refaire la note » : roue d'attente pendant le traitement ; accepte un PDF, PNG ou JPG, un seul, compté dans la formule (16.11, 17.11).
 - Titres d'offres lisibles, sans capitales criées (17.11).
