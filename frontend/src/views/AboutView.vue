@@ -171,6 +171,11 @@ onMounted(async () => {
 .about-chevron .icon { width: var(--ab-chevron-icon); height: var(--ab-chevron-icon); stroke-width: 2.4; }
 .about-text { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--font-label); line-height: var(--leading-normal); }
 .about-inline-link { font-weight: var(--weight-bold); text-decoration: none; }
+/* Audit du 14.12, n° 53 : « Protection des données » dans le texte, zone de clic de 44 px de haut sur téléphone. */
+@media (max-width: 820px) {
+  .about-inline-link { position: relative; }
+  .about-inline-link::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 2.75rem); height: max(100%, 2.75rem); transform: translate(-50%, -50%); }
+}
 .about-credit { margin: var(--space-4) 0 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--info-soft-bg); color: var(--info-soft-text); font-size: var(--font-small); line-height: var(--ab-credit-lh); }
 .about-credit a { color: inherit; font-weight: var(--weight-bold); }
 /* Téléphone (planche APropos) : la flèche et le titre sur la même ligne. */
