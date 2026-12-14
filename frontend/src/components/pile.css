@@ -44,7 +44,7 @@
 .wp-expired { margin: var(--wp-20) var(--wp-24) 0; padding: var(--space-3) var(--space-4); border-radius: var(--space-4); background: var(--warning-box-bg); border: 1px solid var(--warning-box-line); color: var(--warning-box-text); font-size: var(--font-small); line-height: var(--space-5); }
 .wp-expired b { display: block; font-weight: var(--weight-bold); }
 .wp-actions { margin-top: auto; padding: var(--space-4) var(--wp-20) calc(var(--wp-28) + env(safe-area-inset-bottom)); }
-.wp-primary { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 56px; padding: 0 var(--wp-24); box-sizing: border-box; border: 0; border-radius: var(--wp-28); background: var(--text); color: var(--bg); font: inherit; font-size: var(--wp-17); font-weight: var(--weight-bold); text-decoration: none; }
+.wp-primary { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 56px; padding: 0 var(--wp-24); box-sizing: border-box; border: 0; border-radius: var(--wp-28); background: var(--primary); color: var(--on-primary); font: inherit; font-size: var(--wp-17); font-weight: var(--weight-bold); text-decoration: none; }
 .wp-primary .icon { width: 20px; height: 20px; }
 .wp-primary[aria-disabled="true"] { background: var(--pile-off-bg); color: var(--pile-off-text); cursor: default; }
 .wp-guillemet { font-size: var(--title-sub, 22px); }
