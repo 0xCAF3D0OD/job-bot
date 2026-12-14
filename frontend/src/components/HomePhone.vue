@@ -457,6 +457,10 @@ const sheetStyle = (key: Sheet) => ({ "--home-rank": String(rank.value[key] ?? 0
 .home-sheet { background: var(--home-bg); }
 /* La dernière feuille descend jusqu'à la barre du bas (la planche n'a pas de fond de page sous elle). */
 .home-sheet:last-child { box-shadow: var(--home-shadow), 0 16rem 0 0 var(--home-bg); }
+/* En bas de page, la pile est complète (Kevin, 14.12) : la dernière feuille est assez haute pour arriver à sa place
+   collée (--header-h + rang × 56 px) ; le reste de l'écran est la zone gardée vide au-dessus de la barre d'onglets
+   (le padding-bottom de main). Aucun contenu ajouté. */
+.home-sheet:last-child { min-height: calc(100dvh - var(--header-h) - var(--home-rank) * var(--home-step) - var(--tabbar-h) - var(--nav-spacer) - var(--space-6) - env(safe-area-inset-bottom)); }
 /* §54 : collée sous la barre du logo, 56 px sous la précédente ; seulement si elle tient dans l'écran (.home-stick). */
 .home-sheet.home-stick { position: sticky; top: calc(var(--header-h) + var(--home-rank) * var(--home-step)); }
 .home-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: 0 var(--space-6) var(--space-3); }
