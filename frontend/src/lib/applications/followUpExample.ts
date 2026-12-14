@@ -1,7 +1,7 @@
 // Le message de relance d'exemple de la démo (Kevin, 14.12, écart n° 20 de l'audit) : la démo n'enregistre rien et
 // refuse le brouillon de relance ; l'écran ne le demande donc pas et montre ce message, le même que le modèle simple
 // du serveur quand l'IA n'est pas branchée (backend/src/jobbot/followups/service.py, TEMPLATES["fr"]).
-export type FollowUpExample = { subject: string; text: string };
+type FollowUpExample = { subject: string; text: string };
 
 export function followUpExample(application: { job_title: string; sent_at: string }): FollowUpExample {
   const sent = new Intl.DateTimeFormat("fr-CH", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${application.sent_at.slice(0, 10)}T12:00:00`));
