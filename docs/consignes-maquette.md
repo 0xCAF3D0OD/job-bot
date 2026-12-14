@@ -292,7 +292,7 @@ Règles de design en vigueur :
 - Un champ a un libellé visible ; l'exemple grisé ne remplace jamais le libellé.
 - Une erreur s'écrit sous son champ et dit quoi faire.
 - Un geste (glisser, balayer) a toujours des boutons équivalents.
-- Pas de texte noir sur fond sombre, pas de fond blanc en mode sombre.
+- Pas de texte noir sur fond sombre, pas de fond blanc en mode sombre. Exception « papier » : la lettre et le CV (aperçu du PDF) restent une feuille blanche à texte foncé en sombre, sur téléphone comme sur ordinateur (14.12).
 - Aucune ligne ne dépasse l'écran en 320 px de large.
 
 ## 6. Format de livraison d'une planche

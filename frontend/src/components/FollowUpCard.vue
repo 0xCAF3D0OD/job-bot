@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useAuth } from "../composables/useAuth";
+import { followUpExample } from "../lib/applications/followUpExample";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { companyName } from "../lib/format/companyName";
 
@@ -52,6 +54,12 @@ const mailto = computed(() => {
 async function write(): Promise<void> {
   loading.value = true;
   failed.value = false;
+  // La démo n'enregistre rien : pas de brouillon demandé, le message d'exemple (Kevin, 14.12, écart n° 20).
+  if (useAuth().me.value?.demo) {
+    draft.value = followUpExample(props.application);
+    loading.value = false;
+    return;
+  }
   try {
     const { data } = await api.POST("/api/applications/{application_id}/follow-up/draft", {
       params: { path: { application_id: props.application.id } },
