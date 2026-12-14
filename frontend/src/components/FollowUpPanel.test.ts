@@ -1,5 +1,6 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ref } from "vue";
 
 import FollowUpPanel from "./FollowUpPanel.vue";
 
@@ -8,7 +9,12 @@ const PUT = vi.fn();
 vi.mock("../api/client", () => ({
   api: { POST: (...a: unknown[]) => POST(...a), PUT: (...a: unknown[]) => PUT(...a) },
 }));
-afterEach(() => vi.resetAllMocks());
+const auth = { me: ref<{ demo: boolean } | null>(null) };
+vi.mock("../composables/useAuth", () => ({ useAuth: () => auth }));
+afterEach(() => {
+  vi.resetAllMocks();
+  auth.me.value = null;
+});
 
 const application = {
   id: 3,
@@ -120,5 +126,14 @@ describe("Relancer une candidature (docs/38, décision du 14.11)", () => {
     await flushPromises();
     expect(writeText).toHaveBeenLastCalledWith("Relance – candidature DevOps Engineer");
     expect(subject.text()).toBe("Copié");
+  });
+
+  it("dans la démo, aucun brouillon demandé : le message d’exemple, modifiable sur place (Kevin, 14.12, écart n° 20)", async () => {
+    auth.me.value = { demo: true };
+    const wrapper = mount(FollowUpPanel, { props: { application: application as never } });
+    await flushPromises();
+    expect(POST).not.toHaveBeenCalled();
+    expect(wrapper.text()).toContain("Le 12 septembre 2026, je vous ai adressé ma candidature pour le poste de DevOps Engineer.");
+    expect(PUT).not.toHaveBeenCalled();
   });
 });
