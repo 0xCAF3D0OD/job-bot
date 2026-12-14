@@ -77,9 +77,6 @@ async function request(): Promise<void> {
           <h1 class="login-title forgot-title">
             Mot de passe oublié
           </h1>
-          <p class="forgot-sub">
-            On envoie un lien à ton adresse e-mail confirmée.
-          </p>
           <form
             class="forgot-form"
             data-test="forgot-form"
