@@ -121,13 +121,15 @@ describe("Rendez-vous ORP (docs/83)", () => {
     const empty = wrapper.find("[data-test=meeting-empty]");
     expect(empty.find("h2").text()).toBe("Aucun rendez-vous à venir");
     expect(empty.find(".rdv-empty-text p").text()).toBe("jobA1 prépare ta feuille la veille.");
-    expect(empty.text()).toContain("Un entretien d’embauche ? Ajoute-le depuis la candidature concernée, dans Envoyées.");
+    // Plus de phrase sur les entretiens d'embauche sous la carte (Kevin, 14.12).
+    expect(empty.text()).not.toContain("Un entretien d’embauche");
     expect(wrapper.find("[data-test=meeting-person]").exists()).toBe(false);
     expect(wrapper.find("[data-illustration=personnage]").exists()).toBe(false);
-    // Le formulaire n'est plus sur la page : « Ajouter » (teinté, aria-haspopup) ouvre « Nouveau rendez-vous » (PR 41).
+    // Le formulaire n'est plus sur la page : « Ajouter » (à contour, 14.12 ; aria-haspopup) ouvre « Nouveau rendez-vous » (PR 41).
     expect(wrapper.find("[data-test=meeting-form]").exists()).toBe(false);
     const add = empty.find("[data-test=meeting-add]");
     expect(add.text()).toBe("Ajouter");
+    expect(add.classes()).toContain("secondary");
     expect(add.attributes("aria-haspopup")).toBe("dialog");
     await add.trigger("click");
     const sheet = wrapper.find("[data-test=new-meeting]");
