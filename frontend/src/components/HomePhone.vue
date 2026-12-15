@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { companyPlace } from "../lib/format/format";
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, reactive } from "vue";
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import type { RouteLocationRaw } from "vue-router";
 
 import type { Offer } from "../api/client";
@@ -97,11 +97,34 @@ const setSheet = (key: Sheet) => (el: unknown) => {
   sheets[key] = (el as HTMLElement | null) ?? null;
 };
 
+// Sous 740 px de haut, le dernier bloc qui ne tient pas à sa place colle une place plus haut, sur le titre du bloc
+// précédent, pour se lire en entier ; au-dessus, la pile complète, chaque titre visible (Kevin, 14.12, 13 h 14).
+const SHORT_SCREEN = 740;
+const lifted = ref<Sheet | null>(null);
+const place = (key: Sheet) => (rank.value[key] ?? 0) - (lifted.value === key ? 1 : 0);
+
+// La hauteur où une feuille collée se voit : sous l'en-tête, au-dessus de la zone gardée pour la barre d'onglets.
+const bottomZone = () => parseFloat(getComputedStyle(document.querySelector("main") ?? document.body).paddingBottom) || 0;
+
 function measure(): void {
   const visible = window.innerHeight - headerHeight();
+  const list = present();
+  const last = list[list.length - 1];
+  lifted.value = null;
   for (const key of ORDER) {
     const el = sheets[key];
     sticks[key] = Boolean(el) && el!.offsetHeight <= visible - (rank.value[key] ?? 0) * 56;
+  }
+  // La dernière feuille doit aussi finir au-dessus de la zone gardée pour la barre d'onglets : c'est là que la page
+  // s'arrête de défiler.
+  const room = (r: number) => visible - bottomZone() - r * 56;
+  if (last) sticks[last] = sheets[last]!.offsetHeight <= room(rank.value[last] ?? 0);
+  if (last && !sticks[last] && window.innerHeight < SHORT_SCREEN && (rank.value[last] ?? 0) > 0) {
+    const fits = sheets[last]!.offsetHeight <= room((rank.value[last] ?? 0) - 1);
+    if (fits) {
+      lifted.value = last;
+      sticks[last] = true;
+    }
   }
   update();
 }
@@ -127,7 +150,7 @@ function scrollToSheet(key: Sheet): void {
   // La place de la feuille dans le flux : son haut sans la colle, moins le chevauchement et l'endroit où elle colle.
   const stuck = el.style.position;
   el.style.position = "relative";
-  const top = el.getBoundingClientRect().top + window.scrollY - headerHeight() - (rank.value[key] ?? 0) * 56;
+  const top = el.getBoundingClientRect().top + window.scrollY - headerHeight() - place(key) * 56;
   el.style.position = stuck;
   window.scrollTo({ top, behavior: reduced() ? "auto" : "smooth" });
 }
@@ -159,7 +182,7 @@ onBeforeUnmount(() => {
   observer?.disconnect();
 });
 const sheetClass = (key: Sheet) => ["home-sheet", `home-${key}`, { "home-stick": sticks[key], "home-covered": covered[key] }];
-const sheetStyle = (key: Sheet) => ({ "--home-rank": String(rank.value[key] ?? 0) });
+const sheetStyle = (key: Sheet) => ({ "--home-rank": String(place(key)) });
 </script>
 
 <template>
@@ -457,6 +480,10 @@ const sheetStyle = (key: Sheet) => ({ "--home-rank": String(rank.value[key] ?? 0
 .home-sheet { background: var(--home-bg); }
 /* La dernière feuille descend jusqu'à la barre du bas (la planche n'a pas de fond de page sous elle). */
 .home-sheet:last-child { box-shadow: var(--home-shadow), 0 16rem 0 0 var(--home-bg); }
+/* En bas de page, la pile est complète (Kevin, 14.12) : la dernière feuille est assez haute pour arriver à sa place
+   collée (--header-h + rang × 56 px) ; le reste de l'écran est la zone gardée vide au-dessus de la barre d'onglets
+   (le padding-bottom de main). Aucun contenu ajouté. */
+.home-sheet:last-child { min-height: calc(100dvh - var(--header-h) - var(--home-rank) * var(--home-step) - var(--tabbar-h) - var(--nav-spacer) - var(--space-6) - env(safe-area-inset-bottom)); }
 /* §54 : collée sous la barre du logo, 56 px sous la précédente ; seulement si elle tient dans l'écran (.home-stick). */
 .home-sheet.home-stick { position: sticky; top: calc(var(--header-h) + var(--home-rank) * var(--home-step)); }
 .home-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: 0 var(--space-6) var(--space-3); }
