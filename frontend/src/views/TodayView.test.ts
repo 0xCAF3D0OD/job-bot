@@ -115,7 +115,7 @@ describe("Les premiers pas (docs/128)", () => {
     }
     // L'accroche d'un compte sans offre, et « Offres à trier » vide sans marque-page ni « Élargir ».
     expect(wrapper.find("[data-test=today-sentence]").text()).toBe("Bienvenue,tes offres arrivent bientôt");
-    expect(wrapper.find("[data-test=today-sub]").text()).toBe("Crée ta première alerte\u202f: jobA1 s’occupe du reste.");
+    expect(wrapper.find("[data-test=today-sub]").exists()).toBe(false);
     const none = wrapper.find("[data-test=today-no-triage]");
     expect(none.text()).toContain("Rien à trier pour l’instant");
     expect(none.text()).toContain("Tes premières offres arrivent après ta première alerte.");
@@ -137,7 +137,7 @@ describe("Les premiers pas (docs/128)", () => {
     expect(list.find("[data-test=first-step-keep]").text()).toContain("Ta première offre arrive après la prochaine collecte");
     expect(list.find("[data-test=first-step-send]").text()).toContain("Dès ta première offre");
     expect(list.find("[data-test=first-steps-action]").exists()).toBe(false);
-    expect(wrapper.find("[data-test=today-sub]").text()).toBe("Ton alerte est créée. La prochaine collecte t’apporte tes premières offres.");
+    expect(wrapper.find("[data-test=today-sub]").exists()).toBe(false);
     // Les deux liens restent, « Ajouter une offre vue ailleurs » compris.
     expect(wrapper.find("[data-test=start-add]").attributes("href")).toBe("/ajouter-une-offre");
     expect(wrapper.find("[data-test=orp-month]").exists()).toBe(true);
@@ -312,7 +312,7 @@ describe("Aujourd’hui sur ordinateur (maquette AujourdhuiOrdinateurV2 du 13 no
     expect(title.text().replace(/\s+/g, " ")).toBe("1 candidature à envoyer");
     expect(band.findAll("h1")).toHaveLength(1);
     expect(title.findAll(".aj-hand")).toHaveLength(1);
-    expect(band.find("[data-test=today-sub]").text()).toBe("C’est ton rythme pour rester dans l’objectif ORP. 1 offre est à trier.");
+    expect(band.find("[data-test=today-sub]").exists()).toBe(false);
     expect(GET).toHaveBeenCalledWith("/api/offers", { params: { query: { view: "to_review", sort: "score", limit: 5 } } });
     // Plus de bande d'action ni de « À retenir » : le tri est une tâche.
     expect(wrapper.find("[data-test=action-band]").exists()).toBe(false);
@@ -329,19 +329,19 @@ describe("Aujourd’hui sur ordinateur (maquette AujourdhuiOrdinateurV2 du 13 no
     const hands = wrapper.findAll("[data-test=today-sentence] .aj-hand");
     expect(hands.map((h) => h.text())).toEqual(["Objectif du mois atteint,", "la suite est en plus"]);
     expect(hands[0]!.classes()).toContain("aj-hand-reached");
-    expect(wrapper.find("[data-test=today-sub]").text()).toMatch(/^Tes 20 recherches d(e |’)\S+ sont faites\. Ce que tu envoies maintenant compte en plus\.$/);
+    expect(wrapper.find("[data-test=today-sub]").exists()).toBe(false);
     expect(wrapper.find("[data-test=month-count]").text()).toBe("20 sur 20");
     expect(wrapper.find("[data-test=today-tasks]").exists()).toBe(false);
 
     mockGet(today({ rhythm: rhythm({ research_today: false, count: 3 }), orp_due_date: isoIn(2) }));
     wrapper = await mountView();
-    expect(wrapper.find("h1").text().replace(/\s+/g, " ")).toBe("Jour de repos.");
+    expect(wrapper.find("h1").text().replace(/\s+/g, " ")).toBe("Jour de repos");
     // Le jour de repos suit le gabarit commun (planche AujourdhuiOrdinateurV2, état « repos », 14 novembre) : tout le
     // titre à la main, la liste « Si tu veux avancer », la barre ORP et « 3 sur 3, faite », les offres à trier.
     expect(wrapper.find(".aj").exists()).toBe(true);
-    expect(wrapper.find("[data-test=today-sentence] .aj-hand").text()).toBe("Jour de repos.");
+    expect(wrapper.find("[data-test=today-sentence] .aj-hand").text()).toBe("Jour de repos");
     expect(wrapper.find("[data-test=page-eyebrow]").text()).toBe("Bonjour Kevin");
-    expect(wrapper.find("[data-test=today-sub]").text()).toBe("Ta semaine est faite. Si tu veux avancer, 2 choses t’attendent.");
+    expect(wrapper.find("[data-test=today-sub]").exists()).toBe(false);
     expect(wrapper.find("#today-todo-title").text()).toBe("Si tu veux avancer");
     expect(wrapper.findAll("[data-test=today-tasks] li").map((li) => li.find("a").attributes("data-test"))).toEqual(["orp-urgent", "triage"]);
     expect(wrapper.find("[data-test=today-later] [data-test=follow-ups]").exists()).toBe(true);
@@ -350,8 +350,8 @@ describe("Aujourd’hui sur ordinateur (maquette AujourdhuiOrdinateurV2 du 13 no
 
     mockGet(today({ rhythm: rhythm({ pause_until: "2026-11-03" }), orp_due_date: isoIn(-3) }));
     wrapper = await mountView();
-    expect(wrapper.find("h1").text().replace(/\s+/g, " ")).toBe("En pause.");
-    expect(wrapper.find("[data-test=today-sub]").text()).toBe("Jusqu’au 3 novembre. Pense à l’annoncer à ton conseiller.");
+    expect(wrapper.find("h1").text().replace(/\s+/g, " ")).toBe("En pause");
+    expect(wrapper.find("[data-test=today-sub]").exists()).toBe(false);
   });
 
   it("les tâches : en retard, envoyer, trier, préparer un entretien, puis « Quand tu as le temps »", async () => {
@@ -419,7 +419,7 @@ describe("Aujourd’hui sur ordinateur (maquette AujourdhuiOrdinateurV2 du 13 no
     const hands = wrapper.findAll("[data-test=today-sentence] .aj-hand").map((h) => h.text());
     expect(hands[0]).toBe("1 justificatif en retard,");
     expect(hands[1]).toMatch(/^puis \d+ candidatures?$/);
-    expect(wrapper.find("[data-test=today-sub]").text()).toBe("Commence par l’ORP\u202f: 2 minutes. Ensuite, ton rythme du jour.");
+    expect(wrapper.find("[data-test=today-sub]").exists()).toBe(false);
     // « Quand tu as le temps » garde son icône, sans numéro.
     expect(wrapper.find("[data-test=today-later] .aj-num").exists()).toBe(false);
     // La carte des justificatifs est en tête du Bilan › ORP (récapitulatif du 11 novembre, PR 29).
@@ -433,7 +433,7 @@ describe("Aujourd’hui sur ordinateur (maquette AujourdhuiOrdinateurV2 du 13 no
     expect(hands[1]).toBe("puis 2 candidatures");
     const triage = section.find("[data-test=triage]");
     expect(triage.find("strong").text()).toBe("Trier 1 offre");
-    expect(triage.text()).toContain("Dont 1 très proche de ton profil");
+    expect(triage.text()).toContain("Pas encore vues");
     expect(triage.attributes("href")).toBe("/aujourdhui/tri");
     expect(section.find("[data-test=upcoming-interview]").text()).toMatch(/Bientôt SA · (aujourd’hui|demain) à/);
     // Toute la carte est le lien : pas de bouton dedans (le cercle à cocher est à côté du lien, pas dedans).
@@ -468,7 +468,7 @@ describe("Aujourd’hui sur ordinateur (maquette AujourdhuiOrdinateurV2 du 13 no
     expect(row.attributes("href")).toBe("/candidatures/offres");
     // Le titre dit le même nombre ; le bloc « offres à trier » de droite disparaît.
     expect(wrapper.find("h1").text().replace(/\s+/g, " ")).toBe("2 candidatures à envoyer");
-    expect(wrapper.find("[data-test=today-sub]").text()).toBe("C’est ton rythme pour rester dans l’objectif ORP.");
+    expect(wrapper.find("[data-test=today-sub]").exists()).toBe(false);
     expect(wrapper.find("[data-test=today-no-triage]").exists()).toBe(false);
     expect(section.findAll(".aj-num").map((n) => n.text())).toEqual(["1"]);
   });
@@ -499,7 +499,7 @@ describe("Aujourd’hui sur ordinateur (maquette AujourdhuiOrdinateurV2 du 13 no
     const triage = wrapper.find("[data-test=triage]");
     expect(triage.find("strong").text()).toBe("Trier 2 offres");
     expect(triage.attributes("href")).toBe("/aujourdhui/tri");
-    expect(wrapper.find("[data-test=today-sub]").text()).toBe("C’est ton rythme pour rester dans l’objectif ORP. 2 offres sont à trier.");
+    expect(wrapper.find("[data-test=today-sub]").exists()).toBe(false);
     // L'éventail reprend à la 2e offre de la liste : « 2 sur 3 ».
     expect(wrapper.find("[data-test=triage-mini-count]").text()).toBe("2 sur 3");
     // Les deux dernières triées : plus de ligne « Trier », l'éventail dit « Tri terminé · À demain ».
@@ -507,7 +507,7 @@ describe("Aujourd’hui sur ordinateur (maquette AujourdhuiOrdinateurV2 du 13 no
     await wrapper.find("[data-test=triage-mini-dismiss]").trigger("click");
     await flushPromises();
     expect(wrapper.find("[data-test=triage]").exists()).toBe(false);
-    expect(wrapper.find("[data-test=today-sub]").text()).toBe("C’est ton rythme pour rester dans l’objectif ORP.");
+    expect(wrapper.find("[data-test=today-sub]").exists()).toBe(false);
     expect(wrapper.find("[data-test=triage-mini-done]").exists()).toBe(true);
   });
 
