@@ -10,6 +10,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 - En-tête du téléphone : sur l'Accueil le logo et la cloche ; sur une page d'onglet le logo et le titre à 30 px (`--title-tab`) ; sur une sous-page le retour et le titre. Ni loupe ni menu du compte (2.11).
 - Couleurs : traduction des planches par les jetons de docs/mobile/tokens.css, dont `--line-strong`, `--field-border`, `--text-disabled` et les ombres `--shadow-*` (8.11). Le texte #8C8478 des planches ne sert jamais pour du texte : gris secondaire (13.11).
+- Connexion, Mot de passe oublié, Inscription : aucune phrase sous le titre ; « Se connecter » une seule fois par page (dans l'en-tête sur Inscription) ; liens de l'en-tête à 44 px de haut sur téléphone (14.12).
 - Bouton principal plein : bleu (`--primary`, texte `--on-primary`), jamais noir, aussi dans la remise ORP en pile et les premiers pas ; sur le fond bleu de l'accueil des premiers pas, plein inversé (fond clair, texte bleu) (14.12).
 - Orange d'action : #B4631F (sombre #F2B98E) ; « À creuser » en orange de note, jamais pour décorer (2.11, 18.11).
 - Grille de 4 : une valeur de planche hors de la grille (par exemple 14 px) s'arrondit sur la grille (16 px) et se signale comme écart dans la PR ; aucune exemption dans l'audit de grille (10.11).
@@ -53,7 +54,8 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Pile de l'Accueil téléphone : en bas de page, chaque bloc est collé 56 px sous le précédent (selon les blocs affichés) et le dernier se voit en entier ; il reçoit la hauteur qui l'amène à sa place collée, sans contenu ajouté ; sous 740 px de haut, un dernier bloc trop haut pour sa place recouvre le titre du bloc précédent pour se lire en entier, au-dessus de 740 px chaque titre reste visible (test e2e/accueil-pile.e2e.ts, 14.12).
 - Lignes « À faire » : « Envoyer N candidatures · Lettres et CV déjà prêts » seulement si N ont lettre et CV prêts ; « Préparer M candidatures » pour le reste du rythme ; « Trier N offres · Pas encore vues » compte les offres pas encore triées de la liste du jour (§7) et disparaît quand elle est finie ; le titre utilise les mêmes nombres ; sur ordinateur, le bloc « N offres à trier » disparaît à 0 et la numérotation se suit (3.12, 9.12).
 - Barre ORP : « 10 candidatures d'ici le 5 … » à 0, « Encore N d'ici … » ensuite, état « Objectif atteint » à 0 restante, texte commun `orpLeftLine` (1.12, 8.12).
-- Titre d'un jour de rythme sur ordinateur : une ligne manuscrite sans point final (« 1 candidature à envoyer ») (18.11).
+- Titre : la fin manuscrite n'a jamais de point final, téléphone et ordinateur (« 1 candidature à envoyer », « Jour de repos ») ; aucune phrase sous le titre, sans exception (18.11, 14.12).
+- Ligne « Trier » : « Pas encore vues » sur les deux appareils ; « Garder » de l'éventail en bouton bleu plein, paire « Écarter » à contour + « Garder » plein comme Trier (14.12).
 - Jour de repos : ne bloque jamais une action, change seulement le ton et coupe rappels et notifications, sauf les rappels d'échéance obligatoires (`orp_due`, `orp_meeting`), jamais coupés : ils partent si l'échéance tombe avant le prochain jour normal, sinon ils sont décalés (15.11).
 - Aujourd'hui ordinateur : l'éventail (OfferFan) remplace le livre ; notes de l'éventail sur une ligne avec « … » (15.11, 16.11).
 - Premiers pas d'Aujourd'hui : cinq lignes « N sur 5 », un seul composant de ligne ; croix « Masquer les premiers pas » 44 × 44 px avec bandeau « Annuler » (15.11).
@@ -83,6 +85,9 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Aucune offre avec ces filtres, ordinateur (AucuneOffreOrdinateur du 2.12) : scène de 400 px, titre 28/34, les filtres actifs en pastilles retirables sous le titre (plus de rangée au-dessus de la recherche ni de phrase), boutons de 52 px ; sous « Tout effacer » et « Modifier les filtres », le lien « Voir aussi les offres à creuser (N) » quand la note minimale dépasse 50 : N = offres notées de 50 à la note minimale avec les autres filtres (facets.scores), le lien met la note minimale à 50 ; puis la candidature spontanée (11.12).
 - Libellés des filtres : « Note minimale » 50 / 75 / 85 et +, « Type de note » Définitives / Provisoires, « Taux d'activité » ; seuils de « M'avertir dès » 85 / 75 / 50 (16.11, 17.11).
 - Cartes de la liste : « Gardée » = signet 11 × 14 px en `--icon-peach` juste après le titre ; offre d'agence : ligne « Agence Adecco · Lieu », le mot « Agence » devant le nom de l'agence pour que « … » ne le coupe jamais, sans le répéter si le nom le porte déjà, « Agence · Lieu » sans nom (11.12) ; « Provisoire » = carré de la note à contour de 2 px sans fond, de la couleur du chiffre, lu « …, provisoire » ; ni pastille pour ces trois états ni « Ajoutée par toi » ; téléphone : rayon 20, 16 px de marge trait compris, tuile d'initiales `--logo-tile-compact` (32 px) (9.12, 10.12).
+- En-tête de Candidatures : titre, onglets, « Mes alertes e-mail » et « Ajouter » affichés dès le chargement, seules les pastilles attendent leurs nombres ; pas de « N recherches suivies » à côté de « Mes alertes e-mail » (14.12).
+- Sous 360 px seulement : « Alertes » devient l'icône enveloppe (nom lu « Alertes »), titre de page à 22 px (`--font-section`), exemple du champ « Rechercher », nom lu du champ d'Offres « Rechercher un poste, une entreprise, un lieu » ; au-dessus, rien ne change (14.12).
+- Volet Filtres de l'ordinateur (Offres et Envoyées) : titre « Filtres » à gauche, « Retour à la liste » à droite ; dans tous les groupes, le nombre sous le libellé du choix, jamais « · n » sur la ligne (14.12).
 
 ## 4. Fiche d'une offre
 
@@ -151,6 +156,8 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 - Bilan ordinateur : planches du paquet du 16.11 (menus ouverts, mois déplié, fiche sombre) ; tâches à cocher et bandeau pêche des justificatifs, « Exporter le PDF » plein (16.11, 17.11).
 - Bilan › ORP téléphone : carte « Mois ORP · novembre · 7 sur 10 » qui déplie le mois ; cartes de recherche sur deux lignes (16.11).
+- « À déclarer à l'ORP · N » : les trois premières, puis « Voir l'autre » ou « Voir les N autres » qui montre la suite sur place, sur téléphone comme sur ordinateur ; aucune phrase sous un titre de section du Bilan (14.12, remplace « pas de Afficher l'autre » du 16.11).
+- Sans réseau, le Bilan dit « Pas de connexion » (NetworkError) sur les deux appareils ; « Bilan indisponible » reste pour une autre erreur (14.12).
 - Bilan › ORP reprend les fonctions de l'ancien « Suivi ORP » (redirigé) ; « Exporter » et « + Ajouter une recherche » sous la carte du mois ; mois ancien : encart orange « Pas encore remis à l'ORP » avec « Déjà remis » (1.12, 2.12).
 - « + Ajouter une recherche » sur téléphone : formulaire de candidature (Entreprise, Poste, « Envoyée le »), retour au Bilan ; « Exporter le formulaire (PDF) » porté par « Exporter » (2.12).
 - Remise ORP en pile : « Remettre octobre », trois étapes (exporter, envoyer, confirmer la date), écran poussé sur téléphone, volet de 440 px sur ordinateur ; seule l'étape 3 enregistre (2.12).
@@ -159,6 +166,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Formations : « Mes formations » d'abord, catalogue derrière « Voir le catalogue » ; plus de « Module terminé » ; « Noter l'avancement » sur toutes les formations en cours ; catalogue vide pour « Mon domaine » : titre « Rien dans le catalogue pour {domaine} » ; formations en soins avec diplômes acceptés et liens vérifiés (15.11, 16.11).
 - « Ton nom sur la feuille » : page à part, nom, conseiller ORP, office, enregistrés dans le compte (18.11).
 - Fiche « Pour l'ORP » : casse normale sur les deux formats, titres de section compris ; au téléphone, planche OrpFiche du 18.11 (§72) : consigne en pastille, valeurs dans une carte, boutons copier au contour bleu (9.12, 10.12).
+- Résultats sur téléphone : « Le mois en bref » puis « Ce qui bloque » comme la planche BilanResultats (mêmes données que l'ordinateur), puis les blocs de l'app ; aucune phrase hors carte, la période est dite dans « Réponses en 3 mois » (14.12).
 
 ## 10. Profil et premiers pas
 

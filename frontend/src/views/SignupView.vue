@@ -95,11 +95,6 @@ async function submit(): Promise<void> {
       data-test="signup-closed"
     >
       <p>Les demandes de compte sont fermées pour le moment.</p>
-      <p class="hint">
-        <RouterLink to="/connexion">
-          Se connecter
-        </RouterLink>
-      </p>
     </div>
     <div
       v-else-if="state === 'sent'"
@@ -108,11 +103,6 @@ async function submit(): Promise<void> {
       data-test="signup-sent"
     >
       <p>Ta demande est envoyée. Tu pourras te connecter dès que l’équipe jobA1 l’aura acceptée.</p>
-      <p class="hint">
-        <RouterLink to="/connexion">
-          Se connecter
-        </RouterLink>
-      </p>
     </div>
     <form
       v-else-if="state === 'open'"
@@ -253,6 +243,11 @@ async function submit(): Promise<void> {
 </template>
 
 <style>
+/* Audit du 14.12, n° 51 : « Se connecter » une seule fois, dans l’en-tête ; sur téléphone, « La plateforme » a une zone
+   de 44 px de haut. */
+@media (max-width: 720px) {
+  .topbar .nav a { display: inline-flex; align-items: center; min-height: var(--target-min); }
+}
 /* Sorti de style.css (allègement du 16.11, issue #797) : ces règles ne servent qu'ici, chargées avec ce composant. */
 .signup-trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 </style>
