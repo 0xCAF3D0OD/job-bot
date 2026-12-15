@@ -32,7 +32,9 @@ describe("Extension (docs/71)", () => {
       "Relier avec un jeton",
     ]);
     expect(rows[0]!.find(".setting-row-control [data-test=extension-install]").text()).toContain("Installer l’extension");
-    expect(rows[1]!.find(".setting-row-description").text()).toContain(globalThis.location.origin);
+    // Audit du 14.12, n° 42 : l'adresse n'est plus dans la phrase, elle se copie du bouton.
+    expect(rows[1]!.find(".setting-row-description").text()).not.toContain(globalThis.location.origin);
+    expect(rows[1]!.find(".setting-row-control [data-test=extension-origin-copy]").text()).toContain("Copier l’adresse");
     expect(rows[2]!.find(".setting-row-description").text()).toBe("Navigateur relié · pas encore utilisé.");
     expect(rows[2]!.find(".setting-row-control [data-test=extension-revoke]").exists()).toBe(true);
     expect(rows[3]!.find(".setting-row-control [data-test=extension-create]").text()).toBe("Créer un jeton");

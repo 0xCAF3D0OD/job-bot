@@ -56,7 +56,7 @@ Ordinateur
 - Lien de retour (« ‹ Candidatures », « ‹ Mon profil ») toujours en bleu `#1A3496`.
 
 Les deux
-- Réglages : même liste et même ordre des notifications partout : Nouvelles offres, M'avertir dès, Relances, Objectif ORP, puis Notification de test ; pas de réglage pour un envoi qui n'existe pas, donc pas d'« E-mail en plus des notifications » (Kevin, 9.12 : planches Réglages corrigées). Apparence : Clair / Sombre / Auto.
+- Réglages : même liste et même ordre des notifications partout : Nouvelles offres, M'avertir dès, Relances, Objectif ORP, puis « Recevoir sur mon téléphone », et « Notification de test » juste dessous quand il est allumé (Kevin, 14.12) ; pas de réglage pour un envoi qui n'existe pas, donc pas d'« E-mail en plus des notifications » (Kevin, 9.12 : planches Réglages corrigées). Apparence : Clair / Sombre / Auto.
 
 ## 7. Espace entre deux boutons voisins
 
