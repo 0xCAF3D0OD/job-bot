@@ -1,0 +1,1 @@
+Bilan › ORP : « Voir l’autre » sous « À déclarer à l’ORP » sur téléphone, plus de phrase sous les titres de section, « 6 sur 10 » sur une ligne à 320 px, « Pas de connexion » sans réseau sur téléphone

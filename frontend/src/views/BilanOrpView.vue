@@ -108,10 +108,6 @@ const pending = computed<Pending[]>(() =>
     .filter((m, index, list): m is OrpMonth => !!m && m.state !== "remis" && list.findIndex((x) => x?.month === m.month) === index)
     .flatMap((m) => m.rows.filter((row) => !row.declared_at).map((row) => ({ ...row, month: m.month }))),
 );
-const pendingMonths = computed(() => {
-  const names = [...new Set(pending.value.map((row) => formatMonth(row.month).split(" ")[0]!.toLowerCase()))];
-  return names.join(" et ");
-});
 const declareAll = ref(false);
 const pendingShown = computed(() => (declareAll.value || expanded.value ? pending.value : pending.value.slice(0, DECLARE_SHOWN)));
 // « Voir tout le mois et les justificatifs » et le chevron de la carte : le mois déplié, sur place.
@@ -169,7 +165,10 @@ const phoneRows = computed<Pending[]>(() =>
     .filter((m, index, list): m is OrpMonth => !!m && m.state !== "remis" && list.findIndex((x) => x?.month === m.month) === index)
     .flatMap((m) => m.rows.filter((row) => !row.declared_at || checked.value.has(row.application_id)).map((row) => ({ ...row, month: m.month }))),
 );
-const phonePending = computed(() => (expanded.value ? phoneRows.value : phoneRows.value.slice(0, PHONE_DECLARE)));
+const phonePending = computed(() => (expanded.value || declareAll.value ? phoneRows.value : phoneRows.value.slice(0, PHONE_DECLARE)));
+// Rapport d'audit du 14.12, n° 31 : le compteur dit 4, la liste en montre 3 ; « Voir l'autre » montre la suite sur
+// place, comme sur ordinateur.
+const phoneMore = computed(() => (expanded.value || declareAll.value ? 0 : Math.max(0, phoneRows.value.length - PHONE_DECLARE)));
 async function declare(row: Pending, on: boolean): Promise<void> {
   const id = row.application_id;
   if (busyRows.value.has(id)) return;
@@ -349,9 +348,6 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
               </h2>
             </div>
           </div>
-          <p class="bilan-section-sub">
-            Envoyées en {{ pendingMonths }}, pas encore sur ta feuille de recherches.
-          </p>
           <!-- Une seule carte à traits (planche BilanOrdinateur du 2.12, paquet remise-orp) : le rond gris à gauche,
                décoratif (toute la ligne ouvre la fiche), et la date à la fin de la deuxième ligne. -->
           <div class="bilan-declare-list">
@@ -397,12 +393,6 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
             </h2>
             <span>{{ shownMonth.count }} ce mois</span>
           </div>
-          <p
-            class="bilan-section-sub"
-            data-test="orp-proof-note"
-          >
-            Déjà déclarées. Garde un justificatif pour chacune.
-          </p>
           <OrpSearchRows
             :rows="declared"
             :limit="expanded ? undefined : LAST_WIDE"
@@ -557,7 +547,7 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
           :open="!!fiche"
           title="Pour l’ORP"
           :width="480"
-          data-test="orp-fiche-panel"
+          panel-class="orp-fiche-panel"
           @close="fiche = null"
         >
           <template #head-actions>
@@ -689,6 +679,15 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
                 </RouterLink>
               </div>
             </div>
+            <button
+              v-if="phoneMore"
+              type="button"
+              class="bilan-card-more"
+              data-test="orp-declare-more"
+              @click="declareAll = true"
+            >
+              Voir {{ phoneMore === 1 ? "l’autre" : `les ${phoneMore} autres` }}<AppIcon name="chevron" />
+            </button>
           </section>
 
           <section
@@ -822,12 +821,15 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
 @media (prefers-reduced-motion: reduce) {
 .face-mouth-enter-active, .face-mouth-leave-active, .face-tile { transition: none; }
 }
-.bilan-orp-more { --bom-6: 6px; --bom-10: 10px; --bom-13: 0.8125rem; --bom-16: 16px; --bom-20: 20px; --bom-500: 500; }
+.bilan-orp-more { --bom-6: 6px; --bom-10: 10px; --bom-13: 0.8125rem; --bom-16: 16px; --bom-20: var(--space-5); --bom-500: var(--weight-medium); }
 /* Bilan › ORP sur téléphone (§37 du 16.11 ; HTML d'OrpMois) : les cartes de l'ordinateur à 68 px, 12/16, titre 16 ;
    pastille 12/700 de rayon 6 après l'entreprise ; deux pilules de 44 px à parts égales ; feuilles en lignes de 52. */
-.orp-phone { --bilan-card-h: 68px; --bilan-pad-y: 12px; --bilan-pad: 16px; --bilan-17: 16px; --bilan-bar: 8px; --bilan-lh-21: 21px; --orp-h2: 17px; --orp-chip-r: 6px; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+.orp-phone { --bilan-card-h: 68px; --bilan-pad-y: var(--space-3); --bilan-pad: var(--space-4); --bilan-17: var(--font-body); --bilan-bar: var(--space-2); --bilan-lh-21: 21px; --orp-h2: 17px; --orp-chip-r: 6px; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
 .orp-phone .today-orp-card { gap: var(--space-3); margin: 0; padding: var(--space-4); border: 1.5px solid var(--card-line); box-shadow: none; }
 .orp-phone .orp-month-band, .orp-phone .bilan-section { gap: var(--space-2); }
+/* Audit du 14.12, n° 33 : « 6 sur 10 » reste sur une ligne, le nom du mois se coupe par « … » s'il manque de place. */
+.bilan-orp .orp-month-band-head > strong:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bilan-orp .orp-month-band-head > strong:last-child { flex: none; white-space: nowrap; }
 .orp-phone .bilan-card { gap: var(--space-3); }
 .orp-phone .bilan-card-what > span { margin-top: var(--space-1); }
 .orp-phone .bilan-section-head h2 { font-size: var(--orp-h2); }
@@ -846,7 +848,7 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
 /* Téléphone : la deuxième ligne tient sur une ligne, coupée par « … » (la date ne passe plus seule à la ligne). */
 .orp-declare-link .bilan-card-what > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Ordinateur : le rond gris de 26 px, trait de 2 px, dans une zone de 44 px collée au bord gauche (décoratif). */
-.orp-declare-ring { --orp-ring: 26px; --orp-ring-pull: -8px; flex: none; display: flex; align-items: center; justify-content: center; width: var(--target-min); height: var(--target-min); margin: var(--orp-ring-pull) 0 var(--orp-ring-pull) var(--orp-ring-pull); }
+.orp-declare-ring { --orp-ring: 26px; --orp-ring-pull: calc(-1 * var(--space-2)); flex: none; display: flex; align-items: center; justify-content: center; width: var(--target-min); height: var(--target-min); margin: var(--orp-ring-pull) 0 var(--orp-ring-pull) var(--orp-ring-pull); }
 .orp-declare-ring > span { width: var(--orp-ring); height: var(--orp-ring); box-sizing: border-box; border: 2px solid var(--field-border); border-radius: var(--radius-pill); }
 .orp-declare-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-3); align-self: stretch; color: inherit; text-decoration: none; }
 .orp-phone-chip { flex: none; padding: var(--space-1) var(--space-2); border-radius: var(--orp-chip-r); font-size: var(--font-caption); white-space: nowrap; }

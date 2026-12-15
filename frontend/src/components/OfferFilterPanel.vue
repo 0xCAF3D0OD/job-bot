@@ -35,7 +35,9 @@ const props = defineProps<{ filters: OfferFilters; counts: Record<View, number>;
 // « Type de note » (PR 26 ; section 31 du 16.11) : Toutes, Définitives · n, Provisoires · n, un seul choix
 // (role="radio"), avec les nombres du serveur, et dessous la phrase qui dit ce qu'est une note provisoire (comme au
 // téléphone). Les libellés sont ceux de la section 31 : des mots compris sans connaître jobA1.
-const bases = computed(() => basisChoices(props.facets));
+// Le nombre sous le libellé, comme les autres groupes (Kevin, 14.12, écart n° 11 de l'audit) : « Définitives » et son
+// nombre dessous.
+const bases = computed(() => basisChoices(props.facets).map((c) => ({ ...c, name: c.count === undefined ? c.label : c.label.replace(/ · .*$/, "") })));
 const emit = defineEmits<{ update: [patch: Partial<OfferFilters>]; reset: []; close: [] }>();
 // Une entrée d’historique par application ; retour pendant l’ouverture ferme sans appliquer (Kevin, 17.11).
 useFilterEntry(() => emit("close"));
@@ -64,13 +66,13 @@ const scoreChoice = computed(() => (props.filters.maxScore === null ? props.filt
 // reste cliquable, grisé.
 const scores = computed(() => SCORE_CHOICES.map((c) => ({ ...c, count: scoreCount(props.facets, c.min) })));
 const rates = computed(() => RATE_CHOICES.map((c) => ({ ...c, count: rateCount(props.facets, c.value) })));
-// Contrat (issue 468, Kevin 18.11) : plusieurs choix, « CDI · 120 » comme Statut.
+// Contrat (issue 468, Kevin 18.11) : plusieurs choix ; le nombre sous le choix, comme partout (Kevin, 14.12).
 const contracts = computed(() => CONTRACT_CHOICES.map((c) => ({ ...c, count: contractCount(props.facets, c.value) })));
-// Distance (issue 468, Kevin 18.11) : un seul choix, le nombre sous chaque choix comme Taux ; « Lieu non précisé · n »
-// pour les offres sans lieu reconnu. Absent sans commune connue.
+// Distance (issue 468, Kevin 18.11) : un seul choix, le nombre sous chaque choix comme Taux, « Lieu non précisé »
+// compris (Kevin, 14.12) pour les offres sans lieu reconnu. Absent sans commune connue.
 const distances = computed(() => [
   ...DISTANCE_CHOICES.map((c) => ({ ...c, count: distanceCount(props.facets, c.value), counted: true })),
-  { label: UNKNOWN_PLACE_LABEL, value: "unknown" as const, count: distanceCount(props.facets, "unknown"), counted: false },
+  { label: UNKNOWN_PLACE_LABEL, value: "unknown" as const, count: distanceCount(props.facets, "unknown"), counted: true },
 ]);
 const showLabel = computed(() => (props.total <= 1 ? `Afficher ${props.total} offre` : `Afficher ${props.total} offres`));
 </script>
@@ -110,12 +112,12 @@ const showLabel = computed(() => (props.total <= 1 ? `Afficher ${props.total} of
             v-for="choice in VIEWS"
             :key="choice.value"
             type="button"
-            :class="{ 'choice-empty': counts[choice.value] === 0 }"
+            :class="['filter-panel-counted', { 'choice-empty': counts[choice.value] === 0 }]"
             :aria-pressed="filters.view === choice.value"
             :data-test="`pop-view-${choice.value}`"
             @click="selectView(choice.value)"
           >
-            {{ choice.label }} · {{ counts[choice.value] }}
+            <span class="filter-panel-label">{{ choice.label }}</span><span class="filter-panel-sub">{{ choiceCount(counts[choice.value]) }}</span>
           </button>
         </div>
       </div>
@@ -172,13 +174,18 @@ const showLabel = computed(() => (props.total <= 1 ? `Afficher ${props.total} of
             :key="choice.value ?? 'all'"
             type="button"
             role="radio"
-            :class="{ 'choice-empty': choice.count === 0 }"
+            :class="['filter-panel-counted', { 'choice-empty': choice.count === 0 }]"
             :aria-checked="filters.basis === choice.value"
             :tabindex="filters.basis === choice.value ? 0 : -1"
             :data-test="`pop-basis-${choice.value ?? 'all'}`"
             @click="emit('update', { basis: choice.value })"
           >
-            {{ choice.label }}
+            <template v-if="choice.count !== undefined">
+              <span class="filter-panel-label">{{ choice.name }}</span><span class="filter-panel-sub">{{ choiceCount(choice.count) }}</span>
+            </template>
+            <template v-else>
+              {{ choice.label }}
+            </template>
           </button>
         </div>
       </div>
@@ -215,12 +222,12 @@ const showLabel = computed(() => (props.total <= 1 ? `Afficher ${props.total} of
             v-for="choice in contracts"
             :key="choice.value"
             type="button"
-            :class="{ 'choice-empty': choice.count === 0 }"
+            :class="['filter-panel-counted', { 'choice-empty': choice.count === 0 }]"
             :aria-pressed="filters.contracts.includes(choice.value)"
             :data-test="`pop-contract-${choice.value}`"
             @click="emit('update', { contracts: toggleContract(filters.contracts, choice.value) })"
           >
-            {{ choice.label }} · {{ choiceCount(choice.count) }}
+            <span class="filter-panel-label">{{ choice.label }}</span><span class="filter-panel-sub">{{ choiceCount(choice.count) }}</span>
           </button>
         </div>
       </div>

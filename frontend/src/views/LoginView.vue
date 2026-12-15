@@ -122,9 +122,6 @@ onMounted(async () => {
           <h1 class="login-title">
             Content de <span class="login-hand">te revoir.</span>
           </h1>
-          <p class="login-sub">
-            Tes offres, tes candidatures et tes justificatifs ORP, au même endroit.
-          </p>
         </template>
         <div
           v-if="me?.setup_needed"
