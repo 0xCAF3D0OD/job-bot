@@ -24,7 +24,7 @@ import { useCollect } from "../composables/useCollect";
 import { useCvReading } from "../composables/useCvReading";
 import { isTriagePending, isUnsorted, loadTriageDay } from "../composables/useDailyDose";
 import { dateInList, dateInSentence, inDays, timeOfDay } from "../lib/dates/dates";
-import { SCORE_VERY_CLOSE, dailyPace, daysBefore, localDate, ofMonth, plural } from "../lib/format/format";
+import { dailyPace, daysBefore, localDate, ofMonth, plural } from "../lib/format/format";
 import type { IconName } from "../icons";
 import { useDataChanged } from "../composables/useDataChanged";
 import { firstGoal } from "../composables/useGoalMoment";
@@ -82,10 +82,6 @@ function startOfDay(date: Date): number {
 function dayAndTime(iso: string): string {
   const day = inDays(iso);
   return `${day.charAt(0).toUpperCase()}${day.slice(1)} à ${timeOfDay(iso)}`;
-}
-// « jusqu'au 1er novembre » : la date de phrase sans son « le », contracté dans « au ».
-function untilDay(day: string): string {
-  return dateInSentence(`${day}T12:00:00`).replace(/^le /, "");
 }
 
 // Le tri du jour (docs/regles-ecrans.md §7) : 3 offres au plus, fixées par le serveur pour la journée, les mêmes sur
@@ -193,15 +189,15 @@ const reminder = computed(() => {
 });
 // L'accroche d'un jour de retard (AujourdhuiOrdinateurV2, état « accueil ») : « 1 justificatif en retard, » en brun,
 // puis « puis 2 candidatures » en bleu (le rythme du jour, s'il y en a un). Cinq mots au plus par ligne.
-type LateCatch = { hand: string; then: string | null; sub: string };
+type LateCatch = { hand: string; then: string | null };
 const lateCatch = computed<LateCatch | null>(() => {
   const t = today.value;
   // En pause ou un jour de repos, le titre reste le leur : le justificatif en retard garde sa place en tête de « À faire ».
   if (!t || starting.value || rhythmPaused.value || restDay.value || !orpLate.value) return null;
   const perDay = sendCount.value;
   return perDay
-    ? { hand: "1 justificatif en retard,", then: `puis ${plural(perDay, "candidature", "candidatures")}`, sub: "Commence par l’ORP\u202f: 2 minutes. Ensuite, ton rythme du jour." }
-    : { hand: "1 justificatif en retard", then: null, sub: "Commence par l’ORP\u202f: 2 minutes." };
+    ? { hand: "1 justificatif en retard,", then: `puis ${plural(perDay, "candidature", "candidatures")}` }
+    : { hand: "1 justificatif en retard", then: null };
 });
 // L'objectif du mois atteint (lot de corrections du 13 novembre au soir, §6 ; état « atteint ») : deux lignes à la main,
 // « Objectif du mois atteint, » en vert puis « la suite est en plus » en bleu, et la phrase du mois.
@@ -209,47 +205,29 @@ const goalReached = computed(() => {
   const t = today.value;
   return !!t && !starting.value && !rhythmPaused.value && !restDay.value && !!t.month_target && t.month_count >= t.month_target;
 });
-const reachedSub = computed(() => {
-  const t = today.value;
-  if (!t?.month_target) return "";
-  return `Tes ${plural(t.month_target, "recherche", "recherches")} ${ofMonth(t.month)} ${t.month_target === 1 ? "est faite" : "sont faites"}. Ce que tu envoies maintenant compte en plus.`;
-});
 
 // Un compte sans offre encore (§22 du 15.11, AujourdhuiOrdinateurNouveau) : « Bienvenue, / tes offres arrivent
 // bientôt » à la main, premiers pas ouverts ou fermés.
 const newcomer = computed(() => today.value?.has_offers === false);
 const alertReady = computed(() => !!today.value?.first_steps.some((s) => s.key === "alerts" && s.done));
-const newcomerSub = computed(() =>
-  alertReady.value
-    ? "Ton alerte est créée. La prochaine collecte t’apporte tes premières offres."
-    : "Crée ta première alerte\u202f: jobA1 s’occupe du reste.",
-);
 // Le titre de la bande : l'action du jour, calculée sur le rythme qu'il faut pour tenir l'objectif ORP ; sa fin en
 // écriture manuscrite (un seul accent par écran). Un seul élément de titre.
 // pace : le titre de l'ordinateur un jour de rythme, écrit à la main comme ses variantes, sans point final (Kevin, 18.11).
-type Heading = { lead: string; hand: string; sub: string; pace?: string };
+// Plus de phrase sous le titre, sans exception (Kevin, 14.12, question 2 de l'audit ; consignes § 4) ; la fin écrite à la
+// main n'a pas de point final (n° 3, planche AccueilV2).
+type Heading = { lead: string; hand: string; pace?: string };
 const heading = computed<Heading>(() => {
   const t = today.value;
-  if (!t) return { lead: "", hand: "", sub: "" };
-  if (starting.value) return { lead: "Commence par les premiers pas.", hand: "", sub: "" };
-  const pause = t.rhythm?.pause_until;
-  if (pause) return { lead: "En", hand: "pause.", sub: `Jusqu’au ${untilDay(pause)}. Pense à l’annoncer à ton conseiller.` };
-  // « N choses t’attendent » : la liste « Si tu veux avancer » (état « repos » : 3 tâches, la relance reste à part).
-  const waiting = phone.value ? phoneTasks.value.length : deskTodo.value.length;
-  const more = waiting ? `Si tu veux avancer, ${waiting === 1 ? "une chose t’attend" : `${waiting} choses t’attendent`}.` : "Profite de ta journée.";
-  if (restDay.value) {
-    const weekDone = !!t.rhythm && t.rhythm.target !== null && t.rhythm.count >= t.rhythm.target;
-    return { lead: "", hand: "Jour de repos.", sub: weekDone ? `Ta semaine est faite. ${more}` : more };
-  }
-  const perDay = dailyPace(t.month_count, t.month_target, t.month);
+  if (!t) return { lead: "", hand: "" };
+  if (starting.value) return { lead: "Commence par les premiers pas.", hand: "" };
+  if (t.rhythm?.pause_until) return { lead: "En", hand: "pause" };
+  if (restDay.value) return { lead: "", hand: "Jour de repos" };
   // Les mêmes nombres que les lignes « Envoyer », « Préparer » et « Trier » (Kevin, 3.12.2026).
   const send = sendCount.value;
-  const offers = unseen.value ? ` ${plural(unseen.value, "offre est", "offres sont")} à trier.` : "";
   if (send) {
-    return { lead: plural(send, "candidature", "candidatures"), hand: "à envoyer.", pace: `${plural(send, "candidature", "candidatures")} à envoyer`, sub: `C’est ton rythme pour rester dans l’objectif ORP.${offers}` };
+    return { lead: plural(send, "candidature", "candidatures"), hand: "à envoyer", pace: `${plural(send, "candidature", "candidatures")} à envoyer` };
   }
-  if (perDay === 0) return { lead: "Tout est", hand: "à jour.", sub: `Objectif ORP du mois atteint : le reste du mois est à toi.${offers}` };
-  return { lead: "Tout est", hand: "à jour.", sub: offers.trim() };
+  return { lead: "Tout est", hand: "à jour" };
 });
 
 // Les tâches de l'ordinateur : une carte cliquable chacune, l'icône seule dans la couleur du ton, le libellé d'action
@@ -292,13 +270,13 @@ const deskTasks = computed<{ todo: DeskTask[]; later: DeskTask[] }>(() => {
     });
   }
   if (unseen.value) {
-    const near = left.value.filter((o) => (o.score ?? 0) >= SCORE_VERY_CLOSE).length;
     todo.push({
       key: "triage",
       test: "triage",
       icon: "filter",
       title: `Trier ${plural(unseen.value, "offre", "offres")}`,
-      detail: near ? `Dont ${near} très ${near === 1 ? "proche" : "proches"} de ton profil` : "La meilleure d’abord",
+      // « Pas encore vues », le même texte que le téléphone (Kevin, 14.12, question 6 de l'audit).
+      detail: "Pas encore vues",
       action: "Trier",
       to: { name: "triage" },
       tone: "normal",
@@ -358,13 +336,13 @@ const deskLater = computed(() => deskTasks.value.later);
 // états que l'ordinateur : justificatif en retard, nouveau compte, objectif atteint, jour de repos, sinon le rythme.
 const phoneTitle = computed<HomeTitle>(() => {
   const late = lateCatch.value;
-  if (late) return { lines: [{ text: late.hand, tone: "late" }, ...(late.then ? [{ text: late.then, tone: "blue" as const }] : [])], lead: "", hand: "", sub: late.sub };
+  if (late) return { lines: [{ text: late.hand, tone: "late" }, ...(late.then ? [{ text: late.then, tone: "blue" as const }] : [])], lead: "", hand: "", sub: "" };
   // L'alerte créée (AccueilAlerteCreee, Kevin, 2.12.2026) : « C'est prêt, » au lieu de « Bienvenue, ».
-  if (newcomer.value) return { lines: [{ text: alertReady.value ? "C’est prêt," : "Bienvenue,", tone: "late" }, { text: "tes offres arrivent bientôt", tone: "blue" }], lead: "", hand: "", sub: newcomerSub.value };
-  if (goalReached.value) return { lines: [{ text: "Objectif du mois atteint,", tone: "reached" }, { text: "la suite est en plus", tone: "blue" }], lead: "", hand: "", sub: reachedSub.value };
+  if (newcomer.value) return { lines: [{ text: alertReady.value ? "C’est prêt," : "Bienvenue,", tone: "late" }, { text: "tes offres arrivent bientôt", tone: "blue" }], lead: "", hand: "", sub: "" };
+  if (goalReached.value) return { lines: [{ text: "Objectif du mois atteint,", tone: "reached" }, { text: "la suite est en plus", tone: "blue" }], lead: "", hand: "", sub: "" };
   const h = heading.value;
-  if (!h.lead && h.hand) return { lines: [{ text: h.hand, tone: "blue" }], lead: "", hand: "", sub: h.sub };
-  return { lines: [], lead: h.lead, hand: h.hand, sub: h.sub };
+  if (!h.lead && h.hand) return { lines: [{ text: h.hand, tone: "blue" }], lead: "", hand: "", sub: "" };
+  return { lines: [], lead: h.lead, hand: h.hand, sub: "" };
 });
 // « Top du jour » (§40) : jusqu'à 3 offres notées 75 et plus (« Proche »), pas encore envoyées (à trier, gardées ou en
 // préparation), la meilleure d'abord. Aucune : la feuille est absente.
@@ -652,13 +630,6 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
               {{ " " }}<span class="aj-title-hand">{{ heading.hand }}</span>
             </template>
           </h1>
-          <p
-            v-if="lateCatch || newcomer || goalReached || heading.sub"
-            class="aj-sub"
-            data-test="today-sub"
-          >
-            {{ lateCatch ? lateCatch.sub : newcomer ? newcomerSub : goalReached ? reachedSub : heading.sub }}
-          </p>
         </div>
         <TroupeScene
           :scene="HOME_SCENE"
@@ -912,7 +883,7 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
 /* Les valeurs des maquettes AujourdhuiOrdinateurV2 et AujourdhuiOrdinateurV2Sombre, écrites avec les échelles ; les
    tailles hors échelle sont nommées ici. Sous 1100 px de large, la colonne de droite passe sous celle de gauche. */
 .aj {
-  --aj-w: 1280px; --aj-side: 440px; --aj-40: 40px; --aj-r: 32px; --aj-28: 28px; --aj-44: 2.75rem; --aj-17: 1.0625rem; --aj-26: 1.625rem; --aj-22: 1.375rem; --aj-18: 1.125rem; --aj-16: 1rem; --aj-15: 0.9375rem;
+  --aj-w: 1280px; --aj-side: 440px; --aj-40: 40px; --aj-r: 32px; --aj-28: 28px; --aj-44: 2.75rem; --aj-22: 1.375rem; --aj-18: 1.125rem; --aj-16: 1rem; --aj-15: 0.9375rem;
   --aj-row: 88px; --aj-num: 36px; --aj-lh-title: 1.25;
   display: grid; grid-template-columns: minmax(0, 1fr) var(--aj-side); gap: var(--aj-40); box-sizing: border-box; max-width: calc(var(--aj-w) + 2 * var(--space-6)); margin: 0 auto; padding: var(--space-6) var(--space-6) var(--space-12);
 }
@@ -928,7 +899,6 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
 .aj-hand-reached { color: var(--success); }
 .aj-title { font-size: var(--font-page); font-weight: var(--weight-heavy); line-height: var(--aj-lh-title); letter-spacing: -0.4px; color: var(--text); }
 .aj-title-hand { font-family: var(--font-hand); font-weight: var(--weight-regular); font-size: 1.45em; line-height: 0; letter-spacing: 0; color: var(--primary-text); }
-.aj-sub { margin: var(--space-4) 0 0; font-size: var(--aj-17); line-height: var(--aj-26); color: var(--text-lead); }
 .aj-main > .today-welcome { margin: var(--space-6) 0 0; }
 .aj-section > h2, .aj-orp h2, .aj-none h2 { margin: 0; font-size: var(--aj-22); font-weight: var(--weight-heavy); }
 .aj-section > h2 { margin: var(--space-8) 0 var(--space-3); }

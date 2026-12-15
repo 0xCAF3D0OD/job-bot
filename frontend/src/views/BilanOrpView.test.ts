@@ -70,8 +70,12 @@ describe("Bilan › ORP sur téléphone (§37 du 16.11, planches OrpMois, OrpMoi
     expect(cards[0]!.find(".orp-phone-top > span").text()).toBe("Vaud Network");
     expect(cards[0]!.find(".bilan-card-what > span").text()).toBe("DevOps Engineer · 17 oct.");
     expect(cards[2]!.find(".orp-phone-chip.todo").text()).toBe("Infos à compléter");
-    // Plus de « Afficher l'autre » ni de phrase sous les intertitres (règle de Kevin du 16.11) ; replié, pas de recherches.
-    expect(wrapper.find("[data-test=orp-declare-more]").exists()).toBe(false);
+    // Pas de phrase sous les intertitres (16.11) ; « Voir l'autre » montre la 4e sur place (audit du 14.12, n° 31).
+    const more = declare.get("[data-test=orp-declare-more]");
+    expect(more.text()).toBe("Voir l’autre");
+    await more.trigger("click");
+    expect(declare.findAll(".bilan-card")).toHaveLength(4);
+    expect(declare.find("[data-test=orp-declare-more]").exists()).toBe(false);
     // (La feuille fermée des justificatifs, §58, a sa phrase : elle n'est pas sous un intertitre.)
     expect(wrapper.findAll("p").filter((p) => !p.element.closest("dialog"))).toHaveLength(0);
     expect(wrapper.find("[data-test=orp-searches]").exists()).toBe(false);

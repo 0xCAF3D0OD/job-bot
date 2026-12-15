@@ -8,11 +8,10 @@
 .login-main { display: flex; flex-direction: column; padding: var(--space-3) var(--space-5) var(--space-6); }
 .login-title { margin: 0; font-size: var(--title-login); line-height: var(--leading-tight); font-weight: var(--weight-bold); letter-spacing: -0.5px; }
 .login-hand { font-family: "Caveat Brush", cursive; font-weight: var(--weight-regular); font-size: 1.45em; letter-spacing: 0; color: var(--primary-graphic); }
-.login-sub { display: none; }
 .login-goodbye { margin: var(--space-2) 0 var(--space-4); font-size: var(--font-body); line-height: var(--leading-normal); color: var(--text-tertiary); }
 .login-main .social-signin { margin-top: var(--space-5); }
 /* Sans bouton Apple, Google ou Microsoft, le formulaire suit le titre : même écart que les boutons. */
-.login-main .login-sub + .signin-form { margin-top: var(--space-5); }
+.login-main .login-title + .signin-form { margin-top: var(--space-5); }
 .login-alert, .login-field-error { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; color: var(--danger); font-size: var(--font-small); line-height: var(--leading-normal); font-weight: var(--weight-semibold); }
 .login-alert { margin-top: var(--space-5); }
 .login-alert .icon, .login-field-error .icon { flex: none; width: 18px; height: 18px; margin-top: 1px; }
@@ -43,9 +42,8 @@
   .login-brand .brand-logo { width: 32px; height: 32px; }
   .login-main { flex: 1; justify-content: center; padding: 0 calc(var(--space-12) * 2); }
   .login-title { font-size: var(--title-login-wide); }
-  .login-sub { display: block; margin: var(--space-2) 0 0; font-size: var(--font-body); line-height: var(--leading-normal); color: var(--text-tertiary); }
   .login-main .social-signin { margin-top: var(--space-6); }
-  .login-main .login-sub + .signin-form { margin-top: var(--space-6); }
+  .login-main .login-title + .signin-form { margin-top: var(--space-6); }
 }
 @media (min-width: 821px) and (max-width: 1200px) {
   .login-brand { padding: 0 calc(var(--space-5) * 2); }

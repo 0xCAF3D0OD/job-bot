@@ -4,10 +4,12 @@ import { computed, onActivated, onDeactivated, onMounted, onUnmounted, ref } fro
 import { api, type OrpMonth } from "../api/client";
 import type { components } from "../api/schema";
 import AppIcon from "./AppIcon.vue";
+import NetworkError from "./NetworkError.vue";
 import { useAuth } from "../composables/useAuth";
 import { usePageReady } from "../composables/usePageTransition";
 import { onReturn } from "../composables/useReturn";
 import { formatMonth, orpLeftLine, shiftMonth } from "../lib/format/format";
+import { isNetworkError } from "../network";
 
 // Le Bilan sur téléphone (LISEZMOI du 17.11, §52 et §54 ; planches BilanAccueil et BilanAccueilSombre) : trois
 // feuilles empilées, ORP, Résultats et Formations, chacune avec son lien vers la page de détail. Au défilement,
@@ -24,6 +26,9 @@ const insights = ref<Insights | null>(null);
 const training = ref<Training | null>(null);
 const loaded = ref(false);
 const failed = ref(false);
+// Sans réseau, « Pas de connexion » comme sur ordinateur (audit du 14.12, n° 34) ; une autre erreur garde la phrase.
+// Gardé pendant un nouvel essai, pour que la page ne clignote pas.
+const offline = ref(false);
 usePageReady("bilan-orp", () => loaded.value || failed.value);
 
 function thisMonth(): string {
@@ -107,8 +112,10 @@ async function load(): Promise<void> {
     insights.value = ins.data;
     training.value = trainings.data?.items.find((t) => t.mark?.status === "in_progress") ?? null;
     loaded.value = true;
-  } catch {
+    offline.value = false;
+  } catch (cause) {
     failed.value = true;
+    offline.value = isNetworkError(cause);
   }
 }
 
@@ -168,7 +175,12 @@ onReturn(load);
 </script>
 
 <template>
+  <NetworkError
+    v-if="offline"
+    @retry="load()"
+  />
   <div
+    v-else
     :class="['bilan-stack', { 'bilan-stack-no-orp': !orpFollowed }]"
     data-test="bilan-stack"
   >
@@ -317,7 +329,7 @@ onReturn(load);
   --sheet-orp-fill: #2445C2; --sheet-results-fill: #17734A; --sheet-trainings-fill: #5B3E8C;
   --sheet-track: #FFFFFF; --sheet-results-track: rgb(23 115 74 / 14%); --sheet-text: #3D4250; --sheet-link: #1A3496;
   --sheet-late-bg: #FDF0E2; --sheet-late-text: #8A4A16; --sheet-pill: #FFFFFF;
-  --sheet-overlap: -28px; --sheet-bar: 10px; --sheet-pill-h: 28px; --sheet-title: 26px; --sheet-title-lh: 32px; --sheet-13: 13px; --sheet-lh-22: 22px; --sheet-lh-20: 20px;
+  --sheet-overlap: -28px; --sheet-bar: 10px; --sheet-pill-h: 28px; --sheet-title: var(--font-figure); --sheet-title-lh: 32px; --sheet-13: 13px; --sheet-lh-22: 22px; --sheet-lh-20: 20px;
   display: flex; flex-direction: column;
 }
 /* La première feuille commence juste sous la barre du logo (planche BilanAccueil) : l'en-tête de la page, sans onglets,
