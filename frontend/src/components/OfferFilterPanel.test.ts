@@ -29,7 +29,9 @@ describe("Le panneau Filtres de l’ordinateur (section 31)", () => {
     for (const id of ["pop-view", "pop-sort", "pop-score", "pop-basis", "pop-rate", "pop-contract"]) expect(wrapper.find(`[aria-labelledby=${id}]`).exists()).toBe(true);
     expect(texts(wrapper, "pop-sort")).toEqual(["Par date", "Par note"]);
     expect(texts(wrapper, "pop-score")).toEqual(["Toutes", "50 et +", "75 et +", "85 et +"]);
-    expect(texts(wrapper, "pop-basis")).toEqual(["Toutes", "Définitives · 104", "Provisoires · 312"]);
+    // Le nombre sous le libellé dans tous les groupes (Kevin, 14.12, écart n° 11 de l’audit).
+    expect(texts(wrapper, "pop-basis")).toEqual(["Toutes", "Définitives", "Provisoires"]);
+    expect(wrapper.findAll("[data-test^=pop-basis] .filter-panel-sub").map((n) => n.text())).toEqual(["104", "312"]);
     expect(texts(wrapper, "pop-rate")).toEqual(["Tous", "Dès 60 %", "Dès 80 %", "100 %"]);
     expect(wrapper.find("[data-test=pop-remote]").element.closest("label")?.textContent).toBe("Télétravail possible, même partiel");
     // Section 35 du 16.11 : l'interrupteur des agences, sous Télétravail.
@@ -75,12 +77,13 @@ describe("Le panneau Filtres de l’ordinateur (section 31)", () => {
     expect(wrapper.find("[data-test=pop-score-75]").classes()).not.toContain("choice-empty");
   });
 
-  it("Contrat : « CDI · 120 », plusieurs choix, un choix à 0 grisé mais cliquable (issue 468)", async () => {
+  it("Contrat : « CDI » et 120 dessous, plusieurs choix, un choix à 0 grisé mais cliquable (issue 468)", async () => {
     const contracts = [{ value: "cdi", count: 120 }, { value: "non_precise", count: 7 }];
     const wrapper = mount(OfferFilterPanel, {
       props: { filters: { ...DEFAULT_FILTERS, contracts: ["non_precise"] }, counts, facets: { ...facets, contracts }, total: 7 },
     });
-    expect(texts(wrapper, "pop-contract")).toEqual(["CDI · 120", "CDD · 0", "Stage · 0", "Temporaire · 0", "Non précisé · 7"]);
+    expect(texts(wrapper, "pop-contract")).toEqual(["CDI", "CDD", "Stage", "Temporaire", "Non précisé"]);
+    expect(wrapper.findAll("[data-test^=pop-contract] .filter-panel-sub").map((n) => n.text())).toEqual(["120", "0", "0", "0", "7"]);
     expect(wrapper.find("[data-test=pop-contract-non_precise]").attributes("aria-pressed")).toBe("true");
     expect(wrapper.find("[data-test=pop-contract-cdd]").classes()).toContain("choice-empty");
     await wrapper.find("[data-test=pop-contract-cdd]").trigger("click");
