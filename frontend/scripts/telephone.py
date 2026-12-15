@@ -225,6 +225,10 @@ AUDIT = r"""() => {
       // Un nom de fichier (.file-name) est un contenu, pas un libellé : sur téléphone il tient sur une
       // ligne, coupé par « … » (prompt du 10 novembre, PR 20, point 4), le nom complet dans title.
       if (box.closest('.file-name')) continue;
+      // La ligne secondaire d'une carte BlockRow (.block-row-line) est un contenu, pas un libellé : elle
+      // reste sur une ligne, coupée par « … », le texte complet dans le nom lu de la ligne (audit du 14.12,
+      // n° 49, accord de Kevin). Le libellé du bouton lui-même reste contrôlé.
+      if (box.closest('.block-row-line')) continue;
       const own = [...box.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
       if (!own.length) continue;
       let left = Infinity, right = -Infinity;
