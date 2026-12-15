@@ -326,8 +326,8 @@ function remove(): void {
    capitales ni couleur d'état. */
 .alerts-family-title { --alerts-17: 17px; margin: 0; font-size: var(--alerts-17); line-height: var(--space-6); font-weight: var(--weight-heavy); color: var(--text); }
 .alerts-families .block-row { margin: 0; background: var(--surface); border: 1.5px solid var(--card-line); }
-/* Les lieux sont coupés avec « … » (§10.8) ; la ligne « site · état » passe à la ligne sur les écrans étroits (§2.8). */
-.alerts-families .block-row-line:last-child { white-space: normal; }
+/* Les lieux et la ligne « site · état » tiennent sur une ligne, coupés par « … » (§10.8 ; audit du 14.12, n° 49 : à 320 px
+   la carte ne grandit plus). */
 .alerts-families.blocks-page { background: transparent; }
 .alerts-families .alerts-add-phone { width: 100%; height: var(--btn-tertiary); min-height: var(--btn-tertiary); justify-content: center; }
 /* §2.9 : sous la liste, « J'attends un code » et « Afficher plus » ont aussi 44 px de haut. */
