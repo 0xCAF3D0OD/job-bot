@@ -301,6 +301,18 @@ watch(
   },
   { immediate: true },
 );
+// « Noter ce qui a été convenu » depuis le carnet du Bilan (Kevin, 14.12, réponse A) : ?convenu=<id> ouvre la feuille de
+// ce rendez-vous ORP au-dessus de la page, une fois la page chargée ; l'adresse est nettoyée avant, comme ?ajouter.
+watch(
+  [() => route?.query.convenu, page],
+  async ([value, loaded]) => {
+    if (typeof value !== "string" || !loaded) return;
+    await router.replace({ query: { ...route.query, convenu: undefined } });
+    const id = Number(value);
+    if ([loaded.meeting, ...loaded.past].some((m) => m?.id === id)) noting.value = id;
+  },
+  { immediate: true },
+);
 const { phone } = usePhone();
 // Dès 1 024 px (maquette RendezVousOrdinateur) : la liste et le détail, côte à côte.
 const { phone: wide } = usePhone("(min-width: 1024px)");
