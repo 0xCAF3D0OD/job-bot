@@ -75,7 +75,8 @@ describe("demander un compte (docs/102)", () => {
     });
     const sent = wrapper.find("[data-test=signup-sent]");
     expect(sent.text()).toContain("Ta demande est envoyée. Tu pourras te connecter dès que l’équipe jobA1 l’aura acceptée.");
-    expect(sent.find("a").attributes("href")).toBe("/connexion");
+    // « Se connecter » une seule fois, dans l’en-tête (audit du 14.12, n° 51).
+    expect(sent.find("a").exists()).toBe(false);
     expect(wrapper.find("[data-test=signup-form]").exists()).toBe(false);
   });
 
@@ -95,7 +96,7 @@ describe("demander un compte (docs/102)", () => {
   it("demandes fermées : le dit, sans formulaire", async () => {
     const wrapper = await mountSignup(false);
     expect(wrapper.find("[data-test=signup-closed]").text()).toContain("Les demandes de compte sont fermées pour le moment.");
-    expect(wrapper.find("[data-test=signup-closed] a").attributes("href")).toBe("/connexion");
+    expect(wrapper.find("[data-test=signup-closed] a").exists()).toBe(false);
     expect(wrapper.find("[data-test=signup-form]").exists()).toBe(false);
   });
 

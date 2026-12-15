@@ -123,6 +123,8 @@ const { phone } = usePhone();
 // Ordinateur à partir de 1 024 px (maquette CandidaturesOrdinateur, 7.11.2026) : la barre d'outils monte dans
 // l'en-tête, à côté des vues ; la liste (560 px) et la fiche défilent chacune dans sa colonne.
 const { phone: wide } = usePhone("(min-width: 1024px)");
+// Sous 360 px, l’exemple tient en entier : « Rechercher », le détail passe dans le nom lu (Kevin, 14.12, point 7).
+const { phone: tiny } = usePhone("(max-width: 359.98px)");
 // Barre d'outils (1.6.55) : « Filtrer » ouvre un panneau sous le bouton (ordinateur) ou une feuille en
 // bas de l'écran (téléphone) ; les filtres actifs restent visibles en pastilles sous la barre.
 const chips = computed(() => activeChips(filters.value));
@@ -914,7 +916,8 @@ const LOADING_DESK: LoadingRow[] = [
         <OfferSearch
           class="offers-toolbar-search"
           :value="filters.q"
-          :placeholder="phone ? 'Poste, entreprise, lieu' : wide ? 'Filtrer par titre ou entreprise' : undefined"
+          :placeholder="tiny ? 'Rechercher' : phone ? 'Poste, entreprise, lieu' : wide ? 'Filtrer par titre ou entreprise' : undefined"
+          :label="tiny ? 'Rechercher un poste, une entreprise, un lieu' : undefined"
           :icon="wide && !phone ? 'filter' : undefined"
           @search="(q) => update({ q })"
         />

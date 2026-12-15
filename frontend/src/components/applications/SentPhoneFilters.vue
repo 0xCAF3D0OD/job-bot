@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 
 import AppIcon from "../AppIcon.vue";
+import { usePhone } from "../../composables/usePhone";
 import { useHere } from "../../composables/useReturn";
 import BottomSheet from "../BottomSheet.vue";
 import CountBadge from "../CountBadge.vue";
@@ -35,6 +36,8 @@ const toggleLabel = computed(() => (active.value ? `Filtres, ${active.value} act
 const showLabel = computed(() => `Afficher ${plural(props.total, "candidature", "candidatures")}`);
 // Partie (onglet gardé), ses outils quittent l’en-tête et #jobs-tools.
 const here = useHere();
+// Sous 360 px, l'exemple tient en entier : « Rechercher » (Kevin, 14.12, point 7 ; écart n° 6 de l'audit).
+const { phone: tiny } = usePhone("(max-width: 359.98px)");
 </script>
 
 <template>
@@ -46,7 +49,7 @@ const here = useHere();
     <OfferSearch
       class="sent-phone-search"
       :value="words"
-      placeholder="Poste, entreprise, lieu"
+      :placeholder="tiny ? 'Rechercher' : 'Poste, entreprise, lieu'"
       label="Rechercher une candidature"
       @search="emit('update:words', $event)"
     />
