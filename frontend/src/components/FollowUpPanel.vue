@@ -2,6 +2,8 @@
 import { computed, onMounted, ref, watch } from "vue";
 
 import { api, type Application } from "../api/client";
+import { useAuth } from "../composables/useAuth";
+import { followUpExample } from "../lib/applications/followUpExample";
 import { daysSince } from "../lib/dates/dates";
 import { plural } from "../lib/format/format";
 import BusyButton from "./BusyButton.vue";
@@ -22,6 +24,8 @@ import FormField from "./FormField.vue";
 // « Modèle simple, sans IA (raison) ».
 const props = defineProps<{ application: Application }>();
 const emit = defineEmits<{ done: [] }>();
+// La démo n'enregistre rien : ni brouillon demandé ni message gardé, le message d'exemple (Kevin, 14.12, écart n° 20).
+const { me } = useAuth();
 
 const subject = ref("");
 const text = ref("");
@@ -56,6 +60,12 @@ async function write(rewrite = false): Promise<void> {
   failed.value = false;
   error.value = "";
   editing.value = false;
+  if (me.value?.demo) {
+    ({ subject: subject.value, text: text.value } = followUpExample(props.application));
+    reason.value = null;
+    writing.value = false;
+    return;
+  }
   try {
     const { data } = await api.POST("/api/applications/{application_id}/follow-up/draft", {
       params: { path: { application_id: props.application.id }, query: rewrite ? { rewrite: true } : {} },
@@ -82,6 +92,12 @@ function startEdit(): void {
 
 async function saveEdit(): Promise<void> {
   if (!editText.value.trim()) return;
+  if (me.value?.demo) {
+    subject.value = editSubject.value;
+    text.value = editText.value;
+    editing.value = false;
+    return;
+  }
   saving.value = true;
   error.value = "";
   try {

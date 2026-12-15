@@ -57,7 +57,7 @@ describe("Accueil du téléphone : les offres (planche AccueilV2, §40 du 17.11)
 });
 
 describe("Accueil du téléphone un jour de repos (planche AccueilV2, état « repos », textes seulement)", () => {
-  it("« Jour de repos. » à la main, la phrase, « Si tu veux avancer » et les offres", async () => {
+  it("« Jour de repos » à la main, sans phrase, la phrase, « Si tu veux avancer » et les offres", async () => {
     const wrapper = await mountView(
       day({
         rhythm: { research_today: false, count: 3, target: 3, pause_until: null },
@@ -65,9 +65,9 @@ describe("Accueil du téléphone un jour de repos (planche AccueilV2, état « r
         follow_ups: [],
       }),
     );
-    expect(wrapper.find("[data-test=home-title]").text()).toBe("Jour de repos.");
+    expect(wrapper.find("[data-test=home-title]").text()).toBe("Jour de repos");
     // « Trier 2 offres » : la pile du jour, même les offres de « Top du jour » (Kevin, 3.12.2026), et la relance.
-    expect(wrapper.find("[data-test=home-sub]").text()).toBe("Ta semaine est faite. Si tu veux avancer, 2 choses t’attendent.");
+    expect(wrapper.find("[data-test=home-sub]").exists()).toBe(false);
     expect(wrapper.find("[data-test=todo-triage]").text()).toContain("Trier 2 offres");
     expect(wrapper.find("#home-todo-title").text()).toBe("Si tu veux avancer");
     expect(wrapper.findAll("[data-test=home-top-offer]")).toHaveLength(2);

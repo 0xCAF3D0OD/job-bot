@@ -107,4 +107,18 @@ describe("Bilan sur téléphone, feuilles empilées (§52, planche BilanAccueil)
     expect(text).toContain("AWS Solutions Architect");
     expect(text).toContain("Module 3 sur 12");
   });
+
+  it("sans réseau : « Pas de connexion » comme sur ordinateur (audit du 14.12, n° 34) ; une autre erreur garde la phrase", async () => {
+    GET.mockRejectedValue(new TypeError("Failed to fetch"));
+    const offline = mount(BilanPhoneHome, { global: { stubs: { RouterLink: true } } });
+    await flushPromises();
+    expect(offline.find("[data-test=network-error]").exists()).toBe(true);
+    expect(offline.text()).not.toContain("Bilan indisponible");
+    GET.mockReset();
+    GET.mockRejectedValue(new Error("500"));
+    const broken = mount(BilanPhoneHome, { global: { stubs: { RouterLink: true } } });
+    await flushPromises();
+    expect(broken.find("[data-test=network-error]").exists()).toBe(false);
+    expect(broken.text()).toContain("Bilan indisponible pour l’instant.");
+  });
 });

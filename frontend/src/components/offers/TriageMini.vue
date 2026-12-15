@@ -73,7 +73,7 @@ const label = computed(() => {
       </button>
       <button
         type="button"
-        class="tri-mini-keep"
+        class="tri-mini-keep primary"
         data-test="triage-mini-keep"
         @click="decide('keep')"
       >
@@ -102,7 +102,7 @@ const label = computed(() => {
 <style scoped>
 /* Les valeurs de la planche AujourdhuiOrdinateurV2 (§20), écrites avec les échelles ; les tailles hors échelle sont
    nommées ici. L'éventail : 20 px sous le titre (--space-5), boutons 24 px dessous (--space-6). */
-.tri-mini { --tm-22: 1.375rem; --tm-16: 1rem; --tm-15: 0.9375rem; --tm-20: 1.25rem; --tm-btn: 48px; }
+.tri-mini { --tm-22: var(--font-section); --tm-16: var(--font-body); --tm-15: var(--font-label); --tm-20: var(--space-5); --tm-btn: 48px; }
 .tri-mini-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 var(--space-1); }
 .tri-mini-head h2 { margin: 0; font-size: var(--tm-22); font-weight: var(--weight-heavy); }
 .tri-mini-head span { font-size: var(--tm-15); color: var(--text-lead); }
@@ -112,5 +112,6 @@ const label = computed(() => {
 .tri-mini-actions :deep(svg) { width: var(--tm-20); height: var(--tm-20); }
 .tri-mini-dismiss { border: 1.5px solid var(--tri-outline); background: var(--surface); color: var(--text); }
 .tri-mini-none { margin-top: var(--space-5); }
-.tri-mini-keep { border: 0; background: var(--primary-soft); color: var(--primary-text); }
+/* « Garder » plein, la paire « Écarter » à contour + « Garder » plein comme sur Trier (Kevin, 14.12, écart n° 2 de l'audit). */
+.tri-mini-keep { border: 0; }
 </style>

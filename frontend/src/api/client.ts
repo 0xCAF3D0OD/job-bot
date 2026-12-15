@@ -45,6 +45,29 @@ function maintenance(message: string | null = null): void {
   globalThis.dispatchEvent?.(new CustomEvent(MAINTENANCE_EVENT, { detail: message }));
 }
 
+// Un serveur qui ne répond pas, ou un intermédiaire qui renvoie 502 à 504 sans « maintenance », n'est pas forcément une
+// mise à jour (rapport d'audit du 14.12, n° 55 ; Kevin, question 1) : on le demande à /api/maintenance, lu sans passer par
+// ce client. La page d'attente ne s'ouvre que si une maintenance est en cours ; sinon la page montre son erreur
+// (« Pas de connexion »). Une seule question à la fois, quel que soit le nombre de requêtes ratées.
+let asking: Promise<void> | null = null;
+type MaintenanceState = { active?: boolean; maintenance?: boolean; mode?: string; message?: string | null; bypass?: boolean };
+function confirmMaintenance(): Promise<void> {
+  asking ??= (async () => {
+    try {
+      const response = await globalThis.fetch("/api/maintenance", { credentials: "same-origin", cache: "no-store" });
+      const state = (await response.json().catch(() => null)) as MaintenanceState | null;
+      // Caddy répond lui-même « en maintenance » quand l'API redémarre (deploy/prod/Caddyfile).
+      if (state?.maintenance) maintenance(state.message ?? null);
+      else if (response.ok && state?.active && !state.bypass && state.mode !== "lecture") maintenance(state.message ?? null);
+    } catch {
+      // Pas de réponse : ce n'est pas une maintenance annoncée, la page garde son erreur.
+    } finally {
+      asking = null;
+    }
+  })();
+  return asking;
+}
+
 api.use({
   onRequest({ request }) {
     const profile = storedProfile();
@@ -65,9 +88,12 @@ api.use({
       if (body?.maintenance && body.mode === "lecture") {
         if (request.headers.get(BACKGROUND_HEADER)) return response;
         globalThis.dispatchEvent?.(new CustomEvent(MAINTENANCE_READ_EVENT, { detail: body.message ?? null }));
-      } else if (response.status !== 503 || !body || body.maintenance) {
-        // Un 503 de l'API sans « maintenance » (IA indisponible…) reste une erreur de la page.
-        maintenance(body?.message ?? null);
+      } else if (body?.maintenance) {
+        maintenance(body.message ?? null);
+      } else if (response.status !== 503 || !body) {
+        // Un 503 de l'API sans « maintenance » (IA indisponible…) reste une erreur de la page ; un 502 ou 504 de
+        // l'intermédiaire ouvre la page d'attente seulement si /api/maintenance le confirme (n° 55).
+        await confirmMaintenance();
       }
     }
     if (response.status === 409) {
@@ -81,14 +107,14 @@ api.use({
     return response;
   },
   onError({ request, error }) {
-    // Le serveur ne répond pas du tout (redémarrage) : l'erreur suit son cours, la page
-    // d'attente s'affiche. Une requête annulée par la page elle-même n'en est pas une.
+    // Le serveur ne répond pas du tout : l'erreur suit son cours, et la page d'attente s'affiche seulement si
+    // /api/maintenance annonce une maintenance (n° 55). Une requête annulée par la page elle-même n'en est pas une.
     // Hors ligne (le navigateur le sait), ce n'est pas une maintenance : la page montre son erreur
     // « Connexion perdue » et « Réessayer » (maquette ErreurConnexion, décision du 2026-11-06).
     if (error instanceof DOMException && error.name === "AbortError") return;
     if (request.headers.get(QUIET_HEADER)) return;
     if (globalThis.navigator && globalThis.navigator.onLine === false) return;
-    maintenance();
+    void confirmMaintenance();
   },
 });
 
