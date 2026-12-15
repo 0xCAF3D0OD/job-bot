@@ -51,6 +51,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 - Accueil téléphone d'après AccueilV2 : titre écrit à la main, ordre À faire → ORP → Top du jour → offres à trier, barre « Mois ORP », feuille « Top du jour » ; scène des 4 personnages à la place du rond orange (17.11, 18.11).
 - Une tâche bloquante ou en retard a un rond orange #B4631F sans numéro (18.11).
+- Pile de l'Accueil téléphone : en bas de page, chaque bloc est collé 56 px sous le précédent (selon les blocs affichés) et le dernier se voit en entier ; il reçoit la hauteur qui l'amène à sa place collée, sans contenu ajouté ; sous 740 px de haut, un dernier bloc trop haut pour sa place recouvre le titre du bloc précédent pour se lire en entier, au-dessus de 740 px chaque titre reste visible (test e2e/accueil-pile.e2e.ts, 14.12).
 - Lignes « À faire » : « Envoyer N candidatures · Lettres et CV déjà prêts » seulement si N ont lettre et CV prêts ; « Préparer M candidatures » pour le reste du rythme ; « Trier N offres · Pas encore vues » compte les offres pas encore triées de la liste du jour (§7) et disparaît quand elle est finie ; le titre utilise les mêmes nombres ; sur ordinateur, le bloc « N offres à trier » disparaît à 0 et la numérotation se suit (3.12, 9.12).
 - Barre ORP : « 10 candidatures d'ici le 5 … » à 0, « Encore N d'ici … » ensuite, état « Objectif atteint » à 0 restante, texte commun `orpLeftLine` (1.12, 8.12).
 - Titre : la fin manuscrite n'a jamais de point final, téléphone et ordinateur (« 1 candidature à envoyer », « Jour de repos ») ; aucune phrase sous le titre, sans exception (18.11, 14.12).
@@ -99,7 +100,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Un seul lien vers l'annonce : « Voir l'annonce complète » déplie sur place (« Masquer l'annonce ») ; ⋯ › « Ouvrir l'annonce sur le site » ↗ ; exception : OffreProvisoire Indeed garde « Voir l'annonce sur Indeed » (19.11).
 - « Refaire la note » : roue d'attente pendant le traitement ; accepte un PDF, PNG ou JPG, un seul, compté dans la formule (16.11, 17.11).
 - Titres d'offres lisibles, sans capitales criées (17.11).
-- Offre écartée : « Écartée le 12 nov. » et « Remettre dans le tri » (16.11).
+- Offre écartée, notée ou non, téléphone et ordinateur : « Écartée le 12 nov. » et « Remettre dans le tri » en bouton à contour, toujours visible dans la carte de la note (l'équivalent durable du bandeau « Annuler »), et dans le menu ⋯ ; en bas, « Préparer ma candidature » plein, sans « Écarter » ; préparer une offre écartée la retire des écartées, sans message (16.11, 14.12). Marque-page « Garder pour plus tard » en haut de toutes les fiches sauf une candidature envoyée (14.12).
 - Adresse du registre IDE copiée seulement dans un champ vide (17.11).
 - « Autres offres chez … » et la feuille de compatibilité chargés à part (18.11).
 - Fiche d'une offre, téléphone et ordinateur (14.12) : Taux, Contrat et Télétravail tous inconnus, ni grille ni lignes Contrat et Taux dans « L'offre en bref » ; un ou deux inconnus, « Non précisé ». Annonce sans texte : un seul message, « Annonce illisible » (--text), « [Site] bloque la lecture : jobA1 ne peut pas la noter. », puis « Donner l'annonce » à contour, « Ouvrir sur [site] ↗ » et « Chercher sur le site de [entreprise] ↗ » ; lisible mais trop courte : « Annonce trop courte » et « Donner l'annonce » ; plus de « Note impossible ». « Le poste » sans extrait ne s'affiche pas, ni « Voir l'annonce sur [site] » à côté d'« Annonce illisible ». Menu ⋯ du téléphone : sans « Écarter l'offre » quand la barre du bas l'a, à l'encre sinon ; séparateurs d'un trait de 1 px --line ; feuille collée aux bords, coins arrondis en haut seulement.
@@ -165,7 +166,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Formations : « Mes formations » d'abord, catalogue derrière « Voir le catalogue » ; plus de « Module terminé » ; « Noter l'avancement » sur toutes les formations en cours ; catalogue vide pour « Mon domaine » : titre « Rien dans le catalogue pour {domaine} » ; formations en soins avec diplômes acceptés et liens vérifiés (15.11, 16.11).
 - « Ton nom sur la feuille » : page à part, nom, conseiller ORP, office, enregistrés dans le compte (18.11).
 - Fiche « Pour l'ORP » : casse normale sur les deux formats, titres de section compris ; au téléphone, planche OrpFiche du 18.11 (§72) : consigne en pastille, valeurs dans une carte, boutons copier au contour bleu (9.12, 10.12).
-- Résultats sur téléphone : « Le mois en bref » puis « Ce qui bloque » comme la planche BilanResultats (mêmes données que l'ordinateur), puis les blocs de l'app ; aucune phrase hors carte, la période est dite dans « Réponses en 3 mois » (14.12).
+- Résultats sur téléphone : « Le mois en bref » puis « Ce qui bloque » comme la planche BilanResultats (mêmes données que l'ordinateur), puis les blocs de l'app ; aucune phrase hors carte, la période est dite dans « Réponses en 3 mois » (14.12). Puis « Le carnet » : les rendez-vous ORP passés à noter (masqué sans rendez-vous à noter) ; « Noter ce qui a été convenu » mène à /candidatures/rendez-vous-orp?convenu=<id>, qui ouvre la feuille de ce rendez-vous au-dessus de la page Rendez-vous (Kevin, 14.12).
 
 ## 10. Profil et premiers pas
 
@@ -186,6 +187,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 ## 11. Alertes et extension
 
 - Une alerte n'est « créée » qu'à la réception d'un e-mail du site (18.11).
+- Carte d'alerte sur téléphone : chaque ligne (lieux, « site · état ») tient sur une ligne, coupée par « … », même à 320 px (14.12).
 - Adresse d'alerte : `nom-code@joba1.ch` pour tous les sites, l'ancien `alertes+nom-code` reste accepté (2.12).
 - Code d'inscription : affiché dans l'étape Alertes et dans « Messages des sites » ; relevé partagé de la boîte tant qu'une page attend (10 min au plus) ; trajet du code en 3 points, boîte aux lettres sur ordinateur (15.11, 16.11).
 - Alerte en pile : étape atteinte gardée côté serveur (1 à 3, ne baisse pas, effacée à la validation) ; poignée du téléphone absente à l'étape 1, glisser de 80 px ramène en arrière ; code expiré : OnboardingAlertePile3Expire ; après « J'ai validé l'alerte », Accueil (AccueilAlerteCreee) ; reprise par « Reprendre · étape N sur 3 » ; plus de pastille « Reçu à … » ni de carte « Terminer mon accueil » (2.12).
@@ -209,6 +211,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Entrée sur invitation seulement pour la phase de test : demandes de compte fermées par défaut, seul l'exploitant invite, bouton « Copier » sans « Partager » ni invitation par les membres (2.11).
 - Administration : page `/administration` à 4 onglets (Comptes, Invitations, Suivi, Plateforme), tout calculé dans le navigateur ; Plateforme : « Responsable du traitement » (obligatoire) et « Contact affiché » (repli sur le responsable), modifiés dans la ligne (champ de 440 px) ; vide « Non renseigné » ; ligne « Onglets désynchronisés » ; Suivi garde les vrais noms des étapes de l'app, la planche a tort (2.12, 9.12).
 - Page Compte : en-tête logo + titre à 30 px comme tous les onglets ; titres de groupe à 18 px extra-gras, couleur du texte, sans capitales ; le libellé d'une ligne n'est jamais coupé, à 320 px c'est la valeur à droite qui finit par « … » ; « CV et lettres » compte les CV déposés (sans les certificats), les lettres et les CV adaptés, une offre comptée une fois par sorte (14.12).
+- Extension dans Réglages : aucune adresse technique dans les phrases ; « Relier l’extension » a un bouton « Copier l’adresse ». Interrupteurs : nommés par le titre de leur ligne, zone de clic de 44 px (14.12).
 - Tes droits : page dans Compte › Mon parcours et le menu ordinateur, export PDF, « Une question » vers l'Assistant (19.11, 1.12).
 - Langues de la plateforme : fonction maison `t()`, catalogues par page, français = texte du code, une langue reste « Bientôt » tant qu'elle n'est pas relue ; langue de l'interface et langue des documents séparées (17.11).
 - État du service : sans jargon pour un compte (« Elle ne note pas les offres sur cette plateforme. », « une partie du service ne répond pas pour l'instant ») ; le renvoi au README reste pour l'exploitant (14.12).

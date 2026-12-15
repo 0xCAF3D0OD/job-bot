@@ -6,6 +6,7 @@ import { api } from "../api/client";
 import type { components } from "../api/schema";
 import ActionBand from "../components/ActionBand.vue";
 import AppIcon from "../components/AppIcon.vue";
+import CalendarDate from "../components/CalendarDate.vue";
 import BilanCompare from "../components/bilan/BilanCompare.vue";
 import BilanFunnel from "../components/bilan/BilanFunnel.vue";
 import BilanResultsWide from "../components/bilan/BilanResultsWide.vue";
@@ -26,6 +27,8 @@ import {
   interviewsLine,
   monthName,
 } from "../lib/orp/bilanText";
+import { meetingDate } from "../lib/dates/dates";
+import { meetingsToNote } from "../lib/orp/rendezVous";
 
 // Bilan › Résultats sur téléphone, refait d'après la planche BilanResultats (paquet du 16.11 ; décision de Kevin du
 // 9.12 ; audit du 14.12, n° 36) : « Le mois en bref », « Ce qui bloque », puis les blocs de l'app que la planche ne
@@ -35,6 +38,7 @@ import {
 type Insights = components["schemas"]["SearchReportOut"];
 type MonthFacts = components["schemas"]["MonthFactsOut"];
 type Today = components["schemas"]["TodayOut"];
+type MeetingPage = components["schemas"]["MeetingPage"];
 const SOURCES_SHOWN = 4;
 type Period = "recent" | "month" | "all";
 
@@ -42,6 +46,7 @@ const route = useRoute();
 const insights = ref<Insights | null>(null);
 const months = ref<MonthFacts[]>([]);
 const today = ref<Today | null>(null);
+const meetingPage = ref<MeetingPage | null>(null);
 const { phone } = usePhone();
 const error = ref("");
 const offline = ref(false);
@@ -78,6 +83,7 @@ async function load(): Promise<void> {
     // Le mois en cours d'abord, comme sur ordinateur.
     months.value = [...(meeting?.data?.preparation?.months ?? [])].sort((a, b) => b.month.localeCompare(a.month));
     today.value = day?.data ?? null;
+    meetingPage.value = meeting?.data ?? null;
   } catch (cause) {
     offline.value = isNetworkError(cause);
     error.value = "Bilan indisponible pour l’instant.";
@@ -139,6 +145,21 @@ const waiting = computed(() => today.value?.to_follow_up ?? 0);
 const oldest = computed(() => Math.max(0, ...(today.value?.follow_ups ?? []).map((f) => daysBefore(f.sent_at))));
 // Le squelette des Résultats sur téléphone (Kevin, 30.11.2026 : à la taille du contenu final), à la taille des deux
 // premiers blocs de la planche mesurés sur la démo à 390 px.
+// « Le carnet » (planche BilanResultats ; Kevin, 14.12, réponse A) : les rendez-vous ORP passés où rien n’est encore
+// noté. « Noter ce qui a été convenu » ouvre la feuille du rendez-vous au-dessus de la page Rendez-vous (?convenu=).
+const carnet = computed(() =>
+  (meetingPage.value?.past ? meetingsToNote(meetingPage.value) : []).map((m) => {
+    const d = new Date(m.starts_at);
+    const when = meetingDate(m.starts_at).replace(" à ", ", ");
+    return {
+      id: m.id,
+      day: d.getDate(),
+      month: d.getMonth() + 1,
+      when: when.charAt(0).toUpperCase() + when.slice(1),
+      meta: [m.place, "pas encore noté"].filter(Boolean).join(" · "),
+    };
+  }),
+);
 const LOADING_PHONE: LoadingRow[] = [{ h: 199 }, { h: 315, gap: 24 }];
 </script>
 
@@ -270,6 +291,44 @@ const LOADING_PHONE: LoadingRow[] = [{ h: 199 }, { h: 315, gap: 24 }];
           </ul>
         </section>
       </template>
+      <section
+        v-if="carnet.length"
+        class="res-block"
+        aria-labelledby="insights-carnet-title"
+        data-test="bilan-carnet"
+      >
+        <div class="res-head">
+          <h2 id="insights-carnet-title">
+            Le carnet
+          </h2>
+          <span>{{ plural(carnet.length, "rendez-vous", "rendez-vous") }}</span>
+        </div>
+        <ul class="res-card">
+          <li
+            v-for="m in carnet"
+            :key="m.id"
+            class="res-carnet"
+            :data-test="`bilan-carnet-${m.id}`"
+          >
+            <div class="res-carnet-top">
+              <CalendarDate
+                :day="m.day"
+                :month="m.month"
+                tone="orp"
+                :size="44"
+              />
+              <span class="res-carnet-what"><strong>{{ m.when }}</strong><span>{{ m.meta }}</span></span>
+            </div>
+            <RouterLink
+              :to="{ path: '/candidatures/rendez-vous-orp', query: { convenu: String(m.id) } }"
+              class="res-carnet-note"
+              data-test="bilan-carnet-note"
+            >
+              Noter ce qui a été convenu
+            </RouterLink>
+          </li>
+        </ul>
+      </section>
       <div class="bilan-main">
         <!-- Le site qui répond le plus, et le cibler dans les alertes ; sans site qui se détache, rien. -->
         <ActionBand
@@ -437,6 +496,18 @@ const LOADING_PHONE: LoadingRow[] = [{ h: 199 }, { h: 315, gap: 24 }];
 .insights .res-row { gap: var(--space-3); min-height: var(--ins-52); padding: var(--space-3) var(--space-5); }
 .insights .res-what { line-height: var(--space-5); }
 .insights .res-action { min-height: var(--space-12); }
+/* « Le carnet » : la date dans le calendrier de 44 px, à 16 px du texte (14 → 16, grille de 4) ; « Noter ce qui a été
+   convenu » en pilule bleu pâle de 48 px sur toute la largeur, sous un filet (12/20/16 de la planche). */
+.insights .res-carnet { padding: 0; }
+.insights .res-carnet-top { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--line-soft); }
+.insights .res-carnet-what { display: flex; flex-direction: column; min-width: 0; }
+.insights .res-carnet-what strong { font-size: var(--res-15); font-weight: var(--weight-bold); }
+.insights .res-carnet-what span { font-size: calc(var(--font-small) + 1px); color: var(--text-secondary); }
+.insights .res-carnet-note {
+  display: flex; align-items: center; justify-content: center; min-height: var(--space-12); margin: var(--space-3) var(--space-5) var(--space-4);
+  border-radius: var(--radius-pill); background: var(--primary-soft); color: var(--primary-text); font-size: var(--res-15);
+  font-weight: var(--weight-bold); text-decoration: none;
+}
 @media (max-width: 820px) {
   .bilan-sentence strong { color: inherit; }
   .insights :deep(.bilan-figures strong) { line-height: var(--leading-none); }
