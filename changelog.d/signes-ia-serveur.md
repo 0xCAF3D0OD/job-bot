@@ -1,0 +1,1 @@
+Notifications : « titre · entreprise » au lieu du tiret cadratin ; la lettre de démo suit les règles de la lettre (« Je postule au poste d’… chez … », sans formule toute faite) ; la phrase 1 d’une lettre n’élide plus devant « h » (« poste de Head of Platform »).

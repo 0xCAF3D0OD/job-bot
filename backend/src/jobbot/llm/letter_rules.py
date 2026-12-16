@@ -668,7 +668,9 @@ def opening_sentence(language: str, title: str, reference: str | None) -> str | 
     if not title:
         return None
     ref = f" ({reference})" if reference else ""
-    de = "d'" if _prep(title[0]) in "aeiouyh" else "de "
+    # Élision devant a, e, i, o, u, y et les voyelles accentuées, jamais devant « h » : un titre
+    # anglais (« Head of Platform ») garde « de » (Kevin, 16.12.2026). Casse du titre inchangée.
+    de = "d'" if _prep(title[0]) in "aeiouy" else "de "
     return _OPENING_TEXT.get(language, _OPENING_TEXT["fr"]).format(title=title, ref=ref, de=de)
 
 

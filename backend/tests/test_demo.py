@@ -300,3 +300,37 @@ async def test_demo_url_offered_by_any_platform() -> None:
     finally:
         await rt.dispose()
     assert (me["demo"], me["demo_url"]) == (False, "https://demo.exemple.ch")
+
+
+def test_demo_letter_follows_the_letter_rules() -> None:
+    """La lettre de démo suit docs/regles-lettre.md (16.12.2026) : phrase 1 « Je postule au
+    poste d'… chez … », plus de « a retenu toute mon attention » ni de « heureux·se »."""
+    from jobbot.demo.seed import _letter
+    from jobbot.llm import letter_rules
+
+    for spec in data.OFFERS:
+        letter = _letter(spec, {"exp_platform": 1, "exp_cloud": 2, "comp_obs": 3}, "", None)
+        opening = letter_rules.opening_sentence("fr", spec.title, None) or ""
+        text = " ".join(p["text"] for p in letter["paragraphs"])
+        assert text.startswith(f"{opening.removesuffix('.')} chez {spec.company}.")
+        assert letter["subject"] == "Candidature au " + opening.removeprefix(
+            "Je postule au "
+        ).removesuffix(".")
+        assert "attention" not in text and "heureux" not in text
+        issues = letter_rules.check(
+            letter, language="fr", offer_title=spec.title, offer_text=spec.title
+        )
+        assert issues == [], (spec.key, issues)
+
+
+def test_opening_elision_never_before_h() -> None:
+    """Kevin, 16.12.2026 : élision devant une voyelle (accentuée ou non), jamais devant « h »."""
+    from jobbot.llm import letter_rules
+
+    def opening(title: str) -> str | None:
+        return letter_rules.opening_sentence("fr", title, None)
+
+    assert opening("Ingénieur DevOps") == "Je postule au poste d'Ingénieur DevOps."
+    assert opening("Head of Platform") == "Je postule au poste de Head of Platform."
+    assert opening("Platform Engineer") == "Je postule au poste de Platform Engineer."
+    assert opening("Administrateur système") == "Je postule au poste d'Administrateur système."

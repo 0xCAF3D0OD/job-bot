@@ -407,7 +407,7 @@ async def test_reminders_once_after_ten_days(rt: Runtime, sent: list[Message]) -
     [message] = sent
     # La première alerte, non lue, est remplacée : elle compte aussi la relance déjà annoncée.
     assert message.title == "2 relances à faire"
-    assert "Acme SA — Poste du 2026-10-09 (envoyée le 09.10)" in message.message
+    assert "Acme SA · Poste du 2026-10-09 (envoyée le 09.10)" in message.message
     async with rt.sessionmaker() as session:
         reminded = await session.scalar(
             select(Application.reminded_at).where(Application.id == old)
