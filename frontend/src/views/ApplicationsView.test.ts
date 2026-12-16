@@ -505,32 +505,24 @@ describe("Envoyées (maquette Envoyees, 7.11.2026)", () => {
   afterEach(() => vi.useRealTimers());
   const at = (sent_at: string, extra: Record<string, unknown> = {}) => ({ ...application, sent_at, interview_at: null, ...extra });
 
-  it("l’objectif ORP et sa barre, vers le Suivi ORP", async () => {
+  it("plus de carte de l’objectif ORP en haut d’Envoyées (Kevin, 3.12, appliqué le 14.12)", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-07T08:00:00Z"));
     mockApi(() => month({ month: "2026-11", due_date: "2026-12-07", count: 6, target: 10 }), [at("2026-11-06")]);
     const { wrapper } = await mountView();
-    const goal = wrapper.find("[data-test=goal]");
-    expect(goal.attributes("href")).toBe("/bilan/orp");
-    expect(goal.text()).toContain("Objectif ORP de novembre");
-    expect(goal.find("[data-test=goal-count]").text()).toBe("6 sur 10");
-    const bar = goal.find("[role=progressbar]");
-    expect([bar.attributes("aria-valuenow"), bar.attributes("aria-valuemax")]).toEqual(["6", "10"]);
-    expect(bar.find("span").attributes("style")).toContain("width: 60%");
-    expect(goal.text()).toContain("Encore 4 d’ici le 7 décembre");
+    expect(wrapper.find("[data-test=goal]").exists()).toBe(false);
+    expect(wrapper.find("[role=progressbar]").exists()).toBe(false);
+    expect(wrapper.text()).not.toContain("Objectif ORP de novembre");
     // Plus de phrase des relances ni de liste repliée (maquette).
     expect(wrapper.find("[data-test=suivi-sentence]").exists()).toBe(false);
     expect(wrapper.find("[data-test=suivi-detail]").exists()).toBe(false);
   });
 
-  it("sans objectif : l’invite à l’indiquer ; sans candidature : ce qui remplit la page", async () => {
+  it("sans objectif ni candidature : l’état vide, sans carte ni pastille d’objectif", async () => {
     mockApi(() => month({ count: 0, target: null }), []);
     const { wrapper } = await mountView();
-    expect(wrapper.find("[data-test=goal-count]").text()).toBe("À indiquer");
-    expect(wrapper.find("[data-test=goal]").attributes("href")).toBe("/reglages?rubrique=recherche");
-    expect(wrapper.find("[role=progressbar]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=goal]").exists()).toBe(false);
     expect(wrapper.find("[data-test=applications-none-yet]").exists()).toBe(true);
-    // Sans objectif, pas de pastille : la carte reste, pour l’indiquer.
     expect(wrapper.find("[data-test=empty-pill]").exists()).toBe(false);
   });
 
@@ -560,19 +552,22 @@ describe("Envoyées (maquette Envoyees, 7.11.2026)", () => {
     const titles = wrapper.findAll(".offer-day").map((d) => d.text());
     expect(titles).toEqual(["À relancer1 candidature", "Entretiens1 candidature", "Cette semaine3 candidatures", "Plus tôt1 candidature"]);
     const cards = wrapper.findAll("[data-test=application]");
+    // Plus de puce de date (14.12) : la date finit la ligne de l'entreprise ; à relancer, ni colonne « Sans réponse »
+    // (le titre de la rubrique le dit), le statut reste lu.
     const read = (i: number) => [
       cards[i]!.find("[data-test=list-card-title]").exists(),
-      cards[i]!.findAll("[data-test=sent-chip]").map((c) => c.text()),
+      cards[i]!.find(".list-card-sub").text(),
       cards[i]!.find("[data-test=sent-status]").text(),
     ];
-    expect(read(0)).toEqual([true, ["Envoyée il y a 12 jours"], "Sans réponse"]);
-    expect(read(1)).toEqual([true, ["Jeudi 12 nov., 14 h"], "Entretien"]);
-    expect(cards[1]!.find("[data-test=sent-chip]").classes()).toContain("green");
-    // Cette semaine, la plus récente d'abord ; une seule puce (§2 du 14.11), le canal est dans l'Historique.
-    expect(read(2)).toEqual([true, ["Envoyée jeudi"], "Relancée"]);
-    expect(read(3)).toEqual([true, ["Envoyée mardi"], "Envoyée"]);
-    expect(read(4)).toEqual([true, ["Envoyée lundi"], "Envoyée"]);
-    expect(read(5)).toEqual([true, ["Envoyée le 21 oct."], "Refusée"]);
+    expect(read(0)).toEqual([true, "Muette SA · Lausanne · 26 oct.", "Sans réponse"]);
+    expect(cards[0]!.find("[data-test=sent-status]").classes()).toContain("visually-hidden");
+    expect(read(1)).toEqual([true, "Alpstack · Lausanne · jeu. 12 nov., 14 h", "Entretien"]);
+    // Cette semaine, la plus récente d'abord.
+    expect(read(2)).toEqual([true, "Récente SA · Lausanne · 5 nov.", "Relancée"]);
+    expect(read(3)).toEqual([true, "Romandie · Lausanne · 3 nov.", "Envoyée"]);
+    expect(read(4)).toEqual([true, "Infomaniak · Lausanne · 2 nov.", "Envoyée"]);
+    expect(read(5)).toEqual([true, "EPFL · Lausanne · 21 oct.", "Refusée"]);
+    expect(wrapper.findAll("[data-test=sent-chip]")).toHaveLength(0);
     // Rien d'autre dans la carte : ni action, ni « ⋯ ».
     expect(cards[0]!.findAll("button")).toHaveLength(0);
   });
@@ -588,14 +583,15 @@ describe("Envoyées (maquette Envoyees, 7.11.2026)", () => {
     const { wrapper } = await mountView();
     const cards = wrapper.findAll("[data-test=application]");
     expect(cards[0]!.find("[data-test=list-card-title]").text()).toBe("DevOps Engineer");
-    expect(cards[0]!.find("[data-test=sent-status]").text()).toBe("Sans réponse");
-    expect(cards[0]!.find("[data-test=sent-status]").classes()).toContain("peach");
-    expect(cards[0]!.find("[data-test=sent-line]").text()).toBe("Muette SA · il y a 12 j");
-    expect(cards[0]!.attributes("aria-label")).toBe("DevOps Engineer, Muette SA, Sans réponse, il y a 12 j");
-    expect(cards[1]!.find("[data-test=sent-line]").text()).toBe("Romandie · mardi");
+    // À relancer : plus de pastille « Sans réponse » (le titre de la rubrique le dit), le nom lu la garde (14.12).
+    expect(cards[0]!.find("[data-test=sent-status]").exists()).toBe(false);
+    expect(cards[0]!.find("[data-test=sent-line]").text()).toBe("Muette SA · 26 oct.");
+    expect(cards[0]!.attributes("aria-label")).toBe("DevOps Engineer, Muette SA, Sans réponse, 26 oct.");
+    expect(cards[1]!.find("[data-test=sent-status]").text()).toBe("Envoyée");
+    expect(cards[1]!.find("[data-test=sent-line]").text()).toBe("Romandie · 3 nov.");
     expect(wrapper.findAll("[data-test=sent-chip]")).toHaveLength(0);
     // Chaque information une seule fois par carte.
-    for (const card of cards) {
+    for (const card of cards.slice(1)) {
       const words = card.text();
       expect(words.split(card.find("[data-test=sent-status]").text()).length).toBe(2);
     }
