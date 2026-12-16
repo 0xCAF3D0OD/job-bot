@@ -19,7 +19,8 @@
 }
 .filter-panel-body hr { margin: 0; border: 0; border-top: 1px solid var(--line-soft); }
 .filter-panel-group { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-1) 0 var(--pop-2); }
-.filter-panel-group > span { font-size: var(--panel-caps-size, 13px); font-weight: var(--weight-bold); letter-spacing: .05em; text-transform: uppercase; color: var(--text-secondary); }
+/* Titres de groupe : « Statut », 13 px gras gris, sans capitales (volet Filtres de CandidaturesOrdinateurB du 2.12). */
+.filter-panel-group > span { font-size: var(--panel-caps-size, 13px); font-weight: var(--weight-bold); color: var(--text-secondary); }
 .filter-panel-group > div { display: flex; flex-wrap: wrap; gap: var(--pop-6); }
 .filter-panel-group button {
   height: var(--pop-pill); min-height: 0; padding: 0 var(--pop-14); border: 1.5px solid color-mix(in srgb, var(--line) 90%, var(--text-secondary));
