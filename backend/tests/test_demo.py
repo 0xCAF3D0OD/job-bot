@@ -290,3 +290,31 @@ async def test_demo_url_offered_by_any_platform() -> None:
     finally:
         await rt.dispose()
     assert (me["demo"], me["demo_url"]) == (False, "https://demo.exemple.ch")
+
+
+def test_demo_letter_follows_the_letter_rules() -> None:
+    """La lettre de démo suit docs/regles-lettre.md (16.12.2026) : phrase 1 « Je postule au
+    poste d'… chez … », plus de « a retenu toute mon attention » ni de « heureux·se »."""
+    from jobbot.demo.seed import _letter
+    from jobbot.llm import letter_rules
+
+    for spec in data.OFFERS:
+        letter = _letter(spec, {"exp_platform": 1, "exp_cloud": 2, "comp_obs": 3}, "", None)
+        text = " ".join(p["text"] for p in letter["paragraphs"])
+        assert text.startswith(f"Je postule au poste {letter_rules.elided_de(spec.title)}")
+        assert "attention" not in text and "heureux" not in text
+        issues = letter_rules.check(
+            letter, language="fr", offer_title=spec.title, offer_text=spec.title
+        )
+        assert issues == [], (spec.key, issues)
+
+
+def test_elided_de() -> None:
+    from jobbot.llm import letter_rules
+
+    assert letter_rules.elided_de("Ingénieur DevOps") == "d'"
+    assert letter_rules.elided_de("administrateur") == "d'"
+    assert letter_rules.elided_de("Responsable plateforme") == "de "
+    assert letter_rules.opening_sentence("fr", "Ingénieur DevOps", None) == (
+        "Je postule au poste d'Ingénieur DevOps."
+    )

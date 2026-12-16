@@ -644,6 +644,13 @@ _OPENING_TEXT = {
 }
 
 
+def elided_de(word: str) -> str:
+    """« d' » devant une voyelle ou un h, « de » sinon : « poste d'Ingénieur », « poste de
+    Responsable »."""
+    word = word.strip()
+    return "d'" if word and _prep(word[0]) in "aeiouyh" else "de "
+
+
 def opening_sentence(language: str, title: str, reference: str | None) -> str | None:
     """La phrase 1 écrite par le code, quand la lettre ne dit pas le poste : le titre exact de
     l'annonce et sa référence vérifiée. None sans titre (candidature spontanée comprise)."""
@@ -651,8 +658,8 @@ def opening_sentence(language: str, title: str, reference: str | None) -> str | 
     if not title:
         return None
     ref = f" ({reference})" if reference else ""
-    de = "d'" if _prep(title[0]) in "aeiouyh" else "de "
-    return _OPENING_TEXT.get(language, _OPENING_TEXT["fr"]).format(title=title, ref=ref, de=de)
+    template = _OPENING_TEXT.get(language, _OPENING_TEXT["fr"])
+    return template.format(title=title, ref=ref, de=elided_de(title))
 
 
 def enforce(

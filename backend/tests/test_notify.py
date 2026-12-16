@@ -95,8 +95,8 @@ async def test_grouped_notification_once_per_offer(rt: Runtime, sent: list[Messa
     assert message.title == "2 nouvelles offres"
     assert message.message.splitlines() == [
         "Acme SA en tête",
-        "88 · Offre 2 — Acme SA (Lausanne, VD)",
-        "78 · Offre 1 — Acme SA (Lausanne, VD)",
+        "88 · Offre 2 · Acme SA (Lausanne, VD)",
+        "78 · Offre 1 · Acme SA (Lausanne, VD)",
     ]
     assert (
         message.priority == 4
