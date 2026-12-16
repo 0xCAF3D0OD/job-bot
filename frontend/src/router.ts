@@ -323,7 +323,8 @@ export const routes: RouteRecordRaw[] = [
   { path: "/bienvenue", name: "welcome", component: WelcomeView, meta: { bare: true } },
   // L'Assistant, une page sur téléphone (docs/139 Q4, étape 11a) : le panneau, sur toute la page, au-dessus de la
   // barre du bas. Sur ordinateur, l'adresse ouvre le panneau sur l'Accueil.
-  { path: "/assistant", name: "assistant", component: { render: () => null } },
+  // Dans la démo, sans IA, la page dit que l'assistant n'y est pas (Kevin, 14.12, écart n° 5).
+  { path: "/assistant", name: "assistant", component: () => import("./views/AssistantDemoView.vue") },
   // Relier l'extension du navigateur en un clic, ouverte par l'extension (docs/71 §4).
   { path: "/extension/relier", name: "extension-link", component: ExtensionLinkView },
   // « Relier Get'emAll à ton compte ? » (docs/140, maquette AutoriserGetemall) : ouverte par Get'emAll, plein écran.
@@ -375,8 +376,10 @@ router.beforeEach(async (to, from) => {
     const assistant = useAssistant();
     await assistant.check();
     if (to.name === "assistant") {
-      if (!assistant.available.value) return { path: "/aujourdhui" };
-      if (!globalThis.matchMedia?.(PHONE_QUERY).matches) {
+      // La démo garde l'onglet Assistant sur téléphone : il ouvre la page « pas disponible dans la démo » (Kevin, 14.12).
+      const demoTab = me.value?.demo && globalThis.matchMedia?.(PHONE_QUERY).matches;
+      if (!assistant.available.value && !demoTab) return { path: "/aujourdhui" };
+      if (assistant.available.value && !globalThis.matchMedia?.(PHONE_QUERY).matches) {
         assistant.open.value = true;
         return { path: "/aujourdhui" };
       }

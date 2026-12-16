@@ -80,6 +80,7 @@ export const LIMITS = {
   "js-bienvenue-etapes": 119_200,
   "js-bienvenue-etapes-telephone": 119_200,
   "js-getemall": 96_300,
+  "js-assistant-demo": 84_900, // la page Assistant de la démo (audit du 14.12, n° 5), mesure du 14.12 + 5 %
   "js-assistant": 99_200, // la page Assistant du téléphone, mesure du 17.11 + 5 %
   "js-compte-change": 85_700, // la barre « compte changé » (bug 7), mesure du 2.12 + 5 %
   "js-recherche": 86_000, // le panneau de la recherche globale (allègement du 10.12), mesure du 10.12 + 5 %
@@ -148,6 +149,7 @@ export const LIMITS = {
   "css-conditions": 59_000,
   "css-a-propos": 59_000,
   "css-introuvable": 60_000,
+  "css-assistant-demo": 55_600, // la page Assistant de la démo, mesure du 14.12 + 5 %
   "css-assistant": 53_600,
   "css-compte-change": 55_000, // la barre « compte changé » (bug 7), mesure du 2.12 + 5 %
   "css-recherche": 54_200, // le panneau de la recherche globale (allègement du 10.12), mesure du 10.12 + 5 %
@@ -281,6 +283,7 @@ export const PAGES = {
   // cas, Suivi (la page la plus lourde) avec le panneau ouvert, qui garde les limites de Suivi d'avant l'allègement :
   // ouvrir l'Assistant ne coûte jamais plus qu'avant.
   assistant: ["components/assistant/AssistantPanel.vue"],
+  "assistant-demo": ["views/AssistantDemoView.vue"], // la page « L’assistant n’est pas disponible dans la démo » (audit du 14.12, n° 5)
   // La barre « Ton compte a changé dans un autre onglet » (bug 7), chargée à part quand elle s'affiche.
   "compte-change": ["components/AccountChangedBar.vue"],
   // Le panneau de la recherche globale de l'en-tête, chargé à sa première ouverture (allègement du 10.12).
