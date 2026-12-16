@@ -92,7 +92,7 @@ describe("Plateforme (docs/65 §5)", () => {
     expect(table.findAll("thead th").map((th) => th.text())).toEqual(["Compte", "Alerte", "Offre", "Candidature", "Justificatifs"]);
     const row = table.find("[data-test=milestones-row]");
     expect(row.find("th").text()).toContain("n° 12");
-    expect(row.findAll("td").map((td) => td.text())).toEqual(["25 min", "6 h", "3 j", "—"]);
+    expect(row.findAll("td").map((td) => td.text())).toEqual(["25 min", "6 h", "3 j", "en cours"]);
     // Aucun nom de compte dans ce tableau.
     for (const account of PLATFORM.accounts) expect(table.text()).not.toContain(account.username);
     // Gardées jusqu'à la fin du test : « Terminer le test » demande confirmation, puis efface tout.

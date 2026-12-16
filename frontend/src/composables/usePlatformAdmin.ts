@@ -33,7 +33,7 @@ export function usePlatformAdmin() {
     if (data) show(data);
   }
   function elapsed(from: string, to: string | null | undefined): string {
-    if (!to) return "—";
+    if (!to) return "en cours";
     const minutes = Math.max(0, Math.round((Date.parse(to) - Date.parse(from)) / 60_000));
     if (minutes < 60) return `${minutes} min`;
     const hours = Math.round(minutes / 60);
