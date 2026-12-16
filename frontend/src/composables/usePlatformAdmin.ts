@@ -18,11 +18,13 @@ export function usePlatformAdmin() {
 
   // Les étapes datées du test utilisateurs (30.10.2026) : pour chaque compte, le temps entre son
   // inscription et la première fois de chaque étape. Une étape et une date, aucun contenu.
+  // Un trait d'union conditionnel dans les titres longs : sur téléphone, ils se coupent là plutôt que
+  // de déborder (16.12.2026).
   const MILESTONES = [
     { key: "first_alert", label: "Alerte" },
     { key: "first_offer", label: "Offre" },
-    { key: "first_prepared", label: "Candidature" },
-    { key: "first_export", label: "Justificatifs" },
+    { key: "first_prepared", label: "Candi\u00addature" },
+    { key: "first_export", label: "Justifi\u00adcatifs" },
   ] as const;
   // Gardées jusqu'à la fin du test (décision de Kevin) : « Terminer le test » efface les dates de
   // tous les comptes et arrête l'enregistrement ; un nouveau test le rouvre.
@@ -32,13 +34,28 @@ export function usePlatformAdmin() {
     const { data } = await api.PUT("/api/platform/user-test", { body: { open } });
     if (data) show(data);
   }
-  function elapsed(from: string, to: string | null | undefined): string {
-    if (!to) return "en cours";
+  function elapsed(from: string, to: string): string {
     const minutes = Math.max(0, Math.round((Date.parse(to) - Date.parse(from)) / 60_000));
     if (minutes < 60) return `${minutes} min`;
     const hours = Math.round(minutes / 60);
     if (hours < 48) return `${hours} h`;
     return `${Math.round(hours / 24)} j`;
+  }
+  // Une case par étape (décision de Kevin du 16.12.2026) : le temps si l'étape est atteinte ;
+  // « en cours » si elle a commencé sans être terminée, c'est-à-dire si l'étape d'avant est atteinte ;
+  // sinon un tiret court, lu « pas encore ». La première étape n'a pas d'étape d'avant : sans date,
+  // rien ne dit qu'elle a commencé, elle reste « pas encore ».
+  type Milestone = NonNullable<Platform["milestones"]>[number];
+  type StepCell = { key: string; state: "done" | "current" | "none"; text: string };
+  function steps(row: Milestone): StepCell[] {
+    return MILESTONES.map((column, index) => {
+      const at = row[column.key];
+      if (at) return { key: column.key, state: "done", text: elapsed(row.created_at, at) };
+      const before = index > 0 && row[MILESTONES[index - 1]!.key];
+      return before
+        ? { key: column.key, state: "current", text: "en cours" }
+        : { key: column.key, state: "none", text: "\u2013" };
+    });
   }
   // Où s'arrêtent les comptes qui n'ont pas fini (docs/128 §4) : l'étape à faire, et combien.
   const STEP_TITLES = ["Critères et CV", "Alertes sur les sites d’emploi", "Première offre gardée", "Lettre et CV pour l’offre", "Candidature envoyée"];
@@ -367,7 +384,7 @@ export function usePlatformAdmin() {
     MILESTONES,
     endingTest,
     setUserTest,
-    elapsed,
+    steps,
     stoppedAt,
     failed,
     link,

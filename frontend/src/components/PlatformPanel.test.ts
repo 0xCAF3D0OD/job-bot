@@ -68,6 +68,32 @@ describe("Plateforme (docs/65 §5)", () => {
     expect(rows.map((row) => row.find(".setting-row-control").text())).toEqual(["2 comptes", "1 compte"]);
   });
 
+  it("le test utilisateurs : « en cours » si l’étape d’avant est atteinte, sinon un tiret court lu « pas encore » (16.12.2026)", async () => {
+    const created = "2026-11-02T08:00:00Z";
+    const empty = { first_alert: null, first_offer: null, first_prepared: null, first_export: null };
+    GET.mockResolvedValue({
+      data: {
+        ...PLATFORM,
+        user_test_open: true,
+        milestones: [
+          { account: 13, created_at: created, ...empty, first_alert: "2026-11-02T09:10:00Z" },
+          { account: 14, created_at: created, ...empty },
+        ],
+      },
+    });
+    const wrapper = mount(PlatformPanel);
+    await flushPromises();
+    const [started, untouched] = wrapper.findAll("[data-test=milestones-row]");
+    expect(started!.findAll("td").map((td) => td.text())).toEqual(["1 h", "en cours", "\u2013pas encore", "\u2013pas encore"]);
+    for (const td of untouched!.findAll("td")) {
+      expect(td.find("[aria-hidden=true]").text()).toBe("\u2013");
+      expect(td.find(".visually-hidden").text()).toBe("pas encore");
+    }
+    // Jamais de cellule vide, ni de tiret cadratin.
+    expect(wrapper.findAll("[data-test=milestones-row] td").every((td) => td.text().trim() !== "")).toBe(true);
+    expect(wrapper.find("[data-test=milestones-table]").text()).not.toContain("\u2014");
+  });
+
   it("le test utilisateurs : le temps entre l’inscription et chaque étape, sans nom (30.10.2026)", async () => {
     const created = "2026-10-20T08:00:00Z";
     GET.mockResolvedValue({
@@ -89,7 +115,7 @@ describe("Plateforme (docs/65 §5)", () => {
     const wrapper = mount(PlatformPanel);
     await flushPromises();
     const table = wrapper.find("[data-test=milestones-table]");
-    expect(table.findAll("thead th").map((th) => th.text())).toEqual(["Compte", "Alerte", "Offre", "Candidature", "Justificatifs"]);
+    expect(table.findAll("thead th").map((th) => th.text().replace(/\u00ad/g, ""))).toEqual(["Compte", "Alerte", "Offre", "Candidature", "Justificatifs"]);
     const row = table.find("[data-test=milestones-row]");
     expect(row.find("th").text()).toContain("n° 12");
     expect(row.findAll("td").map((td) => td.text())).toEqual(["25 min", "6 h", "3 j", "en cours"]);

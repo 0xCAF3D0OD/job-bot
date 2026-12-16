@@ -9,7 +9,7 @@ import ProfilesPanel from "../ProfilesPanel.vue";
 
 // L'onglet Suivi (planche AdministrationOrdinateurSuivi, 02.12.2026) : les premiers pas des comptes, en nombres
 // seulement, puis le test utilisateurs ; les profils d'essai suivent (accord de Kevin du 02.12.2026, point 2).
-const { platform, stoppedAt, MILESTONES, elapsed, endingTest, setUserTest } = inject(PLATFORM_ADMIN)!;
+const { platform, stoppedAt, MILESTONES, steps, endingTest, setUserTest } = inject(PLATFORM_ADMIN)!;
 
 const day = (value: string) => dayMonthShort(todayDay(new Date(value))).replace(/^1 /, "1er ");
 </script>
@@ -119,11 +119,11 @@ const day = (value: string) => dayMonthShort(todayDay(new Date(value))).replace(
       >
         <span role="rowheader"><b>n° {{ row.account }}</b> <span>créé le {{ day(row.created_at) }}</span></span>
         <span
-          v-for="column in MILESTONES"
-          :key="column.key"
+          v-for="cell in steps(row)"
+          :key="cell.key"
           role="cell"
-          :class="{ none: !row[column.key] }"
-        >{{ elapsed(row.created_at, row[column.key]) }}</span>
+          :class="cell.state"
+        ><template v-if="cell.state === 'none'"><span aria-hidden="true">{{ cell.text }}</span><span class="visually-hidden">pas encore</span></template><template v-else>{{ cell.text }}</template></span>
       </div>
     </div>
     <div
@@ -152,5 +152,5 @@ const day = (value: string) => dayMonthShort(todayDay(new Date(value))).replace(
 .adm-table-head + .adm-milestone { border-top: 0; }
 .adm-milestone b { font-size: var(--adm-15); font-weight: var(--weight-semibold); }
 .adm-milestone [role="rowheader"] span { font-size: var(--adm-13); color: var(--text-secondary); }
-.adm-milestone .none { color: var(--text-secondary); }
+.adm-milestone .none, .adm-milestone .current { color: var(--text-secondary); }
 </style>
