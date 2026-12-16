@@ -304,9 +304,10 @@ async def test_demo_url_offered_by_any_platform() -> None:
 
 def test_demo_letter_follows_the_letter_rules() -> None:
     """La lettre de démo suit docs/regles-lettre.md (16.12.2026) : phrase 1 « Je postule au
-    poste d'… chez … », plus de « a retenu toute mon attention » ni de « heureux·se »."""
+    poste d'… chez … », plus de « a retenu toute mon attention » ni de « heureux·se », et aucun
+    signe d'écriture IA."""
     from jobbot.demo.seed import _letter
-    from jobbot.llm import letter_rules
+    from jobbot.llm import letter_rules, style
 
     for spec in data.OFFERS:
         letter = _letter(spec, {"exp_platform": 1, "exp_cloud": 2, "comp_obs": 3}, "", None)
@@ -321,6 +322,9 @@ def test_demo_letter_follows_the_letter_rules() -> None:
             letter, language="fr", offer_title=spec.title, offer_text=spec.title
         )
         assert issues == [], (spec.key, issues)
+        # Aucun signe d'écriture IA, tous les signes de llm/style.py (PR 1, 16.12.2026).
+        found = style.findings("\n\n".join([letter["subject"], text]), "fr")
+        assert found == [], (spec.key, [f.text() for f in found])
 
 
 def test_opening_elision_never_before_h() -> None:
