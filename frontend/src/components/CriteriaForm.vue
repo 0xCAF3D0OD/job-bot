@@ -62,6 +62,14 @@ function setLevel(name: string, level: Level): void {
 }
 
 const form = ref<CriteriaForm>({ ...EMPTY });
+// Audit du 14.12, n° 45 (Kevin, Q12 ; planches ProfilTel et ProfilOrdinateur) : « Postes » en tête de « Ce que je
+// cherche ». Ce sont les postes des premiers pas (/api/welcome, trois au plus) ; les changer ici les marque comme
+// choisis par la personne (`sources.roles = "user"`), comme dans les premiers pas.
+const MAX_ROLES = 3;
+const roles = ref<string[]>([]);
+const rolesForm = ref<string[]>([]);
+const roleSources = ref<Record<string, "cv" | "user" | "default">>({});
+const rolesError = ref("");
 const keywords = ref<Keywords | null>(null);
 const loaded = ref(false);
 // Le bloc gris a la hauteur du résumé chargé (mesurée sur la démo : une colonne sous 821 px, deux au-delà), pour que
@@ -106,6 +114,7 @@ const summary = computed(() => {
   // Liste vide : « Toute la Suisse » (section 43 du 17.11), comme dans les premiers pas, les alertes et l’extension.
   const places = f.locations.map(placeLabel);
   const rows: { key: string; label: string; value: string; items: string[]; short?: string }[] = [
+    { key: "postes", label: "Postes", value: roles.value.length ? roles.value.join(", ") : "non renseignés", items: roles.value.length ? roles.value : ["Non renseignés"] },
     { key: "lieux", label: "Lieux", value: places.length ? places.join(", ") : "Toute la Suisse", items: places.length ? places : ["Toute la Suisse"] },
   ];
   const policy = REMOTE_POLICIES.find((p) => p.value === f.remote_policy);
@@ -130,6 +139,8 @@ function sentence(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 async function editAt(key: string): Promise<void> {
+  rolesForm.value = [...roles.value];
+  rolesError.value = "";
   editing.value = true;
   await nextTick();
   const fieldset = document.getElementById(`criteria-${key}`);
@@ -164,7 +175,33 @@ async function load(): Promise<void> {
   }
 }
 
+async function loadRoles(): Promise<void> {
+  const { data } = await api.GET("/api/welcome");
+  if (!data) return;
+  roles.value = [...(data.roles ?? [])];
+  rolesForm.value = [...roles.value];
+  roleSources.value = { ...(data.sources ?? {}) };
+}
+// Les postes s'enregistrent à part (premiers pas) ; seulement s'ils ont changé.
+async function saveRoles(): Promise<boolean> {
+  const next = rolesForm.value.map((r) => r.trim()).filter(Boolean);
+  if (next.join("\n") === roles.value.join("\n")) return true;
+  const sources = { ...roleSources.value, roles: "user" as const };
+  const { data } = await api.PUT("/api/welcome", { body: { roles: next, sources } });
+  if (!data) return false;
+  roles.value = [...(data.roles ?? [])];
+  rolesForm.value = [...roles.value];
+  roleSources.value = { ...(data.sources ?? {}) };
+  return true;
+}
+
 async function save(): Promise<void> {
+  rolesError.value = rolesForm.value.length > MAX_ROLES ? `Trois postes au plus : retire ${plural(rolesForm.value.length - MAX_ROLES, "poste", "postes")}.` : "";
+  if (rolesError.value) {
+    await nextTick();
+    document.getElementById("roles")?.focus();
+    return;
+  }
   checkRate();
   if (rateError.value) {
     await nextTick();
@@ -177,6 +214,7 @@ async function save(): Promise<void> {
   try {
     const { data, response } = await api.PUT("/api/criteria", { body: form.value });
     if (!data) throw new Error(`HTTP ${response.status}`);
+    if (!(await saveRoles())) throw new Error("postes");
     form.value = { ...EMPTY, ...data.criteria };
     savedAt.value = data.saved_at ?? new Date().toISOString();
     editing.value = false;
@@ -194,6 +232,7 @@ async function save(): Promise<void> {
 
 onMounted(() => {
   void load();
+  void loadRoles().catch(() => undefined);
   void api.GET("/api/settings").then(({ data }) => {
     orpTarget.value = data?.orp_monthly_target ?? null;
   }).catch(() => undefined);
@@ -289,6 +328,26 @@ onMounted(() => {
       novalidate
       @submit.prevent="save"
     >
+      <fieldset id="criteria-postes">
+        <legend>Postes recherchés</legend>
+        <p class="setting-desc">
+          Trois au plus, comme aux premiers pas.
+        </p>
+        <TagInput
+          id="roles"
+          v-model="rolesForm"
+          placeholder="DevOps, Platform Engineer…"
+        />
+        <p
+          v-if="rolesError"
+          class="field-error"
+          role="alert"
+          data-test="roles-error"
+        >
+          {{ rolesError }}
+        </p>
+      </fieldset>
+
       <fieldset id="criteria-lieux">
         <legend>Lieux acceptés</legend>
         <p class="setting-desc">
