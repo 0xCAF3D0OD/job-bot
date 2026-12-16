@@ -184,6 +184,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Coordonnées trouvées dans le CV : bloc « Tes coordonnées » en tête de la relecture du CV (16.11).
 - Remplacer ton CV : feuille (téléphone) ou fenêtre de 480 px (ordinateur), sans croix ; l'ancien document n'est effacé qu'après la lecture réussie du nouveau ; les ajouts manuels restent (2.12).
 - Ligne « Suivi ORP » du profil : « Inscrit · objectif » ou « Pas inscrit » (2.12).
+- « Ce que je cherche » commence par « Postes » : les postes des premiers pas (trois au plus), modifiables ici, alors marqués choisis par la personne (14.12). Liens de « Mon parcours » : zone de clic de 24 px au moins sur ordinateur (14.12).
 
 ## 11. Alertes et extension
 
