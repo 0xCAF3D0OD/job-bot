@@ -94,8 +94,9 @@ export function sentSteps(a: Application, row: OrpRow | null | undefined, now: D
       done: answered,
     },
   ];
-  // Sans ligne ORP (candidature hors du mois suivi), l'étape ORP n'a rien à dire : faite, sans date.
-  if (!row) raw[2]!.sub = "—";
+  // Sans ligne ORP (candidature hors du mois suivi), l'étape ORP n'a rien à dire : faite, sans date ni tiret cadratin
+  // (rapport d'audit du 14.12, n° 17).
+  if (!row) raw[2]!.sub = "";
   const current = raw.findIndex((s) => !s.done);
   return raw.map((s, i) => ({ label: s.label, sub: s.sub, state: s.done ? "done" : i === current ? "current" : "todo" }));
 }

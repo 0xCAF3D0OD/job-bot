@@ -52,6 +52,11 @@ describe("Le Suivi en 5 étapes", () => {
     expect(steps[3]!.state).toBe("todo");
   });
 
+  it("hors du mois suivi : l’étape ORP faite, sans date ni tiret cadratin (audit du 14.12, n° 17)", () => {
+    const steps = sentSteps(base, null, now);
+    expect(steps[2]).toEqual({ label: "Déclarée ORP", sub: "", state: "done" });
+  });
+
   it("une réponse reçue : tout est fait, la relance n’était pas utile", () => {
     const steps = sentSteps({ ...(base as object), status: "entretien" } as never, declared, now);
     expect(steps.every((s) => s.state === "done")).toBe(true);
@@ -99,14 +104,15 @@ describe("Téléphone : la frise de 4 étapes (EnvoyeeDetail, §40)", () => {
 
 describe("Téléphone : la ligne « entreprise · quand » d’une carte d’Envoyées (§27)", () => {
   const a = (extra: object) => ({ ...(base as object), ...extra }) as never;
-  it("à relancer : il y a N j, depuis la relance s’il y en a une", () => {
-    expect(sentWhen(a({ sent_at: "2026-10-27" }), "follow", now)).toBe("il y a 12 j");
-    expect(sentWhen(a({ status: "relancee", followed_up_at: "2026-11-01" }), "follow", now)).toBe("il y a 7 j");
+  it("à relancer : la date d’envoi en date de liste, jamais « il y a N j » (14.12)", () => {
+    expect(sentWhen(a({ sent_at: "2026-10-27" }), "follow", now)).toBe("27 oct.");
+    expect(sentWhen(a({ status: "relancee", followed_up_at: "2026-11-01" }), "follow", now)).toBe("13 sept.");
   });
   it("entretien : le jour court et l’heure ; réponse reçue ; sinon le jour d’envoi", () => {
     expect(sentWhen(a({ status: "entretien", interview_at: "2026-11-12T13:00:00Z" }), "interviews", now)).toBe("jeu. 12 nov., 14 h");
     expect(sentWhen(a({ status: "refus", status_at: "2026-11-07T09:00:00Z" }), "earlier", now)).toBe("réponse hier");
-    expect(sentWhen(a({ sent_at: "2026-11-03" }), "week", now)).toBe("mardi");
+    expect(sentWhen(a({ sent_at: "2026-11-03" }), "week", now)).toBe("3 nov.");
+    expect(sentWhen(a({ sent_at: "2026-11-07" }), "week", now)).toBe("hier");
     expect(sentWhen(a({ sent_at: "2026-10-21" }), "earlier", now)).toBe("21 oct.");
   });
 });

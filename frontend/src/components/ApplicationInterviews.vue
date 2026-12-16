@@ -143,3 +143,12 @@ const interviewItems = computed<MoreMenuItem[]>(() => {
     </BottomSheet>
   </section>
 </template>
+
+<style>
+/* Téléphone : « Préparer l'entretien » et « Noter l'entretien » ont une zone de clic de 44 px de haut sans changer leur
+   aspect (rapport d'audit du 14.12, n° 19 ; consignes § 5), comme les autres liens texte (style.css, WCAG 2.5.8). */
+@media (max-width: 820px) {
+  .panel-section-links .link { position: relative; }
+  .panel-section-links .link::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, var(--target-min)); height: max(100%, var(--target-min)); transform: translate(-50%, -50%); }
+}
+</style>
