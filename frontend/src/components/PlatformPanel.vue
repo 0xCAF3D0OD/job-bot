@@ -16,7 +16,7 @@ import StatusPill from "./StatusPill.vue";
 // l'usage seulement (connexion, dépense de l'IA, offres reçues), jamais ses données. La rubrique des Réglages
 // sur téléphone ; l'état et les actions sont dans usePlatformAdmin, partagés avec la page /administration.
 const {
-  platform, MILESTONES, endingTest, setUserTest, elapsed, stoppedAt, failed, link, total, caps, signupOpen, money,
+  platform, MILESTONES, endingTest, setUserTest, steps, stoppedAt, failed, link, total, caps, signupOpen, money,
   invite, accountItems, withdraw, confirming, typedName, confirmPending, confirmMessage, savedRow, rowErrors,
   saveCap, savePlan, saveTotal, approve, refuse, saveSignup, mentions, saveMentions, accountLine, requestLine,
   linkLine, backupLate, backupLast, backupTest, tabsLine, tabsRefused,
@@ -366,10 +366,16 @@ const {
               n° {{ row.account }}<span class="milestones-since">{{ dateInList(row.created_at) }}</span>
             </th>
             <td
-              v-for="column in MILESTONES"
-              :key="column.key"
+              v-for="cell in steps(row)"
+              :key="cell.key"
+              :class="['milestone-cell', cell.state]"
             >
-              {{ elapsed(row.created_at, row[column.key]) }}
+              <template v-if="cell.state === 'none'">
+                <span aria-hidden="true">{{ cell.text }}</span><span class="visually-hidden">pas encore</span>
+              </template>
+              <template v-else>
+                {{ cell.text }}
+              </template>
             </td>
           </tr>
         </tbody>
@@ -534,3 +540,21 @@ const {
     :heights="['12rem', '10rem', '6rem']"
   />
 </template>
+
+<style>
+/* Test utilisateurs (décision de Kevin du 16.12.2026) : « en cours » et le tiret court « pas encore »
+   en couleur secondaire. Sous 600 px, rien ne déborde à 320 px : le compte passe sur sa ligne, les
+   quatre étapes se partagent la largeur, les titres se coupent à leur trait d'union conditionnel et
+   « en cours » finit par « … » s'il ne tient pas (le texte entier reste dans la page, lu en entier). */
+.milestones-table td.none, .milestones-table td.current { color: var(--text-secondary); }
+@media (max-width: 599px) {
+  .milestones-table tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .milestones-table thead th:first-child { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .milestones-table tbody th { grid-column: 1 / -1; padding-bottom: 0; border-bottom: 0; }
+  .milestones-table .milestones-since { display: inline; margin: 0 0 0 var(--space-2); }
+  .milestones-table :is(th, td):not(:first-child):not(:last-child) { padding-inline: var(--space-1); }
+  .milestones-table tr > :nth-child(2) { padding-left: var(--space-4); }
+  .milestones-table td { overflow: hidden; text-overflow: ellipsis; }
+  .milestones-table thead th { white-space: normal; hyphens: manual; text-align: right; }
+}
+</style>

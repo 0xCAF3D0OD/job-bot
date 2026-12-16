@@ -1,0 +1,1 @@
+Administration, Test utilisateurs : une étape jamais atteinte montre un tiret court lu « pas encore », « en cours » seulement pour l’étape qui suit la dernière atteinte, et le tableau tient en 320 px sur téléphone.
