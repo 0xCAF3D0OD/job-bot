@@ -47,7 +47,7 @@ from jobbot.db.models import (
 from jobbot.demo import data
 from jobbot.filtering.service import run_filter, save_criteria
 from jobbot.followups.service import local_today
-from jobbot.llm.letter_rules import elided_de
+from jobbot.llm import letter_rules
 from jobbot.llm.scoring import PROMPT_VERSION, profile_hash, why_sentence
 from jobbot.runtime import Runtime
 from jobbot.scoring.service import active_profile
@@ -360,14 +360,17 @@ async def _scores(session: AsyncSession, offers: dict[str, Offer], chunks: dict[
 def _letter(
     spec: data.OfferSpec, chunks: dict[str, int], address: str, contact: str | None
 ) -> dict[str, Any]:
+    # « poste d'Ingénieur DevOps » : l'élision de la phrase 1 du générateur (Kevin, 16.12.2026).
+    opening = letter_rules.opening_sentence("fr", spec.title, None) or ""
+    post = opening.removeprefix("Je postule au ").removesuffix(".")
     return {
-        "subject": f"Candidature au poste de {spec.title}",
+        "subject": f"Candidature au {post}",
         "paragraphs": [
             {
                 # Écrite selon docs/regles-lettre.md, sans signe d'écriture IA (16.12.2026).
-                "text": f"Je postule au poste {elided_de(spec.title)}{spec.title} chez "
-                f"{spec.company}. Le travail sur {spec.asks[0]} et {spec.asks[1]} que décrit "
-                "votre annonce m'intéresse, parce que je le pratique depuis cinq ans.",
+                "text": f"Je postule au {post} chez {spec.company}. Le travail sur "
+                f"{spec.asks[0]} et {spec.asks[1]} que décrit votre annonce m'intéresse, "
+                "parce que je le pratique depuis cinq ans.",
                 "chunk_ids": [],
             },
             {
