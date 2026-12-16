@@ -71,11 +71,13 @@ async function loadName(): Promise<void> {
   }
 }
 
-// « Mes CV » compte les CV seulement, pas les certificats de travail (C5).
+// « CV et lettres » : les CV déposés, pas les certificats de travail (C5), plus les lettres et les CV adaptés préparés,
+// une offre comptée une fois (audit du 14.12, n° 40, Kevin Q11) : le nombre dit vrai.
 async function loadCvCount(): Promise<void> {
   try {
-    const { data } = await api.GET("/api/documents");
-    cvCount.value = data ? data.filter((doc) => doc.kind !== "certificate").length : null;
+    const [documents, summary] = await Promise.all([api.GET("/api/documents"), api.GET("/api/account/data")]);
+    const uploaded = documents.data ? documents.data.filter((doc) => doc.kind !== "certificate").length : null;
+    cvCount.value = uploaded === null ? null : uploaded + (summary.data?.letters ?? 0) + (summary.data?.adapted_cvs ?? 0);
   } catch {
     cvCount.value = null;
   }
@@ -437,11 +439,12 @@ onMounted(() => {
 <style>
 /* La page Compte (LISEZMOI §51 du 17.11 ; planches Compte, CompteSombre). Valeurs de la planche posées sur la grille de
    4 (audit-grille) : 14 px → 16 px d'écart et de marge, titres de groupe 18 px → 20 px au-dessus. */
-.account-v2 { --acc-cap: 13px; --acc-cap-lh: 18px; --acc-name: 17px; --acc-name-lh: 24px; --acc-line-lh: 20px; --acc-title-lh: 22px; --acc-value: 15px; --acc-chevron: 24px; --acc-chevron-icon: 20px; }
+.account-v2 { --acc-cap: 18px; --acc-cap-lh: 24px; --acc-name: 17px; --acc-name-lh: 24px; --acc-line-lh: 20px; --acc-title-lh: 22px; --acc-value: 15px; --acc-chevron: 24px; --acc-chevron-icon: 20px; }
 .account-v2.band { padding: var(--space-3) 0 var(--space-12); border-top: 0; }
 .account-v2 > .container { padding: 0 var(--space-5); }
-.account-v2 .account-page { display: grid; gap: 0; max-width: 40rem; }
-.account-v2 .account-cap { margin: var(--space-5) var(--space-1) var(--space-2); font-size: var(--acc-cap); line-height: var(--acc-cap-lh); font-weight: var(--weight-bold); letter-spacing: .05em; text-transform: uppercase; color: var(--text-secondary); }
+.account-v2 .account-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; max-width: 40rem; }
+/* Titres de groupe (planche Compte du 2.12 ; audit du 14.12, n° 39) : 18 px, extra-gras, couleur du texte, sans capitales. */
+.account-v2 .account-cap { margin: var(--space-5) var(--space-1) var(--space-2); font-size: var(--acc-cap); line-height: var(--acc-cap-lh); font-weight: var(--weight-heavy); color: var(--text); }
 .account-v2 :is(.account-profile, .account-group) { background: var(--surface); border: 1px solid var(--row-sep); border-radius: var(--radius-card); overflow: hidden; }
 /* Listes en carte (Kevin 19.11) : 12 px de marge dans la carte, lignes à 100 % en border-box, padding 12px 4px, sans
    marge négative ; la flèche › est à 16 px du bord, comme dans toutes les listes. */
@@ -459,8 +462,9 @@ onMounted(() => {
 .account-line-icon.blue { color: var(--primary-graphic); }
 .account-line-icon.green { color: var(--success); }
 .account-line-icon.peach { color: var(--icon-peach); }
-.account-line-title { flex: 1; min-width: 0; font-size: var(--font-body); line-height: var(--acc-title-lh); font-weight: var(--weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.account-line-value { flex: none; font-size: var(--acc-value); color: var(--text-secondary); }
+/* Audit du 14.12, n° 38 : le libellé n'est jamais coupé ; à 320 px, c'est la valeur à droite qui se coupe par « … ». */
+.account-line-title { flex: 1 0 auto; max-width: 100%; font-size: var(--font-body); line-height: var(--acc-title-lh); font-weight: var(--weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-line-value { flex: 0 1 auto; min-width: 0; font-size: var(--acc-value); color: var(--text-secondary); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Le chevron des listes (LISEZMOI §49) : 20 px, trait 2,4, --chevron, dans une zone de 24 px. */
 .account-v2 .account-line-chevron { flex: none; display: grid; place-items: center end; width: var(--acc-chevron); height: var(--acc-chevron); margin-left: calc(var(--space-2) * -1); color: var(--chevron); }
 .account-v2 .account-line-chevron .icon { width: var(--acc-chevron-icon); height: var(--acc-chevron-icon); stroke-width: 2.4; }

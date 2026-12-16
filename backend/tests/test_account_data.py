@@ -16,7 +16,7 @@ from sqlalchemy import text
 from jobbot import accounts, backup
 from jobbot.api.app import create_app
 from jobbot.auth import passwords
-from jobbot.db.models import Application, Document, Offer, Search, User
+from jobbot.db.models import Application, Document, Draft, Offer, Search, User
 from jobbot.runtime import Runtime
 
 from .conftest import make_settings
@@ -46,14 +46,24 @@ async def seed(runtime: Runtime, account: int, marker: str) -> None:
     runtime.storage.put(f"accounts/{account}/emails/a.eml", f"Subject: {marker}".encode())
     with accounts.use(account):
         async with runtime.sessionmaker.begin() as session:
-            session.add(
-                Offer(
-                    fingerprint=f"donnees-{marker}",
-                    title=f"Poste {marker}",
-                    first_seen_at=NOW,
-                    last_seen_at=NOW,
-                )
+            offer = Offer(
+                fingerprint=f"donnees-{marker}",
+                title=f"Poste {marker}",
+                first_seen_at=NOW,
+                last_seen_at=NOW,
             )
+            session.add(offer)
+            await session.flush()
+            for kind, version in (("letter", 1), ("letter", 2), ("cv", 1)):
+                session.add(
+                    Draft(
+                        offer_id=offer.id,
+                        kind=kind,
+                        version=version,
+                        language="fr",
+                        content={"marker": marker},
+                    )
+                )
             session.add(
                 Document(
                     filename=f"CV {marker}.txt",
@@ -105,6 +115,9 @@ async def test_export_holds_only_the_account(secured: Runtime, account: int) -> 
         await login(api)
         summary = (await api.get("/api/account/data")).json()
         assert (summary["offers"], summary["documents"], summary["alert_emails"]) == (1, 1, 1)
+        # Audit du 14.12, n° 40 : une offre avec deux versions de lettre compte pour une
+        # lettre ; celles de Camille n'apparaissent pas.
+        assert (summary["letters"], summary["adapted_cvs"]) == (1, 1)
         assert summary["can_delete"]
         exported = await api.post("/api/account/export", json={"password": PASSWORD})
     assert exported.headers["content-type"] == "application/zip"
