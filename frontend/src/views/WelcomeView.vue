@@ -796,7 +796,7 @@ async function finish(to: string): Promise<void> {
 
           <template v-if="step === 1">
             <p class="wdk-lead">
-              jobA1 trie les offres, prépare tes lettres et tient ton suivi ORP. Ton CV suffit pour commencer.
+              jobA1 trie tes offres et tient ton suivi ORP. Ton CV suffit pour commencer.
             </p>
             <div
               v-if="cvName"
@@ -1273,7 +1273,7 @@ async function finish(to: string): Promise<void> {
 
           <template v-if="step === 0">
             <p class="welcome-lead">
-              jobA1 trie les offres, prépare tes lettres et tient ton suivi ORP. En 3 étapes, on règle tout.
+              jobA1 trie tes offres et tient ton suivi ORP. En 3 étapes, on règle tout.
             </p>
           </template>
 
