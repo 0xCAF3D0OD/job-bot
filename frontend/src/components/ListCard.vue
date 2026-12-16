@@ -25,8 +25,10 @@ const props = withDefaults(
     checked?: boolean | null;
     // Le mot mis devant l'entreprise dans la deuxième ligne (« Agence Adecco · Lieu », Kevin, 11.12).
     lead?: string | null;
+    // Ce qui finit la deuxième ligne, après le lieu : la date d'une candidature envoyée (« · 12 sept. », Kevin le 14.12).
+    after?: string | null;
   }>(),
-  { company: null, location: null, logo: null, selected: false, checked: null, lead: null },
+  { company: null, location: null, logo: null, selected: false, checked: null, lead: null, after: null },
 );
 const emit = defineEmits<{ select: [] }>();
 
@@ -35,13 +37,15 @@ const href = computed(() => router.resolve(props.to).href);
 const name = computed(() => props.company || props.title);
 // « Agence » en premier (Kevin, 11.12) : le mot n'est jamais coupé par « … », qui ne prend que la fin de la ligne.
 // Un nom qui commence déjà par ce mot ne le répète pas ; sans nom, « Agence · Lieu ».
-const sub = computed(() => {
+const place = computed(() => {
   const line = companyPlace(props.company, props.location, true);
   const lead = props.lead;
   if (!lead) return line;
   if (!props.company?.trim()) return companyPlace(lead, props.location, true);
   return line.toLocaleLowerCase("fr-CH").startsWith(lead.toLocaleLowerCase("fr-CH")) ? line : `${lead} ${line}`;
 });
+// La date d'une candidature envoyée finit la ligne (« · 12 sept. », Kevin le 14.12).
+const sub = computed(() => [place.value, props.after].filter(Boolean).join(" · "));
 
 // Une image qui ne charge pas, ou vide (un carré blanc générique) : les initiales colorées à la place.
 const logoFailed = ref(false);

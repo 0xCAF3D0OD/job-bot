@@ -69,7 +69,7 @@ onMounted(() => void load());
     Un certificat parmi tes documents ? Ouvre-le, puis ⋯ › « C’est un certificat de travail ». Encore en poste ?
     <button
       type="button"
-      class="link"
+      class="link cert-link"
       data-test="interim-letter"
       @click="letter = {}"
     >
@@ -102,7 +102,7 @@ onMounted(() => void load());
       Encore en poste ou en préavis ?
       <button
         type="button"
-        class="link"
+        class="link cert-link"
         data-test="interim-letter"
         @click="letter = {}"
       >
@@ -140,7 +140,7 @@ onMounted(() => void load());
         </p>
         <button
           type="button"
-          class="link"
+          class="link cert-link"
           :aria-expanded="open === item.document_id"
           :data-test="`certificate-details-${item.document_id}`"
           @click="open = open === item.document_id ? null : item.document_id"
@@ -207,7 +207,7 @@ onMounted(() => void load());
           <button
             v-if="item.advice !== 'attach'"
             type="button"
-            class="link"
+            class="link cert-link"
             :data-test="`certificate-correction-${item.document_id}`"
             @click="letter = { documentId: item.document_id }"
           >
@@ -231,6 +231,12 @@ onMounted(() => void load());
 </template>
 
 <style>
+/* Audit du 14.12, n° 46 : sur ordinateur, les liens de « Mon parcours » ont une zone de clic de 24 px de haut au moins,
+   sans changer leur aspect (le téléphone a déjà 44 px par la règle commune des liens). */
+@media (min-width: 821px) {
+  .cert-link { position: relative; }
+  .cert-link::before { content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: max(100%, 1.5rem); transform: translateY(-50%); }
+}
 /* Sorti de style.css (allègement du 16.11, issue #797) : ces règles ne servent qu'ici, chargées avec ce composant. */
 .certificate-notes li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--muted); }
 </style>

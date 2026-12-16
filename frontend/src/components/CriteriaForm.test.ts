@@ -98,6 +98,8 @@ describe("CriteriaForm, déjà saisis", () => {
       .findAll("button.criteria-row")
       .map((row) => [row.find(".criteria-row-label").text(), row.find(".criteria-row-value").text()]);
     expect(rows).toEqual([
+      // Audit du 14.12, n° 45 : « Postes » en tête (ici, aucun poste rendu par /api/welcome).
+      ["Postes", "Non renseignés"],
       ["Lieux", "Vaud, Genève"],
       ["Télétravail complet", "Accepté s’il est ouvert depuis la Suisse"],
       ["Taux d’activité", "80 % au moins"],
@@ -185,7 +187,7 @@ describe("CriteriaView sous 600 px (planche « Structure téléphone »)", () =>
     // de la valeur en gras, cercle à flèche.
     const summary = wrapper.find("[data-test=criteria-summary]");
     const labels = summary.findAll(".criteria-row-label").map((t) => t.text());
-    expect(labels).toEqual(["Lieux", "Télétravail complet", "Taux d’activité", "Types d’offres exclus", "Langues", "Suivi ORP"]);
+    expect(labels).toEqual(["Postes", "Lieux", "Télétravail complet", "Taux d’activité", "Types d’offres exclus", "Langues", "Suivi ORP"]);
     // « Suivi ORP » (bug 21, planches ProfilTelOrp et ProfilOrdinateurOrp) : sans objectif réglé, « Inscrit ».
     expect(summary.find("[data-test=criteria-row-orp] .criteria-row-value").text()).toBe("Inscrit");
     expect(summary.find("[data-test=criteria-row-taux] .criteria-row-value").text()).toBe("80 % au moins");
@@ -233,5 +235,44 @@ describe("Suivi ORP dans « Ce que je cherche » (bug 21, planches ProfilTelOrp 
     expect(await orpRow(10, true)).toBe("Inscrit · 10 recherches par mois");
     expect(await orpRow(null, true)).toBe("Inscrit");
     expect(await orpRow(null, false)).toBe("Pas inscrit");
+  });
+});
+
+describe("Postes dans « Ce que je cherche » (audit du 14.12, n° 45 ; planches ProfilTel et ProfilOrdinateur)", () => {
+  it("les postes des premiers pas en tête ; modifiés, ils sont enregistrés comme choisis par la personne", async () => {
+    GET.mockImplementation((path: string) =>
+      Promise.resolve(
+        path === "/api/welcome"
+          ? { data: { roles: ["DevOps", "Platform Engineer"], sources: { roles: "cv", places: "default" }, status: "done", step: 1, goal: null, trade: null, alert_step: null } }
+          : path === "/api/criteria"
+            ? { data: { criteria: { locations: ["VD"], min_rate: null }, keywords, saved_at: "2026-10-20T10:00:00Z" } }
+            : { data: null },
+      ),
+    );
+    PUT.mockImplementation((path: string, { body }: { body: Record<string, unknown> }) =>
+      Promise.resolve(path === "/api/welcome" ? { data: { roles: body.roles, sources: body.sources } } : { data: { criteria: body, saved_at: "2026-12-14T10:00:00Z", returned: 0 } }),
+    );
+    const wrapper = mount(CriteriaView, { attachTo: document.body });
+    await flushPromises();
+    const first = wrapper.findAll("[data-test=criteria-summary] button.criteria-row")[0]!;
+    expect(first.attributes("data-test")).toBe("criteria-row-postes");
+    expect(first.find(".criteria-row-value").text()).toBe("DevOps, Platform Engineer");
+    await first.trigger("click");
+    await flushPromises();
+    expect(document.activeElement?.closest("fieldset")?.id).toBe("criteria-postes");
+    // Rien de changé : /api/welcome n'est pas appelé.
+    await wrapper.get("[data-test=criteria-form]").trigger("submit");
+    await flushPromises();
+    expect(PUT.mock.calls.filter(([path]) => path === "/api/welcome")).toHaveLength(0);
+    // Un poste retiré : les postes partent à /api/welcome, marqués comme choisis, les autres sources gardées.
+    await wrapper.get("button[data-test=criteria-row-postes]").trigger("click");
+    await flushPromises();
+    await wrapper.get("#criteria-postes [aria-label='Retirer Platform Engineer']").trigger("click");
+    await wrapper.get("[data-test=criteria-form]").trigger("submit");
+    await flushPromises();
+    const sent = PUT.mock.calls.find(([path]) => path === "/api/welcome");
+    expect(sent?.[1]).toEqual({ body: { roles: ["DevOps"], sources: { roles: "user", places: "default" } } });
+    expect(wrapper.get("[data-test=criteria-row-postes] .criteria-row-value").text()).toBe("DevOps");
+    wrapper.unmount();
   });
 });
