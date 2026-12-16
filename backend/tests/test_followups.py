@@ -83,9 +83,19 @@ async def test_template_without_ai_signed_and_in_the_offer_language(
     drafted = (await api.post(f"/api/applications/{application_id}/follow-up/draft")).json()
     assert drafted["ai"] is False and drafted["reason"] == "IA non configurée"
     assert drafted["language"] == "de"
-    assert drafted["subject"] == "Nachfrage \u2013 Bewerbung DevOps Engineer"
+    assert drafted["subject"] == "Nachfassen: Bewerbung als DevOps Engineer"
     assert "am 12. September 2026" in drafted["text"]
     assert drafted["text"].endswith("\n\nCamille Exemple")
+
+
+async def test_template_without_name_has_no_signature(api: AsyncClient, runtime: Runtime) -> None:
+    """Kevin, 16.12.2026 : sans nom dans le profil, pas de signature, jamais de crochets."""
+    application_id = await add(runtime, "Nous cherchons un ingénieur DevOps.")
+    await api.put("/api/identity", json={"name": ""})
+    drafted = (await api.post(f"/api/applications/{application_id}/follow-up/draft")).json()
+    assert drafted["subject"] == "Relance\u00a0: candidature DevOps Engineer"
+    assert "[" not in drafted["text"]
+    assert drafted["text"].endswith("manque un élément à mon dossier ?")
 
 
 async def test_ai_message_never_gets_your_name_and_marks_the_follow_up(

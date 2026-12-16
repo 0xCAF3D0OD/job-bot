@@ -38,10 +38,11 @@ NO_ANSWER_AFTER = timedelta(days=14)
 INSTRUCTIONS = resources.files("jobbot.llm").joinpath("prompts/relance-v2.md").read_text("utf-8")
 Language = Literal["fr", "de", "en"]
 LANGUAGES: dict[Language, str] = {"fr": "français", "de": "allemand", "en": "anglais"}
+# Sans tiret en incise (Kevin, 16.12.2026) ; en français, espace insécable avant le deux-points.
 SUBJECTS = {
-    "fr": "Relance \u2013 candidature {title}",
-    "de": "Nachfrage \u2013 Bewerbung {title}",
-    "en": "Follow-up \u2013 application for {title}",
+    "fr": "Relance\u00a0: candidature {title}",
+    "de": "Nachfassen: Bewerbung als {title}",
+    "en": "Follow-up: application for {title}",
 }
 TEMPLATES = {
     "fr": (
@@ -108,7 +109,10 @@ async def _language(
 
 
 def _sign(text: str, name: str | None) -> str:
-    return f"{text.rstrip()}\n\n{name or '[ton prénom et nom]'}"
+    """Le nom du profil à la fin ; sans nom, pas de signature (Kevin, 16.12.2026 : jamais de
+    repère « [ton prénom et nom] »). Les signes d'écriture IA sont contrôlés avant."""
+    name = (name or "").strip()
+    return f"{text.rstrip()}\n\n{name}" if name else text.rstrip()
 
 
 async def draft(

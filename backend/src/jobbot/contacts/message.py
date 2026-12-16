@@ -1,7 +1,9 @@
 """Premier message à un contact (docs/31 §3), rédigé par l'IA.
 
 L'IA reçoit le poste, l'entreprise, le rôle du destinataire et les blocs de profil ; jamais
-de nom (ni le sien, ni le tien) : le texte porte « [Prénom] » et « [ton prénom] ».
+de nom (ni le sien, ni le tien). Le message commence par « Bonjour, » et ne signe pas : la
+plateforme ajoute le prénom du profil à la fin, sans le donner à l'IA (X-5) ; sans prénom, pas
+de signature. Plus aucun repère entre crochets (Kevin, 16.12.2026).
 """
 
 from dataclasses import dataclass
@@ -12,6 +14,7 @@ from importlib import resources
 import anthropic
 
 from jobbot.db.models import Application, Offer
+from jobbot.letters.service import load_identity
 from jobbot.llm import style
 from jobbot.llm.client import Refused
 from jobbot.log import get_logger
@@ -72,6 +75,7 @@ async def draft(
         if offer is None and application is None:
             raise MessageUnavailable("poste introuvable")
         chunks = await active_profile(session)
+        identity = await load_identity(session)
         spend, budget, rate = await budget_state(session, datetime.now(UTC))
     if spend + ESTIMATE_USD * rate > budget:
         raise MessageUnavailable("plafond mensuel de l'IA atteint")
@@ -131,8 +135,13 @@ async def draft(
             )
         return fixed.text
 
-    # « [Prénom] » et « [ton prénom] » sont voulus : la personne les remplace.
-    text, signs = await style.guard(text, detect(text) or "", correct, allow={"crochet"})
+    text, signs = await style.guard(text, detect(text) or "", correct)
     if signs:
         log.info("contact_style", style_signes=signs)
-    return Draft(text, INVITE_LIMIT if channel == "linkedin_invite" else None)
+    return Draft(_sign(text, identity.name), INVITE_LIMIT if channel == "linkedin_invite" else None)
+
+
+def _sign(text: str, name: str | None) -> str:
+    """Le prénom du profil (le premier mot du nom) à la fin ; sans nom, pas de signature."""
+    first = (name or "").split()
+    return f"{text.rstrip()}\n\n{first[0]}" if first else text.rstrip()

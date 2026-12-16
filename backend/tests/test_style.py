@@ -171,8 +171,9 @@ def test_demo_letter_opening_counts() -> None:
 
 
 def test_allow_skips_a_sign() -> None:
-    text = "Bonjour [Prénom], je travaille sur Kubernetes. [ton prénom]"
+    text = "Je suis disponible dès le [date]."
     assert style.findings(text, "fr", allow={"crochet"}) == []
+    assert [f.id for f in style.findings(text, "fr")] == ["crochet"]
 
 
 def test_unknown_language_uses_all_three() -> None:
