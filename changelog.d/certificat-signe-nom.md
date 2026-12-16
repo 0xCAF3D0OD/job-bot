@@ -1,0 +1,1 @@
+Certificats : une lettre de correction ou de certificat intermédiaire n’est plus jamais signée « [ton prénom et nom] » ; sans nom dans le profil, « Ton nom » est demandé sur place, enregistré dans le profil, puis signe la lettre.

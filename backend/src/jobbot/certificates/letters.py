@@ -6,6 +6,9 @@ certificat intermédiaire. Tu les relis, puis tu les envoies toi-même ; rien ne
   les personnes nommées ; la plateforme ajoute ta signature. Sans IA, un modèle simple.
 - **Le certificat intermédiaire** : un modèle, sans IA.
 
+Une lettre est toujours signée du nom du profil, jamais d'un texte entre crochets (Kevin, 16.12 ;
+docs/regles-lettre.md, règle 19) : sans nom, `NameMissing`, et l'écran demande « Ton nom ».
+
 Aucune menace ni article de loi : la lettre demande, poliment.
 """
 
@@ -19,6 +22,7 @@ import anthropic
 from jobbot.certificates import service
 from jobbot.db.models import Document
 from jobbot.letters.service import load_identity
+from jobbot.llm import style
 from jobbot.llm.common import SONNET, call, check_budget, clean
 from jobbot.runtime import Runtime
 
@@ -94,6 +98,13 @@ class LetterUnavailable(Exception):
     """Le document n'est pas un certificat, ou son texte est illisible."""
 
 
+class NameMissing(LetterUnavailable):
+    """Le profil n'a pas de nom : l'écran le demande avant de rédiger (Kevin, 16.12)."""
+
+    def __init__(self) -> None:
+        super().__init__("ton nom manque : écris-le pour signer la lettre")
+
+
 @dataclass(frozen=True)
 class Letter:
     subject: str
@@ -104,7 +115,9 @@ class Letter:
 
 
 def sign(text: str, name: str | None) -> str:
-    return f"{text.rstrip()}\n\n{name or '[ton prénom et nom]'}"
+    if not name or not name.strip():
+        raise NameMissing()
+    return f"{text.rstrip()}\n\n{name.strip()}"
 
 
 def _points(reading: service.Reading, language: str) -> list[str]:
@@ -130,6 +143,8 @@ async def interim(runtime: Runtime, language: str = "fr") -> Letter:
     language = language if language in ("fr", "de") else "fr"
     async with runtime.sessionmaker() as session:
         identity = await load_identity(session)
+    if not identity.name:
+        raise NameMissing()
     return Letter(
         SUBJECTS["interim"][language],
         sign(TEMPLATES["interim"][language], identity.name),
@@ -146,6 +161,8 @@ async def correction(runtime: Runtime, document_id: int, *, use_ai: bool) -> Let
         if not text.strip():
             raise LetterUnavailable("texte illisible : dépose une version PDF avec du texte")
         identity = await load_identity(session)
+    if not identity.name:
+        raise NameMissing()
     reading = service.read(text)
     language = reading.language if reading.language in ("fr", "de") else "fr"
     subject = SUBJECTS["correction"][language]
@@ -187,6 +204,9 @@ async def correction(runtime: Runtime, document_id: int, *, use_ai: bool) -> Let
     body = raw.text.strip().strip('"«» ').strip()
     if not body:
         return template("réponse vide de l'IA")
+    if any(f.id == "crochet" for f in style.findings(body, language)):
+        # Un repère à compléter n'entre jamais dans une lettre (règle 19 de regles-lettre.md).
+        return template("réponse de l'IA incomplète")
     return Letter(subject, sign(body, identity.name), ai=True)
 
 

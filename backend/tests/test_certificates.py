@@ -179,6 +179,10 @@ async def test_the_detailed_reading(
     assert "<reperes>" in content
 
 
+async def _raw(text: str, letters: Any) -> RawResult:
+    return RawResult(text, letters.MODEL, Usage(1800, 0, 0, 300), "end_turn")
+
+
 async def test_the_letters(
     client: AsyncClient, runtime: Runtime, documents: list[int], monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -191,7 +195,19 @@ async def test_the_letters(
         await client.put(f"/api/documents/{document_id}/kind", json={"kind": "certificate"})
     page = (await client.get("/api/certificates")).json()
     assert [c["end_year"] for c in page["certificates"]] == [2025, 2024, 2020]
+    # Sans nom dans le profil : aucune lettre, jamais « [ton prénom et nom] » (Kevin, 16.12).
+    await client.put("/api/identity", json={"name": None})
+    for missing in (
+        await client.get(f"/api/certificates/{weak}/correction"),
+        await client.post(f"/api/certificates/{weak}/correction"),
+        await client.get("/api/certificates/intermediaire"),
+    ):
+        assert missing.status_code == 409 and "ton nom" in missing.json()["detail"]
+    # Le nom saisi sur place est enregistré dans le profil, puis signe la lettre.
+    await client.put("/api/identity", json={"name": "Camille Exemple"})
+    assert (await client.get("/api/identity")).json()["name"] == "Camille Exemple"
     template = (await client.get(f"/api/certificates/{weak}/correction")).json()
+    assert template["text"].endswith("\n\nCamille Exemple") and "[" not in template["text"]
     assert template["ai"] is False and template["subject"].startswith("Demande de correction")
     assert (
         "- « dans l'ensemble à notre satisfaction » : je vous propose « toujours à notre "
@@ -221,12 +237,22 @@ async def test_the_letters(
     monkeypatch.setattr(type(runtime.settings), "llm_configured", property(lambda _self: True))
     written = (await client.post(f"/api/certificates/{weak}/correction")).json()
     assert written["ai"] is True and written["text"].startswith("Madame, Monsieur,")
+    assert written["text"].endswith("\n\nCamille Exemple")
     content = calls[0]["messages"][0]["content"]
     assert "Camille" not in content and "<points>" in content
     assert (await client.get(f"/api/certificates/{good}/correction")).status_code == 200
     assert (await client.get("/api/certificates/999999/correction")).status_code == 409
     interim = (await client.get("/api/certificates/intermediaire")).json()
     assert interim["subject"] == "Demande de certificat de travail intermédiaire"
-    assert "intermédiaire" in interim["text"]
+    assert "intermédiaire" in interim["text"] and interim["text"].endswith("\n\nCamille Exemple")
+    # Un repère entre crochets dans la réponse de l'IA : le modèle simple, signé.
+    monkeypatch.setattr(
+        Fake,
+        "score",
+        lambda self, params: _raw("Madame, Monsieur,\n\nMerci.\n\n[ton prénom et nom]", letters),
+    )
+    bracketed = (await client.post(f"/api/certificates/{weak}/correction")).json()
+    assert bracketed["ai"] is False and bracketed["reason"] == "réponse de l'IA incomplète"
+    assert "[" not in bracketed["text"] and bracketed["text"].endswith("Camille Exemple")
     async with admin_engine().begin() as conn:
         await conn.execute(text("DELETE FROM llm_calls WHERE purpose = 'certificate_letter'"))
