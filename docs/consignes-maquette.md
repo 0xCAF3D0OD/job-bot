@@ -205,6 +205,7 @@ Décisions du lot F1 (3 et 4 décembre) :
 - Pages sans connexion sur téléphone : seul le lien « Protection des données » en bas.
 - Plus de voile de chargement de 1,2 s : les blocs gris s'affichent tout de suite.
 - Filtres : toute fermeture de la feuille applique les filtres, la croix aussi ; « Afficher N offres » reste pour donner le nombre.
+- Filtres (16.12) : pastille choisie teintée, jamais pleine, Contrat compris ; sous « Masquer les offres écartées », « Éteins ce réglage pour les voir dans la liste » (plus d'onglet Suivi : la planche Filtres du 2.12 est à corriger).
 - Initiales d'entreprise : tuile beige partout, téléphone et ordinateur ; plus aucune tuile orange, noire, bleue ou verte.
 - Tuile d'initiales : 44 px, coins de 12 sur téléphone et de 10 sur ordinateur, lettres 15 px 700 ; au tri du jour, lettres 17 px 800.
 - Grand texte (contraste 3:1) : 24 px, ou 18,66 px en gras.

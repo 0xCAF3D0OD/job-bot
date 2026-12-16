@@ -16,10 +16,9 @@ Aucun chantier en cours. Dernier fini (10.12) : « Corriger le générateur de l
 
 Fini le 16.12 : « Retirer les signes d'écriture IA » ([décision](decisions/archive/2026-12-16-1121-signes-ecriture-ia.md)). Le code des signes est dans backend/src/jobbot/llm/style.py (règle 18 de [regles-lettre.md](regles-lettre.md)) ; plus de tiret cadratin dans l'interface ([regles-ecrans.md](regles-ecrans.md) §1, contrôlé par frontend/scripts/regles.py). Restent hors de ce chantier : les illustrations du §6 du LISEZMOI (session Maquette) et la signature « [ton prénom et nom] » de backend/src/jobbot/certificates/letters.py quand le profil n'a pas de nom (non tranchée).
 
-Fini le 16.12 : « Rendre les filtres conformes aux planches » (planches du 2.12), style seul, feuille du téléphone (Offres et Envoyées) et volet de l'ordinateur, #1210 fusionnée ; captures dans [captures/filtres-planches-1612](captures/filtres-planches-1612).
+Fini le 16.12 : « Rendre les filtres conformes aux planches » (planches du 2.12), style seul, feuille du téléphone (Offres et Envoyées) et volet de l'ordinateur, #1210 fusionnée ; captures dans [captures/filtres-planches-1612](captures/filtres-planches-1612). Réponses de Kevin du 16.12 écrites dans [regles-ecrans.md](regles-ecrans.md) (Filtres).
 
 Fils en attente d'une réponse de Kevin :
-- « Rendre les filtres conformes aux planches » : pastille de contrat choisie teintée (planche, règle « Sélection unique ») ou pleine (demande du 16.12) ; phrase de la planche « Tu les retrouves dans Suivi » sous « Masquer les offres écartées », fausse sans onglet Suivi (phrase de main gardée).
 - « Rendre la fiche offre Indeed conforme » : correction prête sur sa branche (ligne dans a-appliquer.md).
 - « Finir l'alerte en pile de l'onboarding » et « Recevoir les codes d'inscription d'Indeed et LinkedIn » : bloqués depuis le 2.12.
 
