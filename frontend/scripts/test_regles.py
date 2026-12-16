@@ -121,6 +121,19 @@ def test_un_trait_qui_remonte_au_bout_est_trouve_et_un_trait_droit_non(page: Pag
     assert curved(page, '<a style="display: inline-block; border-bottom: 3px solid transparent; border-radius: 8px">Suivies</a>') == []
 
 
+def test_un_tiret_cadratin_visible_est_trouve_et_un_cache_non(page: Page) -> None:
+    """Signes d'écriture IA (16.12.2026) : aucun U+2014 dans le texte visible des pages."""
+    page.set_content(
+        BASE
+        % (
+            "<p>Ingénieur \u2014 Exemple SA</p><p>Ingénieur \u00b7 Exemple SA</p>"
+            '<p style="display: none">caché \u2014 ici</p><p>Alerte \u2013</p>'
+        )
+    )
+    found = [f for f in page.evaluate(AUDIT, MAX_WORDS) if "tiret cadratin" in f]
+    assert found == ["tiret cadratin : « Ingénieur \u2014 Exemple SA »"]
+
+
 def test_police_manuscrite_contient_chaque_caractere_des_titres():
     """Caveat Brush (11b) : chaque caractère des 5 fins de titre (« Recevoir. » de l'étape Alerte, 13.11 au soir), de « fait ! », de « te revoir. » (connexion,
     2026-11-05), des fins du titre d’Aujourd’hui (sans point final, 14.12) et de « envoyée. » (maquette du 8 novembre) est dans la table cmap du sous-ensemble ; un caractère absent est bien signalé."""

@@ -154,6 +154,16 @@ AUDIT = r"""(maxWords) => {
       }
     }
   }
+  // Aucun tiret cadratin dans le texte visible (signes d'écriture IA, 16.12.2026) : le tiret
+  // court « – » d'une valeur absente et le point médian « · » d'un séparateur le remplacent.
+  {
+    const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.textContent.includes('\u2014') || !node.parentElement || !vis(node.parentElement)) continue;
+      faults.push(`tiret cadratin : « ${node.textContent.trim().replace(/\s+/g, ' ').slice(0, 60)} »`);
+    }
+  }
   // Le texte à au moins 1,25 rem (20 px) du bord de sa carte ; la carte la plus extérieure.
   const cards = [...main.querySelectorAll('.dash-card, .form-card, .settings-card, .disclosure, .training-tile, .alerts-summary')]
     .filter((c) => vis(c) && !c.parentElement.closest('.dash-card, .form-card, .settings-card, .disclosure, .training-tile'));

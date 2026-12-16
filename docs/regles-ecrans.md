@@ -9,6 +9,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 ## 1. Identité, style et composants communs
 
 - En-tête du téléphone : sur l'Accueil le logo et la cloche ; sur une page d'onglet le logo et le titre à 30 px (`--title-tab`) ; sur une sous-page le retour et le titre. Ni loupe ni menu du compte (2.11).
+- Aucun tiret cadratin dans le texte de l'interface (16.12) : une valeur absente se dit en mots (« Non précisé », « à compléter », « en cours ») ou par un tiret court « – » lu « pas encore » ; un séparateur est un point médian « · ». Contrôlé par l'audit des règles (frontend/scripts/regles.py).
 - Couleurs : traduction des planches par les jetons de docs/mobile/tokens.css, dont `--line-strong`, `--field-border`, `--text-disabled` et les ombres `--shadow-*` (8.11). Le texte #8C8478 des planches ne sert jamais pour du texte : gris secondaire (13.11).
 - Connexion, Mot de passe oublié, Inscription : aucune phrase sous le titre ; « Se connecter » une seule fois par page (dans l'en-tête sur Inscription) ; liens de l'en-tête à 44 px de haut sur téléphone (14.12).
 - Bouton principal plein : bleu (`--primary`, texte `--on-primary`), jamais noir, aussi dans la remise ORP en pile et les premiers pas ; sur le fond bleu de l'accueil des premiers pas, plein inversé (fond clair, texte bleu) (14.12).
@@ -107,7 +108,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 ## 5. Candidatures › Envoyées et détail d'une candidature
 
-- Relance dans la démo : aucun brouillon demandé au serveur ni message gardé ; le message d'exemple (le modèle simple du serveur, signé « [ton prénom et nom] ») s'affiche et se modifie sur place, sans erreur 403 (14.12).
+- Relance dans la démo : aucun brouillon demandé au serveur ni message gardé ; le message d'exemple (le modèle simple du serveur, sans signature quand le profil n'a pas de nom, 16.12) s'affiche et se modifie sur place, sans erreur 403 (14.12).
 - Filtres : Toutes, À relancer, Envoyée, Réponse reçue, Entretien, Refusée ; « Envoyée » regroupe les candidatures sans réponse (18.11).
 - Tri : « À relancer d'abord » (défaut) et « Plus récentes d'abord », le même sur les deux appareils, contrôle segmenté sur téléphone ; un ancien « Plus anciennes d'abord » revient au défaut sans message (8.12).
 - Vide : « Aucune candidature envoyée » (8.12).
