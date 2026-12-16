@@ -22,7 +22,7 @@ onMounted(async () => {
 });
 
 function share(part: number, total: number): string {
-  return total ? `${Math.round((part / total) * 100)} %` : "—";
+  return total ? `${Math.round((part / total) * 100)} %` : "0 %";
 }
 
 // L'article devant chaque règle du filtre (insights/service.py, REASON_LABELS).
