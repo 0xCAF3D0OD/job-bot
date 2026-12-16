@@ -5873,6 +5873,16 @@ export interface components {
             conversations: number;
             /** Notifications */
             notifications: number;
+            /**
+             * Letters
+             * @default 0
+             */
+            letters: number;
+            /**
+             * Adapted Cvs
+             * @default 0
+             */
+            adapted_cvs: number;
             /** Can Delete */
             can_delete: boolean;
         };
