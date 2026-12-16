@@ -790,7 +790,7 @@ function renderChoices(choices) {
   for (const choice of choices) {
     const option = document.createElement("option");
     option.value = String(choice.id);
-    option.textContent = `${choice.title} — ${choice.company || "?"}`;
+    option.textContent = `${choice.title} · ${choice.company || "?"}`;
     select.append(option);
   }
   show("choices");
@@ -907,7 +907,7 @@ async function propose(question, button) {
   button.disabled = true;
   button.textContent = "Rédaction…";
   try {
-    const { text } = await (
+    const { text, missing = [] } = await (
       await call("/api/extension/answer", {
         method: "POST",
         body: JSON.stringify({ offer_id: offerId, question: question.label }),
@@ -918,7 +918,11 @@ async function propose(question, button) {
       func: (key, value) => globalThis.jobbotFill.setAnswer(key, value),
       args: [question.key, text],
     });
-    button.textContent = "Réponse insérée : relis-la";
+    // Ce que la personne doit ajouter elle-même (une information absente de son profil) : dit sur
+    // le bouton, sans nouvel élément dans la fenêtre (signes d'écriture IA, 16.12.2026).
+    button.textContent = missing.length
+      ? `Réponse insérée, à compléter : ${missing.join(", ")}`
+      : "Réponse insérée : relis-la";
   } catch (error) {
     button.disabled = false;
     button.textContent = "Proposer une réponse";
