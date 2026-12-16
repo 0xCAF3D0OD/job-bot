@@ -267,6 +267,12 @@ const cards = computed(() => {
 .fan { --fan-tile: 56px; --tile: var(--fan-tile); }
 .fan :deep(.score-tile) { --tile-bg: var(--fan-ink); --tile-fg: var(--fan-bg); }
 .fan :deep(.score-tile.unrated) { --tile-bg: transparent; --tile-fg: var(--fan-ink); border-color: currentColor; }
+/* Mode sombre (audit du 14.12, n° 27 ; « pas de fond blanc en mode sombre », docs/consignes-maquette.md §5) : sur la carte
+   bleue de devant, la tuile prend le fond des cartes sombres et le chiffre le bleu des notes. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .fan-blue :deep(.score-tile:not(.unrated)) { --tile-bg: var(--surface); --tile-fg: var(--primary-graphic); }
+}
+:root[data-theme="dark"] .fan-blue :deep(.score-tile:not(.unrated)) { --tile-bg: var(--surface); --tile-fg: var(--primary-graphic); }
 /* 24 px au moins entre la dernière note et le poste, comme entre l'en-tête et les notes (Kevin, 16.11.2026). */
 .fan-notes { flex: auto; min-height: 0; margin-block: var(--space-6); font: var(--fan-22) / var(--fan-26) var(--font-hand); letter-spacing: 0.02em; opacity: 0.85; }
 /* Une hauteur en lignes entières : une note qui ne tient pas est coupée entre deux lignes, jamais au milieu. */

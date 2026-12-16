@@ -115,6 +115,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Une candidature ouverte a sa propre adresse (`?candidature=ID`) ; le retour ramène à la liste à la même position ; bouton rond flottant d'après la planche (17.11).
 - Relance : la carte « Relance conseillée » du détail fait foi ; « Relancer » depuis Aujourd'hui ou une notification ouvre Envoyées sur la plus ancienne candidature en attente (8.12).
 - Réponses des entreprises : transférées à la main vers l'adresse d'alertes ; sur téléphone, seule une invitation à un entretien notifie, une fois, même un jour de repos ; une réponse ne change jamais le statut toute seule, la notification fait choisir : les planches EnvoyeesStatut et CandidaturesOrdinateurStatut (et leurs versions sombres) ont tort, leur bandeau n'est pas codé (16.11, 10.12).
+- Envoyées, téléphone et ordinateur : plus de carte « Objectif ORP » en haut (elle reste sur l'Accueil et dans le Bilan) ; dans « À relancer », ni pastille ni colonne « Sans réponse », le nom lu de la carte garde le statut ; la date en date de liste (« 12 sept. », jamais « il y a 93 j ») à la fin de la ligne de l'entreprise, sans puce (3.12, appliqué le 14.12).
 
 ## 6. Candidatures › Rendez-vous et entretiens
 
@@ -131,6 +132,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 - Tri du jour : 3 offres au plus, même en retard ORP, les mieux notées encore à examiner, fixées par le serveur à la première ouverture du jour (minuit à minuit, heure de Zurich, `GET /api/triage`) ; la même liste sur téléphone et ordinateur, offres « Top du jour » comprises ; une offre retirée ou expirée sort sans être remplacée ; une offre triée reste dans la liste et le tri reprend à la suivante ; les autres offres non vues restent dans Candidatures › Offres et le badge (9.12).
 - Ordinateur : l'éventail remplace le livre ; chaque carte est un bouton (`aria-pressed`), focus 2 px décalé de 3 px (15.11).
+- Ordinateur, mode sombre : la tuile de note de la carte bleue de devant a le fond des cartes sombres et le chiffre en bleu des notes, jamais de fond blanc (14.12).
 - Téléphone : planche TrierOffresV2 : rond central de la barre en pilule à glisser, « Écarter » et « Garder » restent, « Annuler » reste ; ni « 1 sur 3 » au-dessus ni « Lire toute l'annonce » (3.12, 8.12).
 - Téléphone, intercalaires : un par offre à trier, numérotés 1 → N de gauche à droite (« Offre 1 sur N » devant, environ 150 px, les autres environ 56 px qui se chevauchent), chacun derrière le précédent, ordre du clavier 1 → N ; une offre triée retire le sien, les suivants avancent et gardent leur numéro ; rien ne déborde à 320 px (14.12).
 - Téléphone, rond à glisser : il va jusqu'au bout de la barre (6 px du bord) ; « Lâche pour garder / écarter » à 80 % de la course (14.12).
@@ -183,6 +185,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Coordonnées trouvées dans le CV : bloc « Tes coordonnées » en tête de la relecture du CV (16.11).
 - Remplacer ton CV : feuille (téléphone) ou fenêtre de 480 px (ordinateur), sans croix ; l'ancien document n'est effacé qu'après la lecture réussie du nouveau ; les ajouts manuels restent (2.12).
 - Ligne « Suivi ORP » du profil : « Inscrit · objectif » ou « Pas inscrit » (2.12).
+- « Ce que je cherche » commence par « Postes » : les postes des premiers pas (trois au plus), modifiables ici, alors marqués choisis par la personne (14.12). Liens de « Mon parcours » : zone de clic de 24 px au moins sur ordinateur (14.12).
 
 ## 11. Alertes et extension
 
