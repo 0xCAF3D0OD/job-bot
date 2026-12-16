@@ -272,3 +272,24 @@ Une PR par page, chacune partie de main, avec les captures avant | après (CLAUD
 - Erreurs de console relevées : avertissement Vue `data-test` sur SidePanel (Bilan, 4 fois) ; dans la démo, 403 sur `/api/applications/{id}/follow-up/draft` à l'ouverture d'une candidature à relancer (3 liens). Aucune autre erreur sur 243 liens.
 - Cibles sous 44 px sur téléphone : onglets en dossier (42 px) sur Candidatures, Bilan et Préparer ; « Préparer l'entretien » (21 px) ; liens de l'inscription, de Protection des données et d'À propos.
 - Valeurs hors jetons (frontend/src, hors tests) : couleurs en dur surtout dans style.css (60 lignes), PreparationView.vue (12), SocialSignIn.vue (11) ; hors grille surtout dans style.css (152), PreparationView.vue (32), WelcomeView.vue (25), SettingsView.vue (19), JobupCodeBox.vue (17).
+
+## Annexe : signes d'écriture IA (16.12.2026)
+
+Contrôle des signes décrits par Wikipédia (« Artificial intelligence content detection » et sa liste « Signs of AI writing », lue à travers ses résumés de presse). Corpus : consignes envoyées à l'IA, règles codées, textes de l'interface et de l'extension, messages du serveur, 239 textes de la démo, 79 illustrations. Aucune lettre réelle lue.
+
+Textes que la personne envoie à un employeur :
+
+1. **Relance, message de contact, réponse de formulaire** (relance-v1, contact-v1, form-answer-v1) : aucune consigne contre le tiret cadratin, les connecteurs de dissertation, les participes en traîne (« , permettant… »), les énumérations par trois, les « non seulement… mais » ou les conclusions creuses, et aucun garde-fou dans le code (seule la lettre en a un, `llm/letter.py`, `_DASH`). Le texte d'entrée contient lui-même « — » (`followups/service.py:187`, `contacts/message.py:80`, `extension/service.py:178`).
+2. **Lettre** : tiret cadratin retiré par le code et formules creuses interdites, mais rien sur les autres signes ; la relecture (letter-review-v3) n'a pas de critère « sonne naturel ».
+3. **Réponse de formulaire** : la consigne demande des repères « [date de disponibilité] » ; rien n'empêche l'extension de remplir un champ qui en contient encore.
+4. **Lettre de la démo**, vitrine publique : « Votre annonce pour un poste de Ingénieur·e DevOps chez Exemple SA a retenu toute mon attention : construire et faire vivre une plateforme fiable est exactement ce que je fais depuis cinq ans. » Ouverture toute faite, « exactement ce que je fais » (le schéma de la lettre Pictet), règle 3 de regles-lettre.md non suivie, « de Ingénieur·e ».
+
+Interface :
+
+5. Tiret cadratin affiché : valeurs vides (`InterviewForm.vue`, `ApplicationOrp.vue`, `FilterOutcome.vue`, `sentDetail.ts`), notifications et e-mails (`notify/service.py:194` et `:409`), nom de l'extension (`extension/manifest.json`) et sa liste d'offres (`popup.js:793`).
+6. Énumération par trois répétée : « Tes alertes triées, tes candidatures préparées, tes justificatifs ORP prêts. » sur 6 pages ; « jobA1 trie les offres, prépare tes lettres et tient ton suivi ORP. » deux fois dans les premiers pas, plus le slogan « Moins chercher, plus vivre. ».
+7. Rien trouvé ailleurs : ni « il est important de noter », ni « en résumé », ni langage promotionnel, ni markdown ou émoji visibles.
+
+Images :
+
+8. Aucune métadonnée de générateur ni C2PA dans les 169 images (webp converties, métadonnées retirées) ; un filigrane SynthID ne se vérifie qu'avec l'outil de Google. À l'œil, les 30 illustrations de personnes suivent le style plat générique des banques d'images et des générateurs, avec des scènes peu logiques (« accueil-reseau » : un adulte tend une carte de visite à un enfant ; « messager » : arroser une plante à côté d'une boîte aux lettres). Les personnages de la troupe sont cohérents entre eux.
