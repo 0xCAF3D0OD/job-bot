@@ -13,7 +13,7 @@ Deux familles :
   sans l'arrondir ni l'adoucir (« environ », « roughly »). Branché sur llm/claims.py ;
 - la forme (`check`) : aveu de manque, démonstratif en tête, phrase 1 qui ne dit pas le poste,
   paragraphe ouvert sur une catégorie, logistique, auto-étiquette de séniorité, plus de 4
-  paragraphes, trop de technologies dans une phrase.
+  paragraphes, trop de technologies dans une phrase, tournure de texte généré (llm/style.py).
 
 Une phrase signalée part à la correction ; ce qui reste ensuite est réglé par `enforce` (phrase
 retirée, mot retiré, paragraphes regroupés) ou reste « à revoir » dans la relecture.
@@ -621,6 +621,7 @@ def check(
                         " au plus, ou une énumération après deux-points ou entre parenthèses",
                     )
                 )
+    issues += _style_issues(paragraphs, language)
     if len(paragraphs) > MAX_PARAGRAPHS:
         issues.append(
             Issue(
@@ -631,6 +632,22 @@ def check(
             )
         )
     return issues
+
+
+# Les tournures de texte généré (décision de Kevin du 16.12.2026, préférence 18) : à revoir et
+# corrigées automatiquement, rien n'est retiré. Le tiret et le markdown sont corrigés par le code.
+STYLE_SIGNS = ("connecteur", "participe", "emphase", "parallele", "cliche", "resume")
+
+
+def _style_issues(paragraphs: list[str], language: str) -> list[Issue]:
+    from jobbot.llm import style  # style lit `sentences` ici : import à l'appel
+
+    return [
+        Issue(index, finding.sentence, finding.id, style.MESSAGES[finding.id])
+        for index, text in enumerate(paragraphs, start=1)
+        for finding in style.findings(text, language)
+        if finding.id in STYLE_SIGNS
+    ]
 
 
 def correction_lines(issues: list[Issue]) -> list[str]:

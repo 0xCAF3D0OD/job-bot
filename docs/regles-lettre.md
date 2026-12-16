@@ -1,6 +1,6 @@
 # Règles de la lettre de motivation
 
-Ce que le générateur de lettres respecte, en français, en anglais et en allemand. Décision de Kevin du 10.12.2026, après la critique de la lettre Pictet (DevOps) : chaque critique est devenue une règle. Le prompt est [letter-v4.md](../backend/src/jobbot/llm/prompts/letter-v4.md), la relecture [letter-review-v3.md](../backend/src/jobbot/llm/prompts/letter-review-v3.md). Ce qu'un code peut vérifier l'est sans l'IA dès la rédaction et à chaque relecture (l'écran peut sauter la relecture sur une erreur : la lettre Auterion du 11.12 l'a montré), dans [letter_rules.py](../backend/src/jobbot/llm/letter_rules.py) et [claims.py](../backend/src/jobbot/llm/claims.py) : une phrase en faute part à la correction automatique, puis le code règle ce qui reste.
+Ce que le générateur de lettres respecte, en français, en anglais et en allemand. Décision de Kevin du 10.12.2026, après la critique de la lettre Pictet (DevOps) : chaque critique est devenue une règle. Le prompt est [letter-v5.md](../backend/src/jobbot/llm/prompts/letter-v5.md), la relecture [letter-review-v4.md](../backend/src/jobbot/llm/prompts/letter-review-v4.md). Ce qu'un code peut vérifier l'est sans l'IA dès la rédaction et à chaque relecture (l'écran peut sauter la relecture sur une erreur : la lettre Auterion du 11.12 l'a montré), dans [letter_rules.py](../backend/src/jobbot/llm/letter_rules.py) et [claims.py](../backend/src/jobbot/llm/claims.py) : une phrase en faute part à la correction automatique, puis le code règle ce qui reste.
 
 Les contre-exemples sont les phrases réelles de la lettre Pictet. Les tests ([test_letter_rules.py](../backend/tests/test_letter_rules.py)) vérifient que chacune est refusée.
 
@@ -35,6 +35,8 @@ Elles font une meilleure lettre ; une lettre qui les manque est « à revoir » 
     Contre-exemple : rien ne disait pourquoi Pictet ni pourquoi cette équipe ; la lettre marchait pour n'importe quelle offre DevOps.
 11. **Densité narrative** : 3 noms de technologies au plus dans une phrase narrative. Une énumération assumée, après un deux-points ou entre parenthèses, n'a pas de limite (« une pile AWS cohérente : Lambda, API Gateway, S3, CloudFront »). Code : « Règles » à revoir.
     Contre-exemple : la phrase du bloc Nagra qui enchaînait huit technologies.
+18. **Pas de tournure de texte généré** (Kevin, 16.12 ; numérotée 18, le 16 et le 17 étant les règles du CV) : ni emphase, ni connecteur de dissertation en tête de phrase, ni participe en fin de phrase, ni « non seulement… mais », ni ouverture toute faite. Code : [style.py](../backend/src/jobbot/llm/style.py), « Règles » à revoir. Le tiret et le markdown sont corrigés par le code. La même liste vaut pour la relance, le message de contact et la réponse de formulaire de l'extension (correction automatique une fois, rien retiré).
+    Contre-exemple : « Votre annonce pour un poste de [titre] chez [entreprise] a retenu toute mon attention : construire et faire vivre une plateforme fiable est exactement ce que je fais depuis cinq ans. » (première phrase de l'ancienne lettre de démo).
 
 ## Mise en page (PDF produit par jobA1)
 

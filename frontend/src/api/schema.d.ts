@@ -4639,6 +4639,8 @@ export interface components {
         AnswerOut: {
             /** Text */
             text: string;
+            /** Missing */
+            missing: string[];
         };
         /** ApplicationHit */
         ApplicationHit: {

@@ -120,6 +120,41 @@ async def test_ai_message_never_gets_your_name_and_marks_the_follow_up(
     assert marked["followed_up_at"] == service.local_today().isoformat()
 
 
+async def test_ai_message_loses_signs_of_ai_writing(
+    api: AsyncClient, runtime: Runtime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Décision de Kevin du 16.12.2026 : le tiret et le connecteur sont corrigés par le code ;
+    un signe qui reste part à une seule correction, puis le texte est gardé tel quel."""
+    application_id = await add(runtime, "Nous cherchons un ingénieur DevOps pour la plateforme.")
+    replies = [
+        "Madame, Monsieur,\n\nDe plus, mon expérience \u2014 cinq ans \u2014 témoigne de mon "
+        "intérêt. Où en est le processus ?",
+        "Madame, Monsieur,\n\nJ'ai cinq ans d'expérience, renforçant mon intérêt. Où en est "
+        "le processus ?",
+    ]
+    calls: list[dict[str, Any]] = []
+
+    class Fake:
+        async def score(self, params: dict[str, Any]) -> RawResult:
+            calls.append(params)
+            return RawResult(
+                replies[len(calls) - 1], service.MODEL, Usage(600, 0, 0, 60), "end_turn"
+            )
+
+    monkeypatch.setattr(scoring, "make_client", lambda _settings: Fake())
+    monkeypatch.setattr(type(runtime.settings), "llm_configured", property(lambda _self: True))
+    drafted = (await api.post(f"/api/applications/{application_id}/follow-up/draft")).json()
+    assert drafted["text"].startswith(
+        "Madame, Monsieur,\n\nJ'ai cinq ans d'expérience, renforçant mon intérêt."
+    )
+    assert len(calls) == 2
+    correction = calls[1]["messages"][0]["content"]
+    assert "Mon expérience, cinq ans, témoigne de mon intérêt." in correction
+    assert "\u2014" not in calls[0]["messages"][0]["content"]
+    async with runtime.sessionmaker() as session:
+        assert list(await session.scalars(select(LlmCall.purpose))) == ["relance", "relance"]
+
+
 async def test_status_set_by_hand_keeps_the_follow_up_date(
     api: AsyncClient, runtime: Runtime
 ) -> None:

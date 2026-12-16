@@ -363,7 +363,8 @@ async def test_get_offer(api: AsyncClient, rt: Runtime) -> None:
 
 def test_letter_has_no_em_dash() -> None:
     """Jamais de tiret cadratin : la consigne le demande, le garde-fou le retire."""
-    from jobbot.llm.letter import INSTRUCTIONS, no_dash, parse_output
+    from jobbot.llm.letter import INSTRUCTIONS, parse_output
+    from jobbot.llm.style import no_dash
 
     assert "tiret cadratin" in INSTRUCTIONS
     raw = json.dumps(

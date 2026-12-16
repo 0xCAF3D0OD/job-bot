@@ -4,6 +4,8 @@ L'extension remplit le formulaire de l'employeur sans jamais l'envoyer. Elle se 
 plateforme par un jeton révocable ; seule son empreinte est gardée en base.
 """
 
+import json
+import re
 import secrets
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -19,7 +21,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from jobbot.auth.service import token_hash
 from jobbot.db.models import Draft, DraftKind, ExtensionToken, Offer, OfferLink, OfferStatus
 from jobbot.letters.service import current_draft
+from jobbot.llm import style
 from jobbot.llm.client import Refused
+from jobbot.llm.letter_rules import sentences
+from jobbot.log import get_logger
+from jobbot.news.language import detect
 from jobbot.runtime import Runtime
 from jobbot.scoring import service as scoring_service
 from jobbot.scoring.service import account_problem, active_profile, budget_state, record_call
@@ -29,13 +35,26 @@ MODEL = "claude-haiku-4-5"
 MAX_TOKENS = 600
 ESTIMATE_USD = Decimal("0.01")
 DESCRIPTION_LIMIT = 4_000
+# v2 (16.12.2026) : section « Style », et plus de repère entre crochets : l'information absente
+# est rendue dans `missing` (llm/style.py).
 INSTRUCTIONS = (
-    resources.files("jobbot.llm").joinpath("prompts/form-answer-v1.md").read_text("utf-8")
+    resources.files("jobbot.llm").joinpath("prompts/form-answer-v2.md").read_text("utf-8")
 )
+OUTPUT_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "text": {"type": "string"},
+        "missing": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["text", "missing"],
+    "additionalProperties": False,
+}
 # Un jeton de liaison doit être lu par l'extension dans ce délai (docs/76 §1).
 LINK_TTL = timedelta(minutes=2)
 # Offres proposées quand la page n'est pas reconnue : celles en cours de préparation.
 CHOICES = 10
+
+log = get_logger(__name__)
 
 
 # --- Jetons -------------------------------------------------------------------------------
@@ -152,6 +171,43 @@ class AnswerUnavailable(Exception):
 @dataclass(frozen=True)
 class Answer:
     text: str
+    # Les informations que la réponse n'a pas pu donner (« date de disponibilité ») : la
+    # personne les complète elle-même.
+    missing: list[str]
+
+
+def _parsed(text: str) -> tuple[str, list[str]]:
+    """Le texte et les informations absentes de la réponse JSON ; une réponse qui n'est pas du
+    JSON est prise comme le texte seul."""
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        return text.strip().strip('"«» ').strip(), []
+    if not isinstance(data, dict):
+        return "", []
+    missing = [str(m).strip() for m in data.get("missing") or [] if str(m).strip()]
+    return str(data.get("text") or "").strip().strip('"«» ').strip(), missing
+
+
+_BRACKET = re.compile(r"\[([^\]]+)\]")
+
+
+def _without_brackets(text: str, missing: list[str]) -> tuple[str, list[str]]:
+    """Toute phrase qui contient encore un repère « […] » est retirée ; son contenu rejoint les
+    informations absentes."""
+    kept: list[str] = []
+    found = list(missing)
+    for line in text.split("\n"):
+        parts = []
+        for sentence in sentences(line):
+            marks = _BRACKET.findall(sentence)
+            if marks:
+                found += [m.strip() for m in marks if m.strip()]
+            else:
+                parts.append(sentence)
+        kept.append(" ".join(parts))
+    lines = "\n".join(kept).strip()
+    return lines, list(dict.fromkeys(found))
 
 
 async def answer(runtime: Runtime, offer_id: int, question: str) -> Answer:
@@ -175,7 +231,7 @@ async def answer(runtime: Runtime, offer_id: int, question: str) -> Answer:
     profile = "\n\n".join(f"[{c.kind}] {c.title}\n{c.content}" for c in chunks)
     description = (offer.description or offer.snippet or "")[:DESCRIPTION_LIMIT]
     content = (
-        f"<offre>\n{offer.title} — {offer.company or 'entreprise non indiquée'}\n"
+        f"<offre>\n{offer.title} · {offer.company or 'entreprise non indiquée'}\n"
         f"{description}\n</offre>\n"
         f"<lettre>\n{chr(10).join(paragraphs)}\n</lettre>\n"
         f"<profil>\n{profile}\n</profil>\n"
@@ -186,9 +242,11 @@ async def answer(runtime: Runtime, offer_id: int, question: str) -> Answer:
         "max_tokens": MAX_TOKENS,
         "system": [{"type": "text", "text": INSTRUCTIONS}],
         "messages": [{"role": "user", "content": content}],
+        "output_config": {"format": {"type": "json_schema", "schema": OUTPUT_SCHEMA}},
     }
+    client = scoring_service.make_client(settings)
     try:
-        raw = await scoring_service.make_client(settings).score(params)
+        raw = await client.score(params)
     except Refused:
         raise AnswerUnavailable("réponse refusée par l'IA") from None
     except anthropic.APIStatusError as exc:
@@ -197,7 +255,31 @@ async def answer(runtime: Runtime, offer_id: int, question: str) -> Answer:
         raise
     async with runtime.sessionmaker.begin() as session:
         await record_call(session, raw, offer_id=offer_id, rate=rate, purpose="form")
-    text = raw.text.strip().strip('"«» ').strip()
-    if not text:
+    text, missing = _parsed(raw.text)
+    if not text and not missing:
         raise AnswerUnavailable("réponse vide, réessaie")
-    return Answer(text)
+
+    async def correct(current: str, found: list[style.Finding]) -> str | None:
+        """Un seul appel de correction des signes d'écriture IA, compté dans le plafond."""
+        if spend + 2 * ESTIMATE_USD * rate > budget:
+            return None
+        message = style.correction_message(current, found)
+        try:
+            fixed = await client.score(
+                {**params, "messages": [{"role": "user", "content": message}]}
+            )
+        except (Refused, anthropic.APIError):
+            return None
+        async with runtime.sessionmaker.begin() as session:
+            await record_call(session, fixed, offer_id=offer_id, rate=rate, purpose="form")
+        corrected, more = _parsed(fixed.text)
+        missing.extend(more)
+        return corrected
+
+    text, signs = await style.guard(text, detect(question) or detect(text) or "", correct)
+    if signs:
+        log.info("form_answer_style", offer_id=offer_id, style_signes=signs)
+    text, missing = _without_brackets(text, missing)
+    if not text and not missing:
+        raise AnswerUnavailable("réponse vide, réessaie")
+    return Answer(text, missing)

@@ -179,6 +179,7 @@ async def test_message_never_sends_names(
     assert drafted == {"text": "Bonjour [Prénom], … [ton prénom]", "limit": 300}
     content = calls[0]["messages"][0]["content"]
     assert "membre de l'équipe" in content and "Clusters k3s." in content
+    assert "SRE · Exemple SA" in content and "\u2014" not in content
     assert "Marie" not in content and "Camille" not in content  # jamais de nom
     assert calls[0]["model"] == "claude-haiku-4-5"
     async with runtime.sessionmaker() as session:

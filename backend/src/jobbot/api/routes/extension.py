@@ -139,6 +139,8 @@ class QuestionIn(BaseModel):
 
 class AnswerOut(BaseModel):
     text: str
+    # Les informations que la réponse n'a pas pu donner (« date de disponibilité »).
+    missing: list[str]
 
 
 def _brief(offer: Offer) -> OfferBrief:
@@ -253,7 +255,7 @@ async def answer(request: Request, body: QuestionIn) -> AnswerOut:
         result = await service.answer(get_runtime(request), body.offer_id, body.question)
     except service.AnswerUnavailable as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
-    return AnswerOut(text=result.text)
+    return AnswerOut(text=result.text, missing=result.missing)
 
 
 # --- Job-Room (docs/70) --------------------------------------------------------------------

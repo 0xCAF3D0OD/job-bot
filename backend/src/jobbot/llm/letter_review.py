@@ -13,6 +13,9 @@ affirmations marquées « Pas vrai » lui sont données comme interdites.
 v3 (décision de Kevin du 10.12.2026) : « Règles » compte aussi les règles de rédaction vérifiées
 par le code (llm/letter_rules.py : aveu de manque, phrase 1, catégorie, logistique, « junior »,
 densité) ; la correction automatique reçoit chacune d'elles.
+
+v4 (décision de Kevin du 16.12.2026) : le critère « Précision » refuse aussi les tournures de texte
+généré ; le code les signale dans « Règles » (llm/style.py).
 """
 
 import json
@@ -24,7 +27,6 @@ from pydantic import BaseModel, Field, ValidationError
 
 from jobbot.llm import claims as claims_check
 from jobbot.llm import letter_rules
-from jobbot.llm.letter import no_dash
 from jobbot.llm.scoring import (
     InvalidScore,
     OfferData,
@@ -32,10 +34,11 @@ from jobbot.llm.scoring import (
     offer_message,
     profile_block,
 )
+from jobbot.llm.style import no_dash
 
-PROMPT_VERSION = "letter-review-v3"
+PROMPT_VERSION = "letter-review-v4"
 INSTRUCTIONS = (
-    resources.files("jobbot.llm").joinpath("prompts/letter-review-v3.md").read_text("utf-8")
+    resources.files("jobbot.llm").joinpath("prompts/letter-review-v4.md").read_text("utf-8")
 )
 MAX_TOKENS = 4_000
 

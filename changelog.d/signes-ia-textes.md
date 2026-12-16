@@ -1,0 +1,1 @@
+Relance, message de contact, réponse de formulaire et lettre : les tournures qui trahissent un texte généré (tiret cadratin, « De plus », « , permettant… », « a retenu toute mon attention »…) sont corrigées avant l’affichage ; la réponse de formulaire n’écrit plus de crochets et dit l’information qui manque.

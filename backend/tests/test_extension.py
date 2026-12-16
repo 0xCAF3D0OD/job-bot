@@ -254,12 +254,51 @@ async def test_answer(
     monkeypatch.setattr(scoring, "make_client", lambda _settings: Fake())
     monkeypatch.setattr(type(runtime.settings), "llm_configured", property(lambda _self: True))
     answered = await client.post("/api/extension/answer", json=question, headers=auth)
-    assert answered.json() == {"text": "Parce que…"}
+    assert answered.json() == {"text": "Parce que…", "missing": []}
     content = calls[0]["messages"][0]["content"]
     assert "<question>\nPourquoi nous ?\n</question>" in content and "Motivé." in content
     assert "Camille" not in content and "+41" not in content  # jamais les coordonnées
     async with runtime.sessionmaker() as session:
         assert list(await session.scalars(select(LlmCall.purpose))) == ["form"]
+
+
+async def test_answer_returns_missing_information_instead_of_brackets(
+    client: AsyncClient, runtime: Runtime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Décision de Kevin du 16.12.2026 : jamais de crochets ; l'information absente est rendue
+    dans `missing`, et une phrase qui garde un repère est retirée après la seule correction."""
+    await reset(runtime)
+    offer_id = await add_offer(runtime)
+    token = (await client.post("/api/extension-tokens", json={})).json()["token"]
+    auth = {"Authorization": f"Bearer {token}"}
+    replies = [
+        '{"text": "De plus, je peux commencer le [date de disponibilité]. J\'ai trois ans '
+        'd\'expérience.", "missing": []}',
+        '{"text": "Je peux commencer le [date]. J\'ai trois ans d\'expérience.", '
+        '"missing": ["date de disponibilité"]}',
+    ]
+    calls: list[dict[str, Any]] = []
+
+    class Fake:
+        async def score(self, params: dict[str, Any]) -> RawResult:
+            calls.append(params)
+            return RawResult(
+                replies[len(calls) - 1], service.MODEL, Usage(900, 0, 0, 80), "end_turn"
+            )
+
+    monkeypatch.setattr(scoring, "make_client", lambda _settings: Fake())
+    monkeypatch.setattr(type(runtime.settings), "llm_configured", property(lambda _self: True))
+    question = {"offer_id": offer_id, "question": "Date de disponibilité ?"}
+    answered = (await client.post("/api/extension/answer", json=question, headers=auth)).json()
+    assert answered == {
+        "text": "J'ai trois ans d'expérience.",
+        "missing": ["date de disponibilité", "date"],
+    }
+    assert len(calls) == 2  # une seule correction
+    assert "<a_corriger>" in calls[1]["messages"][0]["content"]
+    assert calls[0]["output_config"]["format"]["type"] == "json_schema"
+    async with runtime.sessionmaker() as session:
+        assert list(await session.scalars(select(LlmCall.purpose))) == ["form", "form"]
     await reset(runtime)
 
 
