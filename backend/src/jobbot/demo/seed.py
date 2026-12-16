@@ -695,6 +695,7 @@ async def seed(runtime: Runtime, today: date | None = None) -> int:
             profile = await session.get(Profile, profile.id) or profile
             await _around(session, profile, today)
             await _certificates(runtime, session, visitor)
+            await _cv_document(runtime, session, visitor)
     return count
 
 
@@ -737,3 +738,48 @@ async def _certificates(runtime: Runtime, session: AsyncSession, visitor: int) -
         session.add(document)
         await session.flush()
         await certificates.save(session, document)
+
+
+def cv_text() -> str:
+    """Le CV fictif de Camille Exemple, écrit depuis ses blocs de profil : il dit la même chose
+    que les compétences affichées (Kevin, 14.12, écart n° 47 de l'audit)."""
+    identity = data.IDENTITY
+    lines = [
+        identity["identity_name"],
+        f"{identity['identity_street']}, {identity['identity_postcode']} "
+        f"{identity['identity_city']}",
+        f"{identity['identity_phone']} · {identity['identity_email']}",
+        "",
+        data.OCCUPATION,
+    ]
+    for kind, heading in (
+        ("experience", "Expérience"),
+        ("competence", "Compétences"),
+        ("formation", "Formation"),
+    ):
+        lines += ["", heading]
+        for chunk in data.CHUNKS:
+            if chunk.kind == kind:
+                lines += [chunk.title, chunk.content]
+    return "\n".join(lines) + "\n"
+
+
+async def _cv_document(runtime: Runtime, session: AsyncSession, visitor: int) -> None:
+    """Le CV déposé de la démo : « Aucun CV déposé » ne côtoie plus des compétences trouvées.
+    Les blocs du profil sont rattachés à ce CV, comme après une vraie lecture."""
+    body = cv_text()
+    content = body.encode()
+    key = f"accounts/{visitor}/documents/demo-cv.txt"
+    runtime.storage.put(key, content)
+    document = Document(
+        filename="CV Camille Exemple.txt",
+        doc_type="txt",
+        size=len(content),
+        sha256=hashlib.sha256(content).hexdigest(),
+        storage_key=key,
+        text_status="ok",
+        extracted_text=body,
+    )
+    session.add(document)
+    await session.flush()
+    await session.execute(update(ProfileChunk).values(document_id=document.id))

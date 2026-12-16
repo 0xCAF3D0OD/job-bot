@@ -14,7 +14,7 @@ from sqlalchemy.engine import make_url
 
 from jobbot import accounts, demo
 from jobbot.api.app import create_app
-from jobbot.db.models import Application, Draft, Evaluation, Offer, User
+from jobbot.db.models import Application, Document, Draft, Evaluation, Offer, ProfileChunk, User
 from jobbot.db.schema import upgrade
 from jobbot.demo import data
 from jobbot.demo.seed import next_thursday, seed, sent_day
@@ -121,6 +121,13 @@ async def test_seed_fills_a_believable_search(demo_runtime: Runtime, demo_admin:
                 for r in e.filter_reasons
             }
             upcoming = await session.scalar(select(func.max(Application.interview_at)))
+            # Un CV fictif déposé, les blocs du profil lus dans ce CV (Kevin, 14.12, écart n° 47).
+            cvs = list(await session.scalars(select(Document).where(Document.kind.is_(None))))
+            unlinked = await session.scalar(
+                select(func.count())
+                .select_from(ProfileChunk)
+                .where(ProfileChunk.document_id.is_distinct_from(cvs[0].id if cvs else None))
+            )
             # Une lettre déjà rédigée pour les deux meilleures offres à examiner (docs/126 §5).
             showcased = list(
                 await session.scalars(
@@ -154,6 +161,9 @@ async def test_seed_fills_a_believable_search(demo_runtime: Runtime, demo_admin:
     assert months["2026-10"] == 6 and months["2026-09"] == 10 and months["2026-08"] == 10
     assert months["2026-07"] == 10
     assert duplicates == 0
+    assert [cv.filename for cv in cvs] == ["CV Camille Exemple.txt"]
+    assert cvs[0].text_status == "ok" and "Kubernetes" in cvs[0].extracted_text
+    assert unlinked == 0
     assert filtered == ["Ingénieur·e cloud à 40 %", "Platform Engineer", "Stage DevOps"]
     assert reasons == {"contract", "locations", "min_rate"}
     # L'entretien à venir : jeudi prochain.
