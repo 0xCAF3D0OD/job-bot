@@ -93,7 +93,7 @@ onMounted(async () => {
     >
       <AuthIllustration large />
       <p class="login-pitch">
-        Tes alertes triées, tes candidatures préparées, tes justificatifs ORP prêts.
+        Tes offres triées chaque matin, ton suivi ORP prêt à remettre.
       </p>
     </div>
     <div class="login-panel">
