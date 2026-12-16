@@ -5,7 +5,7 @@ n'entre pas dans le paquet.
 
 ## Nom
 
-jobA1 — remplir mes candidatures
+jobA1 : remplir mes candidatures
 
 ## Résumé (250 caractères au plus)
 
@@ -60,7 +60,7 @@ Autre (et, si proposé : Productivité).
 
 ## Politique de confidentialité
 
-> **jobA1 — remplir mes candidatures : politique de confidentialité**
+> **jobA1 : remplir mes candidatures : politique de confidentialité**
 >
 > L'extension relie ton navigateur à **ta propre plateforme jobA1**, à l'adresse que tu lui donnes. Elle n'envoie aucune donnée à l'auteur de l'extension ni à un tiers, n'utilise ni publicité, ni mesure d'audience, ni traceur.
 >
