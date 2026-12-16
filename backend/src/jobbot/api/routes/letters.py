@@ -28,6 +28,7 @@ from jobbot.llm import claims as claims_check
 from jobbot.llm import letter as letter_llm
 from jobbot.llm import letter_review, letter_rules
 from jobbot.llm.scoring import InvalidScore
+from jobbot.llm.style import no_dash
 from jobbot.log import get_logger
 from jobbot.runtime import Runtime
 from jobbot.scoring import service as scoring_service
@@ -192,8 +193,8 @@ def _assembled(
         identity,
         recipient,
         language,
-        letter_llm.no_dash(content["subject"]),
-        [letter_llm.no_dash(p["text"]) for p in content["paragraphs"]],
+        no_dash(content["subject"]),
+        [no_dash(p["text"]) for p in content["paragraphs"]],
         when.astimezone(LOCAL_TZ).date(),
         salutation=content.get("salutation"),
         closing=content.get("closing"),
@@ -226,9 +227,9 @@ def _out(draft: Draft, document: LetterDocument) -> LetterOut:
         name=version_name(draft.version, draft.instruction),
         language=draft.language,
         # Le texte rendu, sans tiret cadratin, même pour une lettre d'avant le garde-fou.
-        subject=letter_llm.no_dash(draft.content["subject"]),
+        subject=no_dash(draft.content["subject"]),
         paragraphs=[
-            LetterParagraph(**{**p, "text": letter_llm.no_dash(p["text"])})
+            LetterParagraph(**{**p, "text": no_dash(p["text"])})
             for p in draft.content["paragraphs"]
         ],
         employer=EmployerOut(**(draft.content.get("employer") or {})),

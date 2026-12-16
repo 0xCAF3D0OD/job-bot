@@ -19,7 +19,9 @@ from jobbot.core.orp import LOCAL_TZ
 from jobbot.db.models import Application, ApplicationStatus, Draft, Evaluation, Offer
 from jobbot.letters.document import format_date
 from jobbot.letters.service import load_identity
+from jobbot.llm import style
 from jobbot.llm.client import Refused
+from jobbot.log import get_logger
 from jobbot.news.language import detect
 from jobbot.runtime import Runtime
 from jobbot.scoring import service as scoring_service
@@ -32,13 +34,15 @@ DESCRIPTION_LIMIT = 2_000
 # Relance proposée 10 jours après l'envoi ; « Sans réponse » 14 jours après la relance.
 FOLLOW_UP_AFTER = timedelta(days=10)
 NO_ANSWER_AFTER = timedelta(days=14)
-INSTRUCTIONS = resources.files("jobbot.llm").joinpath("prompts/relance-v1.md").read_text("utf-8")
+# v2 (16.12.2026) : section « Style », sans signe d'écriture IA (llm/style.py).
+INSTRUCTIONS = resources.files("jobbot.llm").joinpath("prompts/relance-v2.md").read_text("utf-8")
 Language = Literal["fr", "de", "en"]
 LANGUAGES: dict[Language, str] = {"fr": "français", "de": "allemand", "en": "anglais"}
+# Sans tiret en incise (Kevin, 16.12.2026) ; en français, espace insécable avant le deux-points.
 SUBJECTS = {
-    "fr": "Relance \u2013 candidature {title}",
-    "de": "Nachfrage \u2013 Bewerbung {title}",
-    "en": "Follow-up \u2013 application for {title}",
+    "fr": "Relance\u00a0: candidature {title}",
+    "de": "Nachfassen: Bewerbung als {title}",
+    "en": "Follow-up: application for {title}",
 }
 TEMPLATES = {
     "fr": (
@@ -58,6 +62,9 @@ TEMPLATES = {
         "stands, and whether anything is missing from my application?"
     ),
 }
+
+
+log = get_logger(__name__)
 
 
 @dataclass(frozen=True)
@@ -102,7 +109,10 @@ async def _language(
 
 
 def _sign(text: str, name: str | None) -> str:
-    return f"{text.rstrip()}\n\n{name or '[ton prénom et nom]'}"
+    """Le nom du profil à la fin ; sans nom, pas de signature (Kevin, 16.12.2026 : jamais de
+    repère « [ton prénom et nom] »). Les signes d'écriture IA sont contrôlés avant."""
+    name = (name or "").strip()
+    return f"{text.rstrip()}\n\n{name}" if name else text.rstrip()
 
 
 async def draft(
@@ -167,7 +177,7 @@ async def _write(runtime: Runtime, application_id: int) -> FollowUpDraft | None:
     sent = format_date(application.sent_at, language)
 
     def template(reason: str, *, failed: bool = False) -> FollowUpDraft:
-        text = TEMPLATES[language].format(sent=sent, title=title)
+        text = style.repair(TEMPLATES[language].format(sent=sent, title=title))
         return FollowUpDraft(
             subject, _sign(text, identity.name), language, ai=False, reason=reason, failed=failed
         )
@@ -184,7 +194,7 @@ async def _write(runtime: Runtime, application_id: int) -> FollowUpDraft | None:
     profile = "\n\n".join(f"[{c.kind}] {c.title}\n{c.content}" for c in chunks)
     content = (
         f"<langue>{LANGUAGES[language]}</langue>\n"
-        f"<candidature>{title} — {application.company}, envoyée le {sent}</candidature>\n"
+        f"<candidature>{title} · {application.company}, envoyée le {sent}</candidature>\n"
         f"<offre>\n{description}\n</offre>\n"
         f"<point_fort>{strength or ''}</point_fort>\n"
         f"<profil>\n{profile}\n</profil>"
@@ -195,8 +205,9 @@ async def _write(runtime: Runtime, application_id: int) -> FollowUpDraft | None:
         "system": [{"type": "text", "text": INSTRUCTIONS}],
         "messages": [{"role": "user", "content": content}],
     }
+    client = scoring_service.make_client(settings)
     try:
-        raw = await scoring_service.make_client(settings).score(params)
+        raw = await client.score(params)
     except Refused:
         return template("réponse refusée par l'IA", failed=True)
     except (anthropic.RateLimitError, anthropic.APIConnectionError):
@@ -209,6 +220,27 @@ async def _write(runtime: Runtime, application_id: int) -> FollowUpDraft | None:
     text = raw.text.strip().strip('"«» ').strip()
     if not text:
         return template("réponse vide", failed=True)
+
+    async def correct(current: str, found: list[style.Finding]) -> str | None:
+        """Un seul appel de correction des signes d'écriture IA, compté dans le plafond."""
+        if spend + 2 * ESTIMATE_USD * rate > budget:
+            return None
+        message = style.correction_message(current, found)
+        try:
+            fixed = await client.score(
+                {**params, "messages": [{"role": "user", "content": message}]}
+            )
+        except (Refused, anthropic.APIError):
+            return None
+        async with runtime.sessionmaker.begin() as session:
+            await record_call(
+                session, fixed, offer_id=application.offer_id, rate=rate, purpose="relance"
+            )
+        return fixed.text
+
+    text, signs = await style.guard(text, language, correct)
+    if signs:
+        log.info("relance_style", application_id=application_id, style_signes=signs)
     return FollowUpDraft(subject, _sign(text, identity.name), language, ai=True)
 
 

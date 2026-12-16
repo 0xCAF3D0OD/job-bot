@@ -5,7 +5,6 @@ plateforme assemble le reste (letters/document.py).
 """
 
 import json
-import re
 from dataclasses import dataclass
 from importlib import resources
 from typing import Any, Literal
@@ -20,6 +19,7 @@ from jobbot.llm.scoring import (
     offer_message,
     profile_block,
 )
+from jobbot.llm.style import no_dash
 
 # v3 (30.10.2026) : ne jamais grossir un fait présent (statut, public, client, échelle, rôle), et
 # les affirmations marquées « Pas vrai » données comme interdites.
@@ -28,8 +28,10 @@ from jobbot.llm.scoring import (
 # et seulement si l'annonce en parle, jamais « junior », une phrase de motivation liée à l'annonce,
 # métriques recopiées telles quelles, 4 paragraphes et 3 technologies par phrase au plus
 # (docs/regles-lettre.md, contrôles dans llm/letter_rules.py).
-PROMPT_VERSION = "letter-v4"
-INSTRUCTIONS = resources.files("jobbot.llm").joinpath("prompts/letter-v4.md").read_text("utf-8")
+# v5 (16.12.2026) : section « Style », sans signe d'écriture IA (llm/style.py, préférence 18 de
+# docs/regles-lettre.md).
+PROMPT_VERSION = "letter-v5"
+INSTRUCTIONS = resources.files("jobbot.llm").joinpath("prompts/letter-v5.md").read_text("utf-8")
 MAX_TOKENS = 16_000
 Language = Literal["fr", "en", "de"]
 
@@ -177,16 +179,6 @@ def request_params(
             "format": {"type": "json_schema", "schema": OUTPUT_SCHEMA},
         },
     }
-
-
-_DASH = re.compile(r"\s*\u2014\s*|\s+\u2013\s+")
-_DOUBLED = re.compile(r",\s*([,.;:!?])")
-
-
-def no_dash(text: str) -> str:
-    """Garde-fou de la lettre : le tiret cadratin (et le tiret en incise) devient une virgule.
-    Un intervalle collé (« 80\u2013100 % ») reste tel quel."""
-    return _DOUBLED.sub(r"\1", _DASH.sub(", ", text)).strip()
 
 
 def _clean(value: str | None) -> str | None:

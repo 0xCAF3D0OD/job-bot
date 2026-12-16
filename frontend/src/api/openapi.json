@@ -12388,11 +12388,19 @@
           "text": {
             "type": "string",
             "title": "Text"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing"
           }
         },
         "type": "object",
         "required": [
-          "text"
+          "text",
+          "missing"
         ],
         "title": "AnswerOut"
       },

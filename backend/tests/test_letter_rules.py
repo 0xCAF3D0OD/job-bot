@@ -247,7 +247,8 @@ def test_the_auterion_letter_is_fixed_without_the_review() -> None:
     # d'entretien reste.
     assert texts[2] == "I would be glad to discuss how my profile fits your team in an interview."
     left = letter_rules.check(fixed, language="en", offer_title=TITLE, offer_text=AUTERION_OFFER)
-    assert {i.rule for i in left} <= {"demonstratif", "categorie", "technologies"}
+    # « caught my attention » reste à revoir : une préférence de style (16.12), rien n'est retiré.
+    assert {i.rule for i in left} <= {"demonstratif", "categorie", "technologies", "cliche"}
 
 
 def test_the_opening_sentence_in_each_language() -> None:
