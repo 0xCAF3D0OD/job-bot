@@ -150,7 +150,7 @@ function submit(): void {
               :aria-invalid="invalid"
             >
               <option :value="null">
-                —
+                Non précisé
               </option>
               <option
                 v-for="(label, key) in FORMATS"
@@ -173,7 +173,7 @@ function submit(): void {
               :aria-invalid="invalid"
             >
               <option :value="null">
-                —
+                Non précisé
               </option>
               <option
                 v-for="(label, key) in DURATIONS"
@@ -504,7 +504,7 @@ function submit(): void {
               :aria-invalid="invalid"
             >
               <option :value="null">
-                —
+                Non précisé
               </option>
               <option
                 v-for="(label, key) in NEXT_STEPS"
@@ -536,7 +536,7 @@ function submit(): void {
               :aria-invalid="invalid"
             >
               <option :value="null">
-                —
+                Non précisé
               </option>
               <option
                 v-for="(label, key) in THANKS"
