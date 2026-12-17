@@ -548,7 +548,7 @@ onMounted(() => {
   --tp-34: 2.125rem; --tp-card-x: 44px; --tp-card-h: 440px; --tp-card-r: 24px; --tp-card-top: 60px; --tp-tile: 32px; --tp-tile-r: 8px;
   --tp-score: 48px; --tp-chip-r: 8px; --tp-mark-r: 4px; --tp-btn: 56px; --tp-line: 2px; --tp-quote-line: 3px; --tp-wave-top: 148px;
   --tp-wave-bottom: 104px; --tp-hint: 28px; --tp-hint-x: -36px; --tp-tilt: 10deg; --tp-turn: -16deg; --tp-out: 150vw; --tp-out-tilt: 14deg;
-  position: relative; min-height: 100dvh; overflow-x: clip; background: var(--tri-bg); color: var(--tri-on-bg);
+  position: relative; min-height: 100dvh; overflow-x: clip; background: var(--trier-bg); color: var(--tri-on-bg);
 }
 .tri-phone .tri-head { position: relative; z-index: 1; gap: var(--space-2); min-height: calc(var(--t-head) + var(--tp-12)); padding: var(--tp-12) var(--space-5) 0 var(--space-2); }
 .tri-phone .tri-head h1 { flex: 1; line-height: var(--space-6); }

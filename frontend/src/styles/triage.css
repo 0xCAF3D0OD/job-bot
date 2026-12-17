@@ -2,26 +2,26 @@
    compteur et le contour d'Écarter, puis l'écran du téléphone. */
 :is(.tri, .tri-done, .tri-mini, .tri-none) {
   --tri-rule: #ECE9E1; --tri-dot: #DAD6CC; --tri-outline: #C9C5BA;
-  /* Téléphone (planches TrierOffresV3 du 17.12) : le fond plein, le paquet, la carte, les vagues et les boutons. */
-  --tri-bg: #2445C2; --tri-on-bg: #FFFFFF; --tri-card: #FFFFFF; --tri-card-text: #1B1F2A; --tri-behind-near: #DCE3F7; --tri-behind-far: #B9C6EF;
+  /* Téléphone (planches TrierOffresV3 du 17.12) : le paquet (le fond et les vagues : jetons de tokens.css), la carte, les vagues et les boutons. */
+  --tri-on-bg: #FFFFFF; --tri-card: #FFFFFF; --tri-card-text: #1B1F2A; --tri-behind-near: #DCE3F7; --tri-behind-far: #B9C6EF;
   --tri-tile: #F1EEE7; --tri-tile-text: #3D4250; --tri-muted: #596070; --tri-chip: #F1EFE9; --tri-chip-text: #3D4250; --tri-yes: #17734A;
   --tri-maybe: #A8540E; --tri-quote-line: #D5D1C7; --tri-highlight: #FFE9A8; --tri-link: #1A3496; --tri-keep-bg: #FFFFFF; --tri-keep-text: #1A3496;
-  --swipe-discard: #1B1F2A; --swipe-discard-text: #FFFFFF; --swipe-keep: #F2B98E; --swipe-keep-text: #171411;
+  --swipe-discard-text: #FFFFFF; --swipe-keep-text: #171411;
 }
 :root[data-theme="dark"] :is(.tri, .tri-done, .tri-mini, .tri-none) {
   --tri-rule: #2C2722; --tri-dot: #4E473E; --tri-outline: #4E473E;
-  --tri-bg: #232B45; --tri-on-bg: #F3EEE6; --tri-card: #221E1A; --tri-card-text: #F3EEE6; --tri-behind-near: #38322B; --tri-behind-far: #2C2722;
+  --tri-on-bg: #F3EEE6; --tri-card: #221E1A; --tri-card-text: #F3EEE6; --tri-behind-near: #38322B; --tri-behind-far: #2C2722;
   --tri-tile: #2C2722; --tri-tile-text: #D9D2C7; --tri-muted: #ABA398; --tri-chip: #2C2722; --tri-chip-text: #D9D2C7; --tri-yes: #62D497;
   --tri-maybe: #F2A766; --tri-quote-line: #4E473E; --tri-highlight: #5C4A1E; --tri-link: #AEBDFF; --tri-keep-bg: #F3EEE6; --tri-keep-text: #171411;
-  --swipe-discard: #171411; --swipe-discard-text: #F3EEE6;
+  --swipe-discard-text: #F3EEE6;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) :is(.tri, .tri-done, .tri-mini, .tri-none) {
     --tri-rule: #2C2722; --tri-dot: #4E473E; --tri-outline: #4E473E;
-    --tri-bg: #232B45; --tri-on-bg: #F3EEE6; --tri-card: #221E1A; --tri-card-text: #F3EEE6; --tri-behind-near: #38322B; --tri-behind-far: #2C2722;
+    --tri-on-bg: #F3EEE6; --tri-card: #221E1A; --tri-card-text: #F3EEE6; --tri-behind-near: #38322B; --tri-behind-far: #2C2722;
     --tri-tile: #2C2722; --tri-tile-text: #D9D2C7; --tri-muted: #ABA398; --tri-chip: #2C2722; --tri-chip-text: #D9D2C7; --tri-yes: #62D497;
     --tri-maybe: #F2A766; --tri-quote-line: #4E473E; --tri-highlight: #5C4A1E; --tri-link: #AEBDFF; --tri-keep-bg: #F3EEE6; --tri-keep-text: #171411;
-    --swipe-discard: #171411; --swipe-discard-text: #F3EEE6;
+    --swipe-discard-text: #F3EEE6;
   }
   /* En sombre, l'illustration de « Fin du tri » a un contour clair (lot). */
   :root:not([data-theme="light"]) .tri-done .sent-screen-image { filter: drop-shadow(0 0 1px #F3EEE6) drop-shadow(0 0 1px #F3EEE6); }
