@@ -796,7 +796,7 @@ async function finish(to: string): Promise<void> {
 
           <template v-if="step === 1">
             <p class="wdk-lead">
-              jobA1 trie les offres, prépare tes lettres et tient ton suivi ORP. Ton CV suffit pour commencer.
+              jobA1 trie tes offres et tient ton suivi ORP. Ton CV suffit pour commencer.
             </p>
             <div
               v-if="cvName"
@@ -1273,7 +1273,7 @@ async function finish(to: string): Promise<void> {
 
           <template v-if="step === 0">
             <p class="welcome-lead">
-              jobA1 trie les offres, prépare tes lettres et tient ton suivi ORP. En 3 étapes, on règle tout.
+              jobA1 trie tes offres et tient ton suivi ORP. En 3 étapes, on règle tout.
             </p>
           </template>
 
@@ -1709,10 +1709,12 @@ async function finish(to: string): Promise<void> {
   padding: var(--space-4) var(--space-5) calc(var(--space-6) + var(--space-1) + env(safe-area-inset-bottom));
   background: var(--bg);
 }
-.welcome-actions .welcome-cta { min-height: 56px; border: 0; background: var(--text); color: var(--bg); }
+.welcome-actions .welcome-cta { min-height: 56px; border: 0; background: var(--primary); color: var(--on-primary); }
 .welcome-blue .welcome-actions { background: var(--primary); }
 .welcome-cta { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; padding: 0 var(--space-5) 0 var(--space-6); border-radius: var(--radius-pill); font-size: var(--font-title); font-weight: var(--weight-bold); }
-.welcome-start { border: 0; background: var(--on-primary); color: var(--on-brand-surface); cursor: pointer; }
+.welcome-actions .welcome-start { border: 0; background: var(--on-primary); color: var(--on-brand-surface); cursor: pointer; }
+/* Audit du 14.12, n° 37 : les boutons principaux des premiers pas sont bleus pleins ; « C’est parti », posé sur le fond
+   bleu de l’accueil, est le bouton plein inversé (fond clair, texte bleu) pour rester visible. */
 /* L'alerte en pile sur téléphone (planches OnboardingAlertePile*, 390 px) : les points 4 px sous l'en-tête, « Étape 7 sur 7 »
    9 px dessous, le titre 26/32 à 8 px puis 14 px, la pile bord à bord jusqu'en bas de l'écran. */
 .welcome-dots { margin: var(--space-1) var(--space-1) 0; }

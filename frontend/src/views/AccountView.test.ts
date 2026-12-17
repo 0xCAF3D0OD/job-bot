@@ -27,6 +27,8 @@ const DATA: Record<string, unknown> = {
   "/api/documents": [{ id: 1, kind: null }, { id: 2, kind: "certificate" }, { id: 3, kind: null }],
   "/api/privacy": { contact: "Kevin, aide@example.ch" },
   "/api/trainings/in-progress": { in_progress: 2 },
+  // Audit du 14.12, n° 40 : les lettres et les CV adaptés préparés s'ajoutent aux CV déposés.
+  "/api/account/data": { letters: 3, adapted_cvs: 1 },
 };
 
 async function mountPage() {
@@ -98,10 +100,10 @@ describe("AccountView (maquette Compte, étape 10a ; blocs du lot 18, §10.4)", 
       "Confidentialité et aide",
     ]);
     expect(href(wrapper, "account-trainings")).toBe("/bilan/formations");
-    // « Mes CV » compte les CV, pas les certificats (C5).
+    // « CV et lettres » compte les CV déposés, pas les certificats (C5), plus les lettres et CV adaptés préparés.
     expect(href(wrapper, "account-cv")).toBe("/profil?onglet=parcours");
     // §51 : la valeur utile à droite, en gris, avant le chevron.
-    expect(wrapper.get("[data-test=account-cv] .account-line-value").text()).toBe(", 2");
+    expect(wrapper.get("[data-test=account-cv] .account-line-value").text()).toBe(", 6");
     // §49 : un chevron décoratif sur chaque ligne ; la carte du profil aussi.
     expect(card.get(".account-line-chevron").attributes("aria-hidden")).toBe("true");
     expect(wrapper.get("[data-test=account-trainings] .account-line-chevron").attributes("aria-hidden")).toBe("true");

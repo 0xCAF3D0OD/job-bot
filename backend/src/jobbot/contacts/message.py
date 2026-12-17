@@ -1,7 +1,9 @@
 """Premier message à un contact (docs/31 §3), rédigé par l'IA.
 
 L'IA reçoit le poste, l'entreprise, le rôle du destinataire et les blocs de profil ; jamais
-de nom (ni le sien, ni le tien) : le texte porte « [Prénom] » et « [ton prénom] ».
+de nom (ni le sien, ni le tien). Le message commence par « Bonjour, » et ne signe pas : la
+plateforme ajoute le prénom du profil à la fin, sans le donner à l'IA (X-5) ; sans prénom, pas
+de signature. Plus aucun repère entre crochets (Kevin, 16.12.2026).
 """
 
 from dataclasses import dataclass
@@ -12,7 +14,11 @@ from importlib import resources
 import anthropic
 
 from jobbot.db.models import Application, Offer
+from jobbot.letters.service import load_identity
+from jobbot.llm import style
 from jobbot.llm.client import Refused
+from jobbot.log import get_logger
+from jobbot.news.language import detect
 from jobbot.runtime import Runtime
 from jobbot.scoring import service as scoring_service
 from jobbot.scoring.service import account_problem, active_profile, budget_state, record_call
@@ -23,7 +29,8 @@ ESTIMATE_USD = Decimal("0.002")
 DESCRIPTION_LIMIT = 3_000
 # Limite d'une invitation LinkedIn avec note.
 INVITE_LIMIT = 300
-INSTRUCTIONS = resources.files("jobbot.llm").joinpath("prompts/contact-v1.md").read_text("utf-8")
+# v2 (16.12.2026) : section « Style », sans signe d'écriture IA (llm/style.py).
+INSTRUCTIONS = resources.files("jobbot.llm").joinpath("prompts/contact-v2.md").read_text("utf-8")
 ROLES = {
     "recruiter": "personne du recrutement (RH, talent acquisition)",
     "manager": "futur responsable du poste",
@@ -36,6 +43,8 @@ CHANNELS = {
     "linkedin_message": "message LinkedIn (120 mots au plus)",
     "email": "e-mail (120 mots au plus)",
 }
+
+log = get_logger(__name__)
 
 
 class MessageUnavailable(Exception):
@@ -66,6 +75,7 @@ async def draft(
         if offer is None and application is None:
             raise MessageUnavailable("poste introuvable")
         chunks = await active_profile(session)
+        identity = await load_identity(session)
         spend, budget, rate = await budget_state(session, datetime.now(UTC))
     if spend + ESTIMATE_USD * rate > budget:
         raise MessageUnavailable("plafond mensuel de l'IA atteint")
@@ -77,7 +87,7 @@ async def draft(
         title, company, description = application.job_title, application.company, ""
     profile = "\n\n".join(f"[{c.kind}] {c.title}\n{c.content}" for c in chunks)
     content = (
-        f"<offre>\n{title} — {company or 'entreprise non indiquée'}\n{description}\n</offre>\n"
+        f"<offre>\n{title} · {company or 'entreprise non indiquée'}\n{description}\n</offre>\n"
         f"<profil>\n{profile}\n</profil>\n"
         f"<destinataire>{ROLES.get(role, ROLES['other'])}</destinataire>\n"
         f"<canal>{CHANNELS.get(channel, CHANNELS['linkedin_message'])}</canal>"
@@ -88,8 +98,9 @@ async def draft(
         "system": [{"type": "text", "text": INSTRUCTIONS}],
         "messages": [{"role": "user", "content": content}],
     }
+    client = scoring_service.make_client(settings)
     try:
-        raw = await scoring_service.make_client(settings).score(params)
+        raw = await client.score(params)
     except Refused:
         raise MessageUnavailable("message refusé par l'IA") from None
     except (anthropic.RateLimitError, anthropic.APIConnectionError):
@@ -106,4 +117,31 @@ async def draft(
     text = raw.text.strip().strip('"«» ').strip()
     if not text:
         raise MessageUnavailable("réponse vide, réessaie")
-    return Draft(text, INVITE_LIMIT if channel == "linkedin_invite" else None)
+
+    async def correct(current: str, found: list[style.Finding]) -> str | None:
+        """Un seul appel de correction des signes d'écriture IA, compté dans le plafond."""
+        if spend + 2 * ESTIMATE_USD * rate > budget:
+            return None
+        message = style.correction_message(current, found)
+        try:
+            fixed = await client.score(
+                {**params, "messages": [{"role": "user", "content": message}]}
+            )
+        except (Refused, anthropic.APIError):
+            return None
+        async with runtime.sessionmaker.begin() as session:
+            await record_call(
+                session, fixed, offer_id=offer.id if offer else None, rate=rate, purpose="contact"
+            )
+        return fixed.text
+
+    text, signs = await style.guard(text, detect(text) or "", correct)
+    if signs:
+        log.info("contact_style", style_signes=signs)
+    return Draft(_sign(text, identity.name), INVITE_LIMIT if channel == "linkedin_invite" else None)
+
+
+def _sign(text: str, name: str | None) -> str:
+    """Le prénom du profil (le premier mot du nom) à la fin ; sans nom, pas de signature."""
+    first = (name or "").split()
+    return f"{text.rstrip()}\n\n{first[0]}" if first else text.rstrip()

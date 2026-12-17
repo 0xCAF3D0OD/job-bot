@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import SentPhoneFilters from "./SentPhoneFilters.vue";
 
@@ -18,6 +18,15 @@ describe("SentPhoneFilters", () => {
   it("le champ et son nom pour les lecteurs d'écran", () => {
     const input = mountIt().find("[data-test=search]");
     expect(input.attributes("placeholder")).toBe("Poste, entreprise, lieu");
+    expect(input.attributes("aria-label")).toBe("Rechercher une candidature");
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("sous 360 px, l'exemple devient « Rechercher », le nom lu ne change pas (Kevin, 14.12, point 7)", () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("359.98"), addEventListener: () => {}, removeEventListener: () => {} }));
+    const input = mountIt().find("[data-test=search]");
+    expect(input.attributes("placeholder")).toBe("Rechercher");
     expect(input.attributes("aria-label")).toBe("Rechercher une candidature");
   });
 

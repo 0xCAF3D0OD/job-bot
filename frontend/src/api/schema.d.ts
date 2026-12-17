@@ -4639,6 +4639,8 @@ export interface components {
         AnswerOut: {
             /** Text */
             text: string;
+            /** Missing */
+            missing: string[];
         };
         /** ApplicationHit */
         ApplicationHit: {
@@ -5873,6 +5875,16 @@ export interface components {
             conversations: number;
             /** Notifications */
             notifications: number;
+            /**
+             * Letters
+             * @default 0
+             */
+            letters: number;
+            /**
+             * Adapted Cvs
+             * @default 0
+             */
+            adapted_cvs: number;
             /** Can Delete */
             can_delete: boolean;
         };
@@ -16810,7 +16822,7 @@ export interface operations {
                     "application/json": components["schemas"]["CertificateLetterOut"];
                 };
             };
-            /** @description Pas un certificat, ou texte illisible */
+            /** @description Pas un certificat, texte illisible, ou profil sans nom */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -16848,7 +16860,7 @@ export interface operations {
                     "application/json": components["schemas"]["CertificateLetterOut"];
                 };
             };
-            /** @description Pas un certificat, ou texte illisible */
+            /** @description Pas un certificat, texte illisible, ou profil sans nom */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -16885,6 +16897,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CertificateLetterOut"];
                 };
+            };
+            /** @description Le profil n'a pas de nom pour signer */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

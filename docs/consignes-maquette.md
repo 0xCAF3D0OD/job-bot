@@ -205,6 +205,7 @@ Décisions du lot F1 (3 et 4 décembre) :
 - Pages sans connexion sur téléphone : seul le lien « Protection des données » en bas.
 - Plus de voile de chargement de 1,2 s : les blocs gris s'affichent tout de suite.
 - Filtres : toute fermeture de la feuille applique les filtres, la croix aussi ; « Afficher N offres » reste pour donner le nombre.
+- Filtres (16.12) : pastille choisie teintée, jamais pleine, Contrat compris ; sous « Masquer les offres écartées », « Éteins ce réglage pour les voir dans la liste » (plus d'onglet Suivi : la planche Filtres du 2.12 est à corriger).
 - Initiales d'entreprise : tuile beige partout, téléphone et ordinateur ; plus aucune tuile orange, noire, bleue ou verte.
 - Tuile d'initiales : 44 px, coins de 12 sur téléphone et de 10 sur ordinateur, lettres 15 px 700 ; au tri du jour, lettres 17 px 800.
 - Grand texte (contraste 3:1) : 24 px, ou 18,66 px en gras.
@@ -298,7 +299,7 @@ Règles de design en vigueur :
 - Un champ a un libellé visible ; l'exemple grisé ne remplace jamais le libellé.
 - Une erreur s'écrit sous son champ et dit quoi faire.
 - Un geste (glisser, balayer) a toujours des boutons équivalents.
-- Pas de texte noir sur fond sombre, pas de fond blanc en mode sombre.
+- Pas de texte noir sur fond sombre, pas de fond blanc en mode sombre. Exception « papier » : la lettre et le CV (aperçu du PDF) restent une feuille blanche à texte foncé en sombre, sur téléphone comme sur ordinateur (14.12).
 - Aucune ligne ne dépasse l'écran en 320 px de large.
 
 ## 6. Format de livraison d'une planche

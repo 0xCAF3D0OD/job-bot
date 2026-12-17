@@ -96,8 +96,8 @@ function onDeclared(): void {
           <span
             v-if="item.choice"
             class="job-room-choice"
-          >{{ item.value ? `à cocher : ${item.value}` : "—" }}</span>
-          <span v-else>{{ item.value || "—" }}</span>
+          >{{ item.value ? `à cocher : ${item.value}` : "à compléter" }}</span>
+          <span v-else>{{ item.value || "à compléter" }}</span>
           <CopyButton
             v-if="item.value && !item.choice"
             :value="item.value"

@@ -53,7 +53,7 @@ async function request(): Promise<void> {
     >
       <AuthIllustration large />
       <p class="login-pitch">
-        Tes alertes triées, tes candidatures préparées, tes justificatifs ORP prêts.
+        Tes offres triées chaque matin, ton suivi ORP prêt à remettre.
       </p>
     </div>
     <div class="login-panel">
@@ -77,9 +77,6 @@ async function request(): Promise<void> {
           <h1 class="login-title forgot-title">
             Mot de passe oublié
           </h1>
-          <p class="forgot-sub">
-            On envoie un lien à ton adresse e-mail confirmée.
-          </p>
           <form
             class="forgot-form"
             data-test="forgot-form"

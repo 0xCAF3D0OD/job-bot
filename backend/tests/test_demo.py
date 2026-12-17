@@ -14,7 +14,7 @@ from sqlalchemy.engine import make_url
 
 from jobbot import accounts, demo
 from jobbot.api.app import create_app
-from jobbot.db.models import Application, Draft, Evaluation, Offer, User
+from jobbot.db.models import Application, Document, Draft, Evaluation, Offer, ProfileChunk, User
 from jobbot.db.schema import upgrade
 from jobbot.demo import data
 from jobbot.demo.seed import next_thursday, seed, sent_day
@@ -121,6 +121,13 @@ async def test_seed_fills_a_believable_search(demo_runtime: Runtime, demo_admin:
                 for r in e.filter_reasons
             }
             upcoming = await session.scalar(select(func.max(Application.interview_at)))
+            # Un CV fictif déposé, les blocs du profil lus dans ce CV (Kevin, 14.12, écart n° 47).
+            cvs = list(await session.scalars(select(Document).where(Document.kind.is_(None))))
+            unlinked = await session.scalar(
+                select(func.count())
+                .select_from(ProfileChunk)
+                .where(ProfileChunk.document_id.is_distinct_from(cvs[0].id if cvs else None))
+            )
             # Une lettre déjà rédigée pour les deux meilleures offres à examiner (docs/126 §5).
             showcased = list(
                 await session.scalars(
@@ -154,6 +161,9 @@ async def test_seed_fills_a_believable_search(demo_runtime: Runtime, demo_admin:
     assert months["2026-10"] == 6 and months["2026-09"] == 10 and months["2026-08"] == 10
     assert months["2026-07"] == 10
     assert duplicates == 0
+    assert [cv.filename for cv in cvs] == ["CV Camille Exemple.txt"]
+    assert cvs[0].text_status == "ok" and "Kubernetes" in cvs[0].extracted_text
+    assert unlinked == 0
     assert filtered == ["Ingénieur·e cloud à 40 %", "Platform Engineer", "Stage DevOps"]
     assert reasons == {"contract", "locations", "min_rate"}
     # L'entretien à venir : jeudi prochain.
@@ -290,3 +300,41 @@ async def test_demo_url_offered_by_any_platform() -> None:
     finally:
         await rt.dispose()
     assert (me["demo"], me["demo_url"]) == (False, "https://demo.exemple.ch")
+
+
+def test_demo_letter_follows_the_letter_rules() -> None:
+    """La lettre de démo suit docs/regles-lettre.md (16.12.2026) : phrase 1 « Je postule au
+    poste d'… chez … », plus de « a retenu toute mon attention » ni de « heureux·se », et aucun
+    signe d'écriture IA."""
+    from jobbot.demo.seed import _letter
+    from jobbot.llm import letter_rules, style
+
+    for spec in data.OFFERS:
+        letter = _letter(spec, {"exp_platform": 1, "exp_cloud": 2, "comp_obs": 3}, "", None)
+        opening = letter_rules.opening_sentence("fr", spec.title, None) or ""
+        text = " ".join(p["text"] for p in letter["paragraphs"])
+        assert text.startswith(f"{opening.removesuffix('.')} chez {spec.company}.")
+        assert letter["subject"] == "Candidature au " + opening.removeprefix(
+            "Je postule au "
+        ).removesuffix(".")
+        assert "attention" not in text and "heureux" not in text
+        issues = letter_rules.check(
+            letter, language="fr", offer_title=spec.title, offer_text=spec.title
+        )
+        assert issues == [], (spec.key, issues)
+        # Aucun signe d'écriture IA, tous les signes de llm/style.py (PR 1, 16.12.2026).
+        found = style.findings("\n\n".join([letter["subject"], text]), "fr")
+        assert found == [], (spec.key, [f.text() for f in found])
+
+
+def test_opening_elision_never_before_h() -> None:
+    """Kevin, 16.12.2026 : élision devant une voyelle (accentuée ou non), jamais devant « h »."""
+    from jobbot.llm import letter_rules
+
+    def opening(title: str) -> str | None:
+        return letter_rules.opening_sentence("fr", title, None)
+
+    assert opening("Ingénieur DevOps") == "Je postule au poste d'Ingénieur DevOps."
+    assert opening("Head of Platform") == "Je postule au poste de Head of Platform."
+    assert opening("Platform Engineer") == "Je postule au poste de Platform Engineer."
+    assert opening("Administrateur système") == "Je postule au poste d'Administrateur système."

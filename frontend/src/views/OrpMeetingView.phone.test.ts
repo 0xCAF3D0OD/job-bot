@@ -458,4 +458,20 @@ describe("Rendez-vous sur téléphone", () => {
     expect(wrapper.find("[data-test=meeting-form]").exists()).toBe(true);
     expect(wrapper.find("[data-test=sheet-none-yet]").exists()).toBe(true);
   });
+
+  it("?convenu= (carnet du Bilan, Kevin 14.12) : la feuille de ce rendez-vous s’ouvre au-dessus de la page, l’adresse est nettoyée", async () => {
+    const toNote = { ...MEETING, id: 3, starts_at: "2026-10-30T10:00:00Z", place: "ORP Renens" };
+    serve({ meeting: MEETING, preparation: PREP, past: [toNote, PAST], target: 10, trainings: [] });
+    const { wrapper, router } = await open("?convenu=3");
+    expect(wrapper.findComponent({ name: "OrpOutcomeSheet" }).props("meeting")).toMatchObject({ id: 3 });
+    expect(router.currentRoute.value.query.convenu).toBeUndefined();
+    expect(wrapper.find("[data-test=rdv-upcoming]").exists()).toBe(true);
+  });
+
+  it("?convenu= d’un rendez-vous inconnu : la page seule, sans feuille", async () => {
+    serve({ meeting: MEETING, preparation: PREP, past: [PAST], target: 10, trainings: [] });
+    const { wrapper, router } = await open("?convenu=99");
+    expect(wrapper.findComponent({ name: "OrpOutcomeSheet" }).props("meeting")).toBeNull();
+    expect(router.currentRoute.value.query.convenu).toBeUndefined();
+  });
 });

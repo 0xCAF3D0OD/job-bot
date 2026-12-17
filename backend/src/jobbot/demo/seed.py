@@ -47,6 +47,7 @@ from jobbot.db.models import (
 from jobbot.demo import data
 from jobbot.filtering.service import run_filter, save_criteria
 from jobbot.followups.service import local_today
+from jobbot.llm import letter_rules
 from jobbot.llm.scoring import PROMPT_VERSION, profile_hash, why_sentence
 from jobbot.runtime import Runtime
 from jobbot.scoring.service import active_profile
@@ -359,13 +360,17 @@ async def _scores(session: AsyncSession, offers: dict[str, Offer], chunks: dict[
 def _letter(
     spec: data.OfferSpec, chunks: dict[str, int], address: str, contact: str | None
 ) -> dict[str, Any]:
+    # « poste d'Ingénieur DevOps » : l'élision de la phrase 1 du générateur (Kevin, 16.12.2026).
+    opening = letter_rules.opening_sentence("fr", spec.title, None) or ""
+    post = opening.removeprefix("Je postule au ").removesuffix(".")
     return {
-        "subject": f"Candidature au poste de {spec.title}",
+        "subject": f"Candidature au {post}",
         "paragraphs": [
             {
-                "text": f"Votre annonce pour un poste de {spec.title} chez {spec.company} a "
-                "retenu toute mon attention : construire et faire vivre une plateforme fiable "
-                "est exactement ce que je fais depuis cinq ans.",
+                # Écrite selon docs/regles-lettre.md, sans signe d'écriture IA (16.12.2026).
+                "text": f"Je postule au {post} chez {spec.company}. Le travail sur "
+                f"{spec.asks[0]} et {spec.asks[1]} que décrit votre annonce m'intéresse, "
+                "parce que je le pratique depuis cinq ans.",
                 "chunk_ids": [],
             },
             {
@@ -381,7 +386,7 @@ def _letter(
                 "chunk_ids": [chunks["exp_cloud"], chunks["comp_obs"]],
             },
             {
-                "text": "Je serais heureux·se d'en parler avec vous lors d'un entretien.",
+                "text": "Je vous propose d'en parler lors d'un entretien.",
                 "chunk_ids": [],
             },
         ],
@@ -695,6 +700,7 @@ async def seed(runtime: Runtime, today: date | None = None) -> int:
             profile = await session.get(Profile, profile.id) or profile
             await _around(session, profile, today)
             await _certificates(runtime, session, visitor)
+            await _cv_document(runtime, session, visitor)
     return count
 
 
@@ -737,3 +743,48 @@ async def _certificates(runtime: Runtime, session: AsyncSession, visitor: int) -
         session.add(document)
         await session.flush()
         await certificates.save(session, document)
+
+
+def cv_text() -> str:
+    """Le CV fictif de Camille Exemple, écrit depuis ses blocs de profil : il dit la même chose
+    que les compétences affichées (Kevin, 14.12, écart n° 47 de l'audit)."""
+    identity = data.IDENTITY
+    lines = [
+        identity["identity_name"],
+        f"{identity['identity_street']}, {identity['identity_postcode']} "
+        f"{identity['identity_city']}",
+        f"{identity['identity_phone']} · {identity['identity_email']}",
+        "",
+        data.OCCUPATION,
+    ]
+    for kind, heading in (
+        ("experience", "Expérience"),
+        ("competence", "Compétences"),
+        ("formation", "Formation"),
+    ):
+        lines += ["", heading]
+        for chunk in data.CHUNKS:
+            if chunk.kind == kind:
+                lines += [chunk.title, chunk.content]
+    return "\n".join(lines) + "\n"
+
+
+async def _cv_document(runtime: Runtime, session: AsyncSession, visitor: int) -> None:
+    """Le CV déposé de la démo : « Aucun CV déposé » ne côtoie plus des compétences trouvées.
+    Les blocs du profil sont rattachés à ce CV, comme après une vraie lecture."""
+    body = cv_text()
+    content = body.encode()
+    key = f"accounts/{visitor}/documents/demo-cv.txt"
+    runtime.storage.put(key, content)
+    document = Document(
+        filename="CV Camille Exemple.txt",
+        doc_type="txt",
+        size=len(content),
+        sha256=hashlib.sha256(content).hexdigest(),
+        storage_key=key,
+        text_status="ok",
+        extracted_text=body,
+    )
+    session.add(document)
+    await session.flush()
+    await session.execute(update(ProfileChunk).values(document_id=document.id))

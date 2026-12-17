@@ -63,12 +63,13 @@ function report(extra: Record<string, unknown> = {}) {
 }
 
 // Chaque adresse reçoit sa propre réponse : le Bilan n'est servi qu'à /api/insights.
-function serve(insights: Record<string, unknown> | Error, today: Record<string, unknown> | null = null) {
+function serve(insights: Record<string, unknown> | Error, today: Record<string, unknown> | null = null, meetings: Record<string, unknown> | null = null) {
   GET.mockImplementation((path: string) => {
     if (path === "/api/insights") {
       return insights instanceof Error ? Promise.reject(insights) : Promise.resolve({ data: insights });
     }
     if (path === "/api/today") return Promise.resolve({ data: today ?? undefined });
+    if (path === "/api/orp-meeting" && meetings) return Promise.resolve({ data: meetings });
     return Promise.resolve({ data: undefined });
   });
 }
@@ -92,10 +93,8 @@ describe("Bilan (docs/42, docs/55)", () => {
     serve(report({ comparisons: [{ key: "source", title: "", groups: [group("jobs.ch", 3, 5), group("jobup.ch", 2, 10), group("LinkedIn", 1, 4)] }] }));
     const { wrapper } = await mountView();
     expect(GET).toHaveBeenCalledWith("/api/insights", { params: { query: { period: "recent" } } });
-    // La conclusion d'abord (règles §3.2), comparée au trimestre d'avant, sans redire la bande.
-    expect(wrapper.find(".insights").element.children[1]?.getAttribute("data-test")).toBe("headline");
-    expect(wrapper.find("[data-test=headline]").text()).toBe("Ta recherche avance : 9 réponses, contre 4 au trimestre d’avant.");
-    expect(wrapper.find("[data-test=headline] strong").text()).toBe("avance");
+    // Plus de phrase hors carte (Kevin, 14.12 ; audit n° 36).
+    expect(wrapper.find("[data-test=headline]").exists()).toBe(false);
     // La bande (§3) : le site qui répond le plus, contre les autres sites qui ont assez de données.
     const band = wrapper.find("[data-test=action-band]");
     expect(band.text()).toContain("jobs.ch répond 3 fois sur 5.");
@@ -119,11 +118,12 @@ describe("Bilan (docs/42, docs/55)", () => {
     expect(wrapper.find("[data-test=insights-period]").exists()).toBe(false);
     expect(wrapper.find(".bilan-period").exists()).toBe(false);
     expect(wrapper.find("[data-test=action-band]").text()).toContain("jobs.ch répond 3 fois sur 5.");
-    // Une ligne dit la période des chiffres, sans contrôle.
-    expect(wrapper.find("[data-test=insights-period-line]").text()).toBe("Sur les 3 derniers mois");
+    // La période est dans « Ce qui bloque », plus dans une ligne hors carte (Kevin, 14.12).
+    expect(wrapper.find("[data-test=insights-period-line]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=bilan-block-responses]").text()).toBe("Réponses en 3 mois9");
     serve(report());
     const month = (await mountView("/candidatures/bilan?mois=2026-10")).wrapper;
-    expect(month.find("[data-test=insights-period-line]").text()).toBe("En octobre 2026");
+    expect(month.find("[data-test=bilan-block-responses]").text()).toBe("Réponses en octobre 20269");
     vi.unstubAllGlobals();
   });
 
@@ -195,7 +195,6 @@ describe("Bilan (docs/42, docs/55)", () => {
     Object.assign(navigator, { clipboard: { writeText } });
     const { wrapper } = await mountView("/candidatures/bilan?mois=2026-10");
     expect(GET).toHaveBeenCalledWith("/api/insights", { params: { query: { period: "month", month: "2026-10" } } });
-    expect(wrapper.find("[data-test=headline]").text()).toBe("Ta recherche tient le rythme : 9 réponses, contre 9 au mois d’avant.");
     const orp = wrapper.find("[data-test=detail-orp]");
     expect(orp.find("[data-test=disclosure-description]").text()).toBe("Le résumé d’octobre à copier");
     await orp.find(".disclosure-row").trigger("click");
@@ -230,13 +229,69 @@ describe("Bilan (docs/42, docs/55)", () => {
     expect(error.find("[data-test=empty-pill]").text()).toBe("Tes candidatures ne sont pas touchées");
     const calls = GET.mock.calls.length;
     await error.find("[data-test=insights-retry]").trigger("click");
-    expect(GET.mock.calls.length).toBe(calls + 1);
+    // Réessayer relit le Bilan, le suivi ORP et la journée.
+    expect(GET.mock.calls.length).toBe(calls + 3);
   });
 
   it("plus de « Mois précédents » ni de jauge ORP : le Suivi ORP les montre (B13)", async () => {
     serve(report());
     const { wrapper } = await mountView();
     expect(wrapper.find("[data-test=orp-gauge]").exists()).toBe(false);
-    expect(GET).not.toHaveBeenCalledWith("/api/today");
+  });
+
+  it("planche BilanResultats : « Le mois en bref » puis « Ce qui bloque », avant les blocs de l’app (audit n° 36)", async () => {
+    const insights = report();
+    GET.mockImplementation((path: string) => {
+      if (path === "/api/insights") return Promise.resolve({ data: insights });
+      if (path === "/api/orp-meeting") {
+        return Promise.resolve({ data: { preparation: { months: [
+          { month: "2026-09", count: 11, target: 10, answered: 2, interviews: 1 },
+          { month: "2026-10", count: 7, target: 10, answered: 0, interviews: 0 },
+        ] } } });
+      }
+      if (path === "/api/today") return Promise.resolve({ data: { to_follow_up: 3, follow_ups: [] } });
+      return Promise.resolve({ data: undefined });
+    });
+    const { wrapper } = await mountView();
+    const blocks = wrapper.findAll(".res-block");
+    expect(blocks.map((b) => b.attributes("data-test"))).toEqual(["bilan-months", "bilan-blocks"]);
+    // Le mois en cours d'abord.
+    const months = wrapper.findAll("[data-test=bilan-months] .res-month");
+    expect(months[0]!.text()).toContain("Octobre 2026");
+    expect(months[0]!.text()).toContain("7 sur 10");
+    expect(months[1]!.find(".res-month-line").text()).toBe("2 réponses1 entretien");
+    const bloque = wrapper.find("[data-test=bilan-blocks]");
+    expect(bloque.find(".res-head span").text()).toBe("sur 22 candidatures");
+    expect(bloque.find("[data-test=bilan-block-responses]").text()).toBe("Réponses en 3 mois9");
+    expect(bloque.find("[data-test=bilan-block-source-jobup]").text()).toBe("jobup9 candidatures5 réponses");
+    expect(bloque.find("[data-test=bilan-block-waiting] strong").text()).toBe("3");
+    expect(bloque.find("[data-test=bilan-block-action]").attributes("href")).toBe("/candidatures/suivi");
+    // Les blocs de l'app viennent après.
+    const order = [...wrapper.find(".bilan").element.children].map((e) => e.getAttribute("data-test") ?? e.className);
+    expect(order.indexOf("bilan-blocks")).toBeLessThan(order.indexOf("bilan-main"));
+  });
+
+  it("« Le carnet » : les rendez-vous ORP passés à noter, « Noter ce qui a été convenu » ouvre leur feuille (Kevin, 14.12)", async () => {
+    const empty = { advisor: null, outcome_at: null, agreed_target: null, measures: [], assignments: null, note: null, asked: [], next_starts_at: null, sheet_text: null };
+    const toNote = { ...empty, id: 4, starts_at: "2026-10-30T10:00:00Z", place: "ORP Renens" };
+    const noted = { ...empty, id: 5, starts_at: "2026-09-15T08:00:00Z", place: "ORP Renens", outcome_at: "2026-09-15T10:00:00Z" };
+    serve(report(), null, { meeting: null, preparation: null, past: [toNote, noted], target: 10, trainings: [] });
+    const { wrapper } = await mountView();
+    const carnet = wrapper.get("[data-test=bilan-carnet]");
+    expect(carnet.get("h2").text()).toBe("Le carnet");
+    expect(carnet.get(".res-head span").text()).toBe("1 rendez-vous");
+    expect(carnet.findAll(".res-carnet")).toHaveLength(1);
+    expect(carnet.get(".res-carnet-what").text()).toBe("Vendredi 30 octobre, 11 hORP Renens · pas encore noté");
+    expect(carnet.get("[data-test=bilan-carnet-note]").attributes("href")).toBe("/candidatures/rendez-vous-orp?convenu=4");
+    // Après « Ce qui bloque », avant les blocs de l’app (ordre de la planche).
+    const order = [...wrapper.find(".bilan").element.children].map((e) => e.getAttribute("data-test") ?? e.className);
+    expect(order.indexOf("bilan-blocks")).toBeLessThan(order.indexOf("bilan-carnet"));
+    expect(order.indexOf("bilan-carnet")).toBeLessThan(order.indexOf("bilan-main"));
+  });
+
+  it("« Le carnet » absent quand rien n’est à noter", async () => {
+    serve(report(), null, { meeting: null, preparation: null, past: [], target: 10, trainings: [] });
+    const { wrapper } = await mountView();
+    expect(wrapper.find("[data-test=bilan-carnet]").exists()).toBe(false);
   });
 });

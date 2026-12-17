@@ -33,6 +33,8 @@ import ScoreTile from "../components/ScoreTile.vue";
 import StepTabs, { type Step } from "../components/StepTabs.vue";
 import { firstGoal, forgetGoal } from "../composables/useGoalMoment";
 import { usePhone } from "../composables/usePhone";
+import DemoBanner from "../components/DemoBanner.vue";
+import { useAuth } from "../composables/useAuth";
 import { useAssistant } from "../composables/useAssistant";
 import Composer from "../components/Composer.vue";
 import SuggestionChips from "../components/SuggestionChips.vue";
@@ -304,6 +306,7 @@ const selected = computed(() => letters.value.find((l) => l.id === selectedId.va
 // bas), un seul bouton plein dans la barre du bas. Sans choix, la langue affichée est celle de la
 // lettre ; sans lettre, aucune : elle sera celle de l'annonce.
 const { phone } = usePhone();
+const { me } = useAuth();
 const versionsOpen = ref(false);
 // Le modèle (maquette Preparer, Kevin 2026-11-05) : sur téléphone, la lettre se montre en aperçu dans le
 // modèle choisi ; l'aperçu touché ouvre la lettre entière, modifiable.
@@ -1005,6 +1008,11 @@ onMounted(() => void load());
       :rows="PREP_HEAD_LOADING"
     />
   </PageHero>
+  <!-- Le bandeau « Démo » sous la tête, comme sous l'en-tête ailleurs (audit du 14.12, n° 30). -->
+  <DemoBanner
+    v-if="phone && me?.demo"
+    under-head
+  />
   <!-- Ordinateur (lot 15.1, capture PreparerOrdinateur) : une ligne de 64 px. Le retour, un trait, le logo, le poste en
        H1 avec l’entreprise et le lieu, l’anneau de 48 seul (§9 du 14.11), puis les étapes. « Ma candidature » ne reste
        que dans le titre de l’onglet. -->
@@ -1451,7 +1459,7 @@ onMounted(() => void load());
                ne rédige rien, le bouton du bas le propose), la lettre entière et modifiable (C4), « Modifier le
                texte » qui ouvre la consigne, puis « J’ai relu la lettre » (C11). -->
           <section
-            :class="['doc-card', { 'doc-card-writing': phoneWriting }]"
+            :class="['doc-card', { 'doc-card-writing': phoneWriting, 'doc-card-flat': phone && !phoneWriting }]"
             :aria-labelledby="phoneWriting ? undefined : 'letter-card-title'"
             data-test="letter-card"
           >
@@ -2250,6 +2258,14 @@ onMounted(() => void load());
 </template>
 
 <style>
+/* Audit du 14.12, n° 28 (planche MaCandidatureV2) : sur téléphone, la lettre n'est plus une carte dans une carte. La
+   ligne « Moderne · Français · Changer » et la feuille sont posées sur le fond ; le titre reste pour les lecteurs
+   d'écran. */
+:root:has(.demo-banner-under-head) .demo-banner:not(.demo-banner-under-head) { display: none; }
+.doc-card.doc-card-flat { padding: 0; background: none; border: 0; border-radius: 0; }
+.doc-card.doc-card-flat .doc-layout-titles h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.doc-card.doc-card-flat .doc-preview { padding: 0; background: none; border-radius: 0; }
+.doc-card.doc-card-flat .doc-preview-page { border-radius: 0; }
 /* Lot R4 : la place de la ligne de l’offre et des étapes avant l’offre (mêmes marges que .prep-offer sur téléphone). */
 .prep-head-loading { margin: var(--space-2) 0 0; }
 /* Sorti de style.css (allègement du 16.11, issue #797) : ces règles ne servent qu'ici, chargées avec ce composant. */

@@ -191,7 +191,7 @@ def offers_message(
     """rows : (note, titre, entreprise, lieu), meilleures notes d'abord."""
     lines = [
         f"{score} · {title}"
-        + (f" — {company}" if company else "")
+        + (f" · {company}" if company else "")
         + (f" ({location})" if location else "")
         for score, title, company, location in rows[:MAX_LISTED]
     ]
@@ -406,7 +406,7 @@ async def notify_reminders(runtime: Runtime, today: date | None = None) -> int:
         )
     todo = still + due
     lines = [
-        f"{a.company} — {a.job_title} (envoyée le {a.sent_at:%d.%m})" for a in due[:MAX_LISTED]
+        f"{a.company} · {a.job_title} (envoyée le {a.sent_at:%d.%m})" for a in due[:MAX_LISTED]
     ]
     if len(due) > MAX_LISTED:
         lines.append(f"… et {plural(len(due) - MAX_LISTED, 'autre', 'autres')}")

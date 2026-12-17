@@ -364,26 +364,43 @@ const showLabel = computed(() => (props.total <= 1 ? `Afficher ${props.total} of
 </template>
 
 <style scoped>
+/* Valeurs de la planche Filtres du 2.12 (et FiltresSombre) sans jeton : variables locales. */
+.filters-dialog, .filter-sheet { --fs-15: 15px; --fs-13: 13px; --fs-10: 10px; --fs-14: 14px; --fs-16: 16px; --fs-22: 22px; --fs-52: 52px; --fs-60: 60px; --fs-switch-w: 52px; --fs-switch-h: 32px; --fs-thumb: 26px; --fs-thumb-gap: 3px; }
 /* « Statut » : un fieldset sans cadre, sa légende comme le titre des autres groupes. */
 .filter-status { min-width: 0; margin: 0; padding: 0; border: 0; }
 .filter-status > legend { float: left; width: 100%; padding: 0; }
-/* Titres de groupe et aide (planche Filtres du 17.11, docs/design/regles.md §4) : libellés en capitales, 13 px,
-   graisse 700, gris ; l'aide en pastille douce, comme sur la planche. */
-.filter-status > legend, .filter-choices > h3 { font-size: var(--panel-caps-size); font-weight: var(--weight-bold); letter-spacing: .05em; text-transform: uppercase; color: var(--text-secondary); }
+/* Titres de groupe (planche Filtres du 2.12) : « Statut », 15 px, gras, couleur du texte, sans capitales. */
+.filter-status > legend, .filter-choices > h3 { font-size: var(--fs-15); font-weight: var(--weight-bold); color: var(--text); }
 /* Le contour des puces non choisies : 1,5 px, gris des boutons secondaires (planche Filtres, --button-outline). */
 .filter-choice { border-width: 1.5px; }
 .filter-choice:not([aria-checked="true"], [aria-pressed="true"]) { border-color: var(--button-outline); }
-/* Le pied (maquette Filtres) : un trait au-dessus, « Afficher N offres » en pilule de 54 px. */
-.filters-dialog :deep(.sheet-actions) { margin: 0 calc(var(--space-4) * -1); padding: var(--space-3) var(--space-5) 0; border-top: 1px solid var(--line); }
-.filters-clear { min-height: var(--btn-secondary); padding: 0 var(--space-4); font-size: var(--font-body); font-weight: var(--weight-bold); }
+/* Statut et Type de note en 15 px (planche) ; Contrat et les autres puces restent en 14 px. */
+.filter-choice[role="radio"] { font-size: var(--fs-15); }
+/* Le pied (maquette Filtres) : un trait au-dessus, « Tout effacer » en --primary-text, « Afficher N offres » en pilule de 52 px. */
+.filters-dialog :deep(.sheet-actions) { margin: 0; padding: var(--space-3) var(--space-5) 0; border-top: 1px solid var(--line); }
+.filters-clear { min-height: var(--btn-secondary); padding: 0 var(--space-5); color: var(--primary-text); font-size: var(--font-body); font-weight: var(--weight-bold); }
 /* Un nombre sous le libellé (planche Filtres, §65) : segment de 56 px, libellé et nombre l'un sous l'autre. Ici
    plutôt que dans style.css : la feuille est seule à en montrer. */
 :deep(.segmented > button:has(.segmented-sub)) { flex-direction: column; gap: 1px; min-height: 3.5rem; line-height: var(--leading-tight); }
 :deep(.segmented-sub) { font-size: var(--font-caption); font-weight: var(--weight-medium); color: var(--text-secondary); }
+/* Contrôle segmenté de la planche : piste --surface-muted aux coins de 14 px, choix en carte blanche sans bord, coins de 10 px. */
+.filter-sheet :deep(.segmented) { border-radius: var(--fs-14); }
+.filter-sheet :deep(.segmented > button) { border-radius: var(--fs-10); }
+.filter-sheet :deep(.segmented > button[aria-checked="true"]) { border-color: transparent; }
 /* Un choix à 0 offre reste visible et cliquable, grisé sur le même fond (Kevin, 18.11) ; le choix actif garde son style. */
 :deep(.choice-empty:not([aria-checked="true"], [aria-pressed="true"])) { color: var(--text-secondary); }
 /* Contrat : la coche devant un contrat choisi, comme Statut. */
 .filter-choice[aria-pressed] { display: inline-flex; align-items: center; gap: var(--space-2); }
 .filter-choice[aria-pressed] .icon { width: 16px; height: 16px; }
-.filters-show { min-height: 3.375rem; border-radius: var(--radius-pill); font-size: var(--font-body); font-weight: var(--weight-bold); }
+.filters-show { flex: 1 1 0; min-width: 0; justify-content: center; min-height: var(--fs-52); border-radius: var(--radius-pill); font-size: var(--font-body); font-weight: var(--weight-bold); }
+/* Les interrupteurs (planche) : une carte par ligne, bord 1 px --line, coins de 16 px, 60 px au moins, 22 px entre elles ;
+   titre 16 px demi-gras, phrase 13 px ; interrupteur de 52 × 32, bouton de 26 px couleur de la carte. */
+.filter-sheet :deep(.grouped-card) { display: flex; flex-direction: column; gap: var(--fs-22); overflow: visible; background: none; border: 0; border-radius: 0; }
+.filter-sheet :deep(.grouped-item) { background: var(--surface); border: 1px solid var(--line); border-radius: var(--fs-16); }
+.filter-sheet :deep(.grouped-row) { min-height: var(--fs-60); padding: var(--space-2) var(--fs-14); }
+.filter-sheet :deep(.grouped-row-title) { font-size: var(--font-body); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+.filter-sheet :deep(.grouped-row-description) { font-size: var(--fs-13); line-height: var(--leading-tight); }
+.filter-sheet :deep(input[type="checkbox"][role="switch"]) { width: var(--fs-switch-w); height: var(--fs-switch-h); }
+.filter-sheet :deep(input[type="checkbox"][role="switch"]::after) { top: var(--fs-thumb-gap); left: var(--fs-thumb-gap); width: var(--fs-thumb); height: var(--fs-thumb); background: var(--surface); }
+.filter-sheet :deep(input[type="checkbox"][role="switch"]:checked::after) { transform: translateX(calc(var(--fs-switch-w) - var(--fs-thumb) - 2 * var(--fs-thumb-gap))); }
 </style>

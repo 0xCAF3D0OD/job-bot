@@ -45,7 +45,7 @@
 **Ce que je prépare (dans le dépôt) :**
 - Le **paquet** : seulement ce que l'extension utilise. Le relevé de Job-Room, le script de relevé et le mode d'emploi en sont exclus. Le paquet est produit par `make extension`.
 - La **fiche**, dans `extension/fiche-boutique.md` :
-  - le nom (« jobA1 — remplir mes candidatures ») ;
+  - le nom (« jobA1 : remplir mes candidatures ») ;
   - le résumé, la description et la catégorie ;
   - des captures avec des données fictives : un formulaire d'employeur, Job-Room, la liaison.
 - La **politique de confidentialité** de l'extension, à coller dans la fiche. Elle dit ce qui sort du navigateur, et vers où :

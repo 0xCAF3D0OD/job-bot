@@ -93,7 +93,7 @@ onMounted(async () => {
     >
       <AuthIllustration large />
       <p class="login-pitch">
-        Tes alertes triées, tes candidatures préparées, tes justificatifs ORP prêts.
+        Tes offres triées chaque matin, ton suivi ORP prêt à remettre.
       </p>
     </div>
     <div class="login-panel">
@@ -122,9 +122,6 @@ onMounted(async () => {
           <h1 class="login-title">
             Content de <span class="login-hand">te revoir.</span>
           </h1>
-          <p class="login-sub">
-            Tes offres, tes candidatures et tes justificatifs ORP, au même endroit.
-          </p>
         </template>
         <div
           v-if="me?.setup_needed"

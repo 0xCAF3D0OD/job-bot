@@ -399,8 +399,9 @@ function cal(iso: string): { day: number; month: number } {
 .rdv-part { --rdv-14: 14px; --rdv-22: 22px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 /* 16 px entre une carte et le titre de rubrique suivant, comme la planche RendezVous du 18.11 (l'écart de 16 px de la
    grille de la page, sans marge en plus : avant 24 px, et 40 px avant « Derniers rendez-vous ORP »). */
+/* Aligné sur le bord des cartes (Kevin, 14.12 ; avant, 4 px plus loin). */
 .rdv-title {
-  display: flex; align-items: baseline; gap: var(--space-2); margin: 0 var(--space-1);
+  display: flex; align-items: baseline; gap: var(--space-2); margin: 0;
   font-size: var(--font-body); font-weight: var(--weight-bold); line-height: var(--leading-tight);
 }
 .rdv-title span { font-size: var(--label-caps); font-weight: var(--weight-semibold); color: var(--text-secondary); }
@@ -439,7 +440,11 @@ function cal(iso: string): { day: number; month: number } {
 .rdv-last { flex-direction: column; gap: var(--space-3); }
 .rdv-last-head { display: flex; align-items: center; gap: var(--space-4); }
 .rdv-last-title { margin: 0; font-size: var(--font-body); font-weight: var(--weight-bold); line-height: var(--leading-normal); }
-.rdv-agreed { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-3); margin: 0; font-size: calc(var(--font-small) + 1px); line-height: 1.4em; }
+/* « Objectif », « Mesure », « Prochain » et « Modifier » partent de la colonne du titre : la largeur du calendrier (48 px)
+   et l'écart de 16 px (Kevin, 14.12). « Modifier » garde sa cible de 44 px, mais la marge sous son texte est celle de la
+   carte : la cible déborde dans la marge intérieure. */
+.rdv-last { --rdv-col: calc(var(--rdv-cal) + var(--space-4)); --rdv-cal: 48px; }
+.rdv-agreed { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-3); margin: 0 0 0 var(--rdv-col); font-size: calc(var(--font-small) + 1px); line-height: 1.4em; }
 .rdv-agreed dt { color: var(--text-secondary); }
 .rdv-agreed dd { margin: 0; }
 /* « Noter ce qui a été convenu » : 48 px, en pilule bleu pâle, texte centré (RendezVousPreparer ; K29 de l'audit). */
@@ -448,7 +453,7 @@ function cal(iso: string): { day: number; month: number } {
   min-height: var(--btn-tertiary); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--primary-soft);
   color: var(--primary-text); font: inherit; font-size: calc(var(--font-small) + 1px); font-weight: var(--weight-bold); cursor: pointer;
 }
-.rdv-edit-note { align-self: flex-start; min-height: var(--target-min); padding: 0; border-radius: 0; background: transparent; }
+.rdv-edit-note { --rdv-text-h: 1.4em; align-self: flex-start; min-height: var(--target-min); margin: 0 0 calc(round(down, (var(--rdv-text-h) - var(--target-min)) / 2, var(--space-1))) var(--rdv-col); padding: 0; border-radius: 0; background: transparent; }
 .rdv-log {
   align-items: center; justify-content: space-between; width: 100%; min-height: var(--btn-secondary);
   padding: 0 var(--space-4); font: inherit; text-align: left; cursor: pointer;

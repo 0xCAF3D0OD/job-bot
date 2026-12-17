@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 
 import AppIcon from "../AppIcon.vue";
+import { usePhone } from "../../composables/usePhone";
 import { useHere } from "../../composables/useReturn";
 import BottomSheet from "../BottomSheet.vue";
 import CountBadge from "../CountBadge.vue";
@@ -35,6 +36,8 @@ const toggleLabel = computed(() => (active.value ? `Filtres, ${active.value} act
 const showLabel = computed(() => `Afficher ${plural(props.total, "candidature", "candidatures")}`);
 // Partie (onglet gardé), ses outils quittent l’en-tête et #jobs-tools.
 const here = useHere();
+// Sous 360 px, l'exemple tient en entier : « Rechercher » (Kevin, 14.12, point 7 ; écart n° 6 de l'audit).
+const { phone: tiny } = usePhone("(max-width: 359.98px)");
 </script>
 
 <template>
@@ -46,7 +49,7 @@ const here = useHere();
     <OfferSearch
       class="sent-phone-search"
       :value="words"
-      placeholder="Poste, entreprise, lieu"
+      :placeholder="tiny ? 'Rechercher' : 'Poste, entreprise, lieu'"
       label="Rechercher une candidature"
       @search="emit('update:words', $event)"
     />
@@ -157,12 +160,14 @@ const here = useHere();
 
 <style scoped>
 /* Visuel refait d'après la planche FiltresEnvoyees du 18.11 (Kevin, 18.11, 10 h 48) :
-   - « Statut » et « Trier » en 15/700 couleur du texte, comme sur Filtres (règle commune de .filter-choices h3) ;
+   - « Statut » et « Trier » en 15/700 couleur du texte, comme sur Filtres ;
    - 22 px entre les groupes, 10 px entre un titre et ses pastilles ;
    - pastilles de 44 px, trait de 1,5 px (--card-line, la choisie en bleu), 14/600 ;
    - en bas, « Tout effacer » à gauche et « Afficher N candidatures » qui prend la place qui reste, 52 px, en pilule,
      sous un trait, comme sur Filtres. */
 .filter-sheet { gap: var(--sent-filters-gap, 22px); }
+/* Titres en 15 px, comme la planche Filtres du 2.12 (même construction). */
+.filter-sheet .filter-choices > h3 { font-size: var(--sent-15, 15px); }
 .filter-sheet .filter-choices { gap: var(--sent-filters-label-gap, 10px); }
 .filter-sheet .filter-choice { border-width: 1.5px; font-size: var(--font-small); font-weight: var(--weight-semibold); }
 .filter-sheet .filter-choice:not([aria-checked="true"]) { border-color: var(--card-line); }
@@ -170,6 +175,6 @@ const here = useHere();
    carte avec son relief). En 320 px, un libellé trop long passe à la ligne dans son segment, sans être coupé. */
 .segmented.sent-sort-seg > button { border: 0; padding-inline: var(--space-2); font-size: var(--font-small); white-space: normal; text-align: center; line-height: var(--leading-tight); }
 .filters-dialog :deep(.sheet-actions) { gap: var(--space-3); margin: 0; padding: var(--sent-actions-top, 14px) var(--space-5) 0; border-top: 1px solid var(--line); }
-.filters-clear { min-height: var(--sent-52, 52px); padding: 0 var(--space-5); font-size: var(--font-body); font-weight: var(--weight-bold); }
+.filters-clear { min-height: var(--sent-52, 52px); padding: 0 var(--space-5); color: var(--primary-text); font-size: var(--font-body); font-weight: var(--weight-bold); }
 .filters-show { flex: 1 1 0; min-width: 0; padding: 0 var(--space-2); white-space: nowrap; min-height: var(--sent-52, 52px); justify-content: center; border-radius: var(--radius-pill); font-size: var(--font-body); font-weight: var(--weight-bold); }
 </style>

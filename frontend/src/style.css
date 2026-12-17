@@ -998,13 +998,16 @@ button.secondary:hover:not(:disabled), button.action-2:hover:not(:disabled), but
 @media (max-width: 1200px) {
   .offers-grid { grid-template-columns: minmax(0, 1fr); }
   .detail-column.placeholder { display: none; }
-  /* La fiche ouverte commence sous l'en-tête : la cloche et le menu restent à portée (audit téléphone). */
+  /* La fiche ouverte commence sous l'en-tête : la cloche et le menu restent à portée (audit téléphone). Seul le
+     panneau défile : la colonne coupe ce qui dépasse (overflow: clip). Les textes cachés des liens (« nouvel onglet »,
+     position absolute) se placent par rapport à la colonne, pas au panneau ; quand la colonne défilait aussi, la fiche
+     montait avec elle et la souris tombait sous le panneau : on ne pouvait plus descendre jusqu'en bas (16.12.2026). */
   .detail-column:not(.placeholder) {
     position: fixed; inset: calc(4.5rem + env(safe-area-inset-top)) 0 0; z-index: 25; max-height: none; border-radius: 0;
-    background: rgb(17 17 31 / 35%); display: grid; justify-items: end; padding: 0;
+    background: rgb(17 17 31 / 35%); display: grid; justify-items: end; padding: 0; overflow: clip;
   }
   .detail-column:not(.placeholder) .detail-panel {
-    position: static; width: min(38rem, 100%); height: 100%; overflow: auto; border-radius: 0; background: var(--bg); padding: var(--space-5);
+    position: static; width: min(38rem, 100%); height: 100%; overflow: auto; overscroll-behavior: contain; border-radius: 0; background: var(--bg); padding: var(--space-5);
   }
 }
 
@@ -1495,7 +1498,7 @@ html.search-open,
 .calm-panel,
 .criteria-layout,
 .orp-meeting,
-.certificates,
+.certificates, .certificate-letter-name,
 .auth-setup,
 .triage-pile,
 .pick-step,
@@ -2415,7 +2418,7 @@ button.secondary.danger, button.secondary.danger:hover:not(:disabled) { color: v
 .discover-scene.shown { opacity: 1; transform: none; }
 /* La scène : la plateforme en arrière, inclinée et estompée ; le personnage devant, en bas. */
 .discover-stage { position: relative; min-height: 400px; }
-.discover-stage .dmock { position: absolute; top: 0; left: 0; width: 72%; transform: rotate(-2deg); opacity: 0.92; }
+.discover-stage .dmock { position: absolute; top: 0; left: 0; width: 72%; transform: rotate(-2deg); }
 .more-menu .menu.align-left, .discover-scene.flip .discover-stage .discover-character { right: auto; left: 0; }
 .discover-say { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-5); }
 .discover-node { position: relative; z-index: 1; display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: var(--radius-pill); font-size: var(--font-section); font-weight: var(--weight-bold); color: var(--muted); background: var(--surface); border: 3px solid var(--border); border-bottom-width: 6px; transition: background var(--t-state), color var(--t-state), border-color var(--t-state), transform var(--t-state) var(--ease-out); }
@@ -2432,25 +2435,25 @@ button.secondary.danger, button.secondary.danger:hover:not(:disabled) { color: v
 .dmock { display: grid; background: var(--bg); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--lift, 0 6px 18px rgb(0 0 0 / 8%)); overflow: hidden; font-size: 0.85rem; text-align: left; }
 .dmock-bar { display: flex; align-items: center; gap: 0.3rem; padding: 0.55rem 0.8rem; background: var(--surface); border-bottom: 1px solid var(--border); }
 .dmock-bar > span { width: 0.55rem; height: 0.55rem; border-radius: var(--radius-pill); background: var(--border); }
-.dmock-bar strong { margin-left: var(--space-2); font-size: 0.78rem; color: var(--muted); font-weight: var(--weight-semibold); }
+.dmock-bar strong { margin-left: var(--space-2); font-size: var(--font-caption); color: var(--muted); font-weight: var(--weight-semibold); }
 .dmock-body { display: grid; gap: var(--space-2); padding: 0.8rem; }
 .dmock-row { display: flex; align-items: center; gap: 0.6rem; padding: var(--space-2) 0.6rem; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
 .dmock-row.plain { justify-content: space-between; background: none; border: 0; padding: 0.2rem 0; }
 .dmock-grow { flex: 1; min-width: 0; display: grid; gap: 0.1rem; }
-.dmock-grow small { color: var(--muted); }
+.dmock-grow small { font-size: var(--font-caption); color: var(--muted); }
 .dmock-toggle { width: 1.9rem; height: 1.05rem; border-radius: var(--radius-pill); background: var(--accent); position: relative; }
-.dmock-button { justify-self: start; padding: 0.35rem 0.7rem; border-radius: var(--radius-sm); background: var(--primary); color: var(--on-accent); font-weight: var(--weight-semibold); font-size: 0.78rem; }
+.dmock-button { justify-self: start; padding: 0.35rem 0.7rem; border-radius: var(--radius-sm); background: var(--primary); color: var(--on-accent); font-weight: var(--weight-semibold); font-size: var(--font-caption); }
 .dmock-letter { margin: 0 0 0.2rem; font-weight: var(--weight-semibold); }
 .dmock-line { display: block; height: 0.5rem; border-radius: var(--radius-pill); background: var(--band); flex: 1; }
 .dmock-line.short { width: 60%; }
-.dmock-tag { padding: 0.2rem 0.55rem; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent); font-weight: var(--weight-semibold); font-size: 0.78rem; }
+.dmock-tag { padding: 0.2rem 0.55rem; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent); font-weight: var(--weight-semibold); font-size: var(--font-caption); }
 .dmock-calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.3rem; }
 .dmock-calendar span { aspect-ratio: 1.4; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); }
 .dmock-calendar span.sent { background: var(--accent-soft); border-color: var(--accent); }
 .dmock-calendar span.today { border: 2px solid var(--accent); }
 .dmock-dot { width: 0.6rem; height: 0.6rem; border-radius: var(--radius-pill); background: var(--orange-text); }
 .dmock-check { display: grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: var(--radius-pill); background: var(--ok); color: #fff; font-size: var(--font-caption); font-weight: var(--weight-bold); }
-.dmock-kicker { color: var(--accent) !important; font-weight: var(--weight-semibold); text-transform: uppercase; font-size: 0.68rem; letter-spacing: 0.04em; }
+.dmock-kicker { color: var(--accent) !important; font-weight: var(--weight-semibold); text-transform: uppercase; font-size: var(--font-caption); letter-spacing: 0.04em; }
 @media (max-width: 820px) {
   .discover-hero h1 { font-size: var(--font-figure); }
   .discover-scenes { gap: var(--space-12); }
@@ -2633,8 +2636,8 @@ button.secondary.danger, button.secondary.danger:hover:not(:disabled) { color: v
      au-dessus de la barre : --nav-spacer garde cette zone vide sous le contenu. */
   :root { --tabbar-h: var(--nav-height); }
   .tab-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; align-items: start; height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding: var(--space-2) 0 env(safe-area-inset-bottom); }
-  /* Sous le creux, le fond de la page et jamais le contenu qui défile (planches du 18.11, Kevin le 18.11). */
-  .tab-bar { background: var(--bg); }
+  /* Sous le creux, ce qui passe derrière (le bloc de l'Accueil, une carte) : la barre n'a pas de fond, seule sa
+     forme découpée (::before) est peinte, sans trait gris le long du creux (Kevin, 14.12 ; remplace le fond de page du 18.11). */
   .tab-bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--surface); border-top: 1px solid var(--line); }
   .tab-bar.has-notch::before {
     /* Le creux, une image deux fois plus large que la barre et centrée sur lui : placée à (100 % − --notch-x), son
@@ -2642,10 +2645,6 @@ button.secondary.danger, button.secondary.danger:hover:not(:disabled) { color: v
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='42'%3E%3Csvg x='50%25' overflow='visible'%3E%3Cpath transform='translate(-52 0)' d='M0 0A12.48 12.48 0 0 1 12.13 9.57A41 41 0 0 0 91.87 9.57A12.48 12.48 0 0 1 104 0Z'/%3E%3C/svg%3E%3C/svg%3E") no-repeat calc(100% - var(--notch-x)) 0 / 200% 42px, linear-gradient(#000, #000);
     -webkit-mask-composite: xor;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='42'%3E%3Csvg x='50%25' overflow='visible'%3E%3Cpath transform='translate(-52 0)' d='M0 0A12.48 12.48 0 0 1 12.13 9.57A41 41 0 0 0 91.87 9.57A12.48 12.48 0 0 1 104 0Z'/%3E%3C/svg%3E%3C/svg%3E") no-repeat calc(100% - var(--notch-x)) 0 / 200% 42px exclude, linear-gradient(#000, #000);
-  }
-  .tab-bar.has-notch::after {
-    content: ""; position: absolute; z-index: -1; top: 0; left: calc(var(--notch-x) - 52px); width: 104px; height: 42px; background: var(--line); pointer-events: none;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 42'%3E%3Cpath d='M0 0A12.48 12.48 0 0 1 12.13 9.57A41 41 0 0 0 91.87 9.57A12.48 12.48 0 0 1 104 0' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 42'%3E%3Cpath d='M0 0A12.48 12.48 0 0 1 12.13 9.57A41 41 0 0 0 91.87 9.57A12.48 12.48 0 0 1 104 0' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
   }
   /* Le creux glisse vers l'onglet choisi, le rond apparaît en douceur (2026-11-05, Kevin). */
   .tab-bar { transition: --notch-x var(--t-standard) var(--ease-standard); }
@@ -3630,7 +3629,7 @@ main:focus { outline: none; }
    l'app et barre du bas compris. La liste reste dessous, avec son défilement et ses filtres. En haut, le
    retour et trois boutons de 48 px ; en bas, une barre fixe : « Écarter » bordé et l'action principale. */
 @media (max-width: 820px) {
-  .offers-grid > .detail-column:not(.placeholder) { inset: 0; z-index: 30; background: var(--bg); overscroll-behavior: contain; }
+  .offers-grid > .detail-column:not(.placeholder) { inset: 0; z-index: 30; background: var(--bg); }
   .offers-grid > .detail-column:not(.placeholder) .detail-panel {
     width: 100%; padding: 0 var(--space-5) calc(var(--space-12) + var(--space-8) + var(--space-2) + var(--space-6) + env(safe-area-inset-bottom));
   }
@@ -3678,7 +3677,7 @@ main:focus { outline: none; }
 .orp-month-band-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); font-size: var(--font-label); }
 .orp-month-band-bar { height: 8px; border-radius: var(--radius-pill); background: var(--surface-muted); overflow: hidden; }
 .orp-month-band-bar span { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--primary-graphic); }
-.orp-month-band-line, .sent-goal-left, .panel-row-detail { font-size: var(--label-caps); color: var(--text-secondary); }
+.orp-month-band-line, .panel-row-detail { font-size: var(--label-caps); color: var(--text-secondary); }
 /* --- Bilan sur ordinateur (maquette du 8 novembre, BilanOrdinateur) ---
    La bande d'Aujourd'hui : « Bilan » à gauche, les onglets à droite ; la carte du mois à cheval ; des sections en
    lignes séparées par un trait, dans une carte blanche ; écart 32 entre les blocs. */
@@ -4404,21 +4403,11 @@ button.orp-export { justify-content: center; min-height: var(--btn-primary); bor
   ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
 }
 
-/* --- Envoyées (maquette Envoyees, 7.11.2026) : l'objectif ORP et sa barre de 8 px, puis les rubriques de cartes.
+/* --- Envoyées (maquette Envoyees, 7.11.2026) : les rubriques de cartes (plus d'objectif ORP en haut, 14.12).
    Sur ordinateur, la colonne de la liste d'À traiter (560 px). --- */
-.sent-goal {
-  --goal-10: 10px; --goal-14: 14px; --goal-15: 15px; --goal-bar: 8px;
-  display: flex; flex-direction: column; gap: var(--goal-10); margin-bottom: var(--goal-10); padding: var(--goal-14) var(--space-4);
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); color: var(--text); text-decoration: none;
-}
-.sent-goal-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); font-size: var(--goal-15); font-weight: var(--weight-bold); }
-.sent-goal-bar { display: block; height: var(--goal-bar); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--surface-muted) 70%, var(--surface)); overflow: hidden; }
-.sent-goal-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--primary-graphic); }
 .sent-none { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-8) 0; font-weight: var(--weight-semibold); }
 .sent-none p { margin: 0; }
-@media (min-width: 1024px) { .sent-goal, .sent-list, .sent-filters, .sent-none { max-width: 560px; } }
-/* Téléphone, planche Envoyees du 14 novembre : 20 px de marge intérieure de chaque côté. */
-@media (max-width: 820px) { .sent-goal { padding-inline: var(--space-5); } }
+@media (min-width: 1024px) { .sent-list, .sent-filters, .sent-none { max-width: 560px; } }
 
 /* ---- Composants partagés de la maquette du 8 novembre (docs/143, lot 2) ---- */
 
@@ -4708,18 +4697,14 @@ a.panel-row:hover { background: var(--band); }
   /* Le volet Filtres (maquette du 14 novembre, §3) prend la place de la colonne liste. */
   .jobs-body.sent-panel-open > :not(.sent-detail, .sent-filter-panel) { display: none; }
   .sent-columns > .sent-detail { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; min-height: 0; }
-  .sent-columns :is(.sent-goal, .sent-list, .sent-filters, .sent-none) { max-width: none; }
-  .linked-list .sent-goal { --goal-18: 18px; --goal-16: 16px; padding-inline: var(--goal-18); margin-bottom: var(--goal-14); }
-  .linked-list .sent-goal-head { line-height: var(--goal-18); }
-  .linked-list .sent-goal-left { margin-top: calc(var(--goal-16) - var(--goal-18)); line-height: var(--goal-16); }
+  .sent-columns :is(.sent-list, .sent-filters, .sent-none) { max-width: none; }
   .linked-list > .sent-tools .sent-filters-row .filters-search { --search-40: 40px; border: 1.5px solid var(--field-border); padding-left: var(--search-40); }
   .linked-list > .sent-tools .sent-filters-row .filters-search-wrap .icon { left: 14px; }
   :root:has(.sent-columns) .app-footer { display: none; }
 }
 /* Téléphone (§8.3) : l'écran poussé du détail d'une candidature envoyée, par-dessus la barre d'onglets. */
 .sent-screen { position: fixed; inset: 0; z-index: 44; overflow-y: auto; background: var(--bg); }
-.sent-goal-count { display: inline-flex; align-items: center; gap: var(--space-2); }
-.today-orp-chevron, .sent-goal-chevron { width: 16px; height: 16px; color: var(--text-secondary); }
+.today-orp-chevron { width: 16px; height: 16px; color: var(--text-secondary); }
 
 /* Notifications sur ordinateur (maquette du 8 novembre, NotificationsOrdinateur) : 880 px, le titre et les onglets sur
    une ligne, les jours en titres de 18, une carte par jour, des lignes sans icône (D23) au point « non lue » à gauche. */

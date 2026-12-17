@@ -1,0 +1,1 @@
+Filtres : la feuille du téléphone (Offres et Envoyées) et le volet de l’ordinateur suivent les planches du 2.12 : titres sans capitales, contrôle segmenté sans bord, interrupteurs plus grands, une carte par réglage.

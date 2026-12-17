@@ -28,6 +28,8 @@ from jobbot.db.models import (
     Application,
     ChatConversation,
     Document,
+    Draft,
+    DraftKind,
     Notification,
     Offer,
     ProfileChunk,
@@ -60,6 +62,11 @@ class DataSummary(BaseModel):
     alert_emails: int
     conversations: int
     notifications: int
+    # Audit du 14.12, n° 40 (Kevin, Q11) : les lettres et les CV adaptés préparés, une offre
+    # comptée une fois quel que soit le nombre de versions ; « CV et lettres » du Compte les
+    # ajoute aux CV déposés.
+    letters: int = 0
+    adapted_cvs: int = 0
     # Le compte de l'exploitant ne se supprime pas depuis la plateforme.
     can_delete: bool
 
@@ -104,6 +111,12 @@ async def _count(session: Any, model: type) -> int:
     return int(await session.scalar(select(func.count()).select_from(model)) or 0)
 
 
+async def _drafted(session: Any, kind: DraftKind) -> int:
+    """Le nombre d'offres qui ont au moins une version de ce document (lettre ou CV adapté)."""
+    query = select(func.count(func.distinct(Draft.offer_id))).where(Draft.kind == kind)
+    return int(await session.scalar(query) or 0)
+
+
 @router.get("/account/data", operation_id="getAccountData")
 async def get_data(request: Request) -> DataSummary:
     runtime = get_runtime(request)
@@ -117,6 +130,8 @@ async def get_data(request: Request) -> DataSummary:
             alert_emails=await _count(session, Search),
             conversations=await _count(session, ChatConversation),
             notifications=await _count(session, Notification),
+            letters=await _drafted(session, DraftKind.LETTER),
+            adapted_cvs=await _drafted(session, DraftKind.CV),
             can_delete=not owner and runtime.settings.auth_enabled,
         )
 
