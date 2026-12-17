@@ -559,6 +559,16 @@ describe("Ma candidature sur téléphone (maquette Preparer, étape 7a)", () => 
     expect(wrapper.find("[data-test=prep-offer]").exists()).toBe(true);
   });
 
+  it("une seule tête : celle du téléphone, sans l’en-tête de l’ordinateur, pour un compte hors démo (17.12)", async () => {
+    vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("599px") || media.includes("820px"), addEventListener() {}, removeEventListener() {} }));
+    mockGet([letter(11, 1)]);
+    const wrapper = await mountView();
+    expect(wrapper.find(".prep-head").exists()).toBe(true);
+    expect(wrapper.find("[data-test=prep-desk-head]").exists()).toBe(false);
+    expect(wrapper.findAll("[data-test=back-to-offer]")).toHaveLength(1);
+    expect(wrapper.findAll(".step-tabs")).toHaveLength(1);
+  });
+
   it("un seul bouton plein en bas ; la langue choisie dans la feuille le change en « Rédiger à nouveau en allemand » (C3, §9)", async () => {
     vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("599px") || media.includes("820px"), addEventListener() {}, removeEventListener() {} }));
     mockGet([letter(11, 1), letter(12, 2, { instruction: "plus court", read_at: "2026-10-05T09:00:00Z" })]);

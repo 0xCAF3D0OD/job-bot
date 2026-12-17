@@ -101,27 +101,26 @@ describe("Candidatures sur téléphone, étape 5d (docs/139, C6 et C9)", () => {
     expect(toggle.attributes("aria-expanded")).toBe("true");
   });
 
-  // Kevin, 15.11 : sans note, le cercle vide en pointillés (48 px) à la place de l'anneau, comme sur ordinateur (§21) ;
-  // les puces qui ne tiennent pas sur la ligne passent dans « +N », jamais coupées (planche Candidatures).
-  it("sans note : le carré « ? », et les puces de trop dans « +N »", async () => {
-    const rect = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-      const right = this.classList.contains("list-card-chips") ? 150 : ([...(this.parentElement?.children ?? [])].indexOf(this) + 1) * 80;
-      return { right } as DOMRect;
-    });
-    try {
-      const host = await mountAt("/offres", [{ ...offer(3, "SRE"), score: null, employment_type: "CDI" }]);
-      await flushPromises();
-      const card = host.find("[data-test=offer]");
-      const score = card.find("[data-test=score]");
-      expect(score.find(".score-tile").classes()).toContain("unrated");
-      expect(score.text()).toBe("?");
-      expect(score.attributes("aria-label")).toBe("Pas encore notée");
-      const chips = card.findAll("[data-test=offer-chip]").map((c) => c.text());
-      expect(chips).toHaveLength(2);
-      expect(chips[1]).toMatch(/^\+\d$/);
-    } finally {
-      rect.mockRestore();
-    }
+  // Kevin, 15.11 : sans note, le carré « ? » en pointillés. Cartes fines (Kevin, 14.12) : plus de pastilles sur la
+  // carte du téléphone ; un avertissement, le plus grave, prend la place du lieu, qui reste dit au lecteur d'écran.
+  it("sans note : le carré « ? », sans pastille ; l'avertissement le plus grave à la place du lieu", async () => {
+    const host = await mountAt("/offres", [
+      { ...offer(3, "SRE"), score: null, employment_type: "CDI" },
+      { ...offer(4, "DevOps"), company: "Alpstack", location: "Lausanne", expired_at: "2026-11-01T00:00:00Z", doubts: [{ kind: "scam", text: "Paiement demandé." }] },
+    ]);
+    await flushPromises();
+    const [plain, warned] = host.findAll("[data-test=offer]");
+    const score = plain!.find("[data-test=score]");
+    expect(score.find(".score-tile").classes()).toContain("unrated");
+    expect(score.text()).toBe("?");
+    expect(score.attributes("aria-label")).toBe("Pas encore notée");
+    expect(plain!.findAll("[data-test=offer-chip]")).toHaveLength(0);
+    expect(plain!.find("[data-test=list-card-notice]").exists()).toBe(false);
+    const notice = warned!.find("[data-test=list-card-notice]");
+    expect(notice.text()).toBe("Arnaque possible");
+    expect(notice.classes()).toContain("warn");
+    expect(warned!.find("[data-test=list-card-notice-line]").text()).toBe("Alpstack · Arnaque possible, Lausanne");
+    expect(warned!.find("[data-test=list-card-notice-line] .visually-hidden").text()).toBe(", Lausanne");
   });
 
   it("les offres expirées : la ligne « Expirées » d’« Autres offres », seulement s’il y en a (PR 35)", async () => {

@@ -71,13 +71,18 @@ const isSelected = (tab: FolderTab) => props.selected === tab.value;
         :tab="tab"
         :selected="isSelected(tab)"
       >
+        <!-- Plus de 99 : « 99+ » à la vue, le nombre exact au lecteur d'écran (Kevin, 14.12). -->
         <span class="folder-tab-label">{{ tab.label }}</span>{{ tab.count ? " " : "" }}<CountBadge
           v-if="tab.count"
           class="tab-count"
           :tone="tab.tone"
           :title="tab.hint"
-          :count="tab.count"
-        />
+          :count="(tab.count ?? 0) > 99 ? '99+' : tab.count"
+          :aria-hidden="(tab.count ?? 0) > 99 ? 'true' : undefined"
+        /><span
+          v-if="(tab.count ?? 0) > 99"
+          class="visually-hidden"
+        >{{ tab.count }}</span>
       </slot>
     </RouterLink>
   </div>

@@ -290,6 +290,51 @@ async def test_demo_reads_write_nothing(demo_runtime: Runtime, demo_admin: Runti
                 await session.execute(text("insert into orp_months (month) values ('2026-01')"))
 
 
+async def test_demo_texts_without_brackets(demo_runtime: Runtime, demo_admin: Runtime) -> None:
+    """Règle 19 de docs/regles-lettre.md (Kevin, 16 et 17.12) : aucun texte entre crochets dans
+    un texte de la démo qu'on peut copier ou envoyer : lettres et CV préparés, lettres de
+    certificat."""
+    import re
+    from typing import Any
+
+    def strings(value: Any) -> list[str]:
+        if isinstance(value, str):
+            return [value]
+        if isinstance(value, dict):
+            return [s for v in value.values() for s in strings(v)]
+        if isinstance(value, list):
+            return [s for v in value for s in strings(v)]
+        return []
+
+    bracket = re.compile(r"\[[^\]]+\]")
+    await seed(demo_admin, TODAY)
+    async with demo_admin.sessionmaker() as session:
+        visitor = await demo.account(session)
+    texts: list[str] = []
+    with accounts.use(visitor):
+        async with demo_runtime.sessionmaker() as session:
+            texts += [s for c in await session.scalars(select(Draft.content)) for s in strings(c)]
+    assert texts
+    app = create_app(demo_runtime.settings, demo_runtime)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        certificates = (await client.get("/api/certificates")).json()["certificates"]
+        assert certificates
+        letters = [
+            await client.get(f"/api/certificates/{c['document_id']}/correction")
+            for c in certificates
+        ]
+        letters += [
+            await client.get(f"/api/certificates/intermediaire?langue={lang}")
+            for lang in ("fr", "de")
+        ]
+    for response in letters:
+        assert response.status_code == 200
+        texts.append(response.json()["subject"] + "\n" + response.json()["text"])
+        assert response.json()["text"].endswith("Camille Exemple")
+    for value in texts:
+        assert not bracket.search(value), value
+
+
 async def test_demo_url_offered_by_any_platform() -> None:
     """« La plateforme » d'une vraie installation propose la démo quand son adresse est réglée."""
     rt = Runtime.create(make_settings(demo_url="https://demo.exemple.ch"))
