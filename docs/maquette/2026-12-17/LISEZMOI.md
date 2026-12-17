@@ -1,0 +1,12 @@
+# Planches du 17.12.2026 (après-midi et soir)
+
+Quatre paquets de la session Maquette, à lire dans cet ordre. Chacun remplace les planches du même nom du précédent.
+
+1. [p1_bloquants](p1_bloquants/LISEZMOI.md) : 102 planches modifiées (bloquants du contrôle de conformité du 17.12).
+2. [p2_importants](p2_importants/LISEZMOI.md) : 185 planches modifiées (cibles, contrastes, posés sur le fond, textes).
+3. [ma-candidature-chargement](ma-candidature-chargement/LISEZMOI.md) : MaCandidatureChargement et sa version sombre (nouvelles), OnboardingOrdinateurProfil et sa version sombre (modifiées).
+4. [sans-crochets](sans-crochets/LISEZMOI.md) : 14 planches modifiées (règle 19 de [regles-lettre.md](../../regles-lettre.md)).
+
+Le message qui les accompagne : [POUR_CODE_2026-12-17_soir.md](POUR_CODE_2026-12-17_soir.md). Sa section D attend les décisions de Kevin.
+
+Pour un écran absent de ces paquets, l'ordre des sources de [CLAUDE.md](../../../CLAUDE.md) §1 s'applique.
