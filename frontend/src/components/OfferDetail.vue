@@ -983,7 +983,7 @@ watch(
           <button
             v-if="scored"
             type="button"
-            class="od-hero-pill"
+            class="od-hero-action"
             aria-haspopup="dialog"
             data-test="compat-open"
             @click="compatOpen = true"
@@ -992,7 +992,7 @@ watch(
           </button>
           <BusyButton
             v-else-if="unrated"
-            class="od-hero-pill"
+            class="od-hero-action"
             :busy="scoringNow"
             busy-label="Notation en cours"
             data-test="score-now"
@@ -2695,8 +2695,8 @@ watch(
   .od-hero-note.is-good > b, .od-compact-note.is-good { color: var(--hero-good); }
   .od-hero-note.is-mid > b, .od-compact-note.is-mid { color: var(--hero-mid); }
   .od-hero-note.is-low > b, .od-compact-note.is-low { color: var(--hero-text); }
-  .od-hero-pill { flex: none; width: auto; display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--od-44); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--hero-tile); color: var(--hero-link); font: inherit; font-size: var(--od-15); font-weight: var(--weight-bold); cursor: pointer; }
-  .od-hero-pill .icon { width: var(--space-4); height: var(--space-4); }
+  .od-hero-action { flex: none; width: auto; display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--od-44); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--hero-tile); color: var(--hero-link); font: inherit; font-size: var(--od-15); font-weight: var(--weight-bold); cursor: pointer; }
+  .od-hero-action .icon { width: var(--space-4); height: var(--space-4); }
   .od-hero-sub { margin: var(--space-3) 0 0; font-size: var(--od-15); line-height: var(--od-22); color: var(--hero-muted); }
   .od-hero-link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--od-44); margin-top: var(--space-1); padding: 0; border: 0; background: none; color: var(--hero-link); font: inherit; font-size: var(--od-15); font-weight: var(--weight-bold); }
   /* La carte d'état : coins de 20 px ; --surface-muted sombre pour une information, orange plein pour ce qui change ce
