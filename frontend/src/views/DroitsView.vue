@@ -702,7 +702,7 @@ function act(key: string): void {
 .droits-back .icon { width: var(--dr-22); height: var(--dr-22); }
 .droits-error { margin: var(--space-4) var(--dr-20); color: var(--danger); }
 .droits-col { display: flex; flex-direction: column; min-width: 0; }
-.droits-card { margin: 0 var(--space-4); padding: 0 var(--dr-12); background: var(--surface); border: 1px solid var(--line); border-radius: var(--dr-20); overflow: hidden; list-style: none; }
+.droits-card { margin: 0 var(--space-5); padding: 0 var(--dr-12); background: var(--surface); border: 1px solid var(--line); border-radius: var(--dr-20); overflow: hidden; list-style: none; }
 .droits-top { margin-top: var(--dr-8); padding: 0; }
 .droits-top-in { padding: var(--dr-18) var(--dr-18) var(--dr-16); }
 .droits-big { display: block; margin: 0; font-size: var(--dr-34); line-height: var(--dr-38); font-weight: var(--weight-heavy); color: var(--text); text-decoration: none; }
@@ -718,7 +718,7 @@ function act(key: string): void {
 .droits-big.droits-missing { font-size: var(--dr-28); line-height: var(--dr-34); text-decoration: none; }
 .droits-situation-link { border-radius: 0; display: flex; align-items: center; justify-content: space-between; min-height: var(--dr-44); margin: 0 var(--dr-12); padding: 0 var(--dr-4); border-top: 1px solid var(--line-soft); color: var(--primary-text); font-size: var(--dr-15); font-weight: var(--weight-bold); text-decoration: none; }
 .droits-situation-link .icon { width: var(--dr-20); height: var(--dr-20); }
-.droits-h2 { margin: var(--dr-22) var(--dr-20) var(--dr-10); font-size: var(--dr-18); font-weight: var(--weight-heavy); }
+.droits-h2 { margin: var(--space-5) var(--space-5) var(--space-3); font-size: var(--dr-18); font-weight: var(--weight-heavy); }
 .droits-list { padding: 0 var(--dr-12); }
 .droits-list li + li { border-top: 1px solid var(--line-soft); }
 .droits-row { box-sizing: border-box; display: flex; align-items: center; gap: var(--dr-12); width: 100%; min-height: var(--dr-64); padding: var(--dr-12) var(--dr-4); color: var(--text); text-decoration: none; }
@@ -729,14 +729,14 @@ function act(key: string): void {
 .droits-row-sub { font-size: var(--dr-13); color: var(--text-secondary); }
 .droits-row-value { flex: none; font-size: var(--dr-15); color: var(--text-lead); white-space: nowrap; }
 .droits-row-chevron { flex: none; width: var(--dr-20); height: var(--dr-20); color: var(--text-secondary); }
-.droits-pill-line { margin: var(--dr-16) var(--space-4) 0; }
+.droits-pill-line { margin: var(--dr-16) var(--space-5) 0; }
 .droits-pill { display: inline-flex; align-items: center; padding: var(--dr-5) var(--dr-12); border-radius: var(--dr-15); background: var(--line-soft); color: var(--text-lead); font-size: var(--dr-13); font-weight: var(--weight-semibold); }
 .droits-ask { display: flex; align-items: center; gap: var(--dr-8); min-height: var(--dr-52); box-sizing: border-box; padding: 0 var(--dr-5) 0 var(--dr-16); border: 1.5px solid var(--field-border); border-radius: var(--dr-26); background: var(--surface); }
 .droits .droits-ask input { flex: 1; min-width: 0; height: var(--dr-ask); min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--text); font: inherit; font-size: var(--font-body); outline: none; }
 .droits-ask:focus-within { outline: 2px solid var(--primary-graphic); outline-offset: 2px; }
 .droits-ask button { flex: none; display: flex; align-items: center; justify-content: center; width: var(--dr-ask); height: var(--dr-ask); min-height: var(--dr-ask); border: 0; border-radius: 50%; background: var(--primary-graphic); color: var(--on-primary); }
 .droits-ask button .icon { width: var(--dr-20); height: var(--dr-20); }
-.droits-ask-bar { --dr-ask: 44px; position: sticky; bottom: 0; z-index: 2; margin-top: var(--dr-24); padding: var(--dr-12) var(--space-4) calc(var(--dr-12) + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+.droits-ask-bar { --dr-ask: 44px; position: sticky; bottom: 0; z-index: 2; margin-top: var(--dr-24); padding: var(--dr-12) var(--space-5) calc(var(--dr-12) + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
 /* Les détails (sous-page du téléphone et îlot de l'ordinateur). */
 .droits-body { flex: 1; padding-bottom: var(--space-6); }
 .droits-detail .droits-keyword { display: block; margin: var(--dr-12) var(--dr-20) 0; font-size: var(--dr-44); line-height: var(--dr-48); font-weight: var(--weight-heavy); color: var(--text); text-decoration: none; }
@@ -747,14 +747,14 @@ function act(key: string): void {
 .droits-line + .droits-line { border-top: 1px solid var(--line-soft); }
 .droits-line-title { font-size: var(--dr-16); font-weight: var(--weight-semibold); }
 .droits-line-sub { font-size: var(--dr-13); color: var(--text-secondary); }
-.droits-situation-page { padding: var(--dr-4) var(--space-4) var(--dr-20); }
-.droits-foot { position: sticky; bottom: 0; display: flex; gap: var(--dr-12); padding: var(--dr-12) var(--space-4) calc(var(--dr-28) + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+.droits-situation-page { padding: var(--dr-4) var(--space-5) var(--dr-20); }
+.droits-foot { position: sticky; bottom: 0; display: flex; gap: var(--dr-12); padding: var(--dr-12) var(--space-5) calc(var(--dr-28) + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
 .droits-sheet-bar { display: flex; gap: var(--space-3); width: 100%; }
 .droits-outline { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: var(--dr-48); padding: 0 var(--dr-18); border: 0; border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--primary-graphic); color: var(--primary-text); font: inherit; font-size: var(--font-body); font-weight: var(--weight-bold); }
 .droits .droits-filled { flex: 1; min-width: 0; padding: var(--space-1) var(--dr-12); white-space: normal; text-align: center; line-height: var(--space-5); display: inline-flex; align-items: center; justify-content: center; min-height: var(--dr-48); border-radius: var(--radius-pill); font-weight: var(--weight-bold); text-decoration: none; }
 /* L'îlot de l'ordinateur : le contenu du détail sans les marges de la page. */
 .sheet .droits-detail .droits-keyword, .sheet .droits-keyword-sub { margin-left: 0; margin-right: 0; }
-.sheet .droits-detail .droits-h2 { margin: var(--dr-28) 0 var(--dr-10); }
+.sheet .droits-detail .droits-h2 { margin: var(--dr-28) 0 var(--space-3); }
 .sheet .droits-detail .droits-card, .sheet .droits-detail .droits-pill-line { margin-left: 0; margin-right: 0; }
 .sheet .droits-detail .droits-keyword { margin-top: 0; }
 /* Ordinateur. */
