@@ -191,7 +191,7 @@ async def read_certificate(
 @router.get(
     "/certificates/{document_id}/correction",
     operation_id="draftCertificateCorrection",
-    responses={409: {"description": "Pas un certificat, ou texte illisible"}},
+    responses={409: {"description": "Pas un certificat, texte illisible, ou profil sans nom"}},
 )
 async def draft_certificate_correction(request: Request, document_id: int) -> CertificateLetterOut:
     """La lettre de demande de correction, sur un modèle simple, à relire et envoyer toi-même."""
@@ -205,7 +205,7 @@ async def draft_certificate_correction(request: Request, document_id: int) -> Ce
 @router.post(
     "/certificates/{document_id}/correction",
     operation_id="writeCertificateCorrection",
-    responses={409: {"description": "Pas un certificat, ou texte illisible"}},
+    responses={409: {"description": "Pas un certificat, texte illisible, ou profil sans nom"}},
 )
 async def write_certificate_correction(request: Request, document_id: int) -> CertificateLetterOut:
     """La même lettre, rédigée par l'IA (environ 0,02 CHF) ; le modèle simple si l'IA manque."""
@@ -216,10 +216,17 @@ async def write_certificate_correction(request: Request, document_id: int) -> Ce
     return CertificateLetterOut(**letter.__dict__)
 
 
-@router.get("/certificates/intermediaire", operation_id="draftInterimCertificate")
+@router.get(
+    "/certificates/intermediaire",
+    operation_id="draftInterimCertificate",
+    responses={409: {"description": "Le profil n'a pas de nom pour signer"}},
+)
 async def draft_interim_certificate(
     request: Request, langue: Literal["fr", "de"] = "fr"
 ) -> CertificateLetterOut:
     """La demande de certificat intermédiaire, encore en poste ou en préavis (sans IA)."""
-    letter = await letters.interim(get_runtime(request), langue)
+    try:
+        letter = await letters.interim(get_runtime(request), langue)
+    except letters.NameMissing as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
     return CertificateLetterOut(**letter.__dict__)

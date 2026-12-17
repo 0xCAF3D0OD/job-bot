@@ -8236,7 +8236,7 @@
             }
           },
           "409": {
-            "description": "Pas un certificat, ou texte illisible"
+            "description": "Pas un certificat, texte illisible, ou profil sans nom"
           },
           "422": {
             "description": "Validation Error",
@@ -8280,7 +8280,7 @@
             }
           },
           "409": {
-            "description": "Pas un certificat, ou texte illisible"
+            "description": "Pas un certificat, texte illisible, ou profil sans nom"
           },
           "422": {
             "description": "Validation Error",
@@ -8329,6 +8329,9 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Le profil n'a pas de nom pour signer"
           },
           "422": {
             "description": "Validation Error",

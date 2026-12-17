@@ -5,8 +5,10 @@ import CertificatesSection from "./CertificatesSection.vue";
 
 const GET = vi.fn();
 const POST = vi.fn();
+const PUT = vi.fn();
 vi.mock("../api/client", () => ({
-  api: { GET: (...a: unknown[]) => GET(...a), POST: (...a: unknown[]) => POST(...a) },
+  api: { GET: (...a: unknown[]) => GET(...a), POST: (...a: unknown[]) => POST(...a), PUT: (...a: unknown[]) => PUT(...a) },
+  QUIET: {},
 }));
 const global = { stubs: { teleport: true } };
 afterEach(() => vi.resetAllMocks());
@@ -85,7 +87,9 @@ describe("Certificats de travail", () => {
         data:
           path === "/api/certificates"
             ? page
-            : { subject: "Demande de correction de mon certificat de travail", text: "Madame, Monsieur,\n- « dans l’ensemble »", ai: false, reason: null },
+            : path === "/api/identity"
+              ? { name: "Camille Exemple" }
+              : { subject: "Demande de correction de mon certificat de travail", text: "Madame, Monsieur,\n- « dans l’ensemble »", ai: false, reason: null },
       }),
     );
     const wrapper = mount(CertificatesSection, { props: { version: 0 }, global });
@@ -114,7 +118,9 @@ describe("Certificats de travail", () => {
         data:
           path === "/api/certificates"
             ? { certificates: [], summary: null }
-            : { subject: "Demande de certificat de travail intermédiaire", text: "Madame, Monsieur,", ai: false },
+            : path === "/api/identity"
+              ? { name: "Camille Exemple" }
+              : { subject: "Demande de certificat de travail intermédiaire", text: "Madame, Monsieur,", ai: false },
       }),
     );
     const wrapper = mount(CertificatesSection, { props: { version: 0, documents: 2 }, global });
@@ -123,6 +129,66 @@ describe("Certificats de travail", () => {
     await flushPromises();
     expect(GET).toHaveBeenCalledWith("/api/certificates/intermediaire", { params: { query: { langue: "fr" } } });
     expect(wrapper.find("[data-test=certificate-letter]").text()).toContain("intermédiaire");
+  });
+  it("profil avec nom : pas de champ « Ton nom », la lettre tout de suite (Kevin, 16.12)", async () => {
+    GET.mockImplementation((path: string) =>
+      Promise.resolve({
+        data:
+          path === "/api/certificates"
+            ? page
+            : path === "/api/identity"
+              ? { name: "Camille Exemple" }
+              : { subject: "Demande de correction de mon certificat de travail", text: "Madame, Monsieur,\n\nCamille Exemple", ai: false },
+      }),
+    );
+    const wrapper = mount(CertificatesSection, { props: { version: 0 }, global });
+    await flushPromises();
+    await wrapper.find("[data-test=certificate-correction-2]").trigger("click");
+    await flushPromises();
+    expect(wrapper.find("[data-test=certificate-letter-name]").exists()).toBe(false);
+    expect(PUT).not.toHaveBeenCalled();
+    expect((wrapper.find("[data-test=certificate-letter-text]").element as HTMLTextAreaElement).value).toMatch(/Camille Exemple$/);
+  });
+
+  it("profil sans nom : « Ton nom » obligatoire, enregistré dans le profil, puis la lettre signée avec (Kevin, 16.12)", async () => {
+    let saved = "";
+    GET.mockImplementation((path: string) =>
+      Promise.resolve({
+        data:
+          path === "/api/certificates"
+            ? page
+            : path === "/api/identity"
+              ? { name: null }
+              : { subject: "Demande de correction de mon certificat de travail", text: `Madame, Monsieur,\n\n${saved}`, ai: false },
+      }),
+    );
+    PUT.mockImplementation((_path: string, init: { body: { name: string } }) => {
+      saved = init.body.name;
+      return Promise.resolve({ data: { name: saved }, response: { ok: true } });
+    });
+    const wrapper = mount(CertificatesSection, { props: { version: 0 }, global });
+    await flushPromises();
+    await wrapper.find("[data-test=certificate-correction-2]").trigger("click");
+    await flushPromises();
+    // Le champ s'affiche à la place de la lettre : rien n'est rédigé sans nom.
+    const field = wrapper.find("[data-test=certificate-letter-name]");
+    expect(field.exists()).toBe(true);
+    expect(wrapper.find("label[for]").text()).toContain("Ton nom");
+    expect(wrapper.find("[data-test=certificate-letter-text]").exists()).toBe(false);
+    expect(GET).not.toHaveBeenCalledWith("/api/certificates/{document_id}/correction", expect.anything());
+    // Vide : obligatoire, rien n'est enregistré.
+    await wrapper.find("[data-test=certificate-letter-ask-name]").trigger("submit");
+    await flushPromises();
+    expect(PUT).not.toHaveBeenCalled();
+    expect(wrapper.text()).toContain("Écris ton nom pour signer la lettre.");
+    await field.setValue("  Camille Exemple ");
+    await wrapper.find("[data-test=certificate-letter-ask-name]").trigger("submit");
+    await flushPromises();
+    expect(PUT).toHaveBeenCalledWith("/api/identity", { body: { name: "Camille Exemple" } });
+    expect(wrapper.find("[data-test=certificate-letter-name]").exists()).toBe(false);
+    const text = (wrapper.find("[data-test=certificate-letter-text]").element as HTMLTextAreaElement).value;
+    expect(text).toMatch(/Camille Exemple$/);
+    expect(text).not.toContain("[");
   });
 });
 

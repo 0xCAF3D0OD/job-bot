@@ -22,6 +22,7 @@ Une lettre affichée ne les enfreint jamais. Si la correction n'a pas suffi, le 
    Contre-exemple, en première phrase : « I am a Swiss national living in Renens and looking for a junior DevOps or platform engineering role in French-speaking Switzerland, and Geneva is well within that area. »
 7. **4 paragraphes au plus**. Code : au-delà, les derniers sont regroupés avec le quatrième.
 8. Inchangées : uniquement des faits des blocs du profil, jamais grossis ; une page A4 mesurée sur le PDF réel ([fit.py](../backend/src/jobbot/letters/fit.py)) ; jamais de tiret cadratin.
+19. **Aucun texte entre crochets dans une lettre générée** (Kevin, 16.12 ; numérotée 19 après les règles du CV), lettres de certificat comprises : jamais « [ton prénom et nom] ». Sans nom dans le profil, l'écran demande « Ton nom » (obligatoire) avant de rédiger, l'enregistre dans le profil, puis la lettre est signée avec. Code : [certificates/letters.py](../backend/src/jobbot/certificates/letters.py) refuse de rédiger sans nom (409) et remplace une réponse de l'IA qui contient des crochets par le modèle simple ; écran : [CertificateLetter.vue](../frontend/src/components/CertificateLetter.vue).
 
 **Certifications** (Kevin, 14.12) : une certification n'apparaît comme obtenue (« certified », « certifié », « zertifiziert », « I hold ») que si le profil donne une date d'obtention ; sinon elle se dit en préparation. Code : la phrase est retirée dès la rédaction, de la lettre comme du résumé du CV ([cv_rules.py](../backend/src/jobbot/llm/cv_rules.py)).
 
