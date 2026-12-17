@@ -6534,7 +6534,8 @@ export interface components {
         };
         /**
          * FundingRequest
-         * @description De quoi écrire la demande : l'argument tiré de tes offres et ton nom.
+         * @description De quoi écrire la demande : l'argument tiré de tes offres, ton nom et ton conseiller ORP
+         *     (texte libre du profil ORP ; l'écran n'en tire la civilité que si elle est écrite).
          */
         FundingRequest: {
             /** Offers */
@@ -6545,6 +6546,8 @@ export interface components {
             examples: components["schemas"]["FundingExample"][];
             /** Sender */
             sender: string | null;
+            /** Advisor */
+            advisor?: string | null;
         };
         /** FunnelOut */
         FunnelOut: {

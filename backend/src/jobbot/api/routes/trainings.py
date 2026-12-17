@@ -14,6 +14,7 @@ from jobbot.api.deps import get_runtime
 from jobbot.db.models import ChunkKind, Profile, ProfileChunk, Setting, Training, TrainingMark
 from jobbot.letters.service import load_identity
 from jobbot.news import domain
+from jobbot.orp import identity as orp_identity
 from jobbot.profiles import service as profiles
 from jobbot.runtime import Runtime
 from jobbot.trainings import diplomas, funding, service
@@ -422,12 +423,14 @@ class FundingExample(BaseModel):
 
 
 class FundingRequest(BaseModel):
-    """De quoi écrire la demande : l'argument tiré de tes offres et ton nom."""
+    """De quoi écrire la demande : l'argument tiré de tes offres, ton nom et ton conseiller ORP
+    (texte libre du profil ORP ; l'écran n'en tire la civilité que si elle est écrite)."""
 
     offers: int
     matched: list[str]
     examples: list[FundingExample]
     sender: str | None
+    advisor: str | None = None
 
 
 class FundingIn(BaseModel):
@@ -443,11 +446,13 @@ async def funding_request(request: Request, training_id: int) -> FundingRequest:
         assert training is not None
         found = await funding.argument(session, training)
         identity = await load_identity(session)
+        orp = await orp_identity.load(session)
     return FundingRequest(
         offers=found.offers,
         matched=found.matched,
         examples=[FundingExample(title=e.title, company=e.company) for e in found.examples],
         sender=identity.name,
+        advisor=orp.advisor,
     )
 
 

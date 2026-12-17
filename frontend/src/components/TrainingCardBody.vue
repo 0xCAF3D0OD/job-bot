@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import FormField from "./FormField.vue";
 import { companyName } from "../lib/format/companyName";
-import { computed, reactive, ref } from "vue";
+import { fundingLetter } from "../lib/trainings/fundingLetter";
+import { computed, reactive, ref, watch } from "vue";
 
 import { api, type Training } from "../api/client";
 import { onDay } from "../lib/format/format";
@@ -69,6 +70,36 @@ function argumentText(offers: number, matched: string[], examples: { title: stri
   return `Elle répond à ce que demandent les offres de mon domaine : sur les 90 derniers jours, ${offers === 1 ? "1 offre que j’ai reçue demandait" : `${offers} offres que j’ai reçues demandaient`} ${asked}${sample}.`;
 }
 
+// La demande (Kevin, 17.12 ; règle 19 de docs/regles-lettre.md) : jamais de texte entre crochets. Le coût et la durée
+// sont deux champs facultatifs (la durée reprise de la fiche) : vides, leur phrase est retirée. Sans nom dans le
+// profil, « Ton prénom et nom » est demandé avant : pas de demande sans signature ; le nom est gardé dans le profil.
+type FundingData = { offers: number; matched: string[]; examples: { title: string; company: string | null }[]; sender: string | null; advisor?: string | null };
+const request = ref<FundingData | null>(null);
+const cost = ref("");
+const duration = ref("");
+const senderName = ref("");
+const nameError = ref("");
+const savingName = ref(false);
+
+function writeLetter(): void {
+  const data = request.value;
+  if (!data?.sender) return;
+  const t = props.training;
+  letter.value =
+    fundingLetter({
+      advisor: data.advisor,
+      title: t.title,
+      provider: t.provider,
+      facts: [FORMATS[t.format] ?? t.format, `en ${languageLabel(t.language)}`].join(", "),
+      url: t.url,
+      argument: argumentText(data.offers, data.matched, data.examples),
+      cost: cost.value,
+      duration: duration.value,
+      sender: data.sender,
+    }) ?? "";
+}
+watch([cost, duration], writeLetter);
+
 async function prepareRequest(): Promise<void> {
   preparing.value = true;
   fundingError.value = "";
@@ -80,21 +111,31 @@ async function prepareRequest(): Promise<void> {
       fundingError.value = "Préparation impossible pour l’instant.";
       return;
     }
-    const t = props.training;
-    const facts = [FORMATS[t.format] ?? t.format, `en ${languageLabel(t.language)}`].join(", ");
-    letter.value = [
-      "Bonjour [nom du conseiller],",
-      `Je souhaite suivre la formation « ${t.title} » (${t.provider}, ${facts}) : ${t.url}`,
-      argumentText(data.offers, data.matched, data.examples),
-      `Coût : [montant]. Durée : ${t.duration ?? "[durée]"}.`,
-      "Pourriez-vous me dire si elle peut être prise en charge au titre des mesures relatives au marché du travail ?",
-      data.sender ?? "[ton prénom et nom]",
-    ]
-      .filter(Boolean)
-      .join("\n\n");
+    duration.value = props.training.duration ?? "";
+    cost.value = "";
+    request.value = { ...data, sender: data.sender?.trim() || null };
+    writeLetter();
   } finally {
     preparing.value = false;
   }
+}
+
+async function saveSender(): Promise<void> {
+  const name = senderName.value.trim();
+  if (!name) {
+    nameError.value = "Écris ton prénom et ton nom pour signer la demande.";
+    return;
+  }
+  nameError.value = "";
+  savingName.value = true;
+  const { response } = await api.PUT("/api/identity", { body: { name } });
+  savingName.value = false;
+  if (!response.ok) {
+    nameError.value = "Ton nom n’a pas pu être enregistré. Réessaie.";
+    return;
+  }
+  if (request.value) request.value = { ...request.value, sender: name };
+  writeLetter();
 }
 
 async function setFunding(status: Funding | null): Promise<void> {
@@ -107,7 +148,10 @@ async function setFunding(status: Funding | null): Promise<void> {
     fundingError.value = "Enregistrement impossible.";
     return;
   }
-  if (status === "requested") letter.value = "";
+  if (status === "requested") {
+    letter.value = "";
+    request.value = null;
+  }
   emit("linked", data);
 }
 
@@ -421,7 +465,7 @@ const today = todayDay();
       >
         <template v-if="!training.mark.funding_status">
           <BusyButton
-            v-if="!letter"
+            v-if="!request"
             class="secondary small"
             :busy="preparing"
             busy-label="Préparation…"
@@ -430,7 +474,67 @@ const today = todayDay();
           >
             <span class="with-icon"><AppIcon name="file" />Préparer la demande à l’ORP</span>
           </BusyButton>
+          <form
+            v-else-if="!request.sender"
+            class="training-funding-name"
+            novalidate
+            data-test="funding-ask-name"
+            @submit.prevent="saveSender"
+          >
+            <p>La demande est signée de ton nom. Il sera aussi enregistré dans ton profil.</p>
+            <FormField
+              v-slot="{ id, describedby, invalid }"
+              label="Ton prénom et nom"
+              :error="nameError"
+            >
+              <input
+                :id="id"
+                v-model="senderName"
+                type="text"
+                autocomplete="name"
+                required
+                :aria-describedby="describedby"
+                :aria-invalid="invalid"
+                data-test="funding-name"
+              >
+            </FormField>
+            <BusyButton
+              type="submit"
+              class="primary small"
+              :busy="savingName"
+              busy-label="Enregistrement…"
+              data-test="funding-sign"
+            >
+              Préparer la demande
+            </BusyButton>
+          </form>
           <template v-else>
+            <div class="training-funding-fields">
+              <FormField
+                v-slot="{ id }"
+                label="Coût"
+                optional
+              >
+                <input
+                  :id="id"
+                  v-model="cost"
+                  type="text"
+                  data-test="funding-cost"
+                >
+              </FormField>
+              <FormField
+                v-slot="{ id }"
+                label="Durée"
+                optional
+              >
+                <input
+                  :id="id"
+                  v-model="duration"
+                  type="text"
+                  data-test="funding-duration"
+                >
+              </FormField>
+            </div>
             <textarea
               v-model="letter"
               rows="10"
