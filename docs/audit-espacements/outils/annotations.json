@@ -1,0 +1,211 @@
+[
+ {
+  "file": "01-bilan-orp-deux-boutons-390",
+  "route": "/bilan?vue=orp",
+  "size": 390,
+  "a": "button, a",
+  "ta": "Mois précédents",
+  "b": "button, a",
+  "tb": "Autres exports",
+  "m": "h",
+  "note": "(règle : 12 px)"
+ },
+ {
+  "file": "02-bilan-orp-exporter-ajouter-1440",
+  "route": "/bilan",
+  "size": 1440,
+  "a": "button, a",
+  "ta": "Exporter le formulaire",
+  "b": "button, a",
+  "tb": "Ajouter une recherche",
+  "m": "h",
+  "note": "(règle : 12 px)"
+ },
+ {
+  "file": "03-offres-alertes-filtres-390",
+  "route": "/candidatures/offres",
+  "size": 390,
+  "a": "a.jobs-alerts-link",
+  "b": "button.offers-filter-icon",
+  "m": "h",
+  "note": "(M3 : 8 px)"
+ },
+ {
+  "file": "04-envoyee-deux-liens-390",
+  "route": "/candidatures/suivi?candidature=3",
+  "size": 390,
+  "a": "button.sdt-contacted",
+  "b": "button.sent-contacts-all",
+  "m": "v",
+  "note": "(M3 : 8 px)"
+ },
+ {
+  "file": "05-parcours-certificats-390",
+  "route": "/profil?onglet=parcours",
+  "size": 390,
+  "a": "h2.section-title",
+  "ta": "Certificats",
+  "m": "",
+  "note": "32 px au-dessus = 32 px dessous"
+ },
+ {
+  "file": "06-parcours-cv-proposer-390",
+  "route": "/profil?onglet=parcours",
+  "size": 390,
+  "a": "button.calm-row",
+  "ta": "CV",
+  "b": "button.secondary.small",
+  "tb": "Proposer",
+  "m": "v",
+  "note": "(M3 : 8 px)"
+ },
+ {
+  "file": "07-resultats-lien-mois-390",
+  "route": "/bilan/resultats",
+  "size": 390,
+  "a": "a.bilan-link",
+  "m": "pad",
+  "note": "(§9 : 12 px)"
+ },
+ {
+  "file": "08-rendez-vous-passes-1440",
+  "route": "/candidatures/rendez-vous-orp",
+  "size": 1440,
+  "a": "h2.rdv-list-title",
+  "ta": "Passés",
+  "m": "",
+  "note": "titre collé au bloc d'avant"
+ },
+ {
+  "file": "09-trier-ecarter-garder-390",
+  "route": "/candidatures/trier",
+  "size": 390,
+  "a": "button.tri-dismiss",
+  "b": "button.tri-keep",
+  "m": "h",
+  "note": "(design/regles §7 : 12 px)"
+ },
+ {
+  "file": "10-accueil-tout-voir-390",
+  "route": "/aujourdhui",
+  "size": 390,
+  "a": "a",
+  "ta": "Tout voir",
+  "b": "a.home-offer",
+  "m": "v",
+  "note": "(M3 : 8 px)"
+ },
+ {
+  "file": "11-formations-lien-bouton-1440",
+  "route": "/bilan/formations",
+  "size": 1440,
+  "a": "button, a",
+  "ta": "Noter l’avancement",
+  "b": "button, a",
+  "tb": "Continuer le cours",
+  "m": "h",
+  "note": "(§4 : 24 px)"
+ },
+ {
+  "file": "12-offres-cartes-390",
+  "route": "/candidatures/offres",
+  "size": 390,
+  "a": "ul.offer-cards > li:nth-child(1)",
+  "b": "ul.offer-cards > li:nth-child(2)",
+  "m": "v",
+  "note": "(--space-5 : 20 px)"
+ },
+ {
+  "file": "13-remettre-vide-390",
+  "route": "/bilan/remettre/2026-11",
+  "size": 390,
+  "a": "section.wp-sheet",
+  "m": "",
+  "note": "492 px vides dans la feuille"
+ },
+ {
+  "file": "14-bilan-formations-vide-390",
+  "route": "/bilan",
+  "size": 390,
+  "a": "section.bilan-sheet-trainings",
+  "m": "",
+  "note": "82 % de la hauteur vide"
+ },
+ {
+  "file": "15-alertes-recues-320",
+  "route": "/candidatures/alertes/recues",
+  "size": 320,
+  "a": "span, b, strong, p, div",
+  "ta": "Aujourd’hui, 7 h 30",
+  "b": "span, b, strong, p, div",
+  "tb": "6 offres · 3 nouvelles",
+  "m": "h",
+  "note": "chevauchement"
+ },
+ {
+  "file": "16-resultats-par-site-390",
+  "route": "/bilan/resultats",
+  "size": 390,
+  "a": "span, b, strong, p, div, td, th",
+  "ta": "jobup",
+  "b": "span, b, strong, p, div, td, th",
+  "tb": "Entretiens",
+  "m": "v",
+  "note": "chevauchement"
+ },
+ {
+  "file": "17-carte-offre-320",
+  "route": "/candidatures/offres",
+  "size": 320,
+  "a": "a.list-card-offer",
+  "m": "pad",
+  "note": "contenu à 4,7 px du bord droit"
+ },
+ {
+  "file": "18-carte-envoyee-320",
+  "route": "/candidatures/suivi",
+  "size": 320,
+  "a": "a.sent-tel",
+  "ta": "Cloud Engineer",
+  "m": "pad",
+  "note": "contenu à 1,7 px du bord droit"
+ },
+ {
+  "file": "19-titre-candidatures-1412-390",
+  "route": "/candidatures/offres",
+  "size": 390,
+  "a": "h1",
+  "ta": "Candidatures",
+  "m": "",
+  "note": "WCAG 1.4.12 : titre coupé",
+  "spacing": true
+ },
+ {
+  "file": "20-titre-lettre-1412-390",
+  "route": "/candidatures/offres/26/preparer",
+  "size": 390,
+  "a": "h2",
+  "ta": "Lettre de motivation",
+  "m": "",
+  "note": "WCAG 1.4.12 : titre coupé",
+  "spacing": true
+ },
+ {
+  "file": "21-resultats-par-site-titre-390",
+  "route": "/bilan/resultats",
+  "size": 390,
+  "a": "h3.bilan-subtitle",
+  "ta": "Par site",
+  "m": "",
+  "note": "4 px au-dessus, 12 px dessous"
+ },
+ {
+  "file": "22-envoyees-cartes-1440",
+  "route": "/candidatures/suivi",
+  "size": 1440,
+  "a": "ul.sent-list > li:nth-child(1)",
+  "b": "ul.sent-list > li:nth-child(2)",
+  "m": "v",
+  "note": "(--space-5 : 20 px)"
+ }
+]
