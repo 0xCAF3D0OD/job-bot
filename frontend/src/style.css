@@ -1908,6 +1908,9 @@ button, .button-link { max-width: 100%; }
 .training-block-form input, .training-block-form textarea { width: 100%; font: inherit; }
 .wizard-links, .training-profile, .training-funding { display: grid; gap: var(--space-2); justify-items: start; }
 .training-funding textarea { width: 100%; font: inherit; font-size: var(--font-small); }
+.training-funding-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-3); width: 100%; }
+.training-funding-name { display: grid; gap: var(--space-3); width: 100%; justify-items: start; }
+.training-funding-name .form-field { width: 100%; }
 
 /* Relancer une candidature (docs/38)
    Règle réunie plus haut avec « .points .gaps li::marker », même style (allègement du 16.11). */

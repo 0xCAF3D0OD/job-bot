@@ -420,6 +420,11 @@ async def test_funding_request_argument_status_and_reminder(rt: Runtime) -> None
         assert found["offers"] == 2
         assert [e["company"] for e in found["examples"]] == ["Consort Group", "Swisscom"]
         assert set(found["matched"]) <= set(cka["tags"]) and found["matched"]
+        # Le conseiller du profil ORP, pour « Bonjour Madame … » (Kevin, 17.12).
+        assert found["advisor"] is None
+        await api.put("/api/orp-meeting/nom", json={"advisor": "Mme Rochat"})
+        found = (await api.get(f"/api/trainings/{cka['id']}/funding-request")).json()
+        assert found["advisor"] == "Mme Rochat"
 
         url = f"/api/trainings/{cka['id']}/funding"
         assert (await api.put(url, json={"status": "requested"})).status_code == 409

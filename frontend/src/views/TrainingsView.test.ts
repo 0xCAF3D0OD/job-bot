@@ -371,7 +371,7 @@ describe("TrainingsView", () => {
     GET.mockImplementation((path: string) =>
       Promise.resolve(
         path === "/api/trainings/{training_id}/funding-request"
-          ? { data: { offers: 12, matched: ["Kubernetes", "CKA"], examples: [{ title: "Ingénieur DevOps", company: "Consort Group" }], sender: "Camille Exemple" } }
+          ? { data: { offers: 12, matched: ["Kubernetes", "CKA"], examples: [{ title: "Ingénieur DevOps", company: "Consort Group" }], sender: "Camille Exemple", advisor: "Mme Rochat" } }
           : { data: page([training(1, { mark: interested, duration: "2 h d’examen" })]) },
       ),
     );
@@ -384,14 +384,58 @@ describe("TrainingsView", () => {
     const text = (wrapper.find("[data-test=funding-letter]").element as HTMLTextAreaElement).value;
     expect(text).toContain("« Certified Kubernetes Administrator (CKA) » (The Linux Foundation / CNCF");
     expect(text).toContain("12 offres que j’ai reçues demandaient Kubernetes ou CKA, par exemple « Ingénieur DevOps » chez Consort Group.");
-    expect(text).toContain("Coût : [montant]. Durée : 2 h d’examen.");
+    // Durée reprise de la fiche, coût inconnu : sa phrase seule, jamais de crochets (Kevin, 17.12).
+    expect(text).toContain("\n\nDurée : 2 h d’examen.\n\n");
+    expect(text).not.toMatch(/[[\]]|Coût/);
+    expect(text.startsWith("Bonjour Madame Rochat,")).toBe(true);
     expect(text.trim().endsWith("Camille Exemple")).toBe(true);
+    expect((wrapper.find("[data-test=funding-duration]").element as HTMLInputElement).value).toBe("2 h d’examen");
+    await wrapper.find("[data-test=funding-cost]").setValue("450 CHF");
+    await wrapper.find("[data-test=funding-duration]").setValue("");
+    const withCost = (wrapper.find("[data-test=funding-letter]").element as HTMLTextAreaElement).value;
+    expect(withCost).toContain("\n\nCoût : 450 CHF.\n\n");
+    expect(withCost).not.toContain("Durée");
 
     await wrapper.find("[data-test=funding-requested]").trigger("click");
     await flushPromises();
     expect(PUT.mock.calls[0]![1].body).toEqual({ status: "requested" });
     expect(wrapper.find("[data-test=funding-badge]").text()).toBe("Financement demandé");
     expect(wrapper.find("[data-test=training-funding]").text()).toContain("Demandée le 15 oct.");
+  });
+
+  it("financement ORP sans nom dans le profil : « Ton prénom et nom » d’abord, puis la demande signée (Kevin, 17.12)", async () => {
+    const interested = { status: "interested", progress: null, done_at: null, certified: null, chunk_id: null, funding_status: null, funding_requested_at: null };
+    GET.mockImplementation((path: string) =>
+      Promise.resolve(
+        path === "/api/trainings/{training_id}/funding-request"
+          ? { data: { offers: 0, matched: [], examples: [], sender: null, advisor: "Rochat" } }
+          : { data: page([training(1, { mark: interested, duration: null })]) },
+      ),
+    );
+    PUT.mockResolvedValueOnce({ data: { name: "Camille Exemple" }, response: { ok: true } });
+    const wrapper = await mountView();
+    await openPanel(wrapper);
+    await wrapper.find("[data-test=prepare-funding]").trigger("click");
+    await flushPromises();
+    // Pas de demande, ni « Copier », ni « Marquer comme demandée » sans signature.
+    expect(wrapper.find("[data-test=funding-name]").exists()).toBe(true);
+    expect(wrapper.find("[data-test=funding-letter]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=funding-copy]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=funding-requested]").exists()).toBe(false);
+    await wrapper.find("[data-test=funding-ask-name]").trigger("submit");
+    await flushPromises();
+    expect(PUT).not.toHaveBeenCalled();
+    expect(wrapper.text()).toContain("Écris ton prénom et ton nom pour signer la demande.");
+    await wrapper.find("[data-test=funding-name]").setValue(" Camille Exemple ");
+    await wrapper.find("[data-test=funding-ask-name]").trigger("submit");
+    await flushPromises();
+    expect(PUT).toHaveBeenCalledWith("/api/identity", { body: { name: "Camille Exemple" } });
+    const text = (wrapper.find("[data-test=funding-letter]").element as HTMLTextAreaElement).value;
+    // Nom du conseiller sans civilité : « Bonjour, » ; ni coût ni durée : pas de phrase.
+    expect(text.startsWith("Bonjour,\n\n")).toBe(true);
+    expect(text).not.toMatch(/[[\]]|Coût|Durée|Rochat/);
+    expect(text.endsWith("\n\nCamille Exemple")).toBe(true);
+    expect(wrapper.find("[data-test=funding-copy]").exists()).toBe(true);
   });
 
   it("« Chercher d’autres formations » sans domaine : le champ du domaine s’ouvre", async () => {
