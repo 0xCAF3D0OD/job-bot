@@ -219,7 +219,7 @@ const { reached } = usePlan();
 .list-card-offer > .list-card-chips > * { --chip-r8: 8px; border-radius: var(--chip-r8); }
 .list-card-offer > .list-card-chips > :not(.warn, .expired) { background: var(--chip-soft); color: var(--text-lead); font-weight: var(--weight-semibold); }
 /* « Offre expirée » en mode sélection (§72q) : l'orange de la pastille de la fiche (décision du 18.11, orange partout). */
-.list-card-chips > .expired { background: var(--orange-soft); color: var(--orange-text); font-weight: var(--weight-bold); }
+.list-card-chips > .expired { background: var(--warning-box-bg); color: var(--warning); font-weight: var(--weight-bold); }
 /* Signet « Gardée » (Kevin, 9.12) : 11 × 14 px juste après le titre, icône de couleur --icon-peach (contraste mesuré
    le 9.12 : 3,92:1 au plus bas, sur la carte choisie). */
 .list-card-signet { flex: none; color: var(--icon-peach); }
