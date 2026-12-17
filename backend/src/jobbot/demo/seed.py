@@ -776,7 +776,12 @@ async def _cv_document(runtime: Runtime, session: AsyncSession, visitor: int) ->
     content = body.encode()
     key = f"accounts/{visitor}/documents/demo-cv.txt"
     runtime.storage.put(key, content)
+    # Dates données par l'horloge de Python, pas par now() de PostgreSQL : sous l'heure figée
+    # du test d'affichage (serveur_fige.py), « Lu le … » reste le même d'un jour à l'autre.
+    read = datetime.now(LOCAL_TZ)
     document = Document(
+        uploaded_at=read,
+        read_at=read,
         filename="CV Camille Exemple.txt",
         doc_type="txt",
         size=len(content),
