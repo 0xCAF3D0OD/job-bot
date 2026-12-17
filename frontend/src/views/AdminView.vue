@@ -203,7 +203,8 @@ async function onKeydown(event: KeyboardEvent): Promise<void> {
 /* Les boutons de la planche : 36 px, arrondis à 18 px ; plein, à contour, à contour orange. */
 .adm-btn { height: var(--adm-btn-h); padding: 0 var(--adm-btn-x); border: 1.5px solid var(--action); border-radius: var(--adm-btn-r); background: transparent; color: var(--primary-text); font: inherit; font-size: var(--adm-14); font-weight: var(--weight-bold); white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; box-sizing: border-box; }
 .adm-btn.filled { border-color: transparent; background: var(--action); color: var(--on-action); }
-.adm-btn.warn { border-color: var(--adm-orange); color: var(--adm-orange); }
+/* « Terminer et effacer » (planche AdministrationOrdinateurSuivi du 17.12) : une action qui détruit, à contour --danger. */
+.adm-btn.danger { border-color: var(--danger); color: var(--danger); }
 .adm-btn:disabled { border-color: var(--card-line); color: var(--text-disabled); cursor: default; }
 .adm-row .copy-button, .adm-link .copy-button { height: var(--adm-btn-h); min-height: 0; padding: 0 var(--adm-btn-x); border: 1.5px solid var(--action); border-radius: var(--adm-btn-r); background: transparent; color: var(--primary-text); font-size: var(--adm-14); font-weight: var(--weight-bold); }
 

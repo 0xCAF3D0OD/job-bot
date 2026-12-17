@@ -65,7 +65,7 @@ const day = (value: string) => dayMonthShort(todayDay(new Date(value))).replace(
       <button
         v-if="platform!.user_test_open"
         type="button"
-        class="adm-btn warn"
+        class="adm-btn danger"
         data-test="user-test-end"
         @click="endingTest = true"
       >
