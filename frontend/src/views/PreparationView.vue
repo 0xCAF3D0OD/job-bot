@@ -1008,11 +1008,6 @@ onMounted(() => void load());
       :rows="PREP_HEAD_LOADING"
     />
   </PageHero>
-  <!-- Le bandeau « Démo » sous la tête, comme sous l'en-tête ailleurs (audit du 14.12, n° 30). -->
-  <DemoBanner
-    v-if="phone && me?.demo"
-    under-head
-  />
   <!-- Ordinateur (lot 15.1, capture PreparerOrdinateur) : une ligne de 64 px. Le retour, un trait, le logo, le poste en
        H1 avec l’entreprise et le lieu, l’anneau de 48 seul (§9 du 14.11), puis les étapes. « Ma candidature » ne reste
        que dans le titre de l’onglet. -->
@@ -1070,6 +1065,13 @@ onMounted(() => void load());
       @focusin="preloadCvPanel"
     />
   </header>
+  <!-- Le bandeau « Démo » sous la tête, comme sous l'en-tête ailleurs (audit du 14.12, n° 30). Placé après l’en-tête
+       de l’ordinateur : entre les deux, il prenait le « v-else » de cet en-tête, qui s’affichait alors aussi sur
+       téléphone pour tout compte hors démo (en-tête en double, 17.12). -->
+  <DemoBanner
+    v-if="phone && me?.demo"
+    under-head
+  />
 
   <section
     v-if="!sent"
