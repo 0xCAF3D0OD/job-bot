@@ -1,0 +1,1 @@
+Offres sur téléphone : cartes fines de 72 px, une seule information à la place du lieu (Arnaque possible, Retirée, Déjà postulé…) ; badge « 99+ » de l'onglet Offres et titre du jour collé en haut de la liste sur ordinateur.

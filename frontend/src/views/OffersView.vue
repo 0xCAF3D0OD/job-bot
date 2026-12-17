@@ -1556,6 +1556,11 @@ const LOADING_DESK: LoadingRow[] = [
 
 <style>
 /* Sorti de style.css (allègement du 16.11, issue #797) : ces règles ne servent qu'ici, chargées avec ce composant. */
+/* Ordinateur : le titre du jour collé en haut de la colonne qui défile, sur le fond de la page, au-dessus des cartes
+   (Kevin, 17.12 ; le téléphone le fait déjà, style.css). */
+@media (min-width: 821px) {
+  .linked-cards .offer-day { position: sticky; top: 0; z-index: 2; background: var(--bg); box-shadow: 0 2px 0 var(--space-1) var(--bg); }
+}
 @media (max-width: 1200px) {
 .detail-enter-active .detail-panel, .detail-leave-active .detail-panel { transition: transform 0.25s ease; }
 }
