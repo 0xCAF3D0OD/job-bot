@@ -79,15 +79,16 @@ onUnmounted(() => window.removeEventListener("scroll", onScroll));
         <BrandMark :size="32" />
         <span class="brand-name">jobA1</span>
       </RouterLink>
-      <!-- Le titre de la page d'onglet sur téléphone. Le h1 de la page reste pour les lecteurs d'écran. -->
-      <p
+      <!-- Le titre de la page d’onglet sur téléphone. Le h1 de la page reste pour les lecteurs d’écran. Un div, pas un
+           paragraphe : l’espace entre paragraphes de WCAG 1.4.12 ne le décale pas du logo (audit des espacements, n° 4). -->
+      <div
         v-if="phoneTitle"
         class="topbar-title"
         aria-hidden="true"
         data-test="header-title"
       >
         {{ phoneTitle }}
-      </p>
+      </div>
       <nav
         class="main-nav"
         aria-label="Navigation principale"
