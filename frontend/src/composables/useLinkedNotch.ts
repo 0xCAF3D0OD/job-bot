@@ -148,7 +148,10 @@ export function useLinkedNotch(list: Ref<HTMLElement | null>, zone: Ref<HTMLElem
       mutation.observe(l, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-current"] });
     }
     observeCards();
-    schedule();
+    // Première mesure tout de suite (le rappel passe avant le dessin) : la hauteur des colonnes (--linked-top) est juste
+    // dès la première image, sinon la grille prend d'abord toute la fenêtre puis rétrécit (CLS, contrôle du 17.12).
+    if (frame) cancelAnimationFrame(frame);
+    measure();
     // Les polices chargées changent la hauteur des titres de rubrique, qui poussent les cartes sans les redimensionner.
     if (typeof document !== "undefined") void document.fonts?.ready.then(schedule);
   }
