@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { companySearchUrl } from "../lib/offers/companySearch";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { companyName } from "../lib/format/companyName";
 
@@ -114,7 +115,7 @@ const blocker = computed(() =>
 // « Ouvrir sur LinkedIn ↗ », téléphone et ordinateur (Kevin, 14.12).
 const openLabel = computed(() => `Ouvrir sur ${site.value}`);
 const company = computed(() => props.offer.company?.trim() ?? "");
-const searchUrl = computed(() => `https://www.google.com/search?${new URLSearchParams({ q: `"${props.offer.title}" "${company.value}"` })}`);
+const searchUrl = computed(() => companySearchUrl(props.offer.title, company.value));
 
 // « Donner l'annonce » : le lien chez l'employeur, lu par le serveur (le lien n'est pas gardé).
 const giving = ref(false);

@@ -1,8 +1,14 @@
 import { flushPromises, mount } from "@vue/test-utils";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
 
+import { loadOfferHero } from "../lib/offers/offerHero";
 import OfferDetail from "./OfferDetail.vue";
+
+// La zone sombre du téléphone se charge à part ; la liste la précharge, les tests aussi.
+beforeAll(async () => {
+  await loadOfferHero();
+});
 
 // Chargés une fois d’avance : leur import() se résout alors dans le même tour que dans le navigateur.
 await Promise.all([import("./CompanyOffers.vue"), import("./OfferCompatSheet.vue"), import("./OfferActionSheet.vue")]);

@@ -1,9 +1,15 @@
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
 
 import OfferDetail from "./OfferDetail.vue";
 import { resetRequested } from "./OfferTextNotice.vue";
+import { loadOfferHero } from "../lib/offers/offerHero";
+
+// La zone sombre du téléphone se charge à part ; la liste la précharge, les tests aussi.
+beforeAll(async () => {
+  await loadOfferHero();
+});
 
 const POST = vi.fn();
 const PUT = vi.fn();

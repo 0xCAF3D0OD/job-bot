@@ -20,6 +20,7 @@ import type SpontaneousFormType from "../components/SpontaneousForm.vue";
 import type ManualOfferFormType from "../components/ManualOfferForm.vue";
 import FirstOffers from "../components/FirstOffers.vue";
 import { usePhone } from "../composables/usePhone";
+import { loadOfferHero } from "../lib/offers/offerHero";
 import type { CollectBar, CollectWatch } from "../composables/useCollectWatch";
 // Le panneau « Plus de filtres » de l'ordinateur, chargé au premier appui (poids, issue #797).
 const OfferFilterPanel = defineAsyncComponent(() => import("../components/OfferFilterPanel.vue"));
@@ -825,6 +826,8 @@ onMounted(() => {
   void loadChunkTitles();
   void loadAddForms();
   void loadSent();
+  // La zone sombre de la fiche du téléphone, chargée à part : prête avant la première fiche ouverte.
+  if (phone.value) void loadOfferHero();
 });
 useDataChanged(() => {
   void load();
