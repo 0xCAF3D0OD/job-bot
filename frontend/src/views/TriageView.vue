@@ -287,7 +287,10 @@ onMounted(() => {
               class="tri-behind tri-behind-near"
               aria-hidden="true"
             />
-            <Transition name="tri-fly">
+            <Transition
+              name="tri-fly"
+              type="transition"
+            >
               <section
                 :key="current.id"
                 :class="['tri-offer', { 'is-nudging': nudge && index === 0 }]"
@@ -619,7 +622,7 @@ onMounted(() => {
 .tri-phone .tri-toast { position: absolute; left: var(--space-5); right: var(--space-5); bottom: calc(100% + var(--space-4)); }
 
 /* La carte qui part sort du côté choisi, la suivante avance du paquet (300 ms). */
-.tri-fly-leave-active { position: absolute; inset: 0 0 auto; z-index: 3; transition: transform 0.3s var(--ease-standard); }
+.tri-fly-leave-active { position: absolute; inset: 0 0 auto; z-index: 3; transition: transform 0.3s var(--ease-standard); animation: none; }
 .tri-deck.fly-dismiss .tri-offer.tri-fly-leave-to { transform: translateX(calc(-1 * var(--tp-out))) rotate(calc(-1 * var(--tp-out-tilt))); }
 .tri-deck.fly-keep .tri-offer.tri-fly-leave-to { transform: translateX(var(--tp-out)) rotate(var(--tp-out-tilt)); }
 .tri-fly-enter-active { transition: transform 0.3s var(--ease-standard); }
