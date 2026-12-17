@@ -1,11 +1,13 @@
 # Pour Code · planches du 17.12.2026 (après-midi et soir)
 
-Quatre paquets à appliquer, dans cet ordre. Chaque paquet a son LISEZMOI planche par planche (écran, route, composants, ce qui change, « remplace … »).
+Six paquets à appliquer, dans cet ordre. Chaque paquet a son LISEZMOI planche par planche (écran, route, composants, ce qui change, « remplace … »).
 
 1. `jobA1_maquette_2026-12-17_p1_bloquants.zip` : 102 planches
 2. `jobA1_maquette_2026-12-17_p2_importants.zip` : 185 planches
 3. `jobA1_maquette_2026-12-17_ma-candidature-chargement.zip` : 2 nouvelles, 2 modifiées
 4. `jobA1_maquette_2026-12-17_sans-crochets.zip` : 14 modifiées (règle 19)
+5. `jobA1_maquette_2026-12-17_fiche-offre-telephone.zip` : fiche d’une offre au téléphone, nouveau style « zone sombre + feuille » (7 états × 2 thèmes, plus OffreDefilee pour le défilement ; poignée retirée, un seul défilement de page, barre du haut compacte une fois défilée)
+6. `jobA1_maquette_2026-12-17_trier-telephone.zip` : tri des offres du jour au téléphone, nouveau style (carte à glisser, vague de couleur, boutons gardés) ; l’ordinateur ne change pas
 
 Règles qui tiennent pour tout ce qui suit : CLAUDE.md §2 et §3 (une page, une branche, une PR ; captures planche | app en 390×844 et 1440×900, clair et sombre ; « J’ai comparé chaque écran à sa planche »). Aucune donnée tirée d’une planche n’entre dans le code, les tests ou les captures si ce n’est pas « Camille Exemple » ou une valeur fictive.
 
