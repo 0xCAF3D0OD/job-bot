@@ -135,11 +135,12 @@ def test_un_tiret_cadratin_visible_est_trouve_et_un_cache_non(page: Page) -> Non
 
 
 def test_police_manuscrite_contient_chaque_caractere_des_titres():
-    """Caveat Brush (11b) : chaque caractère des 5 fins de titre (« Recevoir. » de l'étape Alerte, 13.11 au soir), de « fait ! », de « te revoir. » (connexion,
+    """Caveat Brush (11b) : chaque caractère des 4 fins de titre du téléphone (« Recevoir. » de l'étape Alerte, 13.11 au soir ;
+    « En trier 3. » retiré avec le tri du téléphone, 17.12), de « fait ! », de « te revoir. » (connexion,
     2026-11-05), des fins du titre d’Aujourd’hui (sans point final, 14.12) et de « envoyée. » (maquette du 8 novembre) est dans la table cmap du sous-ensemble ; un caractère absent est bien signalé."""
     titles = hand_titles()
     assert titles == [
-        "plus vivre.", "Ton CV suffit.", "Juste les tiennes.", "Recevoir.", "En trier 3.", "fait !", "te revoir.",
+        "plus vivre.", "Ton CV suffit.", "Juste les tiennes.", "Recevoir.", "fait !", "te revoir.",
         "1 justificatif en retard,", "1 justificatif en retard", "pause", "Jour de repos", "à envoyer", "à jour",
         "puis 0123456789 candidatures", "envoyée.",
     ]

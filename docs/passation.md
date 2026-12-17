@@ -18,6 +18,8 @@ Fini le 16.12 : « Retirer les signes d'écriture IA » ([décision](decisions/a
 
 Fini le 16.12 : « Rendre les filtres conformes aux planches » (planches du 2.12), style seul, feuille du téléphone (Offres et Envoyées) et volet de l'ordinateur, #1210 fusionnée ; captures dans [captures/filtres-planches-1612](captures/filtres-planches-1612). Réponses de Kevin du 16.12 écrites dans [regles-ecrans.md](regles-ecrans.md) (Filtres).
 
+Fini le 17.12 : « Retirer « Tout est prêt » sur téléphone » : plus de tri ni de « Tout est prêt » dans les premiers pas du téléphone (règle dans [regles-ecrans.md](regles-ecrans.md) §10, [décision](decisions/archive/2026-12-17-1038-tout-est-pret-telephone.md)) ; captures dans [captures/tout-est-pret-telephone](captures/tout-est-pret-telephone).
+
 Fini le 17.12 : « Corriger l'en-tête en double de Ma candidature », l'en-tête de l'ordinateur s'affichait aussi sur téléphone pour tout compte hors démo (bandeau Démo placé entre les deux en-têtes, qui prenait leur v-else), #1218 ; captures dans [captures/en-tete-double-1712](captures/en-tete-double-1712). Piège : la démo a `demo: true`, une capture de compte réel demande de forcer `demo: false` sur /api/auth/me.
 
 Fils en attente d'une réponse de Kevin :

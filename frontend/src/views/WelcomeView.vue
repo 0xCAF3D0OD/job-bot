@@ -2,12 +2,10 @@
 import { computed, defineAsyncComponent, h, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
-import sparkles from "../assets/accessoires/accessoire-etincelles.webp";
 import { api, QUIET, type AlertsPage, type CriteriaIn, type Offer, type SettingsModel } from "../api/client";
 import type { components } from "../api/schema";
 import AppIcon from "../components/AppIcon.vue";
 import BrandMark from "../components/BrandMark.vue";
-import CompanyLogo from "../components/CompanyLogo.vue";
 import IconButton from "../components/IconButton.vue";
 import OnboardingDots from "../components/OnboardingDots.vue";
 import SceneIllustration, { type SceneName } from "../components/SceneIllustration.vue";
@@ -19,15 +17,12 @@ const LoadingSteps = defineAsyncComponent(() => import("../components/LoadingSte
 import TroupeScene from "../components/TroupeScene.vue";
 import OnboardingSteps from "../components/OnboardingSteps.vue";
 import ScoreTile from "../components/ScoreTile.vue";
-import ProfileCompletionForm, { languageLabel, type Level } from "../components/ProfileCompletionForm.vue";
+import ProfileCompletionForm, { type Level } from "../components/ProfileCompletionForm.vue";
 import { useAssistant } from "../composables/useAssistant";
 import { useAuth } from "../composables/useAuth";
 import { useJobA1Extension } from "../composables/useJobA1Extension";
 import { usePhone } from "../composables/usePhone";
-import { offerUndo } from "../composables/useUndo";
-import { companyPlace, rateText, remoteText, scoreWord } from "../lib/format/format";
-import { rateLabel } from "../lib/alerts/searchCriteria";
-import { whyLine } from "../whyLine";
+import { companyPlace } from "../lib/format/format";
 import { displayTitle } from "../offerTitle";
 
 // Une étape, un fichier chargé à part (allègement (b), issue #797) : seule l'étape affichée pèse sur l'ouverture des
@@ -92,10 +87,10 @@ onUnmounted(() => {
 // 4. L'alerte (corrections du 13.11 au soir, §1 ; décisions de Kevin du 14.11) : une alerte jobup pour la première
 //    recherche enregistrée, en trois étapes ; « J'ai créé l'alerte » la note créée, « Plus tard » passe. Rouverte
 //    depuis la carte Premiers pas d'Aujourd'hui (`?etape=alerte`), ses boutons y ramènent.
-// 5. Le tri : jusqu'à 3 offres déjà notées, à garder ou écarter ; sinon, directement « Tout est prêt. ».
-// Ce qui n'est plus demandé prend une valeur par défaut (O1), rappelée en une ligne à la fin, modifiable dans
-// Compte : taux peu importe, langues du CV (sinon le français), télétravail accepté, remise le 5, téléphone
-// désactivé.
+// 5. Ordinateur seulement : les 3 premières offres, à garder ou écarter (OnboardingOrdinateurEtape3). Le téléphone
+//    finit sur l'Accueil après l'alerte (Kevin, 2.12 et 17.12) ; le tri se fait depuis la ligne « Garder tes premières
+//    offres » des Premiers pas. Ce qui n'est plus demandé prend une valeur par défaut (O1), modifiable dans Compte
+//    (Mon profil pour le taux, les langues et le télétravail ; Réglages pour la remise ORP et les notifications).
 type Understanding = components["schemas"]["Understanding"];
 type Step = 0 | 1 | 2 | 3 | 4;
 const MAX_ROLES = 3;
@@ -112,7 +107,6 @@ const TITLES: { lead: string; struck: string; hand: string }[] = [
   { lead: "", struck: "Tout réécrire", hand: "Ton CV suffit." },
   { lead: "", struck: "Toutes les offres", hand: "Juste les tiennes." },
   { lead: "", struck: "Chercher", hand: "Recevoir." },
-  { lead: "Lire", struck: "312 offres", hand: "En trier 3." },
 ];
 
 // Ordinateur dès 1 024 px (MODIFICATIONS_9 §5, maquettes OnboardingOrdinateur… du 9 novembre ; 4 étapes depuis
@@ -279,14 +273,10 @@ async function loadAlerts(): Promise<void> {
   if (data) alerts.value = data;
 }
 
-// Étape 5, le tri.
+// Étape 4 de l'ordinateur, les premières offres (OnboardingOrdinateurEtape3). Le téléphone n'a plus de tri ni de
+// « Tout est prêt » (paquet alerte_pile_complet du 2.12 : 6 questions, l'alerte, puis l'Accueil ; Kevin, 17.12).
 const offers = ref<Offer[]>([]);
-const position = ref(0);
-const kept = ref(0);
-const dismissed = ref(0);
 const deciding = ref(false);
-const sorting = computed(() => step.value === 4 && position.value < offers.value.length);
-const current = computed(() => offers.value[position.value] ?? null);
 
 function focusTitle(el: Element): void {
   const title = el.querySelector<HTMLElement>("h1");
@@ -590,45 +580,15 @@ async function afterAlert(): Promise<void> {
     await router.replace(backTo);
     return;
   }
+  // Le téléphone n'a plus d'étape après l'alerte : l'Accueil, comme après « J'ai validé l'alerte ».
+  if (!desk.value) {
+    await finish("/aujourdhui");
+    return;
+  }
   step.value = 4;
   void remember({ step: 5 });
   const { data } = await api.GET("/api/offers", { params: { query: { view: "to_review", sort: "score", limit: 3 } } });
   offers.value = (data?.items ?? []).filter((o) => o.score !== null && o.score !== undefined).slice(0, 3);
-}
-
-// « Garder » et « Écarter » : comme dans Candidatures. « Écarter » laisse « Annuler » 6 s dans le bandeau commun à trait
-// (§23 du 15.11) : l'offre reprend son statut d'avant et le tri revient sur elle.
-type Restorable = "to_review" | "later";
-
-async function decide(choice: "keep" | "dismiss"): Promise<void> {
-  const offer = current.value;
-  if (!offer || deciding.value) return;
-  deciding.value = true;
-  try {
-    const { response } = await api.PATCH("/api/offers/{offer_id}/status", {
-      params: { path: { offer_id: offer.id } },
-      body: { status: choice === "keep" ? "preparing" : "ignored" },
-    });
-    if (!response.ok) return;
-    if (choice === "keep") kept.value += 1;
-    else dismissed.value += 1;
-    position.value += 1;
-    if (choice === "dismiss") {
-      const status: Restorable = offer.status === "later" ? "later" : "to_review";
-      void offerUndo({
-        message: "Offre écartée.",
-        commit: () => true,
-        restore: async () => {
-          const { response } = await api.PATCH("/api/offers/{offer_id}/status", { params: { path: { offer_id: offer.id } }, body: { status } });
-          if (!response.ok) return;
-          position.value = Math.max(0, position.value - 1);
-          dismissed.value = Math.max(0, dismissed.value - 1);
-        },
-      });
-    }
-  } finally {
-    deciding.value = false;
-  }
 }
 
 // Sur ordinateur, les 3 offres côte à côte (OnboardingOrdinateurEtape3) : « Écarter » ou « Garder » sur chaque carte,
@@ -665,44 +625,6 @@ onBeforeUnmount(() => {
   clearInterval(retryTimer);
 });
 
-const tags = computed(() => {
-  const o = current.value;
-  if (!o) return [];
-  return [rateText(o.rate_min, o.rate_max).replace("–", " à "), o.employment_type ?? "", remoteText(o) ?? ""].filter(Boolean).slice(0, 3);
-});
-
-const sortSummary = computed(() => {
-  const parts = [
-    kept.value ? `${kept.value} ${kept.value === 1 ? "offre gardée" : "offres gardées"}` : "",
-    dismissed.value ? `${dismissed.value} ${dismissed.value === 1 ? "écartée" : "écartées"}` : "",
-  ].filter(Boolean);
-  if (!offers.value.length) return "Tes premières offres arrivent après la prochaine collecte.";
-  return parts.length ? `${parts.join(", ")}.` : "";
-});
-const LEVEL_RANK = ["native", "fluent", "intermediate", "notions"];
-const LEVEL_NOTE: Record<string, string> = { intermediate: " (B1-B2)", notions: " (notions)" };
-// Toutes les langues renseignées, « (notions) » après celles au niveau Notions (audit du 1.12.2026, bug 17 : l'allemand
-// en Notions manquait).
-const spokenLanguages = computed(() =>
-  Object.entries(levelsForm.value?.levels ?? languageLevels.value ?? criteria.value?.language_levels ?? {})
-    .filter(([, level]) => level !== "unknown")
-    // La langue maternelle d'abord, puis Courant, puis Notions (sort garde l'ordre enregistré à niveau égal).
-    .sort(([, a], [, b]) => LEVEL_RANK.indexOf(a) - LEVEL_RANK.indexOf(b))
-    .map(([name, level]) => `${languageLabel(name).toLowerCase()}${LEVEL_NOTE[level] ?? ""}`)
-    .join(", "),
-);
-// Ce qui a été réglé et les valeurs par défaut (O1), en une ligne. Le taux est celui choisi à la question 3 (audit du
-// 1.12.2026, bug 17 : « peu importe » était écrit en dur depuis que le taux est demandé).
-const defaults = computed(() =>
-  [
-    `Taux : ${rate.value === null ? "peu importe" : rateLabel(rate.value)}`,
-    `Langues : ${spokenLanguages.value || "à renseigner dans Profil"}`,
-    "Télétravail : accepté depuis la Suisse",
-    ...(orp.value ? [`Remise ORP : le ${DUE_DAY}`] : []),
-    "Téléphone : désactivé",
-  ].join(" · "),
-);
-
 async function later(): Promise<void> {
   await remember({ postponed: true });
   if (me.value) me.value = { ...me.value, welcome: "postponed" };
@@ -724,6 +646,11 @@ async function finish(to: string): Promise<void> {
   if (me.value) me.value = { ...me.value, welcome: "done" };
   await router.replace(to);
 }
+// Les premières offres de l'ordinateur et la fenêtre rétrécie sous 1 024 px : le téléphone n'a pas cette étape, on
+// termine sur l'Accueil plutôt que d'afficher un écran vide.
+watch(desk, (wide) => {
+  if (!wide && step.value === 4) void finish("/aujourdhui");
+});
 </script>
 
 <template>
@@ -1181,8 +1108,9 @@ async function finish(to: string): Promise<void> {
   >
     <BrandMark :size="64" />
   </LoadingSteps>
+  <!-- Téléphone : quatre étapes ; l'étape 4 de l'ordinateur n'y existe pas (la fenêtre rétrécie finit sur l'Accueil). -->
   <section
-    v-else-if="loaded"
+    v-else-if="loaded && step < 4"
     :class="['welcome', { 'welcome-blue': blue }]"
     data-test="welcome"
   >
@@ -1197,7 +1125,7 @@ async function finish(to: string): Promise<void> {
         />
         <span class="welcome-brand"><BrandMark :size="30" />jobA1</span>
         <button
-          v-if="!(step === 4 && !sorting)"
+          v-if="step < 4"
           type="button"
           class="link welcome-later"
           data-test="welcome-later"
@@ -1418,114 +1346,6 @@ async function finish(to: string): Promise<void> {
             @validated="alertDone"
             @later="afterAlert"
           />
-          <template v-else-if="step === 3" />
-          <template v-else>
-            <template v-if="sorting && current">
-              <p class="welcome-lead">
-                Garde ou écarte. Celles que tu gardes t’attendent dans Candidatures.
-              </p>
-              <Transition
-                name="motion-step"
-                mode="out-in"
-              >
-                <article
-                  :key="current.id"
-                  class="welcome-offer"
-                  data-test="welcome-offer"
-                >
-                  <div class="welcome-offer-head">
-                    <CompanyLogo :offer="current" />
-                    <!-- Le carré de la note (décision de Kevin du 01.12.2026) et le mot dessous, comme l'ancien anneau. -->
-                    <span class="welcome-offer-score">
-                      <ScoreTile :score="current.score ?? null" />
-                      <span
-                        v-if="current.score != null"
-                        :class="['welcome-offer-word', `tone-${scoreWord(current.score).tone}`]"
-                        aria-hidden="true"
-                      >{{ scoreWord(current.score).word }}</span>
-                    </span>
-                  </div>
-                  <p class="welcome-offer-title">
-                    <strong>{{ current.title }}</strong>
-                    <span>{{ companyPlace(current.company || "Entreprise non indiquée", current.location) }}</span>
-                  </p>
-                  <ul
-                    v-if="tags.length"
-                    class="pick-tags"
-                  >
-                    <li
-                      v-for="tag in tags"
-                      :key="tag"
-                    >
-                      {{ tag }}
-                    </li>
-                  </ul>
-                  <p
-                    v-if="current.why"
-                    class="welcome-offer-why"
-                  >
-                    <strong>D’après ton CV :</strong> {{ whyLine(current.why) }}
-                  </p>
-                </article>
-              </Transition>
-              <p
-                class="welcome-count"
-                aria-live="polite"
-              >
-                Offre {{ position + 1 }} sur {{ offers.length }}
-              </p>
-            </template>
-            <div
-              v-else
-              class="welcome-ready motion-cascade"
-              role="status"
-              data-test="welcome-ready"
-            >
-              <!-- Le « 1 » seul (§15, 150 px) à la place de la coche (maquette OnboardingC, fin du tri). -->
-              <div
-                class="welcome-ready-scene"
-                aria-hidden="true"
-                data-test="welcome-ready-scene"
-              >
-                <span class="welcome-ready-sun" />
-                <img
-                  class="welcome-ready-sparkles"
-                  :src="sparkles"
-                  alt=""
-                  width="52"
-                  height="52"
-                  decoding="async"
-                >
-                <TroupeScene
-                  scene="un"
-                  :height="150"
-                  full
-                  class="welcome-ready-person"
-                />
-              </div>
-              <strong>Tout est prêt.</strong>
-              <p
-                v-if="sortSummary"
-                data-test="welcome-sorted"
-              >
-                {{ sortSummary }}
-              </p>
-              <p
-                class="welcome-defaults"
-                data-test="welcome-defaults"
-              >
-                {{ defaults }}
-              </p>
-              <button
-                type="button"
-                class="link"
-                data-test="welcome-account"
-                @click="finish('/compte')"
-              >
-                Modifier dans Compte
-              </button>
-            </div>
-          </template>
         </div>
       </Transition>
 
@@ -1534,7 +1354,7 @@ async function finish(to: string): Promise<void> {
         mode="out-in"
       >
         <footer
-          v-if="step !== 3"
+          v-if="step < 3"
           :key="step"
           class="welcome-actions"
         >
@@ -1569,38 +1389,6 @@ async function finish(to: string): Promise<void> {
               class="welcome-guillemet"
               aria-hidden="true"
             >»</span>
-          </button>
-          <div
-            v-else-if="sorting"
-            class="welcome-sort"
-          >
-            <button
-              type="button"
-              class="secondary"
-              :aria-disabled="deciding ? 'true' : undefined"
-              data-test="welcome-dismiss"
-              @click="decide('dismiss')"
-            >
-              <AppIcon name="x-circle" />Écarter
-            </button>
-            <button
-              type="button"
-              class="primary"
-              :aria-disabled="deciding ? 'true' : undefined"
-              data-test="welcome-keep"
-              @click="decide('keep')"
-            >
-              <AppIcon name="done" />Garder
-            </button>
-          </div>
-          <button
-            v-else
-            type="button"
-            class="primary welcome-cta"
-            data-test="welcome-finish"
-            @click="finish('/aujourdhui')"
-          >
-            Voir mes offres<AppIcon name="arrow-right" />
           </button>
         </footer>
       </Transition>
@@ -1680,26 +1468,6 @@ async function finish(to: string): Promise<void> {
    pose les langues à part depuis le §60 (WelcomeQuestions). */
 .wdk .welcome-langs { margin-top: var(--wdk-28); }
 .welcome-langs + .wdk-foot { margin-top: var(--space-2); }
-.welcome-offer { display: grid; gap: var(--space-3); padding: var(--space-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: 0 10px 30px rgba(27, 31, 42, 0.10); }
-.welcome-offer-head { display: flex; align-items: flex-start; justify-content: space-between; }
-.welcome-offer-score { display: inline-grid; justify-items: center; gap: var(--space-1); font-size: var(--font-caption); font-weight: var(--weight-bold); color: var(--ok-text); }
-.welcome-offer-word.tone-dig { color: var(--score-dig); }
-.welcome-offer-word.tone-far { color: var(--text-secondary); }
-.welcome-offer-title { display: grid; gap: var(--space-1); margin: 0; }
-.welcome-offer-title strong { font-size: var(--title-sub); line-height: var(--leading-tight); font-weight: var(--weight-bold); }
-.welcome-offer-title span { color: var(--text-secondary); }
-.welcome-offer-why { margin: 0; padding-top: var(--space-3); border-top: 1px solid var(--line-soft); font-size: var(--font-small); line-height: var(--leading-normal); }
-.welcome-count { margin: 0; text-align: center; font-size: var(--font-small); font-weight: var(--weight-semibold); color: var(--text-secondary); }
-/* Maquette 1796122751 (1.12) : plus de carte autour de « Tout est prêt » (pas de carte autour d’un état, comme FinDuTri). */
-.welcome-ready { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-2) 0; text-align: center; }
-/* « Tout est prêt. » (maquette OnboardingC) : le rond pêche de 170 px, les étincelles, le « 1 » de 150 px (§15). */
-.welcome-ready-scene { position: relative; width: 100%; height: 190px; }
-.welcome-ready-sun { position: absolute; left: 50%; top: 6px; width: 170px; height: 170px; border-radius: 50%; background: var(--peach-soft); transform: translateX(-50%); }
-.welcome-ready-sparkles { position: absolute; left: 28px; top: 14px; width: auto; height: 52px; }
-.welcome-ready-person { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
-.welcome-ready > strong { font-size: var(--font-figure); font-weight: var(--weight-bold); }
-.welcome-ready p { margin: 0; color: var(--text-secondary); }
-.welcome-ready .link { display: inline-flex; align-items: center; min-height: var(--target-min); font-size: var(--font-body); }
 /* La barre du bas des premiers pas (Kevin, 30.11.2026, point 4) : le bouton noir pleine largeur de 56 px reste, une
    seule action par étape, bord à bord, plus la zone de sécurité ; noir à toutes les étapes. Sans trait en haut : les planches du
    paquet jobA1_maquette_2026-12-01_onboarding n'en ont pas (Kevin, 1.12). Marges de la planche (Kevin, 1.12, maquette
@@ -1724,8 +1492,6 @@ async function finish(to: string): Promise<void> {
 .welcome-pile-title:focus { outline: none; }
 .welcome-pile-hand { font-family: "Caveat Brush", cursive; font-weight: var(--weight-regular); font-size: var(--pile-hand-34); line-height: var(--pile-title-32); color: var(--primary-graphic); }
 .welcome-pile { flex: 1; margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-6)); }
-.welcome-sort { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
-.welcome-sort button { justify-content: center; min-height: 58px; border-radius: var(--radius-pill); font-size: var(--font-body); font-weight: var(--weight-bold); }
 @media (prefers-reduced-motion: reduce) {
   .welcome-struck path, .welcome-hand { animation: none; }
 }

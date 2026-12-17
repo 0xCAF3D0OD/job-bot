@@ -131,7 +131,7 @@ async function toOffers(wrapper: Awaited<ReturnType<typeof mountWelcome>>["wrapp
 }
 
 // « Plus tard » de l'alerte : un bouton du pied sur ordinateur. Le téléphone n'en a plus (pile du 2.12, « Passer » seul en
-// haut) ; le tri et « Tout est prêt » y sont gardés en attendant la réponse de Kevin, on les atteint par l'événement.
+// haut) ; l'événement y mène à l'Accueil (plus de tri ni de « Tout est prêt », Kevin, 17.12).
 async function later(wrapper: Awaited<ReturnType<typeof mountWelcome>>["wrapper"]): Promise<void> {
   const button = wrapper.find("[data-test=welcome-alert-later]");
   if (button.exists()) await button.trigger("click");
@@ -276,9 +276,6 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     expect(calls("/api/criteria").at(-1)).toMatchObject({
       language_levels: { francais: "native", allemand: "notions", italien: "unknown", anglais: "intermediate", portugais: "native" },
     });
-    expect(wrapper.find("[data-test=welcome-defaults]").text()).toContain(
-      "Langues : français, portugais, anglais (B1-B2), allemand (notions)",
-    );
   });
 
   it("téléphone : pendant la lecture du CV, l’écran plein de ChargementCV (§53), puis retour à l’étape", async () => {
@@ -387,7 +384,6 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     expect(question(wrapper)).toBe("Étape 1 sur 7");
     await toOffers(wrapper);
     expect(calls("/api/criteria").at(-1)).toMatchObject({ language_levels: { francais: "native", allemand: "notions" } });
-    expect(wrapper.find("[data-test=welcome-defaults]").text()).toContain("Langues : français");
   });
 
   it("un poste tapé sans le « + » part aussi avec « Continuer »", async () => {
@@ -523,7 +519,7 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     expect(wrapper.find("[data-test=cv-upload]").exists()).toBe(true);
   });
 
-  it("sans ORP : pas d’objectif, pas de remise dans la ligne des valeurs par défaut", async () => {
+  it("sans ORP : pas d’objectif, pas d’objectif enregistré", async () => {
     const { wrapper } = await mountWelcome({ status: "pending", step: 3, goal: null, trade: null });
     for (let i = 0; i < 3; i++) await click(wrapper, "welcome-continue");
     await click(wrapper, "orp-no");
@@ -532,13 +528,10 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     expect(wrapper.find("[data-test=target]").exists()).toBe(false);
     await toOffers(wrapper);
     expect(calls("/api/settings").at(-1)).toMatchObject({ orp_monthly_target: null });
-    expect(calls("/api/welcome").at(-2)).toMatchObject({ step: 4, goal: "job" });
-    expect(calls("/api/welcome").at(-1)).toEqual({ step: 5 });
-    const line = wrapper.find("[data-test=welcome-defaults]").text();
-    expect(line.replace(/\s/gu, " ")).toBe("Taux : Dès 80 % · Langues : à renseigner dans Profil · Télétravail : accepté depuis la Suisse · Téléphone : désactivé");
+    expect(calls("/api/welcome").some((c) => c.step === 4 && c.goal === "job")).toBe(true);
   });
 
-  it("le résumé reprend le taux choisi et toutes les langues renseignées (audit du 1.12, bug 17)", async () => {
+  it("le taux choisi et toutes les langues renseignées partent avec les critères (audit du 1.12, bug 17)", async () => {
     const { wrapper } = await mountWelcome({ status: "pending", step: 3, goal: null, trade: null, roles: ["Infirmière"] });
     await click(wrapper, "welcome-continue");
     await click(wrapper, "welcome-continue");
@@ -550,81 +543,17 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     await wrapper.get("[data-test=level-francais]").setValue("native");
     await wrapper.get("[data-test=level-allemand]").setValue("notions");
     await toOffers(wrapper);
-    expect(calls("/api/criteria").at(-1)).toMatchObject({ min_rate: 60 });
-    const line = wrapper.find("[data-test=welcome-defaults]").text();
-    expect(line).toMatch(/^Taux : Dès\s60\s%/u);
-    expect(line).toContain("Langues : français, allemand (notions)");
+    expect(calls("/api/criteria").at(-1)).toMatchObject({ min_rate: 60, language_levels: { francais: "native", allemand: "notions" } });
   });
 
-  it("le tri : les offres déjà notées, une à la fois ; Garder et Écarter comme dans Candidatures", async () => {
-    const offers = [OFFER, { ...OFFER, id: 8, title: "SRE", score: 55 }];
-    const { wrapper, router } = await mountWelcome({ status: "pending", step: 3, goal: null, trade: null }, { offers });
+  it("téléphone : plus de tri ni de « Tout est prêt » après l’alerte ; l’accueil se termine sur l’Accueil (Kevin, 17.12)", async () => {
+    const { wrapper, router } = await mountWelcome({ status: "pending", step: 3, goal: null, trade: null }, { offers: [OFFER] });
     await toOffers(wrapper);
-    expect(wrapper.text()).toContain("Garde ou écarte. Celles que tu gardes t’attendent dans Candidatures.");
-    expect(wrapper.text()).not.toContain("apprend");
-    expect(wrapper.find("[data-test=welcome-offer]").text()).toContain("D’après ton CV : Kubernetes et Terraform demandés.");
-    // Le carré de la note (décision du 01.12) et le mot dessous (D3, D5).
-    expect(wrapper.find("[data-test=welcome-offer] .score-tile").exists()).toBe(true);
-    expect(wrapper.find(".welcome-offer-word").exists()).toBe(true);
-    expect(wrapper.text()).toContain("Offre 1 sur 2");
-
-    await click(wrapper, "welcome-keep");
-    expect(PATCH).toHaveBeenLastCalledWith("/api/offers/{offer_id}/status", { params: { path: { offer_id: 7 } }, body: { status: "preparing" } });
-    await click(wrapper, "welcome-dismiss");
-    expect(PATCH).toHaveBeenLastCalledWith("/api/offers/{offer_id}/status", { params: { path: { offer_id: 8 } }, body: { status: "ignored" } });
-
-    expect(wrapper.find("[data-test=welcome-sorted]").text()).toBe("1 offre gardée, 1 écartée.");
-    expect(wrapper.find("[data-test=welcome-later]").exists()).toBe(false);
-    await click(wrapper, "welcome-finish");
+    expect(PUT.mock.calls.some((c) => String(c[0]).startsWith("/api/alert-searches"))).toBe(false);
+    expect(wrapper.find("[data-test=welcome-offer]").exists()).toBe(false);
+    expect(wrapper.text()).not.toContain("Tout est prêt");
     expect(calls("/api/welcome").at(-1)).toEqual({ done: true, postponed: false });
     expect(router.currentRoute.value.path).toBe("/aujourdhui");
-  });
-
-  it("« Écarter » laisse « Annuler » 6 s : l’offre reprend son statut et le tri revient sur elle", async () => {
-    const offers = [{ ...OFFER, status: "to_review" }, { ...OFFER, id: 8, title: "SRE", score: 55, status: "later" }];
-    const { wrapper } = await mountWelcome({ status: "pending", step: 3, goal: null, trade: null }, { offers });
-    await toOffers(wrapper);
-    await click(wrapper, "welcome-dismiss");
-    // Le bandeau commun à trait (§23 du 15.11) : le statut est parti, « Annuler » remet celui d'avant.
-    const { pending, undo } = useUndo();
-    expect(pending.value?.message).toBe("Offre écartée.");
-    expect(wrapper.text()).toContain("Offre 2 sur 2");
-
-    await undo();
-    await flushPromises();
-    expect(PATCH).toHaveBeenLastCalledWith("/api/offers/{offer_id}/status", { params: { path: { offer_id: 7 } }, body: { status: "to_review" } });
-    expect(pending.value).toBeNull();
-    expect(wrapper.text()).toContain("Offre 1 sur 2");
-
-    // Garder ne propose pas d'annuler ; écarter la dernière offre garde « Annuler » sur « Tout est prêt ».
-    await click(wrapper, "welcome-keep");
-    expect(pending.value).toBeNull();
-    vi.useFakeTimers();
-    try {
-      await click(wrapper, "welcome-dismiss");
-      expect(wrapper.find("[data-test=welcome-sorted]").text()).toBe("1 offre gardée, 1 écartée.");
-      await undo();
-      await flushPromises();
-      expect(PATCH).toHaveBeenLastCalledWith("/api/offers/{offer_id}/status", { params: { path: { offer_id: 8 } }, body: { status: "later" } });
-      expect(wrapper.text()).toContain("Offre 2 sur 2");
-      await click(wrapper, "welcome-dismiss");
-      vi.advanceTimersByTime(6000);
-      await flushPromises();
-      expect(pending.value).toBeNull();
-      expect(wrapper.find("[data-test=welcome-sorted]").text()).toBe("1 offre gardée, 1 écartée.");
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it("sans offre notée : directement « Tout est prêt. », et « Modifier dans Compte » termine l’accueil", async () => {
-    const { wrapper, router } = await mountWelcome({ status: "pending", step: 3, goal: null, trade: null });
-    await toOffers(wrapper);
-    expect(wrapper.find("[data-test=welcome-offer]").exists()).toBe(false);
-    expect(wrapper.find("[data-test=welcome-sorted]").text()).toBe("Tes premières offres arrivent après la prochaine collecte.");
-    await click(wrapper, "welcome-account");
-    expect(calls("/api/welcome").at(-1)).toEqual({ done: true, postponed: false });
-    expect(router.currentRoute.value.path).toBe("/compte");
   });
 
   it("l’alerte en pile (étape 7 sur 7) : la première recherche, l’adresse, le code ; « J’ai validé l’alerte » note jobup et mène à l’Accueil", async () => {
@@ -669,15 +598,6 @@ describe("les premiers pas (OnboardingC, 11b)", () => {
     const { wrapper } = await mountWelcome({ status: "postponed", step: 4, goal: "job", trade: null, alert_step: 3 });
     expect(wrapper.get("[data-test=welcome-alert-count]").text()).toBe("3 sur 3");
     expect(wrapper.findAll("[data-test^=welcome-alert-band]")).toHaveLength(2);
-  });
-
-  it("l’alerte : « Plus tard » ne note rien et mène aux premières offres ; le retour du tri y revient", async () => {
-    const { wrapper } = await mountWelcome({ status: "pending", step: 3, goal: null, trade: null }, { offers: [OFFER] });
-    await toOffers(wrapper);
-    expect(PUT.mock.calls.some((c) => String(c[0]).startsWith("/api/alert-searches"))).toBe(false);
-    expect(wrapper.find("[data-test=welcome-offer]").exists()).toBe(true);
-    await click(wrapper, "welcome-back");
-    expect(wrapper.find("[data-test=welcome-alert]").exists()).toBe(true);
   });
 
   it("l’alerte rouverte depuis Aujourd’hui : la flèche et « J’ai validé l’alerte » y ramènent", async () => {
