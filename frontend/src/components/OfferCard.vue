@@ -12,6 +12,7 @@ import { usePlan } from "../composables/usePlan";
 import { useProfileEmpty } from "../composables/useProfileEmpty";
 import { usePhone } from "../composables/usePhone";
 import { displayTitle } from "../offerTitle";
+import { offerNotice, type OfferNotice } from "../lib/offers/offerNotice";
 
 // Une offre dans À traiter (maquettes CandidaturesOrdinateur et Candidatures, 7.11.2026) : la carte de liste
 // commune, avec l'anneau et son mot à droite. Ce qui demande attention (écartée, à vérifier, retirée) et la note
@@ -94,27 +95,24 @@ const chips = computed<Chip[]>(() => {
   return out;
 });
 
-// Cartes fines du téléphone (Kevin, 14.12, 13 h 14, point 5) : 72 px, pas de 3e ligne. Un seul avertissement, le plus
-// grave, prend la place du lieu : Arnaque possible, Retirée, Déjà postulé, Écartée, À vérifier, Hors de tes filtres ;
-// puis, hors de sa liste, la raison d'un filtre, « Profil à compléter » et « Spontanée ». « Arnaque possible » et
-// « Retirée » en --warning avec l'icône, les autres neutres. Taux, contrat, télétravail et date restent dans la fiche.
-const notice = computed<{ text: string; warn?: boolean } | null>(() => {
+// Cartes fines du téléphone (Kevin, 14.12 et 17.12) : 72 px, pas de 3e ligne ; une seule information à la place du
+// lieu, dans l'ordre de offerNotice. Taux, contrat, télétravail et date restent dans « L'offre en bref » de la fiche.
+const notice = computed<OfferNotice | null>(() => {
   if (!phone.value) return null;
   const o = props.offer;
   const doubts = agency.value ? o.doubts?.filter((d) => d.kind !== "hidden_employer") : o.doubts;
-  const expired = !!o.expired_at && o.status !== "applied";
-  const order: ({ text: string; warn?: boolean } | false)[] = [
-    !!doubts?.some((d) => d.kind === "scam") && { text: "Arnaque possible", warn: true },
-    expired && { text: props.checked === null ? "Retirée" : "Offre expirée", warn: true },
-    !!o.applied_before && { text: "Déjà postulé" },
-    (setAside.value || o.status === "ignored") && { text: "Écartée" },
-    !!doubts?.length && { text: "À vérifier" },
-    props.outside && { text: "Hors de tes filtres" },
-    !!o.filter_reasons?.length && { text: o.filter_reasons[0]! },
-    profileEmpty.value && unscored.value && !setAside.value && !noScore.value && { text: "Profil à compléter" },
-    !!o.spontaneous && { text: "Spontanée" },
-  ];
-  return order.find((n) => n) || null;
+  return offerNotice({
+    scam: !!doubts?.some((d) => d.kind === "scam"),
+    expired: !!o.expired_at && o.status !== "applied",
+    selecting: props.checked !== null,
+    appliedBefore: !!o.applied_before,
+    setAside: setAside.value || o.status === "ignored",
+    doubt: !!doubts?.length,
+    outside: props.outside,
+    filterReason: o.filter_reasons?.[0] ?? null,
+    profileToComplete: profileEmpty.value && unscored.value && !setAside.value && !noScore.value,
+    spontaneous: !!o.spontaneous,
+  });
 });
 // Avec un avertissement : l'entreprise seule (« Agence » devant, comme ListCard), le lieu dit au lecteur d'écran.
 const who = computed(() => {
