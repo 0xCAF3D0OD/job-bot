@@ -3,7 +3,7 @@
 // du serveur quand l'IA n'est pas branchée (backend/src/jobbot/followups/service.py, SUBJECTS et TEMPLATES["fr"]).
 // Signé du nom de la personne fictive de la démo (backend/src/jobbot/demo/data.py), jamais d'un texte entre crochets
 // (Kevin, 17.12 ; docs/regles-lettre.md, règle 19).
-export const DEMO_NAME = "Camille Exemple";
+const DEMO_NAME = "Camille Exemple";
 type FollowUpExample = { subject: string; text: string };
 
 export function followUpExample(application: { job_title: string; sent_at: string }): FollowUpExample {
