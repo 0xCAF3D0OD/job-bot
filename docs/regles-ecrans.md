@@ -33,6 +33,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Date et heure : déclencheurs en pilule, sélecteur qui remplace le formulaire (plein écran sur téléphone), icône calendrier (CalendarDate) qui contient la date (8.11, 15.11).
 - Choix exclusifs (Permis, Disponibilité, Préavis, Rôle, Comment…) : `role="radiogroup"` et `role="radio"` avec `aria-checked`, jamais `aria-pressed` (17.11, 18.11).
 - Mode sombre : ce qui est devant est plus clair ; voile derrière les panneaux et feuilles en panneau : noir à 60 % en sombre (8.11, 16.11).
+- Feuille du bas (BottomSheet), téléphone et tablette (≤ 820 px) : collée aux bords gauche, droit et bas, coins de 28 px en haut seulement, zone de sécurité du bas sous les actions ; remplace l'îlot du 17.11 (14.12).
 - Panneaux latéraux non modaux sur ordinateur (cloche, compte, Assistant) : 420 px (Assistant 480 px) ; un clic à l'extérieur ferme (8.11).
 - Note d'une offre : échelle unique 50 / 75 / 85 ; vert (#17734A) dès 75 « Proche », 85 et plus « Très proche », orange de 50 à 74 « À creuser », gris sous 50 « Loin » ; le chiffre est dans la tuile de note (ScoreTile, « score sobre ») et reste la seule couleur forte de la carte (5.11, 17.11, 1.12).
 - Initiales d'entreprise : une seule tuile beige, téléphone et ordinateur, jamais une autre couleur (`--logo-tile-bg`, `--logo-tile-fg` : #F1EEE7, lettres #3D4250 ; sombre #2C2722, #D9D2C7 ; contraste ≥ 4,5:1) ; 44 px, coins 12 (téléphone) ou 10 (ordinateur), lettres 15 px 700 ; dans le tri du jour sur téléphone lettres #1B1F2A (sombre #F3EEE6) 17 px 800 ; un vrai logo prend la place de la tuile, sans cadre ni fond (4.12).
@@ -128,7 +129,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - « À noter » : rendez-vous ORP passés sans note et entretiens passés sans point fait ; la pastille de l'onglet compte les rendez-vous à noter, partout, rien à 0 (19.11, 8.12).
 - Carte épinglée : même icône calendrier que les cartes de la liste (15.11).
 - Faire le point : page entière sur téléphone (`/entretien/<candidature>/faire-le-point`), panneau droit de Rendez-vous sur ordinateur ; « Voir le retour » ouvre le même panneau (18.11, 19.11).
-- Ajouter un entretien : panneau droit sur ordinateur, feuille îlot sur téléphone ; deux entretiens restent séparés (19.11).
+- Ajouter un entretien : panneau droit sur ordinateur, feuille du bas sur téléphone ; deux entretiens restent séparés (19.11).
 - « J'ai contacté quelqu'un » : Rôle et Comment en pastilles (18.11).
 - Rendez-vous, téléphone : titres de rubrique alignés sur le bord des cartes ; dans la carte du dernier rendez-vous ORP, « Objectif », « Mesure », « Prochain » et « Modifier » partent de la colonne du titre, et la marge sous « Modifier » est celle de la carte ; « Ajouter » de « Aucun rendez-vous à venir » à contour ; plus de phrase sur les entretiens d'embauche sous cette carte (14.12).
 

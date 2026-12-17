@@ -1,0 +1,1 @@
+Formations : la demande de prise en charge à l’ORP n’a plus de texte entre crochets ; salutation selon la civilité du conseiller, coût et durée en champs facultatifs, signature demandée si le profil n’a pas de nom.

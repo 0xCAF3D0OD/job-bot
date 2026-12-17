@@ -78,12 +78,7 @@ const emit = defineEmits<{ close: []; discard: [offer: Offer]; sent: [offer: Off
 /* ActionsOffre : en-tête logo 40 px (rayon 11) et titre 18/24 ; lignes de 56 px, 16/600, icône 22 bleue à 12 px du texte,
    trait --line de 1 px au-dessus de chacune, « Écarter » compris (14.12 : plus de bande de 8 px ni de rouge). */
 .offer-actions-sheet { --act-row: 56px; }
-/* Collée aux bords gauche, droit et bas, coins arrondis en haut seulement (BottomSheet des consignes, Kevin le 14.12) ;
-   la zone de sécurité du bas reste sous les actions. */
-@media (max-width: 820px) {
-  .offer-actions-sheet.sheet { inset: auto 0 0; border-bottom: 0; border-radius: var(--sheet-radius) var(--sheet-radius) 0 0; }
-  .offer-actions-sheet :deep(.sheet-inner) { padding-bottom: calc(var(--sheet-pad) + env(safe-area-inset-bottom)); }
-}
+/* Collée aux bords comme toutes les feuilles du bas (BottomSheet, style.css, Kevin le 14.12). */
 .offer-actions-sheet :deep(.sheet-head) { gap: var(--space-3); }
 .offer-actions-sheet :deep(.logo) { flex: none; width: var(--btn-compact); height: var(--btn-compact); }
 .offer-actions-sheet :deep(.sheet-title) { font-size: var(--font-title); line-height: var(--space-6); }

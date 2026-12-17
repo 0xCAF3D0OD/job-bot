@@ -18356,6 +18356,17 @@
               }
             ],
             "title": "Sender"
+          },
+          "advisor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Advisor"
           }
         },
         "type": "object",
@@ -18366,7 +18377,7 @@
           "sender"
         ],
         "title": "FundingRequest",
-        "description": "De quoi écrire la demande : l'argument tiré de tes offres et ton nom."
+        "description": "De quoi écrire la demande : l'argument tiré de tes offres, ton nom et ton conseiller ORP\n(texte libre du profil ORP ; l'écran n'en tire la civilité que si elle est écrite)."
       },
       "FunnelOut": {
         "properties": {
