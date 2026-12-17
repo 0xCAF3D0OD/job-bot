@@ -795,6 +795,9 @@ describe("premiers pas sur ordinateur (MODIFICATIONS_9 §5, OnboardingOrdinateur
     const { wrapper } = await mountWelcome({ status: "pending", step: 3, goal: null, trade: null }, { offers: [OFFER] });
     // Rien d'activé d'avance (Kevin, 1.12) : l'interrupteur ORP est éteint, l'objectif apparaît quand on l'allume.
     expect((wrapper.get("[data-test=orp-switch]").element as HTMLInputElement).checked).toBe(false);
+    // Nom de l’interrupteur = le titre seul, pas la phrase dessous (planches du 17.12, B.4.1).
+    const orpSwitch = wrapper.get("[data-test=orp-switch]");
+    expect(wrapper.get(`#${orpSwitch.attributes("aria-labelledby")}`).text()).toBe("Je suis inscrit à l’ORP");
     expect(wrapper.find("[data-test=target]").exists()).toBe(false);
     await wrapper.get("[data-test=orp-switch]").setValue(true);
     expect(wrapper.get("[data-test=target]").text()).toBe("10");
