@@ -184,8 +184,8 @@ export function skillQuote(
   return { segments, built, count: new Set(segments.filter((s) => s.mark).map((s) => s.text.toLowerCase())).size };
 }
 
-/** Une raison sur une ligne (Kevin 14.12) : 40 caractères au plus, coupée entre deux mots avec « … » en dernier recours. */
-export function oneLine(text: string, max = 40): string {
+/** Une raison sur une ligne (Kevin 14.12) : 32 caractères au plus, coupée entre deux mots avec « … » en dernier recours. */
+export function oneLine(text: string, max = 32): string {
   const clean = text.replace(/\s+/g, " ").trim();
   if (clean.length <= max) return clean;
   let end = max - 1;

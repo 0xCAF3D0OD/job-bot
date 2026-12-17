@@ -218,4 +218,5 @@ Classement du rangement du 9.12 (208 fichiers) : 190 intégrées aux règles, 11
 | [2026-12-08-tri-envoyees](2026-12-08-tri-envoyees.md) | intégrée aux règles | — |
 | [2026-12-09-1439-consignes-maquette](2026-12-09-1439-consignes-maquette.md) | à appliquer, en partie au moins | règles écrites ; cartes de liste, carte d'offre téléphone, noms en capitales, InlineConfirm des actions rares et justificatifs à 6 s attendent dans a-appliquer.md ; planches Envoyées vide rangées |
 | [2026-12-09-tri-du-jour-trois-offres](2026-12-09-tri-du-jour-trois-offres.md) | intégrée aux règles | remplace « jusqu'à 5 » (docs/124 §D) et la ligne « Trier » du 3.12 |
-| [2026-12-14-1000-trier-telephone-carte](2026-12-14-1000-trier-telephone-carte.md) | intégrée aux règles | remplace les intercalaires « 1, 2, 3 » du 3.12 et l'arrêt du rond à 95 px |
+| [2026-12-14-1000-trier-telephone-carte](2026-12-14-1000-trier-telephone-carte.md) | intégrée aux règles | remplace les intercalaires « 1, 2, 3 » du 3.12 et l'arrêt du rond à 95 px ; raisons à 32 caractères le 14.12 (trier-raisons-32) |
+| [2026-12-14-1315-trier-raisons-32](2026-12-14-1315-trier-raisons-32.md) | intégrée aux règles | raisons à 32 caractères au lieu de 40 ; pastille télétravail gardée |

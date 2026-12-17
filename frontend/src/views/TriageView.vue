@@ -594,7 +594,7 @@ onMounted(load);
 .tri-phone .tri-quote mark { border-radius: var(--tp-mark-r); }
 .tri-phone .tri-points { gap: var(--space-4); }
 .tri-phone .tri-points li { align-items: center; font-size: var(--t-16); line-height: var(--t-22); }
-/* Une raison sur une ligne (Kevin 14.12) : 40 caractères au plus ; « … » si l'écran est encore trop étroit. */
+/* Une raison sur une ligne (Kevin 14.12) : 32 caractères au plus ; « … » en dernier recours à 320 px. */
 .tri-phone .tri-point-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* Le signet de « Garder » est plein, comme sur la planche. */
 .tri-slider :deep(.icon-bookmark path) { fill: currentColor; }
