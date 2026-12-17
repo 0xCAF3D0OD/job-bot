@@ -463,9 +463,12 @@ onMounted(() => {
 useDataChanged(load);
 onReturn(load);
 const { me } = useAuth();
-// Le squelette d'Aujourd'hui, mesuré sur la démo à 390 et 1440 px : téléphone, les personnages, le titre, la phrase,
-// puis la feuille « À faire » ; ordinateur, l'accueil, « À faire » et la suite à gauche, l'ORP et le tri à droite.
-const LOADING_PHONE: LoadingRow[] = [{ h: 110 }, { h: 86, gap: 10, w: "88%" }, { h: 44, gap: 18 }, { h: 401, gap: 40 }];
+// Le squelette d'Aujourd'hui, mesuré sur la démo à 390 et 1440 px : téléphone, les personnages et le titre sur le fond,
+// puis la feuille « À faire » pleine largeur, son titre et ses trois lignes (audit des espacements du 17.12, n° 5 : plus
+// de bloc pour la phrase, que l'accueil n'affiche plus) ; ordinateur, l'accueil, « À faire » et la suite à gauche,
+// l'ORP et le tri à droite.
+const LOADING_PHONE: LoadingRow[] = [{ h: 110 }, { h: 86, gap: 10, w: "88%" }];
+const LOADING_PHONE_SHEET: LoadingRow[] = [{ h: 26, w: "40%" }, { h: 48, gap: 24 }, { h: 48, gap: 24 }, { h: 48, gap: 24 }];
 const LOADING_MAIN: LoadingRow[] = [
   { h: 192, gap: 32, w: "45%" }, { h: 33, gap: 64, w: "30%", bar: 26 }, { h: 288, gap: 12 }, { h: 33, gap: 32, w: "30%", bar: 26 }, { h: 88, gap: 12 },
 ];
@@ -845,6 +848,14 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
     class="aj-loading-phone"
   >
     <LoadingBlocks :rows="LOADING_PHONE" />
+    <!-- La feuille « À faire » telle qu'elle arrive : pleine largeur, coins ronds en haut. Une seule annonce
+         « Chargement… » pour la page : celle du bloc du haut. -->
+    <div
+      class="aj-loading-sheet"
+      aria-hidden="true"
+    >
+      <LoadingBlocks :rows="LOADING_PHONE_SHEET" />
+    </div>
   </div>
   <div
     v-else-if="!today"
@@ -880,6 +891,8 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
 
 <style scoped>
 .aj-loading-phone { padding: 0 var(--space-6); }
+/* Comme .home-sheet de HomePhone : 40 px sous le titre, 24 px de marge, coins de 32 px, jusqu'en bas de l'écran. */
+.aj-loading-sheet { --aj-sheet-shadow: 0 -6px 16px rgb(27 31 42 / 6%); min-height: 100dvh; margin: calc(var(--space-8) + var(--space-2)) calc(-1 * var(--space-6)) 0; padding: var(--space-6); border-radius: var(--space-8) var(--space-8) 0 0; background: var(--surface); box-shadow: var(--aj-sheet-shadow); }
 /* Les valeurs des maquettes AujourdhuiOrdinateurV2 et AujourdhuiOrdinateurV2Sombre, écrites avec les échelles ; les
    tailles hors échelle sont nommées ici. Sous 1100 px de large, la colonne de droite passe sous celle de gauche. */
 .aj {

@@ -448,7 +448,6 @@ const sheetStyle = (key: Sheet) => ({ "--home-rank": String(place(key)) });
   --home-lh-22: 1.375rem;
   --home-lh-20: 1.25rem;
   --home-2: 0.125rem;
-  --home-6: 0.375rem;
   --home-step: 3.5rem; /* 56 px : la place d'un titre empilé */
   --home-shadow: 0 -6px 16px rgb(27 31 42 / 6%);
 }
@@ -487,11 +486,13 @@ const sheetStyle = (key: Sheet) => ({ "--home-rank": String(place(key)) });
 /* §54 : collée sous la barre du logo, 56 px sous la précédente ; seulement si elle tient dans l'écran (.home-stick). */
 .home-sheet.home-stick { position: sticky; top: calc(var(--header-h) + var(--home-rank) * var(--home-step)); }
 .home-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: 0 var(--space-6) var(--space-3); }
-.home-top .home-head, .home-sort .home-head { padding-bottom: var(--home-6); }
+.home-top .home-head, .home-sort .home-head { padding-bottom: var(--space-2); }
 .home-head h2 { font-size: var(--font-figure); font-weight: var(--weight-heavy); transition: font-size var(--t-standard, 0.2s) var(--ease-standard, ease); }
 /* Recouverte : le titre passe de 26 à 18 px pour garder de la place sur les petits écrans. */
 .home-covered .home-head h2 { font-size: var(--font-title); }
-.home-head a { display: flex; align-items: center; min-height: var(--target-min); margin: calc(-1 * var(--space-3)) 0; font-size: var(--font-label); font-weight: var(--weight-bold); color: var(--primary-text); text-decoration: none; }
+/* « Tout voir », « Voir le suivi » : la zone de 44 px monte au-dessus du texte au lieu de déborder sur la première ligne
+   de la feuille (audit des espacements du 17.12, n° 6) ; le texte ne bouge pas. */
+.home-head a { display: flex; align-items: flex-end; min-height: var(--target-min); margin: calc(-1 * var(--space-6)) 0 0; font-size: var(--font-label); font-weight: var(--weight-bold); color: var(--primary-text); text-decoration: none; }
 .home-head-note { font-size: var(--font-label); color: var(--text-secondary); }
 @media (prefers-reduced-motion: reduce) { .home-head h2 { transition: none; } }
 
