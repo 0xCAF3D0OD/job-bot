@@ -26,7 +26,7 @@ const application = {
 
 const draft = (extra: Record<string, unknown> = {}) => ({
   data: {
-    subject: "Relance – candidature DevOps Engineer",
+    subject: "Relance\u00a0: candidature DevOps Engineer",
     text: "Madame, Monsieur, …\n\nCamille",
     language: "fr",
     ai: true,
@@ -45,11 +45,11 @@ describe("Relancer une candidature (docs/38, décision du 14.11)", () => {
     await flushPromises();
     expect(POST.mock.calls[0]![0]).toBe("/api/applications/{application_id}/follow-up/draft");
     expect(POST.mock.calls[0]![1].params.query).toEqual({});
-    expect(wrapper.find("[data-test=follow-up-subject-read]").text()).toContain("Relance – candidature DevOps Engineer");
+    expect(wrapper.find("[data-test=follow-up-subject-read]").text()).toContain("Relance\u00a0: candidature DevOps Engineer");
     expect(wrapper.find("[data-test=follow-up-message]").text()).toContain("Camille");
     expect(wrapper.find("[data-test=follow-up-template]").text()).toContain("IA non configurée");
     const mail = wrapper.find("[data-test=follow-up-mail]").attributes("href")!;
-    expect(mail.startsWith("mailto:rh%40exemple.ch?subject=Relance%20%E2%80%93%20candidature")).toBe(true);
+    expect(mail.startsWith("mailto:rh%40exemple.ch?subject=Relance%C2%A0%3A%20candidature")).toBe(true);
     expect(mail).toContain("body=Madame%2C%20Monsieur");
 
     await wrapper.find("[data-test=follow-up-done]").trigger("click");
@@ -124,7 +124,7 @@ describe("Relancer une candidature (docs/38, décision du 14.11)", () => {
     expect(message.text()).toBe("Copié");
     await subject.trigger("click");
     await flushPromises();
-    expect(writeText).toHaveBeenLastCalledWith("Relance – candidature DevOps Engineer");
+    expect(writeText).toHaveBeenLastCalledWith("Relance\u00a0: candidature DevOps Engineer");
     expect(subject.text()).toBe("Copié");
   });
 
@@ -134,6 +134,9 @@ describe("Relancer une candidature (docs/38, décision du 14.11)", () => {
     await flushPromises();
     expect(POST).not.toHaveBeenCalled();
     expect(wrapper.text()).toContain("Le 12 septembre 2026, je vous ai adressé ma candidature pour le poste de DevOps Engineer.");
+    // Signé de la personne fictive de la démo, jamais « [ton prénom et nom] » (Kevin, 17.12, règle 19).
+    expect(wrapper.find("[data-test=follow-up-message]").text()).toMatch(/Camille Exemple$/);
+    expect(wrapper.text()).not.toMatch(/\[[^\]]+\]/);
     expect(PUT).not.toHaveBeenCalled();
   });
 });
