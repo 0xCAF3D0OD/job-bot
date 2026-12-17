@@ -996,7 +996,7 @@ onMounted(() => void load());
       </p>
     </div>
     <!-- Avant l'offre (planche MaCandidatureChargement du 17.12) : la ligne de l'offre en blocs à sa place (un carré
-         de 40 px et deux lignes) ; les étapes sont déjà là, elles ne dépendent pas de l'offre. -->
+         de 40 px et deux lignes) ; les étapes sont déjà là, elles ne dépendent pas de l’offre. -->
     <div
       v-else-if="!notFound"
       class="prep-offer prep-offer-loading"
@@ -1106,7 +1106,7 @@ onMounted(() => void load());
       <!-- Le chargement : des blocs gris, pas de « Chargement… » à l'écran (règles §4). -->
       <!-- Téléphone, étape Lettre (planche MaCandidatureChargement du 17.12) : les blocs à la place exacte de la page
            chargée, la ligne du modèle et « Changer », la feuille blanche du modèle avec le nom, le sous-titre et les
-           lignes de la lettre, puis la zone de saisie et le bouton du bas, désactivés. Rien ne bouge à l'arrivée. -->
+           lignes de la lettre, puis la zone de saisie et le bouton du bas, désactivés. Rien ne bouge à l’arrivée. -->
       <div
         v-else-if="!offer && phone && tab === 'letter'"
         class="prep-letter-loading"
@@ -1592,7 +1592,7 @@ onMounted(() => void load());
             >
               <!-- Pas encore de lettre (§2.2) : la page A4 en lignes grisées, et au centre la carte avec le bouton plein,
                    visible sans défiler. En échec (planche PreparerOrdinateurLettreVide du 17.12) : le message et
-                   « Réessayer » posés sur le fond de la zone d'aperçu, sans feuille ni carte dessous. -->
+                   « Réessayer » posés sur le fond de la zone d’aperçu, sans feuille ni carte dessous. -->
               <div
                 v-if="!letterFailed || noProfile"
                 class="prep-empty-sheet"
@@ -2333,7 +2333,8 @@ onMounted(() => void load());
 .doc-card.doc-card-flat .doc-preview-page { border-radius: 0; }
 /* Titre « Ma candidature » du téléphone (planche MaCandidatureV2, question 2 du paquet du 17.12) : 20 px, 800. */
 @media (max-width: 820px) {
-  .prep-head h1 { font-size: 20px; font-weight: var(--weight-heavy); }
+  .prep-head { --prep-title-20: 20px; }
+  .prep-head h1 { font-size: var(--prep-title-20); font-weight: var(--weight-heavy); }
 }
 /* Chargement du téléphone (planche MaCandidatureChargement du 17.12) : blocs --surface-muted en pilule, reflet de 1,4 s
    coupé en mouvement réduit ; la ligne de l'offre fait 42 px comme chargée (logo de 40 px, deux lignes). Sur la feuille
@@ -2355,7 +2356,8 @@ onMounted(() => void load());
 .prep-sk-page.tpl-bandeau { border-top: var(--space-6) solid #F3B08A; }
 .prep-sk-page.tpl-classique { background: #FFFDF8; }
 .prep-sk-page .prep-sk-name { width: 52%; height: 14px; }
-.prep-sk-page .prep-sk-line { width: 92%; height: 10px; margin-top: 14px; }
+.prep-sk-page { --prep-sk-14: 14px; }
+.prep-sk-page .prep-sk-line { width: 92%; height: 10px; margin-top: var(--prep-sk-14); }
 .prep-sk-page .prep-sk-short { width: 34%; margin-top: var(--space-2); }
 .prep-sk-page .prep-sk-para { visibility: hidden; }
 .prep-sk-revise { min-width: 0; margin: var(--space-3) 0 0; padding: 0; border: 0; }
