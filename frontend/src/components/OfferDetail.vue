@@ -1,6 +1,6 @@
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, ref, watch, type FunctionalComponent } from "vue";
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch, type FunctionalComponent } from "vue";
 import { companyName } from "../lib/format/companyName";
 import { useRoute, useRouter } from "vue-router";
 
@@ -558,6 +558,9 @@ const { phone: wide } = usePhone("(min-width: 1024px)");
 // bref » à droite (gabarit DetailTwoColumns). Sous 1 024 px, la fiche garde une colonne, dans le même ordre.
 const columns = computed(() => wide.value && !sub.value);
 const Flat: FunctionalComponent = (_props, { slots }) => [slots.main?.(), slots.aside?.()];
+// La feuille du téléphone (17.12) enveloppe la suite de la fiche ; ailleurs, rien ne l'enveloppe.
+const Pass: FunctionalComponent = (_props, { slots }) => slots.default?.();
+Pass.inheritAttrs = false;
 const layout = computed(() => (columns.value ? DetailTwoColumns : Flat));
 const layoutProps = computed(() => (columns.value ? { asideLabel: "L’offre en bref" } : {}));
 function upperFirst(text: string): string {
@@ -687,6 +690,12 @@ const sheetExtra = computed<MoreMenuItem[]>(() => {
   if (url) items.push({ label: "Ouvrir l’annonce sur le site", test: "open-ad", icon: "external", run: () => void window.open(url, "_blank", "noopener,noreferrer") });
   // Lot 18 (maquette Offre) : l'en-tête n'a plus que retour, garder et « … » ; Partager passe dans la feuille.
   if (url) items.push({ label: "Partager", test: "share", icon: "share-nodes", run: () => void share() });
+  // Annonce illisible : « Chercher sur le site de [entreprise] ↗ » passe de la carte au menu (paquet du 17.12).
+  const company = o.company?.trim();
+  if (refusedShown.value && company) {
+    const search = `https://www.google.com/search?${new URLSearchParams({ q: `"${o.title}" "${company}"` })}`;
+    items.push({ label: `Chercher sur le site de ${companyName(company)}`, test: "search-company", icon: "external", run: () => void window.open(search, "_blank", "noopener,noreferrer") });
+  }
   items.push(...addressItem.value);
   return items;
 });
@@ -741,6 +750,52 @@ const expiredCard = computed(() => {
   }
   return { title: "L’annonce n’est plus en ligne", text: `Vérifiée ${onDay(o.expired_at)}${host ? ` sur ${host}` : ""}. ${tail}` };
 });
+
+// Fiche du téléphone, style « zone sombre et feuille » (paquet du 17.12, fiche-offre-telephone) : en haut, sur la zone
+// sombre, l'entreprise, le titre, l'état et la note en grand (verte dès 75, orange de 50 à 74, « ? » sans note), une
+// carte d'état et ses actions ; dessous, la feuille : « Ce qui correspond » (note provisoire), « L'offre en bref », « Le
+// poste », « Autres offres chez … ». Une fois la zone passée, une barre compacte reste en haut (planche OffreDefilee).
+const heroStatus = computed(() => {
+  if (scored.value && discarded.value) return discardedLabel.value;
+  if (provisional.value) return `Note provisoire · ${matchTitle.value}`;
+  return matchTitle.value;
+});
+const heroTone = computed(() => {
+  if (!scored.value) return "none";
+  const score = props.offer.score!;
+  return score >= 75 ? "good" : score >= 50 ? "mid" : "low";
+});
+const heroScoreLabel = computed(() => {
+  if (scored.value) return `Note : ${props.offer.score} sur 100${provisional.value ? ", provisoire" : ""}`;
+  return aside.value ? "Pas de note : offre écartée" : matchTitle.value;
+});
+// « L'offre en bref » : une ligne par donnée connue (une donnée inconnue n'a pas de ligne), puis la date de réception,
+// qui sort de la ligne de l'entreprise (règle du 17.12).
+const BRIEF_ICONS: Record<string, IconName> = { rate: "clock", contract: "file", remote: "home", received: "calendar" };
+const briefRows = computed(() => {
+  // Note provisoire (planches OffreProvisoire*) : la seule date, les données de l'extrait n'étant pas sûres.
+  const known = provisional.value ? [] : gridCells.value.filter((cell) => cell.value !== "Non précisé");
+  const rows = known.map((cell) => ({ ...cell, icon: BRIEF_ICONS[cell.test]! }));
+  const at = props.offer.first_seen_at;
+  if (at) {
+    const day = dateInList(at);
+    rows.push({ test: "received", label: /^\d/.test(day) ? "Reçue le" : "Reçue", value: day, icon: BRIEF_ICONS.received! });
+  }
+  return rows;
+});
+// La barre compacte : affichée quand la zone sombre est sortie de l'écran (un seul défilement, celui de la page).
+const heroEl = ref<HTMLElement | null>(null);
+const heroGone = ref(false);
+let heroWatch: IntersectionObserver | null = null;
+watch(heroEl, (el) => {
+  heroWatch?.disconnect();
+  heroWatch = null;
+  heroGone.value = false;
+  if (!el || typeof IntersectionObserver === "undefined") return;
+  heroWatch = new IntersectionObserver(([entry]) => (heroGone.value = !entry!.isIntersecting), { rootMargin: "-56px 0px 0px 0px" });
+  heroWatch.observe(el);
+});
+onBeforeUnmount(() => heroWatch?.disconnect());
 
 // Partie « Entreprise » (docs/74) : l'adresse visible, les actions dans son « ⋯ ».
 const canSearchEmployer = computed(
@@ -820,50 +875,290 @@ watch(
     :class="['detail-panel', { 'offer-cards': columns, 'offer-blocks': sub, 'offer-provisional': sub && provisional }]"
     data-test="offer-detail"
   >
-    <!-- La sous-page du téléphone (maquette Offre du 14 novembre, §6) : la flèche de retour à gauche ; Garder et « ⋯ » à
-         droite (Partager est dans le « ⋯ »). -->
-    <header
+    <!-- Téléphone, style « zone sombre et feuille » (paquet du 17.12, fiche-offre-telephone ; Kevin, 17.12) : la barre du
+         haut (retour, garder, « ⋯ »), l’entreprise, le titre, l’état et la note, puis la carte d’état et ses actions. -->
+    <div
       v-if="sub"
-      class="offer-subhead grille-top"
-      data-test="offer-subhead"
+      class="od-hero"
+      data-test="offer-hero"
+    >
+      <!-- La sous-page du téléphone (maquette Offre du 14 novembre, §6) : la flèche de retour à gauche ; Garder et « ⋯ » à
+           droite (Partager est dans le « ⋯ »). -->
+      <header
+        v-if="sub"
+        class="offer-subhead grille-top"
+        data-test="offer-subhead"
+      >
+        <IconButton
+          icon="arrow-left"
+          label="Retour aux candidatures"
+          data-test="back-detail"
+          @click="$emit('close')"
+        />
+        <div class="offer-subhead-actions">
+          <button
+            v-if="canSave"
+            type="button"
+            class="icon-button icon-only offer-save"
+            :aria-pressed="saved"
+            aria-label="Garder pour plus tard"
+            data-label="Garder pour plus tard"
+            data-test="offer-save"
+            @click="toggleSaved"
+          >
+            <AppIcon name="bookmark" />
+          </button>
+          <IconButton
+            icon="more"
+            label="Plus d’actions sur l’offre"
+            data-test="detail-more"
+            @click="sheetOpen = true"
+          />
+        </div>
+        <p
+          class="visually-hidden"
+          aria-live="polite"
+          data-test="offer-said"
+        >
+          {{ saidAloud }}
+        </p>
+      </header>
+      <div
+        ref="heroEl"
+        class="od-hero-body grille-info"
+        data-test="section-offer"
+      >
+        <p
+          class="od-hero-company"
+          data-test="detail-meta"
+        >
+          <CompanyLogo
+            :offer="offer"
+            pair
+          />
+          <span><span class="visually-hidden">Entreprise : </span>{{ companyName(offer.company) ?? "Entreprise non indiquée"
+          }} · <span class="visually-hidden">Lieu : </span>{{ cityOnly(offer.location) || "Lieu non précisé" }}</span>
+        </p>
+        <h2
+          tabindex="-1"
+          class="od-hero-title"
+          data-test="offer-detail-title"
+        >
+          {{ displayTitle(offer.title, offer) }}
+        </h2>
+        <div
+          v-if="offer.status === 'applied' && statusLabel"
+          class="status-line"
+        >
+          <StatusPill
+            :tone="pillTone"
+            data-test="status-pill"
+          >
+            {{ statusLabel }}
+          </StatusPill>
+          <RouterLink
+            to="/candidatures/suivi"
+            class="link"
+          >
+            Voir le suivi
+          </RouterLink>
+        </div>
+        <div
+          v-if="!noText"
+          class="od-hero-score"
+          data-test="section-for-you"
+        >
+          <div>
+            <span
+              :class="['od-hero-status', `is-${matchTone}`]"
+              data-test="match-title"
+            >{{ heroStatus }}</span>
+            <span
+              role="img"
+              :aria-label="heroScoreLabel"
+              :class="['od-hero-note', `is-${heroTone}`]"
+              data-test="hero-score"
+            ><b>{{ scored ? offer.score : "?" }}</b><span v-if="scored">sur 100</span></span>
+          </div>
+          <button
+            v-if="scored"
+            type="button"
+            class="od-hero-pill"
+            aria-haspopup="dialog"
+            data-test="compat-open"
+            @click="compatOpen = true"
+          >
+            Compatibilité<AppIcon name="chevron" />
+          </button>
+          <BusyButton
+            v-else-if="unrated"
+            class="od-hero-pill"
+            :busy="scoringNow"
+            busy-label="Notation en cours"
+            data-test="score-now"
+            @click="scoreNow"
+          >
+            <HoverNote :text="scoringNow ? '' : aiNote('Environ 0,01 $.')">
+              Noter maintenant
+            </HoverNote>
+            <AppIcon name="chevron" />
+          </BusyButton>
+        </div>
+        <!-- Ce que les planches ne dessinent pas et que main fait (gardé, CLAUDE.md §2) : la phrase d'une note impossible ou
+             d’un profil vide, « Réessayer », « Compléter mon profil », la note venue d’ailleurs. -->
+        <p
+          v-if="needsProfile || finalCause"
+          class="od-hero-sub"
+          data-test="match-sub"
+        >
+          {{ matchSub }}
+        </p>
+        <p
+          v-if="outsideNote"
+          class="od-hero-sub"
+          role="status"
+          aria-live="polite"
+          data-test="outside-note"
+        >
+          {{ outsideNote }}
+        </p>
+        <button
+          v-if="retryable"
+          type="button"
+          class="od-hero-link"
+          :disabled="retrying"
+          data-test="retry-score"
+          @click="retryScore"
+        >
+          Réessayer
+        </button>
+        <button
+          v-if="needsProfile"
+          type="button"
+          class="od-hero-link"
+          aria-haspopup="dialog"
+          data-test="match-profile-link"
+          @click="completionSections = ['experiences', 'languages', 'identity']; completing = true"
+        >
+          Compléter mon profil<AppIcon name="chevron" />
+        </button>
+        <!-- La carte d'état : orange pleine pour ce qui change ce qu'on peut faire (offre expirée, annonce illisible),
+             --surface-muted pour une information (agence, lecture en cours, pas de note). -->
+        <section
+          v-if="expiredShown && expiredCard"
+          class="od-state is-strong"
+          role="status"
+          data-test="expired"
+        >
+          <b>Offre expirée</b>
+          <span>{{ expiredCard.text }}</span>
+        </section>
+        <OfferTextNotice
+          v-if="partial || tooShort"
+          :offer="offer"
+          :short="tooShort"
+          @changed="emit('changed', true)"
+          @refresh="emit('changed')"
+        />
+        <p
+          v-else-if="redone"
+          class="od-state"
+          role="status"
+          data-test="redone"
+        >
+          <AppIcon name="done" /><span>Note refaite sur l’annonce complète.</span>
+        </p>
+        <AgencyNote
+          v-if="offer.agency"
+          :kind="offer.agency"
+          :company="offer.company"
+          :duplicate="offer.agency_duplicate"
+          :busy="agencyBusy"
+          @correct="correctAgency(false)"
+        />
+        <div
+          v-if="unrated && !partial"
+          class="od-state"
+          role="status"
+          data-test="score-now-block"
+        >
+          <b>Environ 10 secondes</b><span>La note compte dans ta formule.</span>
+        </div>
+        <p
+          v-if="scoreNowError"
+          class="field-error od-hero-sub"
+          role="alert"
+          data-test="score-now-error"
+        >
+          {{ scoreNowError }}
+        </p>
+        <div
+          v-if="aside"
+          class="od-state"
+          role="status"
+        >
+          <b>Pas de note</b><span>jobA1 ne note pas les offres écartées.</span>
+        </div>
+        <div
+          v-if="aside || backToTriage"
+          class="od-hero-acts"
+        >
+          <button
+            type="button"
+            data-test="back-to-triage"
+            @click="emit('status', 'to_review')"
+          >
+            Remettre dans le tri
+          </button>
+          <a
+            v-if="postLink"
+            :href="postLink.url"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Voir l’annonce<span class="visually-hidden"> (nouvel onglet)</span></a>
+        </div>
+      </div>
+    </div>
+    <!-- La barre compacte, une fois la zone sombre passée (planche OffreDefilee) : retour, titre, note, garder, « ⋯ ». -->
+    <div
+      v-if="sub && heroGone"
+      class="od-compact"
+      data-test="offer-compact"
     >
       <IconButton
         icon="arrow-left"
         label="Retour aux candidatures"
-        data-test="back-detail"
         @click="$emit('close')"
       />
-      <div class="offer-subhead-actions">
-        <button
-          v-if="canSave"
-          type="button"
-          class="icon-button icon-only offer-save"
-          :aria-pressed="saved"
-          aria-label="Garder pour plus tard"
-          data-label="Garder pour plus tard"
-          data-test="offer-save"
-          @click="toggleSaved"
-        >
-          <AppIcon name="bookmark" />
-        </button>
-        <IconButton
-          icon="more"
-          label="Plus d’actions sur l’offre"
-          data-test="detail-more"
-          @click="sheetOpen = true"
-        />
-      </div>
-      <p
-        class="visually-hidden"
-        aria-live="polite"
-        data-test="offer-said"
+      <span class="od-compact-title">
+        <b>{{ displayTitle(offer.title, offer) }}</b>
+        <b
+          v-if="scored"
+          :class="['od-compact-note', `is-${heroTone}`]"
+          role="img"
+          :aria-label="heroScoreLabel"
+        >{{ offer.score }}</b>
+      </span>
+      <button
+        v-if="canSave"
+        type="button"
+        class="icon-button icon-only offer-save"
+        :aria-pressed="saved"
+        aria-label="Garder pour plus tard"
+        data-label="Garder pour plus tard"
+        @click="toggleSaved"
       >
-        {{ saidAloud }}
-      </p>
-    </header>
+        <AppIcon name="bookmark" />
+      </button>
+      <IconButton
+        icon="more"
+        label="Plus d’actions sur l’offre"
+        @click="sheetOpen = true"
+      />
+    </div>
     <!-- Sur un écran moyen, le retour en haut à gauche, au-dessus de la fiche (règles §2). -->
     <button
-      v-else
+      v-if="!sub"
       type="button"
       class="link detail-back"
       data-test="back-detail"
@@ -1250,7 +1545,7 @@ watch(
     <!-- La tête (maquette Offre, étape 6b) : logo, poste, « Entreprise · Lieu », l'état, les étiquettes. Sur
          ordinateur, les deux actions dessous (O10) ; sur téléphone, elles sont dans la barre du bas. -->
     <section
-      v-if="!columns"
+      v-if="!columns && !sub"
       :class="['detail-offer', { 'grille-info': sub }]"
       data-test="section-offer"
     >
@@ -1453,6 +1748,10 @@ watch(
       </RouterLink>
     </div>
 
+    <component
+      :is="sub ? 'div' : Pass"
+      :class="sub ? 'od-sheet' : undefined"
+    >
     <!-- La correspondance (O3, O4) : l'anneau sans chiffre (D3), le mot en titre, « 92 sur 100 » dessous
          (docs/121) ; une ligne par point fort (coche) et par manque (gris chaud, D5 : un manque n’est pas une
          action) ; le détail de la note replié. -->
@@ -1463,7 +1762,7 @@ watch(
     >
       <template #main>
         <section
-          v-if="expiredShown && expiredCard"
+          v-if="expiredShown && expiredCard && !sub"
           :class="['expired-card', { 'oc-card': columns, 'detail-card': !columns, 'grille-info': sub }]"
           role="status"
           data-test="expired"
@@ -1480,6 +1779,7 @@ watch(
           </p>
         </section>
         <section
+          v-if="!sub"
           :class="['detail-card', 'match-card', { 'detail-section': columns, 'grille-info': sub }]"
           :aria-labelledby="noText ? 'offer-text-title' : 'match-title'"
           data-test="section-for-you"
@@ -1705,6 +2005,54 @@ watch(
           </DisclosureRow>
         </section>
 
+        <!-- La feuille du téléphone (17.12) : « Ce qui correspond » pour une note provisoire, puis « L'offre en bref », une
+             ligne de 56 px par donnée connue, l’icône en couleur sans fond, le libellé en gris, la valeur à droite. -->
+        <section
+          v-if="sub && provisional && matchLines.length"
+          class="od-sheet-sec"
+          aria-labelledby="od-match-title"
+        >
+          <h3 id="od-match-title">
+            Ce qui correspond
+          </h3>
+          <ul
+            class="od-rows od-match"
+            data-test="match-lines"
+          >
+            <li
+              v-for="line in matchLines"
+              :key="line.mark + line.text"
+              :class="line.mark"
+            >
+              <span><span class="visually-hidden">{{ line.mark === "ok" ? "Point fort : " : "Manque : " }}</span>{{ line.text }}</span>
+              <AppIcon :name="line.mark === 'ok' ? 'tick' : 'alert-circle'" />
+            </li>
+          </ul>
+        </section>
+        <section
+          v-if="sub && briefRows.length"
+          class="od-sheet-sec"
+          aria-labelledby="od-brief-title"
+        >
+          <h3 id="od-brief-title">
+            L’offre en bref
+          </h3>
+          <dl
+            class="od-rows od-brief"
+            data-test="offer-grid"
+          >
+            <div
+              v-for="row in briefRows"
+              :key="row.test"
+              :class="`is-${row.test}`"
+              :data-test="`grid-${row.test}`"
+            >
+              <AppIcon :name="row.icon" />
+              <dt>{{ row.label }}</dt>
+              <dd>{{ row.value }}</dd>
+            </div>
+          </dl>
+        </section>
         <!-- Le poste (O6) : le résumé rédigé par jobA1, dit comme tel ; l'annonce complète se déplie sur place ;
          « Postuler chez l’employeur » à côté (O7) ; les réserves sur l’annonce dessous. -->
         <section
@@ -2065,6 +2413,7 @@ watch(
         </DisclosureRow>
       </div>
     </div>
+    </component>
     <ProfileCompletionPanel
       :open="completing"
       title="Compléter mon profil"
@@ -2130,7 +2479,7 @@ watch(
 /* « Offre expirée » (planche OffreExpiree du 18.11) : la pastille orange, le titre 17 px gras 10 px dessous, la
    phrase 15/21 px grise 4 px dessous. */
 .expired-card { --exp-gap: 10px; --exp-title: 17px; --exp-text-gap: 4px; --exp-lh: 21px; --exp-pill-pad: 3px; --exp-pill-radius: 13px; }
-.expired-pill { justify-self: start; display: inline-flex; align-items: center; min-height: 26px; padding: var(--exp-pill-pad) var(--space-3); border-radius: var(--exp-pill-radius); background: var(--orange-soft); color: var(--orange-text); font-size: var(--font-caption); font-weight: var(--weight-bold); }
+.expired-pill { justify-self: start; display: inline-flex; align-items: center; min-height: 26px; padding: var(--exp-pill-pad) var(--space-3); border-radius: var(--exp-pill-radius); background: var(--warning-box-bg); color: var(--warning); font-size: var(--font-caption); font-weight: var(--weight-bold); }
 .expired-card .expired-title { margin: var(--exp-gap) 0 0; font-size: var(--exp-title); font-weight: var(--weight-bold); }
 .expired-card .expired-text { margin: var(--exp-text-gap) 0 0; color: var(--text-secondary); font-size: var(--font-label); line-height: var(--exp-lh); }
 /* Ordinateur (Kevin, 19.11) : la carte « Offre expirée » a les marges des autres cartes de la fiche (18,5 / 24 px, comme
@@ -2313,4 +2662,90 @@ watch(
     background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); }
   .offer-blocks .post-summary { font-size: var(--font-label); }
 }
+/* Fiche du téléphone, style « zone sombre et feuille » (paquet du 17.12, fiche-offre-telephone ; Kevin, 17.12). La zone
+   du haut garde les couleurs sombres en clair comme en sombre (#1B1F2A en clair, --bg en sombre : jeton --hero-bg
+   proposé) ; deux couleurs fortes y sont permises, la note et la carte orange (exception de la zone). La feuille sur
+   --surface, coins de 28 px en haut, sans poignée ; un seul défilement, celui de la page. */
+@media (max-width: 820px) {
+  .offer-blocks {
+    --hero-bg: #1B1F2A; --hero-text: #F3EEE6; --hero-muted: #ABA398; --hero-tile: #2C2722; --hero-tile-text: #D9D2C7;
+    --hero-link: #AEBDFF; --hero-line: #38322B; --hero-good: #62D497; --hero-mid: #F2A766; --hero-strong-text: #171411;
+    --od-28: 28px; --od-34: 34px; --od-48: 48px; --od-52: 52px; --od-44: 44px; --od-20: 20px; --od-22: 22px; --od-26: 26px;
+    --od-17: 17px; --od-15: 15px; --od-14: 14px; --od-56: 56px;
+  }
+  .offers-grid > .detail-column:not(.placeholder) .detail-panel.offer-blocks:has(.od-hero) { background: var(--hero-bg); }
+  .od-hero { padding-bottom: calc(var(--od-20) + var(--od-28)); background: var(--hero-bg); color: var(--hero-text); }
+  .od-hero .offer-subhead { padding: var(--ob-12) var(--space-3) 0 var(--space-2); background: var(--hero-bg); }
+  .od-hero .offer-subhead .icon-button, .od-compact .icon-button { width: var(--od-44); height: var(--od-44); min-height: var(--od-44); color: var(--hero-text); }
+  .od-hero-body { padding: var(--space-2) var(--od-20) 0; }
+  .od-hero-company { display: flex; align-items: center; gap: var(--space-3); margin: 0; min-width: 0; font-size: var(--od-15); line-height: var(--od-20); color: var(--hero-muted); }
+  .od-hero-company > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .od-hero-company > .logo { flex: none; width: var(--od-44); height: var(--od-44); border: 0; border-radius: var(--space-3); background: var(--hero-tile); color: var(--hero-tile-text); font-size: var(--od-15); font-weight: var(--weight-bold); }
+  .od-hero-company > .logo.image { padding: 0; background: var(--hero-tile); }
+  .od-hero-title { margin: var(--space-3) 0 0; font-size: var(--od-28); line-height: var(--od-34); font-weight: var(--weight-heavy); color: var(--hero-text); }
+  .od-hero-title:focus { outline: none; }
+  .od-hero .status-line { margin-top: var(--space-3); }
+  .od-hero .status-line .link { color: var(--hero-link); }
+  .od-hero-score { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-4); }
+  .od-hero-score > div { flex: 1; min-width: 0; }
+  .od-hero-status { display: block; font-size: var(--od-14); line-height: var(--od-20); color: var(--hero-muted); }
+  .od-hero-note { display: flex; align-items: baseline; gap: var(--space-1); margin-top: var(--space-1); }
+  .od-hero-note > b { font-size: var(--od-48); line-height: var(--od-52); font-weight: var(--weight-heavy); font-variant-numeric: tabular-nums; color: var(--hero-muted); }
+  .od-hero-note > span { font-size: var(--font-body); font-weight: var(--weight-semibold); color: var(--hero-muted); }
+  .od-hero-note.is-good > b, .od-compact-note.is-good { color: var(--hero-good); }
+  .od-hero-note.is-mid > b, .od-compact-note.is-mid { color: var(--hero-mid); }
+  .od-hero-note.is-low > b, .od-compact-note.is-low { color: var(--hero-text); }
+  .od-hero-pill { flex: none; width: auto; display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--od-44); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--hero-tile); color: var(--hero-link); font: inherit; font-size: var(--od-15); font-weight: var(--weight-bold); cursor: pointer; }
+  .od-hero-pill .icon { width: var(--space-4); height: var(--space-4); }
+  .od-hero-sub { margin: var(--space-3) 0 0; font-size: var(--od-15); line-height: var(--od-22); color: var(--hero-muted); }
+  .od-hero-link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--od-44); margin-top: var(--space-1); padding: 0; border: 0; background: none; color: var(--hero-link); font: inherit; font-size: var(--od-15); font-weight: var(--weight-bold); }
+  /* La carte d'état : coins de 20 px ; --surface-muted sombre pour une information, orange plein pour ce qui change ce
+     qu'on peut faire. L'agence et l'annonce illisible gardent leurs composants, habillés ici. */
+  .od-state, .od-hero .agency-note, .od-hero .offer-reading { display: block; margin: var(--space-4) 0 0; padding: var(--space-4); border: 0; border-radius: var(--od-20); background: var(--hero-tile); color: var(--hero-text); }
+  .od-state > b, .od-hero .agency-note b { display: block; font-size: var(--font-body); line-height: var(--od-22); }
+  .od-state > span, .od-hero .agency-note > div { display: block; margin-top: var(--space-1); font-size: var(--od-15); line-height: var(--od-22); color: var(--hero-muted); }
+  .od-state > .icon { display: none; }
+  .od-state.is-strong { background: var(--hero-mid); color: var(--hero-strong-text); }
+  .od-state.is-strong > span { color: var(--hero-strong-text); }
+  .od-hero .agency-note { display: block; }
+  .od-hero .agency-dot { display: none; }
+  .od-hero .agency-note > div > b { color: var(--hero-text); }
+  .od-hero .agency-fix { display: inline-flex; align-items: center; min-height: var(--od-44); margin-top: var(--space-1); padding: 0; color: var(--hero-link); font-size: var(--od-15); font-weight: var(--weight-bold); }
+  .od-hero .offer-reading { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-body); font-weight: var(--weight-bold); line-height: var(--od-22); }
+  .od-hero .offer-text-refused { margin-top: var(--space-4); }
+  .od-hero .offer-text-refused h4 { padding: var(--space-4) var(--space-4) 0; border-radius: var(--od-20) var(--od-20) 0 0; background: var(--hero-mid); color: var(--hero-strong-text); }
+  .od-hero .offer-text-refused > p { padding: var(--space-1) var(--space-4) var(--space-4); border-radius: 0 0 var(--od-20) var(--od-20); background: var(--hero-mid); color: var(--hero-strong-text); font-size: var(--od-15); line-height: var(--od-22); }
+  .od-hero .offer-text-refused h4:last-of-type:not(:has(+ p)) { padding-bottom: var(--space-4); border-radius: var(--od-20); }
+  /* Les deux actions en une pilule (« Donner l'annonce | Ouvrir sur Indeed », « Remettre dans le tri | Voir l'annonce »). */
+  .od-hero-acts, .od-hero .offer-text-acts.is-phone { display: flex; flex-direction: row; align-items: stretch; gap: 0; min-height: var(--od-52); margin-top: var(--space-3); border-radius: var(--radius-pill); background: var(--hero-tile); }
+  .od-hero-acts > *, .od-hero .offer-text-acts.is-phone > * { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--od-52); height: auto; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-pill); background: none; color: var(--hero-link); font: inherit; font-size: var(--od-15); font-weight: var(--weight-bold); text-decoration: none; }
+  .od-hero-acts > * + *, .od-hero .offer-text-acts.is-phone > * + * { border-left: 1px solid var(--hero-line); border-radius: 0 var(--radius-pill) var(--radius-pill) 0; }
+  .od-hero .offer-text-acts.is-phone .icon { width: var(--space-4); height: var(--space-4); }
+  /* La feuille. */
+  .od-sheet { position: relative; margin-top: calc(-1 * var(--od-28)); padding: var(--od-20) var(--od-20) var(--space-6); border-radius: var(--od-28) var(--od-28) 0 0; background: var(--surface); }
+  .od-sheet > .detail-post, .od-sheet > .detail-more-rows.detail-more-rows, .od-sheet > .company-offers { margin: 0; padding: var(--space-6) 0 0; border: 0; background: none; }
+  .od-sheet > :first-child { padding-top: 0; }
+  .od-sheet-sec + .od-sheet-sec, .od-sheet-sec + .detail-post { padding-top: var(--space-6); }
+  .od-sheet :is(.od-sheet-sec > h3, .detail-post-head h3, .company-offers h2, .company-offers h3, .offer-company-head h3) { margin: 0; font-size: var(--od-20); line-height: var(--od-26); font-weight: var(--weight-heavy); color: var(--text); }
+  .od-rows { margin: var(--space-1) 0 0; padding: 0; list-style: none; }
+  .od-rows > :is(li, div) { display: flex; align-items: center; gap: var(--space-4); min-height: var(--od-56); }
+  .od-rows > :is(li, div) + :is(li, div) { border-top: 1px solid var(--line); }
+  .od-brief .icon { flex: none; width: var(--space-6); height: var(--space-6); color: var(--primary-graphic); }
+  .od-brief .is-contract .icon { color: var(--icon-peach); }
+  .od-brief .is-remote .icon { color: var(--success); }
+  .od-brief .is-received .icon { color: var(--primary-text); }
+  .od-brief dt { flex: 1; min-width: 0; font-size: var(--font-body); line-height: var(--od-22); color: var(--text-secondary); }
+  .od-brief dd { flex: none; margin: 0; font-size: var(--font-body); line-height: var(--od-22); font-weight: var(--weight-bold); color: var(--text); }
+  .od-match li > span { flex: 1; min-width: 0; font-size: var(--font-body); line-height: var(--od-22); font-weight: var(--weight-bold); color: var(--text); }
+  .od-match li > .icon { flex: none; width: var(--od-20); height: var(--od-20); color: var(--success); }
+  .od-match li.gap > .icon { color: var(--text-secondary); }
+  .od-sheet .post-summary, .od-sheet .detail-snippet { color: var(--text); }
+  /* La barre compacte (OffreDefilee) : fond de la zone du haut, titre 17/700, note dans sa couleur. */
+  .od-compact { position: fixed; inset: 0 0 auto; z-index: 41; display: flex; align-items: center; gap: var(--space-1); min-height: var(--od-56); padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); background: var(--hero-bg); color: var(--hero-text); }
+  .od-compact-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-2); padding-left: var(--space-1); }
+  .od-compact-title > b:first-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--od-17); line-height: var(--od-22); font-weight: var(--weight-bold); }
+  .od-compact-note { flex: none; font-size: var(--od-17); font-weight: var(--weight-heavy); }
+}
+@media (max-width: 820px) and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .offer-blocks { --hero-bg: var(--bg); } }
+:root[data-theme="dark"] .offer-blocks { --hero-bg: var(--bg); }
 </style>

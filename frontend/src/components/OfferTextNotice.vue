@@ -107,7 +107,9 @@ const site = computed(() => (sourceLink.value ? (sourceLabel[sourceLink.value.so
 const blocker = computed(() =>
   props.offer.score === null || props.offer.score === undefined
     ? `${site.value} bloque la lecture : jobA1 ne peut pas la noter.`
-    : `${site.value} bloque la lecture. Trouve l’annonce complète, puis donne-la à jobA1.`,
+    : phone.value
+      ? `${site.value} bloque la lecture : la note reste provisoire.`
+      : `${site.value} bloque la lecture. Trouve l’annonce complète, puis donne-la à jobA1.`,
 );
 // « Ouvrir sur LinkedIn ↗ », téléphone et ordinateur (Kevin, 14.12).
 const openLabel = computed(() => `Ouvrir sur ${site.value}`);
@@ -378,7 +380,7 @@ export function resetRequested(): void {
         data-test="open-source"
       >{{ openLabel }}<AppIcon name="external" /><span class="visually-hidden"> (nouvel onglet)</span></a>
       <a
-        v-if="company && state === 'refused'"
+        v-if="company && state === 'refused' && !phone"
         :href="searchUrl"
         target="_blank"
         rel="noopener noreferrer"

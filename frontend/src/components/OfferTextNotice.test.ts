@@ -189,13 +189,13 @@ describe("OfferDetail, annonce complète lue automatiquement (prompt du 10 novem
   it("téléphone : la fenêtre du bas « Donner l’annonce à jobA1 », puis « Coller le texte de l’annonce » ouvre le collage", async () => {
     onPhone();
     const wrapper = await mountDetail(offer({ text_reading: "refused", links: [{ source: "indeed", url: "https://ch.indeed.com/viewjob?jk=1" }] }));
-    expect(wrapper.find("[data-test=refused-text]").text()).toBe("Indeed bloque la lecture. Trouve l’annonce complète, puis donne-la à jobA1.");
-    // Téléphone : liens texte empilés (« Ouvrir l’annonce sur Indeed », « Chercher sur le site de SpeciTec »), puis le bouton.
+    // Fiche du téléphone (paquet du 17.12) : la note reste provisoire, « Chercher sur le site » passe dans le menu ⋯.
+    expect(wrapper.find("[data-test=refused-text]").text()).toBe("Indeed bloque la lecture : la note reste provisoire.");
     expect(wrapper.find(".offer-text-acts").classes()).toContain("is-phone");
     expect(wrapper.find("[data-test=open-source]").classes()).toContain("offer-text-link");
     expect(wrapper.find("[data-test=open-source]").text()).toBe("Ouvrir sur Indeed (nouvel onglet)");
     expect(wrapper.find("[data-test=open-source]").attributes("href")).toBe("https://ch.indeed.com/viewjob?jk=1");
-    expect(wrapper.find("[data-test=search-company]").text()).toBe("Chercher sur le site de SpeciTec (nouvel onglet)");
+    expect(wrapper.find("[data-test=search-company]").exists()).toBe(false);
     const open = wrapper.find("[data-test=give-offer]");
     expect(open.attributes("aria-haspopup")).toBe("dialog");
     expect(open.attributes("aria-expanded")).toBeUndefined();
