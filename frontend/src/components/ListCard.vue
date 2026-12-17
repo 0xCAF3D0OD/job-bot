@@ -47,6 +47,7 @@ const place = computed(() => {
 // La date d'une candidature envoyée finit la ligne (« · 12 sept. », Kevin le 14.12).
 const sub = computed(() => [place.value, props.after].filter(Boolean).join(" · "));
 
+
 // Une image qui ne charge pas, ou vide (un carré blanc générique) : les initiales colorées à la place.
 const logoFailed = ref(false);
 watch(
@@ -131,10 +132,11 @@ function onKey(event: KeyboardEvent): void {
         class="list-card-title"
         data-test="list-card-title"
       >{{ title }}</span>
-      <span
+      <!-- La deuxième ligne, remplaçable (« entreprise · avertissement » des cartes fines d'offre, 14.12). -->
+      <slot name="sub"><span
         v-if="sub"
         class="list-card-sub"
-      >{{ sub }}</span>
+      >{{ sub }}</span></slot>
     </span>
     <span class="list-card-end"><slot name="end" /></span>
     <span

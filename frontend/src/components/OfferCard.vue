@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed } from "vue";
 import { useRoute } from "vue-router";
 
 import type { Offer } from "../api/client";
 import { dateInList, sentDay } from "../lib/dates/dates";
-import { rateText, remoteText } from "../lib/format/format";
+import { companyPlace, rateText, remoteText } from "../lib/format/format";
+import AppIcon from "./AppIcon.vue";
 import ListCard from "./ListCard.vue";
 import ScoreTile from "./ScoreTile.vue";
 import { usePlan } from "../composables/usePlan";
@@ -93,36 +94,44 @@ const chips = computed<Chip[]>(() => {
   return out;
 });
 
+// Cartes fines du téléphone (Kevin, 14.12, 13 h 14, point 5) : 72 px, pas de 3e ligne. Un seul avertissement, le plus
+// grave, prend la place du lieu : Arnaque possible, Retirée, Déjà postulé, Écartée, À vérifier, Hors de tes filtres ;
+// puis, hors de sa liste, la raison d'un filtre, « Profil à compléter » et « Spontanée ». « Arnaque possible » et
+// « Retirée » en --warning avec l'icône, les autres neutres. Taux, contrat, télétravail et date restent dans la fiche.
+const notice = computed<{ text: string; warn?: boolean } | null>(() => {
+  if (!phone.value) return null;
+  const o = props.offer;
+  const doubts = agency.value ? o.doubts?.filter((d) => d.kind !== "hidden_employer") : o.doubts;
+  const expired = !!o.expired_at && o.status !== "applied";
+  const order: ({ text: string; warn?: boolean } | false)[] = [
+    !!doubts?.some((d) => d.kind === "scam") && { text: "Arnaque possible", warn: true },
+    expired && { text: props.checked === null ? "Retirée" : "Offre expirée", warn: true },
+    !!o.applied_before && { text: "Déjà postulé" },
+    (setAside.value || o.status === "ignored") && { text: "Écartée" },
+    !!doubts?.length && { text: "À vérifier" },
+    props.outside && { text: "Hors de tes filtres" },
+    !!o.filter_reasons?.length && { text: o.filter_reasons[0]! },
+    profileEmpty.value && unscored.value && !setAside.value && !noScore.value && { text: "Profil à compléter" },
+    !!o.spontaneous && { text: "Spontanée" },
+  ];
+  return order.find((n) => n) || null;
+});
+// Avec un avertissement : l'entreprise seule (« Agence » devant, comme ListCard), le lieu dit au lecteur d'écran.
+const who = computed(() => {
+  const name = companyPlace(props.offer.company, null);
+  if (!agency.value) return name;
+  if (!name) return "Agence";
+  return name.toLocaleLowerCase("fr-CH").startsWith("agence") ? name : `Agence ${name}`;
+});
+const hiddenPlace = computed(() => companyPlace(null, props.offer.location, true));
+
 // La limite de la formule (docs/125) explique une offre sans note.
 const { reached } = usePlan();
 
-// Téléphone (Kevin, 15.11 ; planche Candidatures) : les puces qui ne tiennent pas sur la ligne passent dans « +N »,
-// jamais coupées. Mesuré après rendu, et de nouveau quand la carte change de largeur.
-const card = ref<{ $el: HTMLElement } | null>(null);
-const fits = ref(99);
-async function fit(): Promise<void> {
-  fits.value = 99;
-  if (!phone.value) return;
-  await nextTick();
-  const box = card.value?.$el.querySelector(".list-card-chips");
-  const edge = box?.getBoundingClientRect().right ?? 0;
-  while (box && fits.value > 1 && [...box.children].some((c) => c.getBoundingClientRect().right > edge + 0.5)) {
-    fits.value = Math.min(fits.value, chips.value.length) - 1;
-    await nextTick();
-  }
-}
-let watcher: ResizeObserver | undefined;
-onMounted(() => {
-  void fit();
-  if (typeof ResizeObserver !== "undefined" && card.value) (watcher = new ResizeObserver(() => void fit())).observe(card.value.$el);
-});
-onUnmounted(() => watcher?.disconnect());
-watch([chips, phone], () => void fit());
 </script>
 
 <template>
   <ListCard
-    ref="card"
     :title="displayTitle(offer.title, offer)"
     :company="offer.company ?? (agency ? null : 'Entreprise non indiquée')"
     :location="offer.location"
@@ -152,19 +161,41 @@ watch([chips, phone], () => void fit());
         fill="currentColor"
       /></svg>
     </template>
-    <template #chips>
+    <template
+      v-if="notice"
+      #sub
+    >
       <span
-        v-for="chip in chips.slice(0, fits)"
+        class="list-card-sub list-card-notice-line"
+        data-test="list-card-notice-line"
+      ><span
+        v-if="who"
+        class="list-card-who"
+      >{{ who }}</span><span
+        v-if="who"
+        class="list-card-dot"
+      > · </span><span
+        :class="['list-card-notice', { warn: notice.warn }]"
+        data-test="list-card-notice"
+      ><AppIcon
+        v-if="notice.warn"
+        name="alert-circle"
+      />{{ notice.text }}</span><span
+        v-if="hiddenPlace"
+        class="visually-hidden"
+      >, {{ hiddenPlace }}</span></span>
+    </template>
+    <template
+      v-if="!phone"
+      #chips
+    >
+      <span
+        v-for="chip in chips"
         :key="chip.text"
         :class="chip.tone"
         :title="chip.title"
         data-test="offer-chip"
       >{{ chip.text }}</span>
-      <span
-        v-if="fits < chips.length"
-        class="more"
-        data-test="offer-chip"
-      >+{{ chips.length - fits }}</span>
     </template>
     <template #end>
       <!-- Score sobre (Kevin, 01.12) : le carré de la note, ou le carré « ? » en pointillés sans note. -->
@@ -202,24 +233,26 @@ watch([chips, phone], () => void fit());
 @media (min-width: 1024px) {
   .list-card-offer { --tile: 2.5rem; }
 }
-/* Téléphone (planche Candidatures du 01.12, reprise par Kevin le 10.12 avec les jetons) : 16 px de marge trait compris
-   (grille de 4), trait de 1 px #ECE9E1 (#38322B en sombre), coins de 20 px (carte de liste), ombre très légère en clair ;
-   tuile d'initiales compacte de 32 px (--logo-tile-compact) ; le carré en haut à droite ; les pastilles sur toute la
-   largeur dessous, à 8 px, 6 px entre elles. */
+/* Ligne « entreprise · avertissement » (cartes fines, 14.12) : l'entreprise se coupe par « … », l'avertissement jamais. */
+.list-card-notice-line { display: flex; min-width: 0; }
+.list-card-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.list-card-dot, .list-card-notice { flex: none; white-space: pre; }
+.list-card-notice { display: inline-flex; align-items: center; gap: var(--space-1); }
+.list-card-notice.warn { color: var(--warning); font-weight: var(--weight-semibold); }
+.list-card-notice .icon { flex: none; }
+/* Téléphone, cartes fines (Kevin, 14.12, 13 h 14, point 5 ; planche Candidatures du 01.12 sans sa 3e ligne) : 72 px
+   fixes, une ligne de titre, une ligne « entreprise · lieu » (ou « entreprise · avertissement ») ; 15 px sur les côtés,
+   trait de 1 px #ECE9E1 (#38322B en sombre), coins de 20 px, ombre très légère en clair ; tuile d'initiales compacte
+   de 32 px (--logo-tile-compact) ; le carré de la note centré à droite. */
 @media (max-width: 820px) {
   .list-card.list-card-offer {
- --offer-pad: 15px; --offer-pad-on: 14px; --offer-2: 2px; --offer-3: 3px; --offer-r: 20px; --offer-tile-r: 10px;
-    grid-template-areas: "logo text end" "chips chips chips"; row-gap: var(--space-2); height: auto;
-    padding: var(--offer-pad); border: 1px solid var(--list-card-line); border-radius: var(--offer-r); box-shadow: var(--list-card-shadow);
+    --offer-pad: 15px; --offer-pad-on: 14px; --offer-2: 2px; --offer-r: 20px; --offer-tile-r: 10px; --offer-h: 72px;
+    grid-template-areas: "logo text end"; height: var(--offer-h);
+    padding: 0 var(--offer-pad); border: 1px solid var(--list-card-line); border-radius: var(--offer-r); box-shadow: var(--list-card-shadow);
   }
-  .list-card.list-card-offer[aria-current="true"] { padding: var(--offer-pad-on); }
+  .list-card.list-card-offer[aria-current="true"] { padding: 0 var(--offer-pad-on); }
   .list-card-offer .list-card-logo { width: var(--logo-tile-compact); height: var(--logo-tile-compact); border-radius: var(--offer-tile-r); font-size: var(--font-caption); }
   .list-card-offer .list-card-text { align-self: center; gap: var(--offer-2); }
-  .list-card-offer .list-card-end:has(.score-tile) { justify-self: end; align-items: flex-end; }
-  .list-card-offer > .list-card-chips { margin-top: 0; }
-  .list-card-offer > .list-card-chips > * { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--offer-3) var(--space-2); line-height: normal; }
-  .list-card-offer > .list-card-chips > .more { font-weight: var(--weight-semibold); }
+  .list-card-offer .list-card-end:has(.score-tile) { align-self: center; justify-self: end; align-items: flex-end; }
 }
-/* « +N » : sans la marge de 20 px de la classe globale .more, qui étirait la rangée et toutes ses pastilles à 40 px. */
-.list-card-offer > .list-card-chips > .more { margin-top: 0; }
 </style>

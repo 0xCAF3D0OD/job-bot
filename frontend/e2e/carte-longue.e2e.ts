@@ -4,7 +4,9 @@
 // dépend donc pas du texte.
 //
 // Le test copie une carte d'offre de la liste, lui donne un titre de 80 caractères, une entreprise de 60 caractères et
-// 6 pastilles (et « +2 »), la pose sous l'originale, et compare les deux hauteurs, en 390 et en 1440 (clair et sombre).
+// 6 pastilles, la pose sous l'originale, et compare les deux hauteurs, en 390 et en 1440 (clair et sombre). Sur
+// téléphone, la carte fine de 72 px (Kevin, 14.12) n'a pas de rangée de pastilles : seuls le titre et la ligne de
+// l'entreprise sont allongés.
 import { expect, test } from "@playwright/test";
 
 const HEURE = process.env.E2E_TIME ?? "2026-11-18T10:00:00+01:00";
@@ -31,18 +33,13 @@ test("une carte au texte très long garde la hauteur d'une carte courte", async 
       copie.querySelector(".list-card-title")!.textContent = titre;
       const sous = copie.querySelector(".list-card-sub");
       if (sous) sous.textContent = `${entreprise} · Lausanne`;
-      let rangee = copie.querySelector(".list-card-chips");
-      if (!rangee) {
-        rangee = document.createElement("span");
-        rangee.className = "list-card-chips";
-        copie.append(rangee);
-      }
-      const modele = rangee.firstElementChild;
-      // Les 6 pastilles, puis le compteur « +2 » de ce qui ne tient pas (classe .more, comme OfferCard).
-      rangee.replaceChildren(
-        ...[...pastilles, "+2"].map((texte, i) => {
+      const rangee = copie.querySelector(".list-card-chips");
+      const modele = rangee?.firstElementChild;
+      // Les 6 pastilles, là où la carte a une rangée (ordinateur).
+      rangee?.replaceChildren(
+        ...pastilles.map((texte) => {
           const p = (modele?.cloneNode(false) as HTMLElement | undefined) ?? document.createElement("span");
-          p.className = i === pastilles.length ? "more" : "";
+          p.className = "";
           p.textContent = texte;
           return p;
         }),
@@ -51,7 +48,7 @@ test("une carte au texte très long garde la hauteur d'une carte courte", async 
       const coupe = (e: Element | null) => !!e && getComputedStyle(e).whiteSpace === "nowrap" && e.getBoundingClientRect().height < 2 * parseFloat(getComputedStyle(e).lineHeight || "0") + 1;
       const debordements = [
         ...[copie.querySelector(".list-card-title"), copie.querySelector(".list-card-sub")].filter((e) => e && !coupe(e)).map((e) => e!.className),
-        ...(rangee.getBoundingClientRect().height > (rangee.lastElementChild?.getBoundingClientRect().height ?? 0) + 1 ? ["rangée de pastilles plus haute qu'une pastille"] : []),
+        ...(rangee && rangee.getBoundingClientRect().height > (rangee.lastElementChild?.getBoundingClientRect().height ?? 0) + 1 ? ["rangée de pastilles plus haute qu'une pastille"] : []),
         ...(copie.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5 ? ["la carte dépasse de l'écran"] : []),
       ];
       return { courte: el.getBoundingClientRect().height, longue: copie.getBoundingClientRect().height, debordements };
