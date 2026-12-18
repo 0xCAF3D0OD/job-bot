@@ -22,7 +22,7 @@ const HINT_BACK = 450;
 const REBOUND = "cubic-bezier(.34, 1.56, .64, 1)";
 export const HINT_KEY = "jobbot-offres-indice";
 
-export type PileSwipeOptions = {
+type PileSwipeOptions = {
   /** L'offre de cette ligne peut-elle être écartée (pas en mode sélection, pas déjà envoyée ni écartée) ? */
   canSwipe: (id: number) => boolean;
   /** Écarte l'offre : la ligne a déjà quitté l'écran. false : refusé, la feuille revient à sa place. */
