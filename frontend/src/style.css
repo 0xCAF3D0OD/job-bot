@@ -1274,6 +1274,11 @@ html.search-open,
   .detail-enter-from, .detail-leave-to { opacity: 0; }
   .detail-enter-from .detail-panel, .detail-leave-to .detail-panel { transform: translateX(100%); }
 }
+/* « Choisis une offre » n'existe qu'à côté de la liste (1024 px et plus) : quand la fenêtre rétrécit, il disparaît
+   d'un coup au lieu de s'effacer par-dessus les cartes (audit téléphone du 18.12, T1). */
+@media (max-width: 1023px) {
+  .detail-column:has(.choose-detail) { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .offers-grid, .offers-list, .detail-enter-active, .detail-leave-active,
   .detail-enter-active .detail-panel, .detail-leave-active .detail-panel { transition: none !important; }
@@ -2303,8 +2308,10 @@ a[download][data-file="failed"]::after { content: "· Réessayer"; margin-left: 
 .card-leave-active { position: absolute; left: 0; right: 0; transition: opacity var(--motion-exit, 180ms cubic-bezier(0.3, 0, 0.8, 0.15)), transform var(--motion-exit, 180ms cubic-bezier(0.3, 0, 0.8, 0.15)); }
 .card-leave-to { opacity: 0; transform: translateY(var(--motion-sink, 4px)); }
 .offer-cards > .card-move { transition: transform var(--motion-exit, 180ms cubic-bezier(0.3, 0, 0.8, 0.15)); }
-.card-enter-active { transition: opacity var(--t-enter), transform var(--t-enter) var(--ease-out); }
-.card-enter-from { opacity: 0; transform: translateY(8px); }
+/* Une offre qui arrive entre comme tout élément d'une page (320 ms, 8 px) : avec 600 ms, la liste restait pâle
+   près d'une seconde après le squelette (audit téléphone du 18.12, T2). */
+.card-enter-active { transition: opacity var(--motion-enter), transform var(--motion-enter); }
+.card-enter-from { opacity: 0; transform: translateY(var(--motion-rise)); }
 @media (prefers-reduced-motion: reduce) { .card-move, .offer-cards > .card-move, .card-leave-active, .card-enter-active { transition: none; } }
 
 /* Réussite (docs/61 §1) : une carte qui vient devant, souple ; l'image posée sur son bord. */
