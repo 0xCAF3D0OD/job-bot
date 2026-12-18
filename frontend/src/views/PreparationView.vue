@@ -16,6 +16,7 @@ import PageHero from "../components/PageHero.vue";
 import "../components/bottom-bar.css";
 import AiWritingLetter from "../components/AiWritingLetter.vue";
 import AppIcon from "../components/AppIcon.vue";
+import AppToast from "../components/AppToast.vue";
 import BottomSheet from "../components/BottomSheet.vue";
 import BusyButton from "../components/BusyButton.vue";
 import FaceState from "../components/FaceState.vue";
@@ -235,33 +236,32 @@ async function markApplied(): Promise<void> {
   }
 }
 
-// « Je n'ai pas postulé » (C9, revue de la PR 479) : l'offre revient en préparation tout de suite ; la candidature
-// n'est effacée qu'après 6 s, sauf « Annuler » (comme « Écarter »).
-function cancelApplied(): void {
+// « Je n'ai pas postulé » (C9 ; décision du 18.12, planche PreparerConfirmer) : l'écran demande d'abord sur place,
+// puis la candidature est effacée tout de suite et l'offre revient en préparation, avec un toast, sans « Annuler ».
+const cancelBusy = ref(false);
+const cancelError = ref("");
+const toast = ref("");
+async function cancelApplied(): Promise<void> {
   const done = sent.value;
   const before = offer.value;
-  if (!done || !before) return;
-  const won = goal.value;
-  sent.value = null;
-  goal.value = null;
-  if (won) forgetGoal(won.month);
-  offer.value = { ...before, status: "preparing" };
-  opened.value = false;
-  void offerUndo({
-    message: "Candidature retirée : l’offre revient en préparation.",
-    commit: async (keepalive) => {
-      const { response } = await api.DELETE("/api/applications/{application_id}", {
-        params: { path: { application_id: done.id } },
-        keepalive,
-      });
-      return response.ok;
-    },
-    restore: () => {
-      sent.value = done;
-      if (won && firstGoal(won.month, won.count, won.target)) goal.value = won;
-      offer.value = before;
-    },
-  });
+  if (!done || !before || cancelBusy.value) return;
+  cancelBusy.value = true;
+  cancelError.value = "";
+  try {
+    const { response } = await api.DELETE("/api/applications/{application_id}", { params: { path: { application_id: done.id } } });
+    if (!response.ok) throw new Error("refus");
+    const won = goal.value;
+    sent.value = null;
+    goal.value = null;
+    if (won) forgetGoal(won.month);
+    offer.value = { ...before, status: "preparing" };
+    opened.value = false;
+    toast.value = "Candidature retirée : l’offre revient en préparation";
+  } catch {
+    cancelError.value = "Retrait impossible : réessaie dans un instant.";
+  } finally {
+    cancelBusy.value = false;
+  }
 }
 
 const offer = ref<Offer | null>(null);
@@ -937,6 +937,8 @@ onMounted(() => void load());
   <GoalReached
     v-if="sent && goal"
     :data="goal"
+    :cancel-busy="cancelBusy"
+    :cancel-error="cancelError"
     @cancel="cancelApplied"
   />
   <!-- « Candidature envoyée. » (maquette CandidatureEnvoyee, docs/141, 8) : un écran entier à la place de la page. -->
@@ -952,6 +954,8 @@ onMounted(() => void load());
     :application-id="sent.id"
     :address-missing="sent.addressMissing"
     cancellable
+    :cancel-busy="cancelBusy"
+    :cancel-error="cancelError"
     @cancel="cancelApplied"
   />
   <!-- La tête (maquette Preparer, étape 7a) : le retour à l'offre, « Ma candidature », puis l'offre en une
@@ -2319,6 +2323,11 @@ onMounted(() => void load());
     :sections="completion ? [...COMPLETION_SECTIONS[completion]] : undefined"
     @close="completionClosed"
     @saved="completionSaved"
+  />
+  <AppToast
+    v-if="toast"
+    :message="toast"
+    @close="toast = ''"
   />
 </template>
 
