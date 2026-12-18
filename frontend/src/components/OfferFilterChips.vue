@@ -24,7 +24,7 @@ const emit = defineEmits<{ update: [patch: Partial<OfferFilters>]; reset: [] }>(
         <span>{{ chip.label }}</span>
         <button
           type="button"
-          class="offers-chip-remove"
+          class="offers-chip-remove cible"
           :aria-label="`Retirer le filtre ${chip.label}`"
           :data-test="`chip-remove-${chip.key}`"
           @click="emit('update', chip.patch)"
@@ -35,7 +35,7 @@ const emit = defineEmits<{ update: [patch: Partial<OfferFilters>]; reset: [] }>(
     </ul>
     <button
       type="button"
-      class="link offers-chips-clear"
+      class="link offers-chips-clear cible"
       data-test="chips-reset"
       @click="emit('reset')"
     >

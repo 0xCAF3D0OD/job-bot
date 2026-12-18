@@ -304,7 +304,7 @@ async function mark(submitted: boolean): Promise<void> {
       <div class="orp-late-actions">
         <button
           type="button"
-          class="orp-late-mark"
+          class="orp-late-mark cible"
           :disabled="busy"
           data-test="orp-proof-mark"
           @click="mark(true)"
@@ -313,7 +313,7 @@ async function mark(submitted: boolean): Promise<void> {
         </button>
         <RouterLink
           :to="`/bilan/remettre/${shown.month}`"
-          class="orp-late-go"
+          class="orp-late-go cible"
           data-test="orp-proof-handover"
         >
           Remettre {{ monthName.toLowerCase() }}

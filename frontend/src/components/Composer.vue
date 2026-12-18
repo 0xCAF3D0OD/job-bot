@@ -252,7 +252,7 @@ defineExpose({ focus: () => area.value?.focus() });
         <button
           ref="consentCancel"
           type="button"
-          class="composer-consent-cancel"
+          class="composer-consent-cancel cible"
           data-test="inline-confirm-no"
           @click="asking = false"
         >
@@ -260,7 +260,7 @@ defineExpose({ focus: () => area.value?.focus() });
         </button>
         <button
           type="button"
-          class="composer-consent-ok"
+          class="composer-consent-ok cible"
           data-test="inline-confirm-yes"
           @click="acceptAndDictate"
         >
