@@ -17,7 +17,7 @@ export const REGLES: Record<Regle, string> = {
   c: "le même texte d'état apparaît deux fois dans une même carte",
   d: "une police autre que Figtree apparaît",
   e: "un contraste de texte est sous 4,5:1 (3:1 dès 18 px)",
-  f: "une zone cliquable fait moins de 24 × 24 px",
+  f: "une zone cliquable fait moins de 44 × 44 px au téléphone, ou de 24 × 24 px sur ordinateur",
   g: "un bouton ou un lien n'a pas d'action, ou une icône cliquable n'a pas de nom",
   h: "un texte noir sur fond sombre, ou un fond blanc en mode sombre",
 };
@@ -240,7 +240,24 @@ export function controler(sombre: boolean): Resultat {
     const id = e.getAttribute("id");
     const label = e.matches("input") ? e.closest("label") || (id ? document.querySelector(`label[for="${CSS.escape(id)}"]`) : null) : null;
     const zone = label ? label.getBoundingClientRect() : r;
-    if (!dansPhrase && (zone.width < 23.5 || zone.height < 23.5)) ajouter("f", e, `zone cliquable de ${Math.round(zone.width)} × ${Math.round(zone.height)} px`);
+    // La zone invisible agrandie (::before ou ::after en position absolue, « data-cible » des planches) compte.
+    let [x0, y0, x1, y1] = [zone.left, zone.top, zone.right, zone.bottom];
+    for (const ps of ["::before", "::after"]) {
+      const a = getComputedStyle(e, ps);
+      if (a.content === "none" || a.position !== "absolute") continue;
+      const [pw, ph] = [parseFloat(a.width) || 0, parseFloat(a.height) || 0];
+      let [gauche, haut] = [parseFloat(a.left), parseFloat(a.top)];
+      if (Number.isNaN(gauche)) gauche = Number.isNaN(parseFloat(a.right)) ? 0 : r.width - parseFloat(a.right) - pw;
+      if (Number.isNaN(haut)) haut = Number.isNaN(parseFloat(a.bottom)) ? 0 : r.height - parseFloat(a.bottom) - ph;
+      const m = a.transform.startsWith("matrix(") ? a.transform.slice(7, -1).split(",").map(Number) : null;
+      if (m) [gauche, haut] = [gauche + m[4]!, haut + m[5]!];
+      [x0, y0] = [Math.min(x0, r.left + gauche), Math.min(y0, r.top + haut)];
+      [x1, y1] = [Math.max(x1, r.left + gauche + pw), Math.max(y1, r.top + haut + ph)];
+    }
+    // 44 px au téléphone, 24 sur ordinateur (paquet 2 du 17.12).
+    const min = vw <= 820 ? 44 : 24;
+    const [largeur, hauteur] = [x1 - x0, y1 - y0];
+    if (!dansPhrase && (largeur < min - 0.5 || hauteur < min - 0.5)) ajouter("f", e, `zone cliquable de ${Math.round(largeur)} × ${Math.round(hauteur)} px`);
 
     if (e.tagName === "A") {
       const href = e.getAttribute("href");
