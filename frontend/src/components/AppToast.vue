@@ -29,7 +29,7 @@ onUnmounted(hold);
 
 <template>
   <div
-    class="toast"
+    class="toast app-toast"
     role="status"
     data-test="toast"
     @mouseenter="hold"

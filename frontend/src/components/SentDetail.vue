@@ -838,5 +838,7 @@ const ContactsPanel = defineAsyncComponent(() => import("./ContactsPanel.vue"));
 .sdt-history-detail { display: block; font-size: var(--sent-13); line-height: var(--sent-18); color: var(--text-secondary); }
 .sdt-contacted { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--target-min); margin-top: var(--space-1); font-size: var(--font-label); font-weight: var(--weight-bold); color: var(--primary-text); }
 .sdt-contacted .icon { width: 20px; height: 20px; }
+/* 8 px entre les deux liens empilés : deux cibles voisines ne se touchent pas (audit des espacements du 17.12, n° 10). */
+.sdt-contacted + .sent-contacts-all { margin-top: var(--space-2); }
 .sent-sheet-help { margin: 0 0 var(--space-4); font-size: var(--font-label); line-height: var(--sent-22); color: var(--text-secondary); }
 </style>
