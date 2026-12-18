@@ -44,7 +44,7 @@ const props = defineProps<{
   // Le « ⋯ » de la carte ORP (C6) : les mêmes actions que celui de la page actuelle.
   meetingItems?: MoreMenuItem[];
   // « Supprimer » de ce « ⋯ » (paquet « confirmations » du 18.12) : la confirmation prend la place de la carte.
-  meetingConfirm?: { message: string; detail: string; busy: boolean } | null;
+  meetingConfirm?: { message: string; detail: string; run: () => Promise<boolean> } | null;
   // Les mots de la recherche (maquette du 14 novembre, §6), déjà découpés par OrpMeetingView.
   words?: string[];
   // Enregistre la liste entière des questions (« + Ajouter une question ») ; `false` si le serveur ne l'a pas prise.
@@ -56,7 +56,6 @@ const emit = defineEmits<{
   prepare: [application: Application];
   note: [id: number];
   sheet: [];
-  "remove-meeting": [];
   "keep-meeting": [];
 }>();
 
@@ -143,10 +142,7 @@ function cal(iso: string): { day: number; month: number } {
       <InlineConfirm
         v-if="item.kind === 'orp' && meetingConfirm"
         block
-        :message="meetingConfirm.message"
-        :detail="meetingConfirm.detail"
-        :busy="meetingConfirm.busy"
-        @confirm="emit('remove-meeting')"
+        v-bind="meetingConfirm"
         @cancel="emit('keep-meeting')"
       />
       <article

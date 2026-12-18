@@ -1,5 +1,5 @@
-import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { flushPromises, mount } from "@vue/test-utils";
+import { describe, expect, it, vi } from "vitest";
 
 import InlineConfirm from "./InlineConfirm.vue";
 
@@ -33,5 +33,19 @@ describe("Confirmation sur place (InlineConfirm)", () => {
     await wrapper.get("[data-test=inline-confirm]").trigger("keydown", { key: "Escape" });
     expect(wrapper.emitted("confirm")).toHaveLength(1);
     expect(wrapper.emitted("cancel")).toHaveLength(2);
+  });
+
+  it("`run` : envoie ici, occupé pendant, « Suppression impossible » s'il échoue, sans émettre « confirm »", async () => {
+    let finish: (ok: boolean) => void = () => {};
+    const run = vi.fn(() => new Promise<boolean>((resolve) => (finish = resolve)));
+    const wrapper = mount(InlineConfirm, { props: { message: "Supprimer ?", run } });
+    await wrapper.get("[data-test=inline-confirm-yes]").trigger("click");
+    expect(wrapper.get("[data-test=inline-confirm-yes]").attributes("disabled")).toBeDefined();
+    await wrapper.get("[data-test=inline-confirm-yes]").trigger("click");
+    expect(run).toHaveBeenCalledTimes(1);
+    finish(false);
+    await flushPromises();
+    expect(wrapper.get("[data-test=inline-confirm-error]").text()).toBe("Suppression impossible : réessaie dans un instant.");
+    expect(wrapper.emitted("confirm")).toBeUndefined();
   });
 });

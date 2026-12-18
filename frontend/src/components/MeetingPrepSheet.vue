@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, reactive, ref, useId } from "vue";
+import { computed, defineAsyncComponent, nextTick, reactive, ref, useId } from "vue";
 
 import type { components } from "../api/schema";
 import { offerUndo } from "../composables/useUndo";
@@ -10,7 +10,6 @@ import AppToast from "./AppToast.vue";
 import BottomSheet from "./BottomSheet.vue";
 import CalendarDate from "./CalendarDate.vue";
 import FieldSaveStatus from "./FieldSaveStatus.vue";
-import QuestionRemoveConfirm from "./QuestionRemoveConfirm.vue";
 import MoreMenu from "./MoreMenu.vue";
 import UndoToast from "./UndoToast.vue";
 
@@ -163,8 +162,9 @@ function remove(question: Question): void {
     },
   });
 }
-// « ⋯ › Supprimer » une question à toi (décision du 18.12) : QuestionRemoveConfirm, puis un toast. Vider le champ
+// « ⋯ › Supprimer » une question à toi (décision du 18.12) : InlineConfirm, chargé à part, puis un toast. Vider le champ
 // garde, lui, son bandeau (une saisie effacée par mégarde se rattrape).
+const InlineConfirm = defineAsyncComponent(() => import("./InlineConfirm.vue"));
 const confirming = ref<string | null>(null);
 const toast = ref("");
 function askRemove(question: Question): void {
@@ -331,10 +331,10 @@ function cal(iso: string): { day: number; month: number } {
               </div>
             </div>
           </div>
-          <QuestionRemoveConfirm
+          <InlineConfirm
             v-else-if="confirming === question.key"
-            :text="question.text"
-            :remove="() => removeFromList(question)"
+            :message="`Supprimer la question « ${question.text} » ?`"
+            :run="() => removeFromList(question)"
             @cancel="confirming = null"
           />
           <div

@@ -42,7 +42,6 @@ import LinkedDetail from "./LinkedDetail.vue";
 import MoreMenu, { type MoreMenuItem } from "./MoreMenu.vue";
 import OrpMeetingForm from "./OrpMeetingForm.vue";
 import OrpOutcomeInline from "./OrpOutcomeInline.vue";
-import QuestionRemoveConfirm from "./QuestionRemoveConfirm.vue";
 // La confirmation de suppression (paquet du 18.12), chargée seulement quand elle s'ouvre : poids des Rendez-vous.
 const InlineConfirm = defineAsyncComponent(() => import("./InlineConfirm.vue"));
 
@@ -62,7 +61,7 @@ const props = defineProps<{
   sheetLink: string;
   meetingItems: MoreMenuItem[];
   // « Supprimer » de ce « ⋯ » (paquet « confirmations » du 18.12) : la confirmation en bloc sous l'en-tête.
-  meetingConfirm?: { message: string; detail: string; busy: boolean } | null;
+  meetingConfirm?: { message: string; detail: string; run: () => Promise<boolean> } | null;
   editing: boolean;
   // Enregistre la liste entière des questions (ajout, modification, suppression) ; vrai si le serveur l'a gardée.
   saveQuestions: (questions: Question[]) => Promise<boolean>;
@@ -82,7 +81,6 @@ const emit = defineEmits<{
   cancel: [];
   // « orp » : depuis « Prochain rendez-vous » d'une fiche ORP, le panneau s'ouvre sur l'ORP.
   add: [kind?: "orp"];
-  "remove-meeting": [];
   "keep-meeting": [];
 }>();
 
@@ -275,7 +273,7 @@ async function saveEdit(question: Question): Promise<void> {
   saved(ok);
   if (ok) cancelField();
 }
-// « Supprimer » (décision du 18.12) : QuestionRemoveConfirm à la place de la ligne, puis un toast.
+// « Supprimer » (décision du 18.12) : InlineConfirm à la place de la ligne, puis un toast.
 const confirmingQuestion = ref<string | null>(null);
 async function removeQuestion(question: Question): Promise<boolean> {
   const ok = await props.saveQuestions(prep.value.questions.filter((q) => q.key !== question.key));
@@ -527,10 +525,7 @@ const list = ref<HTMLElement | null>(null);
           v-if="meetingConfirm"
           block
           class="rdv-open-confirm"
-          :message="meetingConfirm.message"
-          :detail="meetingConfirm.detail"
-          :busy="meetingConfirm.busy"
-          @confirm="emit('remove-meeting')"
+          v-bind="meetingConfirm"
           @cancel="emit('keep-meeting')"
         />
         <section
@@ -612,10 +607,10 @@ const list = ref<HTMLElement | null>(null);
                   </p>
                 </div>
               </form>
-              <QuestionRemoveConfirm
+              <InlineConfirm
                 v-else-if="confirmingQuestion === question.key"
-                :text="question.text"
-                :remove="() => removeQuestion(question)"
+                :message="`Supprimer la question « ${question.text} » ?`"
+                :run="() => removeQuestion(question)"
                 @cancel="confirmingQuestion = null"
               />
               <template v-else>
