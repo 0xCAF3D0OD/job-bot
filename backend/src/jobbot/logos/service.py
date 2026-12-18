@@ -26,7 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from jobbot import accounts
 from jobbot.db.models import Company, CompanyLogo, Offer, OfferStatus
 from jobbot.log import get_logger
-from jobbot.logos import generic
+from jobbot.logos import color, generic
 from jobbot.registry.service import name_key
 from jobbot.runtime import Runtime
 
@@ -174,6 +174,7 @@ async def download(client: httpx.AsyncClient, url: str) -> tuple[bytes, str]:
 async def fetch_logos(runtime: Runtime) -> LogoResult:
     """Télécharge le logo des entreprises des offres utiles qui n'en ont pas encore."""
     result = LogoResult()
+    await fill_colors(runtime)
     now = datetime.now(UTC)
     async with runtime.sessionmaker() as session:
         rows = (
@@ -229,7 +230,7 @@ async def fetch_logos(runtime: Runtime) -> LogoResult:
                 icon = await _site_icon(client, entry["website"])
                 if icon:
                     candidates.append((icon, "site"))
-            stored: tuple[str, str, str] | None = None
+            stored: tuple[str, str, str, str] | None = None
             fingerprint: str | None = None
             for url, source in candidates:
                 try:
@@ -253,7 +254,7 @@ async def fetch_logos(runtime: Runtime) -> LogoResult:
                 runtime.storage.put(storage_key, data)
                 if source == "page" and "jobup" not in (urlsplit(url).hostname or ""):
                     source = "email"  # relevé dans une alerte (LinkedIn, jobs.ch…)
-                stored = (storage_key, media_type, source)
+                stored = (storage_key, media_type, source, color.brand_color(data, media_type))
                 break
             values = {
                 "storage_key": stored[0] if stored else None,
@@ -261,6 +262,7 @@ async def fetch_logos(runtime: Runtime) -> LogoResult:
                 "source": stored[2] if stored else None,
                 "checked_at": now,
                 "sha256": fingerprint,
+                "color": stored[3] if stored else None,
             }
             async with runtime.sessionmaker.begin() as session:
                 await session.execute(
@@ -274,6 +276,35 @@ async def fetch_logos(runtime: Runtime) -> LogoResult:
                 result.missing += 1
     log.info("logos_finished", examined=result.examined, found=result.found, missing=result.missing)
     return result
+
+
+# Logos dont la couleur est calculée à chaque passage, depuis le fichier gardé (sans réseau).
+COLORS_PER_RUN = 200
+
+
+async def fill_colors(runtime: Runtime) -> int:
+    """Calcule la couleur des logos gardés qui n'en ont pas encore (téléchargés avant le 18.12) :
+    une seule fois par entreprise, « » quand le logo n'a pas de couleur vive."""
+    done = 0
+    async with runtime.sessionmaker.begin() as session:
+        rows = (
+            await session.scalars(
+                select(CompanyLogo)
+                .where(CompanyLogo.storage_key.is_not(None), CompanyLogo.color.is_(None))
+                .limit(COLORS_PER_RUN)
+            )
+        ).all()
+        for row in rows:
+            try:
+                data = runtime.storage.get(row.storage_key or "")
+            except OSError:
+                log.warning("logo_file_missing", storage_key=row.storage_key)
+                continue
+            row.color = color.brand_color(data, row.media_type or "")
+            done += 1
+    if done:
+        log.info("logo_colors_filled", count=done)
+    return done
 
 
 @dataclass
@@ -313,7 +344,7 @@ async def clean_generic(runtime: Runtime, *, dry_run: bool = False) -> CleanResu
                 continue
             result.removed.append((row.name_key, reason))
             to_delete.append(row.storage_key)
-            row.storage_key = row.media_type = row.source = None
+            row.storage_key = row.media_type = row.source = row.color = None
             row.checked_at = now
         if dry_run:
             await session.rollback()

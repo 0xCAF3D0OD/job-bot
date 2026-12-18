@@ -27,7 +27,7 @@ const checked = (wrapper: ReturnType<typeof mountSheet>, prefix: string) =>
 describe("La feuille Filtres du téléphone (paquet listes-pile du 18.12, planches Filtres et FiltresSombre)", () => {
   it("des rubriques de pastilles en grille, sans « Toutes » ni « Tous » ; les interrupteurs ; « Afficher 3 offres »", () => {
     const wrapper = mountSheet();
-    expect(wrapper.findAll(".filter-group-head h3").map((h) => h.text())).toEqual(["Statut", "Note minimale", "Type de note", "Taux d’activité", "Contrat", "Trier"]);
+    expect(wrapper.findAll(".filter-group-head h3").map((h) => h.text())).toEqual(["Statut", "Note minimale", "Type de note", "Taux d’activité", "Contrat"]);
     expect(wrapper.findAll(".filter-group-note").map((n) => n.text())).toEqual(["sur 100", "plusieurs choix"]);
     // Le nombre en 13 px sur la même ligne que le libellé.
     expect(labels(wrapper, "view")).toEqual(["Nouvelles12", "Gardées4", "Préparation2"]);
@@ -63,11 +63,11 @@ describe("La feuille Filtres du téléphone (paquet listes-pile du 18.12, planch
     expect(wrapper.emitted("update")?.at(-1)).toEqual([{ minRate: 80 }]);
     await wrapper.find("[data-test=sheet-basis-provisional]").trigger("click");
     expect(wrapper.emitted("update")?.at(-1)).toEqual([{ basis: "provisional" }]);
-    await wrapper.find("[data-test=sheet-sort-score]").trigger("click");
-    expect(wrapper.emitted("update")?.at(-1)).toEqual([{ sort: "score" }]);
+    // Plus de « Trier » : le téléphone trie par note (listes-pile du 18.12).
+    expect(wrapper.find("[data-test^=sheet-sort-]").exists()).toBe(false);
     // Retoucher la pastille choisie l'enlève.
     const chosen = mountSheet({ view: "later", minScore: 75, minRate: 60, basis: "sure" });
-    expect(checked(chosen, "sheet-")).toEqual(["sheet-view-later", "sheet-score-75", "sheet-basis-sure", "sheet-rate-60", "sheet-sort-day"]);
+    expect(checked(chosen, "sheet-")).toEqual(["sheet-view-later", "sheet-score-75", "sheet-basis-sure", "sheet-rate-60"]);
     await chosen.find("[data-test=sheet-view-later]").trigger("click");
     expect(chosen.emitted("update")?.at(-1)).toEqual([{ view: "pending" }]);
     await chosen.find("[data-test=sheet-score-75]").trigger("click");
@@ -76,9 +76,6 @@ describe("La feuille Filtres du téléphone (paquet listes-pile du 18.12, planch
     expect(chosen.emitted("update")?.at(-1)).toEqual([{ minRate: null }]);
     await chosen.find("[data-test=sheet-basis-sure]").trigger("click");
     expect(chosen.emitted("update")?.at(-1)).toEqual([{ basis: null }]);
-    // Trier garde toujours un choix.
-    await chosen.find("[data-test=sheet-sort-day]").trigger("click");
-    expect(chosen.emitted("update")?.at(-1)).toEqual([{ sort: "day" }]);
     // Une adresse d'avant (?note=60-90) garde ses bornes : aucune pastille marquée.
     expect(checked(mountSheet({ minScore: 60, maxScore: 90 }), "sheet-score")).toEqual([]);
     // Les interrupteurs.
