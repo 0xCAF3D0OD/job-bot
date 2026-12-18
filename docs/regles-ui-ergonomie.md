@@ -203,7 +203,7 @@ Toute valeur passe par une variable de `frontend/src/style.css`.
 ## 7. Accessibilité (WCAG 2.2 niveau AA, obligatoire)
 
 - Contraste texte ≥ 4,5:1 (≥ 3:1 pour un grand texte : 24 px, ou 18,66 px en gras, WCAG 1.4.3).
-- Cibles tactiles ≥ 24 × 24 px (WCAG 2.5.8) ; **44 px de haut sur téléphone** (jusqu'à 820 px ou écran tactile), y compris les liens et boutons texte (« Relancer », « Tout voir », « Modifier ») : une zone invisible agrandie autour du texte, sans changer son aspect. Les zones de deux liens voisins ne se chevauchent pas.
+- Cibles tactiles ≥ 24 × 24 px (WCAG 2.5.8) ; **44 px de haut sur téléphone** (jusqu'à 820 px ou écran tactile), y compris les liens et boutons texte (« Relancer », « Tout voir », « Modifier ») : une zone invisible agrandie autour du texte, sans changer son aspect. Les zones de deux liens voisins ne se chevauchent pas. La classe `.cible` pose cette zone (« data-cible » des planches, paquet 2 du 17.12) ; le contrôle f du test d'affichage la mesure, 44 px au téléphone et 24 sur ordinateur.
 - Sur téléphone, rien ne sort de l'écran en 320 px.
 - Vrais éléments : `<button>`, `<a href>`, `<label>` ; jamais de clic sur une `div`.
 - Lien « Aller au contenu » en premier.

@@ -32,7 +32,7 @@ function act(): void {
     <span class="account-bar-text">{{ text }}</span>
     <button
       type="button"
-      class="account-bar-action"
+      class="account-bar-action cible"
       data-test="account-changed-action"
       @click="act"
     >
