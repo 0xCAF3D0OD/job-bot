@@ -231,6 +231,9 @@ onMounted(() => void load());
 </template>
 
 <style>
+/* Le titre plus près de son contenu que du bloc d'avant (audit des espacements du 17.12, n° 15) : 32 px au-dessus,
+   16 px dessous (l'écart de la grille seul, sans la marge basse du titre). */
+.certificates > .section-title { margin-bottom: 0; }
 /* Audit du 14.12, n° 46 : sur ordinateur, les liens de « Mon parcours » ont une zone de clic de 24 px de haut au moins,
    sans changer leur aspect (le téléphone a déjà 44 px par la règle commune des liens). */
 @media (min-width: 821px) {

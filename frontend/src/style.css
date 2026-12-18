@@ -3134,8 +3134,10 @@ button.secondary.danger:hover:not(:disabled) { background: var(--surface); borde
 /* Téléphone (point 4) : le nom du fichier sur une ligne, tronqué ; le bouton sous le nom, plus de chevauchement. Les
    types de blocs sur une seule ligne qui défile. */
 @media (max-width: 599px) {
-  .profile-page .doc-list.calm-list li { flex-direction: column; align-items: flex-start; gap: 0; padding: 0 var(--space-4) var(--space-3); }
-  .profile-page .doc-list .calm-row { align-self: stretch; justify-items: stretch; padding: var(--space-3) 0 var(--space-2); }
+  /* 8 px entre la ligne du document et « Proposer à partir du CV » : deux cibles qui ne se touchent plus (audit des
+     espacements du 17.12, n° 14) ; la marge du bas de la ligne passe dans l'écart, rien ne bouge à l'œil. */
+  .profile-page .doc-list.calm-list li { flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: 0 var(--space-4) var(--space-3); }
+  .profile-page .doc-list .calm-row { align-self: stretch; justify-items: stretch; padding: var(--space-3) 0 0; }
   .profile-page .doc-list .calm-row strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .kind-tabs { flex-wrap: nowrap; overflow-x: auto; }
   .kind-tabs > * { flex: none; }
