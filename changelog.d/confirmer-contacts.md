@@ -1,0 +1,1 @@
+Contacts d'une candidature : « Retirer » demande sur place, puis un toast confirme le retrait, sans bandeau « Annuler »

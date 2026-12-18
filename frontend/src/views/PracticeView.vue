@@ -12,7 +12,7 @@ import MoreMenu, { type MoreMenuItem } from "../components/MoreMenu.vue";
 import { useFocusMode } from "../composables/useFocusMode";
 import { usePhone } from "../composables/usePhone";
 import { usePlan } from "../composables/usePlan";
-import { offerUndo } from "../composables/useUndo";
+import { pageToast } from "../composables/useToast";
 import { meetingChip } from "../lib/dates/dates";
 import { FLAGS } from "../flags";
 
@@ -99,7 +99,7 @@ const moreItems = computed<MoreMenuItem[]>(() => {
   if (!finished.value && answered.value && !busy.value) {
     items.push({ label: "Terminer et voir le retour", test: "practice-finish", run: () => void finish() });
   }
-  items.push({ label: "Supprimer cet entraînement", test: "practice-delete", danger: true, run: () => void remove() });
+  items.push({ label: "Supprimer cet entraînement", test: "practice-delete", danger: true, run: () => (confirmingRemove.value = true) });
   return items;
 });
 
@@ -200,19 +200,30 @@ function quit(): void {
   else leave();
 }
 
-// Quitté tout de suite, supprimé au bout de 6 s, « Annuler » d'ici là (docs/108 §1).
+// « Supprimer cet entraînement » (paquet « confirmations » du 18.12, planches EntrainementConfirmer) : une
+// confirmation sous l'en-tête, puis la page se ferme et un toast de 5 s le dit, sans « Annuler ».
+const confirmingRemove = ref(false);
+const removing = ref(false);
+const removeError = ref("");
 async function remove(): Promise<void> {
   const id = practice.value?.id;
-  if (!id) return;
-  leave();
-  await offerUndo({
-    message: "Entraînement supprimé",
-    commit: async (keepalive) => {
-      const { error } = await api.DELETE("/api/interview-practices/{practice_id}", { params: { path: { practice_id: id } }, keepalive });
-      if (error !== undefined) return false;
-    },
-    restore: () => undefined,
-  });
+  if (!id || removing.value) return;
+  removing.value = true;
+  removeError.value = "";
+  try {
+    const { error } = await api.DELETE("/api/interview-practices/{practice_id}", { params: { path: { practice_id: id } } });
+    if (error !== undefined) {
+      removeError.value = "Suppression impossible : réessaie dans un instant.";
+      return;
+    }
+    confirmingRemove.value = false;
+    pageToast.value = "Entraînement supprimé";
+    leave();
+  } catch {
+    removeError.value = "Suppression impossible : réessaie dans un instant.";
+  } finally {
+    removing.value = false;
+  }
 }
 
 async function addToPrepare(text: string): Promise<void> {
@@ -454,6 +465,23 @@ watch(practiceId, (id) => {
     </header>
 
     <div class="pv-column">
+      <InlineConfirm
+        v-if="confirmingRemove"
+        block
+        message="Supprimer cet entraînement ?"
+        detail="Ses réponses et ses retours seront effacés."
+        :busy="removing"
+        @confirm="remove"
+        @cancel="confirmingRemove = false"
+      />
+      <p
+        v-if="removeError"
+        class="notice error"
+        role="alert"
+        data-test="practice-delete-error"
+      >
+        {{ removeError }}
+      </p>
       <InlineConfirm
         v-if="leaving"
         message="Quitter l’entraînement ? Ta réponse en cours ne sera pas envoyée."
