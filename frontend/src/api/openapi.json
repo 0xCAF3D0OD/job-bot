@@ -9007,6 +9007,49 @@
         }
       }
     },
+    "/api/inbox/{notification_id}/archive": {
+      "post": {
+        "tags": [
+          "inbox"
+        ],
+        "summary": "Archive Notification",
+        "description": "Archiver (planches Notifications du 17.12) : la notification sort de la liste et du\ncompteur, sans être marquée comme lue. Partie 6 s après le geste, sauf « Annuler ».",
+        "operationId": "archiveNotification",
+        "parameters": [
+          {
+            "name": "notification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Notification Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Inbox"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/inbox/read-all": {
       "post": {
         "tags": [

@@ -42,6 +42,68 @@ async def test_inbox_api(rt: Runtime, settings: Settings) -> None:
         assert (await api.post("/api/inbox/999999/read")).status_code == 404
 
 
+async def test_archived_notification_leaves_the_list_and_the_count(
+    rt: Runtime, settings: Settings
+) -> None:
+    """Planches Notifications du 17.12 : archivée, elle sort de la liste et de « Non lues » sans
+    être marquée comme lue, et « Tout marquer comme lu » ne la touche pas."""
+    for n in range(3):
+        await notify.deliver(
+            rt,
+            notify.Message(title=f"Alerte {n}", message="texte"),
+            kind="offers",
+            link="/candidatures/offres",
+        )
+    app = create_app(settings, rt)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as api:
+        box = (await api.get("/api/inbox")).json()
+        first = box["items"][0]["id"]
+        after = (await api.post(f"/api/inbox/{first}/archive")).json()
+        assert after["unread"] == 2 and first not in [i["id"] for i in after["items"]]
+        assert (
+            await api.post(f"/api/inbox/{first}/archive")
+        ).status_code == 200  # deux fois : rien
+        assert (await api.post("/api/inbox/999999/archive")).status_code == 404
+        await api.post("/api/inbox/read-all")
+    async with rt.sessionmaker() as session:
+        archived = await session.get(Notification, first)
+    assert archived is not None and archived.archived_at is not None and archived.read_at is None
+
+
+async def test_archive_never_reaches_another_account(rt: Runtime, settings: Settings) -> None:
+    """La notification d'un autre compte n'existe pas pour soi : 404, rien d'archivé (C-4)."""
+    guest = "compte-archive"
+    async with admin_engine().begin() as conn:
+        await conn.execute(text("DELETE FROM users WHERE username = :u"), {"u": guest})
+        guest_id = (
+            await conn.execute(
+                text("INSERT INTO users (username, password_hash) VALUES (:u, 'x') RETURNING id"),
+                {"u": guest},
+            )
+        ).scalar_one()
+        theirs = (
+            await conn.execute(
+                text(
+                    "INSERT INTO notifications (user_id, kind, title, message)"
+                    " VALUES (:g, 'offers', 'Alerte', '') RETURNING id"
+                ),
+                {"g": guest_id},
+            )
+        ).scalar_one()
+    try:
+        app = create_app(settings, rt)
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as api:
+            assert (await api.post(f"/api/inbox/{theirs}/archive")).status_code == 404
+        async with admin_engine().begin() as conn:
+            archived = await conn.scalar(
+                text("SELECT archived_at FROM notifications WHERE id = :i"), {"i": theirs}
+            )
+        assert archived is None
+    finally:
+        async with admin_engine().begin() as conn:
+            await conn.execute(text("DELETE FROM users WHERE id = :id"), {"id": guest_id})
+
+
 async def test_collect_failure_alert_is_throttled_and_safe(rt: Runtime) -> None:
     error = MailboxError("auth", "AUTHENTICATIONFAILED secret-de-test")
     assert await inbox.collect_failed(rt, error) is True

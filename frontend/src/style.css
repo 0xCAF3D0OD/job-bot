@@ -158,6 +158,8 @@
   --info-soft-text: #5E5341;
   /* Le choix actif du sélecteur Apparence (planche ReglagesOrdinateur du 2.12) : blanc, sombre #3A342D. */
   --segment-on-bg: #FFFFFF;
+  /* Derrière une notification qu'on glisse : « Archiver » (planches Notifications du 17.12), sombre #3A342D. */
+  --swipe-under-bg: #ECE9E1;
   --segment-on-shadow: rgb(27 31 42 / 12%);
   --warning-box-bg: #FBF0DF;
   --warning-box-line: #EBCB9A;
@@ -384,6 +386,7 @@
     --info-soft-bg: #2C2722;
     --info-soft-text: #CFC6B8;
     --segment-on-bg: #3A342D;
+    --swipe-under-bg: #3A342D;
     --segment-on-shadow: rgb(0 0 0 / 30%);
     --warning-box-bg: #3A281E;
     --warning-box-line: #6B4526;
@@ -495,6 +498,7 @@
   --info-soft-bg: #2C2722;
   --info-soft-text: #CFC6B8;
   --segment-on-bg: #3A342D;
+  --swipe-under-bg: #3A342D;
   --segment-on-shadow: rgb(0 0 0 / 30%);
   --warning-box-bg: #3A281E;
   --warning-box-line: #6B4526;
