@@ -1,13 +1,13 @@
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, ref, watch, type FunctionalComponent } from "vue";
+import { computed, defineAsyncComponent, onMounted, reactive, ref, toRefs, watch, type FunctionalComponent } from "vue";
 import { companyName } from "../lib/format/companyName";
 import { useRoute, useRouter } from "vue-router";
 
 import { api, type Offer, type RegistryCandidate } from "../api/client";
 import { MATCH_TITLE, pointParts } from "../compat";
 import { dateInList, dateInSentence } from "../lib/dates/dates";
-import { cityOnly, expiredText, frenchName, gapSkill, onDay, rateText, remoteText, scoreWord, sourceLabel } from "../lib/format/format";
+import { expiredText, frenchName, gapSkill, onDay, rateText, remoteText, scoreWord, sourceLabel } from "../lib/format/format";
 import type { IconName } from "../icons";
 import AppIcon from "./AppIcon.vue";
 import AgencyNote from "./AgencyNote.vue";
@@ -32,6 +32,9 @@ import { usePlan } from "../composables/usePlan";
 import { useProfileEmpty } from "../composables/useProfileEmpty";
 import { offerUndo } from "../composables/useUndo";
 import { displayTitle } from "../offerTitle";
+import { companySearchUrl } from "../lib/offers/companySearch";
+import { loadOfferHero } from "../lib/offers/offerHero";
+import type { OfferHeroState } from "./OfferHero.vue";
 import type { CompletionSection } from "./ProfileCompletionForm.vue";
 import ProfileCompletionPanel from "./ProfileCompletionPanel.vue";
 import { languageLabel } from "./ProfileCompletionForm.vue";
@@ -44,6 +47,11 @@ import IconButton from "./IconButton.vue";
 const OfferCompatSheet = defineAsyncComponent(() => import("./OfferCompatSheet.vue"));
 // « Autres offres chez … » (planche Offre) : chargée à part, sous la ligne de flottaison du téléphone.
 const CompanyOffers = defineAsyncComponent(() => import("./CompanyOffers.vue"));
+// La zone sombre du téléphone, sa barre compacte et le haut de sa feuille, chargés à part (poids de Candidatures) et
+// préchargés par la liste (lib/offers/offerHero.ts).
+const OfferHero = defineAsyncComponent(() => loadOfferHero().then((m) => m.OfferHero));
+const OfferCompact = defineAsyncComponent(() => loadOfferHero().then((m) => m.OfferCompact));
+const OfferPhoneBrief = defineAsyncComponent(() => loadOfferHero().then((m) => m.OfferPhoneBrief));
 // Feuille « ⋯ » du téléphone, ouverte à la demande : chargée à part (décision de Kevin du 18.11, 13 h 37).
 const OfferActionSheet = defineAsyncComponent(() => import("./OfferActionSheet.vue"));
 // `outsideNote` (Kevin, 16.11) : « Nouvelle note : 38. Elle sort de ton filtre « … ». », sous la note, quand l'offre
@@ -289,15 +297,6 @@ const tags = computed(() => {
     ...(remote ? [{ test: "remote", text: remote }] : []),
     ...(received ? [{ test: "received", text: /^\d/.test(received) ? `Reçue ${dateInSentence(o.first_seen_at)}` : `Reçue ${received}` }] : []),
   ];
-});
-// Offre provisoire sur téléphone (planche OffreProvisoire, paquet score sobre du 1.12) : l'en-tête n'a que la date.
-const headTags = computed(() => (sub.value && provisional.value ? tags.value.filter((t) => t.test === "received") : tags.value));
-// La date de réception sur la ligne de l'entreprise (téléphone) : « reçue hier », « reçue le 12 nov. ».
-const receivedLine = computed(() => {
-  const at = props.offer.first_seen_at;
-  if (!at) return "";
-  const day = dateInList(at);
-  return /^\d/.test(day) ? `reçue le ${day}` : `reçue ${day}`;
 });
 // La grille de la planche Offre : une valeur inconnue dit « Non précisé » ; les trois inconnues, pas de grille (Kevin, 14.12).
 const gridCells = computed(() => {
@@ -687,6 +686,12 @@ const sheetExtra = computed<MoreMenuItem[]>(() => {
   if (url) items.push({ label: "Ouvrir l’annonce sur le site", test: "open-ad", icon: "external", run: () => void window.open(url, "_blank", "noopener,noreferrer") });
   // Lot 18 (maquette Offre) : l'en-tête n'a plus que retour, garder et « … » ; Partager passe dans la feuille.
   if (url) items.push({ label: "Partager", test: "share", icon: "share-nodes", run: () => void share() });
+  // Annonce illisible : « Chercher sur le site de [entreprise] ↗ » passe de la carte au menu (paquet du 17.12).
+  const company = o.company?.trim();
+  if (refusedShown.value && company) {
+    const search = companySearchUrl(o.title, company);
+    items.push({ label: `Chercher sur le site de ${companyName(company)}`, test: "search-company", icon: "external", run: () => void window.open(search, "_blank", "noopener,noreferrer") });
+  }
   items.push(...addressItem.value);
   return items;
 });
@@ -741,6 +746,35 @@ const expiredCard = computed(() => {
   }
   return { title: "L’annonce n’est plus en ligne", text: `Vérifiée ${onDay(o.expired_at)}${host ? ` sur ${host}` : ""}. ${tail}` };
 });
+
+// Fiche du téléphone, style « zone sombre et feuille » (paquet du 17.12, fiche-offre-telephone) : en haut, sur la zone
+// sombre, l'entreprise, le titre, l'état et la note en grand (verte dès 75, orange de 50 à 74, « ? » sans note), une
+// carte d'état et ses actions ; dessous, la feuille : « Ce qui correspond » (note provisoire), « L'offre en bref », « Le
+// poste », « Autres offres chez … ». Une fois la zone passée, une barre compacte reste en haut (planche OffreDefilee).
+// Ce que lit la zone sombre (OfferHero) : les valeurs de la fiche, déballées, et ses actions.
+const heroState: OfferHeroState = reactive({
+  ...toRefs(props),
+  statusLabel, pillTone, noText, matchTone, matchTitle, discarded, discardedLabel, provisional, gridCells, scored, unrated, scoringNow, needsProfile,
+  finalCause, matchSub, retryable, retrying, expiredShown, expiredCard, partial,
+  tooShort, redone, agencyBusy, scoreNowError, aside, backToTriage, postLink, aiNote,
+  scoreNow: () => void scoreNow(),
+  retryScore: () => void retryScore(),
+  correctAgency: (agency: boolean) => void correctAgency(agency),
+  openCompat: () => (compatOpen.value = true),
+  openCompletion: () => {
+    completionSections.value = ["experiences", "languages", "identity"];
+    completing.value = true;
+  },
+  changed: (reread: boolean) => (reread ? emit("changed", true) : emit("changed")),
+  backToSort: () => emit("status", "to_review"),
+  canSave, saved,
+  toggleSaved: () => void toggleSaved(),
+  close: () => emit("close"),
+  openMore: () => (sheetOpen.value = true),
+  setGone: (gone: boolean) => (heroGone.value = gone),
+}) as unknown as OfferHeroState;
+// La barre compacte : affichée quand la zone sombre est sortie de l'écran (OfferHero le dit, un seul défilement).
+const heroGone = ref(false);
 
 // Partie « Entreprise » (docs/74) : l'adresse visible, les actions dans son « ⋯ ».
 const canSearchEmployer = computed(
@@ -820,50 +854,64 @@ watch(
     :class="['detail-panel', { 'offer-cards': columns, 'offer-blocks': sub, 'offer-provisional': sub && provisional }]"
     data-test="offer-detail"
   >
-    <!-- La sous-page du téléphone (maquette Offre du 14 novembre, §6) : la flèche de retour à gauche ; Garder et « ⋯ » à
-         droite (Partager est dans le « ⋯ »). -->
-    <header
+    <!-- Téléphone, style « zone sombre et feuille » (paquet du 17.12, fiche-offre-telephone ; Kevin, 17.12) : la barre du
+         haut (retour, garder, « ⋯ »), l’entreprise, le titre, l’état et la note, puis la carte d’état et ses actions. -->
+    <div
       v-if="sub"
-      class="offer-subhead grille-top"
-      data-test="offer-subhead"
+      class="od-hero"
+      data-test="offer-hero"
     >
-      <IconButton
-        icon="arrow-left"
-        label="Retour aux candidatures"
-        data-test="back-detail"
-        @click="$emit('close')"
-      />
-      <div class="offer-subhead-actions">
-        <button
-          v-if="canSave"
-          type="button"
-          class="icon-button icon-only offer-save"
-          :aria-pressed="saved"
-          aria-label="Garder pour plus tard"
-          data-label="Garder pour plus tard"
-          data-test="offer-save"
-          @click="toggleSaved"
-        >
-          <AppIcon name="bookmark" />
-        </button>
-        <IconButton
-          icon="more"
-          label="Plus d’actions sur l’offre"
-          data-test="detail-more"
-          @click="sheetOpen = true"
-        />
-      </div>
-      <p
-        class="visually-hidden"
-        aria-live="polite"
-        data-test="offer-said"
+      <!-- La sous-page du téléphone (maquette Offre du 14 novembre, §6) : la flèche de retour à gauche ; Garder et « ⋯ » à
+           droite (Partager est dans le « ⋯ »). -->
+      <header
+        v-if="sub"
+        class="offer-subhead grille-top"
+        data-test="offer-subhead"
       >
-        {{ saidAloud }}
-      </p>
-    </header>
+        <IconButton
+          icon="arrow-left"
+          label="Retour aux candidatures"
+          data-test="back-detail"
+          @click="$emit('close')"
+        />
+        <div class="offer-subhead-actions">
+          <button
+            v-if="canSave"
+            type="button"
+            class="icon-button icon-only offer-save"
+            :aria-pressed="saved"
+            aria-label="Garder pour plus tard"
+            data-label="Garder pour plus tard"
+            data-test="offer-save"
+            @click="toggleSaved"
+          >
+            <AppIcon name="bookmark" />
+          </button>
+          <IconButton
+            icon="more"
+            label="Plus d’actions sur l’offre"
+            data-test="detail-more"
+            @click="sheetOpen = true"
+          />
+        </div>
+        <p
+          class="visually-hidden"
+          aria-live="polite"
+          data-test="offer-said"
+        >
+          {{ saidAloud }}
+        </p>
+      </header>
+      <OfferHero :h="heroState" />
+    </div>
+    <!-- La barre compacte, une fois la zone sombre passée (planche OffreDefilee) : retour, titre, note, garder, « ⋯ ». -->
+    <OfferCompact
+      v-if="sub && heroGone"
+      :h="heroState"
+    />
     <!-- Sur un écran moyen, le retour en haut à gauche, au-dessus de la fiche (règles §2). -->
     <button
-      v-else
+      v-if="!sub"
       type="button"
       class="link detail-back"
       data-test="back-detail"
@@ -1070,7 +1118,7 @@ watch(
       </header>
       <section
         v-if="expiredShown && expiredCard"
-        :class="['expired-card', { 'oc-card': columns, 'detail-card': !columns, 'grille-info': sub }]"
+        class="expired-card oc-card"
         role="status"
         data-test="expired"
       >
@@ -1250,8 +1298,8 @@ watch(
     <!-- La tête (maquette Offre, étape 6b) : logo, poste, « Entreprise · Lieu », l'état, les étiquettes. Sur
          ordinateur, les deux actions dessous (O10) ; sur téléphone, elles sont dans la barre du bas. -->
     <section
-      v-if="!columns"
-      :class="['detail-offer', { 'grille-info': sub }]"
+      v-if="!columns && !sub"
+      class="detail-offer"
       data-test="section-offer"
     >
       <div class="detail-head">
@@ -1263,7 +1311,6 @@ watch(
         <div class="detail-top-actions">
           <!-- Fermer (croix) sur écran moyen ; sur téléphone, le retour de l'en-tête. -->
           <IconButton
-            v-if="!sub"
             icon="close"
             label="Fermer le détail"
             class="detail-close"
@@ -1271,7 +1318,7 @@ watch(
             @click="$emit('close')"
           />
           <MoreMenu
-            v-if="menuItems.length && !sub"
+            v-if="menuItems.length"
             :items="menuItems"
             label="Plus d’actions sur l’offre"
           />
@@ -1289,16 +1336,11 @@ watch(
           data-test="detail-meta"
         >
           <span class="visually-hidden">Entreprise : </span>{{ companyName(offer.company) ?? "Entreprise non indiquée"
-          }} · <span class="visually-hidden">Lieu : </span>{{ (sub ? cityOnly(offer.location) : frenchName(offer.location)) || "Lieu non précisé"
-          }}<template v-if="sub && receivedLine && !provisional">
-            · {{ receivedLine }}
-          </template>
+          }} · <span class="visually-hidden">Lieu : </span>{{ frenchName(offer.location) || "Lieu non précisé" }}
         </p>
       </div>
-      <!-- Sur téléphone, l'état n'a pas de ligne (maquette Offre) : le bouton du bas le dit déjà
-           (« Reprendre la lettre ») ; une candidature envoyée garde la sienne, avec son lien. -->
       <div
-        v-if="statusLabel && (!sub || offer.status === 'applied')"
+        v-if="statusLabel"
         class="status-line"
       >
         <StatusPill
@@ -1315,29 +1357,12 @@ watch(
           Voir le suivi
         </RouterLink>
       </div>
-      <!-- Téléphone (planche Offre du 18.11) : Taux, Contrat et Télétravail en grille ; la date passe sur la ligne de
-           l’entreprise. Offre provisoire (planche OffreProvisoire du 1.12) : pas de grille, la seule pastille « Reçue le … ». -->
-      <dl
-        v-if="sub && !provisional && gridKnown"
-        class="offer-grid"
-        data-test="offer-grid"
-      >
-        <div
-          v-for="cell in gridCells"
-          :key="cell.test"
-          :data-test="`grid-${cell.test}`"
-        >
-          <dt>{{ cell.label }}</dt>
-          <dd>{{ cell.value }}</dd>
-        </div>
-      </dl>
       <ul
-        v-else-if="!sub || provisional"
         class="offer-tags"
         data-test="offer-tags"
       >
         <li
-          v-for="tag in headTags"
+          v-for="tag in tags"
           :key="tag.test"
           :data-test="`tag-${tag.test}`"
         >
@@ -1353,7 +1378,7 @@ watch(
         @correct="correctAgency(false)"
       />
       <div
-        v-if="offer.status !== 'applied' && !sub"
+        v-if="offer.status !== 'applied'"
         class="detail-actions"
         data-test="triage"
       >
@@ -1453,616 +1478,611 @@ watch(
       </RouterLink>
     </div>
 
-    <!-- La correspondance (O3, O4) : l'anneau sans chiffre (D3), le mot en titre, « 92 sur 100 » dessous
+    <div :class="sub ? 'od-sheet' : 'od-pass'">
+      <!-- La correspondance (O3, O4) : l'anneau sans chiffre (D3), le mot en titre, « 92 sur 100 » dessous
          (docs/121) ; une ligne par point fort (coche) et par manque (gris chaud, D5 : un manque n’est pas une
          action) ; le détail de la note replié. -->
-    <component
-      :is="layout"
-      v-if="!columns"
-      v-bind="layoutProps"
-    >
-      <template #main>
-        <section
-          v-if="expiredShown && expiredCard"
-          :class="['expired-card', { 'oc-card': columns, 'detail-card': !columns, 'grille-info': sub }]"
-          role="status"
-          data-test="expired"
-        >
-          <span class="expired-pill">Offre expirée</span>
-          <h3
-            v-if="expiredCard.title"
-            class="expired-title"
+      <component
+        :is="layout"
+        v-if="!columns"
+        v-bind="layoutProps"
+      >
+        <template #main>
+          <section
+            v-if="expiredShown && expiredCard && !sub"
+            class="expired-card detail-card"
+            role="status"
+            data-test="expired"
           >
-            {{ expiredCard.title }}
-          </h3>
-          <p class="expired-text">
-            {{ expiredCard.text }}
-          </p>
-        </section>
-        <section
-          :class="['detail-card', 'match-card', { 'detail-section': columns, 'grille-info': sub }]"
-          :aria-labelledby="noText ? 'offer-text-title' : 'match-title'"
-          data-test="section-for-you"
-        >
-          <div
-            v-if="!noText"
-            :class="['match-head', { 'match-head-alone': columns && !scored }]"
+            <span class="expired-pill">Offre expirée</span>
+            <h3
+              v-if="expiredCard.title"
+              class="expired-title"
+            >
+              {{ expiredCard.title }}
+            </h3>
+            <p class="expired-text">
+              {{ expiredCard.text }}
+            </p>
+          </section>
+          <section
+            v-if="!sub"
+            class="detail-card match-card"
+            :aria-labelledby="noText ? 'offer-text-title' : 'match-title'"
+            data-test="section-for-you"
           >
-            <!-- Score sobre (Kevin, 01.12) : le carré de la note, ou le carré « ? » en pointillés tant qu'elle n'est pas faite. -->
-            <ScoreTile
-              v-if="scored || unrated"
-              :score="scored ? (offer.score ?? null) : null"
-              :stale="offer.score_stale"
-              :provisional="provisional"
-            />
-            <div>
-              <div class="match-title-row">
-                <h3
-                  id="match-title"
-                  :class="['match-title', `is-${matchTone}`]"
-                  data-test="match-title"
-                >
-                  {{ matchTitle }}
-                </h3>
-                <!-- Une information une fois par carte (Kevin, 13.12) : quand la ligne « ! » d'une offre provisoire est
+            <div
+              v-if="!noText"
+              class="match-head"
+            >
+              <!-- Score sobre (Kevin, 01.12) : le carré de la note, ou le carré « ? » en pointillés tant qu'elle n'est pas faite. -->
+              <ScoreTile
+                v-if="scored || unrated"
+                :score="scored ? (offer.score ?? null) : null"
+                :stale="offer.score_stale"
+                :provisional="provisional"
+              />
+              <div>
+                <div class="match-title-row">
+                  <h3
+                    id="match-title"
+                    :class="['match-title', `is-${matchTone}`]"
+                    data-test="match-title"
+                  >
+                    {{ matchTitle }}
+                  </h3>
+                  <!-- Une information une fois par carte (Kevin, 13.12) : quand la ligne « ! » d'une offre provisoire est
                      dans la carte, elle le dit déjà ; la pastille « Provisoire » est retirée, le carré garde « …, provisoire ». -->
-                <span
-                  v-if="provisional && !gapShown"
-                  class="provisional-pill"
-                  data-test="provisional"
-                >Provisoire</span>
+                  <span
+                    v-if="provisional && !gapShown"
+                    class="provisional-pill"
+                    data-test="provisional"
+                  >Provisoire</span>
+                </div>
+                <p
+                  v-if="matchSub"
+                  class="match-sub"
+                  data-test="match-sub"
+                >
+                  {{ matchSub }}
+                </p>
+                <p
+                  v-if="outsideNote"
+                  class="match-sub"
+                  role="status"
+                  aria-live="polite"
+                  data-test="outside-note"
+                >
+                  {{ outsideNote }}
+                </p>
+                <button
+                  v-if="retryable"
+                  type="button"
+                  class="match-profile-link"
+                  :disabled="retrying"
+                  data-test="retry-score"
+                  @click="retryScore"
+                >
+                  Réessayer
+                </button>
+                <button
+                  v-if="needsProfile"
+                  type="button"
+                  class="match-profile-link"
+                  aria-haspopup="dialog"
+                  data-test="match-profile-link"
+                  @click="completionSections = ['experiences', 'languages', 'identity']; completing = true"
+                >
+                  Compléter mon profil<AppIcon name="chevron" />
+                </button>
               </div>
-              <p
-                v-if="matchSub"
-                class="match-sub"
-                data-test="match-sub"
-              >
-                {{ matchSub }}
-              </p>
-              <p
-                v-if="outsideNote"
-                class="match-sub"
-                role="status"
-                aria-live="polite"
-                data-test="outside-note"
-              >
-                {{ outsideNote }}
-              </p>
-              <button
-                v-if="retryable"
-                type="button"
-                class="match-profile-link"
-                :disabled="retrying"
-                data-test="retry-score"
-                @click="retryScore"
-              >
-                Réessayer
-              </button>
-              <button
-                v-if="needsProfile"
-                type="button"
-                class="match-profile-link"
-                aria-haspopup="dialog"
-                data-test="match-profile-link"
-                @click="completionSections = ['experiences', 'languages', 'identity']; completing = true"
-              >
-                Compléter mon profil<AppIcon name="chevron" />
-              </button>
             </div>
-          </div>
-          <div
-            v-if="unrated"
-            class="match-now"
-            data-test="score-now-block"
-          >
-            <!-- §72e (Kevin, 18.11) : « Noter maintenant » en ligne lien avec chevron, comme « Voir la compatibilité » :
+            <div
+              v-if="unrated"
+              class="match-now"
+              data-test="score-now-block"
+            >
+              <!-- §72e (Kevin, 18.11) : « Noter maintenant » en ligne lien avec chevron, comme « Voir la compatibilité » :
                  un seul bouton plein par écran ; la pastille dessous
                  (planche OffreNonNotee du §72, Kevin le 18.11 à 21 h 37). -->
-            <BusyButton
-              class="match-now-link"
-              :busy="scoringNow"
-              busy-label="Notation en cours"
-              data-test="score-now"
-              @click="scoreNow"
+              <BusyButton
+                class="match-now-link"
+                :busy="scoringNow"
+                busy-label="Notation en cours"
+                data-test="score-now"
+                @click="scoreNow"
+              >
+                <HoverNote :text="scoringNow ? '' : aiNote('Environ 0,01 $.')">
+                  Noter maintenant
+                </HoverNote>
+                <AppIcon name="chevron" />
+              </BusyButton>
+              <span class="grey-pill">Environ 10 secondes · compte dans ta formule</span>
+              <p
+                v-if="scoreNowError"
+                class="field-error"
+                role="alert"
+                data-test="score-now-error"
+              >
+                {{ scoreNowError }}
+              </p>
+            </div>
+            <ul
+              v-if="matchLines.length"
+              class="match-lines"
+              data-test="match-lines"
             >
-              <HoverNote :text="scoringNow ? '' : aiNote('Environ 0,01 $.')">
-                Noter maintenant
-              </HoverNote>
-              <AppIcon name="chevron" />
-            </BusyButton>
-            <span class="grey-pill">Environ 10 secondes · compte dans ta formule</span>
+              <li
+                v-for="line in matchLines"
+                :key="line.mark + line.text"
+                :class="line.mark"
+              >
+                <AppIcon :name="line.mark === 'ok' ? 'tick' : 'alert-circle'" /><span><span class="visually-hidden">{{ line.mark === "ok" ? "Point fort : " : "Manque : " }}</span>{{ line.text }}</span>
+              </li>
+            </ul>
+            <OfferTextNotice
+              v-if="partial || tooShort"
+              :offer="offer"
+              :short="tooShort"
+              @changed="emit('changed', true)"
+              @refresh="emit('changed')"
+            />
             <p
-              v-if="scoreNowError"
-              class="field-error"
-              role="alert"
-              data-test="score-now-error"
+              v-else-if="redone"
+              class="redone"
+              role="status"
+              data-test="redone"
             >
-              {{ scoreNowError }}
+              <AppIcon name="done" />Note refaite sur l’annonce complète.
             </p>
-          </div>
-          <ul
-            v-if="matchLines.length && (sub ? provisional : !columns)"
-            class="match-lines"
-            data-test="match-lines"
-          >
-            <li
-              v-for="line in matchLines"
-              :key="line.mark + line.text"
-              :class="line.mark"
-            >
-              <AppIcon :name="line.mark === 'ok' ? 'tick' : 'alert-circle'" /><span><span class="visually-hidden">{{ line.mark === "ok" ? "Point fort : " : "Manque : " }}</span>{{ line.text }}</span>
-            </li>
-          </ul>
-          <OfferTextNotice
-            v-if="partial || tooShort"
-            :offer="offer"
-            :short="tooShort"
-            @changed="emit('changed', true)"
-            @refresh="emit('changed')"
-          />
-          <p
-            v-else-if="redone"
-            class="redone"
-            role="status"
-            data-test="redone"
-          >
-            <AppIcon name="done" />Note refaite sur l’annonce complète.
-          </p>
-          <!-- Téléphone (§10.1) et ordinateur (MODIFICATIONS du 9 novembre, §2.1) : une seule ligne cliquable, « Voir la
-               compatibilité », sur la ligne de texte du verdict ; le détail est dans le panneau. -->
-          <button
-            v-if="(sub || columns) && scored"
-            type="button"
-            class="compat-open"
-            aria-haspopup="dialog"
-            data-test="compat-open"
-            @click="compatOpen = true"
-          >
-            <!-- « Voir la compatibilité » sur téléphone comme sur ordinateur (décision de Kevin du 15.11) ; sur téléphone,
-                 aligné sur le contenu de la carte, chevron à droite, que la note soit provisoire ou non. -->
-            Voir la compatibilité
-            <AppIcon name="chevron" />
-          </button>
-          <!-- Offre écartée, notée ou non (§30 du 16.11 ; réponse de Kevin du 14.12 sur #1183) : « Remettre dans le tri »
+            <!-- Offre écartée, notée ou non (§30 du 16.11 ; réponse de Kevin du 14.12 sur #1183) : « Remettre dans le tri »
                en bouton à contour, toujours visible dans la carte, l’équivalent durable du bandeau « Annuler ». -->
-          <button
-            v-if="aside || (backToTriage && sub)"
-            type="button"
-            class="secondary back-to-triage"
-            data-test="back-to-triage"
-            @click="emit('status', 'to_review')"
-          >
-            Remettre dans le tri
-          </button>
-          <DisclosureRow
-            v-if="noteDetail && !sub && !columns"
-            title="Le détail de la note"
-            class="match-detail"
-            data-test="note-detail"
-          >
-            <p
-              v-if="offer.why"
-              data-test="score-why"
+            <button
+              v-if="aside"
+              type="button"
+              class="secondary back-to-triage"
+              data-test="back-to-triage"
+              @click="emit('status', 'to_review')"
             >
-              {{ offer.why }}
-            </p>
-            <p
-              v-if="offer.level"
-              class="level-line"
-              data-test="score-level"
+              Remettre dans le tri
+            </button>
+            <DisclosureRow
+              v-if="noteDetail"
+              title="Le détail de la note"
+              class="match-detail"
+              data-test="note-detail"
             >
-              <HoverNote :text="offer.level_detail ?? ''">
-                {{ offer.level === "above" ? "Niveau au-dessus" : "Niveau en dessous" }}
-              </HoverNote>
-            </p>
-            <template v-if="strengths.length">
-              <h4>Points forts</h4>
-              <ul data-test="strengths">
-                <li
-                  v-for="point in strengths"
-                  :key="point.text"
-                >
-                  <strong v-if="pointParts(point.text).key">{{ pointParts(point.text).key }} :</strong>
-                  {{ pointParts(point.text).rest }}
-                </li>
-              </ul>
-            </template>
-            <template v-if="gaps.length">
-              <h4>Manques</h4>
-              <ul
-                class="gaps"
-                data-test="gaps"
+              <p
+                v-if="offer.why"
+                data-test="score-why"
               >
-                <li
-                  v-for="point in gaps"
-                  :key="point.text"
-                >
-                  <strong v-if="pointParts(point.text).key">{{ pointParts(point.text).key }} :</strong>
-                  {{ pointParts(point.text).rest }}
-                  <!-- Une exigence absente du profil (aucun bloc cité) : « Je l'ai » (docs/121 §C.3). -->
-                  <GapFill
-                    v-if="!point.chunk_ids.length && gapSkill(point.text)"
-                    :offer-id="offer.id"
-                    :gap="point.text"
-                    @added="emit('changed')"
-                  />
-                </li>
-              </ul>
-            </template>
-            <p
-              v-if="scoreNote"
-              class="hint score-note"
-              data-test="score-note"
-            >
-              {{ scoreNote }}
-            </p>
-            <!-- « Cette note ne me correspond pas » (docs/114) ; sur téléphone, dans la feuille « ⋯ ». -->
-            <ScoreCorrection
-              v-if="scored && !sub"
-              :offer-id="offer.id"
-              @changed="emit('changed')"
-            />
-          </DisclosureRow>
-        </section>
-
-        <!-- Le poste (O6) : le résumé rédigé par jobA1, dit comme tel ; l'annonce complète se déplie sur place ;
-         « Postuler chez l’employeur » à côté (O7) ; les réserves sur l’annonce dessous. -->
-        <section
-          v-if="postShown"
-          :class="['detail-post', { 'detail-section': columns }]"
-          aria-labelledby="post-title"
-          data-test="section-ad"
-        >
-          <div class="detail-post-head">
-            <h3 id="post-title">
-              Le poste
-            </h3>
-            <MoreMenu
-              v-if="announceItems.length"
-              class="section-more"
-              :items="announceItems"
-              label="Plus d’actions sur l’annonce"
-              test-id="ad-more"
-            />
-          </div>
-          <!-- Note provisoire : l'extrait de l'alerte, dit comme tel (maquette OffreProvisoire). -->
-          <p
-            v-if="partial && offer.snippet"
-            class="post-by"
-            data-test="snippet-by"
-          >
-            Extrait de l’alerte
-          </p>
-          <template v-if="summaryParts.length && !partial">
-            <!-- Téléphone (planche Offre du 18.11) : pas de « Résumé par jobA1 » ; les compétences des points forts
-                 surlignées, et leur légende. -->
-            <p
-              v-if="!sub"
-              class="post-by"
-              data-test="summary-by"
-            >
-              Résumé par jobA1
-            </p>
-            <p
-              v-for="(parts, index) in markedParts"
-              :key="index"
-              class="post-summary"
-              data-test="summary"
-            >
-              <template
-                v-for="(part, j) in parts"
-                :key="j"
+                {{ offer.why }}
+              </p>
+              <p
+                v-if="offer.level"
+                class="level-line"
+                data-test="score-level"
               >
-                <mark v-if="part.mark">{{ part.text }}</mark><span v-else>{{ part.text }}</span>
+                <HoverNote :text="offer.level_detail ?? ''">
+                  {{ offer.level === "above" ? "Niveau au-dessus" : "Niveau en dessous" }}
+                </HoverNote>
+              </p>
+              <template v-if="strengths.length">
+                <h4>Points forts</h4>
+                <ul data-test="strengths">
+                  <li
+                    v-for="point in strengths"
+                    :key="point.text"
+                  >
+                    <strong v-if="pointParts(point.text).key">{{ pointParts(point.text).key }} :</strong>
+                    {{ pointParts(point.text).rest }}
+                  </li>
+                </ul>
               </template>
-            </p>
+              <template v-if="gaps.length">
+                <h4>Manques</h4>
+                <ul
+                  class="gaps"
+                  data-test="gaps"
+                >
+                  <li
+                    v-for="point in gaps"
+                    :key="point.text"
+                  >
+                    <strong v-if="pointParts(point.text).key">{{ pointParts(point.text).key }} :</strong>
+                    {{ pointParts(point.text).rest }}
+                    <!-- Une exigence absente du profil (aucun bloc cité) : « Je l'ai » (docs/121 §C.3). -->
+                    <GapFill
+                      v-if="!point.chunk_ids.length && gapSkill(point.text)"
+                      :offer-id="offer.id"
+                      :gap="point.text"
+                      @added="emit('changed')"
+                    />
+                  </li>
+                </ul>
+              </template>
+              <p
+                v-if="scoreNote"
+                class="hint score-note"
+                data-test="score-note"
+              >
+                {{ scoreNote }}
+              </p>
+              <!-- « Cette note ne me correspond pas » (docs/114) ; sur téléphone, dans la feuille « ⋯ ». -->
+              <ScoreCorrection
+                v-if="scored"
+                :offer-id="offer.id"
+                @changed="emit('changed')"
+              />
+            </DisclosureRow>
+          </section>
+
+          <!-- La feuille du téléphone (17.12) : « Ce qui correspond » pour une note provisoire, puis « L'offre en bref », une
+             ligne de 56 px par donnée connue, l’icône en couleur sans fond, le libellé en gris, la valeur à droite. -->
+          <OfferPhoneBrief
+            v-if="sub"
+            :match-lines="provisional ? matchLines : []"
+            :h="heroState"
+          />
+          <!-- Le poste (O6) : le résumé rédigé par jobA1, dit comme tel ; l'annonce complète se déplie sur place ;
+         « Postuler chez l’employeur » à côté (O7) ; les réserves sur l’annonce dessous. -->
+          <section
+            v-if="postShown"
+            :class="['detail-post', { 'detail-section': columns }]"
+            aria-labelledby="post-title"
+            data-test="section-ad"
+          >
+            <div class="detail-post-head">
+              <h3 id="post-title">
+                Le poste
+              </h3>
+              <MoreMenu
+                v-if="announceItems.length"
+                class="section-more"
+                :items="announceItems"
+                label="Plus d’actions sur l’annonce"
+                test-id="ad-more"
+              />
+            </div>
+            <!-- Note provisoire : l'extrait de l'alerte, dit comme tel (maquette OffreProvisoire). -->
             <p
-              v-if="markCount"
-              class="post-legend"
-              data-test="summary-legend"
+              v-if="partial && offer.snippet"
+              class="post-by"
+              data-test="snippet-by"
             >
-              <span aria-hidden="true" />{{ markCount }} {{ markCount > 1 ? "passages qui correspondent" : "passage qui correspond" }} à ton profil
+              Extrait de l’alerte
             </p>
-          </template>
-          <p
-            v-else-if="!offer.description && offer.snippet"
-            class="detail-snippet"
-          >
-            {{ offer.snippet }}
-          </p>
-          <div
-            v-if="offer.description && (textOpen || !summaryParts.length)"
-            ref="textEl"
-            :class="['full-text', { folded: !textOpen && offer.description.length > LONG_TEXT }]"
-            :style="textOpen && textHeight ? { maxHeight: textHeight } : undefined"
-            data-test="description"
-          >
-            {{ offer.description }}
-          </div>
-          <!-- Un seul lien dans « Le poste » sur téléphone (Kevin, 19.11.2026, option B) : « Voir l’annonce complète »
+            <template v-if="summaryParts.length && !partial">
+              <!-- Téléphone (planche Offre du 18.11) : pas de « Résumé par jobA1 » ; les compétences des points forts
+                 surlignées, et leur légende. -->
+              <p
+                v-if="!sub"
+                class="post-by"
+                data-test="summary-by"
+              >
+                Résumé par jobA1
+              </p>
+              <p
+                v-for="(parts, index) in markedParts"
+                :key="index"
+                class="post-summary"
+                data-test="summary"
+              >
+                <template
+                  v-for="(part, j) in parts"
+                  :key="j"
+                >
+                  <mark v-if="part.mark">{{ part.text }}</mark><span v-else>{{ part.text }}</span>
+                </template>
+              </p>
+              <p
+                v-if="markCount"
+                class="post-legend"
+                data-test="summary-legend"
+              >
+                <span aria-hidden="true" />{{ markCount }} {{ markCount > 1 ? "passages qui correspondent" : "passage qui correspond" }} à ton profil
+              </p>
+            </template>
+            <p
+              v-else-if="!offer.description && offer.snippet"
+              class="detail-snippet"
+            >
+              {{ offer.snippet }}
+            </p>
+            <div
+              v-if="offer.description && (textOpen || !summaryParts.length)"
+              ref="textEl"
+              :class="['full-text', { folded: !textOpen && offer.description.length > LONG_TEXT }]"
+              :style="textOpen && textHeight ? { maxHeight: textHeight } : undefined"
+              data-test="description"
+            >
+              {{ offer.description }}
+            </div>
+            <!-- Un seul lien dans « Le poste » sur téléphone (Kevin, 19.11.2026, option B) : « Voir l’annonce complète »
                déplie le texte sur place (chevron bas), « Masquer l’annonce » le replie (chevron haut). Le site d’origine
                s’ouvre depuis « ⋯ › Ouvrir l’annonce sur le site ». Exception OffreProvisoire : sans texte lu, « Voir
                l’annonce sur Indeed » reste ici. -->
-          <div class="post-links">
-            <button
-              v-if="offer.description && !textOpen && (summaryParts.length || offer.description.length > LONG_TEXT)"
-              type="button"
-              class="link read-more"
-              data-test="read-more"
-              :aria-expanded="columns ? undefined : false"
-              @click="openText"
-            >
-              <span
-                v-if="!columns"
-                class="with-icon"
-              >Voir l’annonce complète<AppIcon name="chevron-down" /></span>
-              <template v-else>
-                Voir l’annonce complète
-              </template>
-            </button>
-            <button
-              v-if="!columns && offer.description && textOpen && (summaryParts.length || offer.description.length > LONG_TEXT)"
-              type="button"
-              class="link read-more"
-              data-test="read-less"
-              aria-expanded="true"
-              @click="closeText"
-            >
-              <span class="with-icon">Masquer l’annonce<AppIcon name="chevron-up" /></span>
-            </button>
-            <a
-              v-if="postLink && !columns && offer.status !== 'applied' && partial && !refusedShown"
-              :href="postLink.url"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="link"
-              :data-test="offer.employer_url ? 'employer' : 'apply'"
-            ><span class="with-icon">{{ postLink.label }}<AppIcon name="external" /><span class="visually-hidden"> (nouvel onglet)</span></span></a>
-          </div>
-          <ul
-            v-if="facts.length"
-            class="offer-facts"
-            data-test="facts"
-          >
-            <li
-              v-for="fact in facts"
-              :key="fact.mark + fact.text"
-              :class="[fact.mark, { scam: fact.scam }]"
-            >
-              <span
-                class="fact-mark"
-                :data-mark="fact.mark"
-              ><AppIcon :name="MARKS[fact.mark]" /></span>
-              <span>
-                {{ fact.text }}
-                <q v-if="fact.excerpt">{{ fact.excerpt }}</q>
-              </span>
-            </li>
-          </ul>
-        </section>
-        <!-- « Autres offres chez … » (planche Offre du 18.11) : téléphone seulement, chargée à part (poids de Candidatures). -->
-        <CompanyOffers
-          v-if="sub && offer.company"
-          :offer="offer"
-        />
-      </template>
-    </component>
-    <!-- Entreprise et Contacts (O7, O9) : deux lignes repliables, hors de la maquette, gardées. -->
-    <div :class="['detail-more-rows', { 'oc-card oc-company': columns }]">
-      <!-- Récapitulatif du 11 novembre, PR 33 point 4 (cible_entreprise) : plus de bandeau bleu ni de ligne
-           repliable ; le libellé gris au-dessus, la valeur en gras dessous, le bouton copier à droite. -->
-      <section
-        v-if="!(sub && provisional) || offer.company || offer.company_address"
-        class="offer-company"
-        aria-labelledby="offer-company-title"
-        data-test="company-section"
-      >
-        <div class="offer-company-head">
-          <h3
-            id="offer-company-title"
-            class="offer-company-cap"
-          >
-            L’entreprise
-          </h3>
-          <MoreMenu
-            v-if="companyItems.length"
-            class="section-more"
-            :items="companyItems"
-            label="Plus d’actions sur l’entreprise"
-            test-id="company-more"
-          />
-        </div>
-        <!-- Planche OffreAdresseTrouvee (18.11) : le titre « L'entreprise » au-dessus d'une carte (Nom, Adresse,
-             « Modifier l’adresse »), puis la carte « Site de l’entreprise ». -->
-        <div class="company-card">
-          <CopyField
-            label="Nom"
-            :value="companyName(offer.company) ?? ''"
-          />
-          <div
-            class="block-field"
-            data-test="address"
-          >
-            <div class="block-field-text">
-              <div class="block-field-label">
-                Adresse
-              </div>
-              <form
-                v-if="editingAddress"
-                class="address-form"
-                @submit.prevent="saveAddress"
-              >
-                <textarea
-                  v-model="addressDraft"
-                  rows="2"
-                  placeholder="Rue et numéro&#10;NPA localité"
-                  aria-label="Adresse de l’entreprise"
-                  data-test="address-input"
-                />
-                <div>
-                  <button
-                    type="submit"
-                    class="secondary small"
-                    data-test="save-address"
-                  >
-                    Enregistrer
-                  </button>
-                  <button
-                    type="button"
-                    class="link"
-                    @click="editingAddress = false"
-                  >
-                    Annuler
-                  </button>
-                </div>
-              </form>
-              <p
-                v-else-if="searching"
-                class="block-field-value offer-busy address-busy"
-                role="status"
-                data-test="registry-busy"
+            <div class="post-links">
+              <button
+                v-if="offer.description && !textOpen && (summaryParts.length || offer.description.length > LONG_TEXT)"
+                type="button"
+                class="link read-more"
+                data-test="read-more"
+                :aria-expanded="columns ? undefined : false"
+                @click="openText"
               >
                 <span
-                  class="offer-busy-ring"
-                  aria-hidden="true"
-                />Recherche de l’adresse…
-              </p>
-              <template v-else-if="offer.company_address">
-                <div class="block-field-value address-lines">
-                  {{ offer.company_address }}
-                </div>
-                <span
-                  v-if="offer.company_address_source === 'registry'"
-                  class="grey-pill address-pill"
-                  data-test="address-registry"
-                >Trouvée au registre du commerce</span>
-                <div
-                  v-else
-                  class="hint"
-                >
-                  {{ ADDRESS_SOURCE[offer.company_address_source ?? "manual"] }}
-                </div>
-              </template>
-              <template v-else>
-                <div class="block-field-value block-field-none">
-                  Non renseignée
-                </div>
-                <span
-                  v-if="notFound"
-                  class="grey-pill address-pill"
-                  data-test="address-not-found"
-                >Pas trouvée au registre</span>
-              </template>
+                  v-if="!columns"
+                  class="with-icon"
+                >Voir l’annonce complète<AppIcon name="chevron-down" /></span>
+                <template v-else>
+                  Voir l’annonce complète
+                </template>
+              </button>
+              <button
+                v-if="!columns && offer.description && textOpen && (summaryParts.length || offer.description.length > LONG_TEXT)"
+                type="button"
+                class="link read-more"
+                data-test="read-less"
+                aria-expanded="true"
+                @click="closeText"
+              >
+                <span class="with-icon">Masquer l’annonce<AppIcon name="chevron-up" /></span>
+              </button>
+              <a
+                v-if="postLink && !columns && offer.status !== 'applied' && partial && !refusedShown"
+                :href="postLink.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="link"
+                :data-test="offer.employer_url ? 'employer' : 'apply'"
+              ><span class="with-icon">{{ postLink.label }}<AppIcon name="external" /><span class="visually-hidden"> (nouvel onglet)</span></span></a>
             </div>
-            <CopyButton
-              v-if="offer.company_address && !editingAddress && !searching"
-              :value="offer.company_address.split('\n').join(', ')"
-              label="Copier : adresse"
-              test-id="address-copy"
-            />
-          </div>
-          <!-- « Modifier l'adresse » ou « Ajouter l'adresse » : une ligne avec chevron sous l'adresse (planches
-             OffreAdresseTrouvee et OffreAdresseNonTrouvee du 18.11). -->
-          <button
-            v-if="!editingAddress && !searching"
-            type="button"
-            class="address-row"
-            data-test="add-address"
-            @click="startAddress"
-          >
-            {{ offer.company_address ? "Modifier l’adresse" : "Ajouter l’adresse" }}<AppIcon name="chevron" />
-          </button>
-          <div
-            v-if="registryMessage || proposals.length"
-            class="registry-proposals"
-            data-test="registry"
-          >
-            <p
-              v-if="registryMessage"
-              class="hint"
+            <ul
+              v-if="facts.length"
+              class="offer-facts"
+              data-test="facts"
             >
-              {{ registryMessage }}
-            </p>
-            <ul v-if="proposals.length">
               <li
-                v-for="proposal in proposals"
-                :key="proposal.uid"
+                v-for="fact in facts"
+                :key="fact.mark + fact.text"
+                :class="[fact.mark, { scam: fact.scam }]"
               >
+                <span
+                  class="fact-mark"
+                  :data-mark="fact.mark"
+                ><AppIcon :name="MARKS[fact.mark]" /></span>
                 <span>
-                  <strong>{{ proposal.name }}</strong><br>
-                  <span class="muted">{{ proposal.address.split("\n").join(", ") }}</span>
+                  {{ fact.text }}
+                  <q v-if="fact.excerpt">{{ fact.excerpt }}</q>
                 </span>
-                <button
-                  type="button"
-                  class="secondary small"
-                  data-test="choose-registry"
-                  @click="chooseRegistry(proposal.uid)"
-                >
-                  Choisir
-                </button>
               </li>
             </ul>
-          </div>
-          <p
-            v-if="!employerKnown && (offer.employer_checked_at || offer.employer_status === 'agency' || employerBusy || employerMessage)"
-            class="hint employer-line"
-            data-test="employer-line"
-          >
-            <span
-              v-if="employerBusy"
-              class="offer-busy"
-              role="status"
-            ><span
-              class="offer-busy-ring"
-              aria-hidden="true"
-            />Recherche chez l’employeur en cours (jusqu’à 30 s)…</span>
-            <span
-              v-else-if="offer.employer_url && offer.employer_checked_at"
-            >Trouvée chez l’employeur {{ EMPLOYER_SOURCES[offer.employer_url_source ?? "web"] }}, vérifiée
-              {{ dateInSentence(offer.employer_checked_at) }}.</span>
-            <span v-else-if="offer.employer_status === 'agency'">Annonce d’agence : employeur non indiqué.</span>
-            <span v-else-if="offer.employer_status === 'not_found'">Pas trouvée chez l’employeur.</span>
-            <span v-else-if="offer.employer_status === 'gone'">L’annonce a disparu du site de l’employeur.</span>
-            <span
-              v-if="employerMessage"
-              role="status"
-            >{{ employerMessage }}</span>
-          </p>
-        </div>
-        <a
-          v-if="website"
-          class="company-card company-site"
-          :href="website.href"
-          target="_blank"
-          rel="noopener noreferrer"
-          data-test="company-website"
-        >
-          <span>
-            <b>Site de l’entreprise</b>
-            <span class="company-site-host">{{ website.host }}</span>
-            <span class="visually-hidden"> (nouvel onglet)</span>
-          </span>
-          <AppIcon name="chevron" />
-        </a>
-      </section>
-      <div
-        v-if="offer.company"
-        class="disclosure-list offer-company-contacts"
-      >
-        <DisclosureRow
-          id="contacts"
-          title="Contacts"
-          :value="contactsCount ? String(contactsCount) : ''"
-          :start-open="toContacts"
-          class="detail-disclosure"
-          data-test="contacts-section"
-        >
-          <ContactsPanel
-            :key="offer.id"
-            :offer-id="offer.id"
-            @count="contactsCount = $event"
+          </section>
+          <!-- « Autres offres chez … » (planche Offre du 18.11) : téléphone seulement, chargée à part (poids de Candidatures). -->
+          <CompanyOffers
+            v-if="sub && offer.company"
+            :offer="offer"
           />
-        </DisclosureRow>
+        </template>
+      </component>
+      <!-- Entreprise et Contacts (O7, O9) : deux lignes repliables, hors de la maquette, gardées. -->
+      <div :class="['detail-more-rows', { 'oc-card oc-company': columns }]">
+        <!-- Récapitulatif du 11 novembre, PR 33 point 4 (cible_entreprise) : plus de bandeau bleu ni de ligne
+           repliable ; le libellé gris au-dessus, la valeur en gras dessous, le bouton copier à droite. -->
+        <section
+          v-if="!(sub && provisional) || offer.company || offer.company_address"
+          class="offer-company"
+          aria-labelledby="offer-company-title"
+          data-test="company-section"
+        >
+          <div class="offer-company-head">
+            <h3
+              id="offer-company-title"
+              class="offer-company-cap"
+            >
+              L’entreprise
+            </h3>
+            <MoreMenu
+              v-if="companyItems.length"
+              class="section-more"
+              :items="companyItems"
+              label="Plus d’actions sur l’entreprise"
+              test-id="company-more"
+            />
+          </div>
+          <!-- Planche OffreAdresseTrouvee (18.11) : le titre « L'entreprise » au-dessus d'une carte (Nom, Adresse,
+             « Modifier l’adresse »), puis la carte « Site de l’entreprise ». -->
+          <div class="company-card">
+            <CopyField
+              label="Nom"
+              :value="companyName(offer.company) ?? ''"
+            />
+            <div
+              class="block-field"
+              data-test="address"
+            >
+              <div class="block-field-text">
+                <div class="block-field-label">
+                  Adresse
+                </div>
+                <form
+                  v-if="editingAddress"
+                  class="address-form"
+                  @submit.prevent="saveAddress"
+                >
+                  <textarea
+                    v-model="addressDraft"
+                    rows="2"
+                    placeholder="Rue et numéro&#10;NPA localité"
+                    aria-label="Adresse de l’entreprise"
+                    data-test="address-input"
+                  />
+                  <div>
+                    <button
+                      type="submit"
+                      class="secondary small"
+                      data-test="save-address"
+                    >
+                      Enregistrer
+                    </button>
+                    <button
+                      type="button"
+                      class="link"
+                      @click="editingAddress = false"
+                    >
+                      Annuler
+                    </button>
+                  </div>
+                </form>
+                <p
+                  v-else-if="searching"
+                  class="block-field-value offer-busy address-busy"
+                  role="status"
+                  data-test="registry-busy"
+                >
+                  <span
+                    class="offer-busy-ring"
+                    aria-hidden="true"
+                  />Recherche de l’adresse…
+                </p>
+                <template v-else-if="offer.company_address">
+                  <div class="block-field-value address-lines">
+                    {{ offer.company_address }}
+                  </div>
+                  <span
+                    v-if="offer.company_address_source === 'registry'"
+                    class="grey-pill address-pill"
+                    data-test="address-registry"
+                  >Trouvée au registre du commerce</span>
+                  <div
+                    v-else
+                    class="hint"
+                  >
+                    {{ ADDRESS_SOURCE[offer.company_address_source ?? "manual"] }}
+                  </div>
+                </template>
+                <template v-else>
+                  <div class="block-field-value block-field-none">
+                    Non renseignée
+                  </div>
+                  <span
+                    v-if="notFound"
+                    class="grey-pill address-pill"
+                    data-test="address-not-found"
+                  >Pas trouvée au registre</span>
+                </template>
+              </div>
+              <CopyButton
+                v-if="offer.company_address && !editingAddress && !searching"
+                :value="offer.company_address.split('\n').join(', ')"
+                label="Copier : adresse"
+                test-id="address-copy"
+              />
+            </div>
+            <!-- « Modifier l'adresse » ou « Ajouter l'adresse » : une ligne avec chevron sous l'adresse (planches
+             OffreAdresseTrouvee et OffreAdresseNonTrouvee du 18.11). -->
+            <button
+              v-if="!editingAddress && !searching"
+              type="button"
+              class="address-row"
+              data-test="add-address"
+              @click="startAddress"
+            >
+              {{ offer.company_address ? "Modifier l’adresse" : "Ajouter l’adresse" }}<AppIcon name="chevron" />
+            </button>
+            <div
+              v-if="registryMessage || proposals.length"
+              class="registry-proposals"
+              data-test="registry"
+            >
+              <p
+                v-if="registryMessage"
+                class="hint"
+              >
+                {{ registryMessage }}
+              </p>
+              <ul v-if="proposals.length">
+                <li
+                  v-for="proposal in proposals"
+                  :key="proposal.uid"
+                >
+                  <span>
+                    <strong>{{ proposal.name }}</strong><br>
+                    <span class="muted">{{ proposal.address.split("\n").join(", ") }}</span>
+                  </span>
+                  <button
+                    type="button"
+                    class="secondary small"
+                    data-test="choose-registry"
+                    @click="chooseRegistry(proposal.uid)"
+                  >
+                    Choisir
+                  </button>
+                </li>
+              </ul>
+            </div>
+            <p
+              v-if="!employerKnown && (offer.employer_checked_at || offer.employer_status === 'agency' || employerBusy || employerMessage)"
+              class="hint employer-line"
+              data-test="employer-line"
+            >
+              <span
+                v-if="employerBusy"
+                class="offer-busy"
+                role="status"
+              ><span
+                class="offer-busy-ring"
+                aria-hidden="true"
+              />Recherche chez l’employeur en cours (jusqu’à 30 s)…</span>
+              <span
+                v-else-if="offer.employer_url && offer.employer_checked_at"
+              >Trouvée chez l’employeur {{ EMPLOYER_SOURCES[offer.employer_url_source ?? "web"] }}, vérifiée
+                {{ dateInSentence(offer.employer_checked_at) }}.</span>
+              <span v-else-if="offer.employer_status === 'agency'">Annonce d’agence : employeur non indiqué.</span>
+              <span v-else-if="offer.employer_status === 'not_found'">Pas trouvée chez l’employeur.</span>
+              <span v-else-if="offer.employer_status === 'gone'">L’annonce a disparu du site de l’employeur.</span>
+              <span
+                v-if="employerMessage"
+                role="status"
+              >{{ employerMessage }}</span>
+            </p>
+          </div>
+          <a
+            v-if="website"
+            class="company-card company-site"
+            :href="website.href"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-test="company-website"
+          >
+            <span>
+              <b>Site de l’entreprise</b>
+              <span class="company-site-host">{{ website.host }}</span>
+              <span class="visually-hidden"> (nouvel onglet)</span>
+            </span>
+            <AppIcon name="chevron" />
+          </a>
+        </section>
+        <div
+          v-if="offer.company"
+          class="disclosure-list offer-company-contacts"
+        >
+          <DisclosureRow
+            id="contacts"
+            title="Contacts"
+            :value="contactsCount ? String(contactsCount) : ''"
+            :start-open="toContacts"
+            class="detail-disclosure"
+            data-test="contacts-section"
+          >
+            <ContactsPanel
+              :key="offer.id"
+              :offer-id="offer.id"
+              @count="contactsCount = $event"
+            />
+          </DisclosureRow>
+        </div>
       </div>
     </div>
     <ProfileCompletionPanel
@@ -2076,6 +2096,8 @@ watch(
 </template>
 
 <style>
+/* Hors du téléphone, l’enveloppe de la feuille (17.12) ne compte pas dans la mise en page. */
+.od-pass { display: contents; }
 /* « Compléter mon profil » sous la phrase, quand le profil manque : le style du lien « Ce qui part à l’IA ». */
 .match-profile-link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--target-min); padding: 0; border: 0; background: none; font: inherit; cursor: pointer; color: var(--primary-text); font-size: var(--font-small); font-weight: var(--weight-bold); text-decoration: none; }
 .match-profile-link:hover { text-decoration: underline; }
@@ -2130,7 +2152,7 @@ watch(
 /* « Offre expirée » (planche OffreExpiree du 18.11) : la pastille orange, le titre 17 px gras 10 px dessous, la
    phrase 15/21 px grise 4 px dessous. */
 .expired-card { --exp-gap: 10px; --exp-title: 17px; --exp-text-gap: 4px; --exp-lh: 21px; --exp-pill-pad: 3px; --exp-pill-radius: 13px; }
-.expired-pill { justify-self: start; display: inline-flex; align-items: center; min-height: 26px; padding: var(--exp-pill-pad) var(--space-3); border-radius: var(--exp-pill-radius); background: var(--orange-soft); color: var(--orange-text); font-size: var(--font-caption); font-weight: var(--weight-bold); }
+.expired-pill { justify-self: start; display: inline-flex; align-items: center; min-height: 26px; padding: var(--exp-pill-pad) var(--space-3); border-radius: var(--exp-pill-radius); background: var(--warning-box-bg); color: var(--warning); font-size: var(--font-caption); font-weight: var(--weight-bold); }
 .expired-card .expired-title { margin: var(--exp-gap) 0 0; font-size: var(--exp-title); font-weight: var(--weight-bold); }
 .expired-card .expired-text { margin: var(--exp-text-gap) 0 0; color: var(--text-secondary); font-size: var(--font-label); line-height: var(--exp-lh); }
 /* Ordinateur (Kevin, 19.11) : la carte « Offre expirée » a les marges des autres cartes de la fiche (18,5 / 24 px, comme
@@ -2313,4 +2335,90 @@ watch(
     background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); }
   .offer-blocks .post-summary { font-size: var(--font-label); }
 }
+/* Fiche du téléphone, style « zone sombre et feuille » (paquet du 17.12, fiche-offre-telephone ; Kevin, 17.12). La zone
+   du haut garde les couleurs sombres en clair comme en sombre (#1B1F2A en clair, --bg en sombre : jeton --hero-bg
+   proposé) ; deux couleurs fortes y sont permises, la note et la carte orange (exception de la zone). La feuille sur
+   --surface, coins de 28 px en haut, sans poignée ; un seul défilement, celui de la page. */
+@media (max-width: 820px) {
+  .offer-blocks {
+    --hero-bg: #1B1F2A; --hero-text: #F3EEE6; --hero-muted: #ABA398; --hero-tile: #2C2722; --hero-tile-text: #D9D2C7;
+    --hero-link: #AEBDFF; --hero-line: #38322B; --hero-good: #62D497; --hero-mid: #F2A766; --hero-strong-text: #171411;
+    --od-28: 28px; --od-34: 34px; --od-48: 48px; --od-52: 52px; --od-44: 44px; --od-20: 20px; --od-22: 22px; --od-26: 26px;
+    --od-17: 17px; --od-15: 15px; --od-14: 14px; --od-56: 56px;
+  }
+  .offers-grid > .detail-column:not(.placeholder) .detail-panel.offer-blocks:has(.od-hero) { background: var(--hero-bg); }
+  .od-hero { padding-bottom: calc(var(--od-20) + var(--od-28)); background: var(--hero-bg); color: var(--hero-text); }
+  .od-hero .offer-subhead { padding: var(--ob-12) var(--space-3) 0 var(--space-2); background: var(--hero-bg); }
+  .od-hero .offer-subhead .icon-button, .od-compact .icon-button { width: var(--od-44); height: var(--od-44); min-height: var(--od-44); color: var(--hero-text); }
+  .od-hero-body { padding: var(--space-2) var(--od-20) 0; }
+  .od-hero-company { display: flex; align-items: center; gap: var(--space-3); margin: 0; min-width: 0; font-size: var(--od-15); line-height: var(--od-20); color: var(--hero-muted); }
+  .od-hero-company > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .od-hero-company > .logo { flex: none; width: var(--od-44); height: var(--od-44); border: 0; border-radius: var(--space-3); background: var(--hero-tile); color: var(--hero-tile-text); font-size: var(--od-15); font-weight: var(--weight-bold); }
+  .od-hero-company > .logo.image { padding: 0; background: var(--hero-tile); }
+  .od-hero-title { margin: var(--space-3) 0 0; font-size: var(--od-28); line-height: var(--od-34); font-weight: var(--weight-heavy); color: var(--hero-text); }
+  .od-hero-title:focus { outline: none; }
+  .od-hero .status-line { margin-top: var(--space-3); }
+  .od-hero .status-line .link { color: var(--hero-link); }
+  .od-hero-score { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-4); }
+  .od-hero-score > div { flex: 1; min-width: 0; }
+  .od-hero-status { display: block; font-size: var(--od-14); line-height: var(--od-20); color: var(--hero-muted); }
+  .od-hero-note { display: flex; align-items: baseline; gap: var(--space-1); margin-top: var(--space-1); }
+  .od-hero-note > b { font-size: var(--od-48); line-height: var(--od-52); font-weight: var(--weight-heavy); font-variant-numeric: tabular-nums; color: var(--hero-muted); }
+  .od-hero-note > span { font-size: var(--font-body); font-weight: var(--weight-semibold); color: var(--hero-muted); }
+  .od-hero-note.is-good > b, .od-compact-note.is-good { color: var(--hero-good); }
+  .od-hero-note.is-mid > b, .od-compact-note.is-mid { color: var(--hero-mid); }
+  .od-hero-note.is-low > b, .od-compact-note.is-low { color: var(--hero-text); }
+  .od-hero-action { flex: none; width: auto; display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--od-44); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--hero-tile); color: var(--hero-link); font: inherit; font-size: var(--od-15); font-weight: var(--weight-bold); cursor: pointer; }
+  .od-hero-action .icon { width: var(--space-4); height: var(--space-4); }
+  .od-hero-sub { margin: var(--space-3) 0 0; font-size: var(--od-15); line-height: var(--od-22); color: var(--hero-muted); }
+  .od-hero-link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--od-44); margin-top: var(--space-1); padding: 0; border: 0; background: none; color: var(--hero-link); font: inherit; font-size: var(--od-15); font-weight: var(--weight-bold); }
+  /* La carte d'état : coins de 20 px ; --surface-muted sombre pour une information, orange plein pour ce qui change ce
+     qu'on peut faire. L'agence et l'annonce illisible gardent leurs composants, habillés ici. */
+  .od-state, .od-hero .agency-note, .od-hero .offer-reading { display: block; margin: var(--space-4) 0 0; padding: var(--space-4); border: 0; border-radius: var(--od-20); background: var(--hero-tile); color: var(--hero-text); }
+  .od-state > b, .od-hero .agency-note b { display: block; font-size: var(--font-body); line-height: var(--od-22); }
+  .od-state > span, .od-hero .agency-note > div { display: block; margin-top: var(--space-1); font-size: var(--od-15); line-height: var(--od-22); color: var(--hero-muted); }
+  .od-state > .icon { display: none; }
+  .od-state.is-strong { background: var(--hero-mid); color: var(--hero-strong-text); }
+  .od-state.is-strong > span { color: var(--hero-strong-text); }
+  .od-hero .agency-note { display: block; }
+  .od-hero .agency-dot { display: none; }
+  .od-hero .agency-note > div > b { color: var(--hero-text); }
+  .od-hero .agency-fix { display: inline-flex; align-items: center; min-height: var(--od-44); margin-top: var(--space-1); padding: 0; color: var(--hero-link); font-size: var(--od-15); font-weight: var(--weight-bold); }
+  .od-hero .offer-reading { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-body); font-weight: var(--weight-bold); line-height: var(--od-22); }
+  .od-hero .offer-text-refused { margin-top: var(--space-4); }
+  .od-hero .offer-text-refused h4 { padding: var(--space-4) var(--space-4) 0; border-radius: var(--od-20) var(--od-20) 0 0; background: var(--hero-mid); color: var(--hero-strong-text); }
+  .od-hero .offer-text-refused > p { padding: var(--space-1) var(--space-4) var(--space-4); border-radius: 0 0 var(--od-20) var(--od-20); background: var(--hero-mid); color: var(--hero-strong-text); font-size: var(--od-15); line-height: var(--od-22); }
+  .od-hero .offer-text-refused h4:last-of-type:not(:has(+ p)) { padding-bottom: var(--space-4); border-radius: var(--od-20); }
+  /* Les deux actions en une pilule (« Donner l'annonce | Ouvrir sur Indeed », « Remettre dans le tri | Voir l'annonce »). */
+  .od-hero-acts, .od-hero .offer-text-acts.is-phone { display: flex; flex-direction: row; align-items: stretch; gap: 0; min-height: var(--od-52); margin-top: var(--space-3); border-radius: var(--radius-pill); background: var(--hero-tile); }
+  .od-hero-acts > *, .od-hero .offer-text-acts.is-phone > * { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--od-52); height: auto; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-pill); background: none; color: var(--hero-link); font: inherit; font-size: var(--od-15); font-weight: var(--weight-bold); text-decoration: none; }
+  .od-hero-acts > * + *, .od-hero .offer-text-acts.is-phone > * + * { border-left: 1px solid var(--hero-line); border-radius: 0 var(--radius-pill) var(--radius-pill) 0; }
+  .od-hero .offer-text-acts.is-phone .icon { width: var(--space-4); height: var(--space-4); }
+  /* La feuille. */
+  .od-sheet { position: relative; margin-top: calc(-1 * var(--od-28)); padding: var(--od-20) var(--od-20) var(--space-6); border-radius: var(--od-28) var(--od-28) 0 0; background: var(--surface); }
+  .od-sheet > .detail-post, .od-sheet > .detail-more-rows.detail-more-rows, .od-sheet > .company-offers { margin: 0; padding: var(--space-6) 0 0; border: 0; background: none; }
+  .od-sheet > :first-child { padding-top: 0; }
+  .od-sheet-sec + .od-sheet-sec, .od-sheet-sec + .detail-post { padding-top: var(--space-6); }
+  .od-sheet :is(.od-sheet-sec > h3, .detail-post-head h3, .company-offers h2, .company-offers h3, .offer-company-head h3) { margin: 0; font-size: var(--od-20); line-height: var(--od-26); font-weight: var(--weight-heavy); color: var(--text); }
+  .od-rows { margin: var(--space-1) 0 0; padding: 0; list-style: none; }
+  .od-rows > :is(li, div) { display: flex; align-items: center; gap: var(--space-4); min-height: var(--od-56); }
+  .od-rows > :is(li, div) + :is(li, div) { border-top: 1px solid var(--line); }
+  .od-brief .icon { flex: none; width: var(--space-6); height: var(--space-6); color: var(--primary-graphic); }
+  .od-brief .is-contract .icon { color: var(--icon-peach); }
+  .od-brief .is-remote .icon { color: var(--success); }
+  .od-brief .is-received .icon { color: var(--primary-text); }
+  .od-brief dt { flex: 1; min-width: 0; font-size: var(--font-body); line-height: var(--od-22); color: var(--text-secondary); }
+  .od-brief dd { flex: none; margin: 0; font-size: var(--font-body); line-height: var(--od-22); font-weight: var(--weight-bold); color: var(--text); }
+  .od-match li > span { flex: 1; min-width: 0; font-size: var(--font-body); line-height: var(--od-22); font-weight: var(--weight-bold); color: var(--text); }
+  .od-match li > .icon { flex: none; width: var(--od-20); height: var(--od-20); color: var(--success); }
+  .od-match li.gap > .icon { color: var(--text-secondary); }
+  .od-sheet .post-summary, .od-sheet .detail-snippet { color: var(--text); }
+  /* La barre compacte (OffreDefilee) : fond de la zone du haut, titre 17/700, note dans sa couleur. */
+  .od-compact { position: fixed; inset: 0 0 auto; z-index: 41; display: flex; align-items: center; gap: var(--space-1); min-height: var(--od-56); padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); background: var(--hero-bg); color: var(--hero-text); }
+  .od-compact-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-2); padding-left: var(--space-1); }
+  .od-compact-title > b:first-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--od-17); line-height: var(--od-22); font-weight: var(--weight-bold); }
+  .od-compact-note { flex: none; font-size: var(--od-17); font-weight: var(--weight-heavy); }
+}
+@media (max-width: 820px) and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .offer-blocks { --hero-bg: var(--bg); } }
+:root[data-theme="dark"] .offer-blocks { --hero-bg: var(--bg); }
 </style>

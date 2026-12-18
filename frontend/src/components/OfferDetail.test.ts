@@ -1,8 +1,14 @@
 import { flushPromises, mount } from "@vue/test-utils";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
 
+import { loadOfferHero } from "../lib/offers/offerHero";
 import OfferDetail from "./OfferDetail.vue";
+
+// La zone sombre du téléphone se charge à part ; la liste la précharge, les tests aussi.
+beforeAll(async () => {
+  await loadOfferHero();
+});
 
 // Chargés une fois d’avance : leur import() se résout alors dans le même tour que dans le navigateur.
 await Promise.all([import("./CompanyOffers.vue"), import("./OfferCompatSheet.vue"), import("./OfferActionSheet.vue")]);
@@ -321,16 +327,16 @@ describe("OfferDetail sur téléphone, une sous-page (maquette Offre, docs/139 �
     expect(bar.find("[data-test=prepare]").text()).toBe("Préparer ma candidature");
     await bar.find("[data-test=offer-discard]").trigger("click");
     expect(wrapper.emitted("status")?.[1]).toEqual(["ignored"]);
-    // §10.1 (9 novembre) : la carte de la note ne garde que l'anneau, le verdict et « Voir la compatibilité » ; la
-    // phrase passe dans la feuille (« Comment la note est calculée ») ; la correction passe par la feuille « ⋯ ».
-    // Sous la bande, le lien s'appelle « Voir la compatibilité », comme sur ordinateur (décision de Kevin du 15.11).
-    expect(wrapper.find("[data-test=section-for-you] [data-test=compat-open]").text()).toBe("Voir la compatibilité");
+    // Zone sombre (paquet du 17.12) : l'état, la note en grand et la pilule « Compatibilité › » ; la phrase passe dans la
+    // feuille (« Comment la note est calculée ») ; la correction passe par la feuille « ⋯ ».
+    expect(wrapper.find("[data-test=section-for-you] [data-test=compat-open]").text()).toBe("Compatibilité");
+    expect(wrapper.find("[data-test=hero-score]").attributes("aria-label")).toBe("Note : 78 sur 100, provisoire");
     expect(wrapper.findComponent({ name: "OfferCompatSheet" }).props("how")).toContain("Kubernetes, Terraform et CI/CD : dans ton profil.");
     expect(wrapper.find("[data-test=section-for-you] [data-test=score-correction-open]").exists()).toBe(false);
     vi.unstubAllGlobals();
   });
 
-  it("planche Offre (18.11) : grille Taux · Contrat · Télétravail, date sur la ligne de l'entreprise, passages surlignés, autres offres", async () => {
+  it("planche Offre (17.12) : « L’offre en bref » Taux · Contrat · Télétravail · Reçue le, passages surlignés, autres offres", async () => {
     phone();
     const { api } = await import("../api/client");
     const others = [
@@ -348,9 +354,10 @@ describe("OfferDetail sur téléphone, une sous-page (maquette Offre, docs/139 �
       }),
     );
     const cells = wrapper.findAll("[data-test=offer-grid] > div").map((c) => [c.find("dt").text(), c.find("dd").text()]);
-    expect(cells).toEqual([["Taux", "80–100 %"], ["Contrat", "CDI"], ["Télétravail", "2 j/sem."]]);
+    // La date sort de la ligne de l'entreprise et va dans « L'offre en bref » (règle du 17.12).
+    expect(cells).toEqual([["Taux", "80–100 %"], ["Contrat", "CDI"], ["Télétravail", "2 j/sem."], ["Reçue le", "5 oct."]]);
     expect(wrapper.find("[data-test=offer-tags]").exists()).toBe(false);
-    expect(wrapper.find("[data-test=detail-meta]").text()).toMatch(/· reçue le 5 oct\.$/);
+    expect(wrapper.find("[data-test=detail-meta]").text()).not.toMatch(/reçue/);
     // Les compétences des points forts, surlignées dans le résumé ; pas de « Résumé par jobA1 ».
     expect(wrapper.findAll("[data-test=summary] mark").map((m) => m.text())).toEqual(["Kubernetes", "GitLab CI"]);
     expect(wrapper.find("[data-test=summary]").text()).toBe("Automatiser l’infrastructure Kubernetes et les pipelines GitLab CI.");
@@ -369,33 +376,34 @@ describe("OfferDetail sur téléphone, une sous-page (maquette Offre, docs/139 �
     vi.unstubAllGlobals();
   });
 
-  it("planche Offre : sans point fort reconnu ni autre offre, ni légende ni carte ; une valeur inconnue le dit", async () => {
+  it("planche Offre : sans point fort reconnu ni autre offre, ni légende ni carte ; une donnée inconnue n’a pas de ligne", async () => {
     phone();
     const wrapper = await mountDetail(offer({ summary_role: "Un poste.", strengths: [] }));
     expect(wrapper.find("[data-test=summary] mark").exists()).toBe(false);
     expect(wrapper.find("[data-test=summary-legend]").exists()).toBe(false);
     expect(wrapper.find("[data-test=company-offers]").exists()).toBe(false);
-    // Les trois inconnues : pas de grille ; une ou deux inconnues : « Non précisé » pour celles-là (Kevin, 14.12).
-    expect(wrapper.find("[data-test=offer-grid]").exists()).toBe(false);
+    // Une donnée inconnue n'a pas de ligne (paquet du 17.12) : il reste la date de réception.
+    expect(wrapper.findAll("[data-test=offer-grid] dt").map((d) => d.text())).toEqual(["Reçue le"]);
     await wrapper.setProps({ offer: offer({ summary_role: "Un poste.", strengths: [], employment_type: "CDI" }) as never });
-    expect(wrapper.findAll("[data-test=offer-grid] dd").map((d) => d.text())).toEqual(["Non précisé", "CDI", "Non précisé"]);
+    expect(wrapper.findAll("[data-test=offer-grid] dd").map((d) => d.text())).toEqual(["CDI", "5 oct."]);
     vi.unstubAllGlobals();
   });
 
-  it("planche OffreProvisoire (1.12) : offre provisoire sur téléphone, sans grille, la seule pastille « Reçue le … », « Extrait de l’alerte »", async () => {
+  it("planche OffreProvisoire (17.12) : offre provisoire sur téléphone, la seule ligne « Reçue le … », « Extrait de l’alerte »", async () => {
     phone();
     const wrapper = await mountDetail(
       offer({ score: 52, description: null, snippet: "Empa recherche un Platform Engineer.", rate_min: 80, rate_max: 100, employment_type: null, text_reading: "refused" }),
     );
-    expect(wrapper.find("[data-test=offer-grid]").exists()).toBe(false);
-    expect(wrapper.findAll("[data-test=offer-tags] li").map((t) => t.attributes("data-test"))).toEqual(["tag-received"]);
-    expect(wrapper.find("[data-test=tag-received]").text()).toMatch(/^Reçue /);
+    expect(wrapper.findAll("[data-test=offer-grid] dt").map((d) => d.text())).toEqual(["Reçue le"]);
+    expect(wrapper.find("[data-test=offer-tags]").exists()).toBe(false);
     expect(wrapper.find("[data-test=detail-meta]").text()).not.toMatch(/reçue/);
+    expect(wrapper.find("[data-test=match-title]").text()).toMatch(/^Note provisoire · /);
+    expect(wrapper.find("[data-test=hero-score]").attributes("aria-label")).toBe("Note : 52 sur 100, provisoire");
     expect(wrapper.find("[data-test=snippet-by]").text()).toBe("Extrait de l’alerte");
     vi.unstubAllGlobals();
   });
 
-  it("Kevin, 13.12 : offre provisoire avec une ligne « ! », pas de pastille « Provisoire » ; « Modifier l’adresse » en dernier dans le ⋯", async () => {
+  it("offre provisoire : « Ce qui correspond » avec la ligne « ! », plus de pastille « Provisoire » (l’état le dit) ; « Modifier l’adresse » en dernier dans le ⋯", async () => {
     phone();
     const wrapper = await mountDetail(
       offer({ score: 52, description: null, level: "senior", level_detail: "Poste d’architecte ; ton profil vise un niveau junior.", company_address: "Rue 1\n1201 Genève", company_address_source: "page" }),
@@ -407,7 +415,8 @@ describe("OfferDetail sur téléphone, une sous-page (maquette Offre, docs/139 �
     const extra = sheet.props("extra") as { test: string }[];
     expect(extra.at(-1)?.test).toBe("edit-address");
     const sansManque = await mountDetail(offer({ score: 52, description: null }));
-    expect(sansManque.find("[data-test=provisional]").exists()).toBe(true);
+    expect(sansManque.find("[data-test=provisional]").exists()).toBe(false);
+    expect(sansManque.find("[data-test=match-title]").text()).toMatch(/^Note provisoire · /);
     vi.unstubAllGlobals();
   });
 
@@ -424,8 +433,8 @@ describe("OfferDetail sur téléphone, une sous-page (maquette Offre, docs/139 �
     );
     const sheet = wrapper.findComponent({ name: "OfferCompatSheet" });
     expect(sheet.props("open")).toBe(false);
-    // Sur téléphone, le lien s'appelle « Voir la compatibilité », note provisoire ou non (décision de Kevin du 15.11).
-    expect(wrapper.find("[data-test=compat-open]").text()).toBe("Voir la compatibilité");
+    // Sur téléphone, la pilule « Compatibilité › » de la zone sombre (paquet du 17.12).
+    expect(wrapper.find("[data-test=compat-open]").text()).toBe("Compatibilité");
     await wrapper.find("[data-test=compat-open]").trigger("click");
     expect(sheet.props("open")).toBe(true);
     expect(sheet.props("strengths")).toEqual([
@@ -508,10 +517,10 @@ describe("OfferDetail sur téléphone, une sous-page (maquette Offre, docs/139 �
     const expired = await mountDetail(
       offer({ expired_at: "2026-11-17T10:00:00Z", expiry_source: "page", links: [{ source: "jobup", url: "https://www.alpstack.ch/jobs/1" }] }),
     );
+    // Carte orange de la zone sombre (planche OffreExpiree du 17.12) : « Offre expirée », puis la phrase.
     const card = expired.get("[data-test=expired]");
-    expect(card.get(".expired-pill").text()).toBe("Offre expirée");
-    expect(card.get(".expired-title").text()).toBe("L’annonce n’est plus en ligne");
-    expect(card.get(".expired-text").text()).toBe("Vérifiée le 17 nov. sur alpstack.ch. Tu peux encore écrire à l’entreprise.");
+    expect(card.get("b").text()).toBe("Offre expirée");
+    expect(card.get("span").text()).toBe("Vérifiée le 17 nov. sur alpstack.ch. Tu peux encore écrire à l’entreprise.");
     const bar = expired.get("[data-test=offer-bar]");
     expect(bar.get("[data-test=offer-discard]").text()).toBe("Écarter");
     expect(bar.get("[data-test=prepare]").text()).toBe("Écrire quand même");
@@ -522,10 +531,9 @@ describe("OfferDetail sur téléphone, une sous-page (maquette Offre, docs/139 �
     const titles = expired.get("[data-test=offer-actions]").findAll(".offer-action").map((t) => t.text());
     expect(titles).toContain("Voir des offres proches");
     vi.useRealTimers();
-    // Une expiration supposée garde sa phrase, sans le titre de la planche.
+    // Une expiration supposée garde sa phrase.
     const guessed = await mountDetail(offer({ expired_at: "2026-11-17T10:00:00Z", expiry_source: "age" }));
-    expect(guessed.find("[data-test=expired] .expired-title").exists()).toBe(false);
-    expect(guessed.get("[data-test=expired] .expired-text").text()).toMatch(/^Probablement expirée.*Tu peux encore écrire à l’entreprise\.$/);
+    expect(guessed.get("[data-test=expired] span").text()).toMatch(/^Probablement expirée.*Tu peux encore écrire à l’entreprise\.$/);
     const preparing = await mountDetail(offer({ status: "preparing" }));
     expect(preparing.find("[data-test=prepare]").text()).toBe("Reprendre la lettre");
     expect(preparing.find("[data-test=prepare]").attributes("href")).toMatch(/\/preparer$/);
@@ -540,7 +548,12 @@ describe("OfferDetail sur téléphone, une sous-page (maquette Offre, docs/139 �
     expect(wrapper.find("[data-test=match-title]").exists()).toBe(false);
     expect(wrapper.get("[data-test=refused-title]").text()).toBe("Annonce illisible");
     expect(wrapper.get("[data-test=open-source]").text()).toContain("Ouvrir sur LinkedIn");
-    expect(wrapper.find("[data-test=offer-grid]").exists()).toBe(false);
+    // « Chercher sur le site de … » passe dans le menu ⋯ (paquet du 17.12).
+    expect(wrapper.find("[data-test=search-company]").exists()).toBe(false);
+    const extra = wrapper.findComponent({ name: "OfferActionSheet" }).props("extra") as { test: string; label: string }[];
+    expect(extra.find((item) => item.test === "search-company")?.label).toBe("Chercher sur le site de Swissquote");
+    // Pas de ligne vide dans « L'offre en bref » : la seule date.
+    expect(wrapper.findAll("[data-test=offer-grid] dt").map((d) => d.text())).toEqual(["Reçue le"]);
     expect(wrapper.find("[data-test=offer-tags]").exists()).toBe(false);
     expect(wrapper.find("section[data-test=section-ad]").exists()).toBe(false);
     expect(wrapper.text()).not.toContain("Voir l’annonce sur LinkedIn");
@@ -608,14 +621,14 @@ describe("OfferDetail sur téléphone, une sous-page (maquette Offre, docs/139 �
     vi.unstubAllGlobals();
   });
 
-  it("audit du 14.12, n° 12 : une offre écartée notée dit « Écartée le … » sous le verdict et garde « Remettre dans le tri »", async () => {
+  it("audit du 14.12, n° 12 : une offre écartée notée dit « Écartée le … » au-dessus de la note et garde « Remettre dans le tri »", async () => {
     phone();
     const wrapper = await mountDetail(offer({ score: 35, status: "ignored", set_aside_at: `${new Date().getFullYear()}-12-14T09:00:00Z` }));
-    expect(wrapper.get("[data-test=match-sub]").text()).toBe("Écartée le 14 déc.");
+    expect(wrapper.get("[data-test=match-title]").text()).toBe("Écartée le 14 déc.");
     expect(wrapper.find("[data-test=compat-open]").exists()).toBe(true);
     expect(wrapper.find("[data-test=offer-discard]").exists()).toBe(false);
-    // Réponse de Kevin du 14.12 (#1183) : un bouton à contour, toujours visible dans la carte de la note.
-    expect(wrapper.get("[data-test=back-to-triage]").classes()).toContain("secondary");
+    // Planche OffreEcartee (17.12) : « Remettre dans le tri » dans la pilule à deux actions de la zone sombre.
+    expect(wrapper.get(".od-hero-acts [data-test=back-to-triage]").text()).toBe("Remettre dans le tri");
     await wrapper.get("[data-test=back-to-triage]").trigger("click");
     expect(wrapper.emitted("status")).toEqual([["to_review"]]);
     vi.unstubAllGlobals();
@@ -793,11 +806,12 @@ describe("OfferDetail sur ordinateur, deux colonnes (lot 13.1)", () => {
     vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("820px") || media.includes("599px"), addEventListener() {}, removeEventListener() {} }));
     const wrapper = await mountDetail(offer({ score: null, status: "filtered_out", set_aside_at: null }));
     expect(wrapper.get("[data-test=match-title]").text()).toBe("Écartée");
-    expect(wrapper.get("[data-test=match-sub]").text()).toBe("Pas de note : jobA1 ne note pas les offres écartées.");
+    // Planche OffreEcartee (17.12) : « ? », la carte « Pas de note », puis la pilule à deux actions.
+    expect(wrapper.get("[data-test=hero-score]").attributes("aria-label")).toBe("Pas de note : offre écartée");
+    expect(wrapper.get(".od-state").text()).toBe("Pas de notejobA1 ne note pas les offres écartées.");
     expect(wrapper.find("[data-test=offer-discard]").exists()).toBe(false);
     expect(wrapper.find("[data-test=prepare]").exists()).toBe(true);
-    // Réponse de Kevin du 14.12 (#1183) : un bouton à contour, toujours visible dans la carte de la note.
-    expect(wrapper.get("[data-test=back-to-triage]").classes()).toContain("secondary");
+    expect(wrapper.get(".od-hero-acts [data-test=back-to-triage]").text()).toBe("Remettre dans le tri");
     await wrapper.get("[data-test=back-to-triage]").trigger("click");
     expect(wrapper.emitted("status")).toEqual([["to_review"]]);
   });
