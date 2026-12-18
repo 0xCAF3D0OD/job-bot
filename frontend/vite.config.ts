@@ -1,7 +1,7 @@
 /// <reference types="vitest/config" />
 import vue from "@vitejs/plugin-vue";
 import { readFileSync } from "node:fs";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 
 // Le frontend appelle l'API en chemin relatif (/api/...). En développement, Vite
 // relaie ces appels vers le backend ; en production, c'est le reverse proxy ou l'Ingress.
@@ -22,8 +22,26 @@ function appVersion(): string {
   return `${versions.at(-1)?.[1] ?? "dev"} · ${month}`;
 }
 
+// Figtree, la police de l'app, est servie par l'app (@fontsource-variable/figtree, font-display: swap). Son fichier
+// latin est préchargé dans index.html : le texte s'affiche tout de suite dans la bonne police, au lieu d'une police
+// de secours plus large qui décale les libellés (audit téléphone du 18.12, T5 ; Kevin, 18.12).
+function preloadFigtree(): Plugin {
+  return {
+    name: "precharger-figtree",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler(_html, ctx) {
+        const file = Object.keys(ctx.bundle ?? {}).find((name) => /figtree-latin-wght-normal-[\w-]+\.woff2$/.test(name));
+        if (!file) return [];
+        return [{ tag: "link", attrs: { rel: "preload", href: `/${file}`, as: "font", type: "font/woff2", crossorigin: "" }, injectTo: "head-prepend" }];
+      },
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), preloadFigtree()],
   // L'« Options API » de Vue (data(), methods, computed: dans un export default {}) coupée au build : aucun composant
   // de l'app ni des bibliothèques chargées ne s'en sert, tous sont écrits avec setup (vérifié le 16.11, PR « Vue sans
   // Options API »). Gain : 1,65 Ko de JS gzip (Kevin, 16.11 : alléger avant de dépasser). Un composant écrit à
