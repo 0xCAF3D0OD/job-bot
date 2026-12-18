@@ -66,6 +66,9 @@ async function mountAt(
     global: { plugins: [router], stubs: { ContactsPanel: true } },
   });
   await flushPromises();
+  // La pile attend ses styles, chargés avec la fiche du téléphone (offerPile.css).
+  await vi.dynamicImportSettled();
+  await flushPromises();
   return host;
 }
 
@@ -170,12 +173,15 @@ describe("Candidatures sur téléphone, étape 5d (docs/139, C6 et C9)", () => {
     expect(host.find("[data-test=offer] .list-card-logo").text()).toBe("LD");
   });
 
-  it("les offres en préparation sous leur titre de section, sans étiquette, « Préparer » ni « ⋯ » ; la ville sans canton", async () => {
+  it("un seul bloc « Les plus proches », trié par note, sans nombre ni « En préparation » (listes-pile du 18.12) ; la ville sans canton", async () => {
     const preparing = { ...offer(1, "Senior Platform Engineer"), status: "preparing" };
-    const host = await mountAt("/offres?tri=score", [preparing, offer(2, "Data Engineer")]);
+    const host = await mountAt("/offres?tri=day", [preparing, offer(2, "Data Engineer")]);
+    expect(GET.mock.calls.find((c) => c[0] === "/api/offers")?.[1]?.params?.query?.sort).toBe("score");
     const days = host.findAll("[data-test=offer-day]");
     expect(days).toHaveLength(1);
-    expect(days[0]!.text()).toContain("En préparation");
+    expect(days[0]!.text()).toContain("Les plus proches");
+    expect(days[0]!.find(".offer-day-count").exists()).toBe(false);
+    expect(host.find(".offer-pile").exists()).toBe(true);
     // La carte commune (maquette du 7.11.2026) : ni « Préparer » ni « ⋯ », rien d'autre que les puces et l'anneau.
     expect(host.findAll("[data-test=offer] button")).toHaveLength(0);
     expect(host.find("[data-test=offer]").text()).not.toContain("En préparation");
