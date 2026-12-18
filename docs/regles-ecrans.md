@@ -171,6 +171,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Panneau « Adapté pour cette offre » : « Annuler ce changement » aussi sur Profil ; titre d'une expérience déplacée = l'entreprise, sinon « Expériences » (19.11, 30.11).
 - Ma candidature › CV sur téléphone : planches MaCandidatureCV, MaCandidatureCVPourquoi, MaCandidatureCVRecherche (16.11).
 - Lettre sur téléphone posée sur le fond, sans carte ni cadre autour ; feuille blanche en sombre comme sur ordinateur (exception « papier ») ; bandeau Démo sous la tête « ← Ma candidature » (14.12).
+- « Je n'ai pas postulé » (Candidature envoyée et « C'est fait ! ») : un InlineConfirm rouge sous les boutons (« Retirer cette candidature ? », « Retirer » / « Garder »), puis la candidature est effacée tout de suite, l'offre revient en préparation et un toast de 5 s le dit, sans bandeau « Annuler » (planche PreparerConfirmer, 18.12). La phrase retirée de la lettre garde son bandeau de 6 s.
 
 ## 9. Bilan (ORP, Résultats, Formations)
 

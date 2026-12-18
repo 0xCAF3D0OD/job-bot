@@ -435,19 +435,28 @@ describe("barre de candidature", () => {
     expect(done.find("[data-test=next-offer]").attributes("href")).toBe("/candidatures/offres");
     expect(wrapper.find("[data-test=apply-steps]").exists()).toBe(false);
 
-    // « Je n'ai pas postulé » : l'offre revient en préparation ; la candidature part après 6 s.
+    // « Je n'ai pas postulé » (décision du 18.12) : demande sur place, puis la candidature part tout de suite.
     expect(done.find("[data-test=cancel-applied]").text()).toBe("Je n’ai pas postulé");
-    DELETE.mockResolvedValue({ response: { ok: true } });
     await done.find("[data-test=cancel-applied]").trigger("click");
+    expect(wrapper.find("[data-test=inline-confirm] .inline-confirm-question").text()).toBe("Retirer cette candidature ?");
+    await wrapper.find("[data-test=inline-confirm-no]").trigger("click");
+    expect(wrapper.find("[data-test=cancel-applied]").exists()).toBe(true);
+    expect(DELETE).not.toHaveBeenCalled();
+    DELETE.mockResolvedValueOnce({ response: { ok: false } });
+    await wrapper.find("[data-test=cancel-applied]").trigger("click");
+    await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
+    await flushPromises();
+    expect(wrapper.find("[data-test=sent-moment]").exists()).toBe(true);
+    expect(wrapper.find("[data-test=cancel-applied-error]").text()).toBe("Retrait impossible : réessaie dans un instant.");
+    DELETE.mockResolvedValue({ response: { ok: true } });
+    await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
+    await flushPromises();
+    expect(DELETE).toHaveBeenCalledWith("/api/applications/{application_id}", { params: { path: { application_id: 5 } } });
+    expect(useUndo().pending.value).toBeNull();
     expect(wrapper.find("[data-test=sent-moment]").exists()).toBe(false);
     expect(wrapper.find("[data-test=mark-applied]").exists()).toBe(false);
     expect(wrapper.find("[data-test=apply]").classes()).toContain("primary-link");
-    await useUndo().undo();
-    await flushPromises();
-    expect(wrapper.find("[data-test=sent-moment]").exists()).toBe(true);
-    await wrapper.find("[data-test=cancel-applied]").trigger("click");
-    await useUndo().flush();
-    expect(DELETE).toHaveBeenCalledWith("/api/applications/{application_id}", expect.objectContaining({ params: { path: { application_id: 5 } } }));
+    expect(wrapper.find("[data-test=toast]").text()).toContain("Candidature retirée");
   });
 
   it("« C’est fait ! » remplace « Candidature notée » quand l’envoi atteint l’objectif, une fois par mois (B10)", async () => {
@@ -477,18 +486,21 @@ describe("barre de candidature", () => {
     // « Je n'ai pas postulé » : l'objectif n'est plus atteint, la fête pourra revenir.
     DELETE.mockResolvedValue({ response: { ok: true } });
     await wrapper.find("[data-test=cancel-applied]").trigger("click");
+    await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
+    await flushPromises();
     expect(wrapper.find("[data-test=goal-reached]").exists()).toBe(false);
     expect(localStorage.getItem("jobA1.orp-goal.2026-10")).toBeNull();
-    await useUndo().undo();
-    await flushPromises();
-    expect(wrapper.find("[data-test=goal-reached]").exists()).toBe(true);
 
-    // Déjà vue ce mois-ci : « Candidature notée », comme d'habitude.
+    // L'envoi retiré, l'objectif n'est plus atteint : la fête revient au prochain envoi, puis plus ce mois-ci.
     const again = await mountView("/offres/7/preparer?doc=postuler");
     await again.find("[data-test=already-applied]").trigger("click");
     await flushPromises();
-    expect(again.find("[data-test=goal-reached]").exists()).toBe(false);
-    expect(again.find("[data-test=sent-moment] h1").text()).toBe("Candidature envoyée.");
+    expect(again.find("[data-test=goal-reached]").exists()).toBe(true);
+    const third = await mountView("/offres/7/preparer?doc=postuler");
+    await third.find("[data-test=already-applied]").trigger("click");
+    await flushPromises();
+    expect(third.find("[data-test=goal-reached]").exists()).toBe(false);
+    expect(third.find("[data-test=sent-moment] h1").text()).toBe("Candidature envoyée.");
     localStorage.clear();
   });
 
