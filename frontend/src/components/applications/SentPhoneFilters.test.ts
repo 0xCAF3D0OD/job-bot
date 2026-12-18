@@ -30,22 +30,28 @@ describe("SentPhoneFilters", () => {
     expect(input.attributes("aria-label")).toBe("Rechercher une candidature");
   });
 
-  it("les statuts sans les vides, le tri en trois choix, le nombre à afficher", async () => {
+  it("les statuts sans les vides ni « Toutes », le tri en deux choix, le nombre à afficher (planche FiltresEnvoyees du 18.12)", async () => {
     const wrapper = mountIt();
     expect(wrapper.find("[data-test=sent-status-entretien]").exists()).toBe(false);
-    expect(wrapper.find("[data-test=sent-status-relancer]").text()).toBe("À relancer · 2");
-    // Planche FiltresEnvoyees : le statut choisi coché ; le tri en contrôle segmenté à deux choix (Kevin, 8.12).
-    expect(wrapper.find("[data-test=sent-status-toutes]").attributes("aria-checked")).toBe("true");
-    expect(wrapper.find("[data-test=sent-status-toutes] .icon").exists()).toBe(true);
-    expect(wrapper.find("[data-test=sent-status-relancer] .icon").exists()).toBe(false);
+    // Plus de « Toutes » (Kevin, 18.12) : sans choix, rien n'est filtré ; le nombre sur la même ligne.
+    expect(wrapper.find("[data-test=sent-status-toutes]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=sent-status-relancer]").text()).toBe("À relancer2");
+    expect(wrapper.findAll("[data-test^=sent-status-][aria-checked=true]")).toHaveLength(0);
+    expect(wrapper.findAll("[data-test^=sent-status-][tabindex='0']").map((b) => b.attributes("data-test"))).toEqual(["sent-status-relancer"]);
     expect(wrapper.find("[data-test=sent-sort-relancer]").attributes("aria-checked")).toBe("true");
     expect(wrapper.findAll("[data-test^=sent-sort-]").map((b) => b.text())).toEqual(["À relancer d’abord", "Plus récentes d’abord"]);
-    expect(wrapper.find("[role=radiogroup][aria-labelledby=sent-sheet-sort]").classes()).toContain("segmented");
     expect(wrapper.find("[data-test=sent-sheet-show]").text()).toBe("Afficher 9 candidatures");
+    await wrapper.find("[data-test=sent-status-relancer]").trigger("click");
+    expect(wrapper.emitted("update:filter")).toEqual([["relancer"]]);
     await wrapper.find("[data-test=sent-sort-recentes]").trigger("click");
     expect(wrapper.emitted("update:sort")).toEqual([["recentes"]]);
     await wrapper.find("[data-test=sent-sheet-reset]").trigger("click");
     expect(wrapper.emitted("reset")).toHaveLength(1);
+    // Retoucher le statut choisi l'enlève.
+    const chosen = mountIt({ filter: "relancer" });
+    expect(chosen.find("[data-test=sent-status-relancer]").attributes("aria-checked")).toBe("true");
+    await chosen.find("[data-test=sent-status-relancer]").trigger("click");
+    expect(chosen.emitted("update:filter")).toEqual([["toutes"]]);
   });
 
   it("l'icône dit combien de filtres sont actifs", () => {
