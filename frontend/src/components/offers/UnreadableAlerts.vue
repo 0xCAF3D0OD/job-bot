@@ -11,7 +11,7 @@ defineProps<{ count: number }>();
 
 <template>
   <RouterLink
-    to="/candidatures/alertes"
+    to="/candidatures/alertes/recues"
     class="unreadable-alerts"
     data-test="unreadable-alerts"
   >
