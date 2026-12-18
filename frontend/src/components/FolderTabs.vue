@@ -112,11 +112,8 @@ const isSelected = (tab: FolderTab) => props.selected === tab.value;
   .folder-tabs > a::before { content: ""; position: absolute; inset: -2px 0; }
   .folder-tabs > a[aria-selected="true"] { background: var(--on, var(--surface)); box-shadow: var(--on-ring, 0 1px 3px rgba(27,31,42,.12)); color: var(--text); font-weight: var(--weight-bold); }
   .folder-tabs .count-badge { padding: 0 var(--space-1); }
-  /* Au moins 8 px de chaque côté, quelle que soit la police (Kevin, 18.12) : un libellé trop long se coupe avec « … »
-     au lieu de toucher le bord du segment. */
-  .folder-tab-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* Sous 360 px (CI en 320), les trois pastilles et leurs nombres tiennent sans couper le libellé : 4 px de marge. */
-  @media (max-width: 359px) { .folder-tabs > a { gap: var(--space-1); padding: 0 var(--space-1); } .folder-tab-label { overflow: visible; } }
+  /* Sous 360 px (CI en 320), les trois pastilles et leurs nombres tiennent sans couper le libellé. */
+  @media (max-width: 359px) { .folder-tabs > a { gap: var(--space-1); padding: 0 var(--space-1); } }
 }
 /* Ordinateur (§47 du 17.11, inchangé) : les onglets « dossier ». Ligne 1,5 px (#DDD8CC / #38322B), onglet actif 48 px au
    fond de la page, inactif 44 px sur #ECE8DF / #25201B, texte 15 px (800 / 600), coins de 14 px en haut ; marges de
