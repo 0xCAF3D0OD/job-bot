@@ -616,10 +616,13 @@ onMounted(() => void load());
         </div>
         <div
           v-else-if="deskEmpty"
-          class="prep-empty-page"
+          :class="['prep-empty-page', { 'prep-empty-failed': emptyCard.action === 'Réessayer' }]"
           :data-test="emptyCard.action === 'Réessayer' ? 'cv-failed' : 'no-cv'"
         >
+          <!-- En échec (planche PreparerOrdinateurCV du 17.12) : le message posé sur le fond de la zone d'aperçu, sans
+               feuille ni carte dessous. -->
           <div
+            v-if="emptyCard.action !== 'Réessayer'"
             class="prep-empty-sheet"
             aria-hidden="true"
           >

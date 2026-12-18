@@ -537,7 +537,7 @@ describe("barre de candidature", () => {
 describe("Ma candidature sur téléphone (maquette Preparer, étape 7a)", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("avant l’offre : la ligne de l’offre et les étapes en gris dans la tête, à leur taille (audit du code A3)", async () => {
+  it("avant l’offre : la ligne de l’offre en blocs, les étapes déjà là, la lettre en blocs sur la feuille (planche MaCandidatureChargement du 17.12)", async () => {
     vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("599px") || media.includes("820px"), addEventListener() {}, removeEventListener() {} }));
     let answer: (() => void) | undefined;
     mockGet([letter(11, 1)]);
@@ -546,16 +546,19 @@ describe("Ma candidature sur téléphone (maquette Preparer, étape 7a)", () => 
       path === "/api/offers/{offer_id}" ? new Promise((resolve) => (answer = () => resolve({ data: offer }))) : fallback(path, ...rest),
     );
     const wrapper = await mountView();
-    const loading = wrapper.find(".prep-head-loading");
-    expect(loading.exists()).toBe(true);
-    expect(loading.findAll(".loading-block").map((b) => b.attributes("style"))).toEqual([
-      expect.stringContaining("height: 42px"),
-      expect.stringContaining("height: 46px"),
-    ]);
+    expect(wrapper.find("[data-test=prep-offer-loading]").exists()).toBe(true);
     expect(wrapper.find("[data-test=prep-offer]").exists()).toBe(false);
+    expect(wrapper.findAll(".step-tabs")).toHaveLength(1);
+    const letterLoading = wrapper.find(".prep-letter-loading");
+    expect(letterLoading.exists()).toBe(true);
+    expect(letterLoading.attributes("role")).toBe("status");
+    expect(letterLoading.find(".prep-sk-page").exists()).toBe(true);
+    expect(letterLoading.find("fieldset").attributes("disabled")).toBeDefined();
+    expect(letterLoading.find(".prep-bar button").attributes("disabled")).toBeDefined();
     answer?.();
     await flushPromises();
-    expect(wrapper.find(".prep-head-loading").exists()).toBe(false);
+    expect(wrapper.find("[data-test=prep-offer-loading]").exists()).toBe(false);
+    expect(wrapper.find(".prep-letter-loading").exists()).toBe(false);
     expect(wrapper.find("[data-test=prep-offer]").exists()).toBe(true);
   });
 
