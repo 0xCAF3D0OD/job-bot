@@ -323,14 +323,6 @@ const list = ref<HTMLElement | null>(null);
       aria-label="Liste des rendez-vous"
       role="region"
     >
-      <div
-        v-if="!upcoming.length"
-        class="rdv-list-empty"
-        data-linked-tools
-        data-test="rdv-list-empty"
-      >
-        <span class="rdv-empty-pill"><AppIcon name="calendar" />Aucun rendez-vous à venir</span>
-      </div>
       <LinkedPin
         v-if="pinned"
         side="top"
@@ -347,6 +339,22 @@ const list = ref<HTMLElement | null>(null);
         </template>
       </LinkedPin>
       <div class="linked-cards">
+        <!-- Aucun rendez-vous à venir, mais des rendez-vous passés ou à noter (planche RendezVousOrdinateurAucunAVenir du
+             18.12) : « À venir » sans nombre, une ligne sans bouton (« + Ajouter » est déjà dans l’en-tête). -->
+        <template v-if="!upcoming.length">
+          <h2 class="rdv-list-title">
+            À venir
+          </h2>
+          <div
+            class="rdv-item rdv-none"
+            data-test="rdv-list-empty"
+          >
+            <div class="rdv-item-text">
+              <b>Aucun rendez-vous à venir</b>
+              <span>jobA1 prépare ta feuille la veille.</span>
+            </div>
+          </div>
+        </template>
         <template v-if="upcoming.length">
           <h2 class="rdv-list-title">
             À venir<span>{{ upcoming.length }}</span>
@@ -881,15 +889,13 @@ button.rdv-item:hover { border-color: var(--field-border); }
 }
 .rdv-chip.green { background: var(--success-soft); color: var(--success); }
 .rdv-chip.peach { background: var(--peach-soft); color: var(--peach-text); }
-/* « Aucun rendez-vous à venir » : la pastille en haut de la liste, alignée sur les cartes, un trait dessous (480 px). */
-.linked-list > .rdv-list-empty { display: flex; align-items: center; padding: calc(var(--linked-room) + var(--space-1)) calc(var(--linked-gap) + var(--space-1)) calc(var(--space-2) + var(--rdv-2) - var(--linked-room)) calc(var(--linked-bar) + var(--space-1)); }
-.rdv-list-empty::after { content: ""; position: absolute; left: var(--linked-bar); right: var(--linked-gap); bottom: calc(-1 * var(--linked-room)); border-bottom: 1px solid var(--line); }
-.rdv-list-empty + .rdv-list-title { margin-top: calc(var(--space-1) + var(--rdv-2)); }
-.rdv-empty-pill {
-  display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); white-space: nowrap;
-  background: var(--primary-soft); color: var(--primary-text); font-size: var(--font-small); line-height: var(--space-5); font-weight: var(--weight-semibold);
-}
-.rdv-empty-pill svg { width: var(--space-4); height: var(--space-4); }
+/* « Aucun rendez-vous à venir » (RendezVousOrdinateurAucunAVenir, 18.12) : une carte de la liste, sans action ; titre 16/20
+   700, phrase 14/20 --text-secondary, 4 px entre eux. */
+.rdv-none { gap: var(--space-1); }
+.rdv-none .rdv-item-text { gap: var(--space-1); }
+.rdv-none b { font-size: var(--font-body); line-height: var(--space-5); }
+.rdv-none span { font-size: var(--font-small); line-height: var(--space-5); color: var(--text-secondary); }
+.rdv-none + .rdv-list-title { padding-top: var(--space-6); }
 .rdv-detail-body { flex: none; display: flex; flex-direction: column; gap: var(--space-4); }
 .rdv-card { box-sizing: border-box; padding: var(--space-6) var(--space-8); background: var(--surface); border: 1px solid var(--line); border-radius: var(--rdv-24); }
 .rdv-detail-head.rdv-card { flex: none; display: flex; align-items: flex-start; gap: var(--space-4); margin-top: var(--space-6); padding: var(--space-6) var(--rdv-28) var(--space-6) var(--space-8); }

@@ -35,8 +35,8 @@ Règles :
 | AppHeader | En-tête | Téléphone : logo et cloche sur l'Accueil, logo et titre de 30 px sur une page d'onglet, « ← » et titre sur une sous-page. Ordinateur : logo, 3 entrées, recherche, cloche, compte. |
 | BottomNav | Barre d'onglets du téléphone | Toujours 5 onglets (Accueil, Candidatures, Assistant, Bilan, Compte) ; l'onglet actif est un rond plein dans un creux. |
 | bottom-bar | Barre d'action fixée en bas (téléphone) | Au plus une action à contour à gauche, l'action principale pleine à droite, qui prend le reste de la largeur. |
-| FolderTabs | Onglets en dossier | Vues d'une même page : Candidatures (Offres, Envoyées, Rendez-vous), Bilan (ORP, Résultats, Formations). |
-| StepTabs | Étapes d'une candidature | Lettre, CV, Postuler, en onglets en dossier. |
+| FolderTabs | Onglets des vues | Vues d'une même page : Candidatures (Offres, Envoyées, Rendez-vous), Bilan (ORP, Résultats, Formations). Téléphone : barre de pastilles de même largeur (18.12) ; ordinateur : onglets en dossier. |
+| StepTabs | Étapes d'une candidature | Lettre, CV, Postuler : barre de pastilles au téléphone (18.12), onglets en dossier sur ordinateur. |
 | SegmentedControl | Contrôle segmenté | 2 à 5 choix courts sur le même contenu (période, langue FR / DE / EN). |
 | StepProgress | Progression « 1 sur 5 » | Traiter une liste un élément à la fois (relances). |
 
@@ -242,7 +242,7 @@ Décisions du 8 décembre :
 - Tri des Envoyées : deux options, « À relancer d'abord » et « Plus récentes d'abord ».
 - Ordinateur : la carte ouverte d'une liste reste reliée au détail (flèche et encoche).
 - Alertes : aucun résumé « N recherches suivies » ; une ligne d'alerte sur téléphone = nom, lieux en gris, une case de 26 px par site.
-- Préparer : étapes en onglets en dossier, langue de la lettre en contrôle segmenté FR / DE / EN, titres de Postuler en minuscules.
+- Préparer : étapes en onglets (pastilles au téléphone depuis le 18.12, dossier sur ordinateur), langue de la lettre en contrôle segmenté FR / DE / EN, titres de Postuler en minuscules.
 - Barre ORP : « 10 candidatures d'ici le 5 … » à 0, « Encore N d'ici … » ensuite, état « Objectif atteint » quand il ne reste rien.
 - Relance sur ordinateur : la carte « Relance conseillée » dans le détail, pas de panneau à droite.
 - Trier sur téléphone : une carte à glisser sur fond --trier-bg ; vague Écarter (--swipe-discard) à gauche, Garder (--swipe-keep) à droite ; seuil 35 % ; boutons Écarter et Garder en bas comme équivalent du geste. Plus d'intercalaires ni de curseur central (17.12).

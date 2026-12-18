@@ -1,4 +1,4 @@
-"""Cloche des alertes (docs/15 §1) : dernières alertes, non lues, lecture."""
+"""Cloche des alertes (docs/15 §1) : dernières alertes, non lues, lecture, archivage."""
 
 from datetime import UTC, datetime
 
@@ -34,10 +34,13 @@ class Inbox(BaseModel):
 async def _inbox(runtime: Runtime) -> Inbox:
     async with runtime.sessionmaker() as session:
         unread = await session.scalar(
-            select(func.count()).select_from(Notification).where(Notification.read_at.is_(None))
+            select(func.count())
+            .select_from(Notification)
+            .where(Notification.read_at.is_(None), Notification.archived_at.is_(None))
         )
         rows = await session.scalars(
             select(Notification)
+            .where(Notification.archived_at.is_(None))
             .order_by(Notification.created_at.desc(), Notification.id.desc())
             .limit(SHOWN)
         )
@@ -60,13 +63,26 @@ async def read_notification(request: Request, notification_id: int) -> Inbox:
     return await _inbox(runtime)
 
 
+@router.post("/{notification_id}/archive", operation_id="archiveNotification")
+async def archive_notification(request: Request, notification_id: int) -> Inbox:
+    """Archiver (planches Notifications du 17.12) : la notification sort de la liste et du
+    compteur, sans être marquée comme lue. Partie 6 s après le geste, sauf « Annuler »."""
+    runtime = get_runtime(request)
+    async with runtime.sessionmaker.begin() as session:
+        notification = await session.get(Notification, notification_id)
+        if notification is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "alerte introuvable")
+        notification.archived_at = notification.archived_at or datetime.now(UTC)
+    return await _inbox(runtime)
+
+
 @router.post("/read-all", operation_id="readAllNotifications")
 async def read_all(request: Request) -> Inbox:
     runtime = get_runtime(request)
     async with runtime.sessionmaker.begin() as session:
         await session.execute(
             update(Notification)
-            .where(Notification.read_at.is_(None))
+            .where(Notification.read_at.is_(None), Notification.archived_at.is_(None))
             .values(read_at=datetime.now(UTC))
         )
     return await _inbox(runtime)

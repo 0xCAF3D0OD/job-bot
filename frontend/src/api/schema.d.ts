@@ -3413,6 +3413,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/inbox/{notification_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive Notification
+         * @description Archiver (planches Notifications du 17.12) : la notification sort de la liste et du
+         *     compteur, sans être marquée comme lue. Partie 6 s après le geste, sauf « Annuler ».
+         */
+        post: operations["archiveNotification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/inbox/read-all": {
         parameters: {
             query?: never;
@@ -17396,6 +17417,37 @@ export interface operations {
         };
     };
     readNotification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notification_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Inbox"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archiveNotification: {
         parameters: {
             query?: never;
             header?: never;

@@ -25,8 +25,11 @@ const props = defineProps<{ words: string; filter: SentFilter; sort: SentSort; c
 const emit = defineEmits<{ "update:words": [value: string]; "update:filter": [value: SentFilter]; "update:sort": [value: SentSort]; reset: [] }>();
 
 const open = ref(false);
-// Un statut à 0 est masqué, sauf celui qui est choisi (pour pouvoir le quitter), comme sur ordinateur.
-const shown = computed(() => SENT_FILTERS.filter((f) => f.value === "toutes" || props.counts[f.value] > 0 || f.value === props.filter));
+// Un statut à 0 est masqué, sauf celui qui est choisi (pour pouvoir le quitter), comme sur ordinateur. Plus de « Toutes »
+// (paquet listes-pile, Kevin 18.12) : sans choix, rien n'est filtré, et toucher le statut choisi l'enlève.
+const shown = computed(() => SENT_FILTERS.filter((f) => f.value !== "toutes" && (props.counts[f.value] > 0 || f.value === props.filter)));
+const pick = (value: SentFilter) => emit("update:filter", props.filter === value ? "toutes" : value);
+const tabStop = (value: SentFilter) => (props.filter === value || (props.filter === "toutes" && value === shown.value[0]?.value) ? 0 : -1);
 const SORTS: { value: SentSort; label: string; test: string }[] = [
   { value: "relancer", label: "À relancer d’abord", test: "sent-sort-relancer" },
   { value: "recentes", label: "Plus récentes d’abord", test: "sent-sort-recentes" },
@@ -84,12 +87,14 @@ const { phone: tiny } = usePhone("(max-width: 359.98px)");
     @close="open = false"
   >
     <div class="filter-sheet">
-      <div class="filter-choices">
-        <h3 id="sent-sheet-status">
-          Statut
-        </h3>
+      <section class="filter-group">
+        <div class="filter-group-head">
+          <h3 id="sent-sheet-status">
+            Statut
+          </h3>
+        </div>
         <div
-          class="filter-choices-row"
+          class="filter-grid"
           role="radiogroup"
           aria-labelledby="sent-sheet-status"
           @keydown="radioKey"
@@ -101,23 +106,22 @@ const { phone: tiny } = usePhone("(max-width: 359.98px)");
             class="filter-choice"
             role="radio"
             :aria-checked="filter === choice.value"
-            :tabindex="filter === choice.value ? 0 : -1"
+            :tabindex="tabStop(choice.value)"
             :data-test="`sent-status-${choice.value}`"
-            @click="emit('update:filter', choice.value)"
+            @click="pick(choice.value)"
           >
-            <AppIcon
-              v-if="filter === choice.value"
-              name="tick"
-            />{{ choice.label }} · {{ counts[choice.value] }}
+            <span class="filter-choice-label">{{ choice.label }}</span><span class="filter-choice-count">{{ counts[choice.value] }}</span>
           </button>
         </div>
-      </div>
-      <div class="filter-choices">
-        <h3 id="sent-sheet-sort">
-          Trier
-        </h3>
+      </section>
+      <section class="filter-group">
+        <div class="filter-group-head">
+          <h3 id="sent-sheet-sort">
+            Trier
+          </h3>
+        </div>
         <div
-          class="segmented segmented-full sent-sort-seg"
+          class="filter-grid"
           role="radiogroup"
           aria-labelledby="sent-sheet-sort"
           @keydown="radioKey"
@@ -126,21 +130,22 @@ const { phone: tiny } = usePhone("(max-width: 359.98px)");
             v-for="choice in SORTS"
             :key="choice.value"
             type="button"
+            class="filter-choice"
             role="radio"
             :aria-checked="sort === choice.value"
             :tabindex="sort === choice.value ? 0 : -1"
             :data-test="choice.test"
             @click="emit('update:sort', choice.value)"
           >
-            {{ choice.label }}
+            <span class="filter-choice-label">{{ choice.label }}</span>
           </button>
         </div>
-      </div>
+      </section>
     </div>
     <template #actions>
       <button
         type="button"
-        class="link filters-clear"
+        class="secondary filters-clear"
         data-test="sent-sheet-reset"
         @click="emit('reset')"
       >
@@ -159,22 +164,25 @@ const { phone: tiny } = usePhone("(max-width: 359.98px)");
 </template>
 
 <style scoped>
-/* Visuel refait d'après la planche FiltresEnvoyees du 18.11 (Kevin, 18.11, 10 h 48) :
-   - « Statut » et « Trier » en 15/700 couleur du texte, comme sur Filtres ;
-   - 22 px entre les groupes, 10 px entre un titre et ses pastilles ;
-   - pastilles de 44 px, trait de 1,5 px (--card-line, la choisie en bleu), 14/600 ;
-   - en bas, « Tout effacer » à gauche et « Afficher N candidatures » qui prend la place qui reste, 52 px, en pilule,
-     sous un trait, comme sur Filtres. */
-.filter-sheet { gap: var(--sent-filters-gap, 22px); }
-/* Titres en 15 px, comme la planche Filtres du 2.12 (même construction). */
-.filter-sheet .filter-choices > h3 { font-size: var(--sent-15, 15px); }
-.filter-sheet .filter-choices { gap: var(--sent-filters-label-gap, 10px); }
-.filter-sheet .filter-choice { border-width: 1.5px; font-size: var(--font-small); font-weight: var(--weight-semibold); }
-.filter-sheet .filter-choice:not([aria-checked="true"]) { border-color: var(--card-line); }
-/* Le tri en contrôle segmenté de la planche FiltresEnvoyees : deux segments égaux de 44 px, 14 px, sans bord (le choisi en
-   carte avec son relief). En 320 px, un libellé trop long passe à la ligne dans son segment, sans être coupé. */
-.segmented.sent-sort-seg > button { border: 0; padding-inline: var(--space-2); font-size: var(--font-small); white-space: normal; text-align: center; line-height: var(--leading-tight); }
-.filters-dialog :deep(.sheet-actions) { gap: var(--space-3); margin: 0; padding: var(--sent-actions-top, 14px) var(--space-5) 0; border-top: 1px solid var(--line); }
-.filters-clear { min-height: var(--sent-52, 52px); padding: 0 var(--space-5); color: var(--primary-text); font-size: var(--font-body); font-weight: var(--weight-bold); }
-.filters-show { flex: 1 1 0; min-width: 0; padding: 0 var(--space-2); white-space: nowrap; min-height: var(--sent-52, 52px); justify-content: center; border-radius: var(--radius-pill); font-size: var(--font-body); font-weight: var(--weight-bold); }
+/* Planche FiltresEnvoyees du 18.12 (et FiltresEnvoyeesSombre) : la construction de la feuille Filtres des Offres.
+   Statut et Trier en grille de 2 colonnes (les libellés ne tiennent pas sur 3), pastilles de 44 px, coins de 20,
+   contour 1,5 px ; la choisie --primary-soft, contour --action, texte --primary-text gras. */
+.filters-dialog, .filter-sheet { --fs-13: 13px; --fs-16: 16px; --fs-20: 20px; --fs-52: 52px; --fs-pill-gap: var(--space-1); }
+.filter-sheet { gap: 0; margin: calc(var(--space-2) * -1) calc(var(--space-1) * -1) 0; }
+.filter-group { padding: var(--space-5) 0; border-top: 1px solid var(--line); }
+.filter-group-head { margin-bottom: var(--space-3); }
+.filter-group-head h3 { margin: 0; font-size: var(--fs-16); font-weight: var(--weight-bold); color: var(--text); }
+.filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.filter-choice {
+  display: flex; align-items: center; justify-content: center; gap: var(--fs-pill-gap); min-width: 0; height: var(--target-min); min-height: 0; margin: 0; padding: 0 var(--space-1);
+  border: 1.5px solid var(--button-outline); border-radius: var(--fs-20); background: transparent; color: var(--text);
+  font-size: var(--font-label); font-weight: var(--weight-regular); white-space: nowrap; overflow: hidden; box-shadow: none;
+}
+.filter-choice-label { overflow: hidden; text-overflow: ellipsis; }
+.filter-choice-count { flex: none; font-size: var(--fs-13); font-weight: var(--weight-semibold); color: var(--text-secondary); }
+.filter-choice[aria-checked="true"] { border-color: var(--action); background: var(--primary-soft); color: var(--primary-text); font-weight: var(--weight-bold); }
+.filter-choice[aria-checked="true"] .filter-choice-count { color: var(--primary-text); }
+.filters-dialog :deep(.sheet-actions) { gap: var(--space-3); margin: 0; padding: var(--space-3) var(--space-4) 0; border-top: 1px solid var(--line); }
+.filters-clear { min-height: var(--fs-52); padding: 0 var(--space-5); border-radius: var(--radius-pill); font-size: var(--fs-16); font-weight: var(--weight-bold); }
+.filters-show { flex: 1 1 0; min-width: 0; padding: 0 var(--space-2); white-space: nowrap; min-height: var(--fs-52); justify-content: center; border-radius: var(--radius-pill); font-size: var(--fs-16); font-weight: var(--weight-bold); }
 </style>
