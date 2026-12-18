@@ -5,6 +5,7 @@ import { useRouter } from "vue-router";
 import { api } from "../api/client";
 import AppIcon from "../components/AppIcon.vue";
 import AccountLine from "../components/AccountLine.vue";
+import BrandMark from "../components/BrandMark.vue";
 import PageHero from "../components/PageHero.vue";
 import ProfileImage from "../components/ProfileImage.vue";
 import { useAuth } from "../composables/useAuth";
@@ -134,7 +135,52 @@ onMounted(() => {
 </script>
 
 <template>
-  <PageHero title="Compte" />
+  <!-- Téléphone (paquet du 18.12, planches Compte et CompteSombre) : la zone sombre de la fiche d’une offre, avec le
+       logo et le titre, l’image de profil, le nom, l’adresse e-mail et la pastille « Mon profil et mon CV », qui
+       remplace la carte du profil. L’en-tête de l’app se cache sur cette page. Ordinateur : inchangé. -->
+  <div
+    v-if="phone"
+    class="account-hero"
+    data-test="account-hero"
+  >
+    <div class="account-hero-head">
+      <BrandMark :size="28" />
+      <h1 class="account-hero-title">
+        Compte
+      </h1>
+    </div>
+    <div class="account-hero-who">
+      <span
+        class="account-hero-image"
+        data-test="account-image"
+      >
+        <ProfileImage
+          :choice="image.choice.value"
+          :initials="initials || image.initials.value"
+          :size="64"
+        />
+      </span>
+      <span class="account-hero-text">
+        <strong class="account-hero-name">{{ name || "Ton profil" }}</strong>
+        <span
+          v-if="image.email.value"
+          class="account-hero-email"
+          data-test="account-email"
+        >{{ image.email.value }}</span>
+      </span>
+    </div>
+    <RouterLink
+      to="/profil"
+      class="account-hero-link"
+      data-test="account-profile-card"
+    >
+      Mon profil et mon CV<AppIcon name="chevron" />
+    </RouterLink>
+  </div>
+  <PageHero
+    v-else
+    title="Compte"
+  />
   <!-- LISEZMOI §51 du 17.11 (planches Compte, CompteSombre, CompteImage) : la ligne profil, puis des groupes de lignes
        d’une seule ligne de texte, 56 px, la valeur utile à droite avant le chevron, une couleur par icône de section.
        « Recherche et outils », Connexions, État du service et le choix du profil d’essai ne sont pas dessinés : gardés
@@ -148,6 +194,7 @@ onMounted(() => {
       data-test="account-page"
     >
       <RouterLink
+        v-if="!phone"
         to="/profil"
         class="account-profile"
         data-test="account-profile-card"
@@ -282,18 +329,21 @@ onMounted(() => {
             title="Objectif ORP et sites"
             :to="rubric('recherche')"
             icon="flag"
+            :tone="phone ? 'green' : undefined"
             data-test="account-orp"
           />
           <AccountLine
             title="Rythme"
             :to="rubric('rythme')"
             icon="clock"
+            :tone="phone ? 'peach' : undefined"
             data-test="account-rhythm"
           />
           <AccountLine
             title="IA"
             :to="rubric('ia')"
-            icon="ai"
+            :icon="phone ? 'spark' : 'ai'"
+            :tone="phone ? 'peach' : undefined"
             data-test="account-ai"
           />
           <AccountLine
@@ -400,10 +450,11 @@ onMounted(() => {
           />
         </div>
       </section>
-      <!-- « Se déconnecter » dans sa propre carte, en rouge, l’adresse e-mail dessous (inchangé au §51). -->
+      <!-- « Se déconnecter » (paquet du 18.12) : la dernière ligne, en --danger, après un trait ; l’adresse e-mail n’y est
+           plus, elle est dans la zone sombre. -->
       <div
         v-if="me?.auth_enabled && phone"
-        class="account-group account-logout-group"
+        class="account-logout-group"
       >
         <button
           type="button"
@@ -412,14 +463,7 @@ onMounted(() => {
           @click="signOut"
         >
           <AppIcon name="logout" />
-          <span class="account-logout-text">
-            <span class="account-logout-title">Se déconnecter</span>
-            <span
-              v-if="image.email.value"
-              class="account-logout-email"
-              data-test="logout-email"
-            >{{ image.email.value }}</span>
-          </span>
+          <span class="account-logout-title">Se déconnecter</span>
         </button>
       </div>
       <!-- Ordinateur : le lien rouge sous les blocs (MODIFICATIONS_9 ordinateur, §4). -->
@@ -473,9 +517,49 @@ onMounted(() => {
 .account-v2 .account-logout-group { margin-top: var(--space-6); }
 /* « Se déconnecter » (planche Compte du 02.12) : la carte des listes, l'icône de 22 px alignée sur celles des lignes. */
 .account-logout-row { display: flex; align-items: center; gap: var(--space-4); box-sizing: border-box; width: 100%; min-height: 64px; padding: var(--space-3) var(--space-1); border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
-.account-logout-row > .icon { flex: none; width: 22px; height: 22px; stroke-width: 2; color: var(--logout-text); }
-.account-logout-text { display: grid; min-width: 0; }
-.account-logout-title { font-weight: var(--weight-bold); line-height: var(--acc-title-lh); color: var(--logout-text); }
-.account-logout-email { font-size: var(--font-small); line-height: var(--acc-line-lh); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-logout-row > .icon { flex: none; width: 22px; height: 22px; stroke-width: 2; color: var(--danger); }
+.account-logout-title { font-weight: var(--weight-bold); line-height: var(--acc-title-lh); color: var(--danger); }
 .account-v2 .account-page-logout { justify-self: start; margin: var(--space-4) var(--space-4) 0; padding: 0; }
+.account-hero { display: none; }
+/* Téléphone (paquet du 18.12, planches Compte et CompteSombre ; Kevin, 18.12) : la zone sombre en haut, comme la fiche
+   d'une offre, puis la feuille --surface aux coins de 28 px qui remonte de 28 px sur elle et va jusqu'à la barre du bas.
+   La zone garde ses couleurs en clair comme en sombre (#1B1F2A en clair, --bg en sombre, comme --hero-bg de la fiche) ;
+   l'avatar garde #2445C2 (--action en clair) sous ses initiales blanches. Valeurs de la planche posées sur la grille
+   de 4 : écarts de 14 et 10 px → 16 et 8, marge de 2 px → 4. */
+@media (max-width: 820px) {
+  :root:has(main[data-route="account"]) .topbar { display: none; }
+  :root:has(main[data-route="account"]) body { background: var(--surface); }
+  :is(.account-hero, .account-v2) { --acc-28: 28px; --acc-18: 18px; }
+  .account-hero {
+    --acc-hero-bg: #1B1F2A; --acc-hero-text: #FFFFFF; --acc-hero-muted: #ABA398; --acc-hero-tile: rgb(255 255 255 / 10%);
+    --acc-avatar: #2445C2; --acc-32: 32px; --acc-36: 36px; --acc-44: 44px; --acc-64: 64px; --acc-24: 24px;
+    --acc-hero-name-lh: 32px; --acc-hero-email-lh: 20px; --acc-15: 15px;
+    display: block; padding: var(--space-5) var(--space-5) calc(var(--space-4) + var(--acc-28)); background: var(--acc-hero-bg); color: var(--acc-hero-text);
+  }
+  .account-hero-head { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-6); }
+  .account-hero-head .brand-logo { flex: none; }
+  .account-hero-title { margin: 0; font-size: var(--acc-32); line-height: var(--acc-36); font-weight: var(--weight-heavy); letter-spacing: -0.4px; color: var(--acc-hero-text); }
+  .account-hero-who { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
+  .account-hero-image { flex: none; display: inline-flex; }
+  .account-hero-image .profile-image { width: var(--acc-64); height: var(--acc-64); background: var(--acc-avatar); color: var(--acc-hero-text); box-shadow: none; font-size: var(--font-section); font-weight: var(--weight-heavy); }
+  .account-hero-text { display: grid; gap: var(--space-1); min-width: 0; }
+  /* Un nom long se coupe par « … » sur une ligne (LISEZMOI du 18.12, États). */
+  .account-hero-name { font-size: var(--acc-24); line-height: var(--acc-hero-name-lh); font-weight: var(--weight-heavy); color: var(--acc-hero-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .account-hero-email { font-size: var(--font-small); line-height: var(--acc-hero-email-lh); color: var(--acc-hero-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* « Mon profil et mon CV › » : la pastille « Compatibilité » de la fiche, 44 px, fond blanc à 10 %. */
+  .account-hero-link { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--acc-44); margin-top: var(--space-5); padding: 0 var(--space-4); border-radius: var(--radius-pill); background: var(--acc-hero-tile); color: var(--acc-hero-text); font-size: var(--acc-15); font-weight: var(--weight-bold); text-decoration: none; }
+  .account-hero-link .icon { width: var(--acc-18); height: var(--acc-18); stroke-width: 2.2; }
+  .account-v2.band { position: relative; margin-top: calc(-1 * var(--acc-28)); padding: var(--space-2) 0 0; border-radius: var(--acc-28) var(--acc-28) 0 0; background: var(--surface); }
+  .account-v2 > .container { padding: 0 var(--space-5); }
+  .account-v2 .account-page { max-width: none; }
+  .account-v2 .account-cap { margin: var(--space-6) 0 var(--space-1); }
+  .account-v2 .account-group { padding: 0; background: transparent; border: 0; border-radius: 0; overflow: visible; }
+  .account-v2 .account-line { min-height: 56px; padding: 0; border-radius: 0; }
+  .account-v2 .account-line + .account-line { border-top: 1px solid var(--list-card-line); }
+  .account-v2 .account-line-chevron .icon { width: var(--acc-18); height: var(--acc-18); stroke-width: 2.2; }
+  .account-v2 .account-logout-group { margin-top: var(--space-6); padding-top: var(--space-2); border-top: 1px solid var(--list-card-line); }
+  .account-v2 .account-logout-row { min-height: 56px; padding: var(--space-3) 0; }
+}
+@media (max-width: 820px) and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .account-hero { --acc-hero-bg: var(--bg); } }
+@media (max-width: 820px) { :root[data-theme="dark"] .account-hero { --acc-hero-bg: var(--bg); } }
 </style>

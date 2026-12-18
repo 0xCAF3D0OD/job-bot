@@ -50,10 +50,11 @@ export interface OfferHeroState {
 </script>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 import { companyName } from "../lib/format/companyName";
 import { cityOnly } from "../lib/format/format";
+import { isBlankLogo } from "../logoImage";
 import { heroScoreLabel, heroStatus, heroTone } from "../lib/offers/offerHeroText";
 import { displayTitle } from "../offerTitle";
 import AgencyNote from "./AgencyNote.vue";
@@ -77,9 +78,45 @@ onMounted(() => {
   watcher = new IntersectionObserver(([entry]) => props.h.setGone(!entry!.isIntersecting), { rootMargin: "-56px 0px 0px 0px" });
   watcher.observe(root.value);
 });
+
+// Le logo sur sa tuile blanche et la teinte de la zone (paquet fiche-logo-teinte du 18.12). La teinte vient du
+// serveur (offer.hero_tint, calculée une fois par entreprise) ; elle n'est posée qu'une fois le logo affiché, en fondu
+// de 200 ms (--t-fast, coupé si le téléphone demande moins d'animations). Logo absent, vide ou en erreur : la tuile
+// d'initiales et la zone noire.
+const logo = ref<"wait" | "ok" | "wide" | "none">("wait");
+const name = computed(() => companyName(props.h.offer.company) ?? props.h.offer.title);
+const shown = computed(() => props.h.offer.has_logo && logo.value !== "none");
+function panel(): HTMLElement | null {
+  return root.value?.closest<HTMLElement>(".offer-blocks") ?? null;
+}
+function paint(on: boolean) {
+  const el = panel();
+  const tint = props.h.offer.hero_tint;
+  if (!el) return;
+  el.classList.toggle("is-tinted", on && Boolean(tint));
+  el.style.setProperty("--tint-l", on && tint ? tint.light : null);
+  el.style.setProperty("--tint-d", on && tint ? tint.dark : null);
+}
+function loaded(event: Event) {
+  const img = event.target as HTMLImageElement;
+  if (isBlankLogo(img)) {
+    logo.value = "none";
+    return;
+  }
+  logo.value = img.naturalWidth > 2 * img.naturalHeight ? "wide" : "ok";
+  paint(true);
+}
+watch(
+  () => props.h.offer.id,
+  () => {
+    logo.value = "wait";
+    paint(false);
+  },
+);
 onBeforeUnmount(() => {
   watcher?.disconnect();
   props.h.setGone(false);
+  paint(false);
 });
 </script>
 
@@ -93,7 +130,27 @@ onBeforeUnmount(() => {
       class="od-hero-company"
       data-test="detail-meta"
     >
+      <span
+        v-if="shown"
+        role="img"
+        :aria-label="logo === 'wait' ? 'Logo en chargement' : `Logo de ${name}`"
+        :class="['od-logo', { wide: logo === 'wide' }]"
+        data-test="hero-logo"
+      >
+        <img
+          :key="h.offer.id"
+          :src="`/api/offers/${h.offer.id}/logo`"
+          alt=""
+          :hidden="logo === 'wait'"
+          @load="loaded"
+          @error="logo = 'none'"
+        ><span
+          v-if="logo === 'wait'"
+          class="od-logo-wait"
+        />
+      </span>
       <CompanyLogo
+        v-else
         :offer="h.offer"
         pair
       />

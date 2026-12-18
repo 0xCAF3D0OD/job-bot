@@ -1,0 +1,1 @@
+S'entraîner : « Supprimer cet entraînement » demande sous l'en-tête, puis un toast confirme la suppression, sans bandeau « Annuler »
