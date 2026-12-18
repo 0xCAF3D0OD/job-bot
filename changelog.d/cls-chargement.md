@@ -1,0 +1,1 @@
+Tes droits et Rendez-vous sur ordinateur, Alertes et Bilan sur téléphone : plus rien ne saute pendant le chargement (blocs à la taille finale, barre d'onglets et en-tête justes dès le premier dessin).

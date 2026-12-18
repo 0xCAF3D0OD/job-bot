@@ -18,6 +18,9 @@ import AppIcon from "./AppIcon.vue";
 const HIDDEN = new Set(["preparation", "welcome", "triage", "settings", "notifications", "droits"]);
 
 const route = useRoute();
+// L'adresse de la page dès le premier dessin (comme data-route dans App.vue) : la première navigation attend
+// /api/auth/me, la barre s'affiche avant ; sans cela aucun onglet n'est actif, puis le rond de l'onglet monte (CLS).
+const path = computed(() => (route.matched.length ? route.path : window.location.pathname));
 const { menuLink } = useJobsMemory();
 const { available: assistantAvailable, known: assistantKnown } = useAssistant();
 // La démo garde ses 5 onglets : Assistant y ouvre une page « pas disponible dans la démo » (Kevin, 14.12, écart n° 5).
@@ -29,18 +32,18 @@ const visible = computed(() => assistantKnown.value && !HIDDEN.has(String(route.
 type Tab = { name: string; label: string; icon: "home" | "briefcase" | "assistant" | "growth" | "user"; to: string; active: boolean };
 const tabs = computed<Tab[]>(() => {
   const list: Tab[] = [
-    { name: "today", label: "Accueil", icon: "home", to: "/aujourdhui", active: route.path.startsWith("/aujourdhui") },
-    { name: "jobs", label: "Candidatures", icon: "briefcase", to: menuLink(route.path), active: route.path.startsWith("/candidatures") },
+    { name: "today", label: "Accueil", icon: "home", to: "/aujourdhui", active: path.value.startsWith("/aujourdhui") },
+    { name: "jobs", label: "Candidatures", icon: "briefcase", to: menuLink(route.path), active: path.value.startsWith("/candidatures") },
   ];
   if (assistantAvailable.value || me.value?.demo) list.push({ name: "assistant", label: "Assistant", icon: "assistant", to: "/assistant", active: route.name === "assistant" });
   list.push(
-    { name: "bilan", label: "Bilan", icon: "growth", to: "/bilan", active: route.path.startsWith("/bilan") },
+    { name: "bilan", label: "Bilan", icon: "growth", to: "/bilan", active: path.value.startsWith("/bilan") },
     {
       name: "account",
       label: "Compte",
       icon: "user",
       to: "/compte",
-      active: ["/compte", "/reglages", "/profil"].some((path) => route.path.startsWith(path)),
+      active: ["/compte", "/reglages", "/profil"].some((start) => path.value.startsWith(start)),
     },
   );
   return list;

@@ -10,6 +10,7 @@ import DroitsExportSheet from "../components/DroitsExportSheet.vue";
 import DroitsPreparedSheet from "../components/DroitsPreparedSheet.vue";
 import DroitsSituationForm from "../components/DroitsSituationForm.vue";
 import EmptyState from "../components/EmptyState.vue";
+import LoadingBlocks from "../components/LoadingBlocks.vue";
 import { useAssistant } from "../composables/useAssistant";
 import { useAuth } from "../composables/useAuth";
 import { usePhone } from "../composables/usePhone";
@@ -585,6 +586,14 @@ function act(key: string): void {
         </p>
       </div>
     </div>
+    <!-- Le temps du chargement (contrôle de conformité du 17.12, CLS) : des blocs à la taille des cartes chargées
+         (mesurées en démo : 236 · 381 à gauche, 244 · 107 à droite sur ordinateur), pour que rien ne saute. -->
+    <LoadingBlocks
+      v-else-if="orpFollowed && !failed"
+      class="droits-loading"
+      :columns="phone ? 1 : 2"
+      :heights="phone ? ['224px', '403px', '266px', '129px'] : ['236px', '244px', '381px', '107px']"
+    />
 
     <div
       v-if="phone && droits"
@@ -736,6 +745,9 @@ function act(key: string): void {
 .droits-ask:focus-within { outline: 2px solid var(--primary-graphic); outline-offset: 2px; }
 .droits-ask button { flex: none; display: flex; align-items: center; justify-content: center; width: var(--dr-ask); height: var(--dr-ask); min-height: var(--dr-ask); border: 0; border-radius: 50%; background: var(--primary-graphic); color: var(--on-primary); }
 .droits-ask button .icon { width: var(--dr-20); height: var(--dr-20); }
+/* Focus jamais caché (WCAG 2.4.11) : l'élément qui prend le focus au clavier s'arrête sous l'en-tête collé (52) et
+   au-dessus de la barre « Pose ta question » (77) ou de la barre d'actions du bas (89). */
+.droits :focus { scroll-margin-block: calc(var(--dr-52) + var(--dr-12)) calc(var(--dr-48) * 2); }
 .droits-ask-bar { --dr-ask: 44px; position: sticky; bottom: 0; z-index: 2; margin-top: var(--dr-24); padding: var(--dr-12) var(--space-4) calc(var(--dr-12) + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
 /* Les détails (sous-page du téléphone et îlot de l'ordinateur). */
 .droits-body { flex: 1; padding-bottom: var(--space-6); }
@@ -766,6 +778,8 @@ function act(key: string): void {
 .droits-export-button .icon { width: var(--dr-18); height: var(--dr-18); }
 .droits-head .droits-export-icon { color: var(--primary-graphic); }
 .droits-title { flex: 1; margin: 0; font-size: var(--dr-34); line-height: var(--dr-40); font-weight: var(--weight-heavy); }
+.droits-loading { margin: var(--dr-8) var(--space-4) 0; }
+.droits-wide .droits-loading { margin: 0; column-gap: var(--dr-32); }
 .droits-wide .droits-columns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--dr-32); align-items: start; }
 .droits-wide .droits-col { gap: var(--dr-24); }
 .droits-wide .droits-card { margin: 0; border: 1.5px solid var(--card-line); border-radius: var(--dr-18); }

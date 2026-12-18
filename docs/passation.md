@@ -22,6 +22,8 @@ Fini le 17.12 : « Retirer « Tout est prêt » sur téléphone » : plus de tri
 
 Fini le 17.12 : « Corriger l'en-tête en double de Ma candidature », l'en-tête de l'ordinateur s'affichait aussi sur téléphone pour tout compte hors démo (bandeau Démo placé entre les deux en-têtes, qui prenait leur v-else), #1218 ; captures dans [captures/en-tete-double-1712](captures/en-tete-double-1712). Piège : la démo a `demo: true`, une capture de compte réel demande de forcer `demo: false` sur /api/auth/me.
 
+Fini le 17.12 : « Ranger a-appliquer puis cartes fines et feuilles du bas ». Lignes livrées retirées de [decisions/a-appliquer.md](decisions/a-appliquer.md) (#1216) ; cartes fines de 72 px sur la liste Offres du téléphone, une seule information à la place du lieu, badge « 99+ » et titre du jour collé (#1219, ordre dans frontend/src/lib/offers/offerNotice.ts, [décision](decisions/archive/2026-12-17-1103-cartes-fines-reponses.md), captures dans [captures/cartes-fines-1712](captures/cartes-fines-1712)) ; feuilles du bas collées aux bords (#1221, captures dans [captures/feuilles-collees-1712](captures/feuilles-collees-1712)). Règles dans [regles-ecrans.md](regles-ecrans.md) §1 et §3, reprises pour la session Maquette dans [consignes-maquette.md](consignes-maquette.md) §4. Restent de l'audit : fiche n° 10 et 13, Rendez-vous n° 21 à 25, sous-pages n° 44 (lignes dans a-appliquer.md).
+
 Fils en attente d'une réponse de Kevin :
 - « Rendre la fiche offre Indeed conforme » : correction prête sur sa branche (ligne dans a-appliquer.md).
 - « Finir l'alerte en pile de l'onboarding » et « Recevoir les codes d'inscription d'Indeed et LinkedIn » : bloqués depuis le 2.12.
