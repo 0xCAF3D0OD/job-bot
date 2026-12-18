@@ -128,7 +128,7 @@ const SCRIBBLE =
 <style>
 /* « Je n'ai pas postulé » confirmé sur place (planche PreparerConfirmer, 18.12) : le bloc sous les boutons, sur toute
    la ligne, jamais plus large que la carte de 480 px. */
-.cancel-applied-confirm, .cancel-applied-error { order: 3; flex-basis: 100%; box-sizing: border-box; margin-inline: max(0px, calc((100% - 480px) / 2)); text-align: left; }
+.cancel-applied-confirm, .cancel-applied-error { order: 3; flex-basis: 100%; box-sizing: border-box; --ca-width: 480px; margin-inline: max(0%, calc((100% - var(--ca-width)) / 2)); text-align: left; }
 .cancel-applied-error { order: 4; margin-block: 0; }
 /* Sorti de style.css (allègement du 16.11, issue #797) : ces règles ne servent qu'ici, chargées avec ce composant. */
 .goal-reached-todo s { text-decoration: none; }

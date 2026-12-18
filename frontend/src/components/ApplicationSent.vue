@@ -228,7 +228,7 @@ const showCard = computed(() => props.count !== null || !!props.followUpOn || ad
 <style scoped>
 /* « Je n'ai pas postulé » confirmé sur place (planche PreparerConfirmer, 18.12) : le bloc sous les boutons, sur toute
    la ligne, jamais plus large que la carte de 480 px. */
-.cancel-applied-confirm, .cancel-applied-error { order: 3; flex-basis: 100%; box-sizing: border-box; margin-inline: max(0px, calc((100% - 480px) / 2)); text-align: left; }
+.cancel-applied-confirm, .cancel-applied-error { order: 3; flex-basis: 100%; box-sizing: border-box; --ca-width: 480px; margin-inline: max(0%, calc((100% - var(--ca-width)) / 2)); text-align: left; }
 .cancel-applied-error { order: 4; margin-block: 0; }
 /* Téléphone : la ligne « Il manque l'adresse de l'entreprise » (valeurs du HTML des planches). */
 .sent-address { display: flex; align-items: center; gap: var(--space-3); box-sizing: border-box; width: min(100%, 440px); min-height: 64px; margin-top: var(--space-2); border-top: 1px solid var(--line); text-align: left; }
