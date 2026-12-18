@@ -9,7 +9,8 @@ import FormField from "./FormField.vue";
 import MoreMenu, { type MoreMenuItem } from "./MoreMenu.vue";
 import AppIcon from "./AppIcon.vue";
 import HoverNote from "./HoverNote.vue";
-import { offerUndo } from "../composables/useUndo";
+import AppToast from "./AppToast.vue";
+import InlineConfirm from "./InlineConfirm.vue";
 import SettingCard from "./SettingCard.vue";
 import SettingRow from "./SettingRow.vue";
 
@@ -110,7 +111,7 @@ function profileItems(profile: Profile): MoreMenuItem[] {
   return [
     { label: "Dupliquer", test: "profile-duplicate", icon: "copy", run: () => void duplicate(profile) },
     { label: "Renommer", test: "profile-rename", icon: "pencil", run: () => void rename(profile) },
-    ...(profile.is_main ? [] : [{ label: "Supprimer", test: "profile-delete", icon: "trash" as const, danger: true, run: () => void remove(profile) }]),
+    ...(profile.is_main ? [] : [{ label: "Supprimer", test: "profile-delete", icon: "trash" as const, danger: true, run: () => (confirming.value = profile.id) }]),
   ];
 }
 
@@ -136,22 +137,31 @@ async function saveRename(profile: Profile): Promise<void> {
   );
 }
 
-// Retiré tout de suite, « Annuler » pendant 6 s (docs/108 §1).
+// Suppression d'un profil (paquet « confirmations » du 18.12, planches ProfilsRechercheConfirmer) : une confirmation
+// à la place de la ligne, puis un toast de 5 s au passé, sans « Annuler ».
+const confirming = ref<number | null>(null);
+const toast = ref("");
 async function remove(profile: Profile): Promise<void> {
-  const before = list.value;
-  if (before) list.value = { ...before, items: before.items.filter((p) => p.id !== profile.id) };
-  if (current.value?.id === profile.id) choose(before?.items.find((p) => p.is_main)?.id ?? 0);
-  await offerUndo({
-    message: `Profil « ${profile.name} » supprimé`,
-    commit: async (keepalive) => {
-      const { data } = await api.DELETE("/api/profiles/{profile_id}", { params: { path: { profile_id: profile.id } }, keepalive });
-      if (!data) return false;
-      apply(data);
-    },
-    restore: () => {
-      list.value = before;
-    },
-  });
+  if (busy.value) return;
+  busy.value = true;
+  message.value = "";
+  try {
+    const { data } = await api.DELETE("/api/profiles/{profile_id}", { params: { path: { profile_id: profile.id } } });
+    if (!data) {
+      message.value = "Suppression impossible : réessaie dans un instant.";
+      return;
+    }
+    const wasCurrent = current.value?.id === profile.id;
+    confirming.value = null;
+    apply(data);
+    toast.value = `Profil « ${profile.name} » supprimé`;
+    // Le profil utilisé supprimé : retour au principal (la page se recharge).
+    if (wasCurrent) choose(data.items.find((p) => p.is_main)?.id ?? 0);
+  } catch {
+    message.value = "Suppression impossible : réessaie dans un instant.";
+  } finally {
+    busy.value = false;
+  }
 }
 
 function toggle(field: "languages" | "countries", value: string): void {
@@ -196,6 +206,14 @@ onMounted(async () => {
           @blur="saveRename(profile)"
         >
       </form>
+      <InlineConfirm
+        v-else-if="confirming === profile.id"
+        :message="`Supprimer le profil « ${profile.name} » ?`"
+        detail="Les offres déjà notées gardent leur note."
+        :busy="busy"
+        @confirm="remove(profile)"
+        @cancel="confirming = null"
+      />
       <SettingRow
         v-else
         :title="profile.is_main ? `${profile.name} (principal)` : profile.name"
@@ -359,5 +377,10 @@ onMounted(async () => {
     >
       {{ message }}
     </p>
+    <AppToast
+      v-if="toast"
+      :message="toast"
+      @close="toast = ''"
+    />
   </SettingCard>
 </template>

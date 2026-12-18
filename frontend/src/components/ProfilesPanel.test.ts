@@ -9,9 +9,16 @@ import ProfilesPanel from "./ProfilesPanel.vue";
 const GET = vi.fn();
 const POST = vi.fn();
 const PATCH = vi.fn();
+const DELETE = vi.fn();
 vi.mock("../api/client", () => ({
   PROFILE_KEY: "jobbot-profile",
-  api: { GET: (...a: unknown[]) => GET(...a), POST: (...a: unknown[]) => POST(...a), PATCH: (...a: unknown[]) => PATCH(...a), use: vi.fn() },
+  api: {
+    GET: (...a: unknown[]) => GET(...a),
+    POST: (...a: unknown[]) => POST(...a),
+    PATCH: (...a: unknown[]) => PATCH(...a),
+    DELETE: (...a: unknown[]) => DELETE(...a),
+    use: vi.fn(),
+  },
 }));
 afterEach(() => {
   vi.resetAllMocks();
@@ -22,6 +29,39 @@ const main = { id: 1, name: "Profil principal", occupation: null, is_main: true,
 const nurse = { id: 2, name: "Infirmière", occupation: "infirmière", is_main: false, domain_keywords: ["soins"] };
 
 describe("ProfilesPanel", () => {
+  it("« Supprimer » demande sur place, « Garder » remet la ligne, puis supprime avec un toast (paquet du 18.12)", async () => {
+    GET.mockImplementation((path: string) =>
+      Promise.resolve({ data: path === "/api/profiles/keywords" ? { keywords: [], available: false } : { current_id: 1, items: [main, nurse] } }),
+    );
+    const wrapper = mount(ProfilesPanel);
+    await flushPromises();
+    await wrapper.findAll("[data-test=profile-more]")[1]!.trigger("click");
+    await wrapper.find("[data-test=profile-delete]").trigger("click");
+    const confirm = wrapper.find("[data-test=inline-confirm]");
+    expect(confirm.find(".inline-confirm-question").text()).toBe("Supprimer le profil « Infirmière » ?");
+    expect(confirm.find(".inline-confirm-detail").text()).toBe("Les offres déjà notées gardent leur note.");
+    expect(wrapper.findAll("[data-test=profile]")).toHaveLength(1);
+    await wrapper.find("[data-test=inline-confirm-no]").trigger("click");
+    expect(wrapper.findAll("[data-test=profile]")).toHaveLength(2);
+    expect(DELETE).not.toHaveBeenCalled();
+
+    DELETE.mockResolvedValueOnce({ data: undefined });
+    await wrapper.findAll("[data-test=profile-more]")[1]!.trigger("click");
+    await wrapper.find("[data-test=profile-delete]").trigger("click");
+    await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
+    await flushPromises();
+    expect(wrapper.find(".setting-row-message").text()).toBe("Suppression impossible : réessaie dans un instant.");
+    expect(wrapper.find("[data-test=toast]").exists()).toBe(false);
+
+    DELETE.mockResolvedValueOnce({ data: { current_id: 1, items: [main] } });
+    await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
+    await flushPromises();
+    expect(DELETE).toHaveBeenCalledWith("/api/profiles/{profile_id}", { params: { path: { profile_id: 2 } } });
+    expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(false);
+    expect(wrapper.findAll("[data-test=profile]")).toHaveLength(1);
+    expect(wrapper.find("[data-test=toast]").text()).toContain("Profil « Infirmière » supprimé");
+  });
+
   it("création d’un profil d’essai avec domaine, langues et pays", async () => {
     GET.mockImplementation((path: string) =>
       Promise.resolve({ data: path === "/api/profiles/keywords" ? { keywords: [], available: false } : { current_id: 1, items: [main] } }),
