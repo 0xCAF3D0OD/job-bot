@@ -1271,7 +1271,10 @@ html.search-open,
 
 
 @media (max-width: 1200px) {
-  .detail-enter-active, .detail-leave-active { transition: opacity 0.2s ease; }
+  /* La fiche (Kevin, 18.12) : elle entre avec le mouvement des éléments (--motion-enter) et repart avec la sortie
+     (--motion-exit), au lieu d'un fondu de 200 ms et d'un glissé de 250 ms en dur. */
+  .detail-enter-active { transition: opacity var(--motion-enter); }
+  .detail-leave-active { transition: opacity var(--motion-exit); }
   .detail-enter-from, .detail-leave-to { opacity: 0; }
   .detail-enter-from .detail-panel, .detail-leave-to .detail-panel { transform: translateX(100%); }
 }
@@ -1280,9 +1283,11 @@ html.search-open,
 @media (max-width: 1023px) {
   .detail-column:has(.choose-detail) { display: none; }
 }
+/* Mouvement réduit : la fiche en fondu de 150 ms (jetons), sans glissé. */
 @media (prefers-reduced-motion: reduce) {
-  .offers-grid, .offers-list, .detail-enter-active, .detail-leave-active,
+  .offers-grid, .offers-list,
   .detail-enter-active .detail-panel, .detail-leave-active .detail-panel { transition: none !important; }
+  .detail-enter-from .detail-panel, .detail-leave-to .detail-panel { transform: none; }
 }
 
 /* Pastilles de statut (docs/14 §2) : même taille partout, seule la couleur change. */
@@ -2265,7 +2270,7 @@ a[download][data-file="failed"]::after { content: "· Réessayer"; margin-left: 
   button, a, summary, .button-link, .offer-line, .chunk-card, input[type="checkbox"]::after { transition: none !important; }
   button:active, a:active, summary:active, .button-link:active { transform: none !important; }
   .chunk-card:hover { transform: none !important; }
-  input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="true"], .copy-done, .fresh-lines > *, a[download][data-file="preparing"]::before, .ai-steps li.current::before, .sheet[open] { animation: none !important; }
+  input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="true"], .copy-done, .fresh-lines > *, a[download][data-file="preparing"]::before, .ai-steps li.current::before { animation: none !important; }
 }
 /* Le fond de la page jusqu'en bas de l'écran, sous l'en-tête (docs/64 §3). */
 
@@ -4076,7 +4081,15 @@ main:focus { outline: none; }
 .sheet-body { flex: 1 1 auto; min-height: 0; overflow: auto; display: grid; align-content: start; gap: var(--space-4); padding: var(--space-2) var(--sheet-pad) 0; }
 .sheet-actions { flex: none; display: flex; gap: var(--space-3); align-items: center; padding: var(--space-4) var(--sheet-pad) 0; }
 .sheet-modeless { position: fixed; z-index: 45; }
-.sheet[open] { animation: sheet-rise 320ms cubic-bezier(.2,.8,.2,1); }
+/* Téléphone (consignes-maquette §2, Kevin 18.12) : la feuille entre en 300 ms (24 px et fondu), sort en 200 ms ; le
+   voile entre et sort en fondu de 200 ms. Ce qui sort ne reçoit plus de clic. Mouvement réduit : fondu de 150 ms
+   (jetons de motion.css). */
+@media (max-width: 820px) {
+  .sheet[open] { animation: motion-sheet-in var(--motion-sheet) backwards; }
+  .sheet[open]::backdrop { animation: motion-fade-in var(--motion-scrim, 200ms ease) backwards; }
+  .sheet.is-leaving { animation: motion-sheet-out var(--motion-sheet-exit) forwards; pointer-events: none; }
+  .sheet.is-leaving::backdrop { animation: motion-fade-out var(--motion-scrim, 200ms ease) forwards; }
+}
 @media (max-width: 599px) { .undo-toast.inline { display: none; } }
 @media (max-width: 820px) {
   /* L'action principale prend la place qui reste (« Afficher 3 offres »). */
@@ -4093,7 +4106,6 @@ main:focus { outline: none; }
   .sheet-handle { position: relative; z-index: 1; flex: none; display: grid; place-items: start center; align-self: center; width: 48px; height: var(--target-min); margin: calc(-1 * var(--space-2)) 0 calc(var(--space-4) - var(--target-min)); padding: var(--space-1) 0 0; border: 0; background: none; touch-action: none; }
   .sheet-handle::before { content: ""; width: 36px; height: 4px; border-radius: var(--radius-pill); background: var(--text-disabled); }
 }
-@keyframes sheet-rise { from { transform: translateY(100%); } }
 /* Ordinateur (prompt du 9 novembre, PR 1 ; panneaux des maquettes AlertesOrdinateur, BilanOrdinateur) : la même
    feuille s'ouvre en panneau à droite, 440 px, sur toute la hauteur, fond crème, voile var(--voile), entrée
    ja-panel de 250 ms ; titre 22/28 800 sur 76 px, croix de 48 px, corps à 24 px des bords. Seul le panneau défile. */
@@ -4152,7 +4164,7 @@ main:focus { outline: none; }
 /* L'action principale d'une feuille (niveau 1) : pilule de 52 px, 16 px au-dessus. */
 .sheet-cta { --sheet-cta-h: 52px; display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--sheet-cta-h); margin-top: var(--space-4); border-radius: var(--radius-pill); background: var(--action); color: var(--on-action); font-size: var(--font-body); font-weight: var(--weight-bold); text-decoration: none; }
 .sheet-cta > .icon { width: var(--space-5); height: var(--space-5); }
-@media (prefers-reduced-motion: reduce) { .sheet[open] { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 821px) { .sheet[open] { animation: none; } }
 
 /* Au-delà de 600 px, le bandeau `inline` d'une page prend la place de celui d'App. */
 @media (min-width: 600px) {
