@@ -119,6 +119,56 @@ describe("NotificationsView (maquette Notifications, étape 9a)", () => {
     wrapper.unmount();
   });
 
+  it("archiver (« ⋯ » puis la feuille) : hors de la liste et du compteur, envoyé après 6 s, « Annuler » la remet", async () => {
+    GET.mockResolvedValue({ data: { unread: 2, items: [item(1), item(2)] } });
+    POST.mockResolvedValue({ data: { unread: 1, items: [item(2)] } });
+    const { wrapper } = await mountPage();
+    const { pending, undo } = useUndo();
+
+    await wrapper.findAll("[data-test=notification-more]")[0]!.trigger("click");
+    await flushPromises();
+    const sheet = () => document.querySelector("[data-test=notification-actions]");
+    expect(sheet()?.textContent).toContain("Notification 1");
+    expect(document.querySelector("[data-test=notification-action-read]")).not.toBeNull();
+    (document.querySelector("[data-test=notification-action-archive]") as HTMLButtonElement).click();
+    await flushPromises();
+    expect(wrapper.findAll("[data-test=notification]")).toHaveLength(1);
+    expect(wrapper.find("[data-test=filter-unread]").text()).toBe("Non lues (1)");
+    expect(pending.value?.message).toBe("Notification archivée");
+    expect(POST).not.toHaveBeenCalled();
+    await undo();
+    await flushPromises();
+    expect(wrapper.findAll("[data-test=notification]")).toHaveLength(2);
+
+    await wrapper.findAll("[data-test=notification-more]")[0]!.trigger("click");
+    await flushPromises();
+    (document.querySelector("[data-test=notification-action-archive]") as HTMLButtonElement).click();
+    vi.advanceTimersByTime(6000);
+    await flushPromises();
+    expect(POST).toHaveBeenCalledWith("/api/inbox/{notification_id}/archive", {
+      params: { path: { notification_id: 1 } },
+      keepalive: false,
+    });
+    expect(wrapper.findAll("[data-test=notification]")).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  it("« Marquer comme lu » dans la feuille ; une notification lue n’a que « Archiver »", async () => {
+    GET.mockResolvedValue({ data: { unread: 1, items: [item(1), item(2, { read_at: hoursAgo(1) })] } });
+    POST.mockResolvedValue({ data: { unread: 0, items: [item(1, { read_at: hoursAgo(0) }), item(2, { read_at: hoursAgo(1) })] } });
+    const { wrapper } = await mountPage();
+    await wrapper.findAll("[data-test=notification-more]")[1]!.trigger("click");
+    await flushPromises();
+    expect(document.querySelector("[data-test=notification-action-read]")).toBeNull();
+    await wrapper.findAll("[data-test=notification-more]")[0]!.trigger("click");
+    await flushPromises();
+    (document.querySelector("[data-test=notification-action-read]") as HTMLButtonElement).click();
+    await flushPromises();
+    expect(POST).toHaveBeenCalledWith("/api/inbox/{notification_id}/read", { params: { path: { notification_id: 1 } } });
+    expect(wrapper.findAll(".notif-card.unread")).toHaveLength(0);
+    wrapper.unmount();
+  });
+
   it("tout est lu : le Sourire et son ombre, « Tout est lu » et « Voir toutes les notifications »", async () => {
     GET.mockResolvedValue({ data: { unread: 0, items: [item(1, { read_at: hoursAgo(1) })] } });
     const { wrapper } = await mountPage();

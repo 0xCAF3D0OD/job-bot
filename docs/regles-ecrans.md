@@ -44,8 +44,10 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Changement d'onglet : la page déjà affichée reste visible jusqu'à l'arrivée de la suivante, jamais de page vide (30.11).
 - Pied de page (ordinateur seulement, docs/regles-ui-ergonomie.md §8) : collé en bas par le gabarit commun (`min-height: 100dvh`) (15.11, 2.12).
 - Barre du bas d'action du téléphone (`BottomBar`, bottom-bar.css) : la même partout, une ligne, padding 12 px 16 px plus la zone de sécurité ; icône Assistant au trait, disque actif à l'encre (17.11, 19.11, 30.11).
+- Onglets des vues au téléphone (Candidatures, Bilan, étapes de Ma candidature) : barre de pastilles de même largeur, 4 px de marge intérieure et entre elles, coins de 24 et 20, pastilles de 40 px dans une zone de 44 ; choisie sur --surface avec ombre (sombre : --surface-muted cerclée de --tile-dash, barre --bg cerclée de --line), autres en --text-tertiary ; l'ordinateur garde les onglets en dossier (paquet listes-pile, 18.12).
 - Barre d'onglets du téléphone : le creux autour du rond actif laisse voir ce qui passe derrière (bloc de l'Accueil, carte), sans fond ni trait gris le long du creux (14.12).
 - Filtres : toute fermeture de la feuille applique (la croix aussi) ; « Afficher N offres » donne le nombre ; un choix ne s'annule pas par le retour du navigateur ; les filtres des Offres restent jusqu'à la fermeture de l'onglet ; pastilles des filtres sur ordinateur à 36 px ; nombre sous un choix 12 px, 500, #596070 ; plus de phrase d'aide sous la note ni le type de note ; pastille choisie (Contrat compris) teintée --primary-soft, le plein réservé à « Afficher N offres » ; sous « Masquer les offres écartées » : « Éteins ce réglage pour les voir dans la liste » (16.11, 17.11, 18.11, 3.12, 16.12).
+- Feuille Filtres du téléphone (Offres et Envoyées, paquet listes-pile, 18.12) : choix en grille de pastilles de 44 px, sans « Toutes » ; toucher de nouveau la pastille choisie la retire ; Contrat à choix multiples ; Distance : « Partout » choisie par défaut ; réglages en lignes séparées par un trait ; « Tout effacer » en bouton à contour.
 - Messages : règle des messages du 1.12 (format, place et ton des messages d'erreur et de confirmation), appliquée par l'audit de libellés ; toast noir 5 s partout, 8 s pour une erreur (1.12, 9.12).
 - Connexion perdue : la fenêtre « jobA1 se met à jour » ne s'ouvre que si l'API ou Caddy répond « en maintenance », ou si /api/maintenance l'annonce ; un serveur qui ne répond pas, ou un 502/504 sans maintenance, laisse la page montrer son erreur (« Pas de connexion ») (14.12).
 
@@ -83,7 +85,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Agences de placement : détection sans IA (liste connue, phrases « pour notre client »), ligne « Agence de placement » seule sur la fiche, « C'est une agence de placement » dans le menu ⋯, phrase courte de la planche « Client non nommé : demande-le avant d'envoyer, pour ne pas postuler deux fois. » + « Ce n'est pas une agence » (16.11, 8.12).
 - Sélection multiple : lien « Sélectionner » d'après les planches §72q (19.11).
 - Feuille « Actions sur une offre » : les 3 lignes en plus de la planche restent ; « Remettre dans Nouvelles » seulement pour une offre gardée ou écartée (17.11).
-- Filtres Contrat et Distance : Contrat d'abord, Distance depuis le NPA (numéros postaux GeoNames, CC BY 4.0), « Toutes » par défaut et après « Tout effacer » (18.11).
+- Filtres Contrat et Distance : Contrat d'abord, Distance depuis le NPA (numéros postaux GeoNames, CC BY 4.0), « Toutes » par défaut et après « Tout effacer » sur ordinateur, « Partout » au téléphone (18.11, 18.12).
 - Aucune offre avec ces filtres, ordinateur (AucuneOffreOrdinateur du 2.12) : scène de 400 px, titre 28/34, les filtres actifs en pastilles retirables sous le titre (plus de rangée au-dessus de la recherche ni de phrase), boutons de 52 px ; sous « Tout effacer » et « Modifier les filtres », le lien « Voir aussi les offres à creuser (N) » quand la note minimale dépasse 50 : N = offres notées de 50 à la note minimale avec les autres filtres (facets.scores), le lien met la note minimale à 50 ; puis la candidature spontanée (11.12).
 - Libellés des filtres : « Note minimale » 50 / 75 / 85 et +, « Type de note » Définitives / Provisoires, « Taux d'activité » ; seuils de « M'avertir dès » 85 / 75 / 50 (16.11, 17.11).
 - Cartes de la liste : « Gardée » = signet 11 × 14 px en `--icon-peach` juste après le titre ; offre d'agence : ligne « Agence Adecco · Lieu », le mot « Agence » devant le nom de l'agence pour que « … » ne le coupe jamais, sans le répéter si le nom le porte déjà, « Agence · Lieu » sans nom (11.12) ; « Provisoire » = carré de la note à contour de 2 px sans fond, de la couleur du chiffre, lu « …, provisoire » ; ni pastille pour ces trois états ni « Ajoutée par toi » ; téléphone : rayon 20, 16 px de marge trait compris, tuile d'initiales `--logo-tile-compact` (32 px) (9.12, 10.12).
@@ -127,6 +129,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 ## 6. Candidatures › Rendez-vous et entretiens
 
 - Pas de bouton Filtres ; groupes « À venir » et « Passés » (18.11).
+- Aucun rendez-vous à venir, mais des rendez-vous passés ou à noter, ordinateur : « À venir » sans nombre et une seule ligne « Aucun rendez-vous à venir » / « jobA1 prépare ta feuille la veille. », sans bouton (« + Ajouter » est dans l'en-tête) (paquet rendez-vous du 18.12).
 - Cartes sur deux lignes au plus : titre et pastille, puis délai ; pastille de l'entretien « À préparer » (16.11).
 - « À noter » : rendez-vous ORP passés sans note et entretiens passés sans point fait ; la pastille de l'onglet compte les rendez-vous à noter, partout, rien à 0 (19.11, 8.12).
 - Carte épinglée : même icône calendrier que les cartes de la liste (15.11).
@@ -147,7 +150,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 ## 8. Préparer (lettre, CV, Postuler)
 
-- Étapes Lettre / CV / Postuler en onglets dossier ; langue de la lettre en contrôle segmenté FR / DE / EN ; titres de Postuler en minuscules (8.12).
+- Étapes Lettre / CV / Postuler : barre de pastilles au téléphone (comme les autres onglets, 18.12), onglets dossier sur ordinateur ; langue de la lettre en contrôle segmenté FR / DE / EN ; titres de Postuler en minuscules (8.12).
 - CV adapté préparé avec la première lettre ; la lettre s'affiche sans attendre le CV ; étape CV chargée à son ouverture (préchargée au survol ou au repos), squelette après 300 ms (17.11, 8.12).
 - Écriture de la lettre (ChargementLettre) : sans carte ni en-tête pendant l'écriture, sous-ligne et étapes vraies (19.11).
 - Champ de demande : 56 px, bouton « ↑ » de 40 px à 8 px des bords, zone tactile de 48 px (16.11).
@@ -236,6 +239,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 - Démo sans IA, téléphone : la barre du bas garde ses 5 onglets ; Assistant ouvre une page simple « L'assistant n'est pas disponible dans la démo. », sans redirection vers l'Accueil (14.12).
 - Notifications sur deux lignes (précisions du 1.12) ; les « relances à faire » sont remplacées par le lien vers Envoyées (1.12, 8.12).
+- Notifications du téléphone : chaque carte a un « ⋯ » de 44 px à la place du chevron, qui ouvre la feuille Archiver / Marquer comme lu (aussi à l'appui long) ; glisser à gauche découvre « Archiver » (104 px) ; archivée, elle quitte la liste et « Non lues » sans être lue, « Annuler » 6 s ; indice à la première visite (écart de 44 px, anneau de 48 px), rien en mouvement réduit ; ordinateur sans « ⋯ » (18.12).
 - Assistant chargé à la demande : le bouton reste dans le socle, le panneau se charge à l'ouverture (17.11).
 - Panneau de l'Assistant sur ordinateur : il s'ouvre comme la page du téléphone, sur la bulle de bienvenue et les pastilles d'action (lettre, relances, rendez-vous ORP), avec « Nouvelle » et la croix ronde ; l'illustration et les questions générales seulement s'il n'y a rien à proposer (planche AssistantOrdinateur du 1.12, 9.12).
 
