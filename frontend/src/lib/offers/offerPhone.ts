@@ -7,3 +7,4 @@ export { default as OfferPhoneBrief } from "../../components/OfferPhoneBrief.vue
 export { default as OfferCompact } from "../../components/OfferCompact.vue";
 export { default as OfferHero } from "../../components/OfferHero.vue";
 export { default as OfferPileEnd } from "../../components/offers/OfferPileEnd.vue";
+export { default as OfferPileLoading } from "../../components/offers/OfferPileLoading.vue";

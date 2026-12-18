@@ -24,6 +24,7 @@ import { loadOfferHero } from "../lib/offers/offerHero";
 import type { CollectBar, CollectWatch } from "../composables/useCollectWatch";
 // Le panneau « Plus de filtres » de l'ordinateur, chargé au premier appui (poids, issue #797).
 const OfferPileEnd = defineAsyncComponent(() => loadOfferHero().then((m) => m.OfferPileEnd));
+const OfferPileLoading = defineAsyncComponent(() => loadOfferHero().then((m) => m.OfferPileLoading));
 const OfferFilterPanel = defineAsyncComponent(() => import("../components/OfferFilterPanel.vue"));
 import OfferFilterSheet from "../components/OfferFilterSheet.vue";
 import BottomSheet from "../components/BottomSheet.vue";
@@ -1109,6 +1110,8 @@ const LOADING_DESK: LoadingRow[] = [
             Impossible de charger les offres.
           </p>
           <!-- La liste charge : des blocs gardent sa place (comme Aujourd'hui). -->
+          <!-- Au téléphone, la pile charge : planche CandidaturesChargement du 18.12. -->
+          <OfferPileLoading v-else-if="phone && pileReady && loading && !items.length" />
           <LoadingBlocks
             v-else-if="(loading && !items.length) || (phone && !pileReady && items.length)"
             :rows="phone ? LOADING_PHONE : LOADING_DESK"
