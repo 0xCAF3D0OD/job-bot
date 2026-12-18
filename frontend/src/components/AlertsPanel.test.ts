@@ -50,6 +50,35 @@ function page(extra: Record<string, unknown> = {}) {
 }
 
 describe("AlertsPanel (docs/20 §1)", () => {
+  it("« Supprimer » demande sur place, « Garder » remet la ligne, puis supprime avec un toast (paquet du 18.12)", async () => {
+    GET.mockResolvedValue({ data: page() });
+    const wrapper = mount(AlertsPanel);
+    await flushPromises();
+    await wrapper.find("[data-test=alert-more]").trigger("click");
+    await wrapper.find("[data-test=remove-alert]").trigger("click");
+    const confirm = wrapper.find("[data-test=alert-search] [data-test=inline-confirm]");
+    expect(confirm.find(".inline-confirm-question").text()).toBe("Supprimer l’alerte « DevOps » ?");
+    expect(confirm.find(".inline-confirm-detail").text()).toBe("Tu ne recevras plus ses offres. Celles déjà reçues restent.");
+    expect(wrapper.find("[data-test=cell-jobup]").exists()).toBe(false);
+    await confirm.find("[data-test=inline-confirm-no]").trigger("click");
+    expect(wrapper.find("[data-test=cell-jobup]").exists()).toBe(true);
+    expect(DELETE).not.toHaveBeenCalled();
+
+    DELETE.mockResolvedValueOnce({ data: undefined });
+    await wrapper.find("[data-test=alert-more]").trigger("click");
+    await wrapper.find("[data-test=remove-alert]").trigger("click");
+    await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
+    await flushPromises();
+    expect(wrapper.find("[data-test=alert-remove-error]").text()).toBe("Suppression impossible : réessaie dans un instant.");
+
+    DELETE.mockResolvedValueOnce({ data: page({ searches: [] }) });
+    await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
+    await flushPromises();
+    expect(DELETE).toHaveBeenCalledWith("/api/alert-searches/{search_id}", { params: { path: { search_id: 1 } } });
+    expect(wrapper.find("[data-test=alert-search]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=toast]").text()).toContain("Alerte « DevOps » supprimée");
+  });
+
   it("recherche × sites : lien, état, « J’ai créé l’alerte »", async () => {
     GET.mockResolvedValue({ data: page() });
     PUT.mockResolvedValue({ data: page() });

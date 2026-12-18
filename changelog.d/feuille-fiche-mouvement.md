@@ -1,0 +1,1 @@
+Feuille du bas sur téléphone et fiche d’une offre : entrée et sortie sur les jetons du mouvement (feuille 300 ms et 24 px, sortie 200 ms, voile en fondu de 200 ms ; fiche --motion-enter puis --motion-exit).
