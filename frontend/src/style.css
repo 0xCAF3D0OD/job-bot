@@ -664,11 +664,6 @@ button.small { padding: var(--space-2) var(--space-4); font-size: var(--font-sma
   max-width: 24rem;
   margin: 0;
   padding: var(--space-3) var(--space-4);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
-  /* Côté gauche droit : un trait sur un coin arrondi se courbe. */
-  border-radius: 0 var(--radius) var(--radius) 0;
   box-shadow: 0 8px 24px rgb(17 17 31 / 10%);
   font-size: var(--font-small);
 }
@@ -681,6 +676,13 @@ button.small { padding: var(--space-2) var(--space-4); font-size: var(--font-sma
   .undo-toast:not(.inline) { gap: var(--space-3); padding: 0 var(--space-2) 0 var(--space-5); border-radius: var(--toast-r); background: var(--text); color: var(--bg); font-size: var(--font-label); font-weight: var(--weight-semibold); }
   .undo-toast:not(.inline) > button.link { color: var(--inverse-link); font-size: var(--font-label); font-weight: var(--weight-heavy); text-decoration: none; }
 }
+
+/* Toast noir (règle des messages, Kevin 1.12 ; planches CoordonneesTelLienEnvoye et CoordonneesOrdinateurLienEnvoye,
+   clair et sombre) : pastille centrée, fond --text (#1B1F2A, inversé en sombre : #F3EEE6), texte --bg, 15/600, rayon
+   24, 12 · 20, ombre 0 6 20 à 18 %. À 40 px du bas sur ordinateur ; sur téléphone, la hauteur du bandeau « Annuler ». */
+.toast.app-toast { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2 * var(--space-4)); box-sizing: border-box; padding: var(--space-3) var(--space-2) var(--space-3) var(--space-5); border: 0; border-radius: var(--space-6); background: var(--text); color: var(--bg); box-shadow: 0 6px 20px rgb(0 0 0 / 18%); font-size: var(--font-label); font-weight: var(--weight-semibold); }
+.app-toast > .toast-close { color: inherit; }
+@media (min-width: 821px) { .toast.app-toast { --app-toast-bottom: 40px; bottom: var(--app-toast-bottom); } }
 
 /* --- Onglets en bascule --- */
 
