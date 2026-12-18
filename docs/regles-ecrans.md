@@ -44,6 +44,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Changement d'onglet : la page déjà affichée reste visible jusqu'à l'arrivée de la suivante, jamais de page vide (30.11).
 - Pied de page (ordinateur seulement, docs/regles-ui-ergonomie.md §8) : collé en bas par le gabarit commun (`min-height: 100dvh`) (15.11, 2.12).
 - Barre du bas d'action du téléphone (`BottomBar`, bottom-bar.css) : la même partout, une ligne, padding 12 px 16 px plus la zone de sécurité ; icône Assistant au trait, disque actif à l'encre (17.11, 19.11, 30.11).
+- Onglets des vues au téléphone (Candidatures, Bilan, étapes de Ma candidature) : barre de pastilles de même largeur, 4 px de marge intérieure et entre elles, coins de 24 et 20, pastilles de 40 px dans une zone de 44 ; choisie sur --surface avec ombre (sombre : --surface-muted cerclée de --tile-dash, barre --bg cerclée de --line), autres en --text-tertiary ; l'ordinateur garde les onglets en dossier (paquet listes-pile, 18.12).
 - Barre d'onglets du téléphone : le creux autour du rond actif laisse voir ce qui passe derrière (bloc de l'Accueil, carte), sans fond ni trait gris le long du creux (14.12).
 - Filtres : toute fermeture de la feuille applique (la croix aussi) ; « Afficher N offres » donne le nombre ; un choix ne s'annule pas par le retour du navigateur ; les filtres des Offres restent jusqu'à la fermeture de l'onglet ; pastilles des filtres sur ordinateur à 36 px ; nombre sous un choix 12 px, 500, #596070 ; plus de phrase d'aide sous la note ni le type de note ; pastille choisie (Contrat compris) teintée --primary-soft, le plein réservé à « Afficher N offres » ; sous « Masquer les offres écartées » : « Éteins ce réglage pour les voir dans la liste » (16.11, 17.11, 18.11, 3.12, 16.12).
 - Messages : règle des messages du 1.12 (format, place et ton des messages d'erreur et de confirmation), appliquée par l'audit de libellés ; toast noir 5 s partout, 8 s pour une erreur (1.12, 9.12).
@@ -145,7 +146,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 
 ## 8. Préparer (lettre, CV, Postuler)
 
-- Étapes Lettre / CV / Postuler en onglets dossier ; langue de la lettre en contrôle segmenté FR / DE / EN ; titres de Postuler en minuscules (8.12).
+- Étapes Lettre / CV / Postuler : barre de pastilles au téléphone (comme les autres onglets, 18.12), onglets dossier sur ordinateur ; langue de la lettre en contrôle segmenté FR / DE / EN ; titres de Postuler en minuscules (8.12).
 - CV adapté préparé avec la première lettre ; la lettre s'affiche sans attendre le CV ; étape CV chargée à son ouverture (préchargée au survol ou au repos), squelette après 300 ms (17.11, 8.12).
 - Écriture de la lettre (ChargementLettre) : sans carte ni en-tête pendant l'écriture, sous-ligne et étapes vraies (19.11).
 - Champ de demande : 56 px, bouton « ↑ » de 40 px à 8 px des bords, zone tactile de 48 px (16.11).
