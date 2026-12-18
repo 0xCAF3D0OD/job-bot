@@ -47,6 +47,7 @@ import { formatMonth, ofMonth, plural, shiftMonth } from "../lib/format/format";
 import { useDataChanged } from "../composables/useDataChanged";
 import { usePageReady } from "../composables/usePageTransition";
 import { offerUndo } from "../composables/useUndo";
+import InlineConfirm from "../components/InlineConfirm.vue";
 import SentCard from "../components/SentCard.vue";
 import SentDetail from "../components/SentDetail.vue";
 import LinkedDetail from "../components/LinkedDetail.vue";
@@ -60,8 +61,6 @@ import SentPhoneFilters from "../components/applications/SentPhoneFilters.vue";
 // Les justificatifs du mois passé (§58 du 17.11) : seulement sur la page Suivi ORP du téléphone, chargés à part pour ne
 // pas peser sur les autres vues de Candidatures (limite de poids js-suivi).
 const OrpProofCard = defineAsyncComponent(() => import("../components/OrpProofCard.vue"));
-// La confirmation sur place, chargée à part : son style (paquet du 18.12) ne pèse pas sur la page Suivi.
-const InlineConfirm = defineAsyncComponent(() => import("../components/InlineConfirm.vue"));
 
 // Deux pages sur les mêmes données (docs/139 étape 8b ; B7 et B8, Kevin, 2026-11-04) :
 // - Candidatures › Envoyées (maquette Envoyees, 7.11.2026) : l'objectif ORP du mois et sa barre, puis les

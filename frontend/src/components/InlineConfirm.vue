@@ -25,8 +25,6 @@ withDefaults(
     cancelLabel: "Garder",
     altLabel: "",
     danger: true,
-    busy: false,
-    block: false,
   },
 );
 // `alt` : une troisième voie, quand il y en a une (« Rédiger sans enregistrer »).
@@ -85,27 +83,3 @@ onMounted(() => keep.value?.focus({ preventScroll: true }));
     </div>
   </div>
 </template>
-
-<style>
-/* Paquet « confirmations » du 18.12, §1 : bloc de 16 px de marge intérieure, question 16/22 700, phrase 14/20
-   --text-secondary 4 px dessous, boutons 12 px dessous et 12 px entre eux, contour de 1,5 px, 20 px de marge
-   intérieure, 15 px sur ordinateur et 16 au téléphone. */
-.inline-confirm { --ic-line: 22px; --ic-detail-line: 20px; --ic-border: 1.5px; padding: var(--space-4); }
-.inline-confirm.block { border: var(--ic-border) solid var(--action); border-radius: var(--radius-card); background: var(--surface); }
-.inline-confirm.block.danger { border-color: var(--danger); }
-.inline-confirm p { margin: 0; }
-.inline-confirm-question { font-size: var(--font-body); line-height: var(--ic-line); font-weight: var(--weight-bold); color: var(--text); }
-.inline-confirm p.inline-confirm-detail { margin-top: var(--space-1); font-size: var(--font-small); line-height: var(--ic-detail-line); color: var(--text-secondary); }
-.inline-confirm-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-3); }
-.inline-confirm-button, .inline-confirm-button:hover:not(:disabled) {
-  box-sizing: border-box; height: var(--btn-compact); min-height: var(--btn-compact); padding: 0 var(--space-5);
-  border: var(--ic-border) solid var(--action); border-radius: var(--radius-pill); background: transparent; box-shadow: none;
-  color: var(--primary-text); font-size: var(--font-label); font-weight: var(--weight-bold); white-space: nowrap;
-}
-.inline-confirm-button.danger, .inline-confirm-button.danger:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }
-.inline-confirm-button:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
-@media (max-width: 820px) {
-  .inline-confirm-button, .inline-confirm-button:hover:not(:disabled) { height: var(--target-min); min-height: var(--target-min); font-size: var(--font-body); }
-}
-@media (prefers-reduced-motion: no-preference) { .inline-confirm { animation: motion-in var(--motion-enter) backwards; } }
-</style>
