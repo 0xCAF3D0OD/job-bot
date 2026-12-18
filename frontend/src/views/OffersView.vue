@@ -1575,7 +1575,8 @@ const LOADING_DESK: LoadingRow[] = [
   .linked-cards .offer-day { position: sticky; top: 0; z-index: 2; background: var(--bg); box-shadow: 0 2px 0 var(--space-1) var(--bg); }
 }
 @media (max-width: 1200px) {
-.detail-enter-active .detail-panel, .detail-leave-active .detail-panel { transition: transform 0.25s ease; }
+.detail-enter-active .detail-panel { transition: transform var(--motion-enter); }
+.detail-leave-active .detail-panel { transition: transform var(--motion-exit); }
 }
 @media (prefers-reduced-motion: reduce) {
 .panel-section .full-text { transition: none; }
