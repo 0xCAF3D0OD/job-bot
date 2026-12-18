@@ -1,0 +1,1 @@
+Import des offres : un titre abîmé par l'encodage (« â€“ », « Â » devant une espace) est réparé, que l'e-mail d'alerte annonce windows-1252 pour un corps en UTF-8 ou que le site serve déjà le texte abîmé

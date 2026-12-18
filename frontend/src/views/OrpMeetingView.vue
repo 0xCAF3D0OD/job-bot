@@ -16,7 +16,6 @@ import IconButton from "../components/IconButton.vue";
 import LoadingBlocks, { type LoadingRow } from "../components/LoadingBlocks.vue";
 import { usePageReady } from "../composables/usePageTransition";
 import { onReturn, useHere } from "../composables/useReturn";
-import { offerUndo } from "../composables/useUndo";
 import MoreMenu, { type MoreMenuItem } from "../components/MoreMenu.vue";
 import OrpMeetingEmpty from "../components/OrpMeetingEmpty.vue";
 import NewMeetingSheet from "../components/NewMeetingSheet.vue";
@@ -37,6 +36,8 @@ import RendezVousPhone from "../components/orp/RendezVousPhone.vue";
 import OfferSearch from "../components/OfferSearch.vue";
 import { appointmentMatches, interviewsToNote, meetingMatches, meetingsToNote, notedMeetings, searchWords, upcomingAppointments } from "../lib/orp/rendezVous";
 import { usePhone } from "../composables/usePhone";
+// La confirmation de suppression (paquet du 18.12), chargée seulement quand elle s'ouvre : poids des Rendez-vous.
+const InlineConfirm = defineAsyncComponent(() => import("../components/InlineConfirm.vue"));
 
 // Une case enregistrée tout de suite : « Enregistré », annoncé (WCAG 4.1.3).
 const savedAt = ref(0);
@@ -233,22 +234,37 @@ async function interviewAdded(application: Application): Promise<void> {
   void selectAdded(`entretien-${application.id}`);
 }
 
-// Retiré tout de suite, « Annuler » pendant 6 s (docs/108 §1, règles §4 : pas de rouge dans « ⋯ »).
+// « Supprimer » le rendez-vous (paquet « confirmations » du 18.12, planches RendezVousOrpConfirmer) : une
+// confirmation à la place de la carte (téléphone) ou sous l'en-tête (ordinateur), puis un toast de 5 s, sans « Annuler ».
+const confirmingMeeting = ref(false);
+const removingMeeting = ref(false);
+const meetingConfirm = computed(() =>
+  confirmingMeeting.value && meeting.value
+    ? {
+        message: `Supprimer le rendez-vous ORP ${dateInSentence(meeting.value.starts_at).replace(/^le /, "du ")} ?`,
+        detail: "Tes questions et tes notes de préparation sont effacées aussi.",
+        busy: removingMeeting.value,
+      }
+    : null,
+);
 async function removeMeeting(): Promise<void> {
-  const before = page.value;
-  if (!before) return;
-  page.value = { ...before, meeting: null };
-  await offerUndo({
-    message: "Rendez-vous supprimé",
-    commit: async (keepalive) => {
-      const { data } = await api.DELETE("/api/orp-meeting", { keepalive });
-      if (!data) return false;
-      page.value = data;
-    },
-    restore: () => {
-      page.value = before;
-    },
-  });
+  if (removingMeeting.value) return;
+  removingMeeting.value = true;
+  message.value = "";
+  try {
+    const { data } = await api.DELETE("/api/orp-meeting");
+    if (!data) {
+      message.value = "Suppression impossible : réessaie dans un instant.";
+      return;
+    }
+    confirmingMeeting.value = false;
+    page.value = data;
+    added.value = "Rendez-vous ORP supprimé";
+  } catch {
+    message.value = "Suppression impossible : réessaie dans un instant.";
+  } finally {
+    removingMeeting.value = false;
+  }
 }
 
 // Vrai si le serveur a gardé la liste (le panneau de l'ordinateur annonce alors « Enregistré »).
@@ -278,11 +294,11 @@ function addQuestion(text = custom.value.trim()): void {
 // Le « ⋯ » de la carte ORP sur téléphone : les mêmes actions, nommées comme dans la maquette.
 const phoneMeetingItems = computed<MoreMenuItem[]>(() => [
   { label: "Modifier le rendez-vous", test: "rdv-edit", run: startEditing, icon: "pencil" },
-  { label: "Supprimer", test: "rdv-delete", icon: "trash", run: () => void removeMeeting() },
+  { label: "Supprimer", test: "rdv-delete", icon: "trash", run: () => (confirmingMeeting.value = true) },
 ]);
 const meetingItems = computed<MoreMenuItem[]>(() => [
   { label: "Modifier", test: "meeting-edit", run: startEditing, icon: "pencil" },
-  { label: "Supprimer", test: "meeting-delete", icon: "trash", run: () => void removeMeeting() },
+  { label: "Supprimer", test: "meeting-delete", icon: "trash", run: () => (confirmingMeeting.value = true) },
 ]);
 
 // Sur téléphone (maquettes RendezVous et RendezVousSombre, 6.11.2026) : « À venir » (ORP et entretiens d'embauche,
@@ -474,10 +490,13 @@ const LOADING_DESK: LoadingRow[] = [
       :applications="applications"
       :sheet-link="sheetLink"
       :meeting-items="editing ? [] : meetingItems"
+      :meeting-confirm="meetingConfirm"
       :editing="editing"
       :save-questions="saveQuestions"
       :name-line="nameLine"
       :reload-applications="loadApplications"
+      @remove-meeting="removeMeeting"
+      @keep-meeting="confirmingMeeting = false"
       @toggle="toggle"
       @sheet="openSheet()"
       @name="openName"
@@ -497,8 +516,11 @@ const LOADING_DESK: LoadingRow[] = [
         :applications="applications"
         :sheet-link="sheetLink"
         :meeting-items="editing ? [] : phoneMeetingItems"
+        :meeting-confirm="meetingConfirm"
         :words="words"
         :save-questions="saveQuestions"
+        @remove-meeting="removeMeeting"
+        @keep-meeting="confirmingMeeting = false"
         @toggle="toggle"
         @sheet="viewSheetFromPrep"
         @prepare="preparing = $event"
@@ -557,6 +579,16 @@ const LOADING_DESK: LoadingRow[] = [
           />
         </div>
       </div>
+      <InlineConfirm
+        v-if="meetingConfirm && !compact"
+        block
+        class="orp-meeting-confirm"
+        :message="meetingConfirm.message"
+        :detail="meetingConfirm.detail"
+        :busy="meetingConfirm.busy"
+        @confirm="removeMeeting"
+        @cancel="confirmingMeeting = false"
+      />
       <!-- Préparer (docs/130 §B, docs/133 §4) : ce qu'on modifie, chaque carte sur toute la
            largeur pour que le texte respire : les questions, la feuille. -->
       <!-- Sans candidature, seul le formulaire du rendez-vous reste : pas de titre (1.6.24, comme Figma). -->

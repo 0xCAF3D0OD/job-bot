@@ -1,0 +1,1 @@
+Rendez-vous ORP : « Supprimer » demande sur place, puis un toast confirme la suppression, sans bandeau « Annuler »
