@@ -96,26 +96,42 @@ describe("NotificationsView (maquette Notifications, étape 9a)", () => {
     wrapper.unmount();
   });
 
-  it("« Tout lire » : lu tout de suite, envoyé après 6 s, « Annuler » remet les non lues", async () => {
+  it("« Tout lire » : demande d'abord sur place, puis marque tout tout de suite, sans « Annuler »", async () => {
     GET.mockResolvedValue({ data: { unread: 2, items: [item(1), item(2)] } });
     POST.mockResolvedValue({ data: { unread: 0, items: [item(1, { read_at: hoursAgo(0) }), item(2, { read_at: hoursAgo(0) })] } });
     const { wrapper } = await mountPage();
-    const { pending, undo } = useUndo();
+    const { pending } = useUndo();
 
     await wrapper.find("[data-test=read-all]").trigger("click");
-    expect(wrapper.findAll(".notif-card.unread")).toHaveLength(0);
-    expect(wrapper.find("[data-test=read-all]").attributes("disabled")).toBeDefined();
-    expect(pending.value?.message).toBe("2 notifications marquées comme lues");
+    expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(true);
+    expect(wrapper.find(".inline-confirm-detail").text()).toBe("Tes 2 notifications non lues passent en lues.");
+    await wrapper.find("[data-test=inline-confirm-no]").trigger("click");
+    expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(false);
     expect(POST).not.toHaveBeenCalled();
-    await undo();
-    await flushPromises();
     expect(wrapper.findAll(".notif-card.unread")).toHaveLength(2);
 
     await wrapper.find("[data-test=read-all]").trigger("click");
-    vi.advanceTimersByTime(6000);
+    await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
     await flushPromises();
     expect(POST).toHaveBeenCalledWith("/api/inbox/read-all", { keepalive: false });
+    expect(pending.value).toBeNull();
+    expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(false);
     expect(wrapper.findAll(".notif-card.unread")).toHaveLength(0);
+    expect(wrapper.find("[data-test=toast]").text()).toContain("2 notifications marquées comme lues");
+    wrapper.unmount();
+  });
+
+  it("« Tout lire » refusé par le serveur : le bloc reste, avec un message, rien ne change", async () => {
+    GET.mockResolvedValue({ data: { unread: 1, items: [item(1)] } });
+    POST.mockResolvedValue({ data: undefined });
+    const { wrapper } = await mountPage();
+    await wrapper.find("[data-test=read-all]").trigger("click");
+    expect(wrapper.find(".inline-confirm-detail").text()).toBe("Ta notification non lue passe en lue.");
+    await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
+    await flushPromises();
+    expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(true);
+    expect(wrapper.find("[data-test=read-all-error]").exists()).toBe(true);
+    expect(wrapper.findAll(".notif-card.unread")).toHaveLength(1);
     wrapper.unmount();
   });
 
