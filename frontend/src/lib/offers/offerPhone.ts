@@ -10,3 +10,4 @@ export { default as OfferPileEnd } from "../../components/offers/OfferPileEnd.vu
 export { default as OfferPileLoading } from "../../components/offers/OfferPileLoading.vue";
 export { default as PileTab } from "../../components/offers/PileTab.vue";
 export { pileSwipe, pileHint } from "./pileSwipe";
+export { default as UnreadableAlerts } from "../../components/offers/UnreadableAlerts.vue";
