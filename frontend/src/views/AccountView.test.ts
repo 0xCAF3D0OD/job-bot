@@ -141,6 +141,10 @@ describe("AccountView (maquette Compte, étape 10a ; blocs du lot 18, §10.4)", 
     // Recherche et outils, en couleur sur téléphone (planche du 18.12).
     expect(icons("account-orp").classes()).toContain("green");
     expect(icons("account-rhythm").classes()).toContain("peach");
+    // « Alertes e-mail », entre l'objectif ORP et le rythme (paquet listes-80 du 18.12).
+    expect(href(wrapper, "account-alerts")).toBe("/candidatures/alertes");
+    expect(icons("account-alerts").classes()).toContain("blue");
+    expect(icons("account-alerts").attributes("data-icon")).toBe("mail");
     expect(icons("account-ai").classes()).toContain("peach");
     expect(icons("account-ai").attributes("data-icon")).toBe("spark");
     // L'administration et l'état du service, à l'exploitant seulement.

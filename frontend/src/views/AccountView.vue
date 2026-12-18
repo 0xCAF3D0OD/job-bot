@@ -332,6 +332,15 @@ onMounted(() => {
             :tone="phone ? 'green' : undefined"
             data-test="account-orp"
           />
+          <!-- « Alertes » quitte l'en-tête de Candidatures (paquet listes-80 du 18.12, planche Compte) : la page
+               Alertes e-mail, et Alertes reçues dedans, se trouvent ici. -->
+          <AccountLine
+            title="Alertes e-mail"
+            to="/candidatures/alertes"
+            icon="mail"
+            :tone="phone ? 'blue' : undefined"
+            data-test="account-alerts"
+          />
           <AccountLine
             title="Rythme"
             :to="rubric('rythme')"
