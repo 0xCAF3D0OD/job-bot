@@ -33,6 +33,8 @@ class Notification(Base):
         DateTime(timezone=True), server_default=func.now(), index=True
     )
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Archivée (planches Notifications du 17.12) : hors de la liste et du compteur, gardée 90 jours.
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class NewsSource(Base):

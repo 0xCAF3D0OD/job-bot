@@ -4,8 +4,10 @@ import { computed, onMounted, ref } from "vue";
 import type { InboxItem } from "../api/client";
 import AppIcon from "../components/AppIcon.vue";
 import FaceTransform from "../components/FaceTransform.vue";
+import NotificationActionSheet from "../components/NotificationActionSheet.vue";
 import NotificationCard from "../components/NotificationCard.vue";
 import NotificationRow from "../components/NotificationRow.vue";
+import { archiveNotification } from "../composables/inboxArchive";
 import { useInbox } from "../composables/useInbox";
 import { usePhone } from "../composables/usePhone";
 import { dayFamily, dayGroup } from "../lib/dates/dates";
@@ -17,6 +19,7 @@ import "../blocks.css";
 // familles « Aujourd'hui », « Hier », « Plus tôt », une carte cliquable par notification, sans conteneur ; quand
 // tout est lu, le personnage assis (perso-05-assis, 150 px de large) et son ombre ovale.
 const { inbox, unread, refresh, markRead, readAll } = useInbox();
+const archive = archiveNotification;
 const filter = ref<"all" | "unread">("all");
 // Ordinateur dès 1 024 px (maquette du 8 novembre, NotificationsOrdinateur) : le titre et les onglets sur une ligne,
 // « Tout marquer comme lu », les jours en titres, les lignes sans icône.
@@ -46,7 +49,37 @@ const groups = computed(() => {
   return found;
 });
 
-onMounted(() => void refresh());
+// Téléphone (planches Notifications du 17.12) : la feuille Archiver / Marquer comme lu, ouverte par le « ⋯ » ou l'appui
+// long ; l'indice de l'appui long sur la 1re carte, à la première visite seulement, jamais en mouvement réduit.
+const acting = ref<InboxItem | null>(null);
+const HINT_KEY = "jobbot-notifications-indice";
+const hint = ref(false);
+// Vu jusqu'au bout (le second anneau fini) : plus d'indice ensuite.
+function hintSeen(): void {
+  hint.value = false;
+  try {
+    localStorage.setItem(HINT_KEY, "1");
+  } catch {
+    // Stockage refusé : l'indice reviendra, sans gêner.
+  }
+}
+function archiveFrom(item: InboxItem): void {
+  acting.value = null;
+  archive(item);
+}
+function readFrom(item: InboxItem): void {
+  acting.value = null;
+  void markRead(item);
+}
+
+onMounted(() => {
+  void refresh();
+  try {
+    hint.value = !localStorage.getItem(HINT_KEY) && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch {
+    // Stockage refusé (navigation privée) : pas d'indice.
+  }
+});
 </script>
 
 <template>
@@ -171,12 +204,23 @@ onMounted(() => void refresh());
               >
                 <NotificationCard
                   :item="item"
+                  :hint="hint && item.id === groups[0]?.items[0]?.id"
                   @open="markRead"
+                  @actions="acting = $event"
+                  @archive="archive"
+                  @hinted="hintSeen"
                 />
               </li>
             </ul>
           </section>
         </div>
+        <NotificationActionSheet
+          v-if="!wide"
+          :item="acting"
+          @close="acting = null"
+          @archive="archiveFrom"
+          @read="readFrom"
+        />
         <RouterLink
           to="/reglages?rubrique=notifications"
           class="notifications-settings"
