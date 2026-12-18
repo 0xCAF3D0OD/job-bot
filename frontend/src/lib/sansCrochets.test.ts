@@ -15,8 +15,6 @@ const PLACEHOLDER =
 const ALLOWED: Record<string, string> = {
   // Tes droits : modèles à compléter, champs entre crochets surlignés à l'affichage (Kevin, 19.11, point 1).
   "lib/droits/droits.ts": "Kevin, 19.11",
-  // Demande de prise en charge d'une formation : question posée à Kevin le 17.12 (PR de la relance).
-  "components/TrainingCardBody.vue": "question du 17.12",
 };
 
 function files(dir: string): string[] {
