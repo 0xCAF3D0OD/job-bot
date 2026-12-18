@@ -275,7 +275,6 @@ async function saveEdit(question: Question): Promise<void> {
 }
 // « Supprimer » (décision du 18.12, planche QuestionsEntretienConfirmerOrdinateur) : demandé sur place, à la place de
 // la ligne, puis la liste part tout de suite et un toast le dit, sans bandeau « Annuler ».
-const InlineConfirm = defineAsyncComponent(() => import("./InlineConfirm.vue"));
 const AppToast = defineAsyncComponent(() => import("./AppToast.vue"));
 const confirmingQuestion = ref<string | null>(null);
 const removingQuestion = ref(false);
