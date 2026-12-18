@@ -329,27 +329,35 @@ describe("Rendez-vous, l’essentiel d’abord (1.6.23, décisions du 25/10)", (
     expect(wrapper.find("[data-test=sheet-write]").classes()).toContain("secondary");
   });
 
-  it("supprimer le rendez-vous : retiré tout de suite, « Annuler » pendant 6 s, sans rouge dans « ⋯ »", async () => {
-    vi.useFakeTimers();
-    try {
-      GET.mockResolvedValue({ data: { meeting: MEETING, preparation: { ...PREP, months }, ...MORE } });
-      DELETE.mockResolvedValue({ data: { meeting: null, preparation: { ...PREP, months }, ...MORE } });
-      const wrapper = mount(OrpMeetingView, { global: { stubs: { RouterLink: true } } });
-      await flushPromises();
-      const more = wrapper.find("[data-test=meeting-more]");
-      expect(more.attributes("aria-label")).toBe("Plus d’actions sur le rendez-vous");
-      await more.trigger("click");
-      const remove = wrapper.find("[data-test=meeting-delete]");
-      expect(remove.classes()).not.toContain("danger");
-      await remove.trigger("click");
-      await flushPromises();
-      expect(wrapper.find("[data-test=meeting-when]").exists()).toBe(false);
-      expect(DELETE).not.toHaveBeenCalled();
-      await vi.advanceTimersByTimeAsync(6000);
-      expect(DELETE).toHaveBeenCalledWith("/api/orp-meeting", { keepalive: false });
-    } finally {
-      vi.useRealTimers();
-    }
+  it("supprimer le rendez-vous : confirmation sous l’en-tête, puis supprimé avec un toast, sans rouge dans « ⋯ » (paquet du 18.12)", async () => {
+    GET.mockResolvedValue({ data: { meeting: MEETING, preparation: { ...PREP, months }, ...MORE } });
+    const wrapper = mount(OrpMeetingView, { global: { stubs: { RouterLink: true } } });
+    await flushPromises();
+    const more = wrapper.find("[data-test=meeting-more]");
+    expect(more.attributes("aria-label")).toBe("Plus d’actions sur le rendez-vous");
+    await more.trigger("click");
+    const remove = wrapper.find("[data-test=meeting-delete]");
+    expect(remove.classes()).not.toContain("danger");
+    await remove.trigger("click");
+    await vi.dynamicImportSettled();
+    await flushPromises();
+    const confirm = wrapper.find("[data-test=inline-confirm]");
+    expect(confirm.classes()).toEqual(expect.arrayContaining(["block", "danger"]));
+    expect(confirm.find(".inline-confirm-question").text()).toMatch(/^Supprimer le rendez-vous ORP du \d+(er)? \S+( \d{4})? \?$/);
+    expect(confirm.find(".inline-confirm-detail").text()).toBe("Tes questions et tes notes de préparation sont effacées aussi.");
+    await confirm.find("[data-test=inline-confirm-no]").trigger("click");
+    expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=meeting-when]").exists()).toBe(true);
+    expect(DELETE).not.toHaveBeenCalled();
+
+    DELETE.mockResolvedValue({ data: { meeting: null, preparation: { ...PREP, months }, ...MORE } });
+    await wrapper.find("[data-test=meeting-more]").trigger("click");
+    await wrapper.find("[data-test=meeting-delete]").trigger("click");
+    await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
+    await flushPromises();
+    expect(DELETE).toHaveBeenCalledWith("/api/orp-meeting");
+    expect(wrapper.find("[data-test=meeting-when]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=meeting-added]").text()).toContain("Rendez-vous ORP supprimé");
   });
 
   it("une obligation en retard rejoint la conclusion, en orange", async () => {

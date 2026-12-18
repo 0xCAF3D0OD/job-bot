@@ -3,6 +3,8 @@ import { computed, onMounted, ref } from "vue";
 
 import type { InboxItem } from "../api/client";
 import AppIcon from "../components/AppIcon.vue";
+import AppToast from "../components/AppToast.vue";
+import InlineConfirm from "../components/InlineConfirm.vue";
 import FaceTransform from "../components/FaceTransform.vue";
 import NotificationActionSheet from "../components/NotificationActionSheet.vue";
 import NotificationCard from "../components/NotificationCard.vue";
@@ -11,6 +13,7 @@ import { archiveNotification } from "../composables/inboxArchive";
 import { useInbox } from "../composables/useInbox";
 import { usePhone } from "../composables/usePhone";
 import { dayFamily, dayGroup } from "../lib/dates/dates";
+import { plural } from "../lib/format/format";
 import "../blocks.css";
 
 // La page Notifications (maquette Notifications, docs/139 étape 9a ; décisions de Kevin du 2026-11-04) :
@@ -18,7 +21,29 @@ import "../blocks.css";
 // jour, puis « Choisir mes notifications ». Sur téléphone (MODIFICATIONS du 8 novembre au soir, §10.9) : les
 // familles « Aujourd'hui », « Hier », « Plus tôt », une carte cliquable par notification, sans conteneur ; quand
 // tout est lu, le personnage assis (perso-05-assis, 150 px de large) et son ombre ovale.
-const { inbox, unread, refresh, markRead, readAll } = useInbox();
+const { inbox, unread, refresh, markRead, readAllNow } = useInbox();
+
+// « Tout marquer comme lu » (décision du 18.12, planche NotificationsConfirmer) : un bloc bleu sous l'en-tête
+// demande d'abord ; « Tout marquer » agit tout de suite, puis un toast de 5 s, sans bandeau « Annuler ».
+const confirmingAll = ref(false);
+const markingAll = ref(false);
+const toast = ref("");
+const readAllError = ref("");
+const readAllQuestion = computed(
+  () => (unread.value === 1 ? "Ta notification non lue passe en lue." : `Tes ${unread.value} notifications non lues passent en lues.`),
+);
+async function confirmReadAll(): Promise<void> {
+  markingAll.value = true;
+  readAllError.value = "";
+  const count = await readAllNow();
+  markingAll.value = false;
+  if (count === null) {
+    readAllError.value = "Impossible de tout marquer : réessaie dans un instant.";
+    return;
+  }
+  confirmingAll.value = false;
+  toast.value = plural(count, "notification marquée comme lue", "notifications marquées comme lues");
+}
 const archive = archiveNotification;
 const filter = ref<"all" | "unread">("all");
 // Ordinateur dès 1 024 px (maquette du 8 novembre, NotificationsOrdinateur) : le titre et les onglets sur une ligne,
@@ -117,7 +142,7 @@ onMounted(() => {
           class="notifications-read-all"
           :disabled="!unread"
           data-test="read-all"
-          @click="readAll"
+          @click="confirmingAll = true"
         >
           Tout marquer comme lu
         </button>
@@ -140,11 +165,31 @@ onMounted(() => {
           class="notifications-read-all"
           :disabled="!unread"
           data-test="read-all"
-          @click="readAll"
+          @click="confirmingAll = true"
         >
           Tout lire
         </button>
       </header>
+      <InlineConfirm
+        v-if="confirmingAll && unread"
+        class="notifications-confirm"
+        message="Tout marquer comme lu ?"
+        :detail="readAllQuestion"
+        confirm-label="Tout marquer"
+        :danger="false"
+        :busy="markingAll"
+        block
+        @confirm="confirmReadAll"
+        @cancel="confirmingAll = false; readAllError = ''"
+      />
+      <p
+        v-if="readAllError"
+        class="notifications-confirm-error"
+        role="alert"
+        data-test="read-all-error"
+      >
+        {{ readAllError }}
+      </p>
       <div
         v-if="!wide"
         class="notif-pills"
@@ -294,6 +339,11 @@ onMounted(() => {
         </button>
       </div>
     </div>
+    <AppToast
+      v-if="toast"
+      :message="toast"
+      @close="toast = ''"
+    />
   </section>
 </template>
 
@@ -337,6 +387,7 @@ onMounted(() => {
 .notifications-wide .notifications-empty [data-test=show-all] { min-height: var(--btn-secondary); margin-top: var(--notif-empty-gap); padding: 0 var(--space-6); border: 1.5px solid var(--action); border-radius: var(--radius-pill); background: var(--surface); color: var(--primary-text); font-size: var(--font-body); font-weight: var(--weight-bold); }
 @media (max-width: 820px) {
 .notifications-page:not(.notifications-wide) { gap: var(--space-3); }
+.notifications-confirm-error { margin: 0; color: var(--danger); font-size: var(--font-label); }
 .notifications-page:not(.notifications-wide) .notifications-empty { --notif-empty-h: calc(100dvh - 168px); min-height: var(--notif-empty-h); box-sizing: border-box; align-content: center; padding: var(--space-6); }
 .notifications-page:not(.notifications-wide) .notifications-empty [data-test=show-all] { min-height: var(--btn-secondary); margin-top: var(--space-2); padding: 0 var(--space-6); border-radius: var(--radius-pill); }
 }

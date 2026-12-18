@@ -7,6 +7,7 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from jobbot.core.encoding import repair
 from jobbot.db.models import MANUAL_LINK_SOURCE, Offer, OfferLink, OfferStatus
 from jobbot.log import get_logger
 
@@ -66,6 +67,13 @@ class Draft:
     existing_added: datetime | None = None
     # Ce que l'annonce peut apporter à l'offre déjà là : ses champs vides (docs/111).
     fillable: list[str] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        # Page lue par son lien ou par l'extension : texte abîmé (« â€“ ») réparé à l'import.
+        self.title = repair(self.title) or self.title
+        self.company = repair(self.company)
+        self.location = repair(self.location)
+        self.description = repair(self.description)
 
 
 class OfferNotFound(Exception):

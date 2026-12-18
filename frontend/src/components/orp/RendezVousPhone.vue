@@ -25,6 +25,8 @@ import { useSheetIdentity } from "../../sheetIdentity";
 import CalendarDate from "../CalendarDate.vue";
 import MeetingPrepSheet from "../MeetingPrepSheet.vue";
 import MoreMenu, { type MoreMenuItem } from "../MoreMenu.vue";
+// La confirmation de suppression (paquet du 18.12), chargée seulement quand elle s'ouvre : poids des Rendez-vous.
+const InlineConfirm = defineAsyncComponent(() => import("../InlineConfirm.vue"));
 
 // Candidatures › Rendez-vous sur téléphone (planches RendezVous et RendezVousSombre du 18.11). Trois parties, posées
 // par OrpMeetingView dans l'ordre de la planche : « À venir » (le prochain rendez-vous ORP et les entretiens, par date),
@@ -41,6 +43,8 @@ const props = defineProps<{
   sheetLink: string;
   // Le « ⋯ » de la carte ORP (C6) : les mêmes actions que celui de la page actuelle.
   meetingItems?: MoreMenuItem[];
+  // « Supprimer » de ce « ⋯ » (paquet « confirmations » du 18.12) : la confirmation prend la place de la carte.
+  meetingConfirm?: { message: string; detail: string; busy: boolean } | null;
   // Les mots de la recherche (maquette du 14 novembre, §6), déjà découpés par OrpMeetingView.
   words?: string[];
   // Enregistre la liste entière des questions (« + Ajouter une question ») ; `false` si le serveur ne l'a pas prise.
@@ -52,6 +56,8 @@ const emit = defineEmits<{
   prepare: [application: Application];
   note: [id: number];
   sheet: [];
+  "remove-meeting": [];
+  "keep-meeting": [];
 }>();
 
 const now = new Date();
@@ -134,8 +140,17 @@ function cal(iso: string): { day: number; month: number } {
       v-for="item in items"
       :key="item.key"
     >
+      <InlineConfirm
+        v-if="item.kind === 'orp' && meetingConfirm"
+        block
+        :message="meetingConfirm.message"
+        :detail="meetingConfirm.detail"
+        :busy="meetingConfirm.busy"
+        @confirm="emit('remove-meeting')"
+        @cancel="emit('keep-meeting')"
+      />
       <article
-        v-if="item.kind === 'orp'"
+        v-else-if="item.kind === 'orp'"
         class="rdv-card rdv-orp"
         aria-labelledby="rdv-orp-titre"
         data-test="rdv-orp"
