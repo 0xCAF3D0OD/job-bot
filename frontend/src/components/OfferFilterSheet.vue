@@ -22,11 +22,9 @@ import {
   type Sort,
   type View,
 } from "../composables/useOfferFilters";
-import AppIcon from "./AppIcon.vue";
 import BottomSheet from "./BottomSheet.vue";
 import GroupedList from "./GroupedList.vue";
 import GroupedRow from "./GroupedRow.vue";
-import SegmentedControl, { type SegmentOption } from "./SegmentedControl.vue";
 
 // La feuille « Filtres » du téléphone (maquette Filtres, docs/139 étape 5c ; C5 validé le 2026-11-02 ;
 // décisions de Kevin du 2026-11-06 ; section 31 du 16.11) : la note minimale sur 100, le taux d'activité (un seul choix, 5e),
@@ -57,61 +55,95 @@ const shownCounts = computed<Record<View, number>>(() => {
 });
 const emit = defineEmits<{ update: [patch: Partial<OfferFilters>]; reset: []; close: [] }>();
 
-// « Statut » en tête (Kevin, 17.11 0 h 33, docs/decisions/2026-11-16-1644-filtres-gardes.md) : un seul choix, les mêmes
-// nombres que l'ordinateur, le même filtre que lui (gardé dans l'adresse et l'onglet) ; « Tout effacer » remet Toutes.
+// La feuille du téléphone (paquet listes-pile du 18.12, planches Filtres et FiltresSombre) : chaque rubrique est une
+// grille de pastilles de 44 px (3 colonnes, 2 pour 2 ou 4 choix), le nombre en 13 px sur la même ligne. Plus de
+// « Toutes » ni de « Tous » : sans choix, rien n'est filtré, et toucher la pastille choisie l'enlève (Kevin, 18.12).
+// Distance : « Partout » est le choix par défaut (Kevin, 18.12). Les mêmes filtres que l'ordinateur, gardés dans
+// l'adresse et l'onglet.
+type Choice = { key: string; label: string; count?: number; checked: boolean; test: string; pick: () => Partial<OfferFilters> };
+type Group = { key: string; title: string; note?: string; multiple?: boolean; choices: Choice[] };
+
 const VIEWS: { label: string; value: View }[] = [
-  { label: "Toutes", value: "pending" },
   { label: "Nouvelles", value: "to_review" },
   { label: "Gardées", value: "later" },
-  { label: "En préparation", value: "in_progress" },
+  { label: "Préparation", value: "in_progress" },
 ];
 
-// « Type de note » (PR 26 ; section 31 du 16.11) : Toutes, Définitives · n, Provisoires · n, un seul
-// choix (role="radio"), les nombres du serveur, et la phrase qui dit ce qu'est une note provisoire.
-const bases = computed(() => basisChoices(shownFacets.value));
+const groups = computed<Group[]>(() => {
+  const f = props.filters;
+  const list: Group[] = [
+    {
+      key: "view",
+      title: "Statut",
+      choices: VIEWS.map((c) => ({
+        key: c.value, label: c.label, count: shownCounts.value[c.value], checked: f.view === c.value, test: `sheet-view-${c.value}`,
+        pick: () => viewPatch(f.view === c.value ? "pending" : c.value, f.sort),
+      })),
+    },
+    {
+      key: "score",
+      title: "Note minimale",
+      note: "sur 100",
+      // Une adresse d'avant (?note=60-90) garde ses bornes, et aucune pastille n'est marquée.
+      choices: SCORE_CHOICES.filter((c) => c.min !== null).map((c) => {
+        const on = f.maxScore === null && f.minScore === c.min;
+        return { key: String(c.min), label: c.label, count: scoreCount(props.facets, c.min), checked: on, test: `sheet-score-${c.min}`, pick: () => ({ minScore: on ? null : c.min, maxScore: null }) };
+      }),
+    },
+    {
+      key: "basis",
+      title: "Type de note",
+      choices: basisChoices(shownFacets.value).filter((c) => c.value !== null).map((c) => ({
+        key: String(c.value), label: c.value === "sure" ? "Définitives" : "Provisoires", count: c.count, checked: f.basis === c.value, test: `sheet-basis-${c.value}`,
+        pick: () => ({ basis: f.basis === c.value ? null : c.value }),
+      })),
+    },
+    {
+      key: "rate",
+      title: "Taux d’activité",
+      choices: RATE_CHOICES.filter((c) => c.value !== null).map((c) => ({
+        key: String(c.value), label: c.label, count: rateCount(shownFacets.value, c.value), checked: f.minRate === c.value, test: `sheet-rate-${c.value}`,
+        pick: () => ({ minRate: f.minRate === c.value ? null : c.value }),
+      })),
+    },
+    {
+      key: "contract",
+      title: "Contrat",
+      note: "plusieurs choix",
+      multiple: true,
+      choices: CONTRACT_CHOICES.map((c) => ({
+        key: c.value, label: c.label, count: contractCount(shownFacets.value, c.value), checked: f.contracts.includes(c.value), test: `sheet-contract-${c.value}`,
+        pick: () => ({ contracts: toggleContract(f.contracts, c.value) }),
+      })),
+    },
+  ];
+  // « Distance depuis Renens » : absente sans commune connue. « Partout » (pas de filtre) en dernier, choisi par défaut ;
+  // « Lieu non précisé » garde sa pastille, pour les offres sans lieu reconnu.
+  if (props.facets.distance_from && props.facets.distances?.length) {
+    const near = DISTANCE_CHOICES.filter((c) => c.value !== null).map((c) => ({
+      key: String(c.value), label: c.label, count: distanceCount(shownFacets.value, c.value), checked: f.distance === c.value, test: `sheet-distance-${c.value}`,
+      pick: () => ({ distance: f.distance === c.value ? null : c.value }),
+    }));
+    list.push({
+      key: "distance",
+      title: `Distance depuis ${props.facets.distance_from}`,
+      choices: [
+        ...near,
+        { key: "all", label: "Partout", checked: f.distance === null, test: "sheet-distance-all", pick: () => ({ distance: null }) },
+        {
+          key: "unknown", label: UNKNOWN_PLACE_LABEL, count: distanceCount(shownFacets.value, "unknown"), checked: f.distance === "unknown", test: "sheet-distance-unknown",
+          pick: () => ({ distance: f.distance === "unknown" ? null : "unknown" }),
+        },
+      ],
+    });
+  }
+  return list;
+});
+// 3 colonnes, ou 2 pour 2 ou 4 choix (planche Filtres).
+const columns = (group: Group) => (group.choices.length === 2 || group.choices.length === 4 ? 2 : 3);
+// Une seule pastille dans l'ordre Tab par groupe à choix unique : la choisie, sinon la première.
+const tabStop = (group: Group, choice: Choice) => (group.multiple || choice.checked || (!group.choices.some((c) => c.checked) && choice === group.choices[0]) ? 0 : -1);
 
-// « Note minimale, sur 100 » (section 31 du 16.11) : un contrôle segmenté à 4 cases, un seul choix, mêmes seuils que
-// l'ordinateur. Une adresse d'avant (?note=60-90) garde ses bornes, et aucune case n'est marquée.
-// Sous chaque choix, son nombre d'offres (§65 du 17.11).
-const SCORES = computed<SegmentOption[]>(() =>
-  SCORE_CHOICES.map((c) => {
-    // « Toutes » : sans les offres « Loin » tant qu'elles sont cachées ; les autres seuils les excluent déjà.
-    const n = scoreCount(props.facets, c.min) - (c.min === null ? (props.far ?? 0) : 0);
-    return { value: String(c.min ?? "all"), label: c.label, test: `sheet-score-${c.min ?? "all"}`, sub: choiceCount(n), empty: n === 0 };
-  }),
-);
-const score = computed({
-  get: () => (props.filters.maxScore !== null ? "" : String(props.filters.minScore ?? "all")),
-  set: (value: string) => emit("update", { minScore: value === "all" ? null : Number(value), maxScore: null }),
-});
-// Le taux d'activité, un seul choix (5e) : le serveur garde une offre dont le taux maximum l'atteint, ou au
-// taux inconnu. Un contrôle segmenté, pas des puces qui ont l'air de se cumuler.
-const RATES = computed<SegmentOption[]>(() =>
-  RATE_CHOICES.map((c) => {
-    const n = rateCount(shownFacets.value, c.value);
-    return { value: String(c.value ?? "all"), label: c.label, test: `sheet-rate-${c.value ?? "all"}`, sub: choiceCount(n), empty: n === 0 };
-  }),
-);
-const rate = computed({
-  get: () => (props.filters.minRate === null ? "all" : String(props.filters.minRate)),
-  set: (value: string) => emit("update", { minRate: value === "all" ? null : Number(value) }),
-});
-// « Contrat » (issue 468, Kevin 18.11) : plusieurs choix, « CDI · 120 » comme Statut, « Non précisé » compris ; un
-// choix à 0 reste visible et cliquable, grisé.
-const contracts = computed(() => CONTRACT_CHOICES.map((c) => ({ ...c, count: contractCount(shownFacets.value, c.value) })));
-// « Distance depuis Renens » (issue 468, Kevin 18.11) : un seul choix à vol d'oiseau, le nombre sous chaque choix comme
-// Note et Taux ; « Lieu non précisé · n » à part, pour les offres sans lieu reconnu. Absent sans commune connue.
-const DISTANCES = computed<SegmentOption[]>(() =>
-  DISTANCE_CHOICES.map((c) => {
-    const n = distanceCount(shownFacets.value, c.value);
-    return { value: c.value ?? "all", label: c.label, test: `sheet-distance-${c.value ?? "all"}`, sub: choiceCount(n), empty: n === 0 };
-  }),
-);
-const distance = computed({
-  get: () => props.filters.distance ?? "all",
-  set: (value: string) => emit("update", { distance: value === "all" ? null : (value as "15" | "30" | "50") }),
-});
-const unknownPlaces = computed(() => distanceCount(shownFacets.value, "unknown"));
 const SORTS: { label: string; value: Sort }[] = [
   { label: "Par date", value: "day" },
   { label: "Note", value: "score" },
@@ -131,164 +163,75 @@ const showLabel = computed(() => (props.total <= 1 ? `Afficher ${props.total} of
     @close="emit('close')"
   >
     <div class="filter-sheet">
-      <fieldset class="filter-choices filter-status">
-        <legend id="sheet-view-title">
-          Statut
-        </legend>
+      <section
+        v-for="group in groups"
+        :key="group.key"
+        class="filter-group"
+        :data-test="`sheet-group-${group.key}`"
+      >
+        <div class="filter-group-head">
+          <h3 :id="`sheet-${group.key}-title`">
+            {{ group.title }}
+          </h3>
+          <span
+            v-if="group.note"
+            class="filter-group-note"
+          >{{ group.note }}</span>
+        </div>
         <div
-          class="filter-choices-row"
-          role="radiogroup"
-          aria-labelledby="sheet-view-title"
-          @keydown="radioKey"
+          :class="['filter-grid', `cols-${columns(group)}`]"
+          :role="group.multiple ? 'group' : 'radiogroup'"
+          :aria-labelledby="`sheet-${group.key}-title`"
+          @keydown="group.multiple ? undefined : radioKey($event)"
         >
           <button
-            v-for="choice in VIEWS"
-            :key="choice.value"
+            v-for="choice in group.choices"
+            :key="choice.key"
             type="button"
-            :class="['filter-choice', { 'choice-empty': shownCounts[choice.value] === 0 }]"
-            role="radio"
-            :aria-checked="filters.view === choice.value"
-            :tabindex="filters.view === choice.value ? 0 : -1"
-            :data-test="`sheet-view-${choice.value}`"
-            @click="emit('update', viewPatch(choice.value, filters.sort))"
+            :class="['filter-choice', { 'choice-empty': choice.count === 0 }]"
+            :role="group.multiple ? 'checkbox' : 'radio'"
+            :aria-checked="choice.checked"
+            :tabindex="tabStop(group, choice)"
+            :data-test="choice.test"
+            @click="emit('update', choice.pick())"
           >
-            <AppIcon
-              v-if="filters.view === choice.value"
-              name="tick"
-            />{{ choice.label }} · {{ shownCounts[choice.value] }}
+            <span class="filter-choice-label">{{ choice.label }}</span><span
+              v-if="choice.count !== undefined"
+              class="filter-choice-count"
+            >{{ choiceCount(choice.count) }}</span>
           </button>
         </div>
-      </fieldset>
+      </section>
 
-      <div class="filter-choices">
-        <h3 id="sheet-score-title">
-          Note minimale, sur 100
-        </h3>
-        <SegmentedControl
-          v-model="score"
-          :options="SCORES"
-          label="Note minimale, sur 100"
-          aria-labelledby="sheet-score-title"
-          full
-        />
-      </div>
-
-      <div class="filter-choices">
-        <h3 id="sheet-basis-title">
-          Type de note
-        </h3>
+      <!-- « Trier » reste tant que la liste du téléphone n'est pas triée par note (PR de la liste en pile) ; il garde
+           toujours un choix. -->
+      <section class="filter-group">
+        <div class="filter-group-head">
+          <h3 id="sheet-sort-title">
+            Trier
+          </h3>
+        </div>
         <div
-          class="filter-choices-row"
+          class="filter-grid cols-3"
           role="radiogroup"
-          aria-labelledby="sheet-basis-title"
+          aria-labelledby="sheet-sort-title"
           @keydown="radioKey"
         >
-          <button
-            v-for="choice in bases"
-            :key="choice.value ?? 'all'"
-            type="button"
-            :class="['filter-choice', { 'choice-empty': choice.count === 0 }]"
-            role="radio"
-            :aria-checked="filters.basis === choice.value"
-            :tabindex="filters.basis === choice.value ? 0 : -1"
-            :data-test="`sheet-basis-${choice.value ?? 'all'}`"
-            @click="emit('update', { basis: choice.value })"
-          >
-            <AppIcon
-              v-if="filters.basis === choice.value"
-              name="tick"
-            />{{ choice.label }}
-          </button>
-        </div>
-      </div>
-
-      <div class="filter-choices">
-        <h3 id="sheet-rate-title">
-          Taux d’activité
-        </h3>
-        <SegmentedControl
-          v-model="rate"
-          :options="RATES"
-          label="Taux d’activité"
-          aria-labelledby="sheet-rate-title"
-          full
-        />
-      </div>
-
-      <fieldset class="filter-choices filter-status">
-        <legend id="sheet-contract-title">
-          Contrat
-        </legend>
-        <div class="filter-choices-row">
-          <button
-            v-for="choice in contracts"
-            :key="choice.value"
-            type="button"
-            :class="['filter-choice', { 'choice-empty': choice.count === 0 }]"
-            :aria-pressed="filters.contracts.includes(choice.value)"
-            :data-test="`sheet-contract-${choice.value}`"
-            @click="emit('update', { contracts: toggleContract(filters.contracts, choice.value) })"
-          >
-            <AppIcon
-              v-if="filters.contracts.includes(choice.value)"
-              name="tick"
-            />{{ choice.label }} · {{ choiceCount(choice.count) }}
-          </button>
-        </div>
-      </fieldset>
-
-      <div
-        v-if="facets.distance_from && facets.distances?.length"
-        class="filter-choices"
-      >
-        <h3 id="sheet-distance-title">
-          {{ `Distance depuis ${facets.distance_from}` }}
-        </h3>
-        <SegmentedControl
-          v-model="distance"
-          :options="DISTANCES"
-          :label="`Distance depuis ${facets.distance_from}`"
-          aria-labelledby="sheet-distance-title"
-          full
-        />
-        <div class="filter-choices-row">
-          <button
-            type="button"
-            :class="['filter-choice', { 'choice-empty': unknownPlaces === 0 }]"
-            :aria-pressed="filters.distance === 'unknown'"
-            data-test="sheet-distance-unknown"
-            @click="emit('update', { distance: filters.distance === 'unknown' ? null : 'unknown' })"
-          >
-            <AppIcon
-              v-if="filters.distance === 'unknown'"
-              name="tick"
-            />{{ UNKNOWN_PLACE_LABEL }} · {{ choiceCount(unknownPlaces) }}
-          </button>
-        </div>
-      </div>
-
-      <div
-        class="filter-choices"
-        role="group"
-        aria-labelledby="sheet-sort-title"
-      >
-        <h3 id="sheet-sort-title">
-          Trier
-        </h3>
-        <div class="filter-choices-row">
           <button
             v-for="choice in SORTS"
             :key="choice.value"
             type="button"
             class="filter-choice"
-            :aria-pressed="filters.sort === choice.value"
+            role="radio"
+            :aria-checked="filters.sort === choice.value"
+            :tabindex="filters.sort === choice.value ? 0 : -1"
             :data-test="`sheet-sort-${choice.value}`"
             @click="emit('update', { sort: choice.value })"
           >
-            {{ choice.label }}
+            <span class="filter-choice-label">{{ choice.label }}</span>
           </button>
         </div>
-      </div>
+      </section>
 
       <!-- Les offres écartées (Kevin, 6.11) : un interrupteur « Masquer », allumé par défaut, comme la maquette ;
            Télétravail reste. Sites et cantons se règlent dans Compte (critères de recherche, sites suivis). -->
@@ -345,7 +288,7 @@ const showLabel = computed(() => (props.total <= 1 ? `Afficher ${props.total} of
     <template #actions>
       <button
         type="button"
-        class="link filters-clear"
+        class="secondary filters-clear"
         data-test="sheet-reset"
         @click="emit('reset')"
       >
@@ -364,42 +307,44 @@ const showLabel = computed(() => (props.total <= 1 ? `Afficher ${props.total} of
 </template>
 
 <style scoped>
-/* Valeurs de la planche Filtres du 2.12 (et FiltresSombre) sans jeton : variables locales. */
-.filters-dialog, .filter-sheet { --fs-15: 15px; --fs-13: 13px; --fs-10: 10px; --fs-14: 14px; --fs-16: 16px; --fs-22: 22px; --fs-52: 52px; --fs-60: 60px; --fs-switch-w: 52px; --fs-switch-h: 32px; --fs-thumb: 26px; --fs-thumb-gap: 3px; }
-/* « Statut » : un fieldset sans cadre, sa légende comme le titre des autres groupes. */
-.filter-status { min-width: 0; margin: 0; padding: 0; border: 0; }
-.filter-status > legend { float: left; width: 100%; padding: 0; }
-/* Titres de groupe (planche Filtres du 2.12) : « Statut », 15 px, gras, couleur du texte, sans capitales. */
-.filter-status > legend, .filter-choices > h3 { font-size: var(--fs-15); font-weight: var(--weight-bold); color: var(--text); }
-/* Le contour des puces non choisies : 1,5 px, gris des boutons secondaires (planche Filtres, --button-outline). */
-.filter-choice { border-width: 1.5px; }
-.filter-choice:not([aria-checked="true"], [aria-pressed="true"]) { border-color: var(--button-outline); }
-/* Statut et Type de note en 15 px (planche) ; Contrat et les autres puces restent en 14 px. */
-.filter-choice[role="radio"] { font-size: var(--fs-15); }
-/* Le pied (maquette Filtres) : un trait au-dessus, « Tout effacer » en --primary-text, « Afficher N offres » en pilule de 52 px. */
-.filters-dialog :deep(.sheet-actions) { margin: 0; padding: var(--space-3) var(--space-5) 0; border-top: 1px solid var(--line); }
-.filters-clear { min-height: var(--btn-secondary); padding: 0 var(--space-5); color: var(--primary-text); font-size: var(--font-body); font-weight: var(--weight-bold); }
-/* Un nombre sous le libellé (planche Filtres, §65) : segment de 56 px, libellé et nombre l'un sous l'autre. Ici
-   plutôt que dans style.css : la feuille est seule à en montrer. */
-:deep(.segmented > button:has(.segmented-sub)) { flex-direction: column; gap: 1px; min-height: 3.5rem; line-height: var(--leading-tight); }
-:deep(.segmented-sub) { font-size: var(--font-caption); font-weight: var(--weight-medium); color: var(--text-secondary); }
-/* Contrôle segmenté de la planche : piste --surface-muted aux coins de 14 px, choix en carte blanche sans bord, coins de 10 px. */
-.filter-sheet :deep(.segmented) { border-radius: var(--fs-14); }
-.filter-sheet :deep(.segmented > button) { border-radius: var(--fs-10); }
-.filter-sheet :deep(.segmented > button[aria-checked="true"]) { border-color: transparent; }
-/* Un choix à 0 offre reste visible et cliquable, grisé sur le même fond (Kevin, 18.11) ; le choix actif garde son style. */
-:deep(.choice-empty:not([aria-checked="true"], [aria-pressed="true"])) { color: var(--text-secondary); }
-/* Contrat : la coche devant un contrat choisi, comme Statut. */
-.filter-choice[aria-pressed] { display: inline-flex; align-items: center; gap: var(--space-2); }
-.filter-choice[aria-pressed] .icon { width: 16px; height: 16px; }
-.filters-show { flex: 1 1 0; min-width: 0; justify-content: center; min-height: var(--fs-52); border-radius: var(--radius-pill); font-size: var(--font-body); font-weight: var(--weight-bold); }
-/* Les interrupteurs (planche) : une carte par ligne, bord 1 px --line, coins de 16 px, 60 px au moins, 22 px entre elles ;
-   titre 16 px demi-gras, phrase 13 px ; interrupteur de 52 × 32, bouton de 26 px couleur de la carte. */
-.filter-sheet :deep(.grouped-card) { display: flex; flex-direction: column; gap: var(--fs-22); overflow: visible; background: none; border: 0; border-radius: 0; }
-.filter-sheet :deep(.grouped-item) { background: var(--surface); border: 1px solid var(--line); border-radius: var(--fs-16); }
-.filter-sheet :deep(.grouped-row) { min-height: var(--fs-60); padding: var(--space-2) var(--fs-14); }
-.filter-sheet :deep(.grouped-row-title) { font-size: var(--font-body); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
-.filter-sheet :deep(.grouped-row-description) { font-size: var(--fs-13); line-height: var(--leading-tight); }
+/* Valeurs de la planche Filtres du 18.12 (et FiltresSombre) sans jeton : variables locales. */
+.filters-dialog, .filter-sheet { --fs-13: 13px; --fs-16: 16px; --fs-20: 20px; --fs-52: 52px; --fs-56: 56px; --fs-switch-w: 52px; --fs-switch-h: 32px; --fs-thumb: 24px; --fs-thumb-gap: 4px; --fs-pill-gap: var(--space-1); --fs-2: 2px; }
+/* La planche pose les rubriques à 20 px du bord (la feuille en met 24) et les colle l'une à l'autre : le trait seul les sépare. */
+.filter-sheet { gap: 0; margin: calc(var(--space-2) * -1) calc(var(--space-1) * -1) 0; }
+/* Une rubrique : un trait --line au-dessus, 20 px de marge, son titre 16 px gras et sa note à droite en 13 px gris. */
+.filter-group { padding: var(--space-5) 0; border-top: 1px solid var(--line); }
+.filter-group-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--space-3); }
+.filter-group-head h3 { margin: 0; font-size: var(--fs-16); font-weight: var(--weight-bold); color: var(--text); }
+.filter-group-note { font-size: var(--fs-13); font-weight: var(--weight-semibold); color: var(--text-secondary); }
+/* Les pastilles : une grille de colonnes égales, 8 px entre elles ; 44 px de haut, coins de 20, contour 1,5 px ;
+   nombre en 13 px gris sur la même ligne. Choisie : --primary-soft, contour --action, texte --primary-text gras
+   (jamais pleine, 16.12). */
+.filter-grid { display: grid; gap: var(--space-2); }
+.filter-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.filter-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.filter-choice {
+  display: flex; align-items: center; justify-content: center; gap: var(--fs-pill-gap); min-width: 0; height: var(--target-min); min-height: 0; margin: 0; padding: 0 var(--space-1);
+  border: 1.5px solid var(--button-outline); border-radius: var(--fs-20); background: transparent; color: var(--text);
+  font-size: var(--font-label); font-weight: var(--weight-regular); white-space: nowrap; overflow: hidden; box-shadow: none;
+}
+.filter-choice-label { overflow: hidden; text-overflow: ellipsis; }
+.filter-choice-count { flex: none; font-size: var(--fs-13); font-weight: var(--weight-semibold); color: var(--text-secondary); }
+.filter-choice[aria-checked="true"] { border-color: var(--action); background: var(--primary-soft); color: var(--primary-text); font-weight: var(--weight-bold); }
+.filter-choice[aria-checked="true"] .filter-choice-count { color: var(--primary-text); }
+/* Un choix à 0 offre reste visible et cliquable, grisé (Kevin, 18.11) ; le choix actif garde son style. */
+.choice-empty:not([aria-checked="true"]) { color: var(--text-secondary); }
+/* Le pied : un trait au-dessus, « Tout effacer » à contour, « Afficher N offres » plein, 52 px. */
+.filters-dialog :deep(.sheet-actions) { gap: var(--space-3); margin: 0; padding: var(--space-3) var(--space-4) 0; border-top: 1px solid var(--line); }
+.filters-clear { min-height: var(--fs-52); padding: 0 var(--space-5); border-radius: var(--radius-pill); font-size: var(--fs-16); font-weight: var(--weight-bold); }
+.filters-show { flex: 1 1 0; min-width: 0; justify-content: center; min-height: var(--fs-52); border-radius: var(--radius-pill); font-size: var(--fs-16); font-weight: var(--weight-bold); }
+/* Les interrupteurs : des lignes séparées par un trait, sans carte ; titre 16 px gras, phrase 14 px grise ;
+   interrupteur de 52 × 32, bouton de 24 px à 4 px du bord. */
+.filter-sheet :deep(.grouped-list) { margin: 0; }
+.filter-sheet :deep(.grouped-card) { display: block; overflow: visible; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.filter-sheet :deep(.grouped-item) { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+.filter-sheet :deep(.grouped-row) { gap: var(--space-4); min-height: var(--fs-56); padding: var(--space-3) 0; }
+.filter-sheet :deep(.grouped-row-title) { font-size: var(--fs-16); font-weight: var(--weight-bold); line-height: var(--leading-tight); }
+.filter-sheet :deep(.grouped-row-description) { margin-top: var(--fs-2); font-size: var(--font-small); line-height: var(--leading-tight); color: var(--text-secondary); }
 .filter-sheet :deep(input[type="checkbox"][role="switch"]) { width: var(--fs-switch-w); height: var(--fs-switch-h); }
 .filter-sheet :deep(input[type="checkbox"][role="switch"]::after) { top: var(--fs-thumb-gap); left: var(--fs-thumb-gap); width: var(--fs-thumb); height: var(--fs-thumb); background: var(--surface); }
 .filter-sheet :deep(input[type="checkbox"][role="switch"]:checked::after) { transform: translateX(calc(var(--fs-switch-w) - var(--fs-thumb) - 2 * var(--fs-thumb-gap))); }
