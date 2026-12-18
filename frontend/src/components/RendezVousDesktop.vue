@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from "vue";
+import { computed, defineAsyncComponent, nextTick, ref } from "vue";
 import { companyName } from "../lib/format/companyName";
 import { useRoute, useRouter } from "vue-router";
 import LinkedArrow from "./LinkedArrow.vue";
@@ -42,6 +42,8 @@ import LinkedDetail from "./LinkedDetail.vue";
 import MoreMenu, { type MoreMenuItem } from "./MoreMenu.vue";
 import OrpMeetingForm from "./OrpMeetingForm.vue";
 import OrpOutcomeInline from "./OrpOutcomeInline.vue";
+// La confirmation de suppression (paquet du 18.12), chargée seulement quand elle s'ouvre : poids des Rendez-vous.
+const InlineConfirm = defineAsyncComponent(() => import("./InlineConfirm.vue"));
 
 // Rendez-vous sur ordinateur, dès 1 024 px (maquette du 8 novembre, CandidaturesOrdinateurB, onglet Rendez-vous) :
 // la liste de 480 px à gauche (À venir, À noter, Passés, en cartes de 104 px), le détail de ce qui est choisi à
@@ -58,6 +60,8 @@ const props = defineProps<{
   applications: Application[];
   sheetLink: string;
   meetingItems: MoreMenuItem[];
+  // « Supprimer » de ce « ⋯ » (paquet « confirmations » du 18.12) : la confirmation en bloc sous l'en-tête.
+  meetingConfirm?: { message: string; detail: string; busy: boolean } | null;
   editing: boolean;
   // Enregistre la liste entière des questions (ajout, modification, suppression) ; vrai si le serveur l'a gardée.
   saveQuestions: (questions: Question[]) => Promise<boolean>;
@@ -77,6 +81,8 @@ const emit = defineEmits<{
   cancel: [];
   // « orp » : depuis « Prochain rendez-vous » d'une fiche ORP, le panneau s'ouvre sur l'ORP.
   add: [kind?: "orp"];
+  "remove-meeting": [];
+  "keep-meeting": [];
 }>();
 
 const route = useRoute();
@@ -515,6 +521,16 @@ const list = ref<HTMLElement | null>(null);
             test-id="rdv-more"
           />
         </div>
+        <InlineConfirm
+          v-if="meetingConfirm"
+          block
+          class="rdv-open-confirm"
+          :message="meetingConfirm.message"
+          :detail="meetingConfirm.detail"
+          :busy="meetingConfirm.busy"
+          @confirm="emit('remove-meeting')"
+          @cancel="emit('keep-meeting')"
+        />
         <section
           v-if="lines.length"
           aria-labelledby="rdv-brings"
