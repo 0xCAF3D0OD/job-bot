@@ -176,7 +176,7 @@ const holdCollectBar = (held: boolean) => collectWatcher?.holdBar(held);
 // L'état « Pas encore d'offre » (planches du 2.12) est chargé à part, seulement quand il s'affiche : il ne pèse pas
 // sur la page des offres (limite de poids, docs/decisions/2026-11-16-1518-limites-par-page.md).
 const OffersNone = defineAsyncComponent(() => import("../components/OffersNone.vue"));
-const UnreadableAlerts = defineAsyncComponent(() => import("../components/offers/UnreadableAlerts.vue"));
+const UnreadableAlerts = defineAsyncComponent(() => loadOfferHero().then((m) => m.UnreadableAlerts));
 // L'encart « alerte illisible » du téléphone (paquet listes-80 du 18.12 ; Kevin, 18.12, 22 h 31) : seul le nombre
 // d'alertes dont le dernier e-mail, de moins de 7 jours, n'a pas pu être lu. Rien si la demande échoue.
 const unreadableAlerts = ref(0);
