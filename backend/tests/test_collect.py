@@ -8,6 +8,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select, text, update
 
+from jobbot import manual_offers
 from jobbot.api.app import create_app
 from jobbot.collect import service
 from jobbot.db.models import (
@@ -605,6 +606,48 @@ async def test_reparse_corrects_offers_read_wrong(
         "Lutry",
     )
     assert await _count(collect_runtime, Offer) == 1
+
+
+async def test_reparse_never_empties_a_filled_field(
+    collect_runtime: Runtime, mailbox: FakeMailbox, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Kevin, 18.12 : une offre importée sans entreprise, complétée par `fill`, garde son
+    entreprise à la relecture ; le titre abîmé (« â€\u201c », « Â ») est réparé ; lieu, canton et
+    coordonnées ne bougent pas. Données inventées."""
+    monkeypatch.setattr(sources, "PARSERS", [LineParser(source=Source.JOBUP, domain="jobup.ch")])
+    mailbox.add(
+        make_email(
+            message_id="<abime@jobup.ch>",
+            sender="noreply@jobup.ch",
+            received_at=T0,
+            offers=[("Poste Exemple \u2013 Équipe", "", "Lutry", "https://j/9", "J9")],
+        ),
+        "<abime@jobup.ch>",
+    )
+    await service.collect(collect_runtime)
+    damaged = "Poste Exemple \u2013 Équipe".encode().decode("cp1252")
+    async with collect_runtime.sessionmaker.begin() as session:
+        offer = await session.scalar(select(Offer))
+        assert offer is not None and offer.company is None
+        offer.title = damaged
+        offer_id, canton, latitude = offer.id, offer.canton, offer.latitude
+    await manual_offers.fill(
+        collect_runtime, offer_id, manual_offers.Draft(title="Poste", company="Exemple SA")
+    )
+    relu = LineParser(source=Source.JOBUP, domain="jobup.ch", version="test-2")
+    monkeypatch.setattr(sources, "PARSERS", [relu])
+
+    applied = await service.reparse(collect_runtime)
+    assert applied.corrected == 1
+    async with collect_runtime.sessionmaker() as session:
+        offer = await session.get(Offer, offer_id)
+    assert offer is not None
+    assert (offer.title, offer.company, offer.location) == (
+        "Poste Exemple \u2013 Équipe",
+        "Exemple SA",
+        "Lutry",
+    )
+    assert (offer.canton, offer.latitude) == (canton, latitude)
 
 
 async def _failed_alert(

@@ -306,6 +306,9 @@ async def main() -> int:
             extra = [f"candidatures/offres?offre={offer}", f"candidatures/offres/{offer}/preparer"]
         for width in WIDTHS:
             page = await browser.new_page(viewport={"width": width, "height": HEIGHT}, has_touch=True, is_mobile=True)
+            # L'indice du premier passage des Offres (pile du téléphone) fait glisser la 1re feuille de 112 px pendant
+            # 2 s : l'audit mesure la page au repos, l'indice est marqué comme déjà vu.
+            await page.add_init_script("localStorage.setItem('jobbot-offres-indice', '1')")
             for path in PAGES + extra + PUBLIC:
                 for state in ("page", "cloche", "préparation"):
                     await page.goto(f"{BASE}/{path}")

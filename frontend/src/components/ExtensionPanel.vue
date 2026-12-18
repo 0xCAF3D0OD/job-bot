@@ -6,10 +6,11 @@ import { onDay } from "../lib/format/format";
 import type { components } from "../api/schema";
 import { browserName } from "../browserName";
 import AppIcon from "./AppIcon.vue";
+import AppToast from "./AppToast.vue";
+import InlineConfirm from "./InlineConfirm.vue";
 import IconButton from "./IconButton.vue";
 import MoreInfo from "./MoreInfo.vue";
 import CopyButton from "./CopyButton.vue";
-import { offerUndo } from "../composables/useUndo";
 import SettingCard from "./SettingCard.vue";
 import SettingRow from "./SettingRow.vue";
 
@@ -38,21 +39,27 @@ async function create(): Promise<void> {
   await load();
 }
 
-// Révoqué au bout de 6 s, « Annuler » d'ici là (docs/108 §1).
+// « Révoquer » demande d'abord sur place (décision du 18.12, planche ReglagesExtensionConfirmer), puis révoque tout de
+// suite, sans bandeau « Annuler » ; « Relier » reste l'équivalent permanent.
+const confirming = ref<number | null>(null);
+const revoking = ref(false);
+const revokeError = ref("");
+const toast = ref("");
 async function revoke(token: Token): Promise<void> {
-  const before = tokens.value;
-  tokens.value = before.filter((t) => t.id !== token.id);
-  await offerUndo({
-    message: `« ${token.name} » révoqué : l’extension ne remplira plus`,
-    commit: async (keepalive) => {
-      const { error } = await api.DELETE("/api/extension-tokens/{token_id}", { params: { path: { token_id: token.id } }, keepalive });
-      if (error !== undefined) return false;
-      await load();
-    },
-    restore: () => {
-      tokens.value = before;
-    },
-  });
+  revoking.value = true;
+  revokeError.value = "";
+  try {
+    const { error } = await api.DELETE("/api/extension-tokens/{token_id}", { params: { path: { token_id: token.id } } });
+    if (error !== undefined) throw new Error("refus");
+    confirming.value = null;
+    tokens.value = tokens.value.filter((t) => t.id !== token.id);
+    toast.value = `${token.name} révoqué`;
+    await load();
+  } catch {
+    revokeError.value = "Révocation impossible : réessaie dans un instant.";
+  } finally {
+    revoking.value = false;
+  }
 }
 
 // « Navigateur relié · utilisé le 15 oct. », « utilisé hier » (texte seul, sans icône).
@@ -103,20 +110,41 @@ onMounted(async () => {
         test-id="extension-origin-copy"
       />
     </SettingRow>
-    <SettingRow
+    <template
       v-for="token in tokens"
       :key="token.id"
-      :title="token.name"
-      :description="lastUsed(token)"
     >
-      <IconButton
-        icon="trash"
-        :label="`Révoquer ${token.name}`"
-        danger
-        data-test="extension-revoke"
-        @click="revoke(token)"
+      <InlineConfirm
+        v-if="confirming === token.id"
+        :message="`Révoquer ${token.name} ?`"
+        detail="L’extension de ce navigateur est déconnectée. Il faudra la relier à nouveau."
+        confirm-label="Révoquer"
+        :busy="revoking"
+        @confirm="revoke(token)"
+        @cancel="confirming = null; revokeError = ''"
       />
-    </SettingRow>
+      <SettingRow
+        v-else
+        :title="token.name"
+        :description="lastUsed(token)"
+      >
+        <IconButton
+          icon="trash"
+          :label="`Révoquer ${token.name}`"
+          danger
+          data-test="extension-revoke"
+          @click="confirming = token.id; revokeError = ''"
+        />
+      </SettingRow>
+    </template>
+    <p
+      v-if="revokeError"
+      class="field-error setting-row-message"
+      role="alert"
+      data-test="extension-revoke-error"
+    >
+      {{ revokeError }}
+    </p>
     <SettingRow
       title="Relier avec un jeton"
       description="Si « Relier » ne marche pas : crée un jeton et colle-le dans l’extension."
@@ -173,4 +201,9 @@ onMounted(async () => {
       <li>« Charger l’extension non empaquetée », puis choisis le dossier <code>extension/</code>.</li>
     </ol>
   </MoreInfo>
+  <AppToast
+    v-if="toast"
+    :message="toast"
+    @close="toast = ''"
+  />
 </template>

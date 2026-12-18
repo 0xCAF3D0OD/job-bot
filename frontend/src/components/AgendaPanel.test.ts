@@ -62,4 +62,21 @@ describe("Abonnement d’agenda (docs/40 §2)", () => {
     // Aucune description n'est un lien.
     expect(card.findAll(".setting-row-description a")).toHaveLength(0);
   });
+
+  it("« Révoquer » demande sur place, puis révoque tout de suite avec un toast, sans « Annuler » (décision du 18.12)", async () => {
+    GET.mockResolvedValueOnce({ data: [{ id: 2, name: "Agenda du 15 oct.", created_at: "2026-10-15T10:00:00Z", last_used_at: null }] });
+    GET.mockResolvedValue({ data: [] });
+    DELETE.mockResolvedValue({ error: undefined });
+    const wrapper = mount(AgendaPanel);
+    await flushPromises();
+    await wrapper.find("[data-test=agenda-revoke]").trigger("click");
+    expect(wrapper.find(".inline-confirm-question").text()).toBe("Révoquer le lien de l’agenda ?");
+    expect(wrapper.find(".inline-confirm-detail").text()).toBe("Ton agenda ne recevra plus tes rendez-vous. Il faudra créer un nouveau lien.");
+    expect(DELETE).not.toHaveBeenCalled();
+    await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
+    await flushPromises();
+    expect(DELETE).toHaveBeenCalledWith("/api/agenda/tokens/{token_id}", { params: { path: { token_id: 2 } } });
+    expect(wrapper.find("[data-test=agenda-revoke]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=toast]").text()).toContain("Lien de l’agenda révoqué");
+  });
 });

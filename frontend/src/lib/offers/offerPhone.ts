@@ -9,3 +9,4 @@ export { default as OfferHero } from "../../components/OfferHero.vue";
 export { default as OfferPileEnd } from "../../components/offers/OfferPileEnd.vue";
 export { default as OfferPileLoading } from "../../components/offers/OfferPileLoading.vue";
 export { default as PileTab } from "../../components/offers/PileTab.vue";
+export { pileSwipe, pileHint } from "./pileSwipe";
