@@ -170,6 +170,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Remise ORP en pile : « Remettre octobre », trois étapes (exporter, envoyer, confirmer la date), écran poussé sur téléphone, volet de 440 px sur ordinateur ; seule l'étape 3 enregistre (2.12).
 - Justificatifs remis : « Annuler » (10 s dans l'app, 6 s décidé le 9.12, voir a-appliquer), puis « Mois précédents » (1.12).
 - États du Bilan téléphone : BilanTropTot, BilanErreur, BilanFormationsVide ; Résultats en chargement par LoadingBlocks (16.11).
+- Accueil du Bilan, téléphone : la feuille Formations, la dernière de la pile, prend la hauteur de son contenu, 90 % de l'écran au plus, avec défilement intérieur au-delà ; elle ne remplit plus l'écran (Kevin, 17.12).
 - Formations : « Mes formations » d'abord, catalogue derrière « Voir le catalogue » ; plus de « Module terminé » ; « Noter l'avancement » sur toutes les formations en cours ; catalogue vide pour « Mon domaine » : titre « Rien dans le catalogue pour {domaine} » ; formations en soins avec diplômes acceptés et liens vérifiés (15.11, 16.11).
 - « Ton nom sur la feuille » : page à part, nom, conseiller ORP, office, enregistrés dans le compte (18.11).
 - Fiche « Pour l'ORP » : casse normale sur les deux formats, titres de section compris ; au téléphone, planche OrpFiche du 18.11 (§72) : consigne en pastille, valeurs dans une carte, boutons copier au contour bleu (9.12, 10.12).

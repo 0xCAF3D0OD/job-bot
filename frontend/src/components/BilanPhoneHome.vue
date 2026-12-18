@@ -359,13 +359,14 @@ onReturn(load);
 .bilan-sheet-results { top: calc(var(--header-h) + 64px); z-index: 2; background: var(--sheet-results); }
 /* Sans la feuille ORP, les deux autres montent d'un cran. */
 .bilan-stack-no-orp .bilan-sheet-results { top: var(--header-h); }
-/* La dernière feuille va jusqu'en bas de la page, sous la barre du bas, et remplit l'écran : les trois peuvent
-   s'empiler en haut, et rien ne les pousse au bout du défilement (la page n'a plus de marge sous les feuilles). */
+/* La dernière feuille va jusqu'en bas de la page, sous la barre du bas (la page n'a plus de marge sous les feuilles).
+   Elle prend la hauteur de son contenu, 90 % de l'écran au plus, et défile à l'intérieur au-delà (Kevin, 17.12,
+   point 4 ; audit des espacements, n° 13). */
 .bilan-sheet-trainings {
-  top: calc(var(--header-h) + 128px); z-index: 3; min-height: calc(100dvh - var(--header-h) - 128px); background: var(--sheet-trainings);
+  top: calc(var(--header-h) + 128px); z-index: 3; max-height: 90dvh; overflow-y: auto; box-sizing: border-box; background: var(--sheet-trainings);
   padding-bottom: calc(var(--tabbar-h) + var(--space-12) + env(safe-area-inset-bottom));
 }
-.bilan-stack-no-orp .bilan-sheet-trainings { top: calc(var(--header-h) + 64px); min-height: calc(100dvh - var(--header-h) - 64px); }
+.bilan-stack-no-orp .bilan-sheet-trainings { top: calc(var(--header-h) + 64px); }
 :root:has(.bilan-stack) main { padding-bottom: 0; }
 .bilan-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 0 var(--space-6) var(--space-3); }
 .bilan-sheet-orp .bilan-sheet-head { margin-bottom: var(--space-3); }
