@@ -58,8 +58,8 @@ watch(
   /* Le bouton des filtres (planche Candidatures du 18.12) : 44 px, trait --line à gauche, 6 px du bord droit. */
   .jobs-tools .filters-search-wrap:has(.search-filters) .filters-search { padding-right: calc(var(--target-min) + var(--space-2)); }
   .jobs-tools .search-filters {
-    position: absolute; top: 50%; right: calc(var(--space-1) + var(--search-2)); display: grid; place-items: center; width: var(--target-min); height: var(--target-min);
-    padding: 0; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: none; color: var(--text); transform: translateY(-50%);
+    position: absolute; top: 0; right: calc(var(--space-1) + var(--search-2)); display: grid; place-items: center; width: var(--target-min); height: 100%;
+    padding: 0; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: none; color: var(--text);
   }
   .jobs-tools .search-filters .icon { position: static; width: var(--search-22); height: var(--search-22); color: inherit; transform: none; }
   .jobs-tools .search-filters .count-badge { position: absolute; top: var(--space-1); right: 0; }

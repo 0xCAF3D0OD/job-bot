@@ -92,7 +92,12 @@ function toggle(): void {
 }
 .pile-tab-chevron.is-open { transform: rotate(180deg); transition-duration: var(--motion-open); }
 .pile-tab-action { display: flex; margin-left: auto; padding-right: var(--space-5); transition: opacity var(--t-fast) var(--ease-soft); }
-.pile-tab-action > :is(a, button) { height: var(--target-min); margin: 0; }
+.pile-tab-action > :is(a, button) { box-sizing: border-box; height: var(--tab-h); margin: 0; padding-bottom: var(--space-5); }
+/* 320 px : l'onglet et « Sélectionner » tiennent sur la largeur (écarts et marges resserrés). */
+@media (max-width: 359px) {
+  .pile-tab { gap: var(--space-1); padding-right: var(--space-3); }
+  .pile-tab-action { padding-right: var(--space-3); }
+}
 .pile-tab-action.is-hidden { opacity: 0; visibility: hidden; transition: opacity var(--t-fast) var(--ease-soft), visibility 0s var(--t-fast); }
 /* Le corps de la section : recouvre l'onglet de 20 px. Replié, il ne reste que le contour de l'intercalaire : une bande
    de 16 px sous l'onglet, trait --line en haut, coin de 16 à droite (88 px dont 72 sous l'onglet suivant ; 36 pour la
