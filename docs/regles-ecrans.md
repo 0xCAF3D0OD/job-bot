@@ -127,6 +127,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 ## 6. Candidatures › Rendez-vous et entretiens
 
 - Pas de bouton Filtres ; groupes « À venir » et « Passés » (18.11).
+- Aucun rendez-vous à venir, mais des rendez-vous passés ou à noter, ordinateur : « À venir » sans nombre et une seule ligne « Aucun rendez-vous à venir » / « jobA1 prépare ta feuille la veille. », sans bouton (« + Ajouter » est dans l'en-tête) (paquet rendez-vous du 18.12).
 - Cartes sur deux lignes au plus : titre et pastille, puis délai ; pastille de l'entretien « À préparer » (16.11).
 - « À noter » : rendez-vous ORP passés sans note et entretiens passés sans point fait ; la pastille de l'onglet compte les rendez-vous à noter, partout, rien à 0 (19.11, 8.12).
 - Carte épinglée : même icône calendrier que les cartes de la liste (15.11).
