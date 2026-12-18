@@ -840,6 +840,39 @@ onMounted(() => {
 watch(phone, (now) => {
   if (now && !pileReady.value) void loadOfferHero().then(() => (pileReady.value = true));
 });
+// Glisser pour écarter et l'indice du premier passage (planches CandidaturesGlisser et CandidaturesIndice du 18.12) :
+// branchés sur la pile « Les plus proches » une fois là ; le mode « Sélectionner » en est l'équivalent permanent.
+const swipeable = (id: number) => {
+  const offer = items.value.find((o) => o.id === id);
+  return !selection.selecting.value && !!offer && selectable(offer);
+};
+let unswipe: (() => void) | null = null;
+let swipeList: HTMLElement | null = null;
+watch(
+  () => phone.value && pileReady.value && rows.value.length > 0,
+  async () => {
+    await nextTick();
+    const list = phone.value && pileReady.value ? document.getElementById("pile-proches") : null;
+    if (list === swipeList) return;
+    unswipe?.();
+    unswipe = null;
+    swipeList = list;
+    if (!list) return;
+    const m = await loadOfferHero();
+    if (swipeList !== list) return;
+    unswipe = m.pileSwipe(list, { canSwipe: swipeable, discard: discardOne });
+    m.pileHint(list, swipeable);
+  },
+  { flush: "post" },
+);
+// Refusé (hors ligne, démo), ou gardé dans la liste (vue « Toutes ») : la feuille revient à sa place.
+async function discardOne(id: number): Promise<boolean> {
+  const offer = items.value.find((o) => o.id === id);
+  if (!offer) return true;
+  await setStatus("ignored", offer);
+  return !items.value.some((o) => o.id === id);
+}
+onUnmounted(() => unswipe?.());
 useDataChanged(() => {
   void load();
 });
