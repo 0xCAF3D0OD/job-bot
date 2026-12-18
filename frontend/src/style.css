@@ -763,7 +763,7 @@ button.small { padding: var(--space-2) var(--space-4); font-size: var(--font-sma
 .sites-card .setting-row.paused .setting-row-title,
 .gs-group-title { color: var(--muted); }
 .detail-snippet { color: var(--muted); margin: 0; line-height: var(--leading-normal); }
-.actions, .inline-confirm-actions, .inline-edit-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.actions, .inline-edit-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .actions a {
   display: inline-flex;
   align-items: center;
@@ -3052,9 +3052,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 :is(:hover, :focus-within) > .toast-bar { animation: none; }
 @keyframes toast-count { to { transform: scaleX(0); } }
 :is(.undo-toast, .snackbar) > :is(button, a).link { color: var(--snackbar-action); font-weight: var(--weight-bold); }
-/* La confirmation dans la page, à l'endroit du bouton. */
-.inline-confirm { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-5); margin: var(--space-3) 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); line-height: var(--leading-normal); }
-.inline-confirm p { margin: 0; }
 button.secondary.danger { color: var(--down-text); border-color: var(--down-text); }
 button.secondary.danger:hover:not(:disabled) { background: var(--surface); border-color: var(--down-text); color: var(--down-text); }
 

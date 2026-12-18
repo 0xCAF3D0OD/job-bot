@@ -263,6 +263,9 @@ describe("Candidatures, onglet Preuves ORP", () => {
     expect(wrapper.find("[data-test=submitted-moment]").text()).toContain("Justificatifs d’octobre remis");
     // Annuler la remise se confirme dans la page (docs/108 §1).
     await wrapper.find("[data-test=cancel-submit]").trigger("click");
+    // La confirmation est chargée à part (son style ne pèse pas sur la page Suivi).
+    await vi.dynamicImportSettled();
+    await flushPromises();
     expect(DELETE).not.toHaveBeenCalled();
     await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
     await flushPromises();
