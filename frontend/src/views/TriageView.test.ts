@@ -86,15 +86,16 @@ describe("Trier les offres, téléphone (PR 45)", () => {
     expect(region.attributes("aria-label")).toBe("Offre 1 sur 3");
     expect(wrapper.findAll("[data-test=triage-offer]")).toHaveLength(1);
     expect(wrapper.text().match(/1 sur 3/g)).toHaveLength(1);
-    // L'ordre de lecture : titre, entreprise et lieu, note, étiquettes, extrait, points.
+    // L'ordre de la carte (planche TrierOffresV3) : entreprise et lieu, note, titre, étiquettes, « Pour toi », citation.
     const text = region.text();
-    const order = ["DevOps", "Acme SA", "Très proche", "CDI", "clusters Kubernetes", "Kubernetes : 40 services"].map((t) => text.indexOf(t));
+    const order = ["Acme SA", "DevOps", "CDI", "Pour toi", "Kubernetes : 40 services", "clusters Kubernetes"].map((t) => text.indexOf(t));
     expect(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1]!))).toBe(true);
     expect(wrapper.find("[data-test=triage-tags]").text()).toContain("80–100 %");
-    // L'onglet « Offre 1 sur 3 » sur la carte, les intercalaires 2 et 3 sur la pile (planche TrierOffresV2) ; ni signet, ni
-    // points de position (Kevin 3.12) ; pas de touches dessinées sur téléphone.
-    expect(wrapper.find("[data-test=triage-position]").text()).toBe("Offre 1 sur 3");
-    expect(wrapper.findAll("[data-test=triage-tab]").map((t) => t.text())).toEqual(["2", "3"]);
+    // « 1 sur 3 » dans l'en-tête, plus d'intercalaires (Kevin 17.12) ; le mot de la note est lu avec elle ; ni signet, ni
+    // points de position ; pas de touches dessinées sur téléphone.
+    expect(wrapper.find(".tri-head [data-test=triage-position]").text()).toBe("1 sur 3");
+    expect(wrapper.find("[data-test=triage-tab]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=triage-note]").attributes("aria-label")).toBe("Note : 90 sur 100, très proche de ton profil");
     expect(wrapper.find(".signet-mark").exists()).toBe(false);
     expect(wrapper.find("[data-test=triage-counter]").exists()).toBe(false);
     expect(wrapper.find("[data-test=triage-keys]").exists()).toBe(false);
@@ -141,50 +142,100 @@ describe("Trier les offres, téléphone (PR 45)", () => {
     expect(wrapper.find("[data-test=triage-title]").text()).toBe("SRE");
   });
 
-  it("le rond glissé à droite affiche « Lâche pour garder » et garde l’offre ; lâché avant, rien ne change", async () => {
+  it("la carte glissée : la vague suit la distance ; lâchée avant le seuil elle revient, après il garde ou écarte", async () => {
     asPhone();
+    vi.stubGlobal("innerWidth", 390);
     mockApi([offer(1, "DevOps", 90), offer(2, "SRE", 80), offer(3, "Cloud", 75)]);
-    // La barre fait 342 px et le rond 52 px : la course va jusqu'à 139 px de chaque côté (6 px du bord), armée à 80 %.
-    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
-      const width = this.classList.contains("tri-knob") ? 52 : this.classList.contains("tri-slider") ? 342 : 0;
-      return { width, height: 0, top: 0, left: 0, right: width, bottom: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
-    });
     const { wrapper } = await mountTriage();
-    const knob = () => wrapper.find("[data-test=triage-knob]");
-    // jsdom n'a pas PointerEvent : un MouseEvent du même nom porte clientX.
-    const slide = async (type: string, clientX = 0) => {
-      knob().element.dispatchEvent(new MouseEvent(type, { clientX, bubbles: true }));
+    const card = () => wrapper.find("[data-test=triage-offer]");
+    const wave = (side: string) => Number(/--wave: ([\d.]+)/.exec(wrapper.find(`[data-test=triage-wave-${side}]`).attributes("style") ?? "")?.[1]);
+    // jsdom n'a pas PointerEvent : un MouseEvent du même nom porte clientX. Une pause avant le lâcher : geste lent.
+    const send = async (type: string, clientX = 0) => {
+      card().element.dispatchEvent(new MouseEvent(type, { clientX, bubbles: true }));
       await flushPromises();
     };
-    // Lâché à mi-course : retour au milieu, la même offre.
-    await slide("pointerdown", 200);
-    await slide("pointermove", 240);
-    expect(wrapper.find(".tri-fill").exists()).toBe(false);
-    await slide("pointerup");
-    await flushPromises();
+    const slow = async (from: number, to: number) => {
+      await send("pointerdown", from);
+      await send("pointermove", to);
+      await new Promise((r) => setTimeout(r, 30));
+      await send("pointermove", to);
+    };
+    // Le seuil est à 35 % de 390 px, soit 136,5 px : à 68 px, la vague est à moitié et la carte revient au lâcher.
+    await slow(200, 268);
+    expect(wave("keep")).toBeCloseTo(0.5, 1);
+    expect(wave("dismiss")).toBe(0);
+    await send("pointerup");
+    expect(wave("keep")).toBe(0);
     expect(wrapper.find("[data-test=triage-title]").text()).toBe("DevOps");
-    // Glissé au bout : « Lâche pour garder », puis l'offre suivante et « Annuler ».
-    await slide("pointerdown", 200);
-    await slide("pointermove", 320);
-    expect(wrapper.find(".tri-fill").text()).toBe("Lâche pour garder");
-    // Le rond va jusqu'au bout de la barre (Kevin 14.12), pas plus loin.
-    await slide("pointermove", 600);
-    expect(wrapper.find(".tri-slider").attributes("style")).toContain("--dx: 139px");
-    await slide("pointerup");
+    // Au-delà du seuil vers la droite : gardée, l'offre suivante et « Annuler ».
+    await slow(200, 340);
+    expect(wave("keep")).toBe(1);
+    await send("pointerup");
+    expect(wrapper.find("[data-test=triage-title]").text()).toBe("SRE");
+    expect(wrapper.find("[data-test=triage-position]").text()).toBe("2 sur 3");
+    expect(wrapper.find(".tri-deck").classes()).toContain("fly-keep");
+    // Vers la gauche : écartée, la carte sort à gauche.
+    await slow(300, 100);
+    expect(wave("dismiss")).toBe(1);
+    await send("pointerup");
+    expect(wrapper.find("[data-test=triage-title]").text()).toBe("Cloud");
+    expect(wrapper.find(".tri-deck").classes()).toContain("fly-dismiss");
+    // Les deux boutons restent dans le groupe nommé (aucun geste n'est nécessaire) ; les vagues ne sont pas lues.
+    const group = wrapper.find(".tri-actions");
+    expect([group.attributes("role"), group.attributes("aria-label")]).toEqual(["group", "Trier cette offre"]);
+    expect(group.find("[data-test=triage-dismiss]").text()).toBe("Écarter");
+    expect(group.find("[data-test=triage-keep]").text()).toBe("Garder");
+    expect(wrapper.find("[data-test=triage-wave-keep]").attributes("aria-hidden")).toBe("true");
+  });
+
+  it("un geste rapide suffit ; un appui sur « Voir l’offre complète » ne glisse pas la carte", async () => {
+    asPhone();
+    vi.stubGlobal("innerWidth", 390);
+    mockApi([offer(1, "DevOps", 90), offer(2, "SRE", 80)]);
+    const { wrapper } = await mountTriage();
+    const card = wrapper.find("[data-test=triage-offer]").element;
+    card.dispatchEvent(new MouseEvent("pointerdown", { clientX: 200, bubbles: true }));
+    await new Promise((r) => setTimeout(r, 20));
+    card.dispatchEvent(new MouseEvent("pointermove", { clientX: 170, bubbles: true }));
+    await new Promise((r) => setTimeout(r, 10));
+    card.dispatchEvent(new MouseEvent("pointermove", { clientX: 150, bubbles: true }));
+    card.dispatchEvent(new MouseEvent("pointerup", { bubbles: true }));
     await flushPromises();
     expect(wrapper.find("[data-test=triage-title]").text()).toBe("SRE");
-    expect(wrapper.find("[data-test=triage-position]").text()).toBe("Offre 2 sur 3");
-    // À gauche : « Lâche pour écarter ».
-    await slide("pointerdown", 200);
-    await slide("pointermove", 80);
-    expect(wrapper.find(".tri-fill").text()).toBe("Lâche pour écarter");
-    // Les deux boutons restent dans le groupe nommé (aucun geste n'est nécessaire).
-    const group = wrapper.find(".tri-slider");
-    expect(group.attributes("role")).toBe("group");
-    expect(group.find("[data-test=triage-dismiss]").exists()).toBe(true);
-    expect(group.find("[data-test=triage-keep]").exists()).toBe(true);
-    expect(knob().attributes("aria-hidden")).toBe("true");
-    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockRestore();
+    const link = wrapper.find("[data-test=triage-full]").element;
+    link.dispatchEvent(new MouseEvent("pointerdown", { clientX: 100, bubbles: true }));
+    link.dispatchEvent(new MouseEvent("pointermove", { clientX: 300, bubbles: true }));
+    link.dispatchEvent(new MouseEvent("pointerup", { bubbles: true }));
+    await flushPromises();
+    expect(wrapper.find("[data-test=triage-title]").text()).toBe("SRE");
+  });
+
+  it("l’invitation au geste : une fois par jour, jusqu’au premier choix", async () => {
+    asPhone();
+    mockApi([offer(1, "DevOps", 90), offer(2, "SRE", 80)]);
+    const first = (await mountTriage()).wrapper;
+    expect(first.findAll("[data-test=triage-hint]")).toHaveLength(2);
+    expect(first.find("[data-test=triage-offer]").classes()).toContain("is-nudging");
+    await first.find("[data-test=triage-dismiss]").trigger("click");
+    await flushPromises();
+    expect(first.find("[data-test=triage-hint]").exists()).toBe(false);
+    mockApi([offer(1, "DevOps", 90), offer(2, "SRE", 80)]);
+    const again = (await mountTriage()).wrapper;
+    expect(again.find("[data-test=triage-hint]").exists()).toBe(false);
+  });
+
+  it("le paquet : une carte derrière par offre encore à trier, deux au plus", async () => {
+    asPhone();
+    mockApi([offer(1, "DevOps", 90), offer(2, "SRE", 80), offer(3, "Cloud", 75)]);
+    const { wrapper } = await mountTriage();
+    const behind = () => wrapper.findAll(".tri-behind").length;
+    expect(behind()).toBe(2);
+    await wrapper.find("[data-test=triage-keep]").trigger("click");
+    await flushPromises();
+    expect(behind()).toBe(1);
+    await wrapper.find("[data-test=triage-keep]").trigger("click");
+    await flushPromises();
+    expect(behind()).toBe(0);
   });
 });
 
@@ -334,38 +385,5 @@ describe("Trier les offres : la fin (PR 45)", () => {
     const rest = (await mountTriage()).wrapper;
     expect(rest.find("[data-test=triage-empty]").exists()).toBe(false);
     expect(rest.find("[data-test=triage-count]").text()).toBe("1 offre pour toi");
-  });
-
-  describe("les intercalaires (Kevin 14.12)", () => {
-    const offers = (n: number) => Array.from({ length: n }, (_, k) => offer(k + 1, `Poste ${k + 1}`, 90 - k));
-    const tabs = (wrapper: VueWrapper) => wrapper.findAll("[data-test=triage-tab]");
-    const z = (el: { attributes: (n: string) => string | undefined }) => Number(/z-index: (\d+)/.exec(el.attributes("style") ?? "")?.[1]);
-
-    it.each([5, 3, 1])("%i offres : un intercalaire par offre, numérotés de gauche à droite, chacun derrière le précédent", async (n) => {
-      asPhone();
-      mockApi(offers(n), TODAY, n);
-      const { wrapper } = await mountTriage();
-      expect(wrapper.find("[data-test=triage-position]").text()).toBe(`Offre 1 sur ${n}`);
-      expect(tabs(wrapper).map((t) => t.text())).toEqual(Array.from({ length: n - 1 }, (_, k) => String(k + 2)));
-      // Ordre du DOM (clavier, lecteur d'écran) : 1, 2, 3… ; z-index décroissant, l'onglet de la carte devant tout.
-      const front = wrapper.find("[data-test=triage-position]");
-      const all = [front, ...tabs(wrapper)];
-      const html = wrapper.find(".tri-deck").html();
-      expect(all.map((t) => html.indexOf(t.html()))).toEqual([...all.map((t) => html.indexOf(t.html()))].sort((a, b) => a - b));
-      const order = all.map(z);
-      expect(order).toEqual([...order].sort((a, b) => b - a));
-      expect(new Set(order).size).toBe(order.length);
-    });
-
-    it("une offre triée retire son intercalaire : les suivants avancent et gardent leur numéro", async () => {
-      asPhone();
-      mockApi(offers(5), TODAY, 5);
-      const { wrapper } = await mountTriage();
-      await wrapper.find("[data-test=triage-keep]").trigger("click");
-      await flushPromises();
-      expect(wrapper.find("[data-test=triage-position]").text()).toBe("Offre 2 sur 5");
-      expect(tabs(wrapper).map((t) => t.text())).toEqual(["3", "4", "5"]);
-      expect(tabs(wrapper)[0]!.classes()).toContain("tri-tab-near");
-    });
   });
 });

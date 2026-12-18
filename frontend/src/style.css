@@ -57,6 +57,7 @@
   /* Tuile beige des initiales d'entreprise, partout (décision de Kevin du 4.12.2026 ; planche Envoyees du paquet
      score-sobre : #F1EEE7 et #3D4250, 8,7:1 ; sombre #2C2722 et #D9D2C7, 9,9:1). */
   --logo-tile-bg: #F1EEE7;
+  --trier-bg: #2445C2; --swipe-discard: #1B1F2A; --swipe-keep: #F2B98E;
   --logo-tile-fg: #3D4250;
   /* Tuile d'initiales compacte des cartes de liste fines (carte d'offre du téléphone ; Kevin, 9.12 et 10.12). */
   --logo-tile-compact: 32px;
@@ -368,6 +369,7 @@
     --tile-mid-on-sheet: #4A3628;
     --tile-high-fg-on-sheet: var(--tile-high-fg);
     --logo-tile-bg: #2C2722;
+    --trier-bg: #232B45; --swipe-discard: #171411;
     --logo-tile-fg: #D9D2C7;
     --tile-mid-fg-on-sheet: var(--tile-mid-fg);
     --tile-high-bg: #1F3A2C;
@@ -478,6 +480,7 @@
   --tile-mid-on-sheet: #4A3628;
   --tile-high-fg-on-sheet: var(--tile-high-fg);
   --logo-tile-bg: #2C2722;
+  --trier-bg: #232B45; --swipe-discard: #171411;
   --logo-tile-fg: #D9D2C7;
   --tile-mid-fg-on-sheet: var(--tile-mid-fg);
   --tile-high-bg: #1F3A2C;

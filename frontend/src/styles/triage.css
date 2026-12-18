@@ -1,26 +1,27 @@
-/* Les couleurs propres au tri (maquettes TrierOffresV2 et TrierOffresOrdinateurV2, clair et sombre) : la pile et ses
-   onglets, le bord de la carte, la barre à glisser, le surlignage (§1 du lot), les étiquettes et les pastilles des points. */
+/* Les couleurs propres au tri (maquettes TrierOffresV3 et TrierOffresOrdinateurV2, clair et sombre) : les traits, le
+   compteur et le contour d'Écarter, puis l'écran du téléphone. */
 :is(.tri, .tri-done, .tri-mini, .tri-none) {
-  --tri-edge: #CFCBC1; --tri-pile-near: #F8DCC8; --tri-pile-near-line: #EBC4AB; --tri-pile-far: #FCEDE4; --tri-pile-far-line: #F1D3C0;
-  --tri-tab-ink: #8A4A16; --tri-shadow: 0 10px 24px rgba(27, 31, 42, 0.1); --tri-hr: #ECE9E1; --tri-pt-ok: #1F7A4D; --tri-pt-ok-ink: #FFFFFF;
-  --tri-slide-off: #B5AFA3; --tri-slide-dismiss: #3D4250; --tri-slide-ink: #FFFFFF; --tri-mark: #FFE9A8; --tri-tag: #F1EEE7; --tri-tag-text: #3D4250;
-  --tri-ok: #1F7A4D; --tri-ok-ink: #FFFFFF; --tri-ask: #FBEBDD; --tri-ask-ink: #8A4A12;
   --tri-rule: #ECE9E1; --tri-dot: #DAD6CC; --tri-outline: #C9C5BA;
+  /* Téléphone (planches TrierOffresV3 du 17.12) : le paquet (le fond et les vagues : jetons de tokens.css), la carte, les vagues et les boutons. */
+  --tri-on-bg: #FFFFFF; --tri-card: #FFFFFF; --tri-card-text: #1B1F2A; --tri-behind-near: #DCE3F7; --tri-behind-far: #B9C6EF;
+  --tri-tile: #F1EEE7; --tri-tile-text: #3D4250; --tri-muted: #596070; --tri-chip: #F1EFE9; --tri-chip-text: #3D4250; --tri-yes: #17734A;
+  --tri-maybe: #A8540E; --tri-quote-line: #D5D1C7; --tri-highlight: #FFE9A8; --tri-link: #1A3496; --tri-keep-bg: #FFFFFF; --tri-keep-text: #1A3496;
+  --swipe-discard-text: #FFFFFF; --swipe-keep-text: #171411;
 }
 :root[data-theme="dark"] :is(.tri, .tri-done, .tri-mini, .tri-none) {
-  --tri-edge: #4E473E; --tri-pile-near: #3A2A1F; --tri-pile-near-line: #56402F; --tri-pile-far: #2E231B; --tri-pile-far-line: #4A3628;
-  --tri-tab-ink: #F2B98E; --tri-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); --tri-hr: #38322B; --tri-pt-ok: #2E8B5C; --tri-pt-ok-ink: #FFFFFF;
-  --tri-slide-off: #6E665C; --tri-slide-dismiss: #D9D2C7; --tri-slide-ink: #221E1A; --tri-mark: #5C4A14; --tri-tag: #2C2722; --tri-tag-text: #D9D2C7;
-  --tri-ok: #7FD3A6; --tri-ok-ink: #171411; --tri-ask: #3A2A1C; --tri-ask-ink: #F2B98E;
   --tri-rule: #2C2722; --tri-dot: #4E473E; --tri-outline: #4E473E;
+  --tri-on-bg: #F3EEE6; --tri-card: #221E1A; --tri-card-text: #F3EEE6; --tri-behind-near: #38322B; --tri-behind-far: #2C2722;
+  --tri-tile: #2C2722; --tri-tile-text: #D9D2C7; --tri-muted: #ABA398; --tri-chip: #2C2722; --tri-chip-text: #D9D2C7; --tri-yes: #62D497;
+  --tri-maybe: #F2A766; --tri-quote-line: #4E473E; --tri-highlight: #5C4A1E; --tri-link: #AEBDFF; --tri-keep-bg: #F3EEE6; --tri-keep-text: #171411;
+  --swipe-discard-text: #F3EEE6;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) :is(.tri, .tri-done, .tri-mini, .tri-none) {
-    --tri-edge: #4E473E; --tri-pile-near: #3A2A1F; --tri-pile-near-line: #56402F; --tri-pile-far: #2E231B; --tri-pile-far-line: #4A3628;
-    --tri-tab-ink: #F2B98E; --tri-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); --tri-hr: #38322B; --tri-pt-ok: #2E8B5C; --tri-pt-ok-ink: #FFFFFF;
-    --tri-slide-off: #6E665C; --tri-slide-dismiss: #D9D2C7; --tri-slide-ink: #221E1A; --tri-mark: #5C4A14; --tri-tag: #2C2722; --tri-tag-text: #D9D2C7;
-    --tri-ok: #7FD3A6; --tri-ok-ink: #171411; --tri-ask: #3A2A1C; --tri-ask-ink: #F2B98E;
     --tri-rule: #2C2722; --tri-dot: #4E473E; --tri-outline: #4E473E;
+    --tri-on-bg: #F3EEE6; --tri-card: #221E1A; --tri-card-text: #F3EEE6; --tri-behind-near: #38322B; --tri-behind-far: #2C2722;
+    --tri-tile: #2C2722; --tri-tile-text: #D9D2C7; --tri-muted: #ABA398; --tri-chip: #2C2722; --tri-chip-text: #D9D2C7; --tri-yes: #62D497;
+    --tri-maybe: #F2A766; --tri-quote-line: #4E473E; --tri-highlight: #5C4A1E; --tri-link: #AEBDFF; --tri-keep-bg: #F3EEE6; --tri-keep-text: #171411;
+    --swipe-discard-text: #F3EEE6;
   }
   /* En sombre, l'illustration de « Fin du tri » a un contour clair (lot). */
   :root:not([data-theme="light"]) .tri-done .sent-screen-image { filter: drop-shadow(0 0 1px #F3EEE6) drop-shadow(0 0 1px #F3EEE6); }
