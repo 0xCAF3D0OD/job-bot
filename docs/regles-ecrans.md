@@ -201,6 +201,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Remplacer ton CV : feuille (téléphone) ou fenêtre de 480 px (ordinateur), sans croix ; l'ancien document n'est effacé qu'après la lecture réussie du nouveau ; les ajouts manuels restent (2.12).
 - Ligne « Suivi ORP » du profil : « Inscrit · objectif » ou « Pas inscrit » (2.12).
 - « Ce que je cherche » commence par « Postes » : les postes des premiers pas (trois au plus), modifiables ici, alors marqués choisis par la personne (14.12). Liens de « Mon parcours » : zone de clic de 24 px au moins sur ordinateur (14.12).
+- Mon profil › Parcours : « Supprimer ce document » (⋯ du document) ferme le panneau et ouvre la confirmation sur place à la place de la ligne du document, « Supprimer « <fichier> » ? » et « jobA1 ne s'en servira plus pour tes lettres. » ; la corbeille d'un élément ouvre la même confirmation à sa place dans le formulaire ; puis un toast « « <nom> » supprimé », sans « Annuler » (planches ParcoursConfirmer, 18.12).
 
 ## 11. Alertes et extension
 

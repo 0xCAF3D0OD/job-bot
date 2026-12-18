@@ -210,6 +210,35 @@ describe("Mon parcours, panneaux (docs/49)", () => {
     expect(PUT).toHaveBeenCalledWith("/api/profile-chunks/{chunk_id}", expect.objectContaining({ params: { path: { chunk_id: 9 } } }));
   });
 
+  it("supprimer un document ou un élément demande sur place, puis un toast (paquet du 18.12)", async () => {
+    mockApi();
+    DELETE.mockResolvedValue({ data: null });
+    const wrapper = mount(ProfileView, { global: { stubs: { teleport: true } } });
+    await flushPromises();
+    await wrapper.find("[data-test=open-document-4]").trigger("click");
+    await flushPromises();
+    await wrapper.find("[data-test=document-more]").trigger("click");
+    await wrapper.find("[data-test=remove-document]").trigger("click");
+    await flushPromises();
+    expect(wrapper.find("[data-test=document-text]").exists()).toBe(false);
+    const confirm = wrapper.find("[data-test=document] [data-test=inline-confirm]");
+    expect(confirm.find(".inline-confirm-question").text()).toBe("Supprimer « CV.pdf » ?");
+    expect(confirm.find(".inline-confirm-detail").text()).toBe("jobA1 ne s’en servira plus pour tes lettres.");
+    await confirm.find("[data-test=inline-confirm-no]").trigger("click");
+    expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=document]").text()).toContain("CV.pdf");
+    expect(DELETE).not.toHaveBeenCalled();
+
+    await wrapper.find("[data-test=open-chunk-9]").trigger("click");
+    await wrapper.find("[data-test=remove-chunk]").trigger("click");
+    expect(wrapper.find("[data-test=inline-confirm] .inline-confirm-question").text()).toBe("Supprimer « Kubernetes » ?");
+    await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
+    await flushPromises();
+    expect(DELETE).toHaveBeenCalledWith("/api/profile-chunks/{chunk_id}", { params: { path: { chunk_id: 9 } } });
+    expect(wrapper.find("[data-test=toast]").text()).toContain("« Kubernetes » supprimé");
+    expect(wrapper.find("[data-test=chunk-form]").exists()).toBe(false);
+  });
+
   it("ouvert depuis le Profil, Échap ferme le bloc et rend le focus à sa carte (audit du 17.11, N26)", async () => {
     GET.mockImplementation((path: string) =>
       Promise.resolve({ data: path === "/api/documents" ? [] : path === "/api/profile-chunks" ? [chunk] : null }),
