@@ -28,6 +28,8 @@ Fini le 17.12 : « Ranger a-appliquer puis cartes fines et feuilles du bas ». L
 
 Prêt le 18.12 : « Refaire la page Compte au téléphone » (paquet [maquette/2026-12-18/compte](maquette/2026-12-18/compte)), zone sombre et feuille, style seul, ordinateur inchangé, #1259 ; captures dans [captures/compte-telephone-1812](captures/compte-telephone-1812). Le doublon « IA » / « L’IA et tes données » attend la décision de Kevin.
 
+Fini le 18.12 : « Corriger l'encodage des titres à l'import » (T6 du contrôle des animations) : un titre UTF-8 relu en Windows-1252 (« â€“ », « Â ») est réparé à l'import, dans l'e-mail d'alerte comme sur la page de l'offre (backend/src/jobbot/core/encoding.py, règle dans [regles-ecrans.md](regles-ecrans.md) §3), #1271. Les offres déjà en base ne sont pas réparées : `jobbot reparse --appliquer` le ferait pour celles venues d'une alerte, il attend l'accord de Kevin.
+
 Fils en attente d'une réponse de Kevin :
 - « Rendre la fiche offre Indeed conforme » : correction prête sur sa branche (ligne dans a-appliquer.md).
 - « Finir l'alerte en pile de l'onboarding » et « Recevoir les codes d'inscription d'Indeed et LinkedIn » : bloqués depuis le 2.12.
