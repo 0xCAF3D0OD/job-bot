@@ -6,7 +6,8 @@ import { api, type AlertSearch, type AlertsPage } from "../api/client";
 import AppIcon from "./AppIcon.vue";
 import DisclosureRow from "./DisclosureRow.vue";
 import MoreMenu, { type MoreMenuItem } from "./MoreMenu.vue";
-import { offerUndo } from "../composables/useUndo";
+import AppToast from "./AppToast.vue";
+import InlineConfirm from "./InlineConfirm.vue";
 import MailboxAddress from "./MailboxAddress.vue";
 import { onDay } from "../lib/format/format";
 import SavedStatus from "../components/SavedStatus.vue";
@@ -49,7 +50,7 @@ function searchItems(search: AlertSearch): MoreMenuItem[] {
   return [
     { label: "Modifier", test: "edit-alert", icon: "pencil", run: () => void edit(search) },
     { label: "Mettre de côté", test: "pause", icon: "clock", run: () => void setActive(search, false) },
-    { label: "Supprimer", test: "remove-alert", icon: "trash", danger: true, run: () => void remove(search) },
+    { label: "Supprimer", test: "remove-alert", icon: "trash", danger: true, run: () => (confirming.value = search.id) },
   ];
 }
 
@@ -86,21 +87,30 @@ async function setActive(search: AlertSearch, value: boolean): Promise<void> {
   );
 }
 
-// Retirée tout de suite, « Annuler » pendant 6 s (docs/108 §1).
+// Suppression d'une alerte (paquet « confirmations » du 18.12, planches AlertesConfirmer) : une confirmation à la
+// place de la ligne, puis un toast de 5 s au passé, sans « Annuler ».
+const confirming = ref<number | null>(null);
+const removing = ref(false);
+const removeError = ref("");
+const toast = ref("");
 async function remove(search: AlertSearch): Promise<void> {
-  const before = page.value;
-  if (before) page.value = { ...before, searches: before.searches.filter((s) => s.id !== search.id) };
-  await offerUndo({
-    message: `Recherche « ${search.terms} » supprimée`,
-    commit: async (keepalive) => {
-      const { data } = await api.DELETE("/api/alert-searches/{search_id}", { params: { path: { search_id: search.id } }, keepalive });
-      if (!data) return false;
-      apply(data);
-    },
-    restore: () => {
-      page.value = before;
-    },
-  });
+  if (removing.value) return;
+  removing.value = true;
+  removeError.value = "";
+  try {
+    const { data } = await api.DELETE("/api/alert-searches/{search_id}", { params: { path: { search_id: search.id } } });
+    if (!data) {
+      removeError.value = "Suppression impossible : réessaie dans un instant.";
+      return;
+    }
+    confirming.value = null;
+    apply(data);
+    toast.value = `Alerte « ${search.terms} » supprimée`;
+  } catch {
+    removeError.value = "Suppression impossible : réessaie dans un instant.";
+  } finally {
+    removing.value = false;
+  }
 }
 
 async function toggleCreated(search: AlertSearch, cell: Cell): Promise<void> {
@@ -196,95 +206,118 @@ onMounted(() => void load());
             :key="search.id"
             data-test="alert-search"
           >
-            <td>
-              <form
-                v-if="editing?.id === search.id"
-                class="inline-edit stacked"
-                data-test="alert-edit-form"
-                @submit.prevent="saveEdit(search)"
-                @keydown.esc="editing = null"
-              >
-                <input
-                  v-model="editing.terms"
-                  type="text"
-                  maxlength="120"
-                  required
-                  aria-label="Mots de la recherche"
-                  data-test="alert-edit-terms"
-                >
-                <input
-                  v-model="editing.location"
-                  type="text"
-                  maxlength="80"
-                  aria-label="Lieu"
-                  placeholder="Toute la Suisse"
-                  data-test="alert-edit-location"
-                >
-                <span class="inline-edit-actions">
-                  <button
-                    type="submit"
-                    class="primary small"
-                    data-test="alert-edit-save"
-                  >
-                    Enregistrer
-                  </button>
-                  <button
-                    type="button"
-                    class="secondary small"
-                    @click="editing = null"
-                  >
-                    Annuler
-                  </button>
-                </span>
-              </form>
-              <template v-else>
-                <strong>{{ search.terms }}</strong><br>
-                <span class="muted">{{ search.location || "Toute la Suisse" }}</span>
-              </template>
-            </td>
             <td
-              v-for="cell in search.cells"
-              :key="cell.site"
-              :class="['alert-cell', cell.status]"
-              :data-test="`cell-${cell.site}`"
+              v-if="confirming === search.id"
+              :colspan="page.sites.length + 2"
             >
-              <a
-                v-if="cell.url && cell.status !== 'received'"
-                :href="cell.url"
-                :aria-label="`Ouvrir la recherche sur ${siteName(cell.site)} (nouvel onglet)`"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="link"
-              ><span class="with-icon">Ouvrir<AppIcon name="external" /></span></a>
-              <a
-                v-if="cell.remote_url && cell.status !== 'received'"
-                :href="cell.remote_url"
-                :aria-label="`La même recherche en télétravail sur ${siteName(cell.site)} (nouvel onglet)`"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="link"
-                data-test="cell-remote"
-              ><span class="with-icon">en télétravail<AppIcon name="external" /></span></a>
-              <span class="alert-status">{{ statusText(cell) }}</span>
-              <label
-                v-if="cell.status !== 'received'"
-                class="check"
-              >
-                <input
-                  type="checkbox"
-                  :checked="Boolean(cell.created_at)"
-                  :data-test="`created-${cell.site}`"
-                  @change="toggleCreated(search, cell)"
-                > J’ai créé l’alerte
-              </label>
-            </td>
-            <td class="row-more">
-              <MoreMenu
-                :items="searchItems(search)"
-                :label="`Plus d’actions sur la recherche ${search.terms}`"
-                test-id="alert-more"
+              <InlineConfirm
+                class="alert-confirm"
+                :message="`Supprimer l’alerte « ${search.terms} » ?`"
+                detail="Tu ne recevras plus ses offres. Celles déjà reçues restent."
+                :busy="removing"
+                @confirm="remove(search)"
+                @cancel="confirming = null"
               />
+              <p
+                v-if="removeError"
+                class="notice error"
+                role="alert"
+                data-test="alert-remove-error"
+              >
+                {{ removeError }}
+              </p>
             </td>
+            <template v-else>
+              <td>
+                <form
+                  v-if="editing?.id === search.id"
+                  class="inline-edit stacked"
+                  data-test="alert-edit-form"
+                  @submit.prevent="saveEdit(search)"
+                  @keydown.esc="editing = null"
+                >
+                  <input
+                    v-model="editing.terms"
+                    type="text"
+                    maxlength="120"
+                    required
+                    aria-label="Mots de la recherche"
+                    data-test="alert-edit-terms"
+                  >
+                  <input
+                    v-model="editing.location"
+                    type="text"
+                    maxlength="80"
+                    aria-label="Lieu"
+                    placeholder="Toute la Suisse"
+                    data-test="alert-edit-location"
+                  >
+                  <span class="inline-edit-actions">
+                    <button
+                      type="submit"
+                      class="primary small"
+                      data-test="alert-edit-save"
+                    >
+                      Enregistrer
+                    </button>
+                    <button
+                      type="button"
+                      class="secondary small"
+                      @click="editing = null"
+                    >
+                      Annuler
+                    </button>
+                  </span>
+                </form>
+                <template v-else>
+                  <strong>{{ search.terms }}</strong><br>
+                  <span class="muted">{{ search.location || "Toute la Suisse" }}</span>
+                </template>
+              </td>
+              <td
+                v-for="cell in search.cells"
+                :key="cell.site"
+                :class="['alert-cell', cell.status]"
+                :data-test="`cell-${cell.site}`"
+              >
+                <a
+                  v-if="cell.url && cell.status !== 'received'"
+                  :href="cell.url"
+                  :aria-label="`Ouvrir la recherche sur ${siteName(cell.site)} (nouvel onglet)`"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link"
+                ><span class="with-icon">Ouvrir<AppIcon name="external" /></span></a>
+                <a
+                  v-if="cell.remote_url && cell.status !== 'received'"
+                  :href="cell.remote_url"
+                  :aria-label="`La même recherche en télétravail sur ${siteName(cell.site)} (nouvel onglet)`"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link"
+                  data-test="cell-remote"
+                ><span class="with-icon">en télétravail<AppIcon name="external" /></span></a>
+                <span class="alert-status">{{ statusText(cell) }}</span>
+                <label
+                  v-if="cell.status !== 'received'"
+                  class="check"
+                >
+                  <input
+                    type="checkbox"
+                    :checked="Boolean(cell.created_at)"
+                    :data-test="`created-${cell.site}`"
+                    @change="toggleCreated(search, cell)"
+                  > J’ai créé l’alerte
+                </label>
+              </td>
+              <td class="row-more">
+                <MoreMenu
+                  :items="searchItems(search)"
+                  :label="`Plus d’actions sur la recherche ${search.terms}`"
+                  test-id="alert-more"
+                />
+              </td>
+            </template>
           </tr>
         </tbody>
       </table>
@@ -379,12 +412,19 @@ onMounted(() => void load());
         </li>
       </ul>
     </DisclosureRow>
+    <AppToast
+      v-if="toast"
+      :message="toast"
+      @close="toast = ''"
+    />
   </div>
 </template>
 
 <style>
 /* Sorti de style.css (allègement du 16.11, issue #797) : ces règles ne servent qu'ici, chargées avec ce composant. */
 .alerts-table td { vertical-align: top; }
+/* La confirmation de suppression (paquet du 18.12) reste à l'écran quand le tableau défile de côté (téléphone). */
+.alerts-table .alert-confirm { position: sticky; left: var(--space-4); box-sizing: border-box; width: min(100%, calc(100vw - 2 * var(--space-5) - 2 * var(--space-4))); padding-inline: 0; }
 @media (max-width: 720px) {
 .alert-form { grid-template-columns: 1fr; }
 }

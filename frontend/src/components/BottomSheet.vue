@@ -159,12 +159,43 @@ function stopsIn(el: HTMLElement): HTMLElement[] {
   );
 }
 
+// La sortie (consignes-maquette §2, Kevin 18.12) : 200 ms, la feuille descend de 24 px et s'efface, le voile s'efface en
+// 200 ms. La <dialog> ne se ferme qu'à la fin : avant, la page est encore inerte et le focus ne peut pas y revenir.
+// Sans animation (ordinateur, panneau à droite), elle se ferme tout de suite.
+const leaving = ref(false);
+let finishLeave: (() => void) | null = null;
+function leave(el: HTMLDialogElement, done: () => void): void {
+  let timer = 0;
+  const finish = (): void => {
+    if (finishLeave !== finish) return;
+    finishLeave = null;
+    window.clearTimeout(timer);
+    el.removeEventListener("animationend", onEnd);
+    leaving.value = false;
+    done();
+  };
+  const onEnd = (event: AnimationEvent): void => {
+    if (event.target === el) finish();
+  };
+  finishLeave = finish;
+  leaving.value = true;
+  void nextTick(() => {
+    const style = getComputedStyle(el);
+    const ms = Math.max(...style.animationDuration.split(",").map((d) => parseFloat(d) * (d.trim().endsWith("ms") ? 1 : 1000)));
+    if (style.animationName === "none" || !(ms > 0)) return finish();
+    el.addEventListener("animationend", onEnd);
+    timer = window.setTimeout(finish, ms + 100);
+  });
+}
+
 watch(
   () => props.open,
   async (open) => {
     await nextTick();
     const el = dialog.value;
     if (!el) return;
+    // Rouverte pendant sa sortie : la sortie se termine d'abord.
+    if (open) finishLeave?.();
     if (open && !el.open) {
       returnTo = document.activeElement as HTMLElement | null;
       handedOver = false;
@@ -182,18 +213,22 @@ watch(
       } else if (typeof el.showModal === "function") el.showModal();
       else el.setAttribute("open", "");
       pushEntry(Boolean(previous && previous.id !== key));
-    } else if (!open && el.open) {
-      if (typeof el.close === "function") el.close();
-      else el.removeAttribute("open");
+    } else if (!open && el.open && !finishLeave) {
       release();
       dropEntry();
-      if (!handedOver) returnTo?.focus?.();
+      const back = handedOver ? null : returnTo;
+      leave(el, () => {
+        if (typeof el.close === "function") el.close();
+        else el.removeAttribute("open");
+        back?.focus?.();
+      });
     }
   },
   { immediate: true },
 );
 // Retirée encore ouverte (v-if) : la fermer d'abord, sinon la page reste inerte et le focus ne revient pas.
 onBeforeUnmount(() => {
+  finishLeave?.();
   const el = dialog.value;
   const wasOpen = Boolean(el?.open);
   if (el?.open && typeof el.close === "function") el.close();
@@ -234,7 +269,7 @@ function onClick(event: MouseEvent): void {
 <template>
   <dialog
     ref="dialog"
-    :class="['sheet', `sheet-${size}`, handle ? `sheet-h-${height}` : '', { 'sheet-full': full, 'sheet-panel': icon, 'sheet-modeless': modeless }]"
+    :class="['sheet', `sheet-${size}`, handle ? `sheet-h-${height}` : '', { 'sheet-full': full, 'sheet-panel': icon, 'sheet-modeless': modeless, 'is-leaving': leaving }]"
     :aria-labelledby="labelledBy || titleId"
     :aria-modal="modeless ? 'false' : 'true'"
     :style="{ ...(dragY ? { transform: `translateY(${dragY}px)` } : {}), ...(icon ? { '--sheet-top': `${top}px` } : {}) }"

@@ -691,27 +691,35 @@ async def _correct_offers(
                 OfferSighting.is_first.is_(True),
             )
         )
-        title = raw.title.strip()
-        if offer is None or (offer.title, offer.company, offer.location) == (
-            title,
-            raw.company,
-            raw.location,
-        ):
+        if offer is None:
+            continue
+        # Jamais une valeur remplie remplacée par du vide : `fill` complète après l'import
+        # ce que l'alerte n'avait pas (Kevin, 18.12).
+        title = raw.title.strip() or offer.title
+        company = raw.company or offer.company
+        location = raw.location or offer.location
+        if (offer.title, offer.company, offer.location) == (title, company, location):
             continue
         corrected += 1
         if not write:
             continue
-        norm = normalize_offer(title, raw.company, raw.location)
-        taken = await session.scalar(
-            select(Offer.id).where(Offer.fingerprint == norm.fingerprint, Offer.id != offer.id)
-        )
-        if taken is None:
-            offer.fingerprint = norm.fingerprint
-        offer.title, offer.company, offer.location = title, raw.company, raw.location
-        offer.rate_min, offer.rate_max = norm.rate_min, norm.rate_max
-        offer.canton = canton_of(raw.location)
-        point = _point(raw.location)
-        offer.latitude, offer.longitude = point["latitude"], point["longitude"]
+        before = normalize_offer(offer.title, offer.company, offer.location)
+        norm = normalize_offer(title, company, location)
+        # L'empreinte seulement si cette relecture change sa clé (titre, entreprise, lieu).
+        if norm.fingerprint != before.fingerprint:
+            taken = await session.scalar(
+                select(Offer.id).where(Offer.fingerprint == norm.fingerprint, Offer.id != offer.id)
+            )
+            if taken is None:
+                offer.fingerprint = norm.fingerprint
+        if title != offer.title and norm.rate_min is not None:
+            offer.rate_min, offer.rate_max = norm.rate_min, norm.rate_max
+        # Canton et coordonnées seulement si le lieu change vraiment.
+        if before.location_key != norm.location_key:
+            offer.canton = canton_of(location)
+            point = _point(location)
+            offer.latitude, offer.longitude = point["latitude"], point["longitude"]
+        offer.title, offer.company, offer.location = title, company, location
     return corrected
 
 

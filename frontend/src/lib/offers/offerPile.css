@@ -31,9 +31,41 @@
   .offer-pile .list-card-offer .list-card-text { align-self: start; padding-top: var(--pile-2); }
   .offer-pile .list-card-offer .list-card-end:has(.score-tile) { align-self: start; }
 }
+/* Sélection (planche CandidaturesSelection du 18.12) : la feuille cochée prend --linked-selected-bg et un trait
+   --action de 1,5 px en haut, sans contour autour. */
+@media (max-width: 820px) {
+  .offer-pile { --pile-check-line: 1.5px; --pile-swipe-gap: 8px; --pile-swipe-pad: 28px; --pile-swipe-text: #FFFFFF; --pile-swipe-ms: 150ms; }
+  .offer-pile .list-card.list-card-offer.list-card-check[aria-checked="true"] {
+    outline: 0; border-top: var(--pile-check-line) solid var(--action); background: var(--linked-selected-bg);
+  }
+  /* Glisser pour écarter (planche CandidaturesGlisser du 18.12) : la feuille suit le doigt ; dessous, toute la feuille en
+     --swipe-discard, « ✕ Écarter » à droite, 16 px 700 ; au seuil, le libellé passe à 108 %. */
+  .offer-pile .list-card.list-card-offer { touch-action: pan-y; }
+  .offer-pile > li.is-swiping .list-card.list-card-offer { position: relative; z-index: 1; }
+  .offer-pile > li.is-swiping .list-card.list-card-offer:active { transform: none; }
+  .pile-swipe-under {
+    position: absolute; top: 0; left: 0; right: 0; height: var(--pile-h); display: flex; justify-content: flex-end;
+    padding: 0 var(--pile-swipe-pad); border-radius: var(--pile-r) var(--pile-r) 0 0; background: var(--swipe-discard);
+    color: var(--pile-swipe-text); pointer-events: none;
+  }
+  .pile-swipe-label {
+    display: flex; align-items: center; gap: var(--pile-swipe-gap); height: calc(var(--pile-h) - var(--pile-over));
+    font-size: var(--font-body); font-weight: var(--weight-bold); opacity: 0;
+    transition: transform var(--pile-swipe-ms) var(--ease-soft);
+  }
+  .offer-pile > li.is-armed .pile-swipe-label { transform: scale(1.08); }
+  /* Indice (planche CandidaturesIndice) : doigt fantôme de 44 px, réduit à 85 %, posé à 112 px du bord droit. */
+  .pile-swipe-finger {
+    --finger: 44px; --finger-x: 112px; --finger-line: 2px;
+    position: absolute; z-index: 2; top: calc((var(--pile-h) - var(--pile-over) - var(--finger)) / 2); left: calc(100% - var(--finger-x));
+    width: var(--finger); height: var(--finger); box-sizing: border-box; border: var(--finger-line) solid rgba(255, 255, 255, .9);
+    border-radius: var(--radius-pill); background: rgba(27, 31, 42, .28); box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+    opacity: 0; transform: scale(.85); pointer-events: none;
+  }
+}
 @media (max-width: 820px) and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .offer-pile { --pile-shadow: 0 -6px 16px rgba(0, 0, 0, .35); }
+  :root:not([data-theme="light"]) .offer-pile { --pile-shadow: 0 -6px 16px rgba(0, 0, 0, .35); --pile-swipe-text: #F3EEE6; }
 }
 @media (max-width: 820px) {
-  :root[data-theme="dark"] .offer-pile { --pile-shadow: 0 -6px 16px rgba(0, 0, 0, .35); }
+  :root[data-theme="dark"] .offer-pile { --pile-shadow: 0 -6px 16px rgba(0, 0, 0, .35); --pile-swipe-text: #F3EEE6; }
 }
