@@ -245,7 +245,7 @@ Décisions du 8 décembre :
 - Préparer : étapes en onglets en dossier, langue de la lettre en contrôle segmenté FR / DE / EN, titres de Postuler en minuscules.
 - Barre ORP : « 10 candidatures d'ici le 5 … » à 0, « Encore N d'ici … » ensuite, état « Objectif atteint » quand il ne reste rien.
 - Relance sur ordinateur : la carte « Relance conseillée » dans le détail, pas de panneau à droite.
-- Trier sur téléphone : intercalaires et curseur central Écarter <> Garder, sans « 1 sur 3 » au-dessus.
+- Trier sur téléphone : une carte à glisser sur fond --trier-bg ; vague Écarter (--swipe-discard) à gauche, Garder (--swipe-keep) à droite ; seuil 35 % ; boutons Écarter et Garder en bas comme équivalent du geste. Plus d'intercalaires ni de curseur central (17.12).
 
 Décisions du 9 décembre :
 
@@ -254,8 +254,6 @@ Décisions du 9 décembre :
 
 Décisions du 14 décembre (Trier sur téléphone) :
 
-- Intercalaires : un par offre à trier, numérotés 1 → N de gauche à droite, chacun derrière le précédent ; le premier environ 150 px, les autres environ 56 px qui se chevauchent ; une offre triée retire le sien.
-- Rond à glisser : il va jusqu'au bout de la barre ; « Lâche pour garder » à 80 % de la course.
 - Carte : titre sur 2 lignes au plus, lieu sans canton (« Genève »), jamais « il y a » ; pastilles contrat · taux · télétravail, seulement si la donnée existe (pas de pastille de trajet) ; citation = la phrase de l'annonce qui contient le plus de compétences du profil, 200 caractères au plus, ces mots surlignés, sinon aucune ; raisons sur une ligne, 32 caractères au plus ; signet de « Garder » plein.
 - Réglages : une seule page ; Connexions = Get'emAll seulement ; la section « Extension du navigateur » reste.
 
