@@ -18955,6 +18955,25 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "HeroTintOut": {
+        "properties": {
+          "light": {
+            "type": "string",
+            "title": "Light"
+          },
+          "dark": {
+            "type": "string",
+            "title": "Dark"
+          }
+        },
+        "type": "object",
+        "required": [
+          "light",
+          "dark"
+        ],
+        "title": "HeroTintOut",
+        "description": "Fond teinté de la zone du haut de la fiche (« #RRGGBB »), calculé par le serveur."
+      },
       "HighlightOut": {
         "properties": {
           "word": {
@@ -23510,6 +23529,16 @@
             "title": "Has Logo",
             "default": false
           },
+          "hero_tint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeroTintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "filter_reasons": {
             "items": {
               "type": "string"
@@ -26644,6 +26673,16 @@
             "type": "boolean",
             "title": "Has Logo",
             "default": false
+          },
+          "hero_tint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeroTintOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "filter_reasons": {
             "items": {

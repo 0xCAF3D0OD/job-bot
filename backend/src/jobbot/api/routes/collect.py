@@ -42,6 +42,7 @@ from jobbot.api.routes.collect_schemas import (
     CollectResponse,
     DoubtOut,
     Facet,
+    HeroTintOut,
     NearFacets,
     OfferCounts,
     OfferFacets,
@@ -77,6 +78,7 @@ from jobbot.filtering.duplicates import applied_before, sent_on
 from jobbot.filtering.service import load_criteria
 from jobbot.llm.scoring import PART_MAX, profile_hash
 from jobbot.log import get_logger
+from jobbot.logos.color import tint
 from jobbot.registry.service import name_key
 from jobbot.runtime import Runtime
 from jobbot.scoring.service import active_profile
@@ -833,18 +835,29 @@ def _with_languages(out: OfferOut, offer: Offer, criteria: Criteria) -> OfferOut
     return out
 
 
-async def _logo_keys(runtime: Runtime) -> set[str]:
+async def _logo_keys(runtime: Runtime) -> dict[str, str]:
+    """Entreprises qui ont un logo, et sa couleur (« » sans couleur vive ou pas calculée)."""
     async with runtime.sessionmaker() as session:
-        return set(
-            await session.scalars(
-                select(CompanyLogo.name_key).where(CompanyLogo.storage_key.is_not(None))
-            )
-        )
+        return {
+            key: color or ""
+            for key, color in (
+                await session.execute(
+                    select(CompanyLogo.name_key, CompanyLogo.color).where(
+                        CompanyLogo.storage_key.is_not(None)
+                    )
+                )
+            ).all()
+        }
 
 
-def _with_logo(out: OfferOut, logos: set[str]) -> OfferOut:
-    if out.company and name_key(out.company) in logos:
+def _with_logo(out: OfferOut, logos: dict[str, str]) -> OfferOut:
+    if out.company and (key := name_key(out.company)) in logos:
         out.has_logo = True
+        # Teinte du haut de la fiche, calculée ici une fois pour toutes (logos/color.py) : le
+        # navigateur n'a qu'à la poser (décision de Kevin du 18.12).
+        light, dark = tint(logos[key], "light"), tint(logos[key], "dark")
+        if light and dark:
+            out.hero_tint = HeroTintOut(light=light, dark=dark)
     return out
 
 

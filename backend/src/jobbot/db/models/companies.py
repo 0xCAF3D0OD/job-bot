@@ -99,3 +99,6 @@ class CompanyLogo(Base):
     # est retiré : la même image chez deux autres entreprises est celle de la source (docs/14
     # §4). Niveau : publique.
     sha256: Mapped[str | None] = mapped_column(Text, index=True)
+    # Couleur vive la plus présente du logo (« #RRGGBB »), « » s'il n'en a pas, None tant qu'elle
+    # n'est pas calculée ; teinte le haut de la fiche (logos/color.py, 18.12). Niveau : publique.
+    color: Mapped[str | None] = mapped_column(Text)

@@ -101,6 +101,8 @@
   --trier-bg: #2445C2;
   --swipe-discard: #1B1F2A;
   --swipe-keep: #F2B98E;
+  /* Haut de la fiche teinté par la couleur du logo (18.12) : part de la couleur au plus, en clair comme en sombre ; le serveur calcule la teinte (backend logos/color.py). */
+  --hero-tint-max: 18%;
 }
 
 /* Mode sombre chaud
