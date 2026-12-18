@@ -305,6 +305,8 @@ describe("Rendez-vous sur téléphone", () => {
       await flushPromises();
       await wrapper.get("[data-test=inline-confirm-yes]").trigger("click");
       await flushPromises();
+      await vi.dynamicImportSettled();
+      await flushPromises();
       expect(sent()).toEqual(PREP.questions);
       expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(false);
       expect(wrapper.find("[data-test=triage-toast]").exists()).toBe(false);

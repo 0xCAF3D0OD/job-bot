@@ -9,6 +9,7 @@ import "./ListCard.vue";
 
 import type { Application } from "../api/client";
 import type { components } from "../api/schema";
+import { pageToast } from "../composables/useToast";
 import { dateInSentence, inDays, meetingInLine, timeOfDay, todayDay } from "../lib/dates/dates";
 import {
   checkedCount,
@@ -41,6 +42,7 @@ import LinkedDetail from "./LinkedDetail.vue";
 import MoreMenu, { type MoreMenuItem } from "./MoreMenu.vue";
 import OrpMeetingForm from "./OrpMeetingForm.vue";
 import OrpOutcomeInline from "./OrpOutcomeInline.vue";
+import QuestionRemoveConfirm from "./QuestionRemoveConfirm.vue";
 // La confirmation de suppression (paquet du 18.12), chargée seulement quand elle s'ouvre : poids des Rendez-vous.
 const InlineConfirm = defineAsyncComponent(() => import("./InlineConfirm.vue"));
 
@@ -273,25 +275,15 @@ async function saveEdit(question: Question): Promise<void> {
   saved(ok);
   if (ok) cancelField();
 }
-// « Supprimer » (décision du 18.12, planche QuestionsEntretienConfirmerOrdinateur) : demandé sur place, à la place de
-// la ligne, puis la liste part tout de suite et un toast le dit, sans bandeau « Annuler ».
-const AppToast = defineAsyncComponent(() => import("./AppToast.vue"));
+// « Supprimer » (décision du 18.12) : QuestionRemoveConfirm à la place de la ligne, puis un toast.
 const confirmingQuestion = ref<string | null>(null);
-const removingQuestion = ref(false);
-const questionError = ref("");
-const questionToast = ref("");
-async function removeQuestion(question: Question): Promise<void> {
-  if (removingQuestion.value) return;
-  removingQuestion.value = true;
-  questionError.value = "";
+async function removeQuestion(question: Question): Promise<boolean> {
   const ok = await props.saveQuestions(prep.value.questions.filter((q) => q.key !== question.key));
-  removingQuestion.value = false;
-  if (!ok) {
-    questionError.value = "Suppression impossible : réessaie dans un instant.";
-    return;
+  if (ok) {
+    confirmingQuestion.value = null;
+    pageToast.value = "Question supprimée";
   }
-  confirmingQuestion.value = null;
-  questionToast.value = "Question supprimée";
+  return ok;
 }
 // Pas de « ? » ni de « » » seul en début de ligne : l'espace qui les précède devient insécable.
 function tidy(text: string): string {
@@ -317,7 +309,6 @@ function questionItems(question: Question): MoreMenuItem[] {
       danger: true,
       run: () => {
         editingKey.value = null;
-        questionError.value = "";
         confirmingQuestion.value = question.key;
       },
     },
@@ -621,23 +612,12 @@ const list = ref<HTMLElement | null>(null);
                   </p>
                 </div>
               </form>
-              <template v-else-if="confirmingQuestion === question.key">
-                <InlineConfirm
-                  class="rdv-open-question-confirm"
-                  :message="`Supprimer la question « ${question.text} » ?`"
-                  :busy="removingQuestion"
-                  @confirm="removeQuestion(question)"
-                  @cancel="confirmingQuestion = null; questionError = ''"
-                />
-                <p
-                  v-if="questionError"
-                  class="field-error"
-                  role="alert"
-                  data-test="question-remove-error"
-                >
-                  {{ questionError }}
-                </p>
-              </template>
+              <QuestionRemoveConfirm
+                v-else-if="confirmingQuestion === question.key"
+                :text="question.text"
+                :remove="() => removeQuestion(question)"
+                @cancel="confirmingQuestion = null"
+              />
               <template v-else>
                 <button
                   type="button"
@@ -890,11 +870,6 @@ const list = ref<HTMLElement | null>(null);
         :desktop-width="340"
       />
     </LinkedDetail>
-    <AppToast
-      v-if="questionToast"
-      :message="questionToast"
-      @close="questionToast = ''"
-    />
   </div>
 </template>
 
