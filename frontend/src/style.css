@@ -1829,7 +1829,9 @@ button, .button-link { max-width: 100%; }
   /* Haut de la liste : une carte qui prend le focus (« Afficher n offres de plus ») s'arrête sous l'en-tête collant et
      le titre du jour, avec 8 px d'air. */
   .offer-cards > li { scroll-margin-top: calc(var(--topbar-tab-h) + var(--offer-day-h) + var(--space-2)); }
-  .topbar[data-variant="tab"] .topbar-title { display: block; margin: 0; overflow: hidden; color: var(--text); font-size: var(--title-tab); font-weight: var(--weight-bold); line-height: var(--leading-tight); letter-spacing: -0.02em; text-overflow: ellipsis; white-space: nowrap; }
+  /* Jamais coupé par « … » (audit des espacements du 17.12, n° 1, WCAG 1.4.12) : un titre qui ne tient pas sur la
+     ligne passe à la ligne, et un mot trop long se coupe plutôt que de perdre des lettres. */
+  .topbar[data-variant="tab"] .topbar-title { display: block; min-width: 0; margin: 0; color: var(--text); font-size: var(--title-tab); font-weight: var(--weight-bold); line-height: var(--leading-tight); letter-spacing: -0.02em; overflow-wrap: anywhere; hyphens: auto; }
   /* Le titre visible est celui de l'en-tête ; le h1 de la page reste pour les lecteurs d'écran. */
   :root:has(.topbar[data-variant="tab"]) main :is(.page-head, .jobs-head, .jobs-title) > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   input, select, textarea { font-size: 16px; }
