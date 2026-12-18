@@ -1,6 +1,7 @@
 import type { Application, OrpRow } from "../../api/client";
 import { isoDay } from "../../contactLabels";
 import { meetingDate, sinceDays } from "../dates/dates";
+import { ofMonth } from "../format/format";
 
 // Où en est une candidature (docs/38, docs/23) : partagé par la carte et le panneau du Suivi (docs/46).
 const REMIND_AFTER_DAYS = 10;
@@ -70,4 +71,9 @@ export function nextStep(a: Application, row?: OrpRow | null): NextStep {
     return { key: "complete", text: `Pour l’ORP, il manque : ${row.missing.join(", ")}`, action: "Compléter" };
   }
   return { key: "manage", text: "", action: "Gérer" };
+}
+
+// La phrase sous « Supprimer cette candidature ? » (planche CandidatureConfirmer du 18.12) : ce qu'elle quitte.
+export function removeSentence(orpMonth: string | null): string {
+  return orpMonth ? `Elle sort de tes recherches ORP ${ofMonth(orpMonth)} et de ton bilan.` : "Elle sort de ton bilan.";
 }

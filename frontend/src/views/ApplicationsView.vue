@@ -25,6 +25,7 @@ import BottomSheet from "../components/BottomSheet.vue";
 import DisclosureRow from "../components/DisclosureRow.vue";
 // Le formulaire d'entretien ne s'ouvre qu'après un clic : chargé à la demande, comme l'Assistant (poids de Suivi, audit du 17.11).
 const InterviewForm = defineAsyncComponent(() => import("../components/InterviewForm.vue"));
+const AppToast = defineAsyncComponent(() => import("../components/AppToast.vue"));
 import InterviewPreparation from "../components/InterviewPreparation.vue";
 import MomentScreen from "../components/MomentScreen.vue";
 import OrpBlocks from "../components/OrpBlocks.vue";
@@ -46,7 +47,6 @@ import { dateInList, dateInSentence } from "../lib/dates/dates";
 import { formatMonth, ofMonth, plural, shiftMonth } from "../lib/format/format";
 import { useDataChanged } from "../composables/useDataChanged";
 import { usePageReady } from "../composables/usePageTransition";
-import { offerUndo } from "../composables/useUndo";
 import InlineConfirm from "../components/InlineConfirm.vue";
 import SentCard from "../components/SentCard.vue";
 import SentDetail from "../components/SentDetail.vue";
@@ -356,25 +356,27 @@ async function setStatus(application: Application, status: ApplicationStatus): P
   await load();
 }
 
-// Retirée tout de suite, « Annuler » pendant 6 s (docs/108 §1) ; l'offre revient « en préparation ».
+// « Supprimer » (décision du 18.12, planche CandidatureConfirmer) : le panneau a déjà demandé sur place ; supprimée
+// tout de suite, puis un toast, sans bandeau « Annuler » ; l'offre revient « en préparation ».
+const removing = ref(false);
+const removeError = ref("");
+const toast = ref("");
 async function remove(application: Application): Promise<void> {
-  const before = all.value;
-  all.value = before.filter((a) => a.id !== application.id);
-  if (openId.value === application.id) openId.value = null;
-  await offerUndo({
-    message: `Candidature chez ${companyName(application.company)} supprimée`,
-    commit: async (keepalive) => {
-      const { error } = await api.DELETE("/api/applications/{application_id}", {
-        params: { path: { application_id: application.id } },
-        keepalive,
-      });
-      if (error !== undefined) return false;
-      await load();
-    },
-    restore: () => {
-      all.value = before;
-    },
-  });
+  if (removing.value) return;
+  removing.value = true;
+  removeError.value = "";
+  try {
+    const { error } = await api.DELETE("/api/applications/{application_id}", { params: { path: { application_id: application.id } } });
+    if (error !== undefined) throw new Error("refus");
+    all.value = all.value.filter((a) => a.id !== application.id);
+    if (openId.value === application.id) openId.value = null;
+    toast.value = `Candidature chez ${companyName(application.company)} supprimée`;
+    await load();
+  } catch {
+    removeError.value = "Suppression impossible : réessaie dans un instant.";
+  } finally {
+    removing.value = false;
+  }
 }
 
 // Panneau d'une candidature (docs/46 §3), depuis une carte ou la liste. Les formulaires
@@ -495,7 +497,6 @@ function fromPanel<T extends unknown[]>(action: (...args: T) => unknown): (...ar
   };
 }
 const editFromPanel = fromPanel(edit);
-const removeFromPanel = fromPanel(remove);
 const interviewFromPanel = fromPanel(openInterview);
 const prepareFromPanel = fromPanel((application: Application) => {
   preparing.value = application;
@@ -554,21 +555,25 @@ async function saveInterview(value: InterviewIn): Promise<void> {
   await load();
 }
 
-// Fermé tout de suite, supprimé au bout de 6 s, « Annuler » d'ici là (docs/108 §1).
+// Le retour d'entretien : le formulaire a déjà demandé sur place (décision du 18.12, planche RetourEntretienConfirmer) ;
+// supprimé tout de suite, puis un toast, sans bandeau « Annuler ».
+const removingInterview = ref(false);
 async function removeInterview(): Promise<void> {
   const id = interviewing.value?.interview?.id;
-  if (!id) return;
-  interviewing.value = null;
-  await offerUndo({
-    message: "Retour d’entretien supprimé",
-    commit: async (keepalive) => {
-      const { error } = await api.DELETE("/api/interviews/{interview_id}", { params: { path: { interview_id: id } }, keepalive });
-      if (error !== undefined) return false;
-      await load();
-    },
-    // Rien n'est parti : le retour est toujours là, dans la candidature.
-    restore: () => undefined,
-  });
+  if (!id || removingInterview.value) return;
+  removingInterview.value = true;
+  interviewError.value = "";
+  try {
+    const { error } = await api.DELETE("/api/interviews/{interview_id}", { params: { path: { interview_id: id } } });
+    if (error !== undefined) throw new Error("refus");
+    interviewing.value = null;
+    toast.value = "Retour d’entretien supprimé";
+    await load();
+  } catch {
+    interviewError.value = "Suppression impossible : réessaie dans un instant.";
+  } finally {
+    removingInterview.value = false;
+  }
 }
 
 // Sur téléphone, la carte en tête du Suivi ORP porte la remise du mois précédent (PR 29) : le bandeau du mois ne la
@@ -734,9 +739,11 @@ const LOADING_DESK: LoadingRow[] = [
         <SentDetail
           :application="shown"
           :orp-row="rowsById.get(shown.id) ?? null"
+          :removing="removing"
+          :remove-error="removeError"
           @status="setStatus"
           @edit="editFromPanel"
-          @remove="removeFromPanel"
+          @remove="remove"
           @interview="interviewFromPanel"
           @prepare="prepareFromPanel"
           @practice="practiceFromPanel"
@@ -1206,10 +1213,12 @@ const LOADING_DESK: LoadingRow[] = [
       phone
       :application="opened"
       :orp-row="rowsById.get(opened.id) ?? null"
+      :removing="removing"
+      :remove-error="removeError"
       @close="closeScreen"
       @status="setStatus"
       @edit="editFromPanel"
-      @remove="removeFromPanel"
+      @remove="remove"
       @interview="interviewFromPanel"
       @prepare="prepareFromPanel"
       @practice="practiceFromPanel"
@@ -1225,9 +1234,11 @@ const LOADING_DESK: LoadingRow[] = [
     <ApplicationPanel
       :application="opened"
       :orp-row="rowsById.get(opened.id) ?? null"
+      :removing="removing"
+      :remove-error="removeError"
       @status="setStatus"
       @edit="editFromPanel"
-      @remove="removeFromPanel"
+      @remove="remove"
       @interview="interviewFromPanel"
       @prepare="prepareFromPanel"
       @practice="practiceFromPanel"
@@ -1246,6 +1257,7 @@ const LOADING_DESK: LoadingRow[] = [
     :held-at="interviewing.interview?.held_at ?? interviewDay(interviewing.application)"
     :with-employer-feedback="['refus', 'engagement'].includes(interviewing.application.status ?? '')"
     :error="interviewError"
+    :removing="removingInterview"
     @submit="saveInterview"
     @remove="removeInterview"
     @close="interviewing = null"
@@ -1290,5 +1302,10 @@ const LOADING_DESK: LoadingRow[] = [
     :error="error"
     @submit="save"
     @close="editing = null"
+  />
+  <AppToast
+    v-if="toast"
+    :message="toast"
+    @close="toast = ''"
   />
 </template>

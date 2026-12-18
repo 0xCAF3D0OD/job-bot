@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, defineAsyncComponent, ref } from "vue";
 import { companyName } from "../lib/format/companyName";
 
 import type { Interview, InterviewIn } from "../api/client";
+import { dateInList } from "../lib/dates/dates";
 import AppIcon from "./AppIcon.vue";
 import FormField from "./FormField.vue";
 import DateField from "./DateField.vue";
@@ -21,14 +22,28 @@ import {
 
 // Retour d'entretien (docs/23 §2) : quelques clics, puis des champs courts ; seul le
 // ressenti global est obligatoire.
-const props = defineProps<{
-  company: string;
-  initial: Interview | null;
-  heldAt: string | null;
-  withEmployerFeedback: boolean;
-  error: string;
-}>();
+const props = withDefaults(
+  defineProps<{
+    company: string;
+    initial: Interview | null;
+    heldAt: string | null;
+    withEmployerFeedback: boolean;
+    error: string;
+    removing?: boolean;
+  }>(),
+  { removing: false },
+);
 const emit = defineEmits<{ submit: [value: InterviewIn]; close: []; remove: [] }>();
+
+// « Supprimer ce retour » : demandé d'abord sur place, avec le nom du retour (« Entretien technique · 19 nov. »).
+const InlineConfirm = defineAsyncComponent(() => import("./InlineConfirm.vue"));
+const askingRemove = ref(false);
+const removeName = computed(() => {
+  const kind = props.initial?.kind;
+  const label = kind && kind !== "autre" && KINDS[kind] ? `Entretien ${KINDS[kind]!.charAt(0).toLowerCase()}${KINDS[kind]!.slice(1)}` : "Entretien";
+  const day = props.initial?.held_at;
+  return day ? `${label} · ${dateInList(`${day}T12:00:00`)}` : label;
+});
 
 const i = props.initial;
 const form = ref({
@@ -589,19 +604,31 @@ function submit(): void {
           Annuler
         </button>
         <IconButton
-          v-if="initial"
+          v-if="initial && !askingRemove"
           icon="trash"
           label="Supprimer ce retour"
           danger
           data-test="remove-interview"
-          @click="emit('remove')"
+          @click="askingRemove = true"
         />
       </div>
+      <!-- « Supprimer ce retour » demande d'abord sur place (décision du 18.12, planche RetourEntretienConfirmer). -->
+      <InlineConfirm
+        v-if="initial && askingRemove"
+        class="interview-remove-confirm"
+        :message="`Supprimer le retour « ${removeName} » ?`"
+        detail="Tes notes sur cet entretien seront effacées."
+        :busy="removing"
+        block
+        @confirm="emit('remove')"
+        @cancel="askingRemove = false"
+      />
     </form>
   </div>
 </template>
 
 <style>
+.interview-remove-confirm { margin-top: var(--space-4); }
 /* Sorti de style.css (allègement du 16.11, issue #797) : ces règles ne servent qu'ici, chargées avec ce composant. */
 .score-chip { min-width: 2.2rem; justify-content: center; }
 /* Les boutons ronds (retirer une question, ajouter la question, supprimer) sont au bord droit de la fenêtre :
