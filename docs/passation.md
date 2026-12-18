@@ -28,6 +28,8 @@ Fini le 17.12 : « Ranger a-appliquer puis cartes fines et feuilles du bas ». L
 
 Prêt le 18.12 : « Refaire la page Compte au téléphone » (paquet [maquette/2026-12-18/compte](maquette/2026-12-18/compte)), zone sombre et feuille, style seul, ordinateur inchangé, #1259 ; captures dans [captures/compte-telephone-1812](captures/compte-telephone-1812). Le doublon « IA » / « L’IA et tes données » attend la décision de Kevin.
 
+Fini le 18.12 : « Corriger les animations au téléphone » ([décision](decisions/archive/2026-12-18-1918-animations-telephone.md)) : entrée des offres sur --motion-enter (#1263), Trier en mouvement réduit (#1267), feuille du bas et fiche d'une offre sur les jetons, Figtree préchargée et 8 px dans les pastilles (PR de ce fil). Rapport et films dans les fichiers du projet, animations-telephone-1812/. Méthode : Playwright en émulation 390 px, recordVideo puis ffmpeg à 20 images par seconde, document.getAnimations() pour les durées. Au prochain contrôle filmé : le repli des sections et le glisser pour archiver des notifications.
+
 Fils en attente d'une réponse de Kevin :
 - « Rendre la fiche offre Indeed conforme » : correction prête sur sa branche (ligne dans a-appliquer.md).
 - « Finir l'alerte en pile de l'onboarding » et « Recevoir les codes d'inscription d'Indeed et LinkedIn » : bloqués depuis le 2.12.

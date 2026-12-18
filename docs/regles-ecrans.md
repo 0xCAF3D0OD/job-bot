@@ -40,7 +40,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Une information une fois par carte (CLAUDE.md §2) : pas de pastille « Pas de note » à côté du carré « ? » (le carré garde le nom pour le lecteur d'écran) ; elle reste sur la fiche d'une offre écartée (3.12).
 - Textes : on comprend l'écran en 3 secondes, aucune phrase ne répète le titre ou l'image, un texte absent de la planche est retiré (18.11).
 - Bandeaux « Annuler » : une seule durée pour toute l'app, `UNDO_MS` dans useUndo.ts (6 s) ; le compte s'arrête au survol et quand le bandeau a le focus ; une action annulable a aussi un équivalent permanent ailleurs (WCAG 2.2.1) ; sur téléphone le bandeau se pose au-dessus du bouton central (18.11, 19.11, 9.12).
-- Chargement (règle générale : docs/regles-ui-ergonomie.md §4) : écrans pleins de chargement seulement quand l'attente bloque déjà l'écran (ChargementCV aux premiers pas, lancement à froid ≤ 1,2 s) ; au-delà de la durée habituelle + 50 %, « Ça prend un peu plus de temps » (17.11, 3.12).
+- Chargement (règle générale : docs/regles-ui-ergonomie.md §4) : écrans pleins de chargement seulement quand l'attente bloque déjà l'écran (ChargementCV aux premiers pas ; écran de lancement seulement au démarrage à froid, tant que le code de l'application se charge, jamais à une navigation interne, sans durée minimale, puis le squelette pour les données, Kevin 18.12) ; au-delà de la durée habituelle + 50 %, « Ça prend un peu plus de temps » (17.11, 3.12).
 - Changement d'onglet : la page déjà affichée reste visible jusqu'à l'arrivée de la suivante, jamais de page vide (30.11).
 - Pied de page (ordinateur seulement, docs/regles-ui-ergonomie.md §8) : collé en bas par le gabarit commun (`min-height: 100dvh`) (15.11, 2.12).
 - Barre du bas d'action du téléphone (`BottomBar`, bottom-bar.css) : la même partout, une ligne, padding 12 px 16 px plus la zone de sécurité ; icône Assistant au trait, disque actif à l'encre (17.11, 19.11, 30.11).
@@ -221,6 +221,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - E-mails d'une recherche retirée : la ligne reste marquée retirée, l'alerte reste au journal sans donner d'offre (17.11).
 - « + Ajouter une recherche » d'alerte sur téléphone d'après la planche (2.12).
 - Extension : fenêtre sur « Créer une alerte » de jobup (4 règles du §42), choix « Avec l'extension / À la main » sur ordinateur, « Toute la Suisse » quand le lieu est vide, remplissage de Job-Room (ExtJobRoom) (16.11, 17.11, 1.12).
+- Alertes, tableau des recherches (« Modifier » des alertes) : « Supprimer » (⋯ d'une recherche) ouvre la confirmation sur place à la place de la ligne, « Supprimer l'alerte « <mots> » ? » et « Tu ne recevras plus ses offres. Celles déjà reçues restent. », puis un toast « Alerte « <mots> » supprimée », sans « Annuler » ; « Ne plus suivre » garde le bandeau « Annuler » de 6 s (planches AlertesConfirmer, 18.12).
 
 ## 12. Compte, Réglages et administration
 
@@ -241,6 +242,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - État du service : sans jargon pour un compte (« Elle ne note pas les offres sur cette plateforme. », « une partie du service ne répond pas pour l'instant ») ; le renvoi au README reste pour l'exploitant (14.12).
 - Liens texte des pages sans connexion (À propos, Protection des données) : zone de clic de 44 px sur téléphone ; « Annuler » de Relier ce navigateur : 44 px aussi sur ordinateur (14.12).
 - La plateforme (page publique) : les maquettes de l'app dessinées sur la page gardent les couleurs pleines des jetons (pas d'opacité qui baisse le contraste sous 4,5:1) et aucun texte sous 12 px (14.12).
+- Réglages, abonnement d'agenda et navigateurs reliés de l'extension : « Révoquer » ouvre un InlineConfirm rouge à la place de la ligne (« Révoquer le lien de l'agenda ? », « Révoquer Firefox sur Mac ? »), puis révoque tout de suite avec un toast de 5 s, sans bandeau « Annuler » ; « Créer l'abonnement » et « Relier » restent l'équivalent permanent (planches ReglagesAgendaConfirmer et ReglagesExtensionConfirmer, 18.12).
 - Profils de recherche (Réglages) : « Supprimer » (⋯ d'un profil, jamais le principal) ouvre la confirmation sur place à la place de la ligne, « Supprimer le profil « <nom> » ? » et « Les offres déjà notées gardent leur note. », puis un toast « Profil « <nom> » supprimé », sans « Annuler » (planches ProfilsRechercheConfirmer, 18.12).
 
 ## 13. Notifications et Assistant
