@@ -12,7 +12,8 @@ import FormField from "./FormField.vue";
 import DateField from "./DateField.vue";
 import MoreMenu, { type MoreMenuItem } from "./MoreMenu.vue";
 import HoverNote from "./HoverNote.vue";
-import { offerUndo } from "../composables/useUndo";
+import AppToast from "./AppToast.vue";
+import InlineConfirm from "./InlineConfirm.vue";
 import { usePhone } from "../composables/usePhone";
 import { usePlan } from "../composables/usePlan";
 
@@ -145,7 +146,7 @@ function contactItems(contact: Contact): MoreMenuItem[] {
     ...(contact.answered_on
       ? [{ label: "Modifier la note", test: "contact-answered", icon: "pencil" as const, run: () => startAnswer(contact) }]
       : []),
-    { label: "Retirer", test: "contact-remove", icon: "trash", danger: true, run: () => void remove(contact) },
+    { label: "Retirer", test: "contact-remove", icon: "trash", danger: true, run: () => (confirming.value = contact.id) },
   ];
 }
 
@@ -170,26 +171,34 @@ async function saveAnswer(contact: Contact): Promise<void> {
   }
 }
 
-// Retiré tout de suite, « Annuler » pendant 6 s (docs/108 §1).
+// Retrait d'un contact (paquet « confirmations » du 18.12, planches ContactsConfirmer) : une confirmation à la place
+// de la ligne, puis un toast de 5 s au passé, sans « Annuler ».
+const confirming = ref<number | null>(null);
+const toast = ref("");
+
+function who(contact: Contact): string {
+  return contact.name || ROLES[contact.role];
+}
+
 async function remove(contact: Contact): Promise<void> {
+  if (busy.value) return;
   actionError.value = "";
-  const before = page.value;
-  if (before) page.value = { ...before, contacts: before.contacts.filter((c) => c.id !== contact.id) };
-  await offerUndo({
-    message: `${contact.name} retiré des contacts`,
-    commit: async (keepalive) => {
-      const { error } = await api.DELETE("/api/contacts/{contact_id}", { params: { path: { contact_id: contact.id } }, keepalive });
-      if (error !== undefined) {
-        actionError.value = "Retrait impossible : réessaie dans un instant.";
-        return false;
-      }
-      await load();
-      emit("changed");
-    },
-    restore: () => {
-      page.value = before;
-    },
-  });
+  busy.value = true;
+  try {
+    const { error } = await api.DELETE("/api/contacts/{contact_id}", { params: { path: { contact_id: contact.id } } });
+    if (error !== undefined) {
+      actionError.value = "Retrait impossible : réessaie dans un instant.";
+      return;
+    }
+    confirming.value = null;
+    toast.value = `${who(contact)} retiré des contacts`;
+    await load();
+    emit("changed");
+  } catch {
+    actionError.value = "Retrait impossible : réessaie dans un instant.";
+  } finally {
+    busy.value = false;
+  }
 }
 
 onMounted(() => void load());
@@ -356,81 +365,93 @@ const { phone } = usePhone();
             :key="contact.id"
             data-test="contact"
           >
-            <span>
-              <strong>{{ contact.name || ROLES[contact.role] }}</strong>
-              <span class="muted">
-                {{ contact.name ? `${ROLES[contact.role]} · ` : "" }}{{ CHANNELS[contact.channel] }} {{ day(contact.contacted_on) }}
+            <InlineConfirm
+              v-if="confirming === contact.id"
+              class="contact-confirm"
+              :message="`Retirer ${who(contact)} des contacts ?`"
+              detail="Ta note sur ce contact part avec lui."
+              confirm-label="Retirer"
+              :busy="busy"
+              @confirm="remove(contact)"
+              @cancel="confirming = null"
+            />
+            <template v-else>
+              <span>
+                <strong>{{ contact.name || ROLES[contact.role] }}</strong>
+                <span class="muted">
+                  {{ contact.name ? `${ROLES[contact.role]} · ` : "" }}{{ CHANNELS[contact.channel] }} {{ day(contact.contacted_on) }}
+                </span>
               </span>
-            </span>
-            <span
-              v-if="contact.answered_on"
-              class="contact-state answered"
-            >A répondu {{ day(contact.answered_on) }}{{ contact.note ? ` : ${contact.note}` : "" }}</span>
-            <span
-              v-else-if="toFollowUp(contact)"
-              class="contact-state due"
-              data-test="contact-due"
-            >Sans réponse : relancer {{ contactName(contact) }} ?</span>
-            <span
-              v-else
-              class="contact-state muted"
-            >En attente de réponse</span>
-            <span class="contact-actions">
-              <button
-                v-if="!contact.answered_on"
-                type="button"
-                class="link"
-                data-test="contact-answered"
-                @click="startAnswer(contact)"
-              >
-                A répondu
-              </button>
-              <MoreMenu
-                :items="contactItems(contact)"
-                :label="`Plus d’actions sur le contact ${contactName(contact)}`"
-                test-id="contact-more"
-              />
-            </span>
-            <form
-              v-if="answering === contact.id"
-              class="contact-form"
-              @submit.prevent="saveAnswer(contact)"
-            >
-              <FormField
-                v-slot="{ id, describedby, invalid }"
-                label="Note"
-                optional
-                hint="Ce qui a été dit, la suite."
-              >
-                <input
-                  :id="id"
-                  v-model="note"
-                  type="text"
-                  maxlength="1000"
-                  :aria-describedby="describedby"
-                  :aria-invalid="invalid"
-                  data-test="contact-note"
-                >
-              </FormField>
-              <div class="contact-writer-actions">
-                <BusyButton
-                  type="submit"
-                  class="primary small"
-                  :busy="busy"
-                  busy-label="Enregistrement…"
-                  data-test="contact-save-answer"
-                >
-                  Enregistrer la réponse
-                </BusyButton>
+              <span
+                v-if="contact.answered_on"
+                class="contact-state answered"
+              >A répondu {{ day(contact.answered_on) }}{{ contact.note ? ` : ${contact.note}` : "" }}</span>
+              <span
+                v-else-if="toFollowUp(contact)"
+                class="contact-state due"
+                data-test="contact-due"
+              >Sans réponse : relancer {{ contactName(contact) }} ?</span>
+              <span
+                v-else
+                class="contact-state muted"
+              >En attente de réponse</span>
+              <span class="contact-actions">
                 <button
+                  v-if="!contact.answered_on"
                   type="button"
-                  class="secondary small"
-                  @click="answering = null"
+                  class="link"
+                  data-test="contact-answered"
+                  @click="startAnswer(contact)"
                 >
-                  Annuler
+                  A répondu
                 </button>
-              </div>
-            </form>
+                <MoreMenu
+                  :items="contactItems(contact)"
+                  :label="`Plus d’actions sur le contact ${contactName(contact)}`"
+                  test-id="contact-more"
+                />
+              </span>
+              <form
+                v-if="answering === contact.id"
+                class="contact-form"
+                @submit.prevent="saveAnswer(contact)"
+              >
+                <FormField
+                  v-slot="{ id, describedby, invalid }"
+                  label="Note"
+                  optional
+                  hint="Ce qui a été dit, la suite."
+                >
+                  <input
+                    :id="id"
+                    v-model="note"
+                    type="text"
+                    maxlength="1000"
+                    :aria-describedby="describedby"
+                    :aria-invalid="invalid"
+                    data-test="contact-note"
+                  >
+                </FormField>
+                <div class="contact-writer-actions">
+                  <BusyButton
+                    type="submit"
+                    class="primary small"
+                    :busy="busy"
+                    busy-label="Enregistrement…"
+                    data-test="contact-save-answer"
+                  >
+                    Enregistrer la réponse
+                  </BusyButton>
+                  <button
+                    type="button"
+                    class="secondary small"
+                    @click="answering = null"
+                  >
+                    Annuler
+                  </button>
+                </div>
+              </form>
+            </template>
           </li>
         </ul>
 
@@ -519,12 +540,18 @@ const { phone } = usePhone();
         </form>
       </section>
     </template>
+    <AppToast
+      v-if="toast"
+      :message="toast"
+      @close="toast = ''"
+    />
   </div>
 </template>
 
 <style>
 /* Sorti de style.css (allègement du 16.11, issue #797) : ces règles ne servent qu'ici, chargées avec ce composant. */
 .contacts-list > li > span:first-child { grid-column: 1; grid-row: 1; }
+.contacts-list .contact-confirm { grid-column: 1 / -1; padding: var(--space-4) 0; }
 /* Détail en deux colonnes (MODIFICATIONS du 8 novembre au soir, lot 12) : sections de 32/36 séparées par un trait,
    « Écrire à » puis « Canal » l’un sous l’autre (20 entre les deux, 8 entre libellé et champ), « Rédiger un message »
    à contour de 48, rond, 24 au-dessus ; « Prises de contact » finit à 8. */
