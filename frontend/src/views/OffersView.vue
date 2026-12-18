@@ -932,28 +932,48 @@ const LOADING_DESK: LoadingRow[] = [
           :label="tiny ? 'Rechercher un poste, une entreprise, un lieu' : undefined"
           :icon="wide && !phone ? 'filter' : undefined"
           @search="(q) => update({ q })"
-        />
+        >
+          <!-- Téléphone (planche Candidatures du 18.12) : le bouton des filtres dans le champ de recherche. -->
+          <button
+            v-if="phone"
+            ref="filterToggle"
+            type="button"
+            class="search-filters"
+            :aria-label="filterLabel"
+            :aria-expanded="filtersOpen"
+            aria-controls="offers-filters"
+            data-test="filters-toggle"
+            @click="filtersOpen ? closeFilters() : openFilters()"
+          >
+            <AppIcon name="settings" />
+            <CountBadge
+              v-if="chips.length"
+              aria-hidden="true"
+              data-test="filters-count"
+              :count="chips.length"
+            />
+          </button>
+        </OfferSearch>
         <div
           ref="filterAnchor"
           class="offers-filter"
         >
-          <component
-            :is="phone ? Teleport : 'div'"
-            v-bind="phone ? { to: '#topbar-page-tools', defer: true, disabled: !here } : { class: 'in-place' }"
+          <div
+            v-if="!phone"
+            class="in-place"
           >
-            <!-- L'entonnoir et le mot (1.6.26), le nombre de filtres actifs en pastille ; sur téléphone,
-                 l’icône seule, ronde, 44 px. -->
+            <!-- L'entonnoir et le mot (1.6.26), le nombre de filtres actifs en pastille. -->
             <button
               ref="filterToggle"
               type="button"
-              :class="phone ? 'icon-button offers-filter-icon' : 'secondary offers-toolbar-button'"
+              class="secondary offers-toolbar-button"
               :aria-label="filterLabel"
               :aria-expanded="filtersOpen"
               aria-controls="offers-filters"
               data-test="filters-toggle"
               @click="filtersOpen ? closeFilters() : openFilters()"
             >
-              <span class="with-icon"><AppIcon :name="phone || wide ? 'settings' : 'filter'" /><template v-if="wide && !phone">Plus de filtres</template><template v-else-if="!phone">Filtrer</template></span>
+              <span class="with-icon"><AppIcon :name="wide ? 'settings' : 'filter'" /><template v-if="wide">Plus de filtres</template><template v-else>Filtrer</template></span>
               <CountBadge
                 v-if="chips.length"
                 aria-hidden="true"
@@ -961,7 +981,7 @@ const LOADING_DESK: LoadingRow[] = [
                 :count="chips.length"
               />
             </button>
-          </component>
+          </div>
           <!-- Téléphone (sous 820 px, seuil unique D8) : la feuille « Filtres » de la maquette ; ordinateur : le
                panneau sous le bouton, sans Teleport, pour ne pas être recréé à chaque filtre. -->
           <OfferFilterSheet
