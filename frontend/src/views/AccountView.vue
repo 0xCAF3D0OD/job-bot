@@ -171,7 +171,7 @@ onMounted(() => {
     </div>
     <RouterLink
       to="/profil"
-      class="account-hero-pill"
+      class="account-hero-link"
       data-test="account-profile-card"
     >
       Mon profil et mon CV<AppIcon name="chevron" />
@@ -547,8 +547,8 @@ onMounted(() => {
   .account-hero-name { font-size: var(--acc-24); line-height: var(--acc-hero-name-lh); font-weight: var(--weight-heavy); color: var(--acc-hero-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .account-hero-email { font-size: var(--font-small); line-height: var(--acc-hero-email-lh); color: var(--acc-hero-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* « Mon profil et mon CV › » : la pastille « Compatibilité » de la fiche, 44 px, fond blanc à 10 %. */
-  .account-hero-pill { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--acc-44); margin-top: var(--space-5); padding: 0 var(--space-4); border-radius: var(--radius-pill); background: var(--acc-hero-tile); color: var(--acc-hero-text); font-size: var(--acc-15); font-weight: var(--weight-bold); text-decoration: none; }
-  .account-hero-pill .icon { width: var(--acc-18); height: var(--acc-18); stroke-width: 2.2; }
+  .account-hero-link { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--acc-44); margin-top: var(--space-5); padding: 0 var(--space-4); border-radius: var(--radius-pill); background: var(--acc-hero-tile); color: var(--acc-hero-text); font-size: var(--acc-15); font-weight: var(--weight-bold); text-decoration: none; }
+  .account-hero-link .icon { width: var(--acc-18); height: var(--acc-18); stroke-width: 2.2; }
   .account-v2.band { position: relative; margin-top: calc(-1 * var(--acc-28)); padding: var(--space-2) 0 0; border-radius: var(--acc-28) var(--acc-28) 0 0; background: var(--surface); }
   .account-v2 > .container { padding: 0 var(--space-5); }
   .account-v2 .account-page { max-width: none; }
