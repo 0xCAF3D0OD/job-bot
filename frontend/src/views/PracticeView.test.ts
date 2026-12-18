@@ -8,11 +8,12 @@ import PracticeView from "./PracticeView.vue";
 
 const GET = vi.fn();
 const POST = vi.fn();
+const DELETE = vi.fn();
 vi.mock("../api/client", () => ({
   api: {
     GET: (...a: unknown[]) => GET(...a),
     POST: (...a: unknown[]) => POST(...a),
-    DELETE: vi.fn(() => Promise.resolve({})),
+    DELETE: (...a: unknown[]) => DELETE(...a),
   },
 }));
 const route = reactive<{ params: Record<string, string>; query: Record<string, string> }>({ params: {}, query: {} });
@@ -195,6 +196,38 @@ describe("PracticeView", () => {
     await empty.find("[data-test=practice-quit]").trigger("click");
     expect(empty.find("[data-test=inline-confirm]").exists()).toBe(false);
     expect(push).toHaveBeenCalledWith("/candidatures/rendez-vous-orp");
+  });
+
+  it("« Supprimer cet entraînement » demande sous l’en-tête, puis ferme la page avec un toast (paquet du 18.12)", async () => {
+    const { pageToast } = await import("../composables/useToast");
+    route.params = { candidatureId: "3" };
+    route.query = { seance: "5" };
+    GET.mockResolvedValue({ data: practice() });
+    const wrapper = mountView();
+    await flushPromises();
+    await wrapper.find("[data-test=practice-delete]").trigger("click");
+    const confirm = wrapper.find("[data-test=inline-confirm]");
+    expect(confirm.classes()).toEqual(expect.arrayContaining(["block", "danger"]));
+    expect(confirm.find(".inline-confirm-question").text()).toBe("Supprimer cet entraînement ?");
+    expect(confirm.find(".inline-confirm-detail").text()).toBe("Ses réponses et ses retours seront effacés.");
+    await confirm.find("[data-test=inline-confirm-no]").trigger("click");
+    expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(false);
+    expect(DELETE).not.toHaveBeenCalled();
+
+    DELETE.mockResolvedValueOnce({ error: { detail: "introuvable" } });
+    await wrapper.find("[data-test=practice-delete]").trigger("click");
+    await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
+    await flushPromises();
+    expect(wrapper.find("[data-test=practice-delete-error]").text()).toBe("Suppression impossible : réessaie dans un instant.");
+    expect(push).not.toHaveBeenCalled();
+
+    DELETE.mockResolvedValueOnce({});
+    await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
+    await flushPromises();
+    expect(DELETE).toHaveBeenCalledWith("/api/interview-practices/{practice_id}", { params: { path: { practice_id: 5 } } });
+    expect(pageToast.value).toBe("Entraînement supprimé");
+    expect(push).toHaveBeenCalledWith("/candidatures/rendez-vous-orp");
+    pageToast.value = "";
   });
 
   it("téléphone : sans navigation dès les réglages, « Passer », « Réponds comme à l’oral », Entrée va à la ligne", async () => {

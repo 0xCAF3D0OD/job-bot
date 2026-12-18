@@ -7,6 +7,8 @@ from email import message_from_bytes, policy
 from email.message import EmailMessage
 from email.utils import getaddresses, parseaddr
 
+from jobbot.core.encoding import utf8_body
+
 
 @dataclass(frozen=True)
 class ParsedEmail:
@@ -27,12 +29,17 @@ def _body(msg: EmailMessage, subtype: str) -> str | None:
     part = msg.get_body(preferencelist=(subtype,))
     if part is None or part.get_content_subtype() != subtype:
         return None
+    payload = part.get_payload(decode=True)
     try:
         content = part.get_content()
     except (LookupError, ValueError):
-        payload = part.get_payload(decode=True)
         content = payload.decode("utf-8", "replace") if isinstance(payload, bytes) else None
-    return content if isinstance(content, str) else None
+    if not isinstance(content, str):
+        return None
+    # Un corps UTF-8 annoncé en windows-1252 donnait « â€“ » dans les titres (T6, 18.12).
+    if isinstance(payload, bytes):
+        return utf8_body(payload, part.get_content_charset(), content)
+    return content
 
 
 def _header(msg: EmailMessage, name: str) -> str | None:
