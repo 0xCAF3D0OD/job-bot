@@ -59,7 +59,9 @@ describe("Candidatures sur téléphone (docs/139 étape 5a, maquette Candidature
 
     const header = wrapper.find("[data-test=header-tools]");
     expect(header.find("[data-test=jobs-alerts]").text()).toBe("Alertes");
-    const filters = header.find("[data-test=filters-toggle]");
+    // Le bouton des filtres dans le champ de recherche (planche Candidatures du 18.12), plus dans l'en-tête.
+    expect(header.find("[data-test=filters-toggle]").exists()).toBe(false);
+    const filters = wrapper.find("#jobs-tools .filters-search-wrap [data-test=filters-toggle]");
     expect(filters.attributes("aria-label")).toBe("Filtres");
     expect(filters.text()).toBe("");
 
@@ -76,7 +78,9 @@ describe("Candidatures sur téléphone (docs/139 étape 5a, maquette Candidature
     expect(tools.find("[data-test=manual-open]").attributes("aria-label")).toBe("Ajouter une offre");
     expect(tools.find("[data-test=manual-open]").text()).toBe("");
     expect(tools.find("[data-test=add-menu]").exists()).toBe(false);
-    // « Postuler spontanément » : une ligne du groupe « Autres offres », au bas de la liste (PR 35).
+    // « Postuler spontanément » : une ligne du groupe « Autres offres », au bas de la liste (PR 35), chargée avec la fiche.
+    await vi.dynamicImportSettled();
+    await flushPromises();
     expect(wrapper.find("[data-test=spontaneous-open]").classes()).toContain("offers-other-row");
 
     // Sur Envoyées, pas d'outils d'offres ; « Alertes » reste.
@@ -128,7 +132,7 @@ describe("Candidatures sur téléphone (docs/139 étape 5a, maquette Candidature
 
     await router.push("/candidatures/offres");
     await flushPromises();
-    expect(order()).toEqual(["jobs-alerts", "jobs-filter-slot", "filters-toggle"]);
+    expect(order()).toEqual(["jobs-alerts", "jobs-filter-slot"]);
     expect(wrapper.find("#jobs-tools [data-test=search]").exists()).toBe(true);
     wrapper.unmount();
   });

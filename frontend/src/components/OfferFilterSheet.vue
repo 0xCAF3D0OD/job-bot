@@ -19,7 +19,6 @@ import {
   UNKNOWN_PLACE_LABEL,
   viewPatch,
   type OfferFilters,
-  type Sort,
   type View,
 } from "../composables/useOfferFilters";
 import BottomSheet from "./BottomSheet.vue";
@@ -144,12 +143,6 @@ const columns = (group: Group) => (group.choices.length === 2 || group.choices.l
 // Une seule pastille dans l'ordre Tab par groupe à choix unique : la choisie, sinon la première.
 const tabStop = (group: Group, choice: Choice) => (group.multiple || choice.checked || (!group.choices.some((c) => c.checked) && choice === group.choices[0]) ? 0 : -1);
 
-const SORTS: { label: string; value: Sort }[] = [
-  { label: "Par date", value: "day" },
-  { label: "Note", value: "score" },
-  { label: "Récentes", value: "recent" },
-];
-
 const showLabel = computed(() => (props.total <= 1 ? `Afficher ${props.total} offre` : `Afficher ${props.total} offres`));
 </script>
 
@@ -199,36 +192,6 @@ const showLabel = computed(() => (props.total <= 1 ? `Afficher ${props.total} of
               v-if="choice.count !== undefined"
               class="filter-choice-count"
             >{{ choiceCount(choice.count) }}</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- « Trier » reste tant que la liste du téléphone n'est pas triée par note (PR de la liste en pile) ; il garde
-           toujours un choix. -->
-      <section class="filter-group">
-        <div class="filter-group-head">
-          <h3 id="sheet-sort-title">
-            Trier
-          </h3>
-        </div>
-        <div
-          class="filter-grid cols-3"
-          role="radiogroup"
-          aria-labelledby="sheet-sort-title"
-          @keydown="radioKey"
-        >
-          <button
-            v-for="choice in SORTS"
-            :key="choice.value"
-            type="button"
-            class="filter-choice"
-            role="radio"
-            :aria-checked="filters.sort === choice.value"
-            :tabindex="filters.sort === choice.value ? 0 : -1"
-            :data-test="`sheet-sort-${choice.value}`"
-            @click="emit('update', { sort: choice.value })"
-          >
-            <span class="filter-choice-label">{{ choice.label }}</span>
           </button>
         </div>
       </section>

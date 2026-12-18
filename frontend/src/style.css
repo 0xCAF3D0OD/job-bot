@@ -1796,24 +1796,7 @@ button, .button-link { max-width: 100%; }
   .jobs-tools .offers-filter { display: contents; }
   .jobs-tools .offers-add-compact { --add-22: 22px; display: grid; flex: none; place-items: center; width: var(--field-h); height: var(--field-h); padding: 0; border: 1.5px solid var(--primary-graphic); border-radius: var(--radius-pill); background: var(--surface); color: var(--primary-text); }
   .jobs-tools .offers-add-compact .icon { width: var(--add-22); height: var(--add-22); stroke-width: 2.4; }
-  /* Bas de la liste des offres (prompt du 10 novembre, fin de soirée, PR 35 ; maquettes Candidatures et
-     CandidaturesSombre) : « Afficher n offres de plus » en bouton contour pleine largeur (48 px, bord de 1,5 px), puis le
-     groupe « Autres offres » : une carte, trois lignes de 64 px au moins séparées par un filet (--row-sep), cercle à
-     flèche gris ; 24 px sous le groupe, au-dessus de la barre de navigation. */
-  .offers-more-phone { display: block; width: 100%; height: 48px; margin: var(--space-2) 0 0; padding: 0 var(--space-4); border: 1.5px solid var(--primary-graphic); border-radius: var(--radius-pill); background: var(--surface); color: var(--primary-text); font: inherit; font-size: var(--font-label); }
-  .offers-more-phone strong,
 .logo:not(.image) { font-weight: var(--weight-bold); }
-  .offers-more-phone span { font-weight: var(--weight-regular); }
-  .offers-other-cap { margin: var(--space-6) var(--space-1) var(--space-2); font-size: var(--label-caps); font-weight: var(--weight-heavy); letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); }
-  /* Liste en carte (Kevin 19.11) : 12 px de marge dans la carte, lignes à 100 % en border-box, padding 12px 4px, sans
-     marge négative ; la flèche, calée à droite de sa zone de 24 px, est à 16 px du bord, comme dans toutes les listes. */
-  .offers-other { margin: 0 0 var(--space-6); padding: 0 var(--space-3); overflow: hidden; background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); }
-  .offers-other-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; box-sizing: border-box; min-height: 64px; margin: 0; padding: var(--space-3) var(--space-1); border: 0; border-radius: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-  .offers-other-row > .list-chevron { place-items: center end; }
-  .offers-other-row + .offers-other-row { border-top: 1px solid var(--row-sep); }
-  .offers-other-text { display: grid; flex: 1; min-width: 0; }
-  .offers-other-text strong { font-size: var(--font-body); font-weight: var(--weight-bold); }
-  .offers-other-text > span { font-size: var(--font-small); color: var(--text-secondary); }
   /* Haut de la liste : une carte qui prend le focus (« Afficher n offres de plus ») s'arrête sous l'en-tête collant et
      le titre du jour, avec 8 px d'air. */
   .offer-cards > li { scroll-margin-top: calc(var(--topbar-tab-h) + var(--offer-day-h) + var(--space-2)); }
@@ -2152,6 +2135,9 @@ button, .button-link { max-width: 100%; }
   --t-enter: var(--t-party);
   --lift: 0 6px 16px rgb(27 31 42 / 8%);
 }
+/* Sections repliables des listes du téléphone (paquet listes-onglets, Kevin le 18.12) : la courbe douce dans les deux
+   sens, déplier en --motion-open, replier en --motion-close (validés le 18.12). */
+:root { --ease-soft: cubic-bezier(.2, 0, 0, 1); --motion-open: 500ms; --motion-close: 350ms; }
 /* La couche transparente sous un panneau ou un menu ouvert (useDismissLayer, docs/143 D24) : sous l'en-tête. */
 .dismiss-layer { position: fixed; inset: 0; z-index: 35; background: transparent; }
 /* Les mouvements de la maquette du 8 novembre (docs/143) : panneau latéral depuis la droite, filtres et sélecteur de
@@ -3947,7 +3933,7 @@ main:focus { outline: none; }
   .offer-line-action { justify-self: start; }
   /* Le carré de l'entreprise (maquettes Accueil et Candidatures) : deux initiales en gras sur la tuile beige,
      40 px, 44 px dans la liste des Candidatures ; coins de 8 px (échelle D7).
-   Règle réunie plus haut avec « .offers-more-phone strong », même style (allègement du 16.11). */
+   Le gras des initiales est plus haut (« .logo:not(.image) »). */
   .offer-line > .logo:not(.large) { width: 2.5rem; height: 2.5rem; border-radius: var(--radius-sm); font-size: var(--font-small); font-weight: var(--weight-bold); }
   .offer-line-title { font-weight: var(--weight-bold); }
   /* « En préparation », « Plus tard » (C2) : une étiquette de la taille des pastilles, pas une pilule. */
