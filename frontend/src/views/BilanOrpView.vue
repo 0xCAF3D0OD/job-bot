@@ -821,7 +821,7 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
 @media (prefers-reduced-motion: reduce) {
 .face-mouth-enter-active, .face-mouth-leave-active, .face-tile { transition: none; }
 }
-.bilan-orp-more { --bom-6: 6px; --bom-10: 10px; --bom-13: 0.8125rem; --bom-16: 16px; --bom-20: var(--space-5); --bom-500: var(--weight-medium); }
+.bilan-orp-more { gap: var(--space-3); --bom-6: 6px; --bom-10: 10px; --bom-13: 0.8125rem; --bom-16: 16px; --bom-20: var(--space-5); --bom-500: var(--weight-medium); }
 /* Bilan › ORP sur téléphone (§37 du 16.11 ; HTML d'OrpMois) : les cartes de l'ordinateur à 68 px, 12/16, titre 16 ;
    pastille 12/700 de rayon 6 après l'entreprise ; deux pilules de 44 px à parts égales ; feuilles en lignes de 52. */
 .orp-phone { --bilan-card-h: 68px; --bilan-pad-y: var(--space-3); --bilan-pad: var(--space-4); --bilan-17: var(--font-body); --bilan-bar: var(--space-2); --bilan-lh-21: 21px; --orp-h2: 17px; --orp-chip-r: 6px; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
@@ -857,10 +857,12 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
 /* #3 et #4 (planches OrpMoisAncien et OrpMoisActions) : 16 px sous la carte du mois (14 sur la planche, mis sur la grille
    de 4) ; boutons à contour de 44 px, icône 16, texte 15 gras, de la largeur de leur texte. */
 .orp-phone > .orp-phone-tight { margin-top: calc(var(--space-2) * -1); }
-.orp-phone-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.orp-phone-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .orp-phone-actions > button { gap: var(--space-2); height: var(--target-min); min-height: var(--target-min); padding: 0 var(--space-4); border: 1.5px solid var(--primary-graphic); border-radius: var(--radius-pill); background: transparent; color: var(--primary-text); font-size: var(--font-label); font-weight: var(--weight-bold); white-space: nowrap; }
 .orp-phone-actions > button > .icon { width: 16px; height: 16px; }
-.orp-phone-more { display: flex; gap: var(--space-2); }
+/* « Mois précédents » et « Autres exports » : 12 px entre les deux boutons (design/regles §7 ; audit des espacements,
+   n° 12), sur téléphone comme sur ordinateur. */
+.orp-phone-more { display: flex; gap: var(--space-3); }
 .orp-phone-more > button { flex: 1; min-width: 0; gap: var(--space-2); height: var(--target-min); padding: 0 var(--space-2); border: 1.5px solid var(--primary-graphic); border-radius: var(--radius-pill); background: var(--surface); color: var(--primary-text); font-size: var(--font-small); font-weight: var(--weight-bold); }
 /* À 320 px, les deux pilules gardent leur texte entier : l’icône part. */
 @media (max-width: 359px) { .orp-phone-more > button > .icon { display: none; } }

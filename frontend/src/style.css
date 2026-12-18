@@ -57,6 +57,7 @@
   /* Tuile beige des initiales d'entreprise, partout (décision de Kevin du 4.12.2026 ; planche Envoyees du paquet
      score-sobre : #F1EEE7 et #3D4250, 8,7:1 ; sombre #2C2722 et #D9D2C7, 9,9:1). */
   --logo-tile-bg: #F1EEE7;
+  --trier-bg: #2445C2; --swipe-discard: #1B1F2A; --swipe-keep: #F2B98E;
   --logo-tile-fg: #3D4250;
   /* Tuile d'initiales compacte des cartes de liste fines (carte d'offre du téléphone ; Kevin, 9.12 et 10.12). */
   --logo-tile-compact: 32px;
@@ -368,6 +369,7 @@
     --tile-mid-on-sheet: #4A3628;
     --tile-high-fg-on-sheet: var(--tile-high-fg);
     --logo-tile-bg: #2C2722;
+    --trier-bg: #232B45; --swipe-discard: #171411;
     --logo-tile-fg: #D9D2C7;
     --tile-mid-fg-on-sheet: var(--tile-mid-fg);
     --tile-high-bg: #1F3A2C;
@@ -478,6 +480,7 @@
   --tile-mid-on-sheet: #4A3628;
   --tile-high-fg-on-sheet: var(--tile-high-fg);
   --logo-tile-bg: #2C2722;
+  --trier-bg: #232B45; --swipe-discard: #171411;
   --logo-tile-fg: #D9D2C7;
   --tile-mid-fg-on-sheet: var(--tile-mid-fg);
   --tile-high-bg: #1F3A2C;
@@ -664,11 +667,6 @@ button.small { padding: var(--space-2) var(--space-4); font-size: var(--font-sma
   max-width: 24rem;
   margin: 0;
   padding: var(--space-3) var(--space-4);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
-  /* Côté gauche droit : un trait sur un coin arrondi se courbe. */
-  border-radius: 0 var(--radius) var(--radius) 0;
   box-shadow: 0 8px 24px rgb(17 17 31 / 10%);
   font-size: var(--font-small);
 }
@@ -682,6 +680,13 @@ button.small { padding: var(--space-2) var(--space-4); font-size: var(--font-sma
   .undo-toast:not(.inline) > button.link { color: var(--inverse-link); font-size: var(--font-label); font-weight: var(--weight-heavy); text-decoration: none; }
 }
 
+/* Toast noir (règle des messages, Kevin 1.12 ; planches CoordonneesTelLienEnvoye et CoordonneesOrdinateurLienEnvoye,
+   clair et sombre) : pastille centrée, fond --text (#1B1F2A, inversé en sombre : #F3EEE6), texte --bg, 15/600, rayon
+   24, 12 · 20, ombre 0 6 20 à 18 %. À 40 px du bas sur ordinateur ; sur téléphone, la hauteur du bandeau « Annuler ». */
+.toast.app-toast { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2 * var(--space-4)); box-sizing: border-box; padding: var(--space-3) var(--space-2) var(--space-3) var(--space-5); border: 0; border-radius: var(--space-6); background: var(--text); color: var(--bg); box-shadow: 0 6px 20px rgb(0 0 0 / 18%); font-size: var(--font-label); font-weight: var(--weight-semibold); }
+.app-toast > .toast-close { color: inherit; }
+@media (min-width: 821px) { .toast.app-toast { --app-toast-bottom: 40px; bottom: var(--app-toast-bottom); } }
+
 /* --- Onglets en bascule --- */
 
 /* --- Pastilles --- */
@@ -691,9 +696,17 @@ button.small { padding: var(--space-2) var(--space-4); font-size: var(--font-sma
 /* --- Cartes d'offres --- */
 
 /* Candidatures (maquettes du 7.11.2026) : le titre du jour, « Aujourd'hui » 16 px gras et « 6 offres » en gris, puis
-   des cartes séparées de 10 px. */
+   des cartes séparées de 10 px sur téléphone. */
 .offer-cards { --list-gap: 10px; list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--list-gap); }
 .offer-day { margin: var(--space-2) var(--space-1) 0; }
+/* Ordinateur (Kevin, 17.12, point 4 ; audit des espacements, n° 8 et 9) : 20 px entre deux cartes et entre deux
+   groupes, 12 px sous le titre d’un groupe. ul seulement : la fiche d’offre porte aussi la classe offer-cards. Le
+   téléphone attend les listes en pile (paquet du 17.12). */
+@media (min-width: 821px) {
+  ul.offer-cards { --list-gap: var(--space-5); }
+  ul.offer-cards > .offer-day { margin-bottom: calc(var(--space-3) - var(--space-5)); }
+  ul.offer-cards > li + .offer-day { margin-top: 0; }
+}
 .offer-day-title { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font: inherit; }
 .offer-day-name { font-weight: var(--weight-bold); font-size: var(--font-body); color: var(--text); }
 .offer-day-count { font-size: var(--label-caps); font-weight: var(--weight-semibold); color: var(--text-secondary); white-space: nowrap; }
@@ -1784,9 +1797,11 @@ button, .button-link { max-width: 100%; }
   .topbar.has-burger :is(.global-search, .account-menu) { display: none; }
   .topbar.has-burger:not([data-variant="home"]) .bell { display: none; }
   /* Les outils d'une page d'onglet (Candidatures : « Alertes », filtres), à droite du titre, 44 px de haut. */
-  .topbar-page-tools { display: flex; align-items: center; }
+  /* 8 px entre « Alertes » et Filtres : deux cibles voisines ne se touchent pas (audit des espacements du 17.12, n° 7) ;
+     « Alertes » passe à 8 px de marge de côté (12 sur la planche), pour que « Candidatures » garde sa place. */
+  .topbar-page-tools { display: flex; align-items: center; gap: var(--space-2); }
   /* order : « Alertes » avant Filtres, quel que soit l'ordre d'arrivée (retour de Mes alertes ou de « Sélectionner », 3.12). */
-  .topbar-page-tools .jobs-alerts-link { order: -1; min-height: var(--control-h); padding: 0 var(--space-3); border-radius: var(--radius-pill); font-size: var(--font-body); }
+  .topbar-page-tools .jobs-alerts-link { order: -1; min-height: var(--control-h); padding: 0 var(--space-2); border-radius: var(--radius-pill); font-size: var(--font-body); }
   .offers-filter-icon { position: relative; width: var(--control-h); height: var(--control-h); border: 0; background: none; color: var(--text); }
   .topbar .offers-filter-icon .icon { width: 1.5rem; height: 1.5rem; }
   .offers-filter-icon .count-badge { position: absolute; top: var(--space-1); right: var(--space-1); }
@@ -1827,7 +1842,9 @@ button, .button-link { max-width: 100%; }
   /* Haut de la liste : une carte qui prend le focus (« Afficher n offres de plus ») s'arrête sous l'en-tête collant et
      le titre du jour, avec 8 px d'air. */
   .offer-cards > li { scroll-margin-top: calc(var(--topbar-tab-h) + var(--offer-day-h) + var(--space-2)); }
-  .topbar[data-variant="tab"] .topbar-title { display: block; margin: 0; overflow: hidden; color: var(--text); font-size: var(--title-tab); font-weight: var(--weight-bold); line-height: var(--leading-tight); letter-spacing: -0.02em; text-overflow: ellipsis; white-space: nowrap; }
+  /* Jamais coupé par « … » (audit des espacements du 17.12, n° 1, WCAG 1.4.12) : un titre qui ne tient pas sur la
+     ligne passe à la ligne, et un mot trop long se coupe plutôt que de perdre des lettres. */
+  .topbar[data-variant="tab"] .topbar-title { display: block; min-width: 0; margin: 0; color: var(--text); font-size: var(--title-tab); font-weight: var(--weight-bold); line-height: var(--leading-tight); letter-spacing: -0.02em; overflow-wrap: anywhere; hyphens: auto; }
   /* Le titre visible est celui de l'en-tête ; le h1 de la page reste pour les lecteurs d'écran. */
   :root:has(.topbar[data-variant="tab"]) main :is(.page-head, .jobs-head, .jobs-title) > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   input, select, textarea { font-size: 16px; }
@@ -3130,8 +3147,10 @@ button.secondary.danger:hover:not(:disabled) { background: var(--surface); borde
 /* Téléphone (point 4) : le nom du fichier sur une ligne, tronqué ; le bouton sous le nom, plus de chevauchement. Les
    types de blocs sur une seule ligne qui défile. */
 @media (max-width: 599px) {
-  .profile-page .doc-list.calm-list li { flex-direction: column; align-items: flex-start; gap: 0; padding: 0 var(--space-4) var(--space-3); }
-  .profile-page .doc-list .calm-row { align-self: stretch; justify-items: stretch; padding: var(--space-3) 0 var(--space-2); }
+  /* 8 px entre la ligne du document et « Proposer à partir du CV » : deux cibles qui ne se touchent plus (audit des
+     espacements du 17.12, n° 14) ; la marge du bas de la ligne passe dans l'écart, rien ne bouge à l'œil. */
+  .profile-page .doc-list.calm-list li { flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: 0 var(--space-4) var(--space-3); }
+  .profile-page .doc-list .calm-row { align-self: stretch; justify-items: stretch; padding: var(--space-3) 0 0; }
   .profile-page .doc-list .calm-row strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .kind-tabs { flex-wrap: nowrap; overflow-x: auto; }
   .kind-tabs > * { flex: none; }
@@ -3704,8 +3723,9 @@ main:focus { outline: none; }
 @media screen { .bilan-orp-wide > .orp-sheet-tab:not(:has(.notice)) { display: none; } }
 .bilan-band.flat { padding-bottom: var(--space-6); background: var(--bg); }
 .bilan-page .today-orp-card { margin-top: 0; }
-.bilan-orp-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: calc(-1 * var(--space-2)); }
-.bilan-section { display: flex; flex-direction: column; gap: calc(var(--space-2) + var(--space-1) / 2); }
+/* Deux boutons à contour côte à côte : 12 px (design/regles §7 ; audit des espacements du 17.12, n° 3). */
+.bilan-orp-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: calc(-1 * var(--space-2)); }
+.bilan-section { display: flex; flex-direction: column; gap: var(--space-3); }
 .bilan-section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 0 var(--space-1); }
 .bilan-section-head h2 { margin: 0; font-size: var(--font-title); font-weight: var(--weight-bold); }
 .bilan-section-head span { font-size: var(--font-small); color: var(--text-secondary); }
@@ -3713,7 +3733,7 @@ main:focus { outline: none; }
    à l'ORP », les recherches et les rendez-vous en cartes séparées (72 px, trait de 1,5 px, rayon 18), le statut en mot
    coloré, puis le cercle à flèche gris de 36 px. */
 .bilan-page .bilan-orp-card { gap: var(--bilan-gap-28); padding: var(--bilan-pad); border: 1.5px solid var(--card-line); box-shadow: none; }
-.bilan-orp-card .orp-month-band { gap: calc(var(--space-2) + var(--space-1) / 2); }
+.bilan-orp-card .orp-month-band { gap: var(--space-3); }
 .bilan-orp-card .orp-month-band-head { font-size: var(--bilan-17); }
 .bilan-orp-card .orp-month-band-head strong:first-child,
 .bilan-card-what strong { font-weight: var(--weight-bold); }
@@ -4746,7 +4766,7 @@ a.panel-row:hover { background: var(--band); }
    le bandeau en colonne, bouton dessous ; lignes de 68 px ; « + Ajouter » et « Créer » en pilules de 40 px. */
 /* Marges de 20 px à gauche et à droite, comme toutes les pages téléphone de la maquette du 14.11 (main : 0 20px). */
 .jobs-band > .jobs-body.alerts-phone { --alerts-26: 26px; --alerts-32: 32px; --alerts-23: 23px; --alerts-40: 40px; gap: var(--space-4); padding: var(--space-3) var(--space-5) var(--space-6); }
-@media (max-width: 820px) { :root:has(.alerts-head-phone) .topbar { display: none; } }
+@media (max-width: 820px) { :root:has(.alerts-head-phone, main[data-route="alerts"]) .topbar { display: none; } }
 .alerts-head-phone h1 { margin: 0; font-size: var(--alerts-26); line-height: var(--alerts-32); font-weight: var(--weight-heavy); }
 .alerts-head-phone .icon-button { display: inline-flex; align-items: center; justify-content: center; width: var(--target-min); height: var(--target-min); color: var(--text); }
 .alerts-phone .alerts-banner { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-3); padding: var(--space-3) var(--space-4); }

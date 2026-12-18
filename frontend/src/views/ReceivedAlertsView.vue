@@ -412,14 +412,15 @@ onMounted(() => {
 /* Alertes reçues : valeurs du HTML des planches AlertesRecues et AlertesRecuesOrdinateur (lot 6, 02.12.2026). */
 .received-page { --rec-2: 2px; --rec-3: 3px; --rec-10: 10px; --rec-13: 0.8125rem; --rec-14: 14px; --rec-15: 0.9375rem; --rec-18: 18px; --rec-19: 19px; --rec-20: 20px; --rec-22: 22px; --rec-56: 56px; --rec-64: 64px; --rec-24: 24px; --rec-28: 28px; --rec-pill: 13px; }
 
-/* Téléphone : retour de 44 px et titre de 22 ; titres de groupe de 18 ; cartes à 16 px des bords. */
-.jobs-band > .jobs-body.received-phone { display: flex; flex-direction: column; gap: var(--space-3); padding: 0 var(--space-4) var(--space-6); }
+/* Téléphone : retour de 44 px et titre de 22 ; titres de groupe de 18 ; cartes à 20 px des bords, 20 px entre deux
+   groupes, 12 px sous un titre de groupe (Kevin, 17.12, point 4). */
+.jobs-band > .jobs-body.received-phone { display: flex; flex-direction: column; gap: var(--space-3); padding: 0 var(--space-5) var(--space-6); }
 .received-head-phone { min-height: 52px; margin-left: calc(-1 * var(--rec-10)); }
 .received-head-phone h1 { font-size: var(--rec-22); line-height: var(--rec-28); }
 .received-groups { display: flex; flex-direction: column; }
-.received-group { margin: var(--rec-22) var(--space-1) var(--rec-10); font-size: var(--font-title); line-height: var(--rec-24); font-weight: var(--weight-heavy); }
+.received-group { margin: var(--space-5) var(--space-1) var(--space-3); font-size: var(--font-title); line-height: var(--rec-24); font-weight: var(--weight-heavy); }
 .received-group:first-child { margin-top: var(--space-2); }
-.received-list { margin-bottom: var(--space-3); overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--rec-20); }
+.received-list { overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--rec-20); }
 .received-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--rec-64); padding: var(--rec-10) var(--space-4); border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .received-list > * + .received-row, .received-list > .received-detail { border-top: 1px solid var(--line-soft); }
 .received-row-main { flex: 1; min-width: 0; }

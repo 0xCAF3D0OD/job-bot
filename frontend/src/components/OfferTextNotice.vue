@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { companySearchUrl } from "../lib/offers/companySearch";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { companyName } from "../lib/format/companyName";
 
@@ -107,12 +108,14 @@ const site = computed(() => (sourceLink.value ? (sourceLabel[sourceLink.value.so
 const blocker = computed(() =>
   props.offer.score === null || props.offer.score === undefined
     ? `${site.value} bloque la lecture : jobA1 ne peut pas la noter.`
-    : `${site.value} bloque la lecture. Trouve l’annonce complète, puis donne-la à jobA1.`,
+    : phone.value
+      ? `${site.value} bloque la lecture : la note reste provisoire.`
+      : `${site.value} bloque la lecture. Trouve l’annonce complète, puis donne-la à jobA1.`,
 );
 // « Ouvrir sur LinkedIn ↗ », téléphone et ordinateur (Kevin, 14.12).
 const openLabel = computed(() => `Ouvrir sur ${site.value}`);
 const company = computed(() => props.offer.company?.trim() ?? "");
-const searchUrl = computed(() => `https://www.google.com/search?${new URLSearchParams({ q: `"${props.offer.title}" "${company.value}"` })}`);
+const searchUrl = computed(() => companySearchUrl(props.offer.title, company.value));
 
 // « Donner l'annonce » : le lien chez l'employeur, lu par le serveur (le lien n'est pas gardé).
 const giving = ref(false);
@@ -378,7 +381,7 @@ export function resetRequested(): void {
         data-test="open-source"
       >{{ openLabel }}<AppIcon name="external" /><span class="visually-hidden"> (nouvel onglet)</span></a>
       <a
-        v-if="company && state === 'refused'"
+        v-if="company && state === 'refused' && !phone"
         :href="searchUrl"
         target="_blank"
         rel="noopener noreferrer"

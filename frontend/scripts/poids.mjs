@@ -45,7 +45,8 @@ export const LIMITS = {
   "js-candidatures-vide": 175_500, // « Pas encore d'offre » (planches du 2.12), chargé à part : la limite de Candidatures
   "js-candidatures-collecte": 175_500, // le suivi de « Collecter maintenant », chargé au premier appui : la limite de Candidatures
   "js-candidatures-filtres": 175_500, // le panneau « Plus de filtres » (ordinateur), chargé au premier appui : la limite de Candidatures
-  "js-candidatures-selection": 175_500, // la sélection multiple (§72q), chargée au premier « Sélectionner » : la limite de Candidatures
+  "js-candidatures-selection": 175_500,
+  "js-candidatures-fiche-telephone": 175_500, // la zone sombre de la fiche du téléphone (17.12), préchargée : la limite de Candidatures // la sélection multiple (§72q), chargée au premier « Sélectionner » : la limite de Candidatures
   "js-preparer": 157_400,
   "js-preparer-panneaux": 157_400,
   "js-suivi": 176_800,
@@ -107,7 +108,8 @@ export const LIMITS = {
   "css-candidatures-vide": 72_500, // « Pas encore d'offre » (planches du 2.12), chargé à part : la limite de Candidatures
   "css-candidatures-collecte": 72_500, // le suivi de « Collecter maintenant », chargé au premier appui : la limite de Candidatures
   "css-candidatures-filtres": 72_500, // le panneau « Plus de filtres » (ordinateur), chargé au premier appui : la limite de Candidatures
-  "css-candidatures-selection": 72_500, // la sélection multiple (§72q), chargée au premier « Sélectionner » : la limite de Candidatures
+  "css-candidatures-selection": 72_500,
+  "css-candidatures-fiche-telephone": 72_500, // la zone sombre de la fiche du téléphone (17.12) : la limite de Candidatures // la sélection multiple (§72q), chargée au premier « Sélectionner » : la limite de Candidatures
   "css-preparer": 70_500,
   "css-preparer-panneaux": 70_500,
   "css-suivi": 73_600,
@@ -191,6 +193,8 @@ export const PAGES = {
   "candidatures-vide": ["views/JobsView.vue", "views/OffersView.vue", "components/OffersNone.vue"],
   "candidatures-collecte": ["views/JobsView.vue", "views/OffersView.vue", "components/OffersNone.vue", "composables/useCollectWatch.ts"],
   "candidatures-selection": ["views/JobsView.vue", "views/OffersView.vue", "lib/addForms.ts", "lib/offerSelect.ts"],
+  // La zone sombre de la fiche du téléphone (paquet du 17.12), chargée à part et préchargée sur téléphone, avec la page.
+  "candidatures-fiche-telephone": ["views/JobsView.vue", "views/OffersView.vue", "lib/offers/offerPhone.ts"],
   // Le panneau « Plus de filtres » de l'ordinateur, chargé au premier appui (2.12), avec la page.
   "candidatures-filtres": ["views/JobsView.vue", "views/OffersView.vue", "components/OfferFilterPanel.vue"],
   // Préparer avec les contacts de l'entreprise (étape Postuler, ordinateur), chargés à part depuis le 19.11.

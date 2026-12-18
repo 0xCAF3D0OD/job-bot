@@ -306,9 +306,10 @@ onReturn(load);
         >Catalogue</RouterLink>
       </div>
       <div class="bilan-sheet-body">
-        <template v-if="training">
+        <!-- Le temps du chargement (contrôle du 17.12, CLS) : la ligne et la barre gardent leur place, vides. -->
+        <template v-if="training || !loaded">
           <div class="bilan-sheet-row">
-            <b class="bilan-sheet-ellipsis">{{ training.title }}</b><span>{{ trainingModule }}</span>
+            <b class="bilan-sheet-ellipsis">{{ training?.title }}</b><span>{{ trainingModule }}</span>
           </div>
           <div class="bilan-sheet-bar">
             <i :style="{ width: trainingWidth }" />
@@ -388,7 +389,7 @@ onReturn(load);
 .bilan-sheet-late::before { content: ""; position: absolute; inset: calc((var(--target-min) - var(--sheet-pill-h)) / -2) 0; }
 .bilan-sheet-late > .icon { width: 15px; height: 15px; }
 .bilan-sheet-body { padding: 0 var(--space-6); }
-.bilan-sheet-row { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--font-body); line-height: var(--sheet-lh-22); }
+.bilan-sheet-row { display: flex; justify-content: space-between; gap: var(--space-3); min-height: var(--sheet-lh-22); font-size: var(--font-body); line-height: var(--sheet-lh-22); }
 .bilan-sheet-row > span { flex: none; font-size: var(--font-small); }
 .bilan-sheet-ellipsis { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bilan-sheet-bar { display: block; height: var(--sheet-bar); margin-top: var(--space-2); overflow: hidden; border-radius: var(--radius-pill); background: var(--sheet-track); }

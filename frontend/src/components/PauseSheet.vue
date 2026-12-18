@@ -293,7 +293,8 @@ function cellClass(date: Date): Record<string, boolean> {
   .pause-wide .sheet-head { min-height: 0; padding: var(--space-5) var(--space-5) 0 var(--space-6); }
   .pause-wide .sheet-body { overflow: hidden; padding: 0; }
   .pause-wide .pause-top { position: static; }
-  .pause-wide .pause-sum { margin: var(--space-3) var(--space-6) 0; padding: 0 var(--space-4); }
+  /* La plage choisie posée sur le fond de la fenêtre, sans cadre (planche ReglagesOrdinateurPause du 17.12). */
+  .pause-wide .pause-sum { margin: var(--space-3) var(--space-6) 0; padding: 0 var(--space-1); border: 0; border-radius: 0; }
   /* Hauteur d’un mois de six semaines : la fenêtre ne saute pas d’un mois à l’autre. */
   .pause-wide .pause-months { position: relative; display: grid; grid-template-columns: repeat(2, max-content); justify-content: space-between; align-content: start; column-gap: calc(var(--space-8) + var(--space-2)); box-sizing: content-box; min-height: 362px; padding: var(--space-5) var(--space-8) var(--space-2); }
   /* Planche du §72 : flèches cerclées dans la ligne du nom du mois, « < » à gauche du premier, « > » à droite du second. */

@@ -96,6 +96,11 @@
   --nav-height: 84px;
   --nav-spacer: 22px;   /* zone vide au-dessus de la barre */
   --mood-box: 156px;    /* zone des visages d'humeur */
+
+  /* Trier au téléphone (planches TrierOffresV3, validés par Kevin le 17.12) : le fond, les vagues Écarter et Garder */
+  --trier-bg: #2445C2;
+  --swipe-discard: #1B1F2A;
+  --swipe-keep: #F2B98E;
 }
 
 /* Mode sombre chaud
@@ -139,6 +144,8 @@
     --neutral-soft: #2E2A26;
     --danger: #FF8A73;
     --danger-line: #6B3329;
+    --trier-bg: #232B45;
+    --swipe-discard: #171411;
   }
 }
 :root[data-theme="dark"] {
@@ -179,6 +186,8 @@
   --neutral-soft: #2E2A26;
   --danger: #FF8A73;
   --danger-line: #6B3329;
+  --trier-bg: #232B45;
+  --swipe-discard: #171411;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,1 @@
+Accueil sur téléphone : pendant le chargement, les blocs gris prennent la place et la forme exactes du contenu (titre sur le fond, feuille « À faire » pleine largeur), la page ne saute plus ; la zone de « Tout voir » ne déborde plus sur la première offre du Top du jour.

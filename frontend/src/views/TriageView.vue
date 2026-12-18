@@ -53,39 +53,60 @@ const excerpt = computed(() => (current.value ? skillQuote(current.value) : null
 const points = computed(() => (current.value ? triagePoints(current.value) : []));
 // « Proche de ton profil » (planche TrierOffresV2) : le mot de l'échelle, suivi de « de ton profil » quand l'offre est proche.
 const wordLong = computed(() => (word.value && ["close", "very-close"].includes(word.value.tone) ? `${word.value.word} de ton profil` : word.value?.word ?? ""));
-// Les intercalaires des offres suivantes (Kevin 14.12) : un par offre encore à trier, avec son numéro d'origine, de
-// gauche à droite ; chacun passe derrière le précédent. Une offre triée retire le sien et les suivants avancent.
-const nextTabs = computed(() => Array.from({ length: Math.max(0, total.value - index.value - 1) }, (_, k) => index.value + k + 2));
-
-// Le rond à glisser (planches TrierOffresCurseurGauche et Droite, Kevin 3.12) : il suit le doigt jusqu'au bout de la
-// barre (Kevin 14.12 : à 6 px du bord, comme au repos) ; au-delà de 80 % de la course, « Lâche pour écarter / garder » ;
-// lâché là, l'offre est triée comme avec le bouton (et « Annuler » reste). Lâché avant, il revient au milieu.
-const SLIDE_INSET = 6;
-const SLIDE_ARM = 0.8;
-const drag = ref({ active: false, start: 0, dx: 0, max: 0 });
-const armed = computed<"dismiss" | "keep" | null>(() => {
-  const { dx, max } = drag.value;
-  if (!max) return null;
-  return dx <= -max * SLIDE_ARM ? "dismiss" : dx >= max * SLIDE_ARM ? "keep" : null;
+// La carte à glisser (planches TrierOffresV3, Kevin 17.12, docs/maquette/2026-12-17/trier-telephone) : la carte suit le
+// doigt et s’incline (10° au plus, et 16° en 3D) ; une vague grandit du bord, pleine au seuil (35 % de la largeur de
+// l’écran). Lâchée après le seuil, ou d’un geste rapide, la carte sort du même côté et l’offre est triée comme avec le
+// bouton (« Annuler » reste) ; lâchée avant, elle revient. Les boutons restent : aucun geste n’est nécessaire.
+const SWIPE_AT = 0.35;
+// Un geste rapide : 0,6 px par milliseconde au lâcher, dans le sens du glissé, sur 24 px au moins.
+const SWIPE_FAST = 0.6;
+const SWIPE_MIN = 24;
+const swipe = ref({ active: false, start: 0, dx: 0, at: 0, speed: 0, width: 0 });
+const swipeProgress = computed(() => {
+  const { dx, width } = swipe.value;
+  return width ? Math.max(-1, Math.min(1, dx / (width * SWIPE_AT))) : 0;
 });
-function dragStart(event: PointerEvent): void {
-  const knob = event.currentTarget as HTMLElement;
-  knob.setPointerCapture?.(event.pointerId);
-  const bar = knob.parentElement?.getBoundingClientRect().width ?? 0;
-  const max = Math.max(0, (bar - knob.getBoundingClientRect().width) / 2 - SLIDE_INSET);
-  drag.value = { active: true, start: event.clientX, dx: 0, max };
+// Le côté de la carte qui part, posé sur le paquet : la carte qui sort le lit.
+const flyTo = ref<"dismiss" | "keep">("keep");
+function choose(choice: "dismiss" | "keep"): void {
+  flyTo.value = choice;
+  nudge.value = false;
+  decide(choice);
 }
-function dragMove(event: PointerEvent): void {
-  if (!drag.value.active) return;
-  drag.value.dx = Math.max(-drag.value.max, Math.min(drag.value.max, event.clientX - drag.value.start));
+function swipeStart(event: PointerEvent): void {
+  if (event.button > 0 || (event.target as HTMLElement).closest("a, button")) return;
+  (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+  swipe.value = { active: true, start: event.clientX, dx: 0, at: event.timeStamp, speed: 0, width: window.innerWidth };
+  nudge.value = false;
 }
-function dragEnd(): void {
-  const choice = armed.value;
-  drag.value = { active: false, start: 0, dx: 0, max: 0 };
-  if (choice) decide(choice);
+function swipeMove(event: PointerEvent): void {
+  const now = swipe.value;
+  if (!now.active) return;
+  const dx = event.clientX - now.start;
+  const dt = event.timeStamp - now.at;
+  swipe.value = { ...now, dx, at: event.timeStamp, speed: dt > 0 ? (dx - now.dx) / dt : now.speed };
 }
-function dragCancel(): void {
-  drag.value = { active: false, start: 0, dx: 0, max: 0 };
+function swipeEnd(): void {
+  const { active, dx, speed, width } = swipe.value;
+  swipe.value = { active: false, start: 0, dx: 0, at: 0, speed: 0, width: 0 };
+  if (!active) return;
+  const far = Math.abs(dx) >= width * SWIPE_AT;
+  const fast = Math.abs(dx) >= SWIPE_MIN && Math.abs(speed) >= SWIPE_FAST && Math.sign(speed) === Math.sign(dx);
+  if (far || fast) choose(dx < 0 ? "dismiss" : "keep");
+}
+function swipeCancel(): void {
+  swipe.value = { active: false, start: 0, dx: 0, at: 0, speed: 0, width: 0 };
+}
+
+// L’invitation au geste, à la première ouverture du jour : la carte se balance une fois, deux chevrons sur ses côtés.
+// Ils partent au premier geste ou au premier choix.
+const NUDGE_KEY = "jobbot-tri-geste";
+const nudge = ref(false);
+function nudgeOnce(): void {
+  const today = new Date().toISOString().slice(0, 10);
+  if (localStorage.getItem(NUDGE_KEY) === today) return;
+  localStorage.setItem(NUDGE_KEY, today);
+  nudge.value = true;
 }
 
 // Ordinateur : l'éventail montre les offres par groupes de 3, dans l'ordre de la pile. Une offre gardée y reste, avec
@@ -140,7 +161,7 @@ watch(
   },
 );
 
-useArrowKeys({ left: () => decide("dismiss"), right: () => decide("keep") });
+useArrowKeys({ left: () => choose("dismiss"), right: () => choose("keep") });
 
 // Quitter la page (« Préparer », « Retour à l’accueil ») envoie d'abord le dernier choix.
 // (Une garde du routeur posée ici, pas `onBeforeRouteLeave` : son import détachait un morceau du routeur et ajoutait
@@ -150,7 +171,10 @@ const leaving = useRouter().beforeEach(async () => {
 });
 onBeforeUnmount(leaving);
 
-onMounted(load);
+onMounted(() => {
+  if (phone.value) nudgeOnce();
+  void load();
+});
 </script>
 
 <template>
@@ -178,6 +202,11 @@ onMounted(load);
       <h1 :class="{ 'visually-hidden': !phone }">
         Trier les offres
       </h1>
+      <span
+        v-if="phone && loaded && current"
+        class="tri-pos"
+        data-test="triage-position"
+      >{{ index + 1 }} sur {{ total }}</span>
     </header>
     <LoadingBlocks
       v-if="!loaded"
@@ -228,93 +257,122 @@ onMounted(load);
           data-test="triage-count"
         >{{ handTitle }}</span>
       </p>
-      <!-- Téléphone (planche TrierOffresV2 du 1.12, Kevin 3.12) : l’onglet « Offre 1 sur 3 » sur la carte, les onglets
-           des offres suivantes (2, 3) sur la pile derrière ; la carte : en-tête, note, étiquettes, extrait, points,
-           « Voir l’offre complète ». Ni points de position, ni « Lire toute l’annonce » (Kevin 3.12). -->
-      <div
-        v-if="phone"
-        class="tri-stage"
-      >
-        <div
-          class="tri-deck"
-          :style="{ '--tri-steps': Math.max(1, nextTabs.length - 1), '--tri-card-z': nextTabs.length + 1 }"
-        >
-          <span
-            v-for="(n, k) in nextTabs.slice(0, 2)"
-            :key="`pile-${n}`"
-            :class="['tri-pile', k === 0 ? 'tri-pile-near' : 'tri-pile-far']"
-            aria-hidden="true"
-          />
-          <span
-            class="tri-tab tri-tab-front"
-            :style="{ zIndex: nextTabs.length + 2 }"
-            aria-hidden="true"
-            data-test="triage-position"
-          >Offre {{ index + 1 }} sur {{ total }}</span>
-          <span
-            v-for="(n, k) in nextTabs"
-            :key="`tab-${n}`"
-            :class="['tri-tab', k === 0 ? 'tri-tab-near' : 'tri-tab-far']"
-            :style="{ '--k': k, zIndex: nextTabs.length - k }"
-            aria-hidden="true"
-            data-test="triage-tab"
-          >{{ n }}</span>
-          <Transition name="tri-fly">
-            <section
-              :key="current.id"
-              class="tri-offer"
-              :aria-label="`Offre ${index + 1} sur ${total}`"
-              data-test="triage-offer"
+      <!-- Téléphone (planches TrierOffresV3 du 17.12, Kevin 17.12) : le paquet de cartes sur le fond plein, deux cartes
+           tournées derrière ; la carte : entreprise et note, titre, étiquettes, « Pour toi » et ses raisons, la citation,
+           « Voir l’offre complète ». Les vagues annoncent l’action pendant le glissé. -->
+      <template v-if="phone">
+        <span
+          class="tri-wave tri-wave-dismiss"
+          :style="{ '--wave': Math.max(0, -swipeProgress) }"
+          aria-hidden="true"
+          data-test="triage-wave-dismiss"
+        ><span><AppIcon name="close" />Écarter</span></span>
+        <span
+          class="tri-wave tri-wave-keep"
+          :style="{ '--wave': Math.max(0, swipeProgress) }"
+          aria-hidden="true"
+          data-test="triage-wave-keep"
+        ><span>Garder<AppIcon name="bookmark" /></span></span>
+        <div class="tri-stage">
+          <div
+            :class="['tri-deck', `fly-${flyTo}`, { 'is-dragging': swipe.active }]"
+          >
+            <span
+              v-if="index + 2 < total"
+              class="tri-behind tri-behind-far"
+              aria-hidden="true"
+            />
+            <span
+              v-if="index + 1 < total"
+              class="tri-behind tri-behind-near"
+              aria-hidden="true"
+            />
+            <Transition
+              name="tri-fly"
+              type="transition"
             >
-              <div class="tri-top">
-                <CompanyLogo
-                  :offer="current"
-                  pair
-                  class="tri-logo"
-                />
-                <div class="tri-names">
-                  <h2
-                    ref="title"
-                    class="tri-title"
-                    tabindex="-1"
-                    data-test="triage-title"
-                  >
-                    {{ current.title }}
-                  </h2>
+              <section
+                :key="current.id"
+                :class="['tri-offer', { 'is-nudging': nudge && index === 0 }]"
+                :aria-label="`Offre ${index + 1} sur ${total}`"
+                :style="{ '--sx': `${swipe.dx}px`, '--sp': swipeProgress }"
+                data-test="triage-offer"
+                @pointerdown="swipeStart"
+                @pointermove="swipeMove"
+                @pointerup="swipeEnd"
+                @pointercancel="swipeCancel"
+              >
+                <div class="tri-top">
+                  <CompanyLogo
+                    :offer="current"
+                    pair
+                    class="tri-logo"
+                  />
                   <p class="tri-sub">
                     {{ companyPlace(current.company || "Entreprise non indiquée", current.location, true) }}
                   </p>
+                  <span
+                    class="tri-note"
+                    :role="word ? 'img' : undefined"
+                    :aria-label="word ? `Note : ${Math.round(current.score ?? 0)} sur 100, ${wordLong.toLowerCase()}` : undefined"
+                    data-test="triage-note"
+                  >
+                    <ScoreTile
+                      :score="current.score ?? null"
+                      :stale="current.score_stale"
+                      :aria-hidden="word ? 'true' : undefined"
+                    />
+                  </span>
                 </div>
-              </div>
-              <hr class="tri-rule">
-              <div class="tri-score">
-                <ScoreTile
-                  :score="current.score ?? null"
-                  :stale="current.score_stale"
-                />
-                <p
-                  v-if="word"
-                  class="tri-word-box"
+                <h2
+                  ref="title"
+                  class="tri-title"
+                  tabindex="-1"
+                  data-test="triage-title"
                 >
-                  <b :class="['tri-word', word.tone]">{{ wordLong }}</b>
-                  <span class="tri-why">Selon ton profil et tes préférences</span>
-                </p>
-              </div>
-              <ul
-                v-if="tags.length"
-                class="tri-tags"
-                data-test="triage-tags"
-              >
-                <li
-                  v-for="tag in tags"
-                  :key="tag"
+                  {{ current.title }}
+                </h2>
+                <ul
+                  v-if="tags.length"
+                  class="tri-tags"
+                  data-test="triage-tags"
                 >
-                  {{ tag }}
-                </li>
-              </ul>
-              <template v-if="excerpt">
-                <hr class="tri-rule">
+                  <li
+                    v-for="tag in tags"
+                    :key="tag"
+                  >
+                    {{ tag }}
+                  </li>
+                </ul>
                 <div
+                  v-if="points.length"
+                  class="tri-for-you"
+                >
+                  <b class="tri-for-you-title">Pour toi</b>
+                  <ul
+                    class="tri-points"
+                    data-test="triage-points"
+                  >
+                    <li
+                      v-for="point in points"
+                      :key="point.text"
+                    >
+                      <AppIcon
+                        v-if="point.ok"
+                        name="tick"
+                        class="tri-ok"
+                      />
+                      <span
+                        v-else
+                        class="tri-ask"
+                        aria-hidden="true"
+                      >?</span>
+                      <span class="tri-point-text"><span class="visually-hidden">{{ point.ok ? "Retrouvé : " : "À vérifier : " }}{{ point.text }}</span><span aria-hidden="true">{{ oneLine(point.text) }}</span></span>
+                    </li>
+                  </ul>
+                </div>
+                <blockquote
+                  v-if="excerpt"
                   class="tri-quote"
                   data-test="triage-excerpt"
                 >
@@ -333,40 +391,31 @@ onMounted(load);
                   >
                     {{ plural(excerpt.count, "point retrouvé", "points retrouvés") }}
                   </p>
-                </div>
-              </template>
-              <template v-if="points.length">
-                <hr class="tri-rule">
-                <ul
-                  class="tri-points"
-                  data-test="triage-points"
+                </blockquote>
+                <RouterLink
+                  :to="{ path: '/candidatures/offres', query: { offre: current.id } }"
+                  class="tri-full"
+                  data-test="triage-full"
                 >
-                  <li
-                    v-for="point in points"
-                    :key="point.text"
-                  >
-                    <span
-                      :class="['tri-dot', point.ok ? 'ok' : 'ask']"
-                      aria-hidden="true"
-                    ><AppIcon
-                      v-if="point.ok"
-                      name="tick"
-                    /><template v-else>?</template></span>
-                    <span class="tri-point-text"><span class="visually-hidden">{{ point.ok ? "Retrouvé : " : "À vérifier : " }}{{ point.text }}</span><span aria-hidden="true">{{ oneLine(point.text) }}</span></span>
-                  </li>
-                </ul>
-              </template>
-              <RouterLink
-                :to="{ path: '/candidatures/offres', query: { offre: current.id } }"
-                class="tri-full"
-                data-test="triage-full"
-              >
-                Voir l’offre complète<AppIcon name="chevron" />
-              </RouterLink>
-            </section>
-          </Transition>
+                  Voir l’offre complète<AppIcon name="chevron" />
+                </RouterLink>
+              </section>
+            </Transition>
+            <template v-if="nudge && index === 0">
+              <AppIcon
+                name="chevron"
+                class="tri-hint tri-hint-left"
+                data-test="triage-hint"
+              />
+              <AppIcon
+                name="chevron"
+                class="tri-hint tri-hint-right"
+                data-test="triage-hint"
+              />
+            </template>
+          </div>
         </div>
-      </div>
+      </template>
       <div
         v-else
         ref="group"
@@ -392,10 +441,8 @@ onMounted(load);
           data-test="triage-count"
         >{{ handTitle }}</span>
       </p>
-      <!-- Téléphone (planches TrierOffresV2 et TrierOffresCurseurGauche / Droite, Kevin 3.12) : la barre en pilule,
-           « Écarter » à gauche, « Garder » à droite, le rond au milieu se glisse vers l’un ou l’autre (« Lâche pour
-           écarter / garder »). Les deux boutons restent : aucun geste n’est nécessaire (WCAG 2.5.7). Ordinateur : les
-           deux boutons, puis le compteur. -->
+      <!-- Téléphone (planches TrierOffresV3, Kevin 17.12) : « Écarter » en contour et « Garder » plein avec le signet,
+           toujours là, l’équivalent du geste (WCAG 2.5.7). Ordinateur : les deux boutons, puis le compteur. -->
       <footer
         ref="foot"
         class="tri-foot"
@@ -418,10 +465,9 @@ onMounted(load);
           <span>{{ index + 1 }} sur {{ total }} · {{ plural(kept.length, "gardée", "gardées") }}</span>
         </p>
         <div
-          :class="['tri-actions', { 'tri-slider': phone, 'is-dragging': drag.active, [`is-${armed}`]: armed }]"
+          :class="['tri-actions', { 'tri-actions-phone': phone }]"
           :role="phone ? 'group' : undefined"
           :aria-label="phone ? 'Trier cette offre' : undefined"
-          :style="phone ? { '--dx': `${drag.dx}px` } : undefined"
         >
           <button
             type="button"
@@ -429,9 +475,12 @@ onMounted(load);
             aria-keyshortcuts="ArrowLeft"
             :title="`Écarter (${KEY_LEFT})`"
             data-test="triage-dismiss"
-            @click="decide('dismiss')"
+            @click="choose('dismiss')"
           >
-            <AppIcon name="close" />Écarter
+            <AppIcon
+              v-if="!phone"
+              name="close"
+            />Écarter
           </button>
           <button
             type="button"
@@ -439,31 +488,10 @@ onMounted(load);
             aria-keyshortcuts="ArrowRight"
             :title="`Garder (${KEY_RIGHT})`"
             data-test="triage-keep"
-            @click="decide('keep')"
+            @click="choose('keep')"
           >
-            <template v-if="phone">
-              Garder<AppIcon name="bookmark" />
-            </template>
-            <template v-else>
-              <AppIcon name="bookmark" />Garder
-            </template>
+            <AppIcon name="bookmark" />Garder
           </button>
-          <template v-if="phone">
-            <span
-              v-if="armed"
-              class="tri-fill"
-              aria-hidden="true"
-            >{{ armed === "dismiss" ? "Lâche pour écarter" : "Lâche pour garder" }}</span>
-            <span
-              class="tri-knob"
-              aria-hidden="true"
-              data-test="triage-knob"
-              @pointerdown="dragStart"
-              @pointermove="dragMove"
-              @pointerup="dragEnd"
-              @pointercancel="dragCancel"
-            ><AppIcon :name="armed === 'dismiss' ? 'close' : armed === 'keep' ? 'bookmark' : 'slide'" /></span>
-          </template>
         </div>
       </footer>
     </template>
@@ -498,29 +526,6 @@ onMounted(load);
 .tri-hand { display: inline-block; font-family: var(--font-hand); font-weight: var(--weight-regular); line-height: var(--leading-none); color: var(--primary-text); transform: rotate(-2deg); }
 
 .tri-stage { position: relative; }
-.tri-deck { position: relative; }
-.tri-offer { position: relative; }
-.tri-title { margin: 0; font-weight: var(--weight-bold); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; outline-offset: var(--t-2); }
-.tri-sub { margin: 0; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.tri-logo { flex: none; }
-.tri-score { display: flex; align-items: center; gap: var(--space-3); }
-/* Le carré de la note, 48 px comme l'ancien anneau (score sobre, Kevin le 01.12) ; le mot dans la même couleur. */
-.tri-score { --tile: var(--t-ring); }
-.tri-word { padding: 0; line-height: var(--t-20); font-size: var(--t-15); font-weight: var(--weight-bold); color: var(--success); }
-.tri-word.dig { color: var(--score-dig); }
-.tri-word.far { color: var(--text-secondary); }
-.tri-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.tri-tags li { display: inline-flex; align-items: center; min-height: var(--t-tag-h); padding: 0 var(--space-2); border-radius: var(--t-tag-r); background: var(--tri-tag); color: var(--tri-tag-text); font-size: var(--t-13); font-weight: var(--weight-semibold); }
-.tri-quote p { margin: 0; color: var(--tri-tag-text); }
-.tri-quote mark { padding: 0 var(--space-1); border-radius: var(--t-mark-r); background: var(--tri-mark); color: inherit; }
-.tri-read { display: inline-flex; align-items: center; min-height: var(--target-min); font-size: var(--t-15); font-weight: var(--weight-bold); color: var(--primary-text); text-decoration: underline; }
-.tri-points { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.tri-points li { display: flex; align-items: flex-start; gap: var(--space-3); font-size: var(--t-15); line-height: var(--t-22); }
-.tri-dot { flex: none; display: grid; place-items: center; width: var(--t-pip); height: var(--t-pip); border-radius: 50%; font-size: var(--t-13); font-weight: var(--weight-heavy); }
-.tri-dot.ok { background: var(--tri-ok); color: var(--tri-ok-ink); }
-.tri-dot.ok :deep(svg) { width: var(--t-13); height: var(--t-13); stroke-width: 3; }
-.tri-dot.ask { background: var(--tri-ask); color: var(--tri-ask-ink); }
-.tri-signet { position: absolute; z-index: 3; }
 
 .tri-counter { display: flex; justify-content: center; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--t-13); color: var(--text-secondary); }
 .tri-counter i { width: var(--t-dot); height: var(--t-dot); border-radius: var(--space-1); background: var(--tri-dot); }
@@ -535,108 +540,101 @@ onMounted(load);
 .tri-toast { position: relative; }
 .tri-toast :deep(button) { min-height: var(--target-min); padding: 0 var(--space-3); border: 0; background: none; color: var(--snackbar-action); font-size: var(--t-15); font-weight: var(--weight-bold); }
 
-/* Téléphone (planche TrierOffresV2 du 1.12, Kevin 3.12) : l'onglet de l'offre sur la carte, la pile et ses onglets
-   derrière, la barre en pilule collée en bas. Valeurs de la planche ramenées à la grille de 4 : marges de 22 (24), 18
-   (16), 14 (16) ; le reste tel quel. La carte grandit avec son contenu ; si l'écran est trop court, la page défile. */
+/* Téléphone (planches TrierOffresV3 du 17.12, Kevin 17.12) : le fond plein, l'en-tête et le titre manuscrit en blanc,
+   le paquet de cartes (la carte à 44 px des bords, 440 px de haut, deux cartes tournées de -3° et +5° derrière), les
+   vagues entre le titre et les boutons, les deux boutons en bas. Si l'écran est trop court, la page défile. */
 .tri-phone {
-  --tp-tab-w: 150px; --tp-tab-h: 40px; --tp-tab-r: 16px; --tp-pile-tab-w: 56px; --tp-pile-tab-h: 34px; --tp-pile-tab-r: 14px;
-  --tp-card-r: 20px; --tp-card-min: 580px; --tp-line: 1.5px; --tp-logo-w: 48px; --tp-logo-h: 56px; --tp-21: 1.3125rem; --tp-27: 1.6875rem;
-  --tp-tile: 56px; --tp-tag-h: 32px; --tp-tag-r: 16px; --tp-27lh: 27px; --tp-pt: 24px; --tp-bar: 64px; --tp-knob: 52px; --tp-knob-in: 6px;
-  --tp-mark-r: 3px; --tp-56: 56px; --tp-28: 28px;
-  min-height: 100dvh; background: var(--bg);
+  --tp-12: 12px; --tp-13: 0.8125rem; --tp-14: 0.875rem; --tp-15: 0.9375rem; --tp-16: 1rem; --tp-20: 20px; --tp-22: 1.375rem; --tp-28: 28px;
+  --tp-34: 2.125rem; --tp-card-x: 44px; --tp-card-h: 440px; --tp-card-r: 24px; --tp-card-top: 60px; --tp-tile: 32px; --tp-tile-r: 8px;
+  --tp-score: 48px; --tp-chip-r: 8px; --tp-mark-r: 4px; --tp-btn: 56px; --tp-line: 2px; --tp-quote-line: 3px; --tp-wave-top: 148px;
+  --tp-wave-bottom: 104px; --tp-hint: 28px; --tp-hint-x: -36px; --tp-tilt: 10deg; --tp-turn: -16deg; --tp-out: 150vw; --tp-out-tilt: 14deg;
+  position: relative; min-height: 100dvh; overflow-x: clip; background: var(--trier-bg); color: var(--tri-on-bg);
 }
-.tri-phone .tri-head { min-height: var(--t-head); padding: 0 var(--space-4); }
-.tri-phone .tri-catch { padding: var(--space-1) var(--space-6) 0; }
-.tri-phone .tri-hand { font-size: var(--t-28); }
-.tri-phone .tri-stage { flex: 1; margin-top: var(--tp-56); padding-bottom: var(--space-4); overflow-x: clip; }
-.tri-phone .tri-deck { margin: 0 var(--space-6); }
-/* La pile : deux feuilles derrière la carte (16 et 8 px plus haut, 20 et 10 px plus étroites de chaque côté), chacune
-   avec l'onglet de son numéro ; l'onglet de la carte, à gauche, la prolonge sans trait entre les deux. */
-.tri-pile { position: absolute; bottom: 0; border: var(--tp-line) solid; border-radius: var(--space-5); box-sizing: border-box; }
-.tri-pile-far { left: var(--space-5); right: var(--space-5); top: calc(-1 * var(--space-4)); background: var(--tri-pile-far); border-color: var(--tri-pile-far-line); }
-.tri-pile-near { left: var(--t-10); right: var(--t-10); top: calc(-1 * var(--space-2)); background: var(--tri-pile-near); border-color: var(--tri-pile-near-line); }
-.tri-tab { position: absolute; display: flex; justify-content: center; box-sizing: border-box; border: var(--tp-line) solid; border-bottom: 0; font-weight: var(--weight-bold); }
-.tri-tab-near, .tri-tab-far { width: var(--tp-pile-tab-w); height: calc(var(--tp-pile-tab-h) + var(--space-1)); padding-top: var(--space-1); border-radius: var(--tp-pile-tab-r) var(--tp-pile-tab-r) 0 0; color: var(--tri-tab-ink); font-size: var(--t-14); }
-/* Les intercalaires suivants (Kevin 14.12) : le 2 à 10 px de l'onglet de la carte, puis un pas de 66 px au plus (comme la
-   planche), réduit pour que le dernier tienne dans la carte ; ils se chevauchent alors, chacun derrière le précédent. */
-.tri-tab-near, .tri-tab-far {
-  --tri-pas: min(var(--tp-pile-tab-w) + var(--t-10), (100% - var(--tp-tab-w) - var(--t-10) - var(--tp-pile-tab-w)) / var(--tri-steps, 1));
-  left: calc(var(--tp-tab-w) + var(--t-10) + var(--k, 0) * var(--tri-pas));
-  /* Le numéro au milieu de la partie visible, à droite, quand le précédent recouvre la gauche de l'intercalaire (320 px). */
-  --tri-num-pad: round(down, (min(var(--tri-pas), var(--tp-pile-tab-w)) - 1ch) / 2, var(--space-1));
-  justify-content: flex-end; padding-inline-end: var(--tri-num-pad);
+.tri-phone .tri-head { position: relative; z-index: 1; gap: var(--space-2); min-height: calc(var(--t-head) + var(--tp-12)); padding: var(--tp-12) var(--space-5) 0 var(--space-2); }
+.tri-phone .tri-head h1 { flex: 1; line-height: var(--space-6); }
+.tri-phone .tri-back { margin-left: 0; color: inherit; }
+.tri-pos { font-size: var(--tp-15); font-weight: var(--weight-bold); }
+.tri-phone .tri-catch { position: relative; z-index: 1; padding: var(--space-2) var(--space-6) 0; }
+.tri-phone .tri-hand { font-size: var(--tp-34); line-height: var(--space-10); color: inherit; transform: none; }
+.tri-phone .tri-stage { z-index: 1; flex: 1; padding: var(--tp-card-top) var(--tp-card-x) var(--space-8); }
+.tri-deck { position: relative; perspective: 900px; }
+/* Les vagues : un cercle qui grandit du bord, plein au seuil (--wave de 0 à 1) ; il se retire en 200 ms. */
+.tri-wave {
+  position: absolute; left: 0; right: 0; top: var(--tp-wave-top); bottom: var(--tp-wave-bottom); display: flex; align-items: flex-end;
+  transition: clip-path 0.2s var(--ease-standard), opacity 0.2s var(--ease-standard); pointer-events: none;
 }
-.tri-tab-near { top: calc(-1 * (var(--tp-pile-tab-h) + var(--space-1))); background: var(--tri-pile-near); border-color: var(--tri-pile-near-line); }
-.tri-tab-far { top: calc(-1 * (var(--tp-pile-tab-h) + var(--space-3))); background: var(--tri-pile-far); border-color: var(--tri-pile-far-line); }
-.tri-tab-front { left: 0; top: calc(-1 * var(--tp-tab-h) + var(--space-2)); z-index: 3; width: var(--tp-tab-w); height: var(--tp-tab-h); padding-top: var(--space-2); border-radius: var(--tp-tab-r) var(--tp-tab-r) 0 0; border-color: var(--tri-edge); background: var(--surface); color: var(--text); font-size: var(--t-15); font-weight: var(--weight-heavy); }
-.tri-tab-front::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--space-1)); height: var(--space-2); background: var(--surface); }
+.tri-wave > span { display: flex; align-items: center; gap: var(--space-2); font-size: var(--t-28); line-height: var(--space-8); font-weight: var(--weight-heavy); }
+.tri-wave :deep(svg) { width: var(--tp-28); height: var(--tp-28); }
+.tri-wave-dismiss { padding: 0 0 var(--space-5) var(--space-6); background: var(--swipe-discard); color: var(--swipe-discard-text); clip-path: circle(calc(var(--wave, 0) * 78%) at -10% 50%); }
+.tri-wave-keep { justify-content: flex-end; padding: 0 var(--space-6) var(--space-5) 0; background: var(--swipe-keep); color: var(--swipe-keep-text); clip-path: circle(calc(var(--wave, 0) * 78%) at 110% 50%); }
+.tri-wave-keep :deep(svg path) { fill: currentColor; }
+.tri-phone:has(.is-dragging) .tri-wave { transition: none; }
+.tri-behind { position: absolute; inset: 0; border-radius: var(--tp-card-r); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15); }
+.tri-behind-near { background: var(--tri-behind-near); transform: rotate(-3deg) translate(-4px, 2px); }
+.tri-behind-far { background: var(--tri-behind-far); transform: rotate(5deg) translate(6px, 4px); }
+/* La carte suit le doigt (--sx) et s'incline avec la distance (--sp, de -1 à 1). */
 .tri-phone .tri-offer {
-  z-index: var(--tri-card-z, 2); display: flex; flex-direction: column; box-sizing: border-box; min-height: var(--tp-card-min); padding: var(--space-6) var(--space-6) var(--space-2);
-  border: var(--tp-line) solid var(--tri-edge); border-radius: 0 var(--tp-card-r) var(--tp-card-r) var(--tp-card-r); background: var(--surface); box-shadow: var(--tri-shadow);
+  position: relative; z-index: 2; display: flex; flex-direction: column; box-sizing: border-box; min-height: var(--tp-card-h); padding: var(--space-5);
+  border-radius: var(--tp-card-r); background: var(--tri-card); color: var(--tri-card-text); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  transform: translateX(var(--sx, 0px)) rotate(calc(var(--sp, 0) * var(--tp-tilt))) rotateY(calc(var(--sp, 0) * var(--tp-turn)));
+  transition: transform 0.2s var(--ease-standard); touch-action: pan-y; user-select: none; cursor: grab;
 }
-.tri-phone .tri-top { display: flex; align-items: center; gap: var(--space-4); }
-.tri-phone .tri-logo { width: var(--tp-logo-w); height: var(--tp-logo-h); }
-/* Initiales sur la tuile beige, lettres --text en 17 px 800 (planche TrierOffresV2 du 01.12 ; décision de Kevin du
-   4.12). Un vrai logo reste sans cadre ni fond (score sobre, point 4). */
-.tri-phone .tri-logo:not(.image) { --tri-initials: 17px; border: 0; background: var(--logo-tile-bg); color: var(--text); font-size: var(--tri-initials); font-weight: var(--weight-heavy); }
-.tri-phone .tri-logo.image { background: none; border: 0; }
-.tri-phone .tri-names { flex: 1; min-width: 0; }
-.tri-phone .tri-title { -webkit-line-clamp: 2; font-size: var(--tp-21); line-height: var(--tp-27); font-weight: var(--weight-heavy); }
-.tri-phone .tri-sub { margin-top: var(--space-1); font-size: var(--t-15); line-height: var(--t-20); }
-.tri-rule { width: 100%; height: 1px; margin: var(--space-4) 0; border: 0; background: var(--tri-hr); }
-.tri-phone .tri-score { --tile: var(--tp-tile); gap: var(--space-4); }
-.tri-word-box { margin: 0; }
-.tri-phone .tri-word { display: block; font-size: var(--t-18); line-height: var(--space-6); }
-.tri-why { display: block; margin-top: var(--space-1); font-size: var(--t-14); color: var(--text-secondary); }
-.tri-phone .tri-tags { margin-top: var(--space-4); }
-.tri-phone .tri-tags li { min-height: var(--tp-tag-h); padding: 0 var(--space-3); border-radius: var(--tp-tag-r); font-size: var(--t-14); }
-.tri-phone .tri-quote p { font-size: var(--t-16); line-height: var(--tp-27lh); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.tri-phone .tri-quote mark { border-radius: var(--tp-mark-r); }
-.tri-phone .tri-points { gap: var(--space-4); }
-.tri-phone .tri-points li { align-items: center; font-size: var(--t-16); line-height: var(--t-22); }
+.tri-deck.is-dragging .tri-offer { transition: none; cursor: grabbing; }
+.tri-offer.is-nudging { animation: tri-nudge 1.6s var(--ease-standard) 0.8s 1 both; }
+@keyframes tri-nudge {
+  0%, 40%, 80%, 100% { translate: 0; rotate: 0deg; }
+  20% { translate: -14px; rotate: -2deg; }
+  60% { translate: 14px; rotate: 2deg; }
+}
+.tri-hint { position: absolute; z-index: 1; top: calc(50% - var(--tp-hint) / 2); width: var(--tp-hint); height: var(--tp-hint); color: var(--tri-on-bg); opacity: 0.7; stroke-width: 2.6; }
+.tri-hint-left { left: var(--tp-hint-x); transform: scaleX(-1); }
+.tri-hint-right { right: var(--tp-hint-x); }
+.tri-phone .tri-top { display: flex; align-items: center; gap: var(--space-3); }
+/* Les initiales sur la tuile de 32 px (--logo-tile-compact) ; un vrai logo reste sans cadre ni fond. */
+.tri-phone .tri-logo { flex: none; width: var(--tp-tile); height: var(--tp-tile); border: 0; border-radius: var(--tp-tile-r); background: var(--tri-tile); color: var(--tri-tile-text); font-size: var(--tp-13); font-weight: var(--weight-bold); }
+.tri-phone .tri-logo.image { background: none; }
+.tri-phone .tri-sub { display: block; margin: 0; flex: 1; min-width: 0; font-size: var(--tp-14); line-height: var(--space-5); color: var(--tri-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tri-note { flex: none; --tile: var(--tp-score); }
+.tri-phone .tri-title { margin: var(--space-2) 0 0; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; outline-offset: var(--t-2); font-size: var(--tp-22); line-height: var(--tp-28); font-weight: var(--weight-heavy); -webkit-line-clamp: 2; }
+.tri-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.tri-tags li { padding: var(--space-1) var(--space-2); border-radius: var(--tp-chip-r); background: var(--tri-chip); color: var(--tri-chip-text); font-size: var(--tp-13); line-height: var(--space-4); font-weight: var(--weight-semibold); white-space: nowrap; }
+.tri-for-you { margin-top: var(--space-5); }
+.tri-for-you-title { display: block; font-size: var(--tp-13); line-height: var(--space-4); font-weight: var(--weight-bold); color: var(--tri-muted); }
+.tri-points { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: var(--tp-15); line-height: var(--space-5); }
+.tri-points li { display: flex; align-items: center; gap: var(--space-3); min-height: var(--space-6); }
+.tri-ok { flex: none; width: var(--tp-20); height: var(--tp-20); color: var(--tri-yes); stroke-width: 2.6; }
+.tri-ask { flex: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: var(--tp-20); height: var(--tp-20); border: var(--tp-line) solid; border-radius: 50%; color: var(--tri-maybe); font-size: var(--tp-13); font-weight: var(--weight-heavy); }
 /* Une raison sur une ligne (Kevin 14.12) : 32 caractères au plus ; « … » en dernier recours à 320 px. */
-.tri-phone .tri-point-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-/* Le signet de « Garder » est plein, comme sur la planche. */
-.tri-slider :deep(.icon-bookmark path) { fill: currentColor; }
-.tri-phone .tri-dot { width: var(--tp-pt); height: var(--tp-pt); font-size: var(--t-14); }
-.tri-phone .tri-dot.ok { background: var(--tri-pt-ok); color: var(--tri-pt-ok-ink); }
-/* « Voir l'offre complète » en bas de la carte : un vide extensible le pousse (pas de marge auto, hors grille de 4). */
-.tri-phone .tri-offer::after { content: ""; flex: 1 0 0; }
-.tri-full { order: 1; display: flex; align-items: center; justify-content: center; gap: var(--space-1); min-height: var(--target-min); padding-top: var(--space-3); font-size: var(--t-15); font-weight: var(--weight-bold); color: var(--primary-text); text-decoration: none; }
-.tri-full :deep(svg) { width: var(--space-4); height: var(--space-4); }
-/* La barre du bas : collée en bas de l'écran, 16 px 20 px, 28 px dessous. */
-.tri-phone .tri-foot { position: sticky; bottom: 0; z-index: 4; margin-top: auto; padding: var(--space-4) var(--space-5) calc(var(--tp-28) + env(safe-area-inset-bottom)); background: var(--bg); }
-.tri-slider { position: relative; user-select: none; height: var(--tp-bar); border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 0 0 var(--tp-line) var(--tri-edge); overflow: hidden; touch-action: none; }
-.tri-slider button { position: absolute; top: 0; bottom: 0; width: 50%; display: flex; align-items: center; gap: var(--space-2); min-height: 0; padding: 0 var(--space-6); border: 0; border-radius: 0; background: transparent; box-shadow: none; font-size: var(--t-16); font-weight: var(--weight-bold); }
-.tri-slider .tri-dismiss { left: 0; color: var(--tri-tag-text); }
-.tri-slider .tri-keep { right: 0; justify-content: flex-end; color: var(--primary-text); }
-.tri-slider button :deep(svg) { width: var(--t-20); height: var(--t-20); }
-.tri-slider.is-dismiss .tri-keep, .tri-slider.is-keep .tri-dismiss { color: var(--tri-slide-off); }
-/* Armé, le bouton du côté choisi passe sous la bande (planches TrierOffresCurseur*) : il reste dans le groupe. */
-.tri-slider.is-dismiss .tri-dismiss, .tri-slider.is-keep .tri-keep { opacity: 0; }
-/* Le rond : au milieu, il suit le doigt (--dx) ; armé, il passe en blanc avec l'icône du choix. */
-.tri-knob {
-  position: absolute; z-index: 2; top: var(--tp-knob-in); left: calc(50% - var(--tp-knob) / 2 + var(--dx, 0px)); display: grid; place-items: center;
-  width: var(--tp-knob); height: var(--tp-knob); border-radius: 50%; background: var(--action); color: var(--on-action); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-  cursor: grab; touch-action: none; transition: left 0.2s var(--ease-out);
-}
-.tri-knob :deep(svg) { width: var(--space-6); height: var(--space-6); }
-.tri-slider.is-dragging .tri-knob { cursor: grabbing; transition: none; }
-.tri-slider.is-dismiss .tri-knob { background: var(--tri-slide-ink); color: var(--tri-slide-dismiss); }
-.tri-slider.is-keep .tri-knob { background: var(--tri-slide-ink); color: var(--action); }
-/* « Lâche pour … » : la bande pleine, du bord opposé jusque sous le rond. */
-.tri-fill { position: absolute; z-index: 1; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: var(--radius-pill); color: var(--tri-slide-ink); font-size: var(--t-16); font-weight: var(--weight-heavy); }
-.tri-slider.is-dismiss .tri-fill { right: 0; width: calc(50% + var(--space-8) - var(--dx)); padding-left: calc(var(--tp-knob) - var(--tp-knob-in)); background: var(--tri-slide-dismiss); }
-.tri-slider.is-keep .tri-fill { left: 0; width: calc(50% + var(--space-8) + var(--dx)); padding-right: calc(var(--tp-knob) - var(--tp-knob-in)); background: var(--action); }
-@media (prefers-reduced-motion: reduce) { .tri-knob { transition: none; } }
+.tri-point-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* La citation : trait de 3 px, 3 lignes au plus ; un surlignage ne se coupe jamais en fin de ligne. */
+.tri-quote { margin: var(--space-5) 0 0; padding-left: var(--space-3); border-left: var(--tp-quote-line) solid var(--tri-quote-line); }
+.tri-quote p:first-child { margin: 0; font-size: var(--tp-15); line-height: var(--tp-22); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tri-quote mark { padding: 0 var(--space-1); border-radius: var(--tp-mark-r); background: var(--tri-highlight); color: inherit; white-space: nowrap; }
+.tri-full { display: inline-flex; align-self: flex-start; align-items: center; gap: var(--space-1); min-height: var(--target-min); margin-top: auto; color: var(--tri-link); font-size: var(--tp-15); font-weight: var(--weight-bold); text-decoration: none; }
+.tri-full :deep(svg) { width: var(--t-18); height: var(--t-18); }
+/* Les boutons en bas : 24 px des bords, 28 px dessous ; « Écarter » en contour, « Garder » plein avec le signet. */
+.tri-phone .tri-foot { position: sticky; bottom: 0; z-index: 2; padding: 0 var(--space-6) calc(var(--tp-28) + env(safe-area-inset-bottom)); }
+.tri-actions-phone button { min-height: var(--tp-btn); font-size: var(--tp-16); }
+.tri-actions-phone .tri-dismiss { border: var(--tp-line) solid var(--tri-on-bg); background: transparent; color: var(--tri-on-bg); }
+.tri-actions-phone .tri-keep { background: var(--tri-keep-bg); color: var(--tri-keep-text); }
+.tri-actions-phone :deep(svg) { width: var(--t-18); height: var(--t-18); }
+.tri-actions-phone :deep(.icon-bookmark path) { fill: currentColor; }
 .tri-phone .tri-toast { position: absolute; left: var(--space-5); right: var(--space-5); bottom: calc(100% + var(--space-4)); }
 
-/* La carte qui part : 250 ms au plus (§1). */
-.tri-fly-leave-active { position: absolute; inset: 0 0 auto; z-index: 2; transition: transform 0.25s ease-in, opacity 0.25s ease-in; transform-origin: 50% 100%; }
-.tri-fly-leave-to { transform: translateX(300px) rotate(9deg); opacity: 0; }
+/* La carte qui part sort du côté choisi, la suivante avance du paquet (300 ms). */
+.tri-fly-leave-active { position: absolute; inset: 0 0 auto; z-index: 3; transition: transform 0.3s var(--ease-standard); animation: none; }
+.tri-deck.fly-dismiss .tri-offer.tri-fly-leave-to { transform: translateX(calc(-1 * var(--tp-out))) rotate(calc(-1 * var(--tp-out-tilt))); }
+.tri-deck.fly-keep .tri-offer.tri-fly-leave-to { transform: translateX(var(--tp-out)) rotate(var(--tp-out-tilt)); }
+.tri-fly-enter-active { transition: transform 0.3s var(--ease-standard); }
+.tri-phone .tri-offer.tri-fly-enter-from { transform: rotate(-3deg) translate(-4px, 2px); }
+/* Mouvement réduit : ni balancement ni inclinaison, la vague en fondu, la carte s'efface. */
 @media (prefers-reduced-motion: reduce) {
+  .tri-phone .tri-offer { transform: translateX(var(--sx, 0px)); }
+  .tri-offer.is-nudging { animation: none; }
+  .tri-wave-dismiss, .tri-wave-keep { clip-path: none; opacity: var(--wave, 0); }
   .tri-fly-leave-active { transition: opacity 0.12s linear; }
-  .tri-fly-leave-to { transform: none; opacity: 0; }
+  .tri-deck.fly-dismiss .tri-offer.tri-fly-leave-to, .tri-deck.fly-keep .tri-offer.tri-fly-leave-to { transform: translateX(var(--sx, 0px)); opacity: 0; }
+  .tri-fly-enter-active { transition: none; }
 }
 
 /* Ordinateur (§12) : l'éventail (OfferFan), le titre manuscrit, les boutons, puis le compteur. Écarts de la

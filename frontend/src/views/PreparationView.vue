@@ -57,7 +57,10 @@ const ProfileCompletionPanel = defineAsyncComponent(() => import("../components/
 // Le chargement à la taille finale (audit du code A3, règle « Chargement » du 30.11), mesuré sur la démo, onglet
 // Lettre : téléphone, la ligne de l'offre (42 px) et les étapes (46 px) dans la tête ; le corps, la barre d'outils
 // puis la lettre. Ordinateur : la tête de 64 px ne change pas de hauteur, seul le corps se réserve.
-const PREP_HEAD_LOADING: LoadingRow[] = [{ h: 42 }, { h: 46, gap: 12 }];
+// Les lignes de la lettre pendant le chargement (planche MaCandidatureChargement) : largeur en %, 0 pour un saut de
+// paragraphe.
+const PREP_LETTER_LINES = [40, 0, 96, 88, 96, 62, 0, 94, 96, 90, 70, 0, 96, 92, 94];
+const loadingRevision = ref("");
 const PREP_BODY_LOADING_PHONE: LoadingRow[] = [{ h: 44 }, { h: 480, gap: 16 }];
 const PREP_BODY_LOADING_DESK: LoadingRow[] = [{ h: 44, gap: 13 }, { h: 720, gap: 24 }];
 const LetterIdentityPanel = defineAsyncComponent(() => import("../components/LetterIdentityPanel.vue"));
@@ -992,20 +995,24 @@ onMounted(() => void load());
         <span class="prep-offer-sub">{{ companyPlace(offer.company, offer.location, true) }}</span>
       </p>
     </div>
+    <!-- Avant l'offre (planche MaCandidatureChargement du 17.12) : la ligne de l'offre en blocs à sa place (un carré
+         de 40 px et deux lignes) ; les étapes sont déjà là, elles ne dépendent pas de l’offre. -->
+    <div
+      v-else-if="!notFound"
+      class="prep-offer prep-offer-loading"
+      aria-hidden="true"
+      data-test="prep-offer-loading"
+    >
+      <i class="prep-sk prep-sk-logo" />
+      <span class="prep-offer-text"><i class="prep-sk prep-sk-title" /><i class="prep-sk prep-sk-sub" /></span>
+    </div>
     <StepTabs
-      v-if="offer"
+      v-if="!notFound"
       :steps="steps"
       :current="tab"
       label="Étapes de la candidature"
       @pointerover="preloadCvPanel"
       @focusin="preloadCvPanel"
-    />
-    <!-- Avant l'offre : la ligne de l'offre et les étapes en gris, à leur taille, pour que rien ne descende à leur
-         arrivée (audit du code A3). -->
-    <LoadingBlocks
-      v-else-if="!notFound"
-      class="prep-head-loading"
-      :rows="PREP_HEAD_LOADING"
     />
   </PageHero>
   <!-- Ordinateur (lot 15.1, capture PreparerOrdinateur) : une ligne de 64 px. Le retour, un trait, le logo, le poste en
@@ -1097,6 +1104,60 @@ onMounted(() => void load());
         </div>
       </FaceState>
       <!-- Le chargement : des blocs gris, pas de « Chargement… » à l'écran (règles §4). -->
+      <!-- Téléphone, étape Lettre (planche MaCandidatureChargement du 17.12) : les blocs à la place exacte de la page
+           chargée, la ligne du modèle et « Changer », la feuille blanche du modèle avec le nom, le sous-titre et les
+           lignes de la lettre, puis la zone de saisie et le bouton du bas, désactivés. Rien ne bouge à l’arrivée. -->
+      <div
+        v-else-if="!offer && phone && tab === 'letter'"
+        class="prep-letter-loading"
+        role="status"
+        data-test="loading"
+      >
+        <span class="visually-hidden">Chargement…</span>
+        <div
+          class="prep-sk-layout"
+          aria-hidden="true"
+        >
+          <i class="prep-sk prep-sk-summary" /><i class="prep-sk prep-sk-change" />
+        </div>
+        <div
+          :class="['prep-sk-page', `tpl-${template}`]"
+          aria-hidden="true"
+        >
+          <i class="prep-sk prep-sk-name" />
+          <i class="prep-sk prep-sk-line prep-sk-short" />
+          <i
+            v-for="(w, i) in PREP_LETTER_LINES"
+            :key="i"
+            :class="['prep-sk', 'prep-sk-line', { 'prep-sk-para': w === 0 }]"
+            :style="w ? { width: `${w}%` } : undefined"
+          />
+        </div>
+        <fieldset
+          class="prep-revise prep-sk-revise"
+          disabled
+          aria-disabled="true"
+        >
+          <legend class="visually-hidden">
+            Que changer ?
+          </legend>
+          <Composer
+            v-model="loadingRevision"
+            placeholder="Que changer ?"
+            send-label="Envoyer la demande"
+          />
+        </fieldset>
+        <div class="bottom-bar prep-bar">
+          <button
+            type="button"
+            class="primary prep-aside-main"
+            disabled
+            aria-disabled="true"
+          >
+            J’ai relu, continuer
+          </button>
+        </div>
+      </div>
       <LoadingBlocks
         v-else-if="!offer"
         :rows="phone ? PREP_BODY_LOADING_PHONE : PREP_BODY_LOADING_DESK"
@@ -1526,12 +1587,14 @@ onMounted(() => void load());
             />
             <div
               v-else-if="!selected && !writing"
-              class="prep-empty-page"
+              :class="['prep-empty-page', { 'prep-empty-failed': letterFailed && !noProfile }]"
               data-test="no-letter"
             >
               <!-- Pas encore de lettre (§2.2) : la page A4 en lignes grisées, et au centre la carte avec le bouton plein,
-                   visible sans défiler. -->
+                   visible sans défiler. En échec (planche PreparerOrdinateurLettreVide du 17.12) : le message et
+                   « Réessayer » posés sur le fond de la zone d’aperçu, sans feuille ni carte dessous. -->
               <div
+                v-if="!letterFailed || noProfile"
                 class="prep-empty-sheet"
                 aria-hidden="true"
               >
@@ -2268,8 +2331,36 @@ onMounted(() => void load());
 .doc-card.doc-card-flat .doc-layout-titles h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .doc-card.doc-card-flat .doc-preview { padding: 0; background: none; border-radius: 0; }
 .doc-card.doc-card-flat .doc-preview-page { border-radius: 0; }
-/* Lot R4 : la place de la ligne de l’offre et des étapes avant l’offre (mêmes marges que .prep-offer sur téléphone). */
-.prep-head-loading { margin: var(--space-2) 0 0; }
+/* Titre « Ma candidature » du téléphone (planche MaCandidatureV2, question 2 du paquet du 17.12) : 20 px, 800. */
+@media (max-width: 820px) {
+  .prep-head { --prep-title-20: 20px; }
+  .prep-head h1 { font-size: var(--prep-title-20); font-weight: var(--weight-heavy); }
+}
+/* Chargement du téléphone (planche MaCandidatureChargement du 17.12) : blocs --surface-muted en pilule, reflet de 1,4 s
+   coupé en mouvement réduit ; la ligne de l'offre fait 42 px comme chargée (logo de 40 px, deux lignes). Sur la feuille
+   blanche, les blocs gardent la teinte claire, aussi en sombre (règle « papier » du 14.12). */
+.prep-head, .prep-letter-loading { --sk: var(--surface-muted); --sk-shine: color-mix(in srgb, var(--surface-muted) 55%, var(--surface)); }
+.prep-sk { display: block; height: 12px; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--sk) 0%, var(--sk-shine) 50%, var(--sk) 100%); background-size: 200% 100%; animation: loading-shine 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .prep-sk { animation: none; background: var(--sk); } }
+.prep-offer-loading { min-height: 42px; }
+.prep-offer-loading .prep-sk-logo { flex: none; width: 40px; height: 40px; border-radius: var(--radius-sm); }
+.prep-offer-loading .prep-offer-text { gap: var(--space-2); }
+.prep-offer-loading .prep-sk-title { width: 148px; height: 14px; }
+.prep-offer-loading .prep-sk-sub { width: 112px; }
+.prep-letter-loading { display: grid; grid-template-columns: minmax(0, 1fr); }
+.prep-sk-layout { display: flex; align-items: center; justify-content: space-between; height: 44px; }
+.prep-sk-summary { width: 128px; }
+.prep-sk-change { width: 64px; height: 16px; }
+.prep-sk-page { --sk: #ECE9E1; --sk-shine: #F6F4EF; box-sizing: border-box; display: grid; align-content: start; height: 384px; margin-top: var(--space-3); padding: var(--space-5) var(--space-5) 0; background: #fff; box-shadow: var(--paper-shadow); overflow: hidden; }
+.prep-sk-page.tpl-moderne { border-left: 14px solid #2445C2; }
+.prep-sk-page.tpl-bandeau { border-top: var(--space-6) solid #F3B08A; }
+.prep-sk-page.tpl-classique { background: #FFFDF8; }
+.prep-sk-page .prep-sk-name { width: 52%; height: 14px; }
+.prep-sk-page { --prep-sk-14: 14px; }
+.prep-sk-page .prep-sk-line { width: 92%; height: 10px; margin-top: var(--prep-sk-14); }
+.prep-sk-page .prep-sk-short { width: 34%; margin-top: var(--space-2); }
+.prep-sk-page .prep-sk-para { visibility: hidden; }
+.prep-sk-revise { min-width: 0; margin: var(--space-3) 0 0; padding: 0; border: 0; }
 /* Sorti de style.css (allègement du 16.11, issue #797) : ces règles ne servent qu'ici, chargées avec ce composant. */
 #print-root .letter-sheet { font-size: 11pt; }
 #print-root .cv-sheet { font-size: 9.5pt; }
@@ -2346,13 +2437,16 @@ onMounted(() => void load());
 .cv-phone-ready .doc-search { gap: var(--space-2); margin: calc(-1 * var(--space-2)) 0 var(--space-2); padding: 0; border: 0; background: none; }
 .cv-phone-ready .doc-search-field { min-width: 0; border-color: var(--primary-graphic); }
 .cv-phone-ready.doc-card > .cv-sheet.print-sheet {
-  --tpl-blue: var(--primary-graphic); --cv-accent: var(--primary-text); --cv-rule: var(--line); --cv-muted: var(--text-secondary); --cv-ink: var(--text);
+  /* Papier (planches MaCandidatureCV*Sombre du 17.12, règle « papier » du 14.12) : la page reste blanche à texte
+     foncé en sombre, comme la lettre ; ses couleurs sont celles du papier, pas celles du thème. */
+  --tpl-blue: #2445C2; --cv-accent: #2445C2; --cv-name: #1A3496; --cv-rule: #E5E2D9; --cv-muted: #596070; --cv-ink: #1B1F2A;
+  --cv-soft: #E8ECFB; --cv-paper: var(--logo-paper);
   margin: var(--space-2) var(--space-1) var(--space-5); padding: var(--space-6) var(--space-5) var(--space-3) var(--cv-28); box-sizing: border-box;
-  border: 0; border-radius: var(--cv-3); background: var(--surface); color: var(--cv-ink);
+  border: 0; border-radius: var(--cv-3); background: var(--cv-paper); color: var(--cv-ink);
   box-shadow: 0 1px 2px rgba(27, 31, 42, .10), 0 10px 24px rgba(27, 31, 42, .10); font-size: var(--cv-13-5); line-height: var(--cv-20);
 }
 .cv-phone-ready.doc-card > .cv-sheet.print-sheet.tpl-moderne { border-left-width: var(--cv-6); }
-.cv-phone-ready .cv-sheet .cv-name { font-size: var(--cv-17); font-weight: var(--weight-heavy); line-height: var(--space-6); color: var(--cv-accent); }
+.cv-phone-ready .cv-sheet .cv-name { font-size: var(--cv-17); font-weight: var(--weight-heavy); line-height: var(--space-6); color: var(--cv-name); }
 .cv-phone-ready > .cv-sheet.print-sheet .cv-head .cv-headline { height: auto; min-height: 0; margin: 0; padding: 0; font-size: var(--cv-13); font-weight: var(--weight-regular); color: var(--cv-muted); }
 .cv-phone-ready .cv-sheet .cv-contacts { margin: 0; font-size: var(--cv-13); color: var(--cv-muted); }
 .cv-phone-ready .cv-sheet h3 { margin: var(--space-3) 0 var(--space-2); padding-bottom: var(--space-1); font-size: var(--cv-11); font-weight: var(--weight-heavy); letter-spacing: .08em; color: var(--cv-accent); border-bottom: 1px solid var(--cv-rule); }
@@ -2362,9 +2456,9 @@ onMounted(() => void load());
 .cv-phone-ready .cv-sheet .kw { padding: 0; border: 0; background: none; color: inherit; font-size: inherit; font-weight: var(--weight-bold); }
 .cv-phone-ready .cv-sheet [data-change] { cursor: pointer; }
 /* Sur téléphone, la page suit le thème (planche MaCandidatureCVSombre) : le surlignage aussi. */
-.cv-phone-ready .cv-sheet ::highlight(doc-hit) { background-color: color-mix(in srgb, #FFE9A8 45%, var(--surface)); color: var(--text); }
-.cv-phone-ready .cv-sheet ::highlight(doc-hit-now) { background-color: color-mix(in srgb, #FFB86B 60%, var(--surface)); color: var(--text); }
-.cv-phone-ready .cv-sheet .cv-changed { background: var(--primary-soft); box-shadow: inset 2px 0 0 var(--primary-graphic); }
+.cv-phone-ready .cv-sheet ::highlight(doc-hit) { background-color: color-mix(in srgb, #FFE9A8 45%, var(--cv-paper)); color: var(--cv-ink); }
+.cv-phone-ready .cv-sheet ::highlight(doc-hit-now) { background-color: color-mix(in srgb, #FFB86B 60%, var(--cv-paper)); color: var(--cv-ink); }
+.cv-phone-ready .cv-sheet .cv-changed { background: var(--cv-soft); box-shadow: inset 2px 0 0 var(--cv-accent); }
 .cv-phone-composer { margin: 0 0 var(--space-4); }
 /* La demande vide (« hello », Kevin 30.11) : la réponse de jobA1 au-dessus du champ, 15/22, puis trois exemples en puces
    (les pastilles de retouche, qui lancent la demande). Sur ordinateur, elles prennent la place des retouches proposées. */
@@ -2444,6 +2538,10 @@ onMounted(() => void load());
 .prep-empty-text { margin: 0; font-size: var(--font-label); line-height: var(--prep-22); color: var(--text-secondary); }
 .prep-empty-card .primary { min-height: var(--prep-48); margin-top: var(--space-2); padding: 0 var(--prep-24); border-radius: var(--radius-pill); font-weight: var(--weight-bold); }
 .prep-empty-card .prep-ai-link { justify-self: center; }
+/* Échec de la lettre ou du CV (planches PreparerOrdinateurLettreVide et PreparerOrdinateurCV du 17.12) : pas de carte
+   dans une carte, le message sur le fond de la zone d'aperçu, à la hauteur de la feuille pour que rien ne saute. */
+.prep-empty-page.prep-empty-failed { box-sizing: border-box; min-height: var(--prep-sheet-h); padding-top: calc(2 * var(--prep-56)); }
+.prep-empty-failed .prep-empty-card { position: static; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 /* Postuler sur ordinateur (§2.4, maquette PreparerOrdinateurPostuler) : cartes de 20/24 comme la colonne ; libellé en
    capitales 13/16 700, titre 18/24 8 px dessous, texte 14/20 gris. « À joindre » après un trait, à 16 px : pastilles de 40
    (fichier bleu, nom 15/600, téléchargement), « Tout télécharger » à droite en contour de 40 ; 20 px plus bas le bouton
