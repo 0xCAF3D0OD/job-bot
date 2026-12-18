@@ -20,6 +20,7 @@ import MaintenanceOverlay from "./components/MaintenanceOverlay.vue";
 import { LOGIN_PATH, leave, useAuth } from "./composables/useAuth";
 import { useTabSignal } from "./composables/useTabSignal";
 import { useCollect } from "./composables/useCollect";
+import { pageToast } from "./composables/useToast";
 import { useAutoGrow } from "./composables/useAutoGrow";
 import { useFocusMode } from "./composables/useFocusMode";
 import { useFileDownloads } from "./composables/useFileDownloads";
@@ -147,6 +148,11 @@ onUnmounted(() => {
     :message="demoRefused"
     data-test="demo-refused"
     @close="demoRefused = ''"
+  />
+  <AppToast
+    v-if="pageToast && !tabChange"
+    :message="pageToast"
+    @close="pageToast = ''"
   />
   <AppToast
     v-if="message && !tabChange"
