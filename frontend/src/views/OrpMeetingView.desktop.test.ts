@@ -134,12 +134,12 @@ describe("Rendez-vous sur ordinateur", () => {
   });
 
   it("rien à venir : une ligne en tête de liste ; aucun rendez-vous : l’état vide ; le « + Ajouter » de l’en-tête (?ajouter=1) ouvre le panneau (maquette du 14 novembre, §6)", async () => {
-    // Un rendez-vous passé, rien à venir : la pastille en tête de liste (§13 du 15 novembre, planches corrigées).
+    // Un rendez-vous passé, rien à venir : « À venir » et une ligne sans bouton (RendezVousOrdinateurAucunAVenir, 18.12).
     serve({ meeting: null, preparation: PREP, past: [NOTED], target: 10, trainings: [] });
     const before = await open();
     expect(before.wrapper.get("[data-test=rdv-list-empty]").text()).toContain("Aucun rendez-vous à venir");
-    // La pastille seule (maquette du 15 novembre, §14) : la phrase « jobA1 prépare ta fiche la veille. » n'y est plus.
-    expect(before.wrapper.get("[data-test=rdv-list-empty]").text()).not.toContain("la veille");
+    expect(before.wrapper.get("[data-test=rdv-list-empty]").text()).toContain("jobA1 prépare ta feuille la veille.");
+    expect(before.wrapper.find("[data-test=rdv-list-empty] button").exists()).toBe(false);
     // Aucun rendez-vous du tout (RendezVousOrdinateurVide) : l’état vide commun, centré, et son bouton d’ajout.
     serve({ meeting: null, preparation: PREP, past: [], target: 10, trainings: [] });
     const { wrapper, router } = await open();

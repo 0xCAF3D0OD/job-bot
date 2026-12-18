@@ -1,0 +1,1 @@
+Téléphone : la feuille Filtres des Offres et des Envoyées passe en grille de pastilles, sans « Toutes » ; toucher la pastille choisie la retire (paquet listes-pile du 18.12). L'ordinateur ne change pas.

@@ -1,0 +1,39 @@
+/* Offres du téléphone en pile de feuilles (paquet listes-pile du 18.12, planches Candidatures et CandidaturesSombre ;
+   décisions de Kevin du 17.12 soir et du 18.12). Chargé avec la fiche du téléphone (offerPhone.ts), à part de
+   Candidatures pour le poids de la page ; la liste attend ce fichier avant de s'afficher.
+   - Feuilles : toute la largeur, coins de 28 px en haut, trait --line en haut, ombre vers le haut ; 92 px, dont 72
+     visibles : chacune recouvre la précédente de 20 px.
+   - Dans la feuille : 18 px en haut, 20 sur les côtés ; logo de 28 px sans cadre ni fond dans une zone de 32, ou la tuile
+     d'initiales compacte (32 px, coins de 8, lettres 13 px 700) ; 12 px jusqu'au texte ; la note calée en haut.
+   - « Les plus proches » : un onglet de section (components/offers/PileTab.vue, paquet listes-onglets du 18.12).
+   - Dernière feuille : components/offers/OfferPileEnd.vue. */
+@media (max-width: 820px) {
+  .offer-pile {
+    --pile-over: 20px; --pile-h: 92px; --pile-r: 28px; --pile-18: 18px; --pile-15: 15px; --pile-13: 13px; --pile-28: 28px; --pile-10: 10px; --pile-2: 2px;
+    --pile-shadow: 0 -6px 16px rgba(27, 31, 42, .06);
+  }
+  .offer-pile { gap: 0; margin: 0 calc(var(--space-5) * -1); }
+  .offer-pile > li { position: relative; }
+  .offer-pile > li:not(.offer-day) + li { margin-top: calc(var(--pile-over) * -1); }
+  /* Sous l'onglet « Les plus proches » (paquet listes-onglets du 18.12) : la pile recouvre l'onglet de 20 px ; la
+     dernière offre s'allonge de 52 px quand l'onglet « Autres offres » s'y pose (pas de « Afficher plus »). */
+  .offer-pile.pile-body { margin-top: calc(var(--pile-over) * -1); padding: 0; z-index: 10; }
+  .offer-pile.pile-body > li:last-child:not(.offer-pile-more) .list-card.list-card-offer { height: calc(var(--pile-h) + var(--pile-tail)); align-content: start; }
+  .offer-pile .list-card.list-card-offer,
+  .offer-pile .list-card.list-card-offer[aria-current="true"] {
+    align-items: start; column-gap: var(--space-3); height: var(--pile-h); padding: var(--pile-18) var(--space-5);
+    border: 0; border-top: 1px solid var(--line); border-radius: var(--pile-r) var(--pile-r) 0 0; box-shadow: var(--pile-shadow);
+    background: var(--surface);
+  }
+  .offer-pile .list-card-offer .list-card-logo { width: var(--logo-tile-compact); height: var(--logo-tile-compact); border-radius: var(--radius-sm); font-size: var(--pile-13); font-weight: var(--weight-bold); }
+  .offer-pile .list-card-offer .list-card-logo.image { background: none; }
+  .offer-pile .list-card-offer .list-card-logo img { width: var(--pile-28); height: var(--pile-28); }
+  .offer-pile .list-card-offer .list-card-text { align-self: start; padding-top: var(--pile-2); }
+  .offer-pile .list-card-offer .list-card-end:has(.score-tile) { align-self: start; }
+}
+@media (max-width: 820px) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .offer-pile { --pile-shadow: 0 -6px 16px rgba(0, 0, 0, .35); }
+}
+@media (max-width: 820px) {
+  :root[data-theme="dark"] .offer-pile { --pile-shadow: 0 -6px 16px rgba(0, 0, 0, .35); }
+}

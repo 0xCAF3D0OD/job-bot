@@ -23,7 +23,8 @@ import IconButton from "./IconButton.vue";
 import MoreMenu, { type MoreMenuItem } from "./MoreMenu.vue";
 import CertificatesSection from "./CertificatesSection.vue";
 import { useCvReading } from "../composables/useCvReading";
-import { offerUndo } from "../composables/useUndo";
+import AppToast from "./AppToast.vue";
+import InlineConfirm from "./InlineConfirm.vue";
 import SegmentedControl, { type SegmentOption } from "./SegmentedControl.vue";
 import LoadingBlocks from "./LoadingBlocks.vue";
 // Les exemples de mots-clés parlent à tous les métiers, pas seulement à l'informatique (test du 10 novembre :
@@ -181,22 +182,35 @@ async function onReadChosen(): Promise<void> {
   await Promise.all([loadChunks(), loadDocuments()]);
 }
 
-// Retiré tout de suite, « Annuler » pendant 6 s (docs/108 §1) ; les blocs créés à partir de lui restent.
-async function removeDocument(doc: DocumentOut): Promise<void> {
-  const before = documents.value;
-  documents.value = before.filter((d) => d.id !== doc.id);
+// Suppression d'un document ou d'un élément (paquet « confirmations » du 18.12, planches ParcoursConfirmer) : une
+// confirmation à la place de la ligne du document (le panneau se ferme) ou du bouton du formulaire, puis un toast de
+// 5 s au passé, sans « Annuler ». Les éléments créés à partir d'un document restent.
+const confirmingDoc = ref<number | null>(null);
+const confirmingChunk = ref(false);
+const removing = ref(false);
+const toast = ref("");
+function askRemoveDocument(doc: DocumentOut): void {
   if (openText.value?.id === doc.id) openText.value = null;
-  await offerUndo({
-    message: `« ${doc.filename} » supprimé`,
-    commit: async (keepalive) => {
-      const { error } = await api.DELETE("/api/documents/{document_id}", { params: { path: { document_id: doc.id } }, keepalive });
-      if (error !== undefined) return false;
-      await Promise.all([loadDocuments(), loadChunks()]);
-    },
-    restore: () => {
-      documents.value = before;
-    },
-  });
+  confirmingDoc.value = doc.id;
+}
+async function removeDocument(doc: DocumentOut): Promise<void> {
+  if (removing.value) return;
+  removing.value = true;
+  message.value = "";
+  try {
+    const { error } = await api.DELETE("/api/documents/{document_id}", { params: { path: { document_id: doc.id } } });
+    if (error !== undefined) {
+      message.value = "Suppression impossible : réessaie dans un instant.";
+      return;
+    }
+    confirmingDoc.value = null;
+    toast.value = `« ${doc.filename} » supprimé`;
+    await Promise.all([loadDocuments(), loadChunks()]);
+  } catch {
+    message.value = "Suppression impossible : réessaie dans un instant.";
+  } finally {
+    removing.value = false;
+  }
 }
 
 function newChunk(content = "", documentId: number | null = null, kind: ChunkKind = EMPTY_CHUNK.kind): void {
@@ -216,6 +230,7 @@ function chunkFromSelection(): void {
 }
 
 function editChunk(chunk: Chunk): void {
+  confirmingChunk.value = false;
   editing.value = {
     id: chunk.id,
     form: {
@@ -268,22 +283,25 @@ async function saveChunk(): Promise<void> {
   }
 }
 
-// Retiré tout de suite, « Annuler » pendant 6 s (docs/108 §1).
 async function removeChunk(chunk: Chunk): Promise<void> {
-  editing.value = null;
-  const before = chunks.value;
-  chunks.value = before.filter((c) => c.id !== chunk.id);
-  await offerUndo({
-    message: `Bloc « ${chunk.title} » supprimé`,
-    commit: async (keepalive) => {
-      const { error } = await api.DELETE("/api/profile-chunks/{chunk_id}", { params: { path: { chunk_id: chunk.id } }, keepalive });
-      if (error !== undefined) return false;
-      await Promise.all([loadChunks(), loadDocuments()]);
-    },
-    restore: () => {
-      chunks.value = before;
-    },
-  });
+  if (removing.value) return;
+  removing.value = true;
+  message.value = "";
+  try {
+    const { error } = await api.DELETE("/api/profile-chunks/{chunk_id}", { params: { path: { chunk_id: chunk.id } } });
+    if (error !== undefined) {
+      message.value = "Suppression impossible : réessaie dans un instant.";
+      return;
+    }
+    confirmingChunk.value = false;
+    editing.value = null;
+    toast.value = `« ${chunk.title} » supprimé`;
+    await Promise.all([loadChunks(), loadDocuments()]);
+  } catch {
+    message.value = "Suppression impossible : réessaie dans un instant.";
+  } finally {
+    removing.value = false;
+  }
 }
 
 const editedChunk = computed(() => chunks.value.find((c) => c.id === editing.value?.id) ?? null);
@@ -342,7 +360,7 @@ const documentItems = computed<MoreMenuItem[]>(() => {
       icon: "file",
       run: () => void setCertificate(doc, !certificate),
     },
-    { label: "Supprimer ce document", test: "remove-document", icon: "trash", danger: true, run: () => void removeDocument(doc) },
+    { label: "Supprimer ce document", test: "remove-document", icon: "trash", danger: true, run: () => askRemoveDocument(doc) },
   ];
 });
 </script>
@@ -385,42 +403,53 @@ const documentItems = computed<MoreMenuItem[]>(() => {
           :key="doc.id"
           data-test="document"
         >
-          <button
-            type="button"
-            class="calm-row"
-            :data-test="`open-document-${doc.id}`"
-            @click="showText(doc.id)"
-          >
-            <strong
-              class="file-name"
-              :title="doc.filename"
-            >{{ doc.filename }}</strong>
-            <span class="hint">
-              {{ sizeText(doc.size) }} · {{ dateInList(doc.uploaded_at) }} · {{ doc.kind === "certificate" ? "certificat de travail" : plural(doc.chunk_count, "élément repris", "éléments repris") }}<template v-if="doc.text_status !== 'ok'">
-                · <span class="danger">{{ doc.text_status === "empty" ? "aucun texte" : "texte non lisible" }}</span>
-              </template>
-            </span>
-          </button>
-          <BusyButton
-            v-if="doc.text_status === 'ok' && doc.kind !== 'certificate'"
-            :class="[doc.id === firstReadable ? 'primary' : 'secondary', 'small']"
-            :busy="readState(doc).read_state === 'reading'"
-            busy-label="L’IA lit le document… (≈ 30 s)"
-            :data-test="`propose-${doc.id}`"
-            @click="propose(doc)"
-          >
-            <span class="with-icon"><AppIcon name="ai" />Proposer à partir du CV</span>
-          </BusyButton>
-          <div
-            v-if="readState(doc).read_state"
-            class="doc-read-state"
-          >
-            <CvStateBlock
-              :doc="readState(doc)"
-              @replace="fileInput?.click()"
-              @changed="onReadChosen"
-            />
-          </div>
+          <InlineConfirm
+            v-if="confirmingDoc === doc.id"
+            class="parcours-confirm"
+            :message="`Supprimer « ${doc.filename} » ?`"
+            detail="jobA1 ne s’en servira plus pour tes lettres."
+            :busy="removing"
+            @confirm="removeDocument(doc)"
+            @cancel="confirmingDoc = null"
+          />
+          <template v-else>
+            <button
+              type="button"
+              class="calm-row"
+              :data-test="`open-document-${doc.id}`"
+              @click="showText(doc.id)"
+            >
+              <strong
+                class="file-name"
+                :title="doc.filename"
+              >{{ doc.filename }}</strong>
+              <span class="hint">
+                {{ sizeText(doc.size) }} · {{ dateInList(doc.uploaded_at) }} · {{ doc.kind === "certificate" ? "certificat de travail" : plural(doc.chunk_count, "élément repris", "éléments repris") }}<template v-if="doc.text_status !== 'ok'">
+                  · <span class="danger">{{ doc.text_status === "empty" ? "aucun texte" : "texte non lisible" }}</span>
+                </template>
+              </span>
+            </button>
+            <BusyButton
+              v-if="doc.text_status === 'ok' && doc.kind !== 'certificate'"
+              :class="[doc.id === firstReadable ? 'primary' : 'secondary', 'small']"
+              :busy="readState(doc).read_state === 'reading'"
+              busy-label="L’IA lit le document… (≈ 30 s)"
+              :data-test="`propose-${doc.id}`"
+              @click="propose(doc)"
+            >
+              <span class="with-icon"><AppIcon name="ai" />Proposer à partir du CV</span>
+            </BusyButton>
+            <div
+              v-if="readState(doc).read_state"
+              class="doc-read-state"
+            >
+              <CvStateBlock
+                :doc="readState(doc)"
+                @replace="fileInput?.click()"
+                @changed="onReadChosen"
+              />
+            </div>
+          </template>
         </li>
       </ul>
       <label
@@ -633,8 +662,17 @@ const documentItems = computed<MoreMenuItem[]>(() => {
           Enregistrer
         </button>
       </div>
+      <InlineConfirm
+        v-if="editedChunk && confirmingChunk"
+        class="parcours-confirm"
+        :message="`Supprimer « ${editedChunk.title} » ?`"
+        detail="jobA1 ne s’en servira plus pour tes lettres."
+        :busy="removing"
+        @confirm="removeChunk(editedChunk)"
+        @cancel="confirmingChunk = false"
+      />
       <p
-        v-if="editedChunk"
+        v-else-if="editedChunk"
         class="calm-panel-foot"
       >
         <IconButton
@@ -642,11 +680,16 @@ const documentItems = computed<MoreMenuItem[]>(() => {
           :label="`Supprimer ${formNoun.the}`"
           danger
           data-test="remove-chunk"
-          @click="removeChunk(editedChunk)"
+          @click="confirmingChunk = true"
         />
       </p>
     </form>
   </SidePanel>
+  <AppToast
+    v-if="toast"
+    :message="toast"
+    @close="toast = ''"
+  />
 </template>
 
 <style>
@@ -657,6 +700,9 @@ const documentItems = computed<MoreMenuItem[]>(() => {
 /* Sur un écran tactile, le survol reste collé à la ligne touchée : son nom restait bleu et les deux documents ne se
    ressemblaient plus (N14 de l'audit). Le bleu du survol reste pour la souris. */
 .panel.parcours-wait { min-height: 100vh; }
+/* La confirmation à la place de la ligne du document : alignée sur le nom des autres lignes (planche ParcoursConfirmer). */
+.doc-list .parcours-confirm { flex: 1; padding: var(--space-4) 0 var(--space-4) var(--space-4); }
+@media (max-width: 599px) { .doc-list .parcours-confirm { align-self: stretch; padding: var(--space-4) 0 var(--space-1); } }
 .certificates-slot { display: contents; }
 @media (hover: none) { .doc-list .calm-row:hover strong { color: var(--text); } }
 </style>
