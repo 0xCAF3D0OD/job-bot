@@ -1,0 +1,1 @@
+Alertes : « Supprimer » une recherche demande sur place, puis un toast confirme la suppression, sans bandeau « Annuler »

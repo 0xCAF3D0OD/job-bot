@@ -5,11 +5,12 @@ import { api } from "../api/client";
 import type { components } from "../api/schema";
 import { dateInSentence } from "../lib/dates/dates";
 import AppIcon from "./AppIcon.vue";
+import AppToast from "./AppToast.vue";
+import InlineConfirm from "./InlineConfirm.vue";
 import BusyButton from "./BusyButton.vue";
 import IconButton from "./IconButton.vue";
 import MoreInfo from "./MoreInfo.vue";
 import CopyButton from "./CopyButton.vue";
-import { offerUndo } from "../composables/useUndo";
 import SettingCard from "./SettingCard.vue";
 import SettingRow from "./SettingRow.vue";
 
@@ -49,21 +50,27 @@ async function create(): Promise<void> {
   }
 }
 
-// Révoqué au bout de 6 s, « Annuler » d'ici là (docs/108 §1).
+// « Révoquer » demande d'abord sur place (décision du 18.12, planche ReglagesAgendaConfirmer), puis révoque tout de
+// suite, sans bandeau « Annuler » ; « Créer l'abonnement » reste l'équivalent permanent.
+const confirming = ref<number | null>(null);
+const revoking = ref(false);
+const revokeError = ref("");
+const toast = ref("");
 async function revoke(token: Token): Promise<void> {
-  const before = tokens.value;
-  tokens.value = before.filter((t) => t.id !== token.id);
-  await offerUndo({
-    message: `« ${token.name} » révoqué : l’agenda ne recevra plus tes dates`,
-    commit: async (keepalive) => {
-      const { error } = await api.DELETE("/api/agenda/tokens/{token_id}", { params: { path: { token_id: token.id } }, keepalive });
-      if (error !== undefined) return false;
-      await load();
-    },
-    restore: () => {
-      tokens.value = before;
-    },
-  });
+  revoking.value = true;
+  revokeError.value = "";
+  try {
+    const { error } = await api.DELETE("/api/agenda/tokens/{token_id}", { params: { path: { token_id: token.id } } });
+    if (error !== undefined) throw new Error("refus");
+    confirming.value = null;
+    tokens.value = tokens.value.filter((t) => t.id !== token.id);
+    toast.value = "Lien de l’agenda révoqué";
+    await load();
+  } catch {
+    revokeError.value = "Révocation impossible : réessaie dans un instant.";
+  } finally {
+    revoking.value = false;
+  }
 }
 
 // « Relue le 15 octobre » : la dernière fois que l'agenda a lu l'adresse (texte seul, sans icône).
@@ -122,20 +129,41 @@ onMounted(load);
         />
       </div>
     </SettingRow>
-    <SettingRow
+    <template
       v-for="token in tokens"
       :key="token.id"
-      :title="token.name"
-      :description="lastRead(token)"
     >
-      <IconButton
-        icon="trash"
-        :label="`Révoquer ${token.name}`"
-        danger
-        data-test="agenda-revoke"
-        @click="revoke(token)"
+      <InlineConfirm
+        v-if="confirming === token.id"
+        message="Révoquer le lien de l’agenda ?"
+        detail="Ton agenda ne recevra plus tes rendez-vous. Il faudra créer un nouveau lien."
+        confirm-label="Révoquer"
+        :busy="revoking"
+        @confirm="revoke(token)"
+        @cancel="confirming = null; revokeError = ''"
       />
-    </SettingRow>
+      <SettingRow
+        v-else
+        :title="token.name"
+        :description="lastRead(token)"
+      >
+        <IconButton
+          icon="trash"
+          :label="`Révoquer ${token.name}`"
+          danger
+          data-test="agenda-revoke"
+          @click="confirming = token.id; revokeError = ''"
+        />
+      </SettingRow>
+    </template>
+    <p
+      v-if="revokeError"
+      class="field-error setting-row-message"
+      role="alert"
+      data-test="agenda-revoke-error"
+    >
+      {{ revokeError }}
+    </p>
   </SettingCard>
   <!-- Les étapes par agenda restent repliées sous la carte (trop longues pour une phrase). -->
   <MoreInfo label="Comment l’ajouter">
@@ -146,4 +174,9 @@ onMounted(load);
       <li>Google et Outlook lisent l’adresse depuis Internet : la plateforme doit y être joignable.</li>
     </ul>
   </MoreInfo>
+  <AppToast
+    v-if="toast"
+    :message="toast"
+    @close="toast = ''"
+  />
 </template>

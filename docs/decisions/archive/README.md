@@ -220,3 +220,4 @@ Classement du rangement du 9.12 (208 fichiers) : 190 intégrées aux règles, 11
 | [2026-12-09-tri-du-jour-trois-offres](2026-12-09-tri-du-jour-trois-offres.md) | intégrée aux règles | remplace « jusqu'à 5 » (docs/124 §D) et la ligne « Trier » du 3.12 |
 | [2026-12-14-1000-trier-telephone-carte](2026-12-14-1000-trier-telephone-carte.md) | intégrée aux règles | remplace les intercalaires « 1, 2, 3 » du 3.12 et l'arrêt du rond à 95 px ; raisons à 32 caractères le 14.12 (trier-raisons-32) |
 | [2026-12-14-1315-trier-raisons-32](2026-12-14-1315-trier-raisons-32.md) | intégrée aux règles | raisons à 32 caractères au lieu de 40 ; pastille télétravail gardée |
+| [2026-12-18-1822-glisser-ecarter](2026-12-18-1822-glisser-ecarter.md) | intégrée aux règles | remplace la ligne du 10.12 (seuil de 40 %, « Écarter » dans le ⋯ de la carte) : « Sélectionner » est l’équivalent permanent |
