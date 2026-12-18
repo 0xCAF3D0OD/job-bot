@@ -1,0 +1,1 @@
+Cibles de 44 px au téléphone et de 24 px sur ordinateur sur les derniers boutons trop petits (filtres, ORP pas encore remis, critères des alertes, accord de la dictée, compte changé, lien Alertes sous 360 px, extension), sans changer leur aspect
