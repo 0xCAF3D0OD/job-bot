@@ -4,6 +4,7 @@ import { ref } from "vue";
 import type { OrpMonth } from "../api/client";
 import { ofMonth } from "../lib/format/format";
 import AppIcon from "./AppIcon.vue";
+import InlineConfirm from "./InlineConfirm.vue";
 import TroupeScene from "./TroupeScene.vue";
 import OrpSheet from "./OrpSheet.vue";
 
@@ -13,7 +14,12 @@ import OrpSheet from "./OrpSheet.vue";
 // 473 sur ordinateur), « n recherches à faire » barré une fois, « C'est fait ! » en Caveat Brush (un sous-ensemble partagé
 // avec les titres des premiers pas, 3,8 Ko), l'export de la feuille, puis l'accueil.
 // « Je n'ai pas postulé » reste, en lien discret.
-withDefaults(defineProps<{ data: OrpMonth; cancellable?: boolean }>(), { cancellable: true });
+withDefaults(defineProps<{ data: OrpMonth; cancellable?: boolean; cancelBusy?: boolean; cancelError?: string }>(), {
+  cancellable: true,
+  cancelBusy: false,
+  cancelError: "",
+});
+const asking = ref(false);
 const emit = defineEmits<{ cancel: [] }>();
 const sheet = ref<InstanceType<typeof OrpSheet> | null>(null);
 
@@ -82,15 +88,35 @@ const SCRIBBLE =
       >
         Retour à l’accueil
       </RouterLink>
+      <!-- « Je n'ai pas postulé » demande d'abord sur place (décision du 18.12, planche PreparerConfirmer). -->
+      <InlineConfirm
+        v-if="cancellable && asking"
+        class="cancel-applied-confirm"
+        message="Retirer cette candidature ?"
+        detail="L’offre revient en préparation et sort de tes recherches ORP."
+        confirm-label="Retirer"
+        :busy="cancelBusy"
+        block
+        @confirm="emit('cancel')"
+        @cancel="asking = false"
+      />
       <button
-        v-if="cancellable"
+        v-else-if="cancellable"
         type="button"
         class="link goal-reached-cancel"
         data-test="cancel-applied"
-        @click="emit('cancel')"
+        @click="asking = true"
       >
         Je n’ai pas postulé
       </button>
+      <p
+        v-if="cancelError"
+        class="field-error cancel-applied-error"
+        role="alert"
+        data-test="cancel-applied-error"
+      >
+        {{ cancelError }}
+      </p>
     </div>
     <OrpSheet
       ref="sheet"
@@ -100,6 +126,10 @@ const SCRIBBLE =
 </template>
 
 <style>
+/* « Je n'ai pas postulé » confirmé sur place (planche PreparerConfirmer, 18.12) : le bloc sous les boutons, sur toute
+   la ligne, jamais plus large que la carte de 480 px. */
+.cancel-applied-confirm, .cancel-applied-error { order: 3; flex-basis: 100%; box-sizing: border-box; --ca-width: 480px; margin-inline: max(0%, calc((100% - var(--ca-width)) / 2)); text-align: left; }
+.cancel-applied-error { order: 4; margin-block: 0; }
 /* Sorti de style.css (allègement du 16.11, issue #797) : ces règles ne servent qu'ici, chargées avec ce composant. */
 .goal-reached-todo s { text-decoration: none; }
 @media (max-width: 820px) {
