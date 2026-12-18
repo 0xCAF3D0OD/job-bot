@@ -29,11 +29,11 @@ const props = withDefaults(
     heldAt: string | null;
     withEmployerFeedback: boolean;
     error: string;
-    removing?: boolean;
+    removeInterview?: () => Promise<boolean>;
   }>(),
-  { removing: false },
+  { removeInterview: async () => false },
 );
-const emit = defineEmits<{ submit: [value: InterviewIn]; close: []; remove: [] }>();
+const emit = defineEmits<{ submit: [value: InterviewIn]; close: [] }>();
 
 // « Supprimer ce retour » : demandé d'abord sur place, avec le nom du retour (« Entretien technique · 19 nov. »).
 const InlineConfirm = defineAsyncComponent(() => import("./InlineConfirm.vue"));
@@ -618,9 +618,8 @@ function submit(): void {
         class="interview-remove-confirm"
         :message="`Supprimer le retour « ${removeName} » ?`"
         detail="Tes notes sur cet entretien seront effacées."
-        :busy="removing"
+        :run="removeInterview"
         block
-        @confirm="emit('remove')"
         @cancel="askingRemove = false"
       />
     </form>

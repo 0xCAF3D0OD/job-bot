@@ -9,6 +9,7 @@ import { applicationStatusLabel, companyPlace } from "../lib/format/format";
 import { removeSentence } from "../lib/applications/applicationState";
 import { orpTodo as orpTodoOf, phoneSteps as stepsOnPhone, sentHistory, sentSteps, sentWords } from "../lib/applications/sentDetail";
 import AppIcon from "./AppIcon.vue";
+import InlineConfirm from "./InlineConfirm.vue";
 import ApplicationInterviews from "./ApplicationInterviews.vue";
 import NewMeetingSheet from "./NewMeetingSheet.vue";
 import ContactQuickForm from "./ContactQuickForm.vue";
@@ -23,13 +24,12 @@ import SidePanel from "./SidePanel.vue";
 // le statut en mots et le Suivi en 5 étapes ; à gauche la relance conseillée puis l'Historique ; à droite (280 px)
 // « Ce que tu as envoyé » et « Trouver un contact ».
 const props = withDefaults(
-  defineProps<{ application: Application; orpRow?: OrpRow | null; phone?: boolean; removing?: boolean; removeError?: string }>(),
-  { orpRow: null, phone: false, removing: false, removeError: "" },
+  defineProps<{ application: Application; orpRow?: OrpRow | null; phone?: boolean; removeApplication?: (application: Application) => Promise<boolean> }>(),
+  { orpRow: null, phone: false, removeApplication: async () => false },
 );
 const emit = defineEmits<{
   status: [application: Application, status: ApplicationStatus];
   edit: [application: Application];
-  remove: [application: Application];
   interview: [application: Application, interview: Interview | null];
   prepare: [application: Application];
   practice: [application: Application];
@@ -184,10 +184,13 @@ function onStatus(value: ApplicationStatus): void {
 // du 17.11) : le panneau attend déjà sa liste du serveur avant de s’afficher.
 const ContactsPanel = defineAsyncComponent(() => import("./ContactsPanel.vue"));
 // « Supprimer » demande d'abord sur place (décision du 18.12, planche CandidatureConfirmer) ; la page supprime au
-// « Supprimer » du bloc, sans bandeau « Annuler ». Chargé à la demande (poids de Candidatures).
-const InlineConfirm = defineAsyncComponent(() => import("./InlineConfirm.vue"));
+// « Supprimer » du bloc, sans bandeau « Annuler ».
 const askingRemove = ref(false);
-const removeDetail = computed(() => removeSentence(props.application.orp_month ?? null));
+const removeConfirm = computed(() => ({
+  message: "Supprimer cette candidature ?",
+  detail: removeSentence(props.application.orp_month ?? null),
+  run: () => props.removeApplication(props.application),
+}));
 </script>
 
 <template>
@@ -223,21 +226,10 @@ const removeDetail = computed(() => removeSentence(props.application.orp_month ?
     <InlineConfirm
       v-if="phone && askingRemove"
       class="application-remove-confirm"
-      message="Supprimer cette candidature ?"
-      :detail="removeDetail"
-      :busy="removing"
+      v-bind="removeConfirm"
       block
-      @confirm="emit('remove', application)"
       @cancel="askingRemove = false"
     />
-    <p
-      v-if="phone && askingRemove && removeError"
-      class="field-error application-remove-error"
-      role="alert"
-      data-test="application-remove-error"
-    >
-      {{ removeError }}
-    </p>
     <!-- Ordinateur (maquette du 14 novembre, §8 Envoyées) : une colonne de cartes empilées, 16 px entre elles. 1. titre ;
          2. le suivi en 5 colonnes égales ; 3. la relance conseillée (ou l’état et les cartes Entretien et ORP) ;
          4. Documents et contacts en deux colonnes, puis la ligne « Historique ». -->
@@ -286,21 +278,10 @@ const removeDetail = computed(() => removeSentence(props.application.orp_month ?
       <InlineConfirm
         v-if="askingRemove"
         class="application-remove-confirm"
-        message="Supprimer cette candidature ?"
-        :detail="removeDetail"
-        :busy="removing"
+        v-bind="removeConfirm"
         block
-        @confirm="emit('remove', application)"
         @cancel="askingRemove = false"
       />
-      <p
-        v-if="askingRemove && removeError"
-        class="field-error application-remove-error"
-        role="alert"
-        data-test="application-remove-error"
-      >
-        {{ removeError }}
-      </p>
       <div class="sent-card sd-steps-card">
         <ol
           class="sent-steps sd-steps"

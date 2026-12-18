@@ -10,6 +10,7 @@ import { applicationStatusLabel } from "../lib/format/format";
 import { contactName, toFollowUp } from "../contactLabels";
 import { removeSentence } from "../lib/applications/applicationState";
 import AppIcon from "./AppIcon.vue";
+import InlineConfirm from "./InlineConfirm.vue";
 import DateField from "./DateField.vue";
 import FollowUpPanel from "./FollowUpPanel.vue";
 import MoreMenu, { type MoreMenuItem } from "./MoreMenu.vue";
@@ -21,16 +22,14 @@ import ApplicationOrp from "./ApplicationOrp.vue";
 // Panneau d'une candidature (docs/46 §3) : Statut, Entretiens, Pour l'ORP, Documents, Contacts.
 // Sur ordinateur, le détail d'Envoyées est SentDetail (§8 du 9 novembre) ; ce panneau sert au téléphone et aux
 // écrans moyens.
-const props = withDefaults(defineProps<{ application: Application; orpRow?: OrpRow | null; removing?: boolean; removeError?: string }>(), {
-  orpRow: null,
-  removing: false,
-  removeError: "",
-});
+const props = withDefaults(
+  defineProps<{ application: Application; orpRow?: OrpRow | null; removeApplication?: (application: Application) => Promise<boolean> }>(),
+  { orpRow: null, removeApplication: async () => false },
+);
 
 const emit = defineEmits<{
   status: [application: Application, status: ApplicationStatus];
   edit: [application: Application];
-  remove: [application: Application];
   interview: [application: Application, interview: Interview | null];
   prepare: [application: Application];
   practice: [application: Application];
@@ -124,8 +123,7 @@ const onStatus = (event: Event): void =>
 // du 17.11) : le panneau attend déjà sa liste du serveur avant de s’afficher.
 const ContactsPanel = defineAsyncComponent(() => import("./ContactsPanel.vue"));
 // « Supprimer » demande d'abord sur place (décision du 18.12, planche CandidatureConfirmer) ; la page supprime au
-// « Supprimer » du bloc, sans bandeau « Annuler ». Chargé à la demande (poids de Candidatures).
-const InlineConfirm = defineAsyncComponent(() => import("./InlineConfirm.vue"));
+// « Supprimer » du bloc, sans bandeau « Annuler ».
 const askingRemove = ref(false);
 const removeDetail = computed(() => removeSentence(props.application.orp_month ?? null));
 </script>
@@ -166,19 +164,10 @@ const removeDetail = computed(() => removeSentence(props.application.orp_month ?
       class="application-remove-confirm"
       message="Supprimer cette candidature ?"
       :detail="removeDetail"
-      :busy="removing"
+      :run="() => removeApplication(application)"
       block
-      @confirm="emit('remove', application)"
       @cancel="askingRemove = false"
     />
-    <p
-      v-if="askingRemove && removeError"
-      class="field-error application-remove-error"
-      role="alert"
-      data-test="application-remove-error"
-    >
-      {{ removeError }}
-    </p>
 
     <section
       class="panel-section"

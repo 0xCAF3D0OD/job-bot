@@ -8,18 +8,19 @@ import { pickDate } from "./DateField.testing";
 
 describe("InterviewForm (docs/23 §2)", () => {
   it("« Supprimer ce retour » demande sur place, avec le nom du retour (décision du 18.12)", async () => {
+    const removeInterview = vi.fn(async () => true);
     const initial = { id: 3, kind: "technique", held_at: "2026-11-19", rating: 4, questions: [], interviewers: [] };
     const wrapper = mount(InterviewForm, {
-      props: { company: "Exemple SA", initial: initial as never, heldAt: "2026-11-19", withEmployerFeedback: false, error: "" },
+      props: { company: "Exemple SA", initial: initial as never, heldAt: "2026-11-19", withEmployerFeedback: false, error: "", removeInterview },
     });
     await wrapper.find("[data-test=remove-interview]").trigger("click");
     await vi.dynamicImportSettled();
     await flushPromises();
-    expect(wrapper.emitted("remove")).toBeUndefined();
+    expect(removeInterview).not.toHaveBeenCalled();
     expect(wrapper.find(".inline-confirm-question").text()).toMatch(/^Supprimer le retour « Entretien technique · 19 nov\.? » \?$/);
     expect(wrapper.find(".inline-confirm-detail").text()).toBe("Tes notes sur cet entretien seront effacées.");
     await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
-    expect(wrapper.emitted("remove")).toHaveLength(1);
+    expect(removeInterview).toHaveBeenCalledTimes(1);
   });
 
   it("ressenti obligatoire, questions proposées, réponse salaire, suite datée", async () => {

@@ -344,12 +344,14 @@ describe("Le détail d’Envoyées sur téléphone (§8.3)", () => {
 
   it("« Supprimer » dans « … » demande sur place, sous l’en-tête, avant de remonter la suppression (décision du 18.12)", async () => {
     const wrapper = mountDetail({ id: 14 });
+    const removeApplication = vi.fn(async () => false);
+    await wrapper.setProps({ removeApplication });
     await flushPromises();
     await wrapper.find("[data-test=panel-more] button, button[data-test=panel-more]").trigger("click");
     await wrapper.find("[data-test=panel-remove]").trigger("click");
     await vi.dynamicImportSettled();
     await flushPromises();
-    expect(wrapper.emitted("remove")).toBeUndefined();
+    expect(removeApplication).not.toHaveBeenCalled();
     expect(wrapper.find(".inline-confirm-question").text()).toBe("Supprimer cette candidature ?");
     expect(wrapper.find(".inline-confirm-detail").text()).toBe("Elle sort de tes recherches ORP de septembre et de ton bilan.");
     await wrapper.find("[data-test=inline-confirm-no]").trigger("click");
@@ -358,9 +360,9 @@ describe("Le détail d’Envoyées sur téléphone (§8.3)", () => {
     await wrapper.find("[data-test=panel-remove]").trigger("click");
     await flushPromises();
     await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
-    expect(wrapper.emitted("remove")?.[0]?.[0]).toMatchObject({ id: 14 });
-    await wrapper.setProps({ removeError: "Suppression impossible : réessaie dans un instant." });
-    expect(wrapper.find("[data-test=application-remove-error]").exists()).toBe(true);
+    await flushPromises();
+    expect(removeApplication).toHaveBeenCalledWith(expect.objectContaining({ id: 14 }));
+    expect(wrapper.find("[data-test=inline-confirm-error]").text()).toBe("Suppression impossible : réessaie dans un instant.");
   });
 });
 
