@@ -15,6 +15,7 @@ vi.mock("../api/client", () => ({
   api: { GET: (...a: unknown[]) => GET(...a), PUT: (...a: unknown[]) => PUT(...a), POST: vi.fn(), DELETE: vi.fn() },
 }));
 
+import { pageToast } from "../composables/useToast";
 import OrpMeetingView from "./OrpMeetingView.vue";
 
 // Candidatures › Rendez-vous sur ordinateur (maquette RendezVousOrdinateur, 7.11.2026) : la liste de 560 px
@@ -212,12 +213,20 @@ describe("Rendez-vous sur ordinateur", () => {
     await wrapper.get("[data-test=rdv-question-more-intermediate]").trigger("click");
     await flushPromises();
     await wrapper.get("[data-test=rdv-question-delete-intermediate]").trigger("click");
+    await vi.dynamicImportSettled();
     await flushPromises();
+    // Supprimer demande sur place (décision du 18.12), à la place de la ligne, puis envoie tout de suite.
     expect(wrapper.find("[data-test=rdv-question-intermediate]").exists()).toBe(false);
+    expect(wrapper.find(".inline-confirm-question").text()).toMatch(/^Supprimer la question « .+ » \?$/);
     expect(PUT).not.toHaveBeenCalled();
     PUT.mockResolvedValue({ data: { meeting: MEETING, preparation: { ...added, questions: added.questions.slice(1) }, past: [NOTED], target: 10, trainings: [] } });
-    await vi.advanceTimersByTimeAsync(6100);
+    await wrapper.get("[data-test=inline-confirm-yes]").trigger("click");
     await flushPromises();
+    await vi.dynamicImportSettled();
+    expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(false);
+    // Le toast est celui de l'application (pageToast), la page reste ouverte.
+    expect(pageToast.value).toBe("Question supprimée");
+    pageToast.value = "";
     const [, sent] = PUT.mock.calls[0] as [string, { body: { questions: { key: string }[] } }];
     expect(sent.body.questions.map((q) => q.key)).toEqual(["custom:1"]);
 

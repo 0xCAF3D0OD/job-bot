@@ -289,28 +289,28 @@ describe("Rendez-vous sur téléphone", () => {
       }
     });
 
-    it("« ⋯ › Supprimer » cache la ligne, « Annuler » la remet ; sans annuler, la liste part sans elle", async () => {
-      vi.useFakeTimers();
-      try {
-        serveWith([...PREP.questions, OWN]);
-        const { wrapper } = await openPrep();
-        await wrapper.get("[data-test='rdv-question-more-custom:1']").trigger("click");
-        await wrapper.get("[data-test='rdv-question-delete-custom:1']").trigger("click");
-        expect(wrapper.get("[data-test=rdv-prep-questions]").text()).not.toContain(OWN.text);
-        expect(wrapper.get("[data-test=triage-toast]").text()).toContain("Question supprimée");
-        await wrapper.get("[data-test=undo]").trigger("click");
-        await flushPromises();
-        expect(wrapper.get("[data-test=rdv-prep-questions]").text()).toContain(OWN.text);
-        expect(PUT).not.toHaveBeenCalled();
-        await wrapper.get("[data-test='rdv-question-more-custom:1']").trigger("click");
-        await wrapper.get("[data-test='rdv-question-delete-custom:1']").trigger("click");
-        await vi.advanceTimersByTimeAsync(6000);
-        await flushPromises();
-        expect(sent()).toEqual(PREP.questions);
-        expect(wrapper.get("[data-test=rdv-prep-questions]").text()).not.toContain(OWN.text);
-      } finally {
-        vi.useRealTimers();
-      }
+    it("« ⋯ › Supprimer » demande sur place, « Garder » remet la ligne ; « Supprimer » envoie la liste sans elle, sans « Annuler »", async () => {
+      serveWith([...PREP.questions, OWN]);
+      const { wrapper } = await openPrep();
+      await wrapper.get("[data-test='rdv-question-more-custom:1']").trigger("click");
+      await wrapper.get("[data-test='rdv-question-delete-custom:1']").trigger("click");
+      await vi.dynamicImportSettled();
+      await flushPromises();
+      expect(wrapper.get(".inline-confirm-question").text()).toBe(`Supprimer la question « ${OWN.text} » ?`);
+      await wrapper.get("[data-test=inline-confirm-no]").trigger("click");
+      expect(wrapper.get("[data-test=rdv-prep-questions]").text()).toContain(OWN.text);
+      expect(PUT).not.toHaveBeenCalled();
+      await wrapper.get("[data-test='rdv-question-more-custom:1']").trigger("click");
+      await wrapper.get("[data-test='rdv-question-delete-custom:1']").trigger("click");
+      await flushPromises();
+      await wrapper.get("[data-test=inline-confirm-yes]").trigger("click");
+      await flushPromises();
+      await vi.dynamicImportSettled();
+      await flushPromises();
+      expect(sent()).toEqual(PREP.questions);
+      expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(false);
+      expect(wrapper.find("[data-test=triage-toast]").exists()).toBe(false);
+      expect(wrapper.get("[data-test=toast]").text()).toContain("Question supprimée");
     });
   });
 

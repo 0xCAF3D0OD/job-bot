@@ -8,7 +8,7 @@ import { onMounted, ref } from "vue";
 // (`detail`) en 14 gris, deux boutons à contour en pilule (44 px au téléphone, 40 sur ordinateur), rouge pour une
 // action qui détruit, bleu sinon, jamais plein. Dans une carte, il prend la place de la ligne, sans cadre ; `block` :
 // pour une action de page ou de tête de carte, un bloc posé sous l'en-tête, fond --surface, contour de 1,5 px.
-withDefaults(
+const props = withDefaults(
   defineProps<{
     message: string;
     detail?: string;
@@ -18,6 +18,7 @@ withDefaults(
     danger?: boolean;
     busy?: boolean;
     block?: boolean;
+    run?: () => Promise<boolean>;
   }>(),
   {
     detail: "",
@@ -25,10 +26,22 @@ withDefaults(
     cancelLabel: "Garder",
     altLabel: "",
     danger: true,
+    run: undefined,
   },
 );
 // `alt` : une troisième voie, quand il y en a une (« Rédiger sans enregistrer »).
 const emit = defineEmits<{ confirm: []; cancel: []; alt: [] }>();
+// `run` : l'envoi, fait ici (« occupé » pendant, une erreur sous les boutons s'il échoue) ; si c'est fait, la page
+// ferme la confirmation elle-même. Garde le poids des pages qui la chargent à part (Rendez-vous).
+const running = ref(false);
+const failed = ref(false);
+async function confirm(): Promise<void> {
+  if (!props.run) return emit("confirm");
+  if (running.value) return;
+  running.value = true;
+  failed.value = !(await props.run());
+  running.value = false;
+}
 const keep = ref<HTMLButtonElement | null>(null);
 onMounted(() => keep.value?.focus({ preventScroll: true }));
 </script>
@@ -55,9 +68,9 @@ onMounted(() => keep.value?.focus({ preventScroll: true }));
       <button
         type="button"
         :class="['inline-confirm-button', { danger }]"
-        :disabled="busy"
+        :disabled="busy || running"
         data-test="inline-confirm-yes"
-        @click="emit('confirm')"
+        @click="confirm"
       >
         {{ confirmLabel }}
       </button>
@@ -81,5 +94,13 @@ onMounted(() => keep.value?.focus({ preventScroll: true }));
         {{ cancelLabel }}
       </button>
     </div>
+    <p
+      v-if="failed"
+      class="field-error"
+      role="alert"
+      data-test="inline-confirm-error"
+    >
+      Suppression impossible : réessaie dans un instant.
+    </p>
   </div>
 </template>
