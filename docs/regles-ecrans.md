@@ -232,6 +232,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - État du service : sans jargon pour un compte (« Elle ne note pas les offres sur cette plateforme. », « une partie du service ne répond pas pour l'instant ») ; le renvoi au README reste pour l'exploitant (14.12).
 - Liens texte des pages sans connexion (À propos, Protection des données) : zone de clic de 44 px sur téléphone ; « Annuler » de Relier ce navigateur : 44 px aussi sur ordinateur (14.12).
 - La plateforme (page publique) : les maquettes de l'app dessinées sur la page gardent les couleurs pleines des jetons (pas d'opacité qui baisse le contraste sous 4,5:1) et aucun texte sous 12 px (14.12).
+- Réglages, abonnement d'agenda et navigateurs reliés de l'extension : « Révoquer » ouvre un InlineConfirm rouge à la place de la ligne (« Révoquer le lien de l'agenda ? », « Révoquer Firefox sur Mac ? »), puis révoque tout de suite avec un toast de 5 s, sans bandeau « Annuler » ; « Créer l'abonnement » et « Relier » restent l'équivalent permanent (planches ReglagesAgendaConfirmer et ReglagesExtensionConfirmer, 18.12).
 
 ## 13. Notifications et Assistant
 

@@ -1310,7 +1310,7 @@ svg.rg-lead { fill: none; stroke: currentColor; stroke-width: 2; }
 .settings-wide .rg-list.rg-tools { padding: 0 var(--space-3); background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); }
 .settings-wide :is(.setting-row, .appearance-row, .rg-link-row) { box-sizing: border-box; padding: var(--space-3) var(--space-1); }
 .settings-wide .rg-danger-row { padding: 0 var(--space-1); }
-.settings-wide .rg-list > .setting-row-form { padding: var(--space-4) var(--space-1); }
+.settings-wide :is(.rg-list > .setting-row-form, .setting-card > .inline-confirm) { padding: var(--space-4) var(--space-1); }
 .settings-wide .list-chevron { place-items: center end; }
 /* « Recherche et outils » ouverte seule sur ordinateur : la même liste que sur téléphone. */
 .settings-grouped:not(.settings-phone, .settings-wide) .rg-list { padding: 0 var(--space-3); }
