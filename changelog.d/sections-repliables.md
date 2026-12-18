@@ -1,0 +1,1 @@
+Téléphone : dans Offres, « Les plus proches » et « Autres offres » ont chacune un onglet ; le toucher replie ou rouvre la section, en douceur (paquet listes-onglets du 18.12). Tout est déplié à chaque ouverture.

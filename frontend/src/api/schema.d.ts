@@ -6780,6 +6780,16 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /**
+         * HeroTintOut
+         * @description Fond teinté de la zone du haut de la fiche (« #RRGGBB »), calculé par le serveur.
+         */
+        HeroTintOut: {
+            /** Light */
+            light: string;
+            /** Dark */
+            dark: string;
+        };
         /** HighlightOut */
         HighlightOut: {
             /** Word */
@@ -8134,6 +8144,7 @@ export interface components {
              * @default false
              */
             has_logo: boolean;
+            hero_tint?: components["schemas"]["HeroTintOut"] | null;
             /**
              * Filter Reasons
              * @default []
@@ -9231,6 +9242,7 @@ export interface components {
              * @default false
              */
             has_logo: boolean;
+            hero_tint?: components["schemas"]["HeroTintOut"] | null;
             /**
              * Filter Reasons
              * @default []
