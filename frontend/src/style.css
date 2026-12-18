@@ -4895,7 +4895,7 @@ html.text-large { font-size: 125%; }
    --text-secondary 4 px dessous, boutons 12 px dessous et 12 px entre eux, contour de 1,5 px, 20 px de marge
    intérieure, 15 px sur ordinateur et 16 au téléphone. */
 .inline-confirm { --ic-line: 22px; --ic-detail-line: 20px; --ic-border: 1.5px; padding: var(--space-4); }
-.inline-confirm.block { border: var(--ic-border) solid var(--action); border-radius: var(--radius-card); background: var(--surface); }
+.inline-confirm.block { padding: var(--space-4); border: var(--ic-border) solid var(--action); border-radius: var(--radius-card); background: var(--surface); }
 .inline-confirm.block.danger { border-color: var(--danger); }
 .inline-confirm p { margin: 0; }
 .inline-confirm-question { font-size: var(--font-body); line-height: var(--ic-line); font-weight: var(--weight-bold); color: var(--text); }
