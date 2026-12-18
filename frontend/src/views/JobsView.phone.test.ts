@@ -58,7 +58,8 @@ describe("Candidatures sur téléphone (docs/139 étape 5a, maquette Candidature
     await flushPromises();
 
     const header = wrapper.find("[data-test=header-tools]");
-    expect(header.find("[data-test=jobs-alerts]").text()).toBe("Alertes");
+    // « Alertes » quitte l'en-tête (paquet listes-80 du 18.12) : la page est dans Compte.
+    expect(wrapper.find("[data-test=jobs-alerts]").exists()).toBe(false);
     // Le bouton des filtres dans le champ de recherche (planche Candidatures du 18.12), plus dans l'en-tête.
     expect(header.find("[data-test=filters-toggle]").exists()).toBe(false);
     const filters = wrapper.find("#jobs-tools .filters-search-wrap [data-test=filters-toggle]");
@@ -83,22 +84,21 @@ describe("Candidatures sur téléphone (docs/139 étape 5a, maquette Candidature
     await flushPromises();
     expect(wrapper.find("[data-test=spontaneous-open]").classes()).toContain("offers-other-row");
 
-    // Sur Envoyées, pas d'outils d'offres ; « Alertes » reste.
+    // Sur Envoyées, pas d'outils d'offres, ni « Sélectionner » en haut.
     await router.push("/candidatures/suivi");
     await flushPromises();
     expect(wrapper.find("#jobs-tools").element.children).toHaveLength(0);
     expect(wrapper.find("[data-test=filters-toggle]").exists()).toBe(false);
-    expect(wrapper.find("[data-test=header-tools] [data-test=jobs-alerts]").exists()).toBe(true);
+    expect(wrapper.find("[data-test=header-tools] [data-test=select-start]").exists()).toBe(false);
 
-    // Sur Rendez-vous, pas de bouton Filtres (Kevin, 18.11) ; sa place de 44 px reste, « Alertes » ne bouge pas (§72).
+    // Sur Rendez-vous, pas de bouton Filtres (Kevin, 18.11).
     await router.push("/candidatures/rendez-vous-orp");
     await flushPromises();
     expect(wrapper.find("[data-test=header-tools] [data-test=filters-toggle]").exists()).toBe(false);
-    expect(wrapper.find("[data-test=header-tools] .jobs-filter-slot").exists()).toBe(true);
     wrapper.unmount();
   });
 
-  it("au retour de Mes alertes, « Alertes » reste avant les filtres et la recherche revient (capture de Kevin du 3.12)", async () => {
+  it("au retour de Mes alertes, l'en-tête reste vide sans offre à sélectionner et la recherche revient (capture de Kevin du 3.12)", async () => {
     GET.mockImplementation((path: string) =>
       Promise.resolve(
         path === "/api/offers"
@@ -132,7 +132,7 @@ describe("Candidatures sur téléphone (docs/139 étape 5a, maquette Candidature
 
     await router.push("/candidatures/offres");
     await flushPromises();
-    expect(order()).toEqual(["jobs-alerts", "jobs-filter-slot"]);
+    expect(order()).toEqual([]);
     expect(wrapper.find("#jobs-tools [data-test=search]").exists()).toBe(true);
     wrapper.unmount();
   });
