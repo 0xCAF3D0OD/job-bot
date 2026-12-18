@@ -238,6 +238,10 @@ const levels = computed(
     ) as Record<string, Level>,
 );
 
+// Premiers pas sur ordinateur, formulaire complet (planche OnboardingOrdinateurProfil du 17.12) : pas de phrase sous
+// les titres de section, Expériences et Coordonnées posés sur le fond (plus de carte autour des champs).
+const onboardingDesk = computed(() => props.desk && !props.languagesOnly);
+
 // Ce qui manque à une lettre (Préparer) : le nom, l'adresse.
 const missingForLetter = computed(() => !identity.value.name.trim() || !identity.value.street.trim());
 
@@ -252,13 +256,16 @@ defineExpose({ save, saving, missingForLetter, levels });
       data-test="completion-experiences"
     >
       <h2>Expériences</h2>
-      <p class="pc-hint">
+      <p
+        v-if="!onboardingDesk"
+        class="pc-hint"
+      >
         Commence par la plus récente. Ta lettre ne parlera que de ce que tu écris ici.
       </p>
       <div
         v-for="(experience, index) in experiences"
         :key="index"
-        class="pc-card pc-stack"
+        :class="['pc-card pc-stack', { 'pc-flat': onboardingDesk }]"
         data-test="completion-experience"
       >
         <div class="pc-pair">
@@ -391,7 +398,10 @@ defineExpose({ save, saving, missingForLetter, levels });
     >
       <h2>Langues</h2>
       <!-- Premiers pas (section 41 du 16.11) : « Non renseigné », le libellé de la liste, et une icône par langue. -->
-      <p class="pc-hint">
+      <p
+        v-if="!onboardingDesk"
+        class="pc-hint"
+      >
         {{ !languagesOnly ? "Une langue non renseignée n’écarte aucune offre." : desk ? "Indique ton niveau. « Non renseigné » n’écarte aucune offre." : "« Non renseigné » n’écarte aucune offre." }}
       </p>
       <div class="pc-card pc-langs">
@@ -453,10 +463,13 @@ defineExpose({ save, saving, missingForLetter, levels });
         id="pc-from-cv"
         class="visually-hidden"
       >Repris de ton CV, vérifie-le.</span>
-      <p class="pc-hint">
+      <p
+        v-if="!onboardingDesk"
+        class="pc-hint"
+      >
         Pour l’en-tête de tes lettres. Jamais envoyées sans ton accord.
       </p>
-      <div class="pc-card pc-stack">
+      <div :class="['pc-card pc-stack', { 'pc-flat': onboardingDesk }]">
         <FormField
           v-slot="f"
           field-id="pc-name"
@@ -598,6 +611,7 @@ defineExpose({ save, saving, missingForLetter, levels });
 .pc-sec h2 { margin: 0; font-size: var(--pc-h2); line-height: var(--pc-h2-lh); font-weight: var(--weight-heavy); }
 .pc-hint { margin: var(--pc-hint-gap) 0 0; font-size: var(--pc-hint); line-height: var(--pc-hint-lh); color: var(--text-secondary); }
 .pc-card { margin-top: var(--pc-card-gap); padding: var(--pc-card-pad); background: var(--surface); border: 1.5px solid var(--card-line); border-radius: var(--radius-card); }
+.pc-card.pc-flat { padding: 0; border: 0; border-radius: 0; background: none; }
 .pc-stack { display: flex; flex-direction: column; gap: var(--pc-card-gap); }
 .pc-pair { display: flex; flex-direction: column; gap: var(--pc-card-gap); }
 .pc-pair-always, .pc-desk .pc-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--pc-pair-gap); }

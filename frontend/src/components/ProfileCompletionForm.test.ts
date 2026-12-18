@@ -77,3 +77,26 @@ describe("ProfileCompletionForm, « Avant ta lettre » préremplie depuis le CV 
     expect(GET).not.toHaveBeenCalledWith("/api/identity/from-document/{document_id}", expect.anything());
   });
 });
+
+describe("ProfileCompletionForm, premiers pas sur ordinateur (planche OnboardingOrdinateurProfil du 17.12)", () => {
+  it("sans phrase sous les titres ; Expériences et Coordonnées sur le fond, Langues garde sa carte", async () => {
+    server(EMPTY, []);
+    const wrapper = mount(ProfileCompletionForm, { props: { desk: true } });
+    await flushPromises();
+    expect(wrapper.find(".pc-hint").exists()).toBe(false);
+    expect(wrapper.get("[data-test=completion-experiences] .pc-card").classes()).toContain("pc-flat");
+    expect(wrapper.get("[data-test=completion-identity] .pc-card").classes()).toContain("pc-flat");
+    expect(wrapper.get("[data-test=completion-languages] .pc-card").classes()).not.toContain("pc-flat");
+  });
+
+  it("ailleurs (téléphone, Langues seules) : les phrases et les cartes restent", async () => {
+    server(EMPTY, []);
+    const phone = mount(ProfileCompletionForm);
+    await flushPromises();
+    expect(phone.findAll(".pc-hint")).toHaveLength(3);
+    expect(phone.find(".pc-flat").exists()).toBe(false);
+    const only = mount(ProfileCompletionForm, { props: { desk: true, languagesOnly: true, sections: ["languages"] } });
+    await flushPromises();
+    expect(only.find(".pc-hint").exists()).toBe(true);
+  });
+});

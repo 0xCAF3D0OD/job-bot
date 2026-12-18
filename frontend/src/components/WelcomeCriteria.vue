@@ -137,11 +137,15 @@ defineExpose({ flush: () => newRole.value.trim() && addRole() });
           name="users"
           class="wc-icon"
         />
-        <span class="wc-text"><b class="wc-title">Je suis inscrit à l’ORP</b><span class="wc-sub">{{ desk ? "jobA1 tient alors le suivi de tes recherches pour l’ORP." : "jobA1 tient le suivi de tes recherches." }}</span></span>
+        <span class="wc-text"><b
+          id="wc-orp-title"
+          class="wc-title"
+        >Je suis inscrit à l’ORP</b><span class="wc-sub">{{ desk ? "jobA1 tient alors le suivi de tes recherches pour l’ORP." : "jobA1 tient le suivi de tes recherches." }}</span></span>
         <input
           v-model="orp"
           type="checkbox"
           role="switch"
+          aria-labelledby="wc-orp-title"
           data-test="orp-switch"
         >
       </label>
