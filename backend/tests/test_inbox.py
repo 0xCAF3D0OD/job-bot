@@ -49,7 +49,10 @@ async def test_archived_notification_leaves_the_list_and_the_count(
     être marquée comme lue, et « Tout marquer comme lu » ne la touche pas."""
     for n in range(3):
         await notify.deliver(
-            rt, notify.Message(title=f"Alerte {n}", message="texte"), kind="offers", link=None
+            rt,
+            notify.Message(title=f"Alerte {n}", message="texte"),
+            kind="offers",
+            link="/candidatures/offres",
         )
     app = create_app(settings, rt)
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as api:
