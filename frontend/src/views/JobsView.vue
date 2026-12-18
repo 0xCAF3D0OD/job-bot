@@ -10,7 +10,7 @@ import KeptRouterView from "../components/KeptRouterView.vue";
 import CountBadge from "../components/CountBadge.vue";
 import FolderTabs, { type FolderTab } from "../components/FolderTabs.vue";
 import { usePhone } from "../composables/usePhone";
-import { onReturn, useHere } from "../composables/useReturn";
+import { onReturn } from "../composables/useReturn";
 import { useOfferSelection } from "../composables/useOfferSelection";
 
 // Rubrique Candidatures (docs/19 §2, docs/83, docs/126 §1 ; docs/139 étape 5a, C1 validé le 2026-11-02) :
@@ -30,8 +30,6 @@ const nextCollectAt = ref<string | null>(null);
 provide("nextCollectAt", nextCollectAt);
 const { phone } = usePhone();
 const { phone: wide } = usePhone("(min-width: 1024px)");
-// Sous 360 px, « Alertes » devient l’enveloppe (Kevin, 14.12, point 7).
-const { phone: tiny } = usePhone("(max-width: 359.98px)");
 // Sélection multiple des offres (§72q) : sur téléphone, le titre laisse la place à « N sélectionnées ».
 const { selecting } = useOfferSelection();
 const tab = computed<JobsTab>(() => (route.meta.tab as JobsTab | undefined) ?? "offres");
@@ -121,8 +119,6 @@ watch(
 );
 onMounted(() => void refresh());
 onReturn(refresh);
-// Partie (onglet gardé), ses outils quittent l’en-tête et #jobs-tools.
-const here = useHere();
 // La page Mes alertes, sans l'en-tête des vues (ordinateur et téléphone).
 const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "alertes");
 </script>
@@ -141,39 +137,23 @@ const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "
       class="jobs-title"
     >
       <h1>Candidatures</h1>
-      <!-- Sur téléphone, le lien monte dans l'en-tête, à côté du titre (maquette Candidatures). -->
-      <Teleport
-        v-if="phone || !wide"
-        to="#topbar-page-tools"
-        :disabled="!phone || !here || alertsPage"
-        defer
+      <!-- Téléphone : « Alertes » quitte l’en-tête (paquet listes-80 du 18.12) ; la page est dans Compte › Recherche
+           et outils › Alertes e-mail, et « Sélectionner » d’Offres prend sa place, en haut à droite. Entre 820 et
+           1 024 px, le lien reste à côté du titre. -->
+      <RouterLink
+        v-if="!phone && !wide"
+        to="/candidatures/alertes"
+        class="jobs-alerts-link cible"
+        :aria-current="tab === 'alertes' ? 'page' : undefined"
+        data-test="jobs-alerts"
       >
-        <RouterLink
-          to="/candidatures/alertes"
-          class="jobs-alerts-link cible"
-          :aria-current="tab === 'alertes' ? 'page' : undefined"
-          data-test="jobs-alerts"
-        >
-          <!-- Sous 360 px, « Alertes » devient l'enveloppe ; le mot reste pour le lecteur d'écran (Kevin, 14.12, point 7). -->
-          <AppIcon
-            v-if="tiny"
-            name="mail"
-          /><span :class="{ 'visually-hidden': tiny }">Alertes</span><CountBadge
-            v-if="counts.alertes"
-            class="tab-count"
-            :title="`${counts.alertes} alertes créées sans rien envoyé`"
-            :count="counts.alertes"
-          />
-        </RouterLink>
-        <!-- La place du bouton Filtres d'Offres et d'Envoyées, le temps que la vue le pose : « Alertes » ne glisse
-             plus de 44 px sous le doigt (audit du 17.11, N19). Masquée dès que le bouton est là. Gardée aussi sur
-             Rendez-vous, qui n’a pas de bouton Filtres : « Alertes » reste à la même place (planche RendezVous, §72). -->
-        <span
-          v-if="phone && (tab === 'offres' || tab === 'suivi' || tab === 'rendez-vous')"
-          class="jobs-filter-slot"
-          aria-hidden="true"
+        Alertes<CountBadge
+          v-if="counts.alertes"
+          class="tab-count"
+          :title="`${counts.alertes} alertes créées sans rien envoyé`"
+          :count="counts.alertes"
         />
-      </Teleport>
+      </RouterLink>
     </div>
     <!-- Les outils de la vue ouverte, au-dessus des vues (téléphone). -->
     <!-- Sur téléphone, sa place est gardée pendant que la vue se charge : sinon les onglets montent de 60 px, puis
@@ -222,13 +202,10 @@ const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "
 /* Sorti de style.css (allègement du 16.11, issue #797) : ces règles ne servent qu'ici, chargées avec ce composant. */
 /* La hauteur de la recherche (48 px) et son écart, gardés vides le temps du chargement (audit K16). */
 .jobs-head .jobs-tools.jobs-tools-reserve:empty { display: block; min-height: var(--field-h); margin: 0 0 var(--space-3); }
-.jobs-filter-slot { flex: none; width: var(--target-min); height: var(--target-min); }
-.topbar-page-tools:has([data-test=filters-toggle], [data-test=sent-filters-toggle]) .jobs-filter-slot { display: none; }
-/* Sous 360 px, « Candidatures » tient en entier : titre à 22 px (--font-section) et « Alertes » en icône (Kevin, 14.12,
-   point 7 ; écart n° 6 de l'audit). Au-dessus, rien ne change. */
+/* Sous 360 px, « Candidatures » tient en entier : titre à 22 px (--font-section) (Kevin, 14.12, point 7 ; écart n° 6
+   de l'audit). Au-dessus, rien ne change. */
 @media (max-width: 359.98px) {
   :root:has(.jobs-candidatures) .topbar-title { font-size: var(--font-section); }
-  .topbar-page-tools .jobs-alerts-link { position: relative; padding: 0 var(--space-1); }
 }
 @media (min-width: 1024px) {
 /* Onglets dossier (§47 du 17.11) : la ligne traverse l'en-tête sous le titre, les onglets et les actions ; le titre

@@ -3,7 +3,7 @@ import PileTab from "./PileTab.vue";
 
 // Le chargement de la pile des offres au téléphone (paquet listes-pile du 18.12, planches CandidaturesChargement et
 // CandidaturesChargementSombre, version listes-onglets du 18.12) : les onglets sans nombre ; sous « Les plus proches », quatre
-// feuilles de 92 px recouvertes de 20, chacune avec un bloc pour le logo (32 px), deux barres (62 % sur 16 px, 44 % sur
+// feuilles de 100 px recouvertes de 20, chacune avec un bloc pour le logo (32 px), deux barres (62 % sur 16 px, 44 % sur
 // 12 px) et un bloc pour la note (44 px), puis une feuille pour « Afficher plus » ; sous « Autres offres », une barre. Une seule annonce « Chargement… » (WCAG 4.1.3).
 const SHEETS = 4;
 </script>
@@ -69,13 +69,13 @@ const SHEETS = 4;
 
 <style>
 .pile-loading {
-  --pl-over: 20px; --pl-h: 92px; --pl-r: 28px; --pl-18: 18px; --pl-16: 16px; --pl-12: 12px; --pl-6: 6px; --pl-44: 44px; --pl-48: 48px; --pl-56: 56px; --pl-120: 120px; --pl-126: 126px;
+  --pl-over: 20px; --pl-h: 100px; --pl-r: 28px; --pl-16: 16px; --pl-12: 12px; --pl-6: 6px; --pl-44: 44px; --pl-48: 48px; --pl-56: 56px; --pl-120: 120px; --pl-126: 126px;
   --pl-shine: #F3F1EB; --pl-shadow: 0 -6px 16px rgba(27, 31, 42, .06);
   margin: 0;
 }
 .pile-loading-sheet {
   position: relative; display: flex; align-items: flex-start; gap: var(--space-3); height: var(--pl-h); box-sizing: border-box;
-  padding: var(--pl-18) var(--space-5); background: var(--surface); border-top: 1px solid var(--line);
+  padding: var(--space-5) var(--space-5) var(--space-4); background: var(--surface); border-top: 1px solid var(--line);
   border-radius: var(--pl-r) var(--pl-r) 0 0; box-shadow: var(--pl-shadow);
 }
 .pile-loading-end { display: block; height: auto; padding: var(--space-6) var(--space-5) var(--pl-126); }

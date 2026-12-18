@@ -205,6 +205,37 @@ describe("Candidatures sur téléphone, étape 5d (docs/139, C6 et C9)", () => {
     setItem.mockRestore();
   });
 
+  it("« Sélectionner » en haut à droite ; en sélection, « Écarter » seul sur toute la largeur (paquet listes-80 du 18.12)", async () => {
+    const host = await mountAt("/offres", [offer(1, "DevOps"), offer(2, "SRE")]);
+    const start = host.get("#topbar-page-tools [data-test=select-start]");
+    expect(start.text()).toBe("Sélectionner");
+    expect(start.attributes("aria-label")).toBe("Sélectionner des offres");
+    // Plus dans l'onglet de la section.
+    expect(host.find(".pile-tab-row [data-test=select-start]").exists()).toBe(false);
+    await start.trigger("click");
+    await flushPromises();
+    await vi.dynamicImportSettled();
+    await flushPromises();
+    expect(host.find("#topbar-page-tools [data-test=select-start]").exists()).toBe(false);
+    const bar = host.get("[data-test=multi-bar]");
+    expect(bar.findAll("button").map((b) => b.attributes("data-test"))).toEqual(["multi-discard"]);
+    host.unmount();
+  });
+
+  it("un seul filtre : sa croix, sans « Tout effacer » ; à partir de 2, « Tout effacer » revient (CandidaturesFiltre)", async () => {
+    const one = await mountAt("/offres?canton=vd", [offer(1, "DevOps")]);
+    expect(one.findAll("[data-test=filter-chips] .offers-chip")).toHaveLength(1);
+    expect(one.find("[data-test=chips-reset]").exists()).toBe(false);
+    expect(one.get("[data-test=filters-toggle]").attributes("aria-label")).toBe("Filtres, 1 actif");
+    one.unmount();
+    document.body.innerHTML = "";
+    const two = await mountAt("/offres?canton=vd&site=jobup", [offer(1, "DevOps")]);
+    expect(two.findAll("[data-test=filter-chips] .offers-chip")).toHaveLength(2);
+    expect(two.get("[data-test=chips-reset]").text()).toBe("Tout effacer");
+    expect(two.get("[data-test=filters-toggle]").attributes("aria-label")).toBe("Filtres, 2 actifs");
+    two.unmount();
+  });
+
   it("un logo qui ne charge pas : les initiales colorées à la place", async () => {
     const host = await mountAt("/offres", [{ ...offer(1, "Data Engineer"), company: "Léman Data SA", has_logo: true }]);
     await host.find("[data-test=offer] .list-card-logo img").trigger("error");

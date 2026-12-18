@@ -8,7 +8,6 @@ import { fold, unfold } from "../../lib/offers/pileFold";
 // classe `pile-body`). Toucher l'onglet replie ou rouvre la section ; tout est déplié à l'ouverture de l'écran et rien
 // n'est enregistré. `count` : le nombre en gris (« 24 offres »), absent au chargement. `next` : l'onglet se pose sur la
 // dernière feuille de la section du dessus. `level` : l'ordre d'empilement (les sections du dessous passent dessus).
-// L'action à droite (« Sélectionner ») disparaît en fondu quand la section est repliée.
 const props = withDefaults(defineProps<{ target: string; title: string; count?: string; next?: boolean; level?: number; inert?: boolean }>(), {
   count: undefined,
   next: false,
@@ -57,12 +56,6 @@ function toggle(): void {
         ><path d="M6 9l6 6 6-6" /></svg>
       </button>
     </h2>
-    <div
-      v-if="$slots.action"
-      :class="['pile-tab-action', { 'is-hidden': !open }]"
-    >
-      <slot name="action" />
-    </div>
   </div>
 </template>
 
@@ -74,7 +67,7 @@ function toggle(): void {
 .pile-tab-row {
   --tab-h: 64px; --tab-w: 160px; --tab-r: 16px; --tab-over: 72px; --tab-16: 16px; --tab-15: 15px; --tab-13: 13px; --tab-2: 2px;
   --tab-shadow: 0 -4px 12px rgba(27, 31, 42, .06);
-  position: relative; display: flex; align-items: flex-start; margin: var(--space-1) 0 0 calc(var(--space-5) * -1);
+  position: relative; display: flex; align-items: flex-start; margin: var(--space-2) 0 0 calc(var(--space-5) * -1);
 }
 .pile-tab-row.is-next { margin-top: calc(var(--tab-over) * -1); }
 .pile-tab-title { margin: 0; font-size: var(--tab-15); font-weight: var(--weight-bold); }
@@ -91,14 +84,10 @@ function toggle(): void {
   transition: transform var(--motion-close) var(--ease-soft);
 }
 .pile-tab-chevron.is-open { transform: rotate(180deg); transition-duration: var(--motion-open); }
-.pile-tab-action { display: flex; margin-left: auto; padding-right: var(--space-5); transition: opacity var(--t-fast) var(--ease-soft); }
-.pile-tab-action > :is(a, button) { box-sizing: border-box; height: var(--tab-h); margin: 0; padding-bottom: var(--space-5); }
-/* 320 px : l'onglet et « Sélectionner » tiennent sur la largeur (écarts et marges resserrés). */
+/* 320 px : l'onglet tient sur la largeur (écarts et marges resserrés). */
 @media (max-width: 359px) {
   .pile-tab { gap: var(--space-1); padding-right: var(--space-3); }
-  .pile-tab-action { padding-right: var(--space-3); }
 }
-.pile-tab-action.is-hidden { opacity: 0; visibility: hidden; transition: opacity var(--t-fast) var(--ease-soft), visibility 0s var(--t-fast); }
 /* Le corps de la section : recouvre l'onglet de 20 px. Replié, il ne reste que le contour de l'intercalaire : une bande
    de 16 px sous l'onglet, trait --line en haut, coin de 16 à droite (88 px dont 72 sous l'onglet suivant ; 36 pour la
    dernière section). Le bord vide est masqué aux lecteurs d'écran. La dernière feuille d'une section qui en a une autre
@@ -115,5 +104,5 @@ function toggle(): void {
 .pile-body.is-moving.is-folding { background: var(--surface); border-top-color: var(--line); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pile-tab-row { --tab-shadow: 0 -4px 12px rgba(0, 0, 0, .35); } }
 :root[data-theme="dark"] .pile-tab-row { --tab-shadow: 0 -4px 12px rgba(0, 0, 0, .35); }
-@media (prefers-reduced-motion: reduce) { .pile-tab-chevron, .pile-tab-action { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pile-tab-chevron { transition: none; } }
 </style>
