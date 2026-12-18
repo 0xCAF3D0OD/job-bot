@@ -435,6 +435,7 @@ const LOADING_DESK: LoadingRow[] = [
     </p>
     <LoadingBlocks
       v-else-if="!page"
+      :class="{ 'rdv-loading': !phone }"
       :rows="phone ? LOADING_PHONE : LOADING_DESK"
     />
     <EmptyState
@@ -989,6 +990,10 @@ const LOADING_DESK: LoadingRow[] = [
 /* Liste Rendez-vous sur téléphone (planche RendezVous du 18.11) : le bloc « Préparer » vide de la vue téléphone ne
    doit pas ajouter un écart de grille de 16 px avant « Derniers rendez-vous ORP » (16 px sur la planche, 40 avant). */
 .orp-meeting-sheet:empty { display: none; }
+/* Ordinateur, le temps du chargement (contrôle du 17.12, CLS) : la liste et le détail chargés remplissent la fenêtre
+   jusqu'en bas (useLinkedNotch) ; le squelette aussi, pour que le pied de page ne passe pas de l'écran au-dessous. Le
+   haut de la grille est à 200 px environ (en-tête, onglets, bandeau de démo). */
+.rdv-loading { --rdv-loading-top: 200px; min-height: calc(100dvh - var(--rdv-loading-top)); }
 /* « Noter ce qui a été convenu » dans le carnet (K28 de l'audit du 17.11) : la pilule bleu pâle de 48 px des planches
    BilanResultats et RendezVousPreparer, texte centré, 12 px sous la ligne du rendez-vous ; à sa largeur sur ordinateur. */
 .orp-log .orp-log-note {
