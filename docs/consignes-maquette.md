@@ -60,7 +60,7 @@ Règles :
 
 | Nom | Rôle | Quand l'utiliser |
 |---|---|---|
-| BottomSheet | Feuille du bas | Téléphone : filtres, actions, choix d'une date. |
+| BottomSheet | Feuille du bas | Téléphone : filtres, actions, choix d'une date. Collée aux bords gauche, droit et bas, coins arrondis en haut seulement (14.12). |
 | ChoiceSheet | Feuille à choix unique | Téléphone : un choix parmi plusieurs ; elle se ferme dès le choix. |
 | SidePanel | Panneau latéral | Ordinateur : cloche, compte, Assistant, volets d'ajout. |
 | ChoicePanel | Panneau à choix unique | Ordinateur, Réglages : un choix parmi plusieurs, en lignes radio. |
@@ -222,7 +222,7 @@ Note et cartes de liste (1er au 3 décembre) :
 - « Ajoutée par toi » ne figure plus sur la carte (9.12).
 - « Offre expirée » et « Retirée » gardent l'orange : elles changent ce qu'on peut faire.
 - Carte de liste téléphone : bord --list-card-line, rayon 20, ombre --list-card-shadow en clair.
-- Jamais de retour à la ligne dans une carte de liste : titre, « entreprise · lieu » et pastilles sur une ligne, coupés par « … ».
+- Jamais de retour à la ligne dans une carte de liste : titre, « entreprise · lieu » et pastilles sur une ligne, coupés par « … » (la carte d'offre du téléphone n'a plus de pastilles : voir les décisions du 14 et du 17 décembre ci-dessous).
 - Logos d'entreprise sans cadre ni fond.
 
 Messages (1er décembre) :
@@ -258,6 +258,15 @@ Décisions du 14 décembre (Trier sur téléphone) :
 - Rond à glisser : il va jusqu'au bout de la barre ; « Lâche pour garder » à 80 % de la course.
 - Carte : titre sur 2 lignes au plus, lieu sans canton (« Genève »), jamais « il y a » ; pastilles contrat · taux · télétravail, seulement si la donnée existe (pas de pastille de trajet) ; citation = la phrase de l'annonce qui contient le plus de compétences du profil, 200 caractères au plus, ces mots surlignés, sinon aucune ; raisons sur une ligne, 32 caractères au plus ; signet de « Garder » plein.
 - Réglages : une seule page ; Connexions = Get'emAll seulement ; la section « Extension du navigateur » reste.
+
+Décisions du 14 et du 17 décembre (appliquées, détail dans [regles-ecrans.md](regles-ecrans.md)) :
+
+- Carte d'offre du téléphone : 72 px fixes, deux lignes, aucun retour à la ligne ; ni taux, ni contrat, ni télétravail, ni « Reçue le » (ils restent dans « L'offre en bref » de la fiche).
+- Ligne 2 de cette carte : « Entreprise · une seule information », la première qui s'applique dans cet ordre : Arnaque > Retirée > Déjà postulé > Écartée > À vérifier > Hors de tes filtres > raison d'un filtre > Profil à compléter > Spontanée > lieu. « Arnaque possible » et « Retirée » en --warning avec icône, les autres neutres ; le nom lu dit l'avertissement et le lieu.
+- Carte d'offre de l'ordinateur : inchangée. Sur les deux appareils : badge de l'onglet Offres plafonné à « 99+ » et titre du jour collé en haut de la liste.
+- Feuilles du bas (BottomSheet) : collées aux bords gauche, droit et bas, coins de 28 px en haut seulement, zone de sécurité du bas sous les actions ; plus de feuille en îlot.
+- Pile de l'Accueil du téléphone : sous 740 px de haut, le dernier bloc peut recouvrir le titre du bloc précédent pour se lire en entier ; au-dessus, chaque titre reste visible.
+- Sous 360 px de large seulement : « Alertes » devient l'icône enveloppe (nom lu « Alertes »), titre de page à 22 px (--font-section), exemple du champ « Rechercher ».
 - Fiche ORP : en casse normale, sans capitales, téléphone et ordinateur.
 
 Règles de design en vigueur :
