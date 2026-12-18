@@ -15,7 +15,6 @@ import "./bottom-bar.css";
 import BottomSheet from "./BottomSheet.vue";
 import CompanyLogo from "./CompanyLogo.vue";
 import DisclosureRow from "./DisclosureRow.vue";
-import ContactsPanel from "./ContactsPanel.vue";
 import DetailTwoColumns from "./DetailTwoColumns.vue";
 import CopyButton from "./CopyButton.vue";
 import CopyField from "./CopyField.vue";
@@ -47,6 +46,9 @@ import IconButton from "./IconButton.vue";
 const OfferCompatSheet = defineAsyncComponent(() => import("./OfferCompatSheet.vue"));
 // « Autres offres chez … » (planche Offre) : chargée à part, sous la ligne de flottaison du téléphone.
 const CompanyOffers = defineAsyncComponent(() => import("./CompanyOffers.vue"));
+// Les contacts de l'entreprise, chargés à part comme dans le détail d'une candidature : la liste d'offres n'en porte
+// pas le poids (confirmation du retrait, paquet du 18.12).
+const ContactsPanel = defineAsyncComponent(() => import("./ContactsPanel.vue"));
 // La zone sombre du téléphone, sa barre compacte et le haut de sa feuille, chargés à part (poids de Candidatures) et
 // préchargés par la liste (lib/offers/offerHero.ts).
 const OfferHero = defineAsyncComponent(() => loadOfferHero().then((m) => m.OfferHero));
