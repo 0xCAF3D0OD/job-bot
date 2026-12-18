@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { companyName } from "../lib/format/companyName";
 
 import { dateInSentence } from "../lib/dates/dates";
 import { formatMonth } from "../lib/format/format";
 import { usePhone } from "../composables/usePhone";
 import AppIcon from "./AppIcon.vue";
+import InlineConfirm from "./InlineConfirm.vue";
 import MomentScreen from "./MomentScreen.vue";
 
 // « Candidature envoyée. » : après « J'ai postulé » dans Ma candidature ou « Marquer comme envoyée », quand
@@ -30,12 +31,15 @@ const props = withDefaults(
     // Le mois ORP de la candidature (« 2026-11 ») et le jour où remettre ses justificatifs.
     month?: string | null;
     dueDate?: string | null;
+    cancelBusy?: boolean;
+    cancelError?: string;
   }>(),
-  { count: null, target: null, followUpOn: null, cancellable: false, applicationId: null, addressMissing: false, month: null, dueDate: null },
+  { count: null, target: null, followUpOn: null, cancellable: false, applicationId: null, addressMissing: false, month: null, dueDate: null, cancelBusy: false, cancelError: "" },
 );
 // `leave` : un des deux liens est suivi (la vue qui reste sur la même adresse referme l'écran).
 const emit = defineEmits<{ cancel: []; leave: [] }>();
 
+const asking = ref(false);
 const { phone: desk } = usePhone("(min-width: 1024px)");
 
 const searches = computed(() => {
@@ -188,20 +192,44 @@ const showCard = computed(() => props.count !== null || !!props.followUpOn || ad
       >
         Préparer la prochaine
       </RouterLink>
+      <!-- « Je n'ai pas postulé » demande d'abord sur place (décision du 18.12, planche PreparerConfirmer). -->
+      <InlineConfirm
+        v-if="cancellable && asking"
+        class="cancel-applied-confirm"
+        message="Retirer cette candidature ?"
+        detail="L’offre revient en préparation et sort de tes recherches ORP."
+        confirm-label="Retirer"
+        :busy="cancelBusy"
+        block
+        @confirm="emit('cancel')"
+        @cancel="asking = false"
+      />
       <button
-        v-if="cancellable"
+        v-else-if="cancellable"
         type="button"
         class="link sent-screen-cancel"
         data-test="cancel-applied"
-        @click="emit('cancel')"
+        @click="asking = true"
       >
         Je n’ai pas postulé
       </button>
+      <p
+        v-if="cancelError"
+        class="field-error cancel-applied-error"
+        role="alert"
+        data-test="cancel-applied-error"
+      >
+        {{ cancelError }}
+      </p>
     </template>
   </MomentScreen>
 </template>
 
 <style scoped>
+/* « Je n'ai pas postulé » confirmé sur place (planche PreparerConfirmer, 18.12) : le bloc sous les boutons, sur toute
+   la ligne, jamais plus large que la carte de 480 px. */
+.cancel-applied-confirm, .cancel-applied-error { order: 3; flex-basis: 100%; box-sizing: border-box; margin-inline: max(0px, calc((100% - 480px) / 2)); text-align: left; }
+.cancel-applied-error { order: 4; margin-block: 0; }
 /* Téléphone : la ligne « Il manque l'adresse de l'entreprise » (valeurs du HTML des planches). */
 .sent-address { display: flex; align-items: center; gap: var(--space-3); box-sizing: border-box; width: min(100%, 440px); min-height: 64px; margin-top: var(--space-2); border-top: 1px solid var(--line); text-align: left; }
 .sent-address-icon { flex: none; width: 24px; height: 24px; color: var(--peach-text); }
