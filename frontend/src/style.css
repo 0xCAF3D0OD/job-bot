@@ -696,9 +696,17 @@ button.small { padding: var(--space-2) var(--space-4); font-size: var(--font-sma
 /* --- Cartes d'offres --- */
 
 /* Candidatures (maquettes du 7.11.2026) : le titre du jour, « Aujourd'hui » 16 px gras et « 6 offres » en gris, puis
-   des cartes séparées de 10 px. */
+   des cartes séparées de 10 px sur téléphone. */
 .offer-cards { --list-gap: 10px; list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--list-gap); }
 .offer-day { margin: var(--space-2) var(--space-1) 0; }
+/* Ordinateur (Kevin, 17.12, point 4 ; audit des espacements, n° 8 et 9) : 20 px entre deux cartes et entre deux
+   groupes, 12 px sous le titre d’un groupe. ul seulement : la fiche d’offre porte aussi la classe offer-cards. Le
+   téléphone attend les listes en pile (paquet du 17.12). */
+@media (min-width: 821px) {
+  ul.offer-cards { --list-gap: var(--space-5); }
+  ul.offer-cards > .offer-day { margin-bottom: calc(var(--space-3) - var(--space-5)); }
+  ul.offer-cards > li + .offer-day { margin-top: 0; }
+}
 .offer-day-title { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font: inherit; }
 .offer-day-name { font-weight: var(--weight-bold); font-size: var(--font-body); color: var(--text); }
 .offer-day-count { font-size: var(--label-caps); font-weight: var(--weight-semibold); color: var(--text-secondary); white-space: nowrap; }
