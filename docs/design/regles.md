@@ -63,6 +63,7 @@ Les deux
 - Deux boutons d'action côte à côte (pilules) : 12 px entre eux, partout. Concerne : barre Écarter / Préparer ma candidature (téléphone), Préparer / Écarter / J'ai déjà postulé (détail d'une offre, ordinateur), Tout effacer / Modifier les filtres, Exporter le formulaire / Ajouter une recherche, Exporter le PDF / Déjà remis, Voir mes candidatures / Préparer la prochaine, Retour à l'accueil / Préparer la première, Retour à l'accueil / Exporter ma feuille ORP, Ouvrir Job-Room / Fermer, Nouvelle conversation / Fermer.
 - Ne change pas : onglets, segments et puces de filtres restent à 4 ou 8 px, c'est un seul composant.
 - Un lien texte à côté d'un bouton : 24 px (section 4).
+- Deux cibles voisines sur téléphone (lien, icône, ligne) : 8 px au moins entre leurs zones de clic, jamais collées (audit des espacements du 17.12, n° 7, 10 et 14).
 
 ## 8. Candidatures sur ordinateur : le détail en cartes (Offres et Envoyées)
 
