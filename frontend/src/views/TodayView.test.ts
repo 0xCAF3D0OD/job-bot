@@ -2,7 +2,6 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
 
-import { UNDO_MS } from "../composables/useUndo";
 import TodayView from "./TodayView.vue";
 
 const GET = vi.fn();
@@ -184,20 +183,30 @@ describe("Les premiers pas (docs/128)", () => {
     expect(wrapper.find("[data-test=google-jobs-search]").text()).toBe("Comptable");
   });
 
-  it("« Masquer » : la carte part tout de suite, retenue pour le compte au bout de 6 secondes", async () => {
-    vi.useFakeTimers();
+  it("« Masquer » demande sur place (bloc bleu à la place de la carte), puis masque tout de suite, sans « Annuler »", async () => {
     const url = "https://www.google.com/search?q=Comptable+emploi+Sion&udm=8";
     mockGet(starting(2, { has_offers: false, google_jobs: { terms: "Comptable", location: "Sion", url } }));
     PUT.mockResolvedValue({ response: { ok: true, status: 204 } });
     const wrapper = await mountView();
     await wrapper.find("[data-test=google-jobs-hide]").trigger("click");
+    await vi.dynamicImportSettled();
     await flushPromises();
     expect(wrapper.find("[data-test=google-jobs]").exists()).toBe(false);
-    expect(wrapper.find("[data-test=start-forward]").exists()).toBe(true);
+    expect(wrapper.find(".inline-confirm-question").text()).toBe("Masquer la carte Google Emplois pour de bon ?");
+    expect(wrapper.find("[data-test=inline-confirm-yes]").classes()).not.toContain("danger");
+    await wrapper.find("[data-test=inline-confirm-no]").trigger("click");
+    expect(wrapper.find("[data-test=google-jobs]").exists()).toBe(true);
     expect(PUT).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(UNDO_MS);
+    await wrapper.find("[data-test=google-jobs-hide]").trigger("click");
+    await flushPromises();
+    await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
+    await flushPromises();
+    await vi.dynamicImportSettled();
     expect(PUT).toHaveBeenCalledWith("/api/google-jobs", { body: { hidden: true }, keepalive: false });
-    vi.useRealTimers();
+    expect(wrapper.find("[data-test=google-jobs]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=start-forward]").exists()).toBe(true);
+    expect(wrapper.find("[data-test=toast]").text()).toContain("Carte Google Emplois masquée");
   });
 
   it("alertes prêtes, sans métier : pas de carte, les deux liens, et plus rien dès la première offre", async () => {
@@ -249,19 +258,28 @@ describe("Les premiers pas (docs/128)", () => {
     expect(wrapper.find("[data-test=orp-bar-week]").text()).toBe("Cette semaine0 sur 3");
   });
 
-  it("masquer : partie tout de suite, enregistrée au bout de 6 secondes", async () => {
-    vi.useFakeTimers();
+  it("masquer les premiers pas : demande sur place, puis enregistré tout de suite ; un refus garde le bloc", async () => {
     mockGet(starting(2));
-    PUT.mockResolvedValue({ response: { ok: true, status: 204 } });
+    PUT.mockResolvedValueOnce({ response: { ok: false, status: 500 } });
     const wrapper = await mountView();
     await wrapper.find("[data-test=first-steps-dismiss]").trigger("click");
+    await vi.dynamicImportSettled();
     await flushPromises();
     expect(wrapper.find("[data-test=first-steps]").exists()).toBe(false);
+    expect(wrapper.find(".inline-confirm-question").text()).toBe("Masquer les premiers pas pour de bon ?");
+    await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
+    await flushPromises();
+    expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(true);
+    expect(wrapper.find("[data-test=hide-error]").exists()).toBe(true);
+    PUT.mockResolvedValue({ response: { ok: true, status: 204 } });
+    await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
+    await flushPromises();
+    await vi.dynamicImportSettled();
+    expect(PUT).toHaveBeenLastCalledWith("/api/first-steps", { body: { dismissed: true } });
+    expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=first-steps]").exists()).toBe(false);
     expect(wrapper.find("[data-test=today-sentence]").exists()).toBe(true);
-    expect(PUT).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(UNDO_MS);
-    expect(PUT).toHaveBeenCalledWith("/api/first-steps", { body: { dismissed: true }, keepalive: false });
-    vi.useRealTimers();
+    expect(wrapper.find("[data-test=toast]").text()).toContain("Premiers pas masqués");
   });
 
   it("tout fait : pas de carte ; la réussite quand le serveur le dit", async () => {
