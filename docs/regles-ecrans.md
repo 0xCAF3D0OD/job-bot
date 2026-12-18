@@ -212,6 +212,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - E-mails d'une recherche retirée : la ligne reste marquée retirée, l'alerte reste au journal sans donner d'offre (17.11).
 - « + Ajouter une recherche » d'alerte sur téléphone d'après la planche (2.12).
 - Extension : fenêtre sur « Créer une alerte » de jobup (4 règles du §42), choix « Avec l'extension / À la main » sur ordinateur, « Toute la Suisse » quand le lieu est vide, remplissage de Job-Room (ExtJobRoom) (16.11, 17.11, 1.12).
+- Alertes, tableau des recherches (« Modifier » des alertes) : « Supprimer » (⋯ d'une recherche) ouvre la confirmation sur place à la place de la ligne, « Supprimer l'alerte « <mots> » ? » et « Tu ne recevras plus ses offres. Celles déjà reçues restent. », puis un toast « Alerte « <mots> » supprimée », sans « Annuler » ; « Ne plus suivre » garde le bandeau « Annuler » de 6 s (planches AlertesConfirmer, 18.12).
 
 ## 12. Compte, Réglages et administration
 
