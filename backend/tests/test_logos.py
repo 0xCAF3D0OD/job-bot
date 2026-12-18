@@ -11,7 +11,7 @@ from sqlalchemy import select, text
 from jobbot.api.app import create_app
 from jobbot.db.models import CompanyLogo, Offer, OfferStatus
 from jobbot.llm import alert
-from jobbot.logos import generic
+from jobbot.logos import color, generic
 from jobbot.logos import service as logos
 from jobbot.runtime import Runtime
 from jobbot.settings import Settings
@@ -127,6 +127,8 @@ async def test_fetch_logos_and_serve(
         rows = {r.name_key: r for r in await session.scalars(select(CompanyLogo))}
     assert rows["acme"].source == "page" and rows["beta"].source == "site"
     assert rows["gamma"].storage_key is None
+    # La couleur est calculée au téléchargement (le disque bleu du logo), une fois (18.12).
+    assert rows["acme"].color == "#1E50C8" and rows["gamma"].color is None
 
     requested.clear()
     await logos.fetch_logos(rt)
@@ -137,6 +139,11 @@ async def test_fetch_logos_and_serve(
         offers = {o["id"]: o for o in (await api.get("/api/offers")).json()["items"]}
         assert offers[with_logo]["has_logo"] and offers[same_company]["has_logo"]
         assert offers[from_site]["has_logo"] and not offers[nothing]["has_logo"]
+        assert offers[with_logo]["hero_tint"] == {
+            "light": color.tint("#1E50C8", "light"),
+            "dark": color.tint("#1E50C8", "dark"),
+        }
+        assert offers[nothing]["hero_tint"] is None
         response = await api.get(f"/api/offers/{with_logo}/logo")
         assert response.status_code == 200 and response.content == PNG
         assert response.headers["content-type"] == "image/png"

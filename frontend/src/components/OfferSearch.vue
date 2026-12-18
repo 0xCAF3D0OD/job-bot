@@ -39,6 +39,8 @@ watch(
       :placeholder="placeholder ?? 'Titre, entreprise, mot-clé…'"
       data-test="search"
     >
+    <!-- Téléphone (listes-pile du 18.12) : le bouton des filtres dans le champ, à droite, séparé par un trait. -->
+    <slot />
   </span>
 </template>
 
@@ -50,8 +52,16 @@ watch(
 /* Téléphone, maquette du 14 novembre (§6, planches Candidatures, Envoyees, RendezVous) : le champ « Poste, entreprise, lieu »
    au-dessus des onglets : 48 px, coins de 14, bord --line, fond blanc, loupe de 20 à 14 px, 16 px à droite (grille de 4). */
 @media (max-width: 820px) {
-  .jobs-tools .filters-search-wrap { --search-14: 14px; --search-icon: 20px; --search-gap: 10px; display: block; }
+  .jobs-tools .filters-search-wrap { --search-14: 14px; --search-icon: 20px; --search-gap: 10px; --search-2: 2px; --search-22: 22px; display: block; }
   .jobs-tools .filters-search-wrap .filters-search { box-sizing: border-box; height: var(--field-h); padding: 0 var(--space-4) 0 calc(var(--search-14) + var(--search-icon) + var(--search-gap)); border: 1px solid var(--line); border-radius: var(--search-14); background-color: var(--surface); font-size: var(--font-body); }
   .jobs-tools .filters-search-wrap > .icon { left: var(--search-14); width: var(--search-icon); height: var(--search-icon); color: var(--text-secondary); }
+  /* Le bouton des filtres (planche Candidatures du 18.12) : 44 px, trait --line à gauche, 6 px du bord droit. */
+  .jobs-tools .filters-search-wrap:has(.search-filters) .filters-search { padding-right: calc(var(--target-min) + var(--space-2)); }
+  .jobs-tools .search-filters {
+    position: absolute; top: 0; right: calc(var(--space-1) + var(--search-2)); display: grid; place-items: center; width: var(--target-min); height: 100%;
+    padding: 0; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: none; color: var(--text);
+  }
+  .jobs-tools .search-filters .icon { position: static; width: var(--search-22); height: var(--search-22); color: inherit; transform: none; }
+  .jobs-tools .search-filters .count-badge { position: absolute; top: var(--space-1); right: 0; }
 }
 </style>
