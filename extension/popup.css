@@ -114,6 +114,9 @@ body {
   background: transparent;
   color: var(--text-secondary);
 }
+/* Cibles (paquet 2 du 17.12) : zone invisible de 44 px autour des boutons de 36 et 40 px, sans changer leur aspect. */
+.gear, .aj-copy, .jr-see { position: relative; }
+.gear::after, .aj-copy::after, .jr-see::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 .gear[aria-expanded="true"] { background: var(--primary-soft); color: var(--primary-text); }
 
 main {
