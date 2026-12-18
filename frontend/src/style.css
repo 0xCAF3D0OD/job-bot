@@ -58,6 +58,7 @@
      score-sobre : #F1EEE7 et #3D4250, 8,7:1 ; sombre #2C2722 et #D9D2C7, 9,9:1). */
   --logo-tile-bg: #F1EEE7;
   --trier-bg: #2445C2; --swipe-discard: #1B1F2A; --swipe-keep: #F2B98E;
+  --hero-tint-max: 18%; /* Fiche teintée par le logo (18.12) : calculée par le serveur (logos/color.py). */
   --logo-tile-fg: #3D4250;
   /* Tuile d'initiales compacte des cartes de liste fines (carte d'offre du téléphone ; Kevin, 9.12 et 10.12). */
   --logo-tile-compact: 32px;

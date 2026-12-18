@@ -49,6 +49,13 @@ class OfferLinkOut(BaseModel):
     url: str
 
 
+class HeroTintOut(BaseModel):
+    """Fond teinté de la zone du haut de la fiche (« #RRGGBB »), calculé par le serveur."""
+
+    light: str
+    dark: str
+
+
 class OfferOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -102,6 +109,9 @@ class OfferOut(BaseModel):
     applied_before: date | None = None
     # Logo de l'entreprise disponible sur /api/offers/{id}/logo (docs/14 §4).
     has_logo: bool = False
+    # Fond du haut de la fiche teinté par la couleur du logo, en clair et en sombre (paquet
+    # fiche-logo-teinte du 18.12) ; absent sans logo ou sans couleur vive.
+    hero_tint: "HeroTintOut | None" = None
     # Raisons d'exclusion données par le filtre (vide si l'offre passe ou n'est pas filtrée).
     filter_reasons: list[str] = []
     # Note et résumé de l'IA (docs/06), absents tant que l'offre n'est pas notée.
