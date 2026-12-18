@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from typing import Protocol
 
+from jobbot.core.encoding import repair
 from jobbot.db.models import Source
 from jobbot.mail.message import ParsedEmail
 
@@ -19,6 +20,11 @@ class RawOffer:
     external_id: str | None = None
     # Logo de l'entreprise, quand l'alerte en montre un (docs/14 §4).
     logo_url: str | None = None
+
+    def __post_init__(self) -> None:
+        # Un site qui sert déjà le texte abîmé (« â€“ ») : réparé à l'import, une fois pour toutes.
+        for name in ("title", "company", "location", "snippet"):
+            object.__setattr__(self, name, repair(getattr(self, name)))
 
 
 @dataclass(frozen=True)
