@@ -9,8 +9,8 @@ import "./ListCard.vue";
 
 import type { Application } from "../api/client";
 import type { components } from "../api/schema";
+import { pageToast } from "../composables/useToast";
 import { dateInSentence, inDays, meetingInLine, timeOfDay, todayDay } from "../lib/dates/dates";
-import { offerUndo } from "../composables/useUndo";
 import {
   checkedCount,
   countdown,
@@ -61,7 +61,7 @@ const props = defineProps<{
   sheetLink: string;
   meetingItems: MoreMenuItem[];
   // « Supprimer » de ce « ⋯ » (paquet « confirmations » du 18.12) : la confirmation en bloc sous l'en-tête.
-  meetingConfirm?: { message: string; detail: string; busy: boolean } | null;
+  meetingConfirm?: { message: string; detail: string; run: () => Promise<boolean> } | null;
   editing: boolean;
   // Enregistre la liste entière des questions (ajout, modification, suppression) ; vrai si le serveur l'a gardée.
   saveQuestions: (questions: Question[]) => Promise<boolean>;
@@ -81,7 +81,6 @@ const emit = defineEmits<{
   cancel: [];
   // « orp » : depuis « Prochain rendez-vous » d'une fiche ORP, le panneau s'ouvre sur l'ORP.
   add: [kind?: "orp"];
-  "remove-meeting": [];
   "keep-meeting": [];
 }>();
 
@@ -231,15 +230,14 @@ function cal(iso: string): { day: number; month: number } {
 // Kevin du 18.11, §72b) : « + Ajouter une question » ouvre un champ dans la carte et se cache pendant la saisie ; sous le
 // champ, « Annuler » (texte) et « Ajouter » (plein), 44 px ; Entrée ajoute aussi, Échap annule, un champ vide se ferme
 // sans rien ajouter ; « Enregistré » est annoncé. Le ⋯ de chaque question : Modifier (le même champ, sur la
-// ligne) ou Supprimer, avec le bandeau « Annuler » (la liste n'est envoyée qu'à la fin du bandeau).
+// ligne) ou Supprimer, confirmé sur place (décision du 18.12).
 const adding = ref(false);
 const custom = ref("");
 const newField = ref<HTMLTextAreaElement | null>(null);
 const editingKey = ref<string | null>(null);
 const draft = ref("");
-const hidden = ref<Set<string>>(new Set());
 const savedNote = ref("");
-const shownQuestions = computed(() => prep.value.questions.filter((q) => !hidden.value.has(q.key)));
+const shownQuestions = computed(() => prep.value.questions);
 function saved(ok: boolean): void {
   savedNote.value = ok ? "Enregistré" : "";
 }
@@ -275,22 +273,15 @@ async function saveEdit(question: Question): Promise<void> {
   saved(ok);
   if (ok) cancelField();
 }
-function removeQuestion(question: Question): void {
-  hidden.value = new Set([...hidden.value, question.key]);
-  const unhide = (): void => {
-    const next = new Set(hidden.value);
-    next.delete(question.key);
-    hidden.value = next;
-  };
-  void offerUndo({
-    message: "Question supprimée",
-    commit: async () => {
-      const ok = await props.saveQuestions(prep.value.questions.filter((q) => q.key !== question.key));
-      if (ok) unhide();
-      return ok;
-    },
-    restore: unhide,
-  });
+// « Supprimer » (décision du 18.12) : InlineConfirm à la place de la ligne, puis un toast.
+const confirmingQuestion = ref<string | null>(null);
+async function removeQuestion(question: Question): Promise<boolean> {
+  const ok = await props.saveQuestions(prep.value.questions.filter((q) => q.key !== question.key));
+  if (ok) {
+    confirmingQuestion.value = null;
+    pageToast.value = "Question supprimée";
+  }
+  return ok;
 }
 // Pas de « ? » ni de « » » seul en début de ligne : l'espace qui les précède devient insécable.
 function tidy(text: string): string {
@@ -309,7 +300,16 @@ function questionItems(question: Question): MoreMenuItem[] {
         void nextTick(() => document.querySelector<HTMLTextAreaElement>("[data-test=question-edit]")?.focus());
       },
     },
-    { label: "Supprimer", test: `rdv-question-delete-${question.key}`, icon: "trash", danger: true, run: () => removeQuestion(question) },
+    {
+      label: "Supprimer",
+      test: `rdv-question-delete-${question.key}`,
+      icon: "trash",
+      danger: true,
+      run: () => {
+        editingKey.value = null;
+        confirmingQuestion.value = question.key;
+      },
+    },
   ];
 }
 
@@ -525,10 +525,7 @@ const list = ref<HTMLElement | null>(null);
           v-if="meetingConfirm"
           block
           class="rdv-open-confirm"
-          :message="meetingConfirm.message"
-          :detail="meetingConfirm.detail"
-          :busy="meetingConfirm.busy"
-          @confirm="emit('remove-meeting')"
+          v-bind="meetingConfirm"
           @cancel="emit('keep-meeting')"
         />
         <section
@@ -610,6 +607,12 @@ const list = ref<HTMLElement | null>(null);
                   </p>
                 </div>
               </form>
+              <InlineConfirm
+                v-else-if="confirmingQuestion === question.key"
+                :message="`Supprimer la question « ${question.text} » ?`"
+                :run="() => removeQuestion(question)"
+                @cancel="confirmingQuestion = null"
+              />
               <template v-else>
                 <button
                   type="button"

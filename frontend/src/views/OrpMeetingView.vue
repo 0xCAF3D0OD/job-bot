@@ -237,34 +237,27 @@ async function interviewAdded(application: Application): Promise<void> {
 // « Supprimer » le rendez-vous (paquet « confirmations » du 18.12, planches RendezVousOrpConfirmer) : une
 // confirmation à la place de la carte (téléphone) ou sous l'en-tête (ordinateur), puis un toast de 5 s, sans « Annuler ».
 const confirmingMeeting = ref(false);
-const removingMeeting = ref(false);
+// `run` : InlineConfirm envoie, reste « occupé » pendant et dit « Suppression impossible » si ça échoue.
 const meetingConfirm = computed(() =>
   confirmingMeeting.value && meeting.value
     ? {
         message: `Supprimer le rendez-vous ORP ${dateInSentence(meeting.value.starts_at).replace(/^le /, "du ")} ?`,
         detail: "Tes questions et tes notes de préparation sont effacées aussi.",
-        busy: removingMeeting.value,
+        run: removeMeeting,
       }
     : null,
 );
-async function removeMeeting(): Promise<void> {
-  if (removingMeeting.value) return;
-  removingMeeting.value = true;
+async function removeMeeting(): Promise<boolean> {
   message.value = "";
-  try {
-    const { data } = await api.DELETE("/api/orp-meeting");
-    if (!data) {
-      message.value = "Suppression impossible : réessaie dans un instant.";
-      return;
-    }
-    confirmingMeeting.value = false;
-    page.value = data;
-    added.value = "Rendez-vous ORP supprimé";
-  } catch {
-    message.value = "Suppression impossible : réessaie dans un instant.";
-  } finally {
-    removingMeeting.value = false;
-  }
+  const data = await api.DELETE("/api/orp-meeting").then(
+    (r) => r.data,
+    () => null,
+  );
+  if (!data) return false;
+  confirmingMeeting.value = false;
+  page.value = data;
+  added.value = "Rendez-vous ORP supprimé";
+  return true;
 }
 
 // Vrai si le serveur a gardé la liste (le panneau de l'ordinateur annonce alors « Enregistré »).
@@ -495,7 +488,6 @@ const LOADING_DESK: LoadingRow[] = [
       :save-questions="saveQuestions"
       :name-line="nameLine"
       :reload-applications="loadApplications"
-      @remove-meeting="removeMeeting"
       @keep-meeting="confirmingMeeting = false"
       @toggle="toggle"
       @sheet="openSheet()"
@@ -519,7 +511,6 @@ const LOADING_DESK: LoadingRow[] = [
         :meeting-confirm="meetingConfirm"
         :words="words"
         :save-questions="saveQuestions"
-        @remove-meeting="removeMeeting"
         @keep-meeting="confirmingMeeting = false"
         @toggle="toggle"
         @sheet="viewSheetFromPrep"
@@ -583,10 +574,7 @@ const LOADING_DESK: LoadingRow[] = [
         v-if="meetingConfirm && !compact"
         block
         class="orp-meeting-confirm"
-        :message="meetingConfirm.message"
-        :detail="meetingConfirm.detail"
-        :busy="meetingConfirm.busy"
-        @confirm="removeMeeting"
+        v-bind="meetingConfirm"
         @cancel="confirmingMeeting = false"
       />
       <!-- Préparer (docs/130 §B, docs/133 §4) : ce qu'on modifie, chaque carte sur toute la
