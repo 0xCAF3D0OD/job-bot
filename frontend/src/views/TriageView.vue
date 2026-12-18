@@ -627,12 +627,14 @@ onMounted(() => {
 .tri-deck.fly-keep .tri-offer.tri-fly-leave-to { transform: translateX(var(--tp-out)) rotate(var(--tp-out-tilt)); }
 .tri-fly-enter-active { transition: transform 0.3s var(--ease-standard); }
 .tri-phone .tri-offer.tri-fly-enter-from { transform: rotate(-3deg) translate(-4px, 2px); }
-/* Mouvement réduit : ni balancement ni inclinaison, la vague en fondu, la carte s'efface. */
+/* Mouvement réduit : ni balancement ni inclinaison, la vague en fondu, la carte s'efface. Lâchée sous le seuil, la
+   carte reprend sa place d'un coup, sans glisser ; la vague s'efface en 150 ms (règle du 19.11, audit du 18.12). */
 @media (prefers-reduced-motion: reduce) {
-  .tri-phone .tri-offer { transform: translateX(var(--sx, 0px)); }
+  .tri-phone .tri-offer { transform: translateX(var(--sx, 0px)); transition: none; }
+  .tri-wave { transition: opacity var(--motion-exit); }
   .tri-offer.is-nudging { animation: none; }
   .tri-wave-dismiss, .tri-wave-keep { clip-path: none; opacity: var(--wave, 0); }
-  .tri-fly-leave-active { transition: opacity 0.12s linear; }
+  .tri-fly-leave-active { transition: opacity var(--motion-exit); }
   .tri-deck.fly-dismiss .tri-offer.tri-fly-leave-to, .tri-deck.fly-keep .tri-offer.tri-fly-leave-to { transform: translateX(var(--sx, 0px)); opacity: 0; }
   .tri-fly-enter-active { transition: none; }
 }
