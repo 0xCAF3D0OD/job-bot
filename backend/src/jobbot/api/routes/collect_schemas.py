@@ -41,6 +41,12 @@ class SearchPage(BaseModel):
     total: int
 
 
+class UnreadableAlerts(BaseModel):
+    """Le nombre d'alertes dont le dernier e-mail, de moins de 7 jours, n'a pas pu être lu."""
+
+    count: int
+
+
 class OfferLinkOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
