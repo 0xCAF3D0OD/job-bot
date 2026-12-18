@@ -1,0 +1,1 @@
+Mon profil › Parcours : supprimer un document ou un élément demande sur place, puis un toast confirme la suppression, sans bandeau « Annuler »

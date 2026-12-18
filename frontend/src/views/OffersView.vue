@@ -23,6 +23,9 @@ import { usePhone } from "../composables/usePhone";
 import { loadOfferHero } from "../lib/offers/offerHero";
 import type { CollectBar, CollectWatch } from "../composables/useCollectWatch";
 // Le panneau « Plus de filtres » de l'ordinateur, chargé au premier appui (poids, issue #797).
+const OfferPileEnd = defineAsyncComponent(() => loadOfferHero().then((m) => m.OfferPileEnd));
+const OfferPileLoading = defineAsyncComponent(() => loadOfferHero().then((m) => m.OfferPileLoading));
+const PileTab = defineAsyncComponent(() => loadOfferHero().then((m) => m.PileTab));
 const OfferFilterPanel = defineAsyncComponent(() => import("../components/OfferFilterPanel.vue"));
 import OfferFilterSheet from "../components/OfferFilterSheet.vue";
 import BottomSheet from "../components/BottomSheet.vue";
@@ -131,6 +134,8 @@ const { phone: tiny } = usePhone("(max-width: 359.98px)");
 const chips = computed(() => activeChips(filters.value));
 // Aucune offre avec ces filtres, sur téléphone (AucuneOffre, §13 et §17 du 15 novembre) : les filtres actifs passent en
 // pastilles sous le titre, sans la rangée du haut ni le bloc « Autres offres ».
+// La pile du téléphone attend ses styles (offerPile.css, chargé avec la fiche) : des blocs gardent sa place d'ici là.
+const pileReady = ref(false);
 const phoneEmptyFiltered = computed(() => phone.value && !loading.value && items.value.length === 0 && activeCount(filters.value) > 0);
 // Ordinateur aussi (AucuneOffreOrdinateur du 2.12) : les pastilles sous le titre de l'état vide, pas au-dessus de la recherche.
 const chipsInEmpty = computed(() => (phone.value || wide.value) && !loading.value && items.value.length === 0 && activeCount(filters.value) > 0);
@@ -262,7 +267,7 @@ const outsideNote = computed(() => {
   const out = (f.minScore !== null && offer.score < f.minScore) || (f.maxScore !== null && offer.score > f.maxScore);
   return out ? `Nouvelle note : ${offer.score}. Elle sort de ton filtre « ${scoreLabel(f)} ».` : null;
 });
-const byDay = computed(() => filters.value.sort === "day");
+const byDay = computed(() => !phone.value && filters.value.sort === "day");
 // À traiter (C2, C8) : les offres en préparation viennent d'abord (le serveur les met en tête) ; triées
 // par jour, elles ont leur propre titre, « En préparation », avant les jours.
 function groupKey(offer: Offer): string {
@@ -284,8 +289,10 @@ function dayHeader(index: number): Day | null {
   const key = groupKey(offer);
   // « En préparation » a toujours son titre de section (Kevin, 2026-11-05, et maquette CandidaturesOrdinateur) :
   // les cartes n'ont pas d'étiquette.
-  if (!byDay.value && key !== "preparing") return null;
   const previous = shown.value.slice(0, index).filter((o) => o.id !== pinnedId.value).at(-1);
+  // Téléphone : pas de titre dans la liste, l'onglet « Les plus proches » est au-dessus (paquet listes-onglets du 18.12).
+  if (phone.value) return null;
+  if (!byDay.value && key !== "preparing") return null;
   if (previous && groupKey(previous) === key) return null;
   const n = dayCounts.value.get(key) ?? 0;
   return { name: key === "preparing" ? "En préparation" : dayName(offer.first_seen_at), count: plural(n, "offre", "offres"), n };
@@ -601,7 +608,8 @@ async function load(append = false, size?: number): Promise<void> {
         query: {
           limit: size ?? (append && phone.value ? MORE_SIZE : PAGE_SIZE),
           offset: append ? items.value.length : 0,
-          sort: f.sort,
+          // Téléphone (listes-pile du 18.12, Kevin) : un seul bloc, trié par note, les offres pas notées à la fin.
+          sort: phone.value ? "score" : f.sort,
           view: f.view,
           q: f.q || undefined,
           sources: f.sources.length ? f.sources : undefined,
@@ -827,7 +835,10 @@ onMounted(() => {
   void loadAddForms();
   void loadSent();
   // La zone sombre de la fiche du téléphone, chargée à part : prête avant la première fiche ouverte.
-  if (phone.value) void loadOfferHero();
+  if (phone.value) void loadOfferHero().then(() => (pileReady.value = true));
+});
+watch(phone, (now) => {
+  if (now && !pileReady.value) void loadOfferHero().then(() => (pileReady.value = true));
 });
 useDataChanged(() => {
   void load();
@@ -923,28 +934,48 @@ const LOADING_DESK: LoadingRow[] = [
           :label="tiny ? 'Rechercher un poste, une entreprise, un lieu' : undefined"
           :icon="wide && !phone ? 'filter' : undefined"
           @search="(q) => update({ q })"
-        />
+        >
+          <!-- Téléphone (planche Candidatures du 18.12) : le bouton des filtres dans le champ de recherche. -->
+          <button
+            v-if="phone"
+            ref="filterToggle"
+            type="button"
+            class="search-filters"
+            :aria-label="filterLabel"
+            :aria-expanded="filtersOpen"
+            aria-controls="offers-filters"
+            data-test="filters-toggle"
+            @click="filtersOpen ? closeFilters() : openFilters()"
+          >
+            <AppIcon name="settings" />
+            <CountBadge
+              v-if="chips.length"
+              aria-hidden="true"
+              data-test="filters-count"
+              :count="chips.length"
+            />
+          </button>
+        </OfferSearch>
         <div
           ref="filterAnchor"
           class="offers-filter"
         >
-          <component
-            :is="phone ? Teleport : 'div'"
-            v-bind="phone ? { to: '#topbar-page-tools', defer: true, disabled: !here } : { class: 'in-place' }"
+          <div
+            v-if="!phone"
+            class="in-place"
           >
-            <!-- L'entonnoir et le mot (1.6.26), le nombre de filtres actifs en pastille ; sur téléphone,
-                 l’icône seule, ronde, 44 px. -->
+            <!-- L'entonnoir et le mot (1.6.26), le nombre de filtres actifs en pastille. -->
             <button
               ref="filterToggle"
               type="button"
-              :class="phone ? 'icon-button offers-filter-icon' : 'secondary offers-toolbar-button'"
+              class="secondary offers-toolbar-button"
               :aria-label="filterLabel"
               :aria-expanded="filtersOpen"
               aria-controls="offers-filters"
               data-test="filters-toggle"
               @click="filtersOpen ? closeFilters() : openFilters()"
             >
-              <span class="with-icon"><AppIcon :name="phone || wide ? 'settings' : 'filter'" /><template v-if="wide && !phone">Plus de filtres</template><template v-else-if="!phone">Filtrer</template></span>
+              <span class="with-icon"><AppIcon :name="wide ? 'settings' : 'filter'" /><template v-if="wide">Plus de filtres</template><template v-else>Filtrer</template></span>
               <CountBadge
                 v-if="chips.length"
                 aria-hidden="true"
@@ -952,7 +983,7 @@ const LOADING_DESK: LoadingRow[] = [
                 :count="chips.length"
               />
             </button>
-          </component>
+          </div>
           <!-- Téléphone (sous 820 px, seuil unique D8) : la feuille « Filtres » de la maquette ; ordinateur : le
                panneau sous le bouton, sans Teleport, pour ne pas être recréé à chaque filtre. -->
           <OfferFilterSheet
@@ -1080,8 +1111,10 @@ const LOADING_DESK: LoadingRow[] = [
             Impossible de charger les offres.
           </p>
           <!-- La liste charge : des blocs gardent sa place (comme Aujourd'hui). -->
+          <!-- Au téléphone, la pile charge : planche CandidaturesChargement du 18.12. -->
+          <OfferPileLoading v-else-if="phone && pileReady && loading && !items.length" />
           <LoadingBlocks
-            v-else-if="loading && !items.length"
+            v-else-if="(loading && !items.length) || (phone && !pileReady && items.length)"
             :rows="phone ? LOADING_PHONE : LOADING_DESK"
           />
           <!-- Un compte neuf, sans offre ni filtre : OffersNone (planches CandidaturesVide, CandidaturesVideAlertes et
@@ -1225,11 +1258,33 @@ const LOADING_DESK: LoadingRow[] = [
             <p>Rien ne correspond pour l’instant.</p>
           </FaceState>
           <!-- Connexion perdue ou nouvel essai : l'écran d'erreur seul, sans l'ancienne liste dessous. -->
+          <!-- Téléphone : l'onglet de la section (paquet listes-onglets du 18.12) ; toucher replie ou rouvre la pile. -->
+          <PileTab
+            v-if="phone && pileReady && rows.length && !(failed && offline) && !(retrying && loading)"
+            target="pile-proches"
+            title="Les plus proches"
+            :count="plural(shownTotal, 'offre', 'offres')"
+          >
+            <template
+              v-if="canSelect"
+              #action
+            >
+              <button
+                type="button"
+                class="offers-select-link"
+                data-test="select-start"
+                @click="startSelection"
+              >
+                Sélectionner
+              </button>
+            </template>
+          </PileTab>
           <TransitionGroup
-            v-if="!(failed && offline) && !(retrying && loading)"
+            v-if="!(failed && offline) && !(retrying && loading) && (pileReady || !phone)"
+            :id="phone ? 'pile-proches' : undefined"
             tag="ul"
             name="card"
-            class="offer-cards"
+            :class="['offer-cards', { 'offer-pile': phone, 'pile-body': phone }]"
           >
             <li
               v-for="row in rows"
@@ -1245,7 +1300,10 @@ const LOADING_DESK: LoadingRow[] = [
               >
                 <span class="offer-day-name">{{ row.day.name }}</span>
                 <!-- Ordinateur (CandidaturesOrdinateurB du 13.11) : le nombre seul ; « offres » reste pour le lecteur d’écran. -->
-                <span class="offer-day-count">{{ row.day.n }}<span class="offer-day-unit">{{ row.day.count.slice(String(row.day.n).length) }}</span></span>
+                <span
+                  v-if="row.day.n"
+                  class="offer-day-count"
+                >{{ row.day.n }}<span class="offer-day-unit">{{ row.day.count.slice(String(row.day.n).length) }}</span></span>
                 <button
                   v-if="row.key === firstDayKey && canSelect"
                   type="button"
@@ -1266,6 +1324,21 @@ const LOADING_DESK: LoadingRow[] = [
                 @select="selection.selecting.value ? selectable(row.offer) && selection.toggle(row.offer.id) : selectOffer(row.offer.id)"
               />
             </li>
+            <!-- La dernière feuille de la section : « Afficher N offres de plus » (PR 35). -->
+            <li
+              v-if="phone && pileReady && remaining > 0 && !loading && !failed"
+              key="more"
+              class="offer-pile-more"
+            >
+              <button
+                type="button"
+                class="offers-more-phone"
+                data-test="offers-more"
+                @click="showMoreOffers"
+              >
+                <strong>{{ moreLabel }}</strong><span>{{ remainingLabel }}</span>
+              </button>
+            </li>
           </TransitionGroup>
           <!-- Ordinateur : la suite de la liste, sur place (règles §4, « Afficher plus (N) ») : chargée par pages. -->
           <ShowMore
@@ -1277,81 +1350,18 @@ const LOADING_DESK: LoadingRow[] = [
           />
           <!-- Téléphone, bas de la liste (prompt du 10 novembre, fin de soirée, PR 35 ; maquettes Candidatures et
                CandidaturesSombre, état bas-de-liste) : un bouton contour pleine largeur, puis le groupe « Autres offres ». -->
-          <template v-if="phone && !loading && !failed && !phoneEmptyFiltered && !bare">
-            <button
-              v-if="remaining > 0"
-              type="button"
-              class="offers-more-phone"
-              data-test="offers-more"
-              @click="showMoreOffers"
-            >
-              <strong>{{ moreLabel }}</strong><span>{{ remainingLabel }}</span>
-            </button>
-            <h2
-              id="offers-other-title"
-              class="offers-other-cap"
-            >
-              Autres offres
-            </h2>
-            <div
-              class="offers-other"
-              role="group"
-              aria-labelledby="offers-other-title"
-            >
-              <!-- « Loin de ton profil » et « Expirées » : ouvertes, même titre, « n offres affichées », chevron vers le
-                   haut (Kevin, 10.11). Masquées si leur nombre vaut 0. -->
-              <button
-                v-if="hidesFar && farCount"
-                type="button"
-                class="offers-other-row"
-                :aria-expanded="showFar"
-                data-test="offers-far"
-                @click="showFar = !showFar"
-              >
-                <span class="offers-other-text">
-                  <strong>Loin de ton profil</strong>
-                  <span><span class="visually-hidden">, </span>{{ plural(farCount, "offre", "offres") }}{{ showFar ? (farCount > 1 ? " affichées" : " affichée") : ", notées plus bas" }}</span>
-                </span>
-                <span
-                  class="list-chevron"
-                  aria-hidden="true"
-                ><AppIcon :name="showFar ? 'chevron-up' : 'chevron'" /></span>
-              </button>
-              <button
-                v-if="filters.view === 'pending' && counts.expired > 0"
-                type="button"
-                class="offers-other-row"
-                :aria-expanded="filters.showExpired"
-                data-test="offers-expired"
-                @click="update({ showExpired: !filters.showExpired })"
-              >
-                <span class="offers-other-text">
-                  <strong>Expirées</strong>
-                  <span><span class="visually-hidden">, </span>{{ plural(counts.expired, "offre", "offres") }}{{ filters.showExpired ? (counts.expired > 1 ? " affichées" : " affichée") : ", pour mémoire" }}</span>
-                </span>
-                <span
-                  class="list-chevron"
-                  aria-hidden="true"
-                ><AppIcon :name="filters.showExpired ? 'chevron-up' : 'chevron'" /></span>
-              </button>
-              <button
-                type="button"
-                class="offers-other-row"
-                aria-haspopup="dialog"
-                data-test="spontaneous-open"
-                @click="spontaneousOpen = true"
-              >
-                <span class="offers-other-text">
-                  <strong>Postuler spontanément</strong>
-                  <span><span class="visually-hidden">, </span>À une entreprise sans offre publiée</span>
-                </span>
-                <span
-                  class="list-chevron"
-                  aria-hidden="true"
-                ><AppIcon name="chevron" /></span>
-              </button>
-            </div>
-          </template>
+          <!-- La dernière feuille de la pile (planche Candidatures du 18.12) : « Afficher N offres de plus », puis « Autres
+               offres » (Loin de ton profil, Expirées, Postuler spontanément ; PR 35, Kevin le 10.11). Chargée avec la fiche. -->
+          <OfferPileEnd
+            v-if="phone && pileReady && !loading && !failed && !phoneEmptyFiltered && !bare"
+            :far="hidesFar ? farCount : 0"
+            :far-open="showFar"
+            :expired="filters.view === 'pending' ? counts.expired : 0"
+            :expired-open="filters.showExpired"
+            @far="showFar = !showFar"
+            @expired="update({ showExpired: !filters.showExpired })"
+            @spontaneous="spontaneousOpen = true"
+          />
         </div>
         <LinkedPin
           v-if="linked && selected"

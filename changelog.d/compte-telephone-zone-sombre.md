@@ -1,0 +1,1 @@
+Compte sur téléphone : zone sombre en haut (logo, titre, image de profil, nom, adresse e-mail, pastille « Mon profil et mon CV »), puis les rubriques dans une feuille qui va jusqu’à la barre du bas ; « Se déconnecter » en dernière ligne, en rouge.

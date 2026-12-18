@@ -74,7 +74,22 @@ function readAll(): void {
   });
 }
 
+// « Tout marquer comme lu » de la page Notifications (décision du 18.12, planche NotificationsConfirmer) : confirmé
+// sur place, donc envoyé tout de suite, sans bandeau « Annuler ». Rend le nombre de notifications lues, ou null si
+// le serveur a refusé (rien ne change à l'écran).
+async function readAllNow(): Promise<number | null> {
+  const count = inbox.value.items.filter((item) => !item.read_at).length;
+  try {
+    const { data } = await api.POST("/api/inbox/read-all", { keepalive: false });
+    if (!data) return null;
+    apply(data);
+    return count;
+  } catch {
+    return null;
+  }
+}
+
 export function useInbox() {
   const unread = computed(() => inbox.value.unread);
-  return { inbox, unread, known, refresh, markRead, readAll };
+  return { inbox, unread, known, refresh, markRead, readAll, readAllNow };
 }
