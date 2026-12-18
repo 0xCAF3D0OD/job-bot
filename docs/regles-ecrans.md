@@ -136,6 +136,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - « J'ai contacté quelqu'un » : Rôle et Comment en pastilles (18.11).
 - Rendez-vous, téléphone : titres de rubrique alignés sur le bord des cartes ; dans la carte du dernier rendez-vous ORP, « Objectif », « Mesure », « Prochain » et « Modifier » partent de la colonne du titre, et la marge sous « Modifier » est celle de la carte ; « Ajouter » de « Aucun rendez-vous à venir » à contour ; plus de phrase sur les entretiens d'embauche sous cette carte (14.12).
 - Rendez-vous, ordinateur : un titre de groupe (« Passés », « À noter ») a 24 px au-dessus quand une carte le précède et 12 px sous lui, au lieu des 14 et 8 px de la planche RendezVousOrdinateurOuvert (audit des espacements du 17.12, n° 11).
+- « Supprimer » une question au conseiller (⋯ d'une question à toi, téléphone et ordinateur) : un InlineConfirm rouge à la place de la ligne (« Supprimer la question « … » ? »), puis la liste part tout de suite et un toast de 5 s le dit, sans bandeau « Annuler ». « Retirer » une question proposée et vider le champ gardent leur bandeau de 6 s (planche QuestionsEntretienConfirmer, 18.12).
 
 ## 7. Trier
 

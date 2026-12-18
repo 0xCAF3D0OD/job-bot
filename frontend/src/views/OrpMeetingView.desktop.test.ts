@@ -212,12 +212,18 @@ describe("Rendez-vous sur ordinateur", () => {
     await wrapper.get("[data-test=rdv-question-more-intermediate]").trigger("click");
     await flushPromises();
     await wrapper.get("[data-test=rdv-question-delete-intermediate]").trigger("click");
+    await vi.dynamicImportSettled();
     await flushPromises();
+    // Supprimer demande sur place (décision du 18.12), à la place de la ligne, puis envoie tout de suite.
     expect(wrapper.find("[data-test=rdv-question-intermediate]").exists()).toBe(false);
+    expect(wrapper.find(".inline-confirm-question").text()).toMatch(/^Supprimer la question « .+ » \?$/);
     expect(PUT).not.toHaveBeenCalled();
     PUT.mockResolvedValue({ data: { meeting: MEETING, preparation: { ...added, questions: added.questions.slice(1) }, past: [NOTED], target: 10, trainings: [] } });
-    await vi.advanceTimersByTimeAsync(6100);
+    await wrapper.get("[data-test=inline-confirm-yes]").trigger("click");
     await flushPromises();
+    await vi.dynamicImportSettled();
+    expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=toast]").text()).toContain("Question supprimée");
     const [, sent] = PUT.mock.calls[0] as [string, { body: { questions: { key: string }[] } }];
     expect(sent.body.questions.map((q) => q.key)).toEqual(["custom:1"]);
 

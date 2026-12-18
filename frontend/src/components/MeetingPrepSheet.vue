@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, reactive, ref, useId } from "vue";
+import { computed, defineAsyncComponent, nextTick, reactive, ref, useId } from "vue";
 
 import type { components } from "../api/schema";
 import { offerUndo } from "../composables/useUndo";
 import { checkedCount, dateText, timeAndPlace } from "../lib/orp/rendezVous";
 import type { SaveState } from "../sheetIdentity";
 import AppIcon from "./AppIcon.vue";
+import AppToast from "./AppToast.vue";
 import BottomSheet from "./BottomSheet.vue";
 import CalendarDate from "./CalendarDate.vue";
 import FieldSaveStatus from "./FieldSaveStatus.vue";
@@ -161,6 +162,33 @@ function remove(question: Question): void {
     },
   });
 }
+// « ⋯ › Supprimer » une question à toi (décision du 18.12, planche QuestionsEntretienConfirmer) : demandé sur place, à
+// la place de la ligne, puis envoyé tout de suite et un toast, sans bandeau « Annuler ». Vider le champ garde, lui,
+// son bandeau (une saisie effacée par mégarde se rattrape).
+const InlineConfirm = defineAsyncComponent(() => import("./InlineConfirm.vue"));
+const confirming = ref<string | null>(null);
+const removing = ref(false);
+const removeError = ref("");
+const toast = ref("");
+function askRemove(question: Question): void {
+  if (editing.value === question.key) editing.value = null;
+  removeError.value = "";
+  confirming.value = question.key;
+}
+async function removeNow(question: Question): Promise<void> {
+  if (removing.value) return;
+  removing.value = true;
+  removeError.value = "";
+  const ok = props.save ? await props.save(props.questions.filter((q) => q.key !== question.key)) : false;
+  removing.value = false;
+  if (!ok) {
+    removeError.value = "Suppression impossible : réessaie dans un instant.";
+    return;
+  }
+  delete states[question.key];
+  confirming.value = null;
+  toast.value = "Question supprimée";
+}
 // « ⋯ › Retirer » une question proposée par jobA1 (Kevin, 18.11, option A) : le serveur la garde comme retirée
 // et ne la propose plus pour ce rendez-vous ; « Annuler » pendant 6 s, comme tous les bandeaux (Kevin, 19.11).
 function retire(question: Question): void {
@@ -312,6 +340,23 @@ function cal(iso: string): { day: number; month: number } {
               </div>
             </div>
           </div>
+          <template v-else-if="confirming === question.key">
+            <InlineConfirm
+              class="prep-q-confirm"
+              :message="`Supprimer la question « ${question.text} » ?`"
+              :busy="removing"
+              @confirm="removeNow(question)"
+              @cancel="confirming = null; removeError = ''"
+            />
+            <p
+              v-if="removeError"
+              class="field-error prep-q-error"
+              role="alert"
+              data-test="question-remove-error"
+            >
+              {{ removeError }}
+            </p>
+          </template>
           <div
             v-else
             class="prep-q"
@@ -338,7 +383,7 @@ function cal(iso: string): { day: number; month: number } {
               class="prep-more"
               :items="[
                 { label: 'Modifier', test: `rdv-question-edit-${question.key}`, run: () => startEdit(question), icon: 'pencil' },
-                { label: 'Supprimer', test: `rdv-question-delete-${question.key}`, run: () => remove(question), danger: true, icon: 'trash' },
+                { label: 'Supprimer', test: `rdv-question-delete-${question.key}`, run: () => askRemove(question), danger: true, icon: 'trash' },
               ]"
               label="Actions sur la question"
               :test-id="`rdv-question-more-${question.key}`"
@@ -454,6 +499,11 @@ function cal(iso: string): { day: number; month: number } {
     </section>
     <!-- Le bandeau « Annuler » dans la page : celui de l'application resterait derrière elle. -->
     <UndoToast bar />
+    <AppToast
+      v-if="toast"
+      :message="toast"
+      @close="toast = ''"
+    />
   </BottomSheet>
 </template>
 
