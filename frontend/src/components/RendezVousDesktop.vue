@@ -854,7 +854,10 @@ const list = ref<HTMLElement | null>(null);
 .rdv-list.linked-list > .linked-cards { display: flex; flex-direction: column; }
 /* Carte épinglée : l'icône calendrier de la liste, à 40 px, à la place du logo. */
 .linked-pin-card > .calendar-date { flex: none; }
-.rdv-list-title { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; padding: var(--rdv-14) var(--space-1) var(--space-2); font-size: var(--font-body); font-weight: var(--weight-bold); }
+/* Un titre de groupe est plus près de ses cartes que du groupe d'avant (audit des espacements du 17.12, n° 11) : 24 px
+   au-dessus quand une carte le précède, 12 px dessous (4 px ici et la marge de 8 px de la carte). */
+.rdv-list-title { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; padding: var(--rdv-14) var(--space-1) var(--space-1); font-size: var(--font-body); font-weight: var(--weight-bold); }
+.rdv-item + .rdv-list-title { padding-top: var(--space-6); }
 .rdv-list-title span { font-size: var(--label-caps); font-weight: var(--weight-semibold); color: var(--text-secondary); }
 .rdv-item + .rdv-item { margin-top: calc(var(--space-2) + var(--rdv-2)); }
 .rdv-item {
