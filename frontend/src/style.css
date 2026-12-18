@@ -2160,6 +2160,9 @@ button, .button-link { max-width: 100%; }
   --t-enter: var(--t-party);
   --lift: 0 6px 16px rgb(27 31 42 / 8%);
 }
+/* Sections repliables des listes du téléphone (paquet listes-onglets, Kevin le 18.12) : la courbe douce dans les deux
+   sens, déplier en --motion-open, replier en --motion-close (validés le 18.12). */
+:root { --ease-soft: cubic-bezier(.2, 0, 0, 1); --motion-open: 500ms; --motion-close: 350ms; }
 /* La couche transparente sous un panneau ou un menu ouvert (useDismissLayer, docs/143 D24) : sous l'en-tête. */
 .dismiss-layer { position: fixed; inset: 0; z-index: 35; background: transparent; }
 /* Les mouvements de la maquette du 8 novembre (docs/143) : panneau latéral depuis la droite, filtres et sélecteur de

@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import PileTab from "./PileTab.vue";
+
 // Le chargement de la pile des offres au téléphone (paquet listes-pile du 18.12, planches CandidaturesChargement et
-// CandidaturesChargementSombre) : « Les plus proches » avec « Sélectionner » caché mais sa place gardée, puis quatre
+// CandidaturesChargementSombre, version listes-onglets du 18.12) : les onglets sans nombre ; sous « Les plus proches », quatre
 // feuilles de 92 px recouvertes de 20, chacune avec un bloc pour le logo (32 px), deux barres (62 % sur 16 px, 44 % sur
-// 12 px) et un bloc pour la note (44 px) ; la dernière feuille garde la place de « Voir plus » et de la suite. Une seule annonce « Chargement… » (WCAG 4.1.3).
+// 12 px) et un bloc pour la note (44 px), puis une feuille pour « Afficher plus » ; sous « Autres offres », une barre. Une seule annonce « Chargement… » (WCAG 4.1.3).
 const SHEETS = 4;
 </script>
 
@@ -14,59 +16,74 @@ const SHEETS = 4;
     data-test="loading"
   >
     <span class="visually-hidden">Chargement…</span>
-    <p
-      class="pile-loading-title"
-      aria-hidden="true"
-    >
-      Les plus proches<span class="pile-loading-select">Sélectionner</span>
-    </p>
-    <div
-      v-for="n in SHEETS"
-      :key="n"
-      class="pile-loading-sheet"
-      :style="{ zIndex: n }"
-      aria-hidden="true"
-    >
-      <span class="pile-shine pile-loading-logo" />
-      <span class="pile-loading-text">
-        <span class="pile-shine pile-loading-name" />
-        <span class="pile-shine pile-loading-place" />
-      </span>
-      <span class="pile-shine pile-loading-score" />
-    </div>
-    <div
-      class="pile-loading-sheet pile-loading-end"
-      :style="{ zIndex: SHEETS + 1 }"
-      aria-hidden="true"
-    >
-      <span class="pile-shine pile-loading-more" />
-      <span class="pile-shine pile-loading-label" />
-      <span class="pile-shine pile-loading-block" />
+    <div aria-hidden="true">
+      <PileTab
+        target="pile-loading-proches"
+        title="Les plus proches"
+        inert
+      />
+      <div
+        id="pile-loading-proches"
+        class="pile-body pile-loading-body"
+      >
+        <div
+          v-for="n in SHEETS"
+          :key="n"
+          class="pile-loading-sheet"
+          :style="{ zIndex: n }"
+        >
+          <span class="pile-shine pile-loading-logo" />
+          <span class="pile-loading-text">
+            <span class="pile-shine pile-loading-name" />
+            <span class="pile-shine pile-loading-place" />
+          </span>
+          <span class="pile-shine pile-loading-score" />
+        </div>
+        <div
+          class="pile-loading-sheet pile-loading-end"
+          :style="{ zIndex: SHEETS + 1 }"
+        >
+          <span class="pile-shine pile-loading-more" />
+          <span class="pile-shine pile-loading-block" />
+        </div>
+      </div>
+      <PileTab
+        target="pile-loading-autres"
+        title="Autres offres"
+        next
+        :level="2"
+        inert
+      />
+      <div
+        id="pile-loading-autres"
+        class="pile-body is-last pile-loading-body"
+        :style="{ zIndex: 20 }"
+      >
+        <div class="pile-loading-sheet pile-loading-other">
+          <span class="pile-shine pile-loading-label" />
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <style>
 .pile-loading {
-  --pl-over: 20px; --pl-h: 92px; --pl-r: 28px; --pl-18: 18px; --pl-10: 10px; --pl-16: 16px; --pl-12: 12px; --pl-6: 6px; --pl-44: 44px; --pl-48: 48px; --pl-56: 56px; --pl-28: 28px; --pl-120: 120px;
+  --pl-over: 20px; --pl-h: 92px; --pl-r: 28px; --pl-18: 18px; --pl-16: 16px; --pl-12: 12px; --pl-6: 6px; --pl-44: 44px; --pl-48: 48px; --pl-56: 56px; --pl-120: 120px; --pl-126: 126px;
   --pl-shine: #F3F1EB; --pl-shadow: 0 -6px 16px rgba(27, 31, 42, .06);
-  margin: 0 calc(var(--space-5) * -1);
+  margin: 0;
 }
-.pile-loading-title {
-  display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--pl-10) var(--space-5) var(--space-2);
-  font-size: var(--font-body); font-weight: var(--weight-bold); color: var(--text);
-}
-.pile-loading-select { visibility: hidden; margin-left: auto; font-size: var(--font-small); }
 .pile-loading-sheet {
   position: relative; display: flex; align-items: flex-start; gap: var(--space-3); height: var(--pl-h); box-sizing: border-box;
   padding: var(--pl-18) var(--space-5); background: var(--surface); border-top: 1px solid var(--line);
   border-radius: var(--pl-r) var(--pl-r) 0 0; box-shadow: var(--pl-shadow);
 }
-.pile-loading-end { display: block; height: auto; padding: var(--space-6) var(--space-5) var(--pl-120); }
+.pile-loading-end { display: block; height: auto; padding: var(--space-6) var(--space-5) var(--pl-126); }
+.pile-loading-other { display: block; height: auto; padding: var(--space-2) var(--space-5) var(--pl-120); }
 .pile-loading-more { width: 100%; height: var(--pl-48); border-radius: var(--radius-pill); }
-.pile-loading-label { width: var(--pl-120); height: var(--pl-16); margin-top: var(--pl-28); border-radius: var(--radius-sm); }
-.pile-loading-block { width: 100%; height: var(--pl-56); margin-top: var(--space-4); border-radius: var(--pl-12); }
-.pile-loading-title + .pile-loading-sheet { margin-top: var(--space-2); }
+.pile-loading-label { width: var(--pl-120); height: var(--pl-16); border-radius: var(--radius-sm); }
+.pile-loading-block { width: 100%; height: var(--pl-56); border-radius: var(--pl-12); }
+.pile-loading-body { padding: 0; }
 .pile-loading-sheet + .pile-loading-sheet { margin-top: calc(var(--pl-over) * -1); }
 .pile-shine {
   display: block; flex: none; background: linear-gradient(90deg, var(--surface-muted) 0%, var(--pl-shine) 50%, var(--surface-muted) 100%);

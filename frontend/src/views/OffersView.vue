@@ -25,6 +25,7 @@ import type { CollectBar, CollectWatch } from "../composables/useCollectWatch";
 // Le panneau « Plus de filtres » de l'ordinateur, chargé au premier appui (poids, issue #797).
 const OfferPileEnd = defineAsyncComponent(() => loadOfferHero().then((m) => m.OfferPileEnd));
 const OfferPileLoading = defineAsyncComponent(() => loadOfferHero().then((m) => m.OfferPileLoading));
+const PileTab = defineAsyncComponent(() => loadOfferHero().then((m) => m.PileTab));
 const OfferFilterPanel = defineAsyncComponent(() => import("../components/OfferFilterPanel.vue"));
 import OfferFilterSheet from "../components/OfferFilterSheet.vue";
 import BottomSheet from "../components/BottomSheet.vue";
@@ -289,8 +290,8 @@ function dayHeader(index: number): Day | null {
   // « En préparation » a toujours son titre de section (Kevin, 2026-11-05, et maquette CandidaturesOrdinateur) :
   // les cartes n'ont pas d'étiquette.
   const previous = shown.value.slice(0, index).filter((o) => o.id !== pinnedId.value).at(-1);
-  // Téléphone : « Les plus proches » au-dessus de la pile, sans nombre (planche Candidatures du 18.12).
-  if (phone.value) return previous ? null : { name: "Les plus proches", count: "", n: 0 };
+  // Téléphone : pas de titre dans la liste, l'onglet « Les plus proches » est au-dessus (paquet listes-onglets du 18.12).
+  if (phone.value) return null;
   if (!byDay.value && key !== "preparing") return null;
   if (previous && groupKey(previous) === key) return null;
   const n = dayCounts.value.get(key) ?? 0;
@@ -1257,11 +1258,33 @@ const LOADING_DESK: LoadingRow[] = [
             <p>Rien ne correspond pour l’instant.</p>
           </FaceState>
           <!-- Connexion perdue ou nouvel essai : l'écran d'erreur seul, sans l'ancienne liste dessous. -->
+          <!-- Téléphone : l'onglet de la section (paquet listes-onglets du 18.12) ; toucher replie ou rouvre la pile. -->
+          <PileTab
+            v-if="phone && pileReady && rows.length && !(failed && offline) && !(retrying && loading)"
+            target="pile-proches"
+            title="Les plus proches"
+            :count="plural(shownTotal, 'offre', 'offres')"
+          >
+            <template
+              v-if="canSelect"
+              #action
+            >
+              <button
+                type="button"
+                class="offers-select-link"
+                data-test="select-start"
+                @click="startSelection"
+              >
+                Sélectionner
+              </button>
+            </template>
+          </PileTab>
           <TransitionGroup
             v-if="!(failed && offline) && !(retrying && loading) && (pileReady || !phone)"
+            :id="phone ? 'pile-proches' : undefined"
             tag="ul"
             name="card"
-            :class="['offer-cards', { 'offer-pile': phone }]"
+            :class="['offer-cards', { 'offer-pile': phone, 'pile-body': phone }]"
           >
             <li
               v-for="row in rows"
@@ -1301,6 +1324,21 @@ const LOADING_DESK: LoadingRow[] = [
                 @select="selection.selecting.value ? selectable(row.offer) && selection.toggle(row.offer.id) : selectOffer(row.offer.id)"
               />
             </li>
+            <!-- La dernière feuille de la section : « Afficher N offres de plus » (PR 35). -->
+            <li
+              v-if="phone && pileReady && remaining > 0 && !loading && !failed"
+              key="more"
+              class="offer-pile-more"
+            >
+              <button
+                type="button"
+                class="offers-more-phone"
+                data-test="offers-more"
+                @click="showMoreOffers"
+              >
+                <strong>{{ moreLabel }}</strong><span>{{ remainingLabel }}</span>
+              </button>
+            </li>
           </TransitionGroup>
           <!-- Ordinateur : la suite de la liste, sur place (règles §4, « Afficher plus (N) ») : chargée par pages. -->
           <ShowMore
@@ -1316,13 +1354,10 @@ const LOADING_DESK: LoadingRow[] = [
                offres » (Loin de ton profil, Expirées, Postuler spontanément ; PR 35, Kevin le 10.11). Chargée avec la fiche. -->
           <OfferPileEnd
             v-if="phone && pileReady && !loading && !failed && !phoneEmptyFiltered && !bare"
-            :more="remaining > 0 ? moreLabel : ''"
-            :rest="remainingLabel"
             :far="hidesFar ? farCount : 0"
             :far-open="showFar"
             :expired="filters.view === 'pending' ? counts.expired : 0"
             :expired-open="filters.showExpired"
-            @more="showMoreOffers"
             @far="showFar = !showFar"
             @expired="update({ showExpired: !filters.showExpired })"
             @spontaneous="spontaneousOpen = true"

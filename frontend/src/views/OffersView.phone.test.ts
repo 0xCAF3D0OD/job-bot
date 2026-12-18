@@ -173,19 +173,36 @@ describe("Candidatures sur téléphone, étape 5d (docs/139, C6 et C9)", () => {
     expect(host.find("[data-test=offer] .list-card-logo").text()).toBe("LD");
   });
 
-  it("un seul bloc « Les plus proches », trié par note, sans nombre ni « En préparation » (listes-pile du 18.12) ; la ville sans canton", async () => {
+  it("un seul onglet « Les plus proches » avec son nombre, trié par note, sans « En préparation » (listes-pile et listes-onglets du 18.12) ; la ville sans canton", async () => {
     const preparing = { ...offer(1, "Senior Platform Engineer"), status: "preparing" };
     const host = await mountAt("/offres?tri=day", [preparing, offer(2, "Data Engineer")]);
     expect(GET.mock.calls.find((c) => c[0] === "/api/offers")?.[1]?.params?.query?.sort).toBe("score");
-    const days = host.findAll("[data-test=offer-day]");
-    expect(days).toHaveLength(1);
-    expect(days[0]!.text()).toContain("Les plus proches");
-    expect(days[0]!.find(".offer-day-count").exists()).toBe(false);
-    expect(host.find(".offer-pile").exists()).toBe(true);
+    expect(host.findAll("[data-test=offer-day]")).toHaveLength(0);
+    const tabs = host.findAll("[data-test=pile-tab]");
+    expect(tabs.map((t) => t.text())).toEqual(["Les plus proches2 offres", "Autres offres"]);
+    expect(tabs[0]!.attributes("aria-controls")).toBe("pile-proches");
+    expect(host.find("#pile-proches.offer-pile").exists()).toBe(true);
     // La carte commune (maquette du 7.11.2026) : ni « Préparer » ni « ⋯ », rien d'autre que les puces et l'anneau.
     expect(host.findAll("[data-test=offer] button")).toHaveLength(0);
     expect(host.find("[data-test=offer]").text()).not.toContain("En préparation");
     expect(host.find("[data-test=offer] .list-card-sub").text()).toBe("Acme SA · Lausanne");
+  });
+
+  it("toucher l'onglet replie la section puis la rouvre ; rien n'est enregistré (listes-onglets du 18.12)", async () => {
+    const host = await mountAt("/offres", [offer(1, "Data Engineer"), offer(2, "SRE")]);
+    const tab = host.find("[data-test=pile-tab]");
+    expect(tab.attributes("aria-expanded")).toBe("true");
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
+    await tab.trigger("click");
+    expect(tab.attributes("aria-expanded")).toBe("false");
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    expect(host.find("#pile-proches").classes()).toContain("is-folded");
+    await tab.trigger("click");
+    expect(tab.attributes("aria-expanded")).toBe("true");
+    await new Promise((resolve) => setTimeout(resolve, 850));
+    expect(host.find("#pile-proches").classes()).not.toContain("is-folded");
+    expect(setItem).not.toHaveBeenCalled();
+    setItem.mockRestore();
   });
 
   it("un logo qui ne charge pas : les initiales colorées à la place", async () => {
