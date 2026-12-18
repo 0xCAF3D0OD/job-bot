@@ -4008,6 +4008,13 @@ main:focus { outline: none; }
   .show-more .icon, .copy-button { transition: none; }
 }
 
+/* --- Cibles (paquet 2 du 17.12, « data-cible » des planches) --- */
+/* Une zone invisible centrée sur l'élément, sans changer son aspect : 24 × 24 px au moins sur ordinateur, 44 au
+   téléphone (WCAG 2.5.8). */
+.cible { position: relative; }
+.cible::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 24px); height: max(100%, 24px); transform: translate(-50%, -50%); }
+@media (max-width: 820px) { .cible::after { width: max(100%, var(--target-min)); height: max(100%, var(--target-min)); } }
+
 /* --- Téléphone : la cloche et les zones tactiles (audit du 28.10, 320 à 390 px) --- */
 @media (max-width: 820px) {
   /* Le panneau de la cloche (le seul de l'en-tête depuis D11) : sous l'en-tête, sur toute la largeur moins 16 px

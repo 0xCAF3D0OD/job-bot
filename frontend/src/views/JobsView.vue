@@ -150,7 +150,7 @@ const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "
       >
         <RouterLink
           to="/candidatures/alertes"
-          class="jobs-alerts-link"
+          class="jobs-alerts-link cible"
           :aria-current="tab === 'alertes' ? 'page' : undefined"
           data-test="jobs-alerts"
         >

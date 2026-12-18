@@ -340,7 +340,7 @@ const LOADING_DESK: LoadingRow[] = [
         <span class="alerts-criteria-text">Tes critères ont changé, pas encore tes alertes.</span>
         <button
           type="button"
-          class="alerts-criteria-button"
+          class="alerts-criteria-button cible"
           :aria-busy="updating ? 'true' : undefined"
           data-test="alerts-criteria-update"
           @click="updateCriteria"

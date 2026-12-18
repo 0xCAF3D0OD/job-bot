@@ -193,7 +193,7 @@ onMounted(async () => {
       <p v-if="loggedIn">
         <RouterLink
           :to="{ path: '/reglages', query: { rubrique: 'donnees' } }"
-          class="link"
+          class="link cible"
           data-test="privacy-settings"
         >
           Ouvrir Réglages, rubrique Compte
@@ -202,7 +202,7 @@ onMounted(async () => {
       <p v-if="loggedIn && getemall">
         <RouterLink
           :to="{ path: '/reglages', query: { rubrique: 'connexions' } }"
-          class="link"
+          class="link cible"
           data-test="privacy-connections"
         >
           Ouvrir Réglages › Connexions
@@ -228,7 +228,7 @@ onMounted(async () => {
       <p>
         <RouterLink
           to="/a-propos"
-          class="link"
+          class="link cible"
           data-test="privacy-about"
         >
           À propos de jobA1
@@ -239,7 +239,7 @@ onMounted(async () => {
       <p>
         <RouterLink
           to="/accessibilite"
-          class="link"
+          class="link cible"
           data-test="privacy-accessibility"
         >
           Voir ce qui est vérifié
