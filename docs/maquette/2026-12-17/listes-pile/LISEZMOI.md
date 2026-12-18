@@ -1,5 +1,14 @@
 # Paquet du 17.12.2026 soir : listes en pile, onglets en pastilles, filtres
 
+**Version du 18.12 (remplace celle du 17.12 soir).** Alignée sur consignes-maquette.md §2 et §4 de main (18.12) :
+
+- carte d'offre du téléphone à 72 px visibles (feuille de 92 px, 20 px recouverts) ;
+- « Gardée » : signet 11 × 14 px --icon-peach juste après le titre (9.12), plus en gris sur la 2e ligne ;
+- vrais logos sans cadre ni fond (4.12) ; initiales dans la tuile --logo-tile-compact (32 px, coins de 8, lettres 13 px 700) ;
+- pastilles d'onglet non choisies en --text-tertiary ;
+- Filtres : titre 20 px 800 et croix ronde de 44 px (contour 1,5 px), comme les autres feuilles ;
+- pas de nouveau jeton pour le contour de la pastille choisie en sombre : --tile-dash.
+
 Téléphone seulement. L'ordinateur ne change pas.
 
 Décisions de Kevin (17.12 soir) appliquées ici :
@@ -63,10 +72,10 @@ Le dessin fait foi. Les comportements sont écrits au §3.
 - **État :** chargé.
 - **Ce qui change :**
   - **Feuilles :** toute la largeur, coins de 28 px en haut seulement, trait --line en haut. Ombre vers le haut : 0 -6px 16px rgba(27,31,42,.06) en clair, rgba(0,0,0,.35) en sombre.
-  - **Empilement :** chaque feuille recouvre la précédente de 20 px. Elle mesure 96 px, dont 76 visibles.
+  - **Empilement :** chaque feuille recouvre la précédente de 20 px. Elle mesure 92 px, dont 72 visibles (carte d'offre de 72 px fixes, 14.12 et 17.12).
   - **Ordre :** tri par note décroissante, les offres pas encore notées à la fin.
-  - **Logos et initiales :** tuile 44 px, coins de 12, fond --logo-tile (décision du 4.12 ; « LD » n'avait pas de tuile).
-  - **Signet Gardée :** gris (--text-secondary), en début de 2e ligne.
+  - **Logos et initiales :** vrai logo sans cadre ni fond ; initiales dans la tuile --logo-tile-compact (32 px, coins de 8, lettres 13 px 700).
+  - **Signet Gardée :** inchangé, 11 × 14 px --icon-peach juste après le titre.
   - **Note :** calée en haut, alignée sur le titre.
   - **Filtres :** le bouton passe dans le champ de recherche (44 px, séparé par un trait --line).
   - **Autres offres :** plus de cadre, lignes séparées par des traits.
@@ -80,7 +89,7 @@ Le dessin fait foi. Les comportements sont écrits au §3.
 - **État :** chargement de l'onglet Offres.
 - **Déjà là :** l'en-tête, la recherche, les pastilles et le titre. Les feuilles sont déjà à leur place.
 - **Blocs gris :**
-  - **Dans chaque feuille :** 44 × 44 pour le logo, deux barres (62 % × 16 px et 44 % × 12 px), 44 × 44 pour la note.
+  - **Dans chaque feuille :** 32 × 32 pour le logo, deux barres (62 % × 16 px et 44 % × 12 px), 44 × 44 pour la note.
   - **Dans la dernière feuille :** à la place du bouton et de « Autres offres ».
 - **Compteurs des onglets :** pastille vide à leur place.
 - **Sélectionner :** masqué, mais sa place est réservée.
@@ -90,7 +99,7 @@ Le dessin fait foi. Les comportements sont écrits au §3.
 ### CandidaturesSelection, CandidaturesSelectionSombre
 - **État :** sélection multiple, 2 offres choisies.
 - **Ce qui change :**
-  - La tuile du logo devient une case à cocher de 24 px dans une zone de 44 px, à la même place.
+  - Le logo devient une case à cocher de 24 px dans sa zone de 32 px, à la même place ; toute la feuille se touche pour cocher.
   - La case porte le nom lu « Sélectionner [titre] ».
   - Feuille choisie : fond --linked-selected-bg, trait --action de 1,5 px en haut.
   - En haut : « ✕ 2 sélectionnées » et le raccourci « Toutes les expirées · 2 » (44 px).
@@ -115,11 +124,11 @@ Le dessin fait foi. Les comportements sont écrits au §3.
 - **En-tête :** aligné sur Offres. Titre, recherche et pastilles sont à la même hauteur dans les trois onglets.
 - **Envoyées :** filtre dans le champ de recherche.
 - **Rendez-vous :** pas de filtre, comme avant.
-- **Tuiles :** 44 px pour Alpstack et Romandie Logistique, qui n'en avaient pas.
+- **Logos :** sans cadre ni fond ; les initiales gardent leur tuile de 44 px, comme avant.
 - **Remplace :** les 4 planches du même nom.
 
 ### Filtres, FiltresSombre, FiltresEnvoyees, FiltresEnvoyeesSombre
-- **Feuille :** part du bas, toute la largeur, coins de 28 px en haut. Poignée gardée. Titre 24 px, croix sans cercle.
+- **Feuille :** part du bas, toute la largeur, coins de 28 px en haut. Poignée gardée. Titre 20 px 800, croix ronde de 44 px à contour de 1,5 px (règle des feuilles).
 - **Rubriques :** séparées par des traits --line.
 - **Pastilles :**
   - grille de 3 colonnes égales, ou 2 colonnes pour 2 ou 4 choix ; 44 px de haut, coins de 20 ;
@@ -145,7 +154,7 @@ Le dessin fait foi. Les comportements sont écrits au §3.
 
 - Au toucher, la feuille grandit jusqu'à devenir la feuille de la fiche (haut à 266 px, toute la largeur, coins de 28 px en haut). Le titre et la note ne bougent pas.
 - La zone sombre de la fiche descend du haut. Le reste de la liste glisse de 160 px vers le bas en s'effaçant.
-- **Durées :** 500 ms à l'ouverture, courbe cubic-bezier(.05,.7,.1,1). 350 ms au retour, courbe cubic-bezier(.3,0,.8,.15).
+- **Durées (proposition de jetons, absents des consignes) :** --motion-open 500 ms, courbe cubic-bezier(.05,.7,.1,1) ; --motion-close 350 ms, courbe cubic-bezier(.3,0,.8,.15). Usage : ouverture et retour d'une feuille de liste vers la fiche.
 - **Mouvement réduit :** fondu simple de 150 ms.
 
 **Défilement** (voir `animations/liste_offres_defilement.gif`) :
@@ -172,8 +181,8 @@ Le dessin fait foi. Les comportements sont écrits au §3.
 **Onglets en pastilles :**
 
 - **Barre :** pastilles de 40 px avec une zone de toucher de 44 px (`data-cible`), espacées de 4 px, coins de 20 ; barre avec 4 px de marge intérieure et des coins de 24.
-- **En clair :** barre --surface-muted ; pastille choisie --surface, ombre 0 1px 3px rgba(27,31,42,.12), texte 700 ; les autres sont transparentes, en --text-secondary 600.
-- **En sombre :** barre --bg avec un trait --line ; pastille choisie --surface-muted avec un contour #4A443C, la valeur de --tile-dash. Proposition de jeton : --segment-selected-border.
+- **En clair :** barre --surface-muted ; pastille choisie --surface, ombre 0 1px 3px rgba(27,31,42,.12), texte --text 700 ; les autres sont transparentes, en --text-tertiary 600.
+- **En sombre :** barre --bg avec un trait --line ; pastille choisie --surface-muted avec un contour --tile-dash ; texte des autres en --text-tertiary.
 
 ## 4. Onglets seulement (53 planches)
 
@@ -183,16 +192,16 @@ AjouterOffreTel, AjouterRechercheOrpTel(+Sombre), AucuneOffre, BilanCatalogue(+S
 
 Les planches CandidaturesScoreCarre (A à E), qui sont des explorations anciennes, n'ont pas été touchées.
 
-## 5. Contrôle (script controle.py, 17.12 19:00)
+## 5. Contrôle (script controle.py, 18.12 12:15)
 
 Le script a tourné avant et après, avec la même version, en 390 × 844, animations coupées. Avant : les 68 planches qui existaient déjà. Après : 73 planches (les 68, plus les 5 nouvelles).
 
 | Contrôle | Avant (68) planches / occurrences | Après (73) planches / occurrences |
 |---|---|---|
-| couleur hors jeton | 68 / 804 | 55 / 488 |
-| espacement hors grille | 68 / 2236 | 73 / 1838 |
+| couleur hors jeton | 68 / 804 | 55 / 490 |
+| espacement hors grille | 68 / 2236 | 73 / 1818 |
 | rayon hors jeton | 68 / 1560 | 73 / 1081 |
-| taille hors échelle | 24 / 88 | 26 / 90 |
+| taille hors échelle | 24 / 88 | 22 / 86 |
 | tiret cadratin | 0 / 0 | 0 / 0 |
 | date relative | 0 / 0 | 0 / 0 |
 | contraste | 0 / 0 | 0 / 0 |
