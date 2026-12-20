@@ -60,7 +60,7 @@ async def write(runtime: Runtime) -> str:
     async with runtime.sessionmaker() as session:
         found = await service.next_meeting(session, datetime.now(UTC))
         if found is None:
-            raise RedactionUnavailable("indique d'abord la date du rendez-vous")
+            raise RedactionUnavailable("date_rendez_vous_manquante")
         prep = await service.prepare(session)
     params = {
         "model": MODEL,
@@ -71,7 +71,7 @@ async def write(runtime: Runtime) -> str:
     raw, _ = await call(runtime, params, rate, purpose="orp_sheet", error=RedactionUnavailable)
     text = raw.text.strip().strip('"«» ').strip()
     if not text:
-        raise RedactionUnavailable("réponse vide de l'IA")
+        raise RedactionUnavailable("ia_indisponible")
     async with runtime.sessionmaker.begin() as session:
         stored = await session.get(OrpMeeting, found.id)
         if stored is not None:

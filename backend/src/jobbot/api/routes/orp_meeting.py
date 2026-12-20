@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from jobbot.api import erreurs
 from jobbot.api.deps import get_runtime
 from jobbot.db.models import OrpMeeting
 from jobbot.orp import identity, redaction
@@ -229,7 +230,7 @@ async def save_orp_meeting_questions(request: Request, body: QuestionsIn) -> Mee
     async with runtime.sessionmaker.begin() as session:
         found = await service.next_meeting(session, datetime.now(UTC))
         if found is None:
-            raise HTTPException(status.HTTP_409_CONFLICT, "indique d'abord la date du rendez-vous")
+            raise HTTPException(status.HTTP_409_CONFLICT, "date_rendez_vous_manquante")
         sent = {q.key for q in body.questions}
         # Les retraits déjà notés restent, même si la page ne les renvoie pas (elle ne les montre
         # plus).
@@ -312,9 +313,9 @@ async def save_orp_meeting_outcome(
     async with runtime.sessionmaker.begin() as session:
         found = await session.get(OrpMeeting, meeting_id)
         if found is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "rendez-vous introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "rendez_vous_introuvable")
         if found.starts_at > datetime.now(UTC):
-            raise HTTPException(status.HTTP_409_CONFLICT, "le rendez-vous n'a pas encore eu lieu")
+            raise HTTPException(status.HTTP_409_CONFLICT, "rendez_vous_futur")
         await outcomes.save(
             session,
             found,
@@ -340,5 +341,5 @@ async def write_orp_meeting_sheet(request: Request) -> MeetingPage:
     try:
         await redaction.write(runtime)
     except redaction.RedactionUnavailable as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+        raise erreurs.depuis(status.HTTP_409_CONFLICT, exc) from None
     return await _page(runtime)

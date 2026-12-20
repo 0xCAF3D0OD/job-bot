@@ -38,7 +38,7 @@ def cmd_set_password(args: argparse.Namespace) -> int:
         return 1
     password = getpass.getpass("Nouveau mot de passe : ")
     if problem := passwords.check_strength(password):
-        print(f"Mot de passe refusé : {problem}.", file=sys.stderr)
+        print(f"Mot de passe refusé : {passwords.READABLE[problem]}.", file=sys.stderr)
         return 1
     if getpass.getpass("Encore une fois : ") != password:
         print("Les deux saisies diffèrent : rien n'est changé.", file=sys.stderr)

@@ -6,6 +6,7 @@ import type { components } from "../api/schema";
 import BottomSheet from "./BottomSheet.vue";
 import FormField from "./FormField.vue";
 import { useProfiles } from "../composables/useProfiles";
+import { NETWORK } from "../lib/erreurs";
 
 // « Modifier » de l'en-tête du Profil ordinateur (PR 9b, décision de Kevin du 10 novembre) : le nom, le poste et le
 // lieu, rien d'autre ; les coordonnées complètes restent dans « Mon parcours › Coordonnées ». Le poste est celui du
@@ -71,7 +72,7 @@ async function save(): Promise<void> {
     emit("saved");
     emit("close");
   } catch {
-    error.value = "API injoignable : réessaie dans un moment.";
+    error.value = NETWORK;
   } finally {
     saving.value = false;
   }

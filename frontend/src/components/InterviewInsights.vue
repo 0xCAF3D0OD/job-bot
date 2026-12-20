@@ -16,6 +16,7 @@ import { usePlan } from "../composables/usePlan";
 import PlanLimit from "./PlanLimit.vue";
 import StatusPill from "./StatusPill.vue";
 import SavedStatus from "../components/SavedStatus.vue";
+import { errorMessage } from "../lib/erreurs";
 
 // Une case enregistrée tout de suite : « Enregistré », annoncé (WCAG 4.1.3).
 const savedAt = ref(0);
@@ -49,8 +50,7 @@ async function coach(): Promise<void> {
     const { data: next, error } = await api.POST("/api/interviews/coach", { body: {} });
     if (next) data.value = next;
     else {
-      const detail = (error as { detail?: unknown } | undefined)?.detail;
-      message.value = typeof detail === "string" ? `Impossible : ${detail}.` : "Impossible pour l’instant.";
+      message.value = await errorMessage(error, "Impossible pour l’instant. Réessaie plus tard.");
     }
   } finally {
     busy.value = false;

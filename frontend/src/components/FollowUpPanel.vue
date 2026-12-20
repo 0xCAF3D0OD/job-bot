@@ -263,7 +263,7 @@ watch(
         <span
           v-if="reason"
           data-test="follow-up-template"
-        >Modèle simple, sans IA ({{ reason }}).</span>
+        >Modèle simple, sans IA.</span>
         <button
           type="button"
           class="link"

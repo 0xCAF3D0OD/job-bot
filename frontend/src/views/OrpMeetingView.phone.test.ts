@@ -239,9 +239,9 @@ describe("Rendez-vous sur téléphone", () => {
       await wrapper.get("[data-test=rdv-question-add]").trigger("click");
       await wrapper.get("[data-test=rdv-question-field]").setValue("Ma question");
       await wrapper.get("[data-test=rdv-question-field]").trigger("blur");
-      await flushPromises();
+      // La phrase de l’erreur vient du catalogue, chargé à la première erreur.
+      await vi.waitFor(() => expect(wrapper.get("[data-test=rdv-prep-questions]").text()).toContain("Pas enregistré"));
       expect((wrapper.get("[data-test=rdv-question-field]").element as HTMLInputElement).value).toBe("Ma question");
-      expect(wrapper.get("[data-test=rdv-prep-questions]").text()).toContain("Pas enregistré");
       await wrapper.get("[data-test=rdv-prep-questions] [data-test=field-save-retry]").trigger("click");
       await flushPromises();
       expect(PUT).toHaveBeenCalledTimes(2);

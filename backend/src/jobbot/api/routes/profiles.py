@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
+from jobbot.api import erreurs
 from jobbot.api.deps import get_runtime
 from jobbot.api.owner import require_owner
 from jobbot.api.routes.news import Country, Language, NewsPreferences
@@ -122,7 +123,7 @@ async def propose_keywords(request: Request, body: ProfileKeywordsIn) -> Profile
     try:
         found = await keywords.propose(get_runtime(request), body.occupation)
     except keywords.KeywordsUnavailable as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+        raise erreurs.depuis(status.HTTP_409_CONFLICT, exc) from None
     return ProfileKeywords(keywords=found, available=True)
 
 
@@ -136,7 +137,7 @@ async def duplicate_profile(request: Request, profile_id: int) -> ProfileList:
     async with get_runtime(request).sessionmaker.begin() as session:
         original = await session.get(Profile, profile_id)
         if original is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "profil introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "profil_introuvable")
         await service.create(
             session,
             f"{original.name} (copie)"[:60],
@@ -151,7 +152,7 @@ async def update_profile(request: Request, profile_id: int, body: ProfileUpdate)
     async with get_runtime(request).sessionmaker.begin() as session:
         profile = await session.get(Profile, profile_id)
         if profile is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "profil introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "profil_introuvable")
         if body.name is not None:
             profile.name = body.name.strip() or profile.name
         if body.occupation is not None:
@@ -170,8 +171,8 @@ async def delete_profile(request: Request, profile_id: int) -> ProfileList:
     async with get_runtime(request).sessionmaker.begin() as session:
         profile = await session.get(Profile, profile_id)
         if profile is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "profil introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "profil_introuvable")
         if profile.is_main:
-            raise HTTPException(status.HTTP_409_CONFLICT, "le profil principal ne se supprime pas")
+            raise HTTPException(status.HTTP_409_CONFLICT, "profil_principal_protege")
         await session.delete(profile)
     return await _list(get_runtime(request), request.headers.get(service.HEADER))

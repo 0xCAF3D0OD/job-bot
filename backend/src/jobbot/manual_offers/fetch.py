@@ -37,11 +37,11 @@ async def fetch_page(url: str, before: Callable[[str], Awaitable[None]] | None =
         try:
             data, _final = await logos._get(client, url, MAX_PAGE_BYTES, before)
         except logos.Refused as exc:
-            raise ReadProblem(f"Lien refusé : {exc}.", reason="link-refused") from exc
+            raise ReadProblem("lien_refuse", reason="link-refused") from exc
         except httpx.HTTPStatusError as exc:
             if exc.response.status_code in (401, 403, 429):
                 raise ReadProblem(
-                    "Ce site ne se laisse pas lire par un robot : colle le texte de l'annonce.",
+                    "site_bloque",
                     paste=True,
                     reason="blocked",
                 ) from exc
@@ -49,21 +49,21 @@ async def fetch_page(url: str, before: Callable[[str], Awaitable[None]] | None =
             # 404 ou 410 : l'annonce est retirée ; 5xx : le site a un souci, un autre essai.
             gone = code in (404, 410)
             raise ReadProblem(
-                f"La page ne répond pas ({code}) : colle le texte de l'annonce.",
+                "page_injoignable",
                 paste=True,
                 reason="gone" if gone else f"http-{code}",
                 transient=code >= 500,
             ) from exc
         except httpx.TimeoutException as exc:
             raise ReadProblem(
-                "La page ne répond pas : colle le texte de l'annonce.",
+                "page_injoignable",
                 paste=True,
                 reason="timeout",
                 transient=True,
             ) from exc
         except httpx.HTTPError as exc:
             raise ReadProblem(
-                "La page ne répond pas : colle le texte de l'annonce.",
+                "page_injoignable",
                 paste=True,
                 reason="unreachable",
                 transient=True,
@@ -94,19 +94,19 @@ async def fetch_robots(url: str) -> str | None:
         try:
             data, _final = await logos._get(client, robots, MAX_PAGE_BYTES)
         except logos.Refused as exc:
-            raise ReadProblem(f"Lien refusé : {exc}.", reason="link-refused") from exc
+            raise ReadProblem("lien_refuse", reason="link-refused") from exc
         except httpx.HTTPStatusError as exc:
             if 400 <= exc.response.status_code < 500:
                 return None
             raise ReadProblem(
-                "Le site ne répond pas : colle le texte de l'annonce.",
+                "page_injoignable",
                 paste=True,
                 reason="unreachable",
                 transient=True,
             ) from exc
         except httpx.HTTPError as exc:
             raise ReadProblem(
-                "Le site ne répond pas : colle le texte de l'annonce.",
+                "page_injoignable",
                 paste=True,
                 reason="unreachable",
                 transient=True,
@@ -131,7 +131,7 @@ async def robots_allowed(url: str, cache: dict[str, str | None] | None = None) -
     return parser.can_fetch(ROBOTS_AGENT, url)
 
 
-ROBOTS_REFUSED = "Ce site interdit la lecture par un robot : colle le texte de l'annonce."
+ROBOTS_REFUSED = "robots_refuse"
 
 
 async def read_link(url: str) -> str:
@@ -153,8 +153,7 @@ async def read_link(url: str) -> str:
         found = main_text(page)
     if len(found) < MIN_PASTED:
         raise ReadProblem(
-            "Cette page ne montre pas d'annonce lisible (connexion demandée ?) : "
-            "colle le texte de l'annonce.",
+            "page_sans_annonce",
             paste=True,
             reason="no-text",
         )

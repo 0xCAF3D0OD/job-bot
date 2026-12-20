@@ -23,9 +23,9 @@ export function indicators(status: StatusResponse | null, now: Date = new Date()
   if (status === null) {
     return [
       { label: "API", level: "down", detail: "injoignable" },
-      { label: "Base de données", level: "down", detail: "inconnue (API injoignable)" },
-      { label: "Worker", level: "down", detail: "inconnu (API injoignable)" },
-      { label: "Collecte", level: "down", detail: "inconnue (API injoignable)" },
+      { label: "Base de données", level: "down", detail: "inconnue (pas de connexion)" },
+      { label: "Worker", level: "down", detail: "inconnu (pas de connexion)" },
+      { label: "Collecte", level: "down", detail: "inconnue (pas de connexion)" },
     ];
   }
 
@@ -36,7 +36,7 @@ export function indicators(status: StatusResponse | null, now: Date = new Date()
   }
   let db: Indicator;
   if (!database.ok) {
-    db = { label: "Base de données", level: "down", detail: `injoignable (${database.error ?? "erreur"})` };
+    db = { label: "Base de données", level: "down", detail: "injoignable" };
   } else if (!database.up_to_date) {
     db = {
       label: "Base de données",
@@ -58,9 +58,9 @@ export function indicators(status: StatusResponse | null, now: Date = new Date()
 
   let col: Indicator;
   if (!collect.configured) {
-    col = { label: "Collecte", level: "warn", detail: "non configurée : JOBBOT_IMAP_USER et JOBBOT_IMAP_PASSWORD" };
+    col = { label: "Collecte", level: "warn", detail: "non configurée" };
   } else if (collect.last_error) {
-    col = { label: "Collecte", level: "down", detail: `dernière collecte en échec : ${collect.last_error}` };
+    col = { label: "Collecte", level: "down", detail: "dernière collecte en échec" };
   } else if (collect.last_success_at) {
     col = { label: "Collecte", level: "ok", detail: `dernière collecte ${sinceText(collect.last_success_at, now)}` };
   } else {

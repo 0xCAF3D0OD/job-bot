@@ -13,6 +13,7 @@ import SocialSignIn from "../components/SocialSignIn.vue";
 import PrivacyLink from "../components/PrivacyLink.vue";
 import { useAuth } from "../composables/useAuth";
 import { knownProviders, oauthMessage, type Provider } from "../lib/account/oauthText";
+import { errorMessage } from "../lib/erreurs";
 
 // Page de connexion (maquettes Connexion, Sombre · Connexion et Connexion, ordinateur ; 2026-11-05) : le logo,
 // l'illustration (bandeau de 150 px sur téléphone, moitié gauche sur ordinateur), « Content de te revoir. », les
@@ -59,10 +60,10 @@ async function submit(): Promise<void> {
   if (!name || !password.value) return;
   busy.value = true;
   try {
-    const problem = await login(name, password.value);
+    const failed = await login(name, password.value);
     password.value = "";
-    if (problem) {
-      passwordError.value = problem.charAt(0).toUpperCase() + problem.slice(1) + ".";
+    if (failed) {
+      passwordError.value = await errorMessage(failed, "Connexion impossible pour l’instant. Réessaie.");
       bothInvalid.value = true;
       return;
     }

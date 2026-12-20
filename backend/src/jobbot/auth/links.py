@@ -35,11 +35,15 @@ USERNAME_MAX = 40
 
 
 class LinkError(Exception):
-    """Lien inconnu, déjà utilisé ou expiré, ou saisie refusée ; le message est pour l'écran."""
+    """Lien inconnu, déjà utilisé ou expiré, ou saisie refusée : un code du catalogue
+    (jobbot/api/erreurs.py) et ses nombres."""
 
-    def __init__(self, message: str, reason: Literal["unknown", "gone", "invalid"]) -> None:
-        super().__init__(message)
+    def __init__(
+        self, code: str, reason: Literal["unknown", "gone", "invalid"], **values: int
+    ) -> None:
+        super().__init__(code)
         self.reason = reason
+        self.values = values
 
 
 @dataclass(frozen=True)
@@ -92,11 +96,11 @@ async def find(
     query = select(AccountLink).where(AccountLink.token_hash == token_hash(token))
     link = await session.scalar(query.with_for_update() if lock else query)
     if link is None or link.kind not in kinds or not token.startswith(PREFIX):
-        raise LinkError("lien inconnu : demande-en un nouveau", "unknown")
+        raise LinkError("lien_inconnu", "unknown")
     if link.used_at is not None:
-        raise LinkError("ce lien a déjà servi : demande-en un nouveau", "gone")
+        raise LinkError("lien_utilise", "gone")
     if link.expires_at <= datetime.now(UTC):
-        raise LinkError("ce lien a expiré : demande-en un nouveau", "gone")
+        raise LinkError("lien_expire", "gone")
     user = await session.get(User, link.user_id) if link.user_id is not None else None
     return link, user
 
@@ -106,12 +110,12 @@ async def free_username(session: AsyncSession, username: str | None) -> str:
     sinon LinkError. La session doit voir tous les comptes : celle de l'exploitant."""
     name = (username or "").strip()
     if not name or len(name) > USERNAME_MAX:
-        raise LinkError(f"identifiant requis, {USERNAME_MAX} caractères au plus", "invalid")
+        raise LinkError("identifiant_invalide", "invalid", max=USERNAME_MAX)
     taken = await session.scalar(
         select(func.count()).select_from(User).where(func.lower(User.username) == name.lower())
     )
     if taken:
-        raise LinkError("cet identifiant est déjà pris : choisis-en un autre", "invalid")
+        raise LinkError("identifiant_pris", "invalid")
     return name
 
 
@@ -121,7 +125,7 @@ async def use(session: AsyncSession, token: str, username: str | None, password:
     link, user = await find(session, token, lock=True)
     check = passwords.check_new if link.kind == "forgot" else passwords.check_strength
     if problem := check(password):
-        raise LinkError(f"mot de passe refusé : {problem}", "invalid")
+        raise LinkError(problem, "invalid", **passwords.limits(problem))
     now = datetime.now(UTC)
     if link.kind == "invite":
         name = await free_username(session, username)

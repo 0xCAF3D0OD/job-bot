@@ -34,7 +34,7 @@ describe("indicators", () => {
       NOW,
     );
     expect(lights.map((l) => l.level).slice(0, 3)).toEqual(["ok", "down", "down"]);
-    expect(lights[1]?.detail).toContain("OperationalError");
+    expect(lights[1]?.detail).toBe("injoignable");
   });
 
   it("migration à appliquer", () => {
@@ -65,7 +65,7 @@ describe("indicators", () => {
       NOW,
     );
     expect(lights[3]?.level).toBe("warn");
-    expect(lights[3]?.detail).toContain("JOBBOT_IMAP_USER");
+    expect(lights[3]?.detail).toBe("non configurée");
   });
 
   it("collecte en échec", () => {
@@ -81,7 +81,7 @@ describe("indicators", () => {
       NOW,
     );
     expect(lights[3]?.level).toBe("down");
-    expect(lights[3]?.detail).toContain("authentification IMAP refusée");
+    expect(lights[3]?.detail).toBe("dernière collecte en échec");
   });
 });
 

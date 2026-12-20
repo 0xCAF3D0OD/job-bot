@@ -55,8 +55,9 @@ describe("ScoringCard", () => {
     const wrapper = mount(ScoringCard);
     await flushPromises();
     expect(wrapper.find("[data-test=scoring-error] .setting-row-description").text()).toBe(
-      "crédit API Anthropic épuisé : en racheter dans la console",
+      "La dernière notation a échoué. Le détail est dans les journaux du serveur.",
     );
+    expect(wrapper.text()).not.toMatch(/Anthropic|ScoringUnavailable/);
     expect(wrapper.text()).toContain("Aucun bloc de profil actif");
     await wrapper.find("[data-test=rescore]").trigger("click");
     await flushPromises();

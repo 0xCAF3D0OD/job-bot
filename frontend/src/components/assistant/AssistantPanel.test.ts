@@ -286,14 +286,15 @@ describe("AssistantPanel, les visages de la mascotte (docs/99)", () => {
   });
 
   it("une erreur reste à l’écoute", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve({ ok: false, status: 503, json: () => Promise.resolve({ detail: "Indisponible" }) })));
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve({ ok: false, status: 503, json: () => Promise.resolve({ detail: "assistant_indisponible" }) })));
     const wrapper = await mountPanel();
     await wrapper.find("[data-test=composer-input]").setValue("Bonjour");
     await wrapper.find("[data-test=composer-send]").trigger("click");
     await flushPromises();
-    expect(wrapper.find(".assistant-line.assistant").text()).toContain("Indisponible");
+    expect(wrapper.find(".assistant-line.assistant").text()).toContain("L’Assistant est indisponible pour le moment.");
     expect(mood(wrapper, ".assistant-line.assistant")).toBe("listening");
-    expect(mood(wrapper, ".assistant-head")).toBe("listening");
+    // La phrase du code arrive avec le catalogue, chargé à la première erreur : la tête revient ensuite à l’écoute.
+    await vi.waitFor(() => expect(mood(wrapper, ".assistant-head")).toBe("listening"));
   });
 });
 
@@ -431,5 +432,63 @@ describe("AssistantPanel chargé à la demande (AssistantLauncher, allègement d
     expect(wrapper.emitted("ready")).toHaveLength(1);
     expect(GET).toHaveBeenCalledWith("/api/assistant/conversations");
     expect(wrapper.find("[data-test=assistant-panel]").exists()).toBe(true);
+  });
+});
+
+// Règle du 20.12 : aucune erreur technique à l'écran. Chaque panne de l'Assistant dit la même phrase, avec
+// « Réessayer » (bouton bleu plein, Kevin 20.12), jamais le texte reçu : ni fournisseur, ni variable, ni code HTTP.
+describe("L’Assistant en panne (règle du 20.12)", () => {
+  const TECHNICAL = /Anthropic|JOBBOT_|API|clé|Traceback|Exception|Error|HTTP|\b[45]\d\d\b|Gateway|délai|timeout/i;
+
+  async function ask(wrapper: Awaited<ReturnType<typeof mountPanel>>) {
+    await wrapper.find("[data-test=composer-input]").setValue("Où en sont mes candidatures ?");
+    await wrapper.find("[data-test=composer-send]").trigger("click");
+    await flushPromises();
+  }
+
+  it.each([
+    ["clé refusée, dans la conversation", () => Promise.resolve(stream(["error", { message: "clé API Anthropic refusée : vérifier JOBBOT_ANTHROPIC_API_KEY" }]))],
+    ["clé refusée, en code", () => Promise.resolve(stream(["error", { code: "assistant_indisponible" }]))],
+    ["délai dépassé", () => Promise.reject(new TypeError("NetworkError: timeout"))],
+    ["erreur 500", () => Promise.resolve({ ok: false, status: 500, json: () => Promise.resolve({ detail: "Internal Server Error: KeyError 'x'" }) })],
+    ["réponse illisible", () => Promise.resolve({ ok: false, status: 502, json: () => Promise.reject(new SyntaxError("Unexpected token < in JSON")) })],
+  ])("%s : « L’Assistant est indisponible pour le moment. » et « Réessayer »", async (_name, answer) => {
+    vi.stubGlobal("fetch", vi.fn(answer));
+    const wrapper = await mountPanel();
+    await ask(wrapper);
+    const failed = wrapper.find("[data-test=assistant-error]");
+    expect(failed.find(".assistant-plain").text()).toBe("L’Assistant est indisponible pour le moment.");
+    expect(wrapper.find(".assistant-log").exists() ? wrapper.find(".assistant-log").text() : wrapper.text()).not.toMatch(TECHNICAL);
+    const retry = failed.find("[data-test=assistant-retry]");
+    expect(retry.text()).toBe("Réessayer");
+    expect(retry.classes()).toContain("primary");
+  });
+
+  it("« Réessayer » repose la même question, et la réponse prend la place de la panne", async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(stream(["error", { code: "assistant_indisponible" }]))
+      .mockResolvedValueOnce(stream(["text", { text: "Trois candidatures attendent une réponse." }], ["done", {}]));
+    vi.stubGlobal("fetch", fetch);
+    const wrapper = await mountPanel();
+    await ask(wrapper);
+    await wrapper.find("[data-test=assistant-retry]").trigger("click");
+    await flushPromises();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(JSON.parse((fetch.mock.calls[1]?.[1] as RequestInit).body as string).text).toBe("Où en sont mes candidatures ?");
+    expect(wrapper.find("[data-test=assistant-error]").exists()).toBe(false);
+    expect(wrapper.findAll(".assistant-line.user")).toHaveLength(1);
+    expect(wrapper.text()).toContain("Trois candidatures attendent une réponse.");
+  });
+
+  it("une question refusée le dit en mots, sans « Réessayer »", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(stream(["error", { code: "assistant_refus" }]))));
+    const wrapper = await mountPanel();
+    await ask(wrapper);
+    // La phrase vient du catalogue, chargé à ce moment.
+    await vi.waitFor(() =>
+      expect(wrapper.find("[data-test=assistant-error]").text()).toBe("L’Assistant ne peut pas répondre à cette question. Pose-la autrement."),
+    );
+    expect(wrapper.find("[data-test=assistant-retry]").exists()).toBe(false);
   });
 });

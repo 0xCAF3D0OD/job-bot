@@ -5,6 +5,7 @@ import { onMounted, ref } from "vue";
 import { api } from "../api/client";
 import AppIcon from "../components/AppIcon.vue";
 import AuthSplit from "../components/AuthSplit.vue";
+import { errorMessage } from "../lib/erreurs";
 
 // Demander un compte (docs/102), sur le modèle du lien d'invitation (docs/65 §2) : le compte
 // attend la validation de l'équipe jobA1. Chaque envoi compte dans la limite par adresse (3 par
@@ -27,13 +28,8 @@ const website = ref("");
 const error = ref("");
 const busy = ref(false);
 
-function sentence(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1) + ".";
-}
-
-function detail(raw: unknown, fallback: string): string {
-  const value = (raw as { detail?: unknown } | undefined)?.detail;
-  return typeof value === "string" ? value : fallback;
+function detail(raw: unknown, fallback: string): Promise<string> {
+  return errorMessage(raw, fallback);
 }
 
 onMounted(async () => {
@@ -80,7 +76,7 @@ async function submit(): Promise<void> {
       state.value = "closed";
       return;
     }
-    error.value = sentence(detail(failed, "demande refusée : vérifie les champs"));
+    error.value = await detail(failed, "Demande refusée : vérifie les champs.");
   } finally {
     busy.value = false;
   }

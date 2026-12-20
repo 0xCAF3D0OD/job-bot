@@ -5,6 +5,7 @@ import { frenchName, rateText, sourceLabel } from "../lib/format/format";
 import { displayTitle } from "../offerTitle";
 import AppIcon from "./AppIcon.vue";
 import StatusPill from "./StatusPill.vue";
+import { codeMessage } from "../lib/erreurs";
 
 // Le détail d'une alerte reçue (objet, offres trouvées), sorti tel quel de l'ancien journal (JournalPanel) : il n'a pas
 // de planche, son visuel ne change pas (Kevin, 02.12.2026, docs/decisions/2026-12-02-1630-alertes-recues.md, point 5).
@@ -23,7 +24,7 @@ defineProps<{ detail: SearchDetail }>();
     v-if="detail.error"
     class="notice error"
   >
-    {{ detail.error }}
+    {{ codeMessage(detail.error, {}, "Cet e-mail n’a pas pu être lu.") }}
   </p>
   <p
     v-if="detail.offers.length === 0"

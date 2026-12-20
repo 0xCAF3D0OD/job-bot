@@ -211,7 +211,7 @@ async def test_unreadable_new_cv_changes_nothing(
     stored = stored_files(tmp_path)
     refused = await replace(api, ids["old"], "vide.txt", b"   ")
     assert refused.status_code == 422
-    assert "ton CV actuel est gardé" in refused.json()["detail"]
+    assert refused.json()["detail"] == "cv_illisible"
     assert stored_files(tmp_path) == stored
     assert [d["id"] for d in (await api.get("/api/documents")).json()] == [ids["old"]]
     assert queued == []

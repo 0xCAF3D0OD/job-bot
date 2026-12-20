@@ -85,6 +85,8 @@ export const LIMITS = {
   "js-assistant": 99_200, // la page Assistant du téléphone, mesure du 17.11 + 5 %
   "js-compte-change": 85_700, // la barre « compte changé » (bug 7), mesure du 2.12 + 5 %
   "js-recherche": 86_000, // le panneau de la recherche globale (allègement du 10.12), mesure du 10.12 + 5 %
+  "js-erreurs-phrases": 88_400, // les phrases des erreurs (règle du 20.12), mesure du 20.12 + 5 %
+  "js-telechargement": 85_200, // le téléchargement d'un fichier préparé (allègement du 20.12), mesure du 20.12 + 5 %
   "js-suivi-assistant": 176_800, // pire cas : les limites de Suivi d'avant l'allègement
   "js-suivi-entretien": 176_800, // Suivi avec le formulaire d'entretien ouvert : les limites de Suivi d'avant
   "js-extension": 95_600,
@@ -155,6 +157,8 @@ export const LIMITS = {
   "css-assistant": 53_600,
   "css-compte-change": 55_000, // la barre « compte changé » (bug 7), mesure du 2.12 + 5 %
   "css-recherche": 54_200, // le panneau de la recherche globale (allègement du 10.12), mesure du 10.12 + 5 %
+  "css-erreurs-phrases": 53_700, // les phrases des erreurs (règle du 20.12), mesure du 20.12 + 5 %
+  "css-telechargement": 53_700, // le téléchargement d'un fichier préparé (allègement du 20.12), mesure du 20.12 + 5 %
   "css-suivi-assistant": 73_600,
   "css-suivi-entretien": 73_600,
   images: 4_893_100,
@@ -292,6 +296,10 @@ export const PAGES = {
   "compte-change": ["components/AccountChangedBar.vue"],
   // Le panneau de la recherche globale de l'en-tête, chargé à sa première ouverture (allègement du 10.12).
   recherche: ["components/GlobalSearchResults.vue"],
+  // Les phrases des erreurs (règle du 20.12, CLAUDE.md §8), chargées à la première erreur affichée.
+  "erreurs-phrases": ["lib/erreursPhrases.ts"],
+  // Le téléchargement d'un fichier préparé, chargé au premier clic sur un lien (allègement du 20.12).
+  telechargement: ["lib/fileDownload.ts"],
   // La page d'attente d'une entrée de menu sans écran, chargée à part (allègement du 3.12) : aucune entrée n'en a
   // besoin aujourd'hui.
   attente: ["views/PlaceholderView.vue"],

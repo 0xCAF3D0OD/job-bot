@@ -86,12 +86,12 @@ def test_text_and_markdown() -> None:
 @pytest.mark.parametrize(
     ("filename", "data", "message"),
     [
-        ("cv.exe", b"MZ", "type non accepté"),
-        ("faux.pdf", b"pas un pdf", "pas un PDF"),
-        ("faux.docx", b"PK\x03\x04pas un zip", "document Word"),
-        ("binaire.txt", b"\x00\x01", "pas du texte"),
-        ("vide.pdf", b"", "vide"),
-        ("gros.txt", b"a" * (10 * 1024 * 1024 + 1), "trop volumineux"),
+        ("cv.exe", b"MZ", "fichier_type_refuse"),
+        ("faux.pdf", b"pas un pdf", "fichier_pas_pdf"),
+        ("faux.docx", b"PK\x03\x04pas un zip", "fichier_pas_docx"),
+        ("binaire.txt", b"\x00\x01", "fichier_pas_texte"),
+        ("vide.pdf", b"", "fichier_vide"),
+        ("gros.txt", b"a" * (10 * 1024 * 1024 + 1), "fichier_trop_lourd"),
     ],
 )
 def test_rejected_documents(filename: str, data: bytes, message: str) -> None:
@@ -204,7 +204,7 @@ async def test_same_file_in_another_account_is_never_returned(
 async def test_rejected_upload(api: AsyncClient) -> None:
     response = await api.post("/api/documents", files={"file": ("x.exe", b"MZ")})
     assert response.status_code == 415
-    assert "type non accepté" in response.json()["detail"]
+    assert response.json()["detail"] == "fichier_type_refuse"
 
 
 async def test_chunk_crud_and_validation(api: AsyncClient) -> None:

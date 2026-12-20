@@ -143,7 +143,7 @@ async def get_remote_status(request: Request) -> RemoteStatus:
 async def start_remote_read(request: Request) -> RescoreResponse:
     runtime = get_runtime(request)
     if not runtime.settings.llm_configured:
-        raise HTTPException(status.HTTP_409_CONFLICT, "IA non configurée")
+        raise HTTPException(status.HTTP_409_CONFLICT, "ia_indisponible")
     queued = await enqueue(runtime.settings, REMOTE_JOB)
     return RescoreResponse(result="queued" if queued else "already_queued")
 
@@ -157,8 +157,6 @@ async def start_remote_read(request: Request) -> RescoreResponse:
 async def start_rescore(request: Request) -> RescoreResponse:
     runtime = get_runtime(request)
     if not runtime.settings.llm_configured:
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, "IA non configurée : renseigner JOBBOT_ANTHROPIC_API_KEY."
-        )
+        raise HTTPException(status.HTTP_409_CONFLICT, "ia_indisponible")
     queued = await enqueue(runtime.settings, RESCORE_JOB)
     return RescoreResponse(result="queued" if queued else "already_queued")

@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
+from jobbot.api import erreurs
 from jobbot.api.deps import get_runtime
 from jobbot.certificates import formulas, letters, service
 from jobbot.db.models import CertificateReading, Document
@@ -158,7 +159,7 @@ async def set_document_kind(request: Request, document_id: int, body: KindIn) ->
     async with runtime.sessionmaker.begin() as session:
         document = await session.get(Document, document_id)
         if document is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "document introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "document_introuvable")
         document.kind = body.kind
         if body.kind == service.CERTIFICATE:
             await service.save(session, document)
@@ -184,7 +185,7 @@ async def read_certificate(
     try:
         await service.read_with_ai(runtime, document_id)
     except service.ReadingUnavailable as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+        raise erreurs.depuis(status.HTTP_409_CONFLICT, exc) from None
     return await _page(runtime)
 
 
@@ -198,7 +199,7 @@ async def draft_certificate_correction(request: Request, document_id: int) -> Ce
     try:
         letter = await letters.correction(get_runtime(request), document_id, use_ai=False)
     except letters.LetterUnavailable as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+        raise erreurs.depuis(status.HTTP_409_CONFLICT, exc) from None
     return CertificateLetterOut(**letter.__dict__)
 
 
@@ -212,7 +213,7 @@ async def write_certificate_correction(request: Request, document_id: int) -> Ce
     try:
         letter = await letters.correction(get_runtime(request), document_id, use_ai=True)
     except letters.LetterUnavailable as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+        raise erreurs.depuis(status.HTTP_409_CONFLICT, exc) from None
     return CertificateLetterOut(**letter.__dict__)
 
 
@@ -228,5 +229,5 @@ async def draft_interim_certificate(
     try:
         letter = await letters.interim(get_runtime(request), langue)
     except letters.NameMissing as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+        raise erreurs.depuis(status.HTTP_409_CONFLICT, exc) from None
     return CertificateLetterOut(**letter.__dict__)

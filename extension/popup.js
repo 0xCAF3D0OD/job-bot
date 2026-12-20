@@ -82,15 +82,58 @@ function origin(value) {
   return url.origin;
 }
 
+// Les erreurs de la plateforme arrivent en codes (règle du 20.12 : aucune erreur technique à l'écran) ; l'extension
+// les dit avec les phrases de l'application (frontend/src/lib/erreursPhrases.ts, vérifié par extensionPopup.test.ts).
+// Un code inconnu ou une panne dit GENERIC, jamais le texte reçu.
+const GENERIC = "Une erreur est survenue. Réessaie dans un moment.";
+const PHRASES = {
+  ia_indisponible: "Ce service est indisponible pour le moment. Réessaie plus tard.",
+  ia_plafond: "Le plafond de l’IA de ce mois est atteint. Réessaie le mois prochain.",
+  lien_refuse: "Ce lien n’est pas accepté. Colle le texte de l’annonce.",
+  site_bloque: "Ce site ne se laisse pas lire par un robot. Colle le texte de l’annonce.",
+  robots_refuse: "Ce site interdit la lecture par un robot. Colle le texte de l’annonce.",
+  page_injoignable: "La page ne répond pas. Colle le texte de l’annonce.",
+  page_sans_annonce: "Cette page ne montre pas d’annonce lisible. Colle le texte de l’annonce.",
+  annonce_absente: "Je ne trouve pas d’annonce ici. Ouvre l’annonce elle-même, ou remplis la fiche à la main.",
+  lecture_manuelle: "L’annonce n’a pas pu être lue. Remplis la fiche à la main.",
+  offre_introuvable: "Cette offre n’existe plus. Recharge la page.",
+  offre_changee: "Ce n’est plus la même offre. Renvoie l’annonce.",
+  candidature_introuvable: "Cette candidature n’existe plus. Recharge la page.",
+  cv_absent: "Aucun CV pour cette offre.",
+  lettre_absente: "Aucune lettre pour cette offre.",
+  site_introuvable: "Ce site n’existe plus. Recharge la page.",
+  demo_lecture_seule: "Dans la démo, rien n’est enregistré.",
+  maintenance: "jobA1 se met à jour, ça revient dans un instant.",
+  maintenance_lecture: "Maintenance en cours : tu peux consulter, pas encore enregistrer.",
+  trop_essais: "Trop d’essais. Réessaie dans un moment.",
+  offres_limite: "Tu as ajouté le maximum d’offres pour aujourd’hui. Réessaie demain.",
+  limite_formule: "Tu as utilisé ce que ta formule permet ce mois-ci.",
+};
+
+// La phrase d'une réponse refusée : son code, et le nombre qui l'accompagne.
+function phrase(body) {
+  const limit = Number.isInteger(body?.limite) ? body.limite : 30;
+  if (body?.detail === "annonces_limite") return `${limit} annonces envoyées aujourd’hui : c’est le maximum. Réessaie demain.`;
+  return Object.hasOwn(PHRASES, body?.detail ?? "") ? PHRASES[body.detail] : GENERIC;
+}
+
+// Une erreur dont le texte est écrit pour la personne : la seule montrée telle quelle.
+class Said extends Error {}
+
+function shown(error, offlineText = "Plateforme injoignable.") {
+  if (error instanceof Said) return error.message;
+  return offline(error) ? offlineText : GENERIC;
+}
+
 async function call(path, options = {}) {
   const response = await fetch(config.base + path, {
     ...options,
     headers: { Authorization: `Bearer ${config.token}`, ...(options.body ? { "Content-Type": "application/json" } : {}) },
   });
-  if (response.status === 401) throw new Error("Jeton refusé : relie à nouveau l'extension.");
+  if (response.status === 401) throw new Said("Jeton refusé : relie à nouveau l'extension.");
   if (!response.ok) {
-    const detail = await response.json().catch(() => null);
-    const error = new Error(typeof detail?.detail === "string" ? detail.detail : `Erreur ${response.status}`);
+    const body = await response.json().catch(() => null);
+    const error = new Said(phrase(body));
     error.status = response.status;
     throw error;
   }
@@ -137,7 +180,7 @@ function linkFromSettings() {
 async function link(baseValue, token, where) {
   try {
     const base = origin(baseValue);
-    if (token && !token.startsWith("jbx_")) throw new Error("Le jeton commence par « jbx_ ».");
+    if (token && !token.startsWith("jbx_")) throw new Said("Le jeton commence par « jbx_ ».");
     config = { base, token };
     // Enregistré en même temps que la demande d'autorisation : Firefox ferme souvent le
     // panneau pendant cette demande, et on reprend à la réouverture (« Autoriser l'accès »).
@@ -148,15 +191,15 @@ async function link(baseValue, token, where) {
     if (token) await connect(granted);
     else await linkByPage(granted, where);
   } catch (error) {
-    say(`${where}-error`, offline(error) ? "Plateforme injoignable à cette adresse." : error.message);
+    say(`${where}-error`, shown(error, "Plateforme injoignable à cette adresse."));
   }
 }
 
 // La page « Relier ce navigateur » de la plateforme s'ouvre ; le fond y lit le jeton.
 async function linkByPage(granted, where) {
-  if (!granted) throw new Error("Autorisation refusée : l'extension ne peut pas joindre ta plateforme.");
+  if (!granted) throw new Said("Autorisation refusée : l'extension ne peut pas joindre ta plateforme.");
   const answer = await chrome.runtime.sendMessage({ type: "link", base: config.base });
-  if (!answer?.ok) throw new Error(answer?.error || "La page de ta plateforme ne s'est pas ouverte.");
+  if (!answer?.ok) throw new Said("La page de ta plateforme ne s'est pas ouverte.");
   say(
     `${where}-message`,
     "Ta plateforme s'est ouverte dans un nouvel onglet : clique sur « Relier ce navigateur ».",
@@ -175,7 +218,7 @@ function requestAccess() {
 }
 
 async function connect(granted) {
-  if (!granted) throw new Error("Autorisation refusée : l'extension ne peut pas joindre ta plateforme.");
+  if (!granted) throw new Said("Autorisation refusée : l'extension ne peut pas joindre ta plateforme.");
   await call("/api/extension/me");
   await start();
 }
@@ -187,7 +230,7 @@ async function authorize() {
     if (config.token) await connect(granted);
     else await linkByPage(granted, "signin").then(() => view("signin"));
   } catch (error) {
-    say("authorize-error", offline(error) ? "Plateforme injoignable à cette adresse." : error.message);
+    say("authorize-error", shown(error, "Plateforme injoignable à cette adresse."));
   }
 }
 
@@ -262,7 +305,7 @@ async function start() {
     found = await (await call(`/api/extension/match?url=${encodeURIComponent(tab.url)}`)).json();
   } catch (error) {
     view("idle");
-    say("idle-error", offline(error) ? "Plateforme injoignable." : error.message);
+    say("idle-error", shown(error, "Plateforme injoignable."));
     return;
   }
   const ad = await probeAnnonce();
@@ -345,7 +388,7 @@ async function startAlert(slug) {
     ({ address: alertAddress } = await (await call("/api/extension/alerts")).json());
   } catch (error) {
     if (error.status === 404) say("al-error", "Mets ta plateforme jobA1 à jour pour remplir les alertes.");
-    else say("al-error", offline(error) ? "Plateforme injoignable." : error.message);
+    else say("al-error", shown(error, "Plateforme injoignable."));
     alertText("Adresse jobA1", "");
     show("al-mark", false);
     show("al-row", false);
@@ -433,7 +476,7 @@ async function startJobupAlert(rules) {
   } catch (error) {
     alertAddress = null;
     if (error.status === 404) say("aj-error", "Mets ta plateforme jobA1 à jour pour remplir les alertes.");
-    else say("aj-error", offline(error) ? "Plateforme injoignable." : error.message);
+    else say("aj-error", shown(error, "Plateforme injoignable."));
   }
   if (!alertAddress && !$("aj-error").textContent) say("aj-error", "Pas encore d’adresse jobA1 : ouvre Alertes dans jobA1, ton adresse y est créée.");
   const { filled } = alertAddress ? await alertForm(rules, alertAddress) : { filled: false };
@@ -528,7 +571,7 @@ async function alertCreated() {
     show("al-todo", false);
     show("al-done");
   } catch (error) {
-    say("al-error", offline(error) ? "Plateforme injoignable." : error.message);
+    say("al-error", shown(error, "Plateforme injoignable."));
   } finally {
     $("al-created").disabled = false;
   }
@@ -585,7 +628,7 @@ async function startGmail() {
     warning = body.filter_warning_at;
   } catch (error) {
     gmailAddress = null;
-    say("gm-error", error.status === 404 ? "Mets ta plateforme jobA1 à jour pour transférer tes alertes." : offline(error) ? "Plateforme injoignable." : error.message);
+    say("gm-error", error.status === 404 ? "Mets ta plateforme jobA1 à jour pour transférer tes alertes." : shown(error, "Plateforme injoignable."));
   }
   $("gm-address-value").textContent = gmailAddress || "";
   $("gm-forward-to").textContent = gmailAddress || "ton adresse jobA1";
@@ -683,7 +726,7 @@ const text300 = (v) => (typeof v === "string" ? v.slice(0, 300) : "");
 async function readAnnonce() {
   const [{ result }] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: globalThis.jobA1Annonce, args: [true] });
   if (!result || typeof result.text !== "string" || !result.text.trim()) {
-    throw new Error("Je ne trouve pas le texte de l'annonce : ouvre l'annonce elle-même, puis réessaie.");
+    throw new Said("Je ne trouve pas le texte de l'annonce : ouvre l'annonce elle-même, puis réessaie.");
   }
   const page = { url: String(result.url || tab.url).slice(0, 2000), text: result.text.slice(0, 40000) };
   // Sans balisage, le titre et l'entreprise sont lus par jobA1 dans le texte.
@@ -750,7 +793,7 @@ async function sendAnnonce(choice = null) {
   } catch (error) {
     // Plateforme d'avant la 0.60 (docs/71 §5).
     if (error.status === 404) say(errorId, "Mets ta plateforme jobA1 à jour pour envoyer une annonce.");
-    else say(errorId, offline(error) ? "Plateforme injoignable." : error.message);
+    else say(errorId, shown(error, "Plateforme injoignable."));
   } finally {
     for (const b of ["an-send", "an-yes", "an-new"]) $(b).disabled = false;
     button.textContent = label;
@@ -853,7 +896,7 @@ async function fill() {
     renderReport([...new Set(filled)], [...new Set(todo)], [...new Set(frames)]);
     show("sent");
   } catch (error) {
-    say("error", error.message);
+    say("error", shown(error));
   } finally {
     $("fill").disabled = false;
     $("fill").textContent = "Remplir à nouveau";
@@ -926,7 +969,7 @@ async function propose(question, button) {
   } catch (error) {
     button.disabled = false;
     button.textContent = "Proposer une réponse";
-    say("error", error.message);
+    say("error", shown(error));
   }
 }
 
@@ -939,7 +982,7 @@ async function sent() {
     say("message", `Candidature enregistrée dans ton Suivi (${result.orp_month}).`);
     show("sent", false);
   } catch (error) {
-    say("error", error.message);
+    say("error", shown(error));
   }
 }
 
@@ -1191,7 +1234,7 @@ async function startJobRoom() {
   } catch (error) {
     // Extension mise à jour par la boutique, plateforme d'avant la 0.57 (docs/71 §5).
     if (error.status === 404) say("jr-empty", "Mets ta plateforme jobA1 à jour (0.57 ou plus) pour remplir Job-Room.");
-    else say("jr-empty", error.name === "TypeError" ? "Plateforme injoignable." : error.message);
+    else say("jr-empty", shown(error));
   }
 }
 
@@ -1229,7 +1272,7 @@ async function fillJobRoom(id) {
     renderJobRoom();
     $("jr-list").querySelector('[aria-current="step"]')?.scrollIntoView({ block: "nearest" });
   } catch (error) {
-    say("jr-error", error.message);
+    say("jr-error", shown(error));
     button.textContent = label;
     button.disabled = false;
   }

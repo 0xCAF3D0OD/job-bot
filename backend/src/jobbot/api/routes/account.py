@@ -20,6 +20,7 @@ from sqlalchemy import delete, func, select, text
 from jobbot import accounts, platform
 from jobbot.api.deletions import record_deletion
 from jobbot.api.deps import get_runtime
+from jobbot.api.erreurs import Erreur
 from jobbot.api.owner import require_owner
 from jobbot.api.routes.auth import throttle
 from jobbot.auth import passwords
@@ -210,10 +211,10 @@ async def export_account(request: Request, body: DeleteIn) -> Response:
     account = accounts.current()
     key = f"export:{account}"
     if wait := throttle.wait(key):
-        raise HTTPException(
+        raise Erreur(
             status.HTTP_429_TOO_MANY_REQUESTS,
-            f"trop d'essais : réessaie dans {wait} s",
-            headers={"Retry-After": str(wait)},
+            "trop_essais",
+            attente=wait,
         )
     if runtime.settings.auth_enabled:
         async with runtime.sessionmaker() as session:
@@ -221,7 +222,7 @@ async def export_account(request: Request, body: DeleteIn) -> Response:
         if user is None or not passwords.verify_password(body.password, user.password_hash):
             throttle.fail(key)
             log.warning("account_export_wrong_password")
-            raise HTTPException(status.HTTP_403_FORBIDDEN, "mot de passe incorrect")
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "mot_de_passe_incorrect")
         throttle.reset(key)
     async with runtime.sessionmaker() as session:
         since = datetime.now(UTC) - EXPORT_WINDOW
@@ -235,10 +236,10 @@ async def export_account(request: Request, body: DeleteIn) -> Response:
     if len(recent) >= EXPORT_LIMIT:
         wait = max(1, int((recent[0] + EXPORT_WINDOW - datetime.now(UTC)).total_seconds()))
         log.warning("account_export_limited", exports=len(recent))
-        raise HTTPException(
+        raise Erreur(
             status.HTTP_429_TOO_MANY_REQUESTS,
-            f"{EXPORT_LIMIT} exports par 24 heures au plus : réessaie plus tard",
-            headers={"Retry-After": str(wait)},
+            "exports_limite",
+            attente=wait,
         )
     buffer = io.BytesIO()
     async with runtime.sessionmaker() as session:
@@ -351,21 +352,21 @@ async def delete_own_account(request: Request, body: DeleteIn, response: Respons
     account = accounts.current()
     key = f"delete:{account}"
     if wait := throttle.wait(key):
-        raise HTTPException(
+        raise Erreur(
             status.HTTP_429_TOO_MANY_REQUESTS,
-            f"trop d'essais : réessaie dans {wait} s",
-            headers={"Retry-After": str(wait)},
+            "trop_essais",
+            attente=wait,
         )
     async with runtime.sessionmaker() as session:
         if not runtime.settings.auth_enabled or await accounts.is_owner(session):
             raise HTTPException(
                 status.HTTP_409_CONFLICT,
-                "le compte de l'exploitant ne se supprime pas depuis la plateforme",
+                "compte_exploitant_protege",
             )
         user = await session.get(User, account)
         if user is None or not passwords.verify_password(body.password, user.password_hash):
             throttle.fail(key)
-            raise HTTPException(status.HTTP_403_FORBIDDEN, "mot de passe incorrect")
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "mot_de_passe_incorrect")
     throttle.reset(key)
     assert account is not None  # le compte vient d'être relu
     record_deletion(runtime, account)

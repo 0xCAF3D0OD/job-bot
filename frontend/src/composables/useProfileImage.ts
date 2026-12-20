@@ -71,15 +71,18 @@ export function avatarSrc(n: number, size: 128 | 256 = 128): string {
 }
 
 /** Recadre une image au centre, en carré de 256 px (le cercle est fait à l'affichage), en JPEG. */
+/** Un refus écrit pour la personne (type, poids, lecture) : le seul texte d’erreur montré tel quel. */
+export class PhotoProblem extends Error {}
+
 export async function cropPhoto(file: File): Promise<string> {
-  if (!["image/jpeg", "image/png"].includes(file.type)) throw new Error("Choisis une image JPG ou PNG.");
-  if (file.size > PHOTO_MAX_BYTES) throw new Error("L’image dépasse 5 Mo.");
+  if (!["image/jpeg", "image/png"].includes(file.type)) throw new PhotoProblem("Choisis une image JPG ou PNG.");
+  if (file.size > PHOTO_MAX_BYTES) throw new PhotoProblem("L’image dépasse 5 Mo.");
   const bitmap = await createImageBitmap(file);
   const side = Math.min(bitmap.width, bitmap.height);
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 256;
   const context = canvas.getContext("2d");
-  if (!context) throw new Error("Impossible de lire cette image.");
+  if (!context) throw new PhotoProblem("Impossible de lire cette image.");
   context.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 256, 256);
   return canvas.toDataURL("image/jpeg", 0.86);
 }

@@ -125,12 +125,12 @@ describe("ContactsPanel", () => {
 
   it("explique pourquoi le message n’a pas pu être rédigé", async () => {
     GET.mockResolvedValue(page([]));
-    POST.mockResolvedValueOnce({ error: { detail: "plafond mensuel de l’IA atteint" } });
+    POST.mockResolvedValueOnce({ error: { detail: "ia_plafond" } });
     const wrapper = mount(ContactsPanel, { props: { offerId: 7, company: "Acme SA", bare: true } });
     await flushPromises();
     await wrapper.find("[data-test=contact-writer] form").trigger("submit");
     await flushPromises();
-    expect(wrapper.find("[role=alert]").text()).toBe("Rédaction impossible : plafond mensuel de l’IA atteint.");
+    expect(wrapper.find("[role=alert]").text()).toBe("Le plafond de l’IA de ce mois est atteint. Réessaie le mois prochain.");
   });
 
   it("dit que le chargement a échoué, réseau coupé compris", async () => {

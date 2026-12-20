@@ -4,6 +4,7 @@ import { api, type AccountOut, type PlatformOut } from "../api/client";
 import type { MoreMenuItem } from "../components/MoreMenu.vue";
 import { dateInList, dateWithTime } from "../lib/dates/dates";
 import { onDay, plural, untilDay } from "../lib/format/format";
+import { errorMessage, NETWORK } from "../lib/erreurs";
 
 // L'administration de la plateforme (docs/65 §2, §4, §5), réservée à l'exploitant : l'état et les actions,
 // partagés par la rubrique Administration des Réglages sur téléphone (PlatformPanel) et la page à onglets
@@ -179,10 +180,8 @@ export function usePlatformAdmin() {
     rowErrors.value = Object.fromEntries(Object.entries(rowErrors.value).filter(([key]) => key !== row));
   }
 
-  function refusal(error: unknown): string {
-    const detail = (error as { detail?: unknown } | undefined)?.detail;
-    if (typeof detail === "string") return `${detail.charAt(0).toUpperCase()}${detail.slice(1)}.`;
-    return "Refusé : vérifie la valeur.";
+  function refusal(error: unknown): Promise<string> {
+    return errorMessage(error, "Refusé : vérifie la valeur.");
   }
 
   async function persist<T>(row: string, call: () => Promise<{ data?: T; error?: unknown }>, apply: (data: T) => void): Promise<boolean> {
@@ -191,7 +190,7 @@ export function usePlatformAdmin() {
     try {
       const { data, error } = await call();
       if (!data) {
-        rowErrors.value = { ...rowErrors.value, [row]: refusal(error) };
+        rowErrors.value = { ...rowErrors.value, [row]: await refusal(error) };
         return false;
       }
       apply(data);
@@ -200,7 +199,7 @@ export function usePlatformAdmin() {
       savedTimer = setTimeout(() => (savedRow.value = null), 3000);
       return true;
     } catch {
-      rowErrors.value = { ...rowErrors.value, [row]: "API injoignable." };
+      rowErrors.value = { ...rowErrors.value, [row]: NETWORK };
       return false;
     }
   }
@@ -347,7 +346,7 @@ export function usePlatformAdmin() {
     const backup = platform.value?.backup;
     if (!backup?.configured || !backup.late) return null;
     return backup.last_error
-      ? { title: "Sauvegarde en échec", text: `La dernière sauvegarde a échoué : ${backup.last_error}.`, tone: "error" as const }
+      ? { title: "Sauvegarde en échec", text: "La dernière sauvegarde a échoué. Le détail est dans les journaux du serveur.", tone: "error" as const }
       : { title: "Sauvegarde en retard", text: "Aucune sauvegarde depuis plus de 36 heures.", tone: "todo" as const };
   });
   const backupLast = computed(() => {

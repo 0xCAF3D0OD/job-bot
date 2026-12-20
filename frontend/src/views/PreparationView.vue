@@ -48,6 +48,7 @@ import { usePlan } from "../composables/usePlan";
 import { offerUndo } from "../composables/useUndo";
 import { sentencesAt, withoutSentence } from "../lib/letters/letterSentences";
 import PlanLimit from "../components/PlanLimit.vue";
+import { errorMessage, hasCode, NETWORK } from "../lib/erreurs";
 // Chargés à la demande (allègement (c), issue #797) : les écrans d'après l'envoi et les panneaux secondaires ne
 // pèsent pas sur l'ouverture de Préparer. Un panneau n'est monté qu'à sa première ouverture, puis reste en place.
 const ApplicationSent = defineAsyncComponent(() => import("../components/ApplicationSent.vue"));
@@ -220,7 +221,7 @@ async function markApplied(): Promise<void> {
     const prefill = await api.GET("/api/offers/{offer_id}/application-prefill", { params: { path: { offer_id: offerId } } });
     const { data, error: err } = prefill.data ? await api.POST("/api/applications", { body: prefill.data }) : { data: null, error: prefill.error };
     if (!data) {
-      applyError.value = detail(err, "Enregistrement impossible pour l’instant : réessaie.");
+      applyError.value = await detail(err, "Enregistrement impossible pour l’instant : réessaie.");
       return;
     }
     // Le mois ORP d'abord : s'il atteint l'objectif, « C'est fait ! » s'affiche tout de suite, sans passer par
@@ -417,11 +418,8 @@ function current(list: Letter[]): Letter | null {
   return [...list].sort((a, b) => stamp(b) - stamp(a) || b.version - a.version)[0] ?? null;
 }
 
-function detail(err: unknown, fallback: string): string {
-  const value = (err as { detail?: unknown } | undefined)?.detail;
-  if (typeof value !== "string") return fallback;
-  const text = value.charAt(0).toUpperCase() + value.slice(1);
-  return /[.!?]$/.test(text) ? text : `${text}.`;
+function detail(err: unknown, fallback: string): Promise<string> {
+  return errorMessage(err, fallback);
 }
 
 async function load(): Promise<void> {
@@ -490,7 +488,7 @@ function completionClosed(): void {
 }
 const NO_PROFILE_TEXT = "Ajoute au moins une expérience pour écrire une lettre sans invention.";
 // Sur ordinateur, la carte d'échec dit déjà ces messages génériques ; un motif précis du serveur reste affiché.
-const GENERIC_FAILURES = new Set(["La rédaction a échoué, réessaie.", "API injoignable."]);
+const GENERIC_FAILURES = new Set(["La rédaction a échoué, réessaie.", NETWORK]);
 const cvState = ref<"" | "busy" | "failed">("");
 async function prepareCv(): Promise<void> {
   cvState.value = "busy";
@@ -629,10 +627,10 @@ async function write(force = false): Promise<void> {
     await refreshPlan();
     if (!data) {
       // Une consigne hors de portée, ou qui ne change rien : une ligne sous la consigne, gardée.
-      if (response?.status === 422) instructionNote.value = detail(err, "Cette consigne ne change rien à la lettre.");
-      else if (response?.status === 409 && /aucun bloc de profil/i.test(detail(err, ""))) noProfile.value = true;
+      if (response?.status === 422) instructionNote.value = await detail(err, "Cette consigne ne change rien à la lettre.");
+      else if (response?.status === 409 && hasCode(err, "aucun_bloc_actif")) noProfile.value = true;
       else if (!reached("letter")) {
-        error.value = detail(err, "La rédaction a échoué, réessaie.");
+        error.value = await detail(err, "La rédaction a échoué, réessaie.");
         letterFailed.value = "L’écriture a été interrompue. Rien n’est perdu : jobA1 reprend avec ton CV et l’annonce.";
       }
       return;
@@ -653,7 +651,7 @@ async function write(force = false): Promise<void> {
     fresh.value = true;
     setTimeout(() => (fresh.value = false), 1000);
   } catch {
-    error.value = "API injoignable.";
+    error.value = NETWORK;
     letterFailed.value = "La connexion a coupé. Rien n’est perdu.";
   } finally {
     writing.value = false;
@@ -671,7 +669,7 @@ async function save(): Promise<void> {
       body: { subject: draft.value.subject, paragraphs: draft.value.paragraphs.filter((p) => p.text.trim()) },
     });
     if (!data) {
-      error.value = detail(err, "Enregistrement refusé : l’objet et au moins un paragraphe sont nécessaires.");
+      error.value = await detail(err, "Enregistrement refusé : l’objet et au moins un paragraphe sont nécessaires.");
       return;
     }
     letters.value = letters.value.map((l) => (l.id === data.id ? data : l));
@@ -791,7 +789,7 @@ async function confirmClaim(mode: FalseClaimMode): Promise<void> {
       body: { sentence: chosen.sentence, mode: "rewrite" },
     });
     if (!data) {
-      claimError.value = detail(err, "La réécriture a échoué, réessaie.");
+      claimError.value = await detail(err, "La réécriture a échoué, réessaie.");
       return;
     }
     const reviewed = await reviewLetter(data.letter);
@@ -880,7 +878,7 @@ async function readThenNext(): Promise<void> {
     try {
       const { data, error: err } = await api.PUT("/api/letters/{draft_id}/read", { params: { path: { draft_id: letter.id } }, body: { read: true } });
       if (!data) {
-        error.value = detail(err, "La relecture n’a pas été enregistrée, réessaie.");
+        error.value = await detail(err, "La relecture n’a pas été enregistrée, réessaie.");
         return;
       }
       error.value = "";

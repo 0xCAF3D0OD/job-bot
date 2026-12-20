@@ -12,6 +12,7 @@ import BusyButton from "./BusyButton.vue";
 import DateTimeField from "./DateTimeField.vue";
 import DateTimePanel from "./DateTimePanel.vue";
 import FormField from "./FormField.vue";
+import { NETWORK } from "../lib/erreurs";
 
 // Modifier une réponse pour les formulaires de candidature (récapitulatif du 11 novembre, PR 44 ; maquettes
 // CoordonneesOrdinateur et CoordonneesTel, états li, perm, dispo, preav, sal) : le panneau de la PR 37, à droite sur
@@ -189,7 +190,7 @@ async function save(): Promise<void> {
     emit("saved", saved);
     emit("close");
   } catch {
-    message.value = "API injoignable.";
+    message.value = NETWORK;
   } finally {
     busy.value = false;
   }

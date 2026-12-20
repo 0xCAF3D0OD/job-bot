@@ -195,10 +195,10 @@ async def add_site(request: Request, body: SiteIn) -> list[SiteOut]:
     runtime = get_runtime(request)
     slug = _slug(body.name)
     if len(slug) < 2:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "nom de site trop court")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "nom_site_court")
     async with runtime.sessionmaker.begin() as session:
         if await session.scalar(select(Site.id).where(Site.slug == slug)):
-            raise HTTPException(status.HTTP_409_CONFLICT, "ce site est déjà suivi")
+            raise HTTPException(status.HTTP_409_CONFLICT, "site_deja_suivi")
         session.add(
             Site(
                 slug=slug,
@@ -217,7 +217,7 @@ async def set_site_active(request: Request, site_id: int, body: SiteActive) -> l
     runtime = get_runtime(request)
     async with runtime.sessionmaker.begin() as session:
         if await session.get(Site, site_id) is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "site introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "site_introuvable")
         await session.execute(
             insert(AccountSite)
             .values(site_id=site_id, active=body.active)
@@ -236,9 +236,9 @@ async def delete_site(request: Request, site_id: int) -> list[SiteOut]:
     async with runtime.sessionmaker.begin() as session:
         site = await session.get(Site, site_id)
         if site is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "site introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "site_introuvable")
         if site.builtin:
-            raise HTTPException(status.HTTP_409_CONFLICT, "site intégré : le mettre en pause")
+            raise HTTPException(status.HTTP_409_CONFLICT, "site_integre")
         await session.delete(site)
     return await _list(runtime)
 

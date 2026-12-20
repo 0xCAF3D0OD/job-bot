@@ -34,6 +34,7 @@ import { SCORE_CLOSE, SCORE_DIG, SCORE_VERY_CLOSE } from "../lib/format/format";
 import FaceState from "../components/FaceState.vue";
 import LoadingBlocks from "../components/LoadingBlocks.vue";
 import { useReturnRow } from "../composables/useReturnRow";
+import { errorMessage, NETWORK } from "../lib/erreurs";
 
 const DEFAULTS: SettingsModel = {
   orp_monthly_target: null,
@@ -85,11 +86,10 @@ async function sendTest(): Promise<void> {
     if (response.status === 204) {
       testMessage.value = "Notification envoyée : vérifie ton téléphone.";
     } else {
-      const detail = (error as { detail?: unknown } | undefined)?.detail;
-      testMessage.value = typeof detail === "string" ? `Échec : ${detail}.` : `Échec (HTTP ${response.status}).`;
+      testMessage.value = await errorMessage(error, "La notification d’essai n’est pas partie. Réessaie plus tard.");
     }
   } catch {
-    testMessage.value = "API injoignable.";
+    testMessage.value = NETWORK;
   } finally {
     testing.value = false;
   }
@@ -135,10 +135,8 @@ function clearError(row: string): void {
   rowErrors.value = Object.fromEntries(Object.entries(rowErrors.value).filter(([key]) => key !== row));
 }
 
-function refusal(error: unknown): string {
-  const detail = (error as { detail?: unknown } | undefined)?.detail;
-  if (typeof detail === "string") return `${detail.charAt(0).toUpperCase()}${detail.slice(1)}.`;
-  return "Refusé : vérifie la valeur.";
+function refusal(error: unknown): Promise<string> {
+  return errorMessage(error, "Refusé : vérifie la valeur.");
 }
 
 async function persist(row: string, patch: Partial<SettingsModel>): Promise<boolean> {
@@ -152,7 +150,7 @@ async function persist(row: string, patch: Partial<SettingsModel>): Promise<bool
     const { data, error } = await api.PUT("/api/settings", { body });
     if (!data) {
       // Dans la démo, la bulle « rien n'est enregistré » le dit déjà : pas d'erreur sous le champ.
-      if (!me.value?.demo) rowErrors.value = { ...rowErrors.value, [row]: refusal(error) };
+      if (!me.value?.demo) rowErrors.value = { ...rowErrors.value, [row]: await refusal(error) };
       return false;
     }
     stored.value = { ...data };
@@ -164,7 +162,7 @@ async function persist(row: string, patch: Partial<SettingsModel>): Promise<bool
     savedTimer = setTimeout(() => (savedRow.value = null), 3000);
     return true;
   } catch {
-    rowErrors.value = { ...rowErrors.value, [row]: "API injoignable." };
+    rowErrors.value = { ...rowErrors.value, [row]: NETWORK };
     return false;
   }
 }

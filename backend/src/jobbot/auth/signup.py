@@ -61,7 +61,7 @@ async def is_open(runtime: Runtime) -> bool:
 async def request(session: AsyncSession, username: str, password: str, note: str | None) -> User:
     """Le compte en attente, sans profil ni adresse ; sinon LinkError (saisie refusée)."""
     if problem := passwords.check_strength(password):
-        raise LinkError(f"mot de passe refusé : {problem}", "invalid")
+        raise LinkError(problem, "invalid", **passwords.limits(problem))
     name = await free_username(session, username)
     user = User(
         username=name,

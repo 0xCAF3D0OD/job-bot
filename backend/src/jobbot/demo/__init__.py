@@ -12,7 +12,9 @@ from jobbot import accounts
 from jobbot.db.models import Application, Document, Offer, ProfileChunk, User
 
 DEMO_USERNAME = "demo"
-MESSAGE = "Dans la démo, rien n'est enregistré."
+# Refus d'une écriture dans la démo : un code, sa phrase est dans
+# frontend/src/lib/erreursPhrases.ts.
+REFUSED = "demo_lecture_seule"
 
 
 class NotADemoDatabase(Exception):

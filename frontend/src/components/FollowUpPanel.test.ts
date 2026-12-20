@@ -39,7 +39,7 @@ const draft = (extra: Record<string, unknown> = {}) => ({
 
 describe("Relancer une candidature (docs/38, décision du 14.11)", () => {
   it("écrit le message à l’ouverture, le montre en lecture, propose la messagerie, puis marque comme relancée", async () => {
-    POST.mockResolvedValueOnce(draft({ ai: false, reason: "IA non configurée" }));
+    POST.mockResolvedValueOnce(draft({ ai: false, reason: "ia_indisponible" }));
     POST.mockResolvedValueOnce({ data: { id: 3, status: "relancee" } });
     const wrapper = mount(FollowUpPanel, { props: { application: application as never } });
     await flushPromises();
@@ -47,7 +47,7 @@ describe("Relancer une candidature (docs/38, décision du 14.11)", () => {
     expect(POST.mock.calls[0]![1].params.query).toEqual({});
     expect(wrapper.find("[data-test=follow-up-subject-read]").text()).toContain("Relance\u00a0: candidature DevOps Engineer");
     expect(wrapper.find("[data-test=follow-up-message]").text()).toContain("Camille");
-    expect(wrapper.find("[data-test=follow-up-template]").text()).toContain("IA non configurée");
+    expect(wrapper.find("[data-test=follow-up-template]").text()).toContain("Modèle simple, sans IA.");
     const mail = wrapper.find("[data-test=follow-up-mail]").attributes("href")!;
     expect(mail.startsWith("mailto:rh%40exemple.ch?subject=Relance%C2%A0%3A%20candidature")).toBe(true);
     expect(mail).toContain("body=Madame%2C%20Monsieur");

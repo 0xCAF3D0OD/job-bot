@@ -217,10 +217,10 @@ describe("Ajouter une offre (docs/111 ; panneau du 11 novembre, PR 38)", () => {
   it("une page protégée : passe au texte collé, ou la fiche à la main", async () => {
     const wrapper = await mountForm();
     POST.mockResolvedValueOnce({
-      data: { draft: null, problem: "Ce site ne se laisse pas lire par un robot : colle le texte de l’annonce.", paste: true },
+      data: { draft: null, problem: "site_bloque", paste: true },
     });
     await send(wrapper, "https://ch.indeed.com/viewjob?jk=1");
-    expect(wrapper.find("[data-test=manual-problem]").text()).toContain("colle le texte");
+    expect(wrapper.find("[data-test=manual-problem]").text()).toContain("Ce site ne se laisse pas lire par un robot. Colle le texte de l’annonce.");
     expect(wrapper.find("[data-test=manual-text-hint]").exists()).toBe(true);
 
     await wrapper.find("[data-test=manual-by-hand]").trigger("click");

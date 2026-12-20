@@ -148,19 +148,19 @@ async def web_lookup(
     """Cherche l'adresse sur Internet, la met en cache et la donne aux offres de l'entreprise."""
     settings = runtime.settings
     if not settings.llm_configured:
-        raise WebUnavailable("IA non configurée")
+        raise WebUnavailable("ia_indisponible")
     async with runtime.sessionmaker() as session:
         spend, budget, rate = await budget_state(session, datetime.now(UTC))
     if spend + WEB_ESTIMATE_USD * rate > budget:
-        raise WebUnavailable("plafond mensuel atteint")
+        raise WebUnavailable("ia_plafond")
     client = scoring_service.make_client(settings)
     try:
         raw = await client.score(web.request_params(company, town))
     except Refused:
         raw = None
     except anthropic.APIStatusError as exc:
-        if account_problem(exc):
-            raise WebUnavailable(account_problem(exc) or "") from None
+        if problem := account_problem(exc):
+            raise WebUnavailable(problem) from None
         raise
     found = web.parse_answer(raw.text) if raw else None
     async with runtime.sessionmaker.begin() as session:

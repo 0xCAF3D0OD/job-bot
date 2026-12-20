@@ -93,8 +93,9 @@ function onPageShow(event: PageTransitionEvent): void {
 
 // Démo publique (docs/72) : une action refusée le dit, au lieu d'une erreur.
 const demoRefused = ref("");
-function onDemoRefused(event: Event): void {
-  demoRefused.value = String((event as CustomEvent<string>).detail || "Dans la démo, rien n’est enregistré.");
+// Le seul refus de la démo (code demo_lecture_seule) : sa phrase, jamais le texte reçu.
+function onDemoRefused(): void {
+  demoRefused.value = "Dans la démo, rien n’est enregistré.";
 }
 
 onMounted(async () => {

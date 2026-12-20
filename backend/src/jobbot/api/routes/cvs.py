@@ -248,7 +248,7 @@ async def list_cvs(request: Request, offer_id: int) -> list[CvOut]:
     """Toutes les versions, la plus récente d'abord."""
     async with get_runtime(request).sessionmaker() as session:
         if await session.get(Offer, offer_id) is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
         drafts = await session.scalars(
             select(Draft)
             .where(Draft.offer_id == offer_id, Draft.kind == DraftKind.CV)
@@ -286,7 +286,7 @@ async def _translate(
     return {"translations": known, "translations_language": language}
 
 
-EMPTY_REQUEST = "Dis-moi ce que tu veux changer dans ton CV."
+EMPTY_REQUEST = "demande_vide"
 
 
 @router.post(
@@ -386,9 +386,7 @@ async def edit_cv(request: Request, draft_id: int, body: CvEdit) -> CvOut:
         eligible = _eligible(await active_profile(session))
         ids = list(dict.fromkeys(i for i in body.chunk_ids if i in eligible))
         if not ids:
-            raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_CONTENT, "aucun bloc de profil valide coché"
-            )
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "aucun_bloc_coche")
         # Une retouche défait « J'ai relu le CV », comme pour la lettre ; ce qu'elle change
         # n'a plus la raison de l'IA (« Demandé par toi »).
         dropped = ("read_at", "reasons", "user_requests")

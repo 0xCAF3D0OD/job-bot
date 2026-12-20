@@ -110,11 +110,11 @@ class SecurityMiddleware:
             await self.app(scope, receive, send)
             return
         if scope.get("path", "") in LOCAL_ONLY and not _local(scope):
-            await _refuse(send, 404, "Not Found")
+            await _refuse(send, 404, "introuvable")
             return
         length = dict(scope.get("headers", [])).get(b"content-length")
         if length is not None and (not length.isdigit() or int(length) > MAX_BODY):
-            await _refuse(send, 413, "requête trop volumineuse (10 Mo au plus)")
+            await _refuse(send, 413, "fichier_trop_lourd")
             return
         received = 0
 

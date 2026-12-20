@@ -215,16 +215,16 @@ async def answer(runtime: Runtime, offer_id: int, question: str) -> Answer:
     jamais les coordonnées."""
     settings = runtime.settings
     if not settings.llm_configured:
-        raise AnswerUnavailable("IA non configurée")
+        raise AnswerUnavailable("ia_indisponible")
     async with runtime.sessionmaker() as session:
         offer = await session.get(Offer, offer_id)
         if offer is None:
-            raise AnswerUnavailable("offre introuvable")
+            raise AnswerUnavailable("offre_introuvable")
         letter = await current_draft(session, offer_id, DraftKind.LETTER)
         chunks = await active_profile(session)
         spend, budget, rate = await budget_state(session, datetime.now(UTC))
     if spend + ESTIMATE_USD * rate > budget:
-        raise AnswerUnavailable("plafond mensuel de l'IA atteint")
+        raise AnswerUnavailable("ia_plafond")
     paragraphs = (
         [p.get("text", "") for p in (letter.content.get("paragraphs") or [])] if letter else []
     )
@@ -248,7 +248,7 @@ async def answer(runtime: Runtime, offer_id: int, question: str) -> Answer:
     try:
         raw = await client.score(params)
     except Refused:
-        raise AnswerUnavailable("réponse refusée par l'IA") from None
+        raise AnswerUnavailable("ia_refus") from None
     except anthropic.APIStatusError as exc:
         if problem := account_problem(exc):
             raise AnswerUnavailable(problem) from None
@@ -257,7 +257,7 @@ async def answer(runtime: Runtime, offer_id: int, question: str) -> Answer:
         await record_call(session, raw, offer_id=offer_id, rate=rate, purpose="form")
     text, missing = _parsed(raw.text)
     if not text and not missing:
-        raise AnswerUnavailable("réponse vide, réessaie")
+        raise AnswerUnavailable("ia_indisponible")
 
     async def correct(current: str, found: list[style.Finding]) -> str | None:
         """Un seul appel de correction des signes d'écriture IA, compté dans le plafond."""
@@ -281,5 +281,5 @@ async def answer(runtime: Runtime, offer_id: int, question: str) -> Answer:
         log.info("form_answer_style", offer_id=offer_id, style_signes=signs)
     text, missing = _without_brackets(text, missing)
     if not text and not missing:
-        raise AnswerUnavailable("réponse vide, réessaie")
+        raise AnswerUnavailable("ia_indisponible")
     return Answer(text, missing)

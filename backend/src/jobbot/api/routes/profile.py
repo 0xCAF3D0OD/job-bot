@@ -15,6 +15,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from jobbot import accounts
+from jobbot.api import erreurs
 from jobbot.api.deps import get_runtime
 from jobbot.core.extract import (
     CONTENT_TYPES,
@@ -173,13 +174,13 @@ async def upload_document(
     try:
         extracted = extract(filename, data)
     except UnsupportedDocument as exc:
-        raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, str(exc)) from None
+        raise erreurs.depuis(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, exc) from None
     if replaces is not None:
         await _get_document(runtime, replaces)
         if extracted.status != TextStatus.OK or not extracted.text.strip():
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_CONTENT,
-                "le texte de ce CV n'est pas lisible (PDF scanné ?) : ton CV actuel est gardé",
+                "cv_illisible",
             )
 
     digest = hashlib.sha256(data).hexdigest()
@@ -232,7 +233,7 @@ async def upload_document(
             out = _document_out(document, 0, None)
     except IntegrityError:
         runtime.storage.delete(key)
-        raise HTTPException(status.HTTP_409_CONFLICT, "ce document est déjà déposé") from None
+        raise HTTPException(status.HTTP_409_CONFLICT, "document_deja_depose") from None
     log.info(
         "document_uploaded",
         document_id=out.id,
@@ -254,7 +255,7 @@ async def _get_document(runtime: Runtime, document_id: int) -> Document:
     async with runtime.sessionmaker() as session:
         document = await session.get(Document, document_id)
     if document is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "document introuvable")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "document_introuvable")
     return document
 
 
@@ -299,7 +300,7 @@ async def delete_document(request: Request, document_id: int) -> None:
     async with runtime.sessionmaker.begin() as session:
         document = await session.get(Document, document_id)
         if document is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "document introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "document_introuvable")
         key = document.storage_key
         await session.delete(document)
     runtime.storage.delete(key)
@@ -359,7 +360,7 @@ async def start_reading(request: Request, document_id: int) -> DocumentOut:
     async with runtime.sessionmaker.begin() as session:
         document = await session.get(Document, document_id)
         if document is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "document introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "document_introuvable")
         readable = document.text_status == TextStatus.OK and document.extracted_text.strip()
         document.read_state = reading.READING if readable else reading.UNREADABLE
         document.read_started_at = datetime.now(UTC)
@@ -390,7 +391,7 @@ async def clear_reading(request: Request, document_id: int) -> None:
     async with get_runtime(request).sessionmaker.begin() as session:
         document = await session.get(Document, document_id)
         if document is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "document introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "document_introuvable")
         document.read_result = None
 
 
@@ -467,7 +468,7 @@ async def update_chunk(request: Request, chunk_id: int, body: ChunkIn) -> ChunkO
     async with runtime.sessionmaker.begin() as session:
         chunk = await session.get(ProfileChunk, chunk_id)
         if chunk is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "bloc introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "bloc_introuvable")
         for key, value in body.model_dump().items():
             setattr(chunk, key, value)
         await session.flush()
@@ -484,5 +485,5 @@ async def delete_chunk(request: Request, chunk_id: int) -> None:
     async with get_runtime(request).sessionmaker.begin() as session:
         chunk = await session.get(ProfileChunk, chunk_id)
         if chunk is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "bloc introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "bloc_introuvable")
         await session.delete(chunk)

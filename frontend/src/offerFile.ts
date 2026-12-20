@@ -1,4 +1,5 @@
 import { api } from "./api/client";
+import { errorMessage } from "./lib/erreurs";
 
 // « Refaire la note » avec un fichier (Kevin, 17.11, Q1) : le fichier part au serveur, qui en rend le texte (PDF sans IA,
 // capture PNG ou JPG recopiée par l'IA), ou ce qui l'a empêché. Chargé à la demande par OfferTextNotice.
@@ -21,10 +22,9 @@ function form(file: File): () => FormData {
     return body;
   };
 }
-function answer(data: FileAnswer, refused: unknown): { text?: string; error?: string } {
+async function answer(data: FileAnswer, refused: unknown): Promise<{ text?: string; error?: string }> {
   if (!data) {
-    const detail = (refused as { detail?: unknown } | undefined)?.detail;
-    return { error: typeof detail === "string" ? detail : "Import impossible pour l’instant : réessaie." };
+    return { error: await errorMessage(refused, "Import impossible pour l’instant : réessaie.") };
   }
   if (data.limit) return { error: data.limit };
   if (!data.text) return { error: PROBLEMS[data.problem ?? "unreadable"] ?? PROBLEMS.unreadable };

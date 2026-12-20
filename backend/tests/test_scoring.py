@@ -413,9 +413,12 @@ def _api_error(cls: type[anthropic.APIStatusError], status: int, message: str) -
             lambda: _api_error(
                 anthropic.BadRequestError, 400, "Your credit balance is too low to access the API."
             ),
-            "crédit API Anthropic épuisé",
+            "ia_indisponible",
         ),
-        (lambda: _api_error(anthropic.AuthenticationError, 401, "invalid x-api-key"), "clé API"),
+        (
+            lambda: _api_error(anthropic.AuthenticationError, 401, "invalid x-api-key"),
+            "ia_indisponible",
+        ),
     ],
 )
 async def test_account_problems_stop_without_blaming_offers(

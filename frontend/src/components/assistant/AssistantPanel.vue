@@ -30,7 +30,17 @@ type Conversation = components["schemas"]["ConversationOut"];
 // Propositions de l'assistant (docs/52) : affichées sous sa réponse, faites sur un clic.
 // Une réponse qui a lu les règles de « Tes droits » (§72r) : le lien vers la page, une action au plus, la source.
 type RightsLink = { subject: string; to: string; action?: string | null; source: string; verified: string };
-type Line = { role: "user" | "assistant"; content: string; error?: boolean; actions?: ChatAction[]; droits?: RightsLink | null };
+type Line = { role: "user" | "assistant"; content: string; error?: boolean; retry?: string; actions?: ChatAction[]; droits?: RightsLink | null };
+
+// Une panne de l'Assistant se dit en une phrase écrite d'avance, jamais avec le texte reçu (règle 20.12) :
+// « L'Assistant est indisponible pour le moment. » et « Réessayer », qui repose la question. Un code qui a sa
+// phrase (question refusée, limite atteinte…) la dit, sans « Réessayer » (lib/erreursPhrases.ts, chargé à ce moment).
+const ASSISTANT_DOWN = "L’Assistant est indisponible pour le moment.";
+async function failed(line: Line, received: unknown, question: string): Promise<void> {
+  Object.assign(line, { error: true, content: ASSISTANT_DOWN, retry: question });
+  const text = received === "reseau" ? ASSISTANT_DOWN : (await import("../../lib/erreursPhrases")).phrase(received, {}, ASSISTANT_DOWN);
+  if (text !== ASSISTANT_DOWN) Object.assign(line, { content: text, retry: undefined });
+}
 
 const route = useRoute();
 const router = useRouter();
@@ -246,6 +256,14 @@ function withDocument(body: Record<string, unknown> | null, documentId: number |
   return documentId ? { ...(body ?? {}), document_id: documentId } : body;
 }
 
+// Repose la question d'une réponse en panne : la panne, et la question juste au-dessus, partent.
+function retry(line: Line): void {
+  const at = lines.value.indexOf(line);
+  const asked = lines.value[at - 1]?.content === line.retry ? 1 : 0;
+  lines.value.splice(at - asked, asked + 1);
+  void send(line.retry);
+}
+
 async function send(text: string = draft.value): Promise<void> {
   const question = text.trim();
   if (busy.value) return;
@@ -285,11 +303,10 @@ async function send(text: string = draft.value): Promise<void> {
       }),
     });
     if (response.status === 401) globalThis.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
-    if (response.status === 409) globalThis.dispatchEvent(new Event(ACCOUNT_CHANGED_EVENT));
     if (!response.ok || !response.body) {
-      const detail = (await response.json().catch(() => null)) as { detail?: unknown } | null;
-      reply.content = typeof detail?.detail === "string" ? detail.detail : "L’assistant ne répond pas, réessaie.";
-      reply.error = true;
+      const body = ((await response.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+      if (body.detail === "compte_change") globalThis.dispatchEvent(new Event(ACCOUNT_CHANGED_EVENT));
+      await failed(reply, body.detail, question);
       return;
     }
     const reader = response.body.getReader();
@@ -314,14 +331,14 @@ async function send(text: string = draft.value): Promise<void> {
           scrollDown();
         }
         else if (event === "error") {
-          lines.value.push({ role: "assistant", content: String(data.message ?? ""), error: true });
+          const at = lines.value.push({ role: "assistant", content: "" });
+          await failed(lines.value[at - 1] as Line, data.code, question);
         }
       }
     }
   } catch (error) {
     if ((error as Error).name !== "AbortError" && !reply.content) {
-      reply.content = "La connexion a été coupée, réessaie.";
-      reply.error = true;
+      await failed(reply, "reseau", question);
     }
   } finally {
     if (!reply.content && !reply.actions?.length) lines.value.splice(lines.value.indexOf(reply), 1);
@@ -449,15 +466,19 @@ const DECISIONS = {
   undo: "/api/assistant/actions/{action_id}/undo",
 } as const;
 
+
 async function decide(action: ChatAction, decision: keyof typeof DECISIONS): Promise<void> {
   deciding.value = action.id;
   try {
     const { data } = await api.POST(DECISIONS[decision], { params: { path: { action_id: action.id } } });
-    if (!data) {
-      action.note = "Impossible pour l’instant, réessaie.";
-      return;
+    // Une action refusée : la phrase de son code (lib/erreursPhrases.ts, chargé à ce moment), jamais un texte reçu.
+    const note = data ? data.note : "action_impossible";
+    if (note) {
+      const { phrase } = await import("../../lib/erreursPhrases");
+      action.note = phrase(note, {}, phrase("action_impossible"));
     }
-    Object.assign(action, data);
+    if (!data) return;
+    Object.assign(action, data, { note: action.note });
     if (!data.note && decision !== "decline") announceDataChanged();
     // Une candidature confirmée en « Poste obtenu » (statut engagement) : le moment de fête (docs/60 §2.1).
     if (decision === "confirm" && data.state === "done" && data.kind === "application_status" && data.label.endsWith("« Poste obtenu »")) {
@@ -677,8 +698,27 @@ const headItems: MoreMenuItem[] = [
               :mood="lineMood(line)"
               class="assistant-line-mascot"
             />
+            <div
+              v-if="line.error"
+              class="assistant-failed"
+              data-test="assistant-error"
+            >
+              <p class="assistant-plain">
+                {{ line.content }}
+              </p>
+              <button
+                v-if="line.retry"
+                type="button"
+                class="primary small"
+                data-test="assistant-retry"
+                :disabled="busy"
+                @click="retry(line)"
+              >
+                Réessayer
+              </button>
+            </div>
             <p
-              v-if="line.role === 'user' || line.error"
+              v-else-if="line.role === 'user'"
               class="assistant-plain"
             >
               {{ line.content }}

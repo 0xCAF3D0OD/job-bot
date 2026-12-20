@@ -168,12 +168,12 @@ describe("OfferDetail, annonce complète lue automatiquement (prompt du 10 novem
     expect(problem.text()).toBe("Colle un lien complet, qui commence par https://");
     expect(field.attributes("aria-describedby")).toContain(problem.attributes("id"));
 
-    POST.mockResolvedValueOnce({ data: { saved: false, problem: "Cette page ne contient pas d'annonce lisible.", paste: true, retry: false } });
+    POST.mockResolvedValueOnce({ data: { saved: false, problem: "page_sans_annonce", paste: true, retry: false } });
     await field.setValue("https://emploi.exemple.ch/postes/42");
     await zone.find("form").trigger("submit");
     await flushPromises();
     expect(POST).toHaveBeenCalledWith("/api/offers/{offer_id}/read-link", { params: { path: { offer_id: 7 } }, body: { url: "https://emploi.exemple.ch/postes/42" } });
-    expect(problem.text()).toBe("Cette page ne contient pas d'annonce lisible.");
+    expect(problem.text()).toBe("Cette page ne montre pas d’annonce lisible. Colle le texte de l’annonce.");
     expect(wrapper.emitted("changed")).toBeUndefined();
 
     POST.mockResolvedValueOnce({ data: { saved: true, source: "page", score: 78, problem: null, paste: false, retry: false } });
@@ -185,11 +185,11 @@ describe("OfferDetail, annonce complète lue automatiquement (prompt du 10 novem
   it("trop de lectures : « Réessaie dans n minutes » sous le champ", async () => {
     const wrapper = await mountDetail(offer({ text_reading: "refused" }));
     await wrapper.find("[data-test=give-offer]").trigger("click");
-    POST.mockResolvedValueOnce({ data: undefined, error: { detail: "Réessaie dans 4 minutes." } });
+    POST.mockResolvedValueOnce({ data: undefined, error: { detail: "trop_essais", attente: 240 } });
     await wrapper.find("[data-test=give-url]").setValue("https://emploi.exemple.ch/postes/42");
     await wrapper.find("[data-test=give-zone] form").trigger("submit");
     await flushPromises();
-    expect(wrapper.find("[data-test=give-problem]").text()).toBe("Réessaie dans 4 minutes.");
+    expect(wrapper.find("[data-test=give-problem]").text()).toBe("Trop d’essais. Réessaie dans 4 minutes.");
   });
 
   it("téléphone : la fenêtre du bas « Donner l’annonce à jobA1 », puis « Coller le texte de l’annonce » ouvre le collage", async () => {

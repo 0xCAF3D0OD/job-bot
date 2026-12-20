@@ -22,6 +22,7 @@ from jobbot.agency import (
     load_corrections,
     recent_applications,
 )
+from jobbot.api import erreurs
 from jobbot.api.deps import get_runtime
 from jobbot.api.routes.collect_filters import (
     DISTANCE_CHOICES,
@@ -305,9 +306,9 @@ async def reread_search(request: Request, search_id: int) -> SearchOut:
     async with runtime.sessionmaker() as session:
         search = await session.get(Search, search_id)
         if search is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "alerte introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "alerte_introuvable")
         if search.parse_status not in UNREADABLE:
-            raise HTTPException(status.HTTP_409_CONFLICT, "alerte déjà lue")
+            raise HTTPException(status.HTTP_409_CONFLICT, "alerte_deja_lue")
     await reparse(runtime, search_id=search_id)
     async with runtime.sessionmaker() as session:
         return SearchOut.model_validate(await session.get_one(Search, search_id))
@@ -355,7 +356,7 @@ async def get_search(request: Request, search_id: int) -> SearchDetail:
     async with runtime.sessionmaker() as session:
         search = await session.get(Search, search_id)
         if search is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "alerte introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "alerte_introuvable")
         rows = (
             await session.execute(
                 select(Offer, OfferSighting.is_first)
@@ -853,7 +854,7 @@ async def get_offer(request: Request, offer_id: int) -> OfferOut:
     async with runtime.sessionmaker() as session:
         offer = await session.get(Offer, offer_id)
         if offer is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
         current_hash = profile_hash(await active_profile(session))
         criteria = await load_criteria(session)
         corrections = await load_corrections(session)
@@ -909,7 +910,7 @@ async def _correct_agency(request: Request, offer_id: int, *, agency: bool, keep
         offer = await session.get(Offer, offer_id)
         key = company_key(offer.company) if offer is not None else ""
         if offer is None or not key:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
         current = await load_corrections(session)
         mine, other = (current.yes, current.no) if agency else (current.no, current.yes)
         lists = {
@@ -957,11 +958,11 @@ async def find_employer_offer(request: Request, offer_id: int) -> OfferOut:
     runtime = get_runtime(request)
     async with runtime.sessionmaker() as session:
         if await session.get(Offer, offer_id) is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
     try:
         await employer_service.find(runtime, offer_id)
     except employer_service.EmployerUnavailable as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+        raise erreurs.depuis(status.HTTP_409_CONFLICT, exc) from None
     return await get_offer(request, offer_id)
 
 
@@ -978,11 +979,11 @@ async def get_offer_logo(request: Request, offer_id: int) -> Response:
         company = await session.scalar(select(Offer.company).where(Offer.id == offer_id))
         logo = await session.get(CompanyLogo, name_key(company)) if company else None
     if logo is None or not logo.storage_key or not logo.media_type:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "pas de logo")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "logo_absent")
     try:
         data = runtime.storage.get(logo.storage_key)
     except FileNotFoundError:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "pas de logo") from None
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "logo_absent") from None
     return Response(
         data,
         media_type=logo.media_type,
@@ -1009,7 +1010,7 @@ async def start_collect(request: Request) -> CollectResponse:
     if not runtime.settings.imap_configured:
         raise HTTPException(
             status.HTTP_409_CONFLICT,
-            "Collecte non configurée : renseigner JOBBOT_IMAP_USER et JOBBOT_IMAP_PASSWORD.",
+            "collecte_indisponible",
         )
     queued = await enqueue(runtime.settings, COLLECT_JOB)
     log.info("collect_requested", queued=queued)

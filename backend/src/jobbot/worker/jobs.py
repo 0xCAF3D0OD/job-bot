@@ -20,6 +20,7 @@ from jobbot import accounts
 from jobbot.db.models import JobRun, JobRunStatus
 from jobbot.log import get_logger
 from jobbot.metrics import JOB_DURATION, JOB_LAST_SUCCESS, JOB_RUNS
+from jobbot.notify import exploitant
 from jobbot.runtime import Runtime
 
 log = get_logger(__name__)
@@ -122,6 +123,8 @@ async def execute(runtime: Runtime, name: str) -> bool:
                         failed_accounts=ctx.failed_accounts or None,
                     )
                 )
+            if exploitant.pending():
+                await exploitant.flush(runtime)
             JOB_RUNS.labels(job=name, status=status.value).inc()
             JOB_DURATION.labels(job=name).observe(duration)
             if status is JobRunStatus.SUCCESS:

@@ -11,6 +11,7 @@ import AppIcon from "./AppIcon.vue";
 import BottomSheet from "./BottomSheet.vue";
 import Composer from "./Composer.vue";
 import FormField from "./FormField.vue";
+import { codeMessage, errorMessage, NETWORK } from "../lib/erreurs";
 
 // Annonce complète lue automatiquement (prompt du 10 novembre, PR 13 ; maquettes OffreProvisoire et
 // CandidaturesOrdinateurB) : l'utilisateur ne va plus chercher le texte lui-même. Une offre venue d'une alerte est lue
@@ -156,10 +157,10 @@ async function readLink(): Promise<void> {
       emit("changed", true);
       return;
     }
-    const detail = (refused as { detail?: unknown } | undefined)?.detail;
-    problem.value = data?.problem ?? (typeof detail === "string" ? detail : "Cette page ne contient pas d’annonce lisible.");
+    const fallback = "Cette page ne contient pas d’annonce lisible.";
+    problem.value = data?.problem ? await codeMessage(data.problem, {}, fallback) : await errorMessage(refused, fallback);
   } catch {
-    problem.value = "API injoignable : réessaie dans un moment.";
+    problem.value = NETWORK;
   } finally {
     reading.value = false;
   }
@@ -210,7 +211,7 @@ async function importFile(file: File): Promise<void> {
       fileDone.value = true;
     } else error.value = found.error ?? "";
   } catch {
-    error.value = "API injoignable : réessaie dans un moment.";
+    error.value = NETWORK;
   } finally {
     importing.value = false;
   }
@@ -267,7 +268,7 @@ async function save(): Promise<void> {
     fileDone.value = false;
     emit("changed", true);
   } catch {
-    error.value = "API injoignable : réessaie dans un moment.";
+    error.value = NETWORK;
   } finally {
     saving.value = false;
   }

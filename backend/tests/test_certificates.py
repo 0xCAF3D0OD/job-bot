@@ -202,7 +202,7 @@ async def test_the_letters(
         await client.post(f"/api/certificates/{weak}/correction"),
         await client.get("/api/certificates/intermediaire"),
     ):
-        assert missing.status_code == 409 and "ton nom" in missing.json()["detail"]
+        assert missing.status_code == 409 and missing.json()["detail"] == "nom_manquant"
     # Le nom saisi sur place est enregistré dans le profil, puis signe la lettre.
     await client.put("/api/identity", json={"name": "Camille Exemple"})
     assert (await client.get("/api/identity")).json()["name"] == "Camille Exemple"
@@ -220,7 +220,7 @@ async def test_the_letters(
     )
     # Avec l'IA, sans clé : le modèle simple, et pourquoi.
     fallback = (await client.post(f"/api/certificates/{weak}/correction")).json()
-    assert fallback["ai"] is False and "pas encore activée" in fallback["reason"]
+    assert fallback["ai"] is False and fallback["reason"] == "ia_indisponible"
     calls: list[dict[str, Any]] = []
 
     class Fake:
@@ -252,7 +252,7 @@ async def test_the_letters(
         lambda self, params: _raw("Madame, Monsieur,\n\nMerci.\n\n[ton prénom et nom]", letters),
     )
     bracketed = (await client.post(f"/api/certificates/{weak}/correction")).json()
-    assert bracketed["ai"] is False and bracketed["reason"] == "réponse de l'IA incomplète"
+    assert bracketed["ai"] is False and bracketed["reason"] == "ia_indisponible"
     assert "[" not in bracketed["text"] and bracketed["text"].endswith("Camille Exemple")
     async with admin_engine().begin() as conn:
         await conn.execute(text("DELETE FROM llm_calls WHERE purpose = 'certificate_letter'"))

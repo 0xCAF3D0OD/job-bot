@@ -4,7 +4,11 @@ import { resolve as resolvePath } from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { download, fileName, fileSize } from "./useFileDownloads";
+import { mount } from "@vue/test-utils";
+import { defineComponent, h } from "vue";
+
+import { useFileDownloads } from "../composables/useFileDownloads";
+import { download, fileName, fileSize } from "./fileDownload";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -50,5 +54,16 @@ describe("fichiers préparés (docs/59 §4)", () => {
     expect(css).toContain('a[download]:is([data-file="preparing"], [data-file="done"]) .with-icon > .icon:first-child { visibility: hidden; }');
     expect(css).not.toContain("Préparation…\"");
     expect(css).not.toMatch(/data-file="preparing"\][^{]*\{[^}]*color: var\(--muted\)/);
+  });
+
+  it("l’écouteur de l’appli charge le téléchargement au premier clic sur un lien de l’API", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response("x"))));
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL: () => undefined }));
+    const app = mount(defineComponent({ setup: () => (useFileDownloads(), () => h("a", { href: "/api/letters/1/pdf", download: "" }, "PDF")) }), { attachTo: document.body });
+    const link = app.element as HTMLAnchorElement;
+    link.click();
+    expect(link.dataset.file).toBe("preparing");
+    await vi.waitFor(() => expect(link.dataset.file).toBe("done"));
+    app.unmount();
   });
 });

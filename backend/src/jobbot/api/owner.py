@@ -6,7 +6,7 @@ from fastapi import HTTPException, status
 from jobbot import accounts
 from jobbot.runtime import Runtime
 
-FORBIDDEN = "réservé à l'exploitant de la plateforme : ce réglage vaut pour tous les comptes"
+FORBIDDEN = "acces_exploitant"
 
 
 async def require_owner(runtime: Runtime) -> None:

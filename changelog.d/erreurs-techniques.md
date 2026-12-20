@@ -1,0 +1,1 @@
+Aucune erreur technique à l’écran : le serveur répond par un code, chaque écran et l’extension disent une phrase qui explique quoi faire. L’Assistant en panne dit « L’Assistant est indisponible pour le moment. » avec « Réessayer ». Une clé d’IA refusée, un crédit épuisé ou un quota dépassé préviennent l’exploitant dans sa cloche et sur son téléphone, puis « L’IA est rétablie ».

@@ -140,6 +140,7 @@ class LimitReached(Exception):
     def __init__(self, key: str, limit: int, now: datetime | None = None) -> None:
         self.key = key
         day = resets_on(now)
+        self.day = day
         when = f"le {day.day}{'er' if day.day == 1 else ''} {MONTHS[day.month - 1]}"
         feminine = key in FEMININE
         if limit == 1:
@@ -151,6 +152,10 @@ class LimitReached(Exception):
             e, they = ("es", "elles") if feminine else ("s", "ils")
             text = f"Les {limit} {LABELS[key]} du mois sont utilisé{e} : {they} reviennent {when}."
         super().__init__(text)
+
+    def values(self) -> dict[str, int]:
+        """Pour une réponse d'erreur : le jour où l'usage revient (code « limite_formule »)."""
+        return {"jour": self.day.day, "mois": self.day.month}
 
 
 MONTHS = (

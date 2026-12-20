@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import ColumnElement, or_, select
 
+from jobbot.api import erreurs
 from jobbot.api.deps import get_runtime
 from jobbot.contacts import message, service
 from jobbot.db.models import Application, ApplicationStatus, Contact, Offer
@@ -85,7 +86,7 @@ async def offer_contacts(request: Request, offer_id: int) -> ContactsPage:
     async with runtime.sessionmaker() as session:
         offer = await session.get(Offer, offer_id)
         if offer is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
         application_id = await session.scalar(
             select(Application.id).where(Application.offer_id == offer_id)
         )
@@ -105,7 +106,7 @@ async def application_contacts(request: Request, application_id: int) -> Contact
     async with runtime.sessionmaker() as session:
         application = await session.get(Application, application_id)
         if application is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature_introuvable")
         website = None
         if application.offer_id and (offer := await session.get(Offer, application.offer_id)):
             website = offer.company_website
@@ -120,21 +121,21 @@ async def application_contacts(request: Request, application_id: int) -> Contact
 @router.post("/contacts", operation_id="addContact", status_code=status.HTTP_201_CREATED)
 async def add_contact(request: Request, body: ContactIn) -> ContactOut:
     if body.offer_id is None and body.application_id is None:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "offre ou candidature requise")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "offre_ou_candidature_requise")
     async with get_runtime(request).sessionmaker.begin() as session:
         application_id = body.application_id
         offer_id = body.offer_id
         # Rattachement vérifié : un identifiant inconnu ou un couple incohérent est refusé.
         if offer_id is not None and await session.get(Offer, offer_id) is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
         if application_id is not None:
             given = await session.get(Application, application_id)
             if given is None:
-                raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
+                raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature_introuvable")
             if offer_id is not None and given.offer_id not in (None, offer_id):
                 raise HTTPException(
                     status.HTTP_422_UNPROCESSABLE_CONTENT,
-                    "offre et candidature ne vont pas ensemble",
+                    "offre_candidature_incompatibles",
                 )
         if offer_id is not None and application_id is None:
             application_id = await session.scalar(
@@ -164,7 +165,7 @@ async def update_contact(request: Request, contact_id: int, body: ContactIn) -> 
     async with get_runtime(request).sessionmaker.begin() as session:
         contact = await session.get(Contact, contact_id)
         if contact is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "contact introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "contact_introuvable")
         for key, value in body.model_dump(exclude={"offer_id", "application_id"}).items():
             setattr(contact, key, value)
         await session.flush()
@@ -200,7 +201,7 @@ class MessageOut(BaseModel):
 @router.post("/contacts/message", operation_id="draftContactMessage")
 async def draft_message(request: Request, body: MessageIn) -> MessageOut:
     if body.offer_id is None and body.application_id is None:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "offre ou candidature requise")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "offre_ou_candidature_requise")
     try:
         result = await message.draft(
             get_runtime(request),
@@ -210,5 +211,5 @@ async def draft_message(request: Request, body: MessageIn) -> MessageOut:
             channel=body.channel,
         )
     except message.MessageUnavailable as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+        raise erreurs.depuis(status.HTTP_409_CONFLICT, exc) from None
     return MessageOut(text=result.text, limit=result.limit)

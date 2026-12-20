@@ -38,10 +38,10 @@ class BillingState(BaseModel):
 
 async def _guest(runtime: Runtime) -> User:
     if not runtime.settings.billing_ready:
-        raise HTTPException(status.HTTP_409_CONFLICT, "le paiement n'est pas encore ouvert")
+        raise HTTPException(status.HTTP_409_CONFLICT, "paiement_ferme")
     async with runtime.sessionmaker() as session:
         if await accounts.is_owner(session):
-            raise HTTPException(status.HTTP_409_CONFLICT, "l'exploitant n'a pas de formule")
+            raise HTTPException(status.HTTP_409_CONFLICT, "exploitant_sans_formule")
         user = await session.get_one(User, accounts.current())
         session.expunge(user)
         return user
@@ -52,24 +52,20 @@ async def start_checkout(request: Request, body: CheckoutIn) -> CheckoutOut:
     runtime = get_runtime(request)
     user = await _guest(runtime)
     if not body.accept_terms:
-        raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY, "accepte d'abord les conditions d'utilisation"
-        )
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "conditions_a_accepter")
     if user.plan == "plus" and user.plan_until is None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Plus t'est déjà offert")
+        raise HTTPException(status.HTTP_409_CONFLICT, "plus_offert")
     if (
         user.plan_until is not None
         and user.plan_until >= date.today()
         and not user.plan_cancelled_at
     ):
-        raise HTTPException(status.HTTP_409_CONFLICT, "Plus est déjà payé")
+        raise HTTPException(status.HTTP_409_CONFLICT, "plus_paye")
     try:
         result = await service.checkout(runtime, user.id)
     except payrexx.PayrexxError as exc:
         log.warning("billing_checkout_failed", problem=str(exc))
-        raise HTTPException(
-            status.HTTP_502_BAD_GATEWAY, "la page de paiement ne s'ouvre pas, réessaie plus tard"
-        ) from exc
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "paiement_indisponible") from exc
     return CheckoutOut(link=result.link)
 
 
@@ -93,14 +89,12 @@ async def cancel_billing(request: Request) -> BillingState:
     runtime = get_runtime(request)
     user = await _guest(runtime)
     if user.plan_until is None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "aucun abonnement à résilier")
+        raise HTTPException(status.HTTP_409_CONFLICT, "aucun_abonnement")
     try:
         until = await service.cancel(runtime, user.id)
     except payrexx.PayrexxError as exc:
         log.warning("billing_cancel_failed", problem=str(exc))
-        raise HTTPException(
-            status.HTTP_502_BAD_GATEWAY, "la résiliation n'a pas abouti, réessaie plus tard"
-        ) from exc
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "resiliation_indisponible") from exc
     return BillingState(plan_until=until)
 
 
@@ -123,7 +117,7 @@ async def billing_webhook(request: Request) -> dict[str, str]:
     if not runtime.settings.billing_ready or not payrexx.signed(
         runtime.settings, raw, request.headers.get("x-webhook-signature")
     ):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "signature invalide")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "signature_invalide")
     try:
         transaction_id = _transaction_id(raw, request.headers.get("content-type", ""))
     except (ValueError, AttributeError):
@@ -136,5 +130,5 @@ async def billing_webhook(request: Request) -> dict[str, str]:
         except payrexx.PayrexxError as exc:
             log.warning("billing_webhook_failed", problem=str(exc))
             # Payrexx réessaiera.
-            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "réessayer") from exc
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "indisponible") from exc
     return {"status": "ok"}

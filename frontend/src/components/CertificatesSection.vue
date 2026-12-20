@@ -8,6 +8,7 @@ import BusyButton from "./BusyButton.vue";
 import CertificateLetter from "./CertificateLetter.vue";
 import HoverNote from "./HoverNote.vue";
 import { usePlan } from "../composables/usePlan";
+import { errorMessage } from "../lib/erreurs";
 
 const { aiNote } = usePlan();
 
@@ -49,7 +50,7 @@ async function readInDetail(item: Certificate): Promise<void> {
       page.value = data;
       open.value = item.document_id;
     } else {
-      message.value = (error as { detail?: string } | undefined)?.detail ?? "Lecture impossible pour l’instant.";
+      message.value = await errorMessage(error, "Lecture impossible pour l’instant.");
     }
   } finally {
     reading.value = null;

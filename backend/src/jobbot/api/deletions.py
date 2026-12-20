@@ -19,5 +19,5 @@ def record_deletion(runtime: Runtime, account: int) -> None:
         log.error("account_deletion_not_recorded", account=account, error=type(exc).__name__)
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
-            "suppression impossible pour l'instant : réessaie plus tard",
+            "suppression_indisponible",
         ) from None

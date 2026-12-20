@@ -31,3 +31,7 @@ Chaque PR part de main sur une branche neuve ; une branche, une PR, jamais réut
 ## 7. Travail dans les fils
 
 Français, sans tiret cadratin ; l'auteur des décisions est « Kevin ». Un fil par chantier. Le plan avant chaque PR ; les questions groupées, numérotées, chacune avec sa recommandation. Compte rendu : Fusionné / Prêt à fusionner (dans l'ordre) / En cours / T'attend. Jamais de branche distante supprimée ni de protection de main changée sans l'accord de Kevin. Détail : [regles-travail.md §5](docs/regles-travail.md#5-travail-dans-les-fils).
+
+## 8. Erreurs
+
+Aucune erreur technique ne s'affiche jamais à l'utilisateur : ni message de serveur, ni nom de variable, ni nom de fournisseur, ni code HTTP, ni trace, ni texte d'exception. Le serveur répond par un code de backend/src/jobbot/api/erreurs.py, l'interface dit sa phrase (frontend/src/lib/erreursPhrases.ts) ; une panne de compte de l'IA prévient l'exploitant, pas la personne. Détail : [regles-ui-ergonomie.md §5 bis](docs/regles-ui-ergonomie.md#5-bis-erreurs).

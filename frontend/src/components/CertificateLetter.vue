@@ -10,6 +10,7 @@ import FormField from "./FormField.vue";
 import HoverNote from "./HoverNote.vue";
 import SidePanel from "./SidePanel.vue";
 import { usePlan } from "../composables/usePlan";
+import { errorMessage, hasCode } from "../lib/erreurs";
 
 const { aiNote } = usePlan();
 
@@ -29,7 +30,6 @@ const failed = ref("");
 const askName = ref(false);
 const name = ref("");
 const nameError = ref("");
-const NAME_MISSING = "ton nom manque";
 
 async function start(): Promise<void> {
   busy.value = true;
@@ -71,9 +71,8 @@ async function load(ai = false): Promise<void> {
       letter.value = result.data;
       text.value = result.data.text;
     } else {
-      const detail = (result.error as { detail?: string } | undefined)?.detail;
-      if (detail?.startsWith(NAME_MISSING)) askName.value = true;
-      else failed.value = detail ?? "Lettre impossible pour l’instant.";
+      if (hasCode(result.error, "nom_manquant")) askName.value = true;
+      else failed.value = await errorMessage(result.error, "Lettre impossible pour l’instant.");
     }
   } finally {
     busy.value = false;
@@ -151,7 +150,7 @@ onMounted(() => void start());
           class="hint"
           data-test="certificate-letter-reason"
         >
-          Modèle simple : {{ letter.reason }}.
+          Modèle simple, sans IA.
         </p>
         <div class="form-actions">
           <CopyButton

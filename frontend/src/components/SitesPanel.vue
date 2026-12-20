@@ -15,6 +15,7 @@ import { offerUndo } from "../composables/useUndo";
 import { usePlan } from "../composables/usePlan";
 import SettingCard from "./SettingCard.vue";
 import SettingRow from "./SettingRow.vue";
+import { errorMessage } from "../lib/erreurs";
 
 const { plan } = usePlan();
 // Mettre un site en pause vaut pour son compte ; ajouter ou retirer un site change la liste
@@ -39,14 +40,8 @@ const busy = ref(false);
 
 const unrecognized = computed(() => sites.value.reduce((n, s) => n + s.unrecognized, 0));
 
-function detail(err: unknown, fallback: string): string {
-  const value = (err as { detail?: unknown } | undefined)?.detail;
-  if (typeof value === "string") return value.charAt(0).toUpperCase() + value.slice(1) + ".";
-  if (Array.isArray(value)) {
-    const first = value[0] as { msg?: string } | undefined;
-    if (first?.msg) return first.msg.replace(/^Value error, /, "") + ".";
-  }
-  return fallback;
+function detail(err: unknown, fallback: string): Promise<string> {
+  return errorMessage(err, fallback);
 }
 
 async function load(): Promise<void> {
@@ -123,7 +118,7 @@ async function add(): Promise<void> {
     body: { name: form.value.name.trim(), senders, url: form.value.url.trim() || null },
   });
   if (!data) {
-    message.value = detail(error, "Ajout refusé : vérifie les champs.");
+    message.value = await detail(error, "Ajout refusé : vérifie les champs.");
     return;
   }
   sites.value = data;
@@ -138,7 +133,7 @@ async function addSuggestion(suggestion: Suggestion): Promise<void> {
     body: { name: suggestion.name, senders: suggestion.senders, url: suggestion.url },
   });
   if (!data) {
-    message.value = detail(error, "Ajout refusé.");
+    message.value = await detail(error, "Ajout refusé.");
     return;
   }
   sites.value = data;

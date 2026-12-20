@@ -345,15 +345,11 @@ async def _other_account(runtime: Runtime, account_id: int, *, pending_ok: bool 
     async with runtime.sessionmaker() as session:
         user = await session.get(User, account_id)
         if user is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "compte introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "compte_introuvable")
         if user.approved_at is None and not pending_ok:
-            raise HTTPException(
-                status.HTTP_409_CONFLICT, "demande de compte en attente : accepte-la ou refuse-la"
-            )
+            raise HTTPException(status.HTTP_409_CONFLICT, "demande_en_attente")
         if account_id == await accounts.owner_id(session):
-            raise HTTPException(
-                status.HTTP_409_CONFLICT, "le compte de l'exploitant : jobbot set-password"
-            )
+            raise HTTPException(status.HTTP_409_CONFLICT, "compte_exploitant_protege")
 
 
 @router.post(
@@ -480,6 +476,6 @@ async def approve_account(request: Request, account_id: int) -> PlatformOut:
     await require_owner(runtime)
     async with runtime.sessionmaker.begin() as session:
         if not await signup.approve(session, account_id):
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "demande de compte introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "demande_introuvable")
     log.info("signup_approved", account=account_id)
     return await get_platform(request)

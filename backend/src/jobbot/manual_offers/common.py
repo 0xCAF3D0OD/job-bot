@@ -25,7 +25,8 @@ NO_LINK = "https://annonce-collee.invalid/"
 
 
 class ReadProblem(Exception):
-    """Ce qui empêche de lire l'annonce ; `paste` : proposer de coller son texte. `reason` : un
+    """Ce qui empêche de lire l'annonce, en code du catalogue (jobbot/api/erreurs.py) avec ses
+    nombres dans `values` ; `paste` : proposer de coller son texte. `reason` : un
     code court, journalisé par domaine (prompt du 10 novembre, PR 13) et gardé sur l'offre ;
     `transient` : un autre essai peut réussir (site lent ou injoignable)."""
 
@@ -36,9 +37,11 @@ class ReadProblem(Exception):
         paste: bool = False,
         reason: str = "unreadable",
         transient: bool = False,
+        **values: int,
     ) -> None:
         super().__init__(message)
         self.message = message
+        self.values = values
         self.paste = paste
         self.reason = reason
         self.transient = transient

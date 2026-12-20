@@ -31,6 +31,7 @@ import SuggestionChips from "./SuggestionChips.vue";
 import { canUndo, cvChanges, type CvChange } from "../lib/letters/cvChanges";
 import DocSearch from "./DocSearch.vue";
 import { highlight, type Segment } from "../newsLabels";
+import { errorMessage, NETWORK } from "../lib/erreurs";
 
 // Un bloc ajouté ou retiré : « Enregistré », annoncé (WCAG 4.1.3).
 const savedAt = ref(0);
@@ -90,9 +91,8 @@ function current(list: Cv[]): Cv | null {
   return [...list].sort((a, b) => stamp(b) - stamp(a) || b.version - a.version)[0] ?? null;
 }
 
-function detail(err: unknown, fallback: string): string {
-  const value = (err as { detail?: unknown } | undefined)?.detail;
-  return typeof value === "string" ? value.charAt(0).toUpperCase() + value.slice(1) + "." : fallback;
+function detail(err: unknown, fallback: string): Promise<string> {
+  return errorMessage(err, fallback);
 }
 
 async function load(): Promise<void> {
@@ -158,7 +158,7 @@ async function write(force = false): Promise<void> {
     }
     if (!data) {
       if (!reached("cv")) {
-        error.value = detail(err, "La préparation du CV a échoué, réessaie.");
+        error.value = await detail(err, "La préparation du CV a échoué, réessaie.");
         cvFailed.value = true;
       }
       return;
@@ -170,7 +170,7 @@ async function write(force = false): Promise<void> {
     fresh.value = true;
     setTimeout(() => (fresh.value = false), 1000);
   } catch {
-    error.value = "API injoignable.";
+    error.value = NETWORK;
     cvFailed.value = true;
   } finally {
     writing.value = false;
@@ -188,7 +188,7 @@ async function save(chunkIds?: number[]): Promise<boolean> {
       body: { headline: edit.value.headline, summary: edit.value.summary, chunk_ids: chunkIds ?? cv.chunk_ids },
     });
     if (!data) {
-      error.value = detail(err, "Enregistrement refusé.");
+      error.value = await detail(err, "Enregistrement refusé.");
       return false;
     }
     cvs.value = cvs.value.map((c) => (c.id === data.id ? data : c));
@@ -421,7 +421,7 @@ async function readThenNext(): Promise<void> {
     try {
       const { data, error: err } = await api.PUT("/api/cvs/{draft_id}/read", { params: { path: { draft_id: cv.id } }, body: { read: true } });
       if (!data) {
-        error.value = detail(err, "La relecture n’a pas été enregistrée, réessaie.");
+        error.value = await detail(err, "La relecture n’a pas été enregistrée, réessaie.");
         return;
       }
       error.value = "";
@@ -440,7 +440,7 @@ onMounted(() => void load());
   <div :class="['prep-layout', { 'prep-desk': !phone }]">
     <div class="prep-main">
       <p
-        v-if="error && !(deskEmpty && cvFailed && ['La préparation du CV a échoué, réessaie.', 'API injoignable.'].includes(error))"
+        v-if="error && !(deskEmpty && cvFailed && ['La préparation du CV a échoué, réessaie.', NETWORK].includes(error))"
         class="notice error"
         role="alert"
       >

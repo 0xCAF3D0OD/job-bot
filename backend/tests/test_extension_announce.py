@@ -257,9 +257,7 @@ async def test_thirty_sends_a_day(
         assert ok.status_code == 200
     refused = await client.post("/api/extension/announce", json=page(), headers=auth)
     assert refused.status_code == 429
-    assert refused.json()["detail"] == (
-        "30 annonces envoyées aujourd'hui : c'est le maximum. Réessaie demain."
-    )
+    assert refused.json() == {"detail": "annonces_limite", "limite": 30}
 
 
 async def test_needs_the_extension_token(

@@ -9,6 +9,7 @@ import AppIcon from "./AppIcon.vue";
 import InlineConfirm from "./InlineConfirm.vue";
 import OrpSheet from "./OrpSheet.vue";
 import { plural } from "../lib/format/format";
+import { errorMessage } from "../lib/erreurs";
 
 // Tes données (docs/65 §6) : ce qui est gardé et l'export complet, dans une carte (1.6.67) ; la suppression du
 // compte dans la sienne, en dessous (maquette Réglages, docs/139 étape 10b).
@@ -73,9 +74,8 @@ onMounted(async () => {
   }
 });
 
-function detailOf(failed: unknown, fallback: string): string {
-  const detail = (failed as { detail?: unknown } | undefined)?.detail;
-  return typeof detail === "string" ? detail.charAt(0).toUpperCase() + detail.slice(1) + "." : fallback;
+function detailOf(failed: unknown, fallback: string): Promise<string> {
+  return errorMessage(failed, fallback);
 }
 
 async function download(): Promise<void> {
@@ -88,7 +88,7 @@ async function download(): Promise<void> {
     });
     exportPassword.value = "";
     if (!response.ok || !(data instanceof Blob)) {
-      exportError.value = detailOf(failed, "Export impossible.");
+      exportError.value = await detailOf(failed, "Export impossible.");
       return;
     }
     const name = /filename="([^"]+)"/.exec(response.headers.get("content-disposition") ?? "")?.[1] ?? "jobA1.zip";
@@ -139,7 +139,7 @@ async function remove(): Promise<void> {
       await router.replace("/connexion?au-revoir=1");
       return;
     }
-    error.value = detailOf(failed, "Suppression impossible.");
+    error.value = await detailOf(failed, "Suppression impossible.");
   } finally {
     busy.value = false;
   }

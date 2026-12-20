@@ -181,7 +181,8 @@ describe("Plateforme (docs/65 §5)", () => {
     });
     const late = mount(PlatformPanel);
     await flushPromises();
-    expect(late.find("[data-test=backup-late]").text()).toContain("pg_dump introuvable");
+    expect(late.find("[data-test=backup-late]").text()).toContain("La dernière sauvegarde a échoué. Le détail est dans les journaux du serveur.");
+    expect(late.text()).not.toContain("pg_dump");
     expect(late.find("[data-test=backup-late] [data-test=backup-state]").classes()).toContain("error");
     GET.mockResolvedValue({ data: { ...PLATFORM, backup: { ...PLATFORM.backup, configured: false } } });
     const missing = mount(PlatformPanel);

@@ -2,6 +2,7 @@ import { computed, ref, watch, type Ref } from "vue";
 
 import { api } from "../api/client";
 import type { components } from "../api/schema";
+import { errorMessage } from "../lib/erreurs";
 
 type Page = components["schemas"]["MeetingPage"];
 type Meeting = components["schemas"]["MeetingOut"];
@@ -70,7 +71,7 @@ export function useOrpOutcome(meeting: Ref<Meeting | null>, target: Ref<number |
         },
       });
       if (data) onSaved(data);
-      else message.value = (error as { detail?: string } | undefined)?.detail ?? "Impossible d’enregistrer pour l’instant.";
+      else message.value = await errorMessage(error, "Impossible d’enregistrer pour l’instant.");
     } finally {
       busy.value = false;
     }

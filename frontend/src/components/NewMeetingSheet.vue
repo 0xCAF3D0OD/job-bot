@@ -14,6 +14,7 @@ import DateTimeField from "./DateTimeField.vue";
 import DateTimePanel from "./DateTimePanel.vue";
 import FormField from "./FormField.vue";
 import SegmentedControl from "./SegmentedControl.vue";
+import { errorMessage } from "../lib/erreurs";
 
 // « Nouveau rendez-vous » (paquet du 11 novembre, PR 41 ; maquettes CandidaturesOrdinateurB `ajrv` et RendezVous
 // `addSheet`) : un seul panneau pour un entretien avec une entreprise et pour un rendez-vous ORP. Sur ordinateur, le
@@ -167,10 +168,9 @@ const plannedLine = computed(() =>
 );
 
 const FAILED = "Le rendez-vous n’est pas enregistré. Ta saisie est gardée, réessaie dans un instant.";
-// Le message du serveur quand il en donne un lisible (une phrase), sinon le nôtre.
-function refusal(error: unknown): string {
-  const detail = (error as { detail?: unknown } | undefined)?.detail;
-  return typeof detail === "string" && detail ? detail : FAILED;
+// La phrase du code reçu (lib/erreurs.ts), sinon la nôtre : jamais le texte du serveur.
+function refusal(error: unknown): Promise<string> {
+  return errorMessage(error, FAILED);
 }
 
 async function save(): Promise<void> {
@@ -189,7 +189,7 @@ async function save(): Promise<void> {
     if (kind.value === "orp") {
       const { data, error } = await api.PUT("/api/orp-meeting", { body: { starts_at: at, place: place.value, advisor: props.planned?.advisor ?? "" } });
       if (data) emit("orp", data);
-      else message.value = refusal(error);
+      else message.value = await refusal(error);
       return;
     }
     const application = picked.value!;

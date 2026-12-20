@@ -14,6 +14,7 @@ from jobbot.llm import capture as capture_llm
 from jobbot.llm.client import Refused as LlmRefused
 from jobbot.llm.proposals import scrub
 from jobbot.llm.scoring import InvalidScore
+from jobbot.log import get_logger
 from jobbot.manual_offers import extract
 from jobbot.manual_offers.common import MAX_TEXT, NO_LINK, Draft, ReadProblem, _load
 from jobbot.manual_offers.extract import (
@@ -29,18 +30,20 @@ from jobbot.scoring.service import account_problem, budget_state, record_call
 
 READ_ESTIMATE_USD = Decimal("0.02")
 
+log = get_logger(__name__)
+
 
 async def read_with_ai(runtime: Runtime, text: str, url: str | None) -> Draft:
     """Le texte de l'annonce lu par l'IA (lecteur des alertes), le nom de la personne retiré."""
     settings = runtime.settings
     if not settings.llm_configured:
-        raise ReadProblem("L'IA n'est pas configurée : remplis la fiche à la main.")
+        raise ReadProblem("lecture_manuelle")
     now = datetime.now(UTC)
     async with runtime.sessionmaker() as session:
         spend, budget, rate = await budget_state(session, now)
         identity = await load_identity(session)
     if spend + READ_ESTIMATE_USD * rate > budget:
-        raise ReadProblem("Plafond de l'IA atteint ce mois : remplis la fiche à la main.")
+        raise ReadProblem("lecture_manuelle")
     clean = " ".join(text.split())
     for name in (identity.name or "").split():
         if len(name) > 2:
@@ -50,20 +53,21 @@ async def read_with_ai(runtime: Runtime, text: str, url: str | None) -> Draft:
     try:
         raw = await client.score(alert_llm.request_params(prepared, "Annonce ajoutée"))
     except LlmRefused as exc:
-        raise ReadProblem("L'IA n'a pas voulu lire ce texte : remplis la fiche à la main.") from exc
+        raise ReadProblem("lecture_manuelle") from exc
     except anthropic.APIStatusError as exc:
-        problem = account_problem(exc) or f"API ({exc.status_code})"
-        raise ReadProblem(f"L'IA ne répond pas ({problem}) : réessaie dans un moment.") from exc
+        account_problem(exc)
+        log.warning("manual_offer_read_api_error", status=exc.status_code)
+        raise ReadProblem("ia_indisponible") from exc
     except anthropic.APIConnectionError as exc:
-        raise ReadProblem("L'IA est injoignable : réessaie dans un moment.") from exc
+        raise ReadProblem("ia_indisponible") from exc
     async with runtime.sessionmaker.begin() as session:
         await record_call(session, raw, offer_id=None, rate=rate, purpose="manual_offer")
     try:
         alert = alert_llm.parse_output(raw.text, prepared, None)
     except InvalidScore as exc:
-        raise ReadProblem("L'annonce n'a pas pu être lue : remplis la fiche à la main.") from exc
+        raise ReadProblem("lecture_manuelle") from exc
     if not alert.offers:
-        raise ReadProblem("Je ne trouve pas d'annonce dans ce texte : remplis la fiche à la main.")
+        raise ReadProblem("annonce_absente")
     first = alert.offers[0]
     return Draft(
         title=first.title,

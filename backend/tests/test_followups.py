@@ -81,7 +81,7 @@ async def test_template_without_ai_signed_and_in_the_offer_language(
     )
     await api.put("/api/identity", json={"name": "Camille Exemple"})
     drafted = (await api.post(f"/api/applications/{application_id}/follow-up/draft")).json()
-    assert drafted["ai"] is False and drafted["reason"] == "IA non configurée"
+    assert drafted["ai"] is False and drafted["reason"] == "ia_indisponible"
     assert drafted["language"] == "de"
     assert drafted["subject"] == "Nachfassen: Bewerbung als DevOps Engineer"
     assert "am 12. September 2026" in drafted["text"]

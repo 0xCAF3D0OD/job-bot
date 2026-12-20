@@ -110,7 +110,7 @@ async def test_request_waits_for_the_owner(runtime: Runtime, secured: Runtime) -
             "/api/auth/login", json={"username": "camille", "password": PASSWORD}
         )
         assert waiting.status_code == 403
-        assert waiting.json()["detail"] == "ton compte attend encore la validation de l'exploitant"
+        assert waiting.json()["detail"] == "compte_en_attente"
         wrong = await guest.post(
             "/api/auth/login", json={"username": "camille", "password": "pas-le-bon-mot"}
         )
@@ -154,11 +154,11 @@ async def test_request_waits_for_the_owner(runtime: Runtime, secured: Runtime) -
 async def test_request_is_checked(runtime: Runtime, secured: Runtime) -> None:
     async with client(secured) as guest:
         cases = [
-            (demand("PROPRIETAIRE"), "déjà pris"),
-            (demand(password="court"), "mot de passe refusé"),
-            (demand(consent=False), "coche la case"),
-            (demand(note="x" * 301), "300"),
-            (demand("x" * 41), "40"),
+            (demand("PROPRIETAIRE"), "identifiant_pris"),
+            (demand(password="court"), "mot_de_passe_court"),
+            (demand(consent=False), "donnees_case_a_cocher"),
+            (demand(note="x" * 301), "donnees_invalides"),
+            (demand("x" * 41), "donnees_invalides"),
         ]
         for body, expected in cases:
             auth_routes.signup_limit.hits.clear()
@@ -171,7 +171,7 @@ async def test_request_is_checked(runtime: Runtime, secured: Runtime) -> None:
         auth_routes.signup_limit.hits.clear()
         assert (await guest.post("/api/auth/signup", json=demand())).status_code == 204
         taken = await guest.post("/api/auth/signup", json=demand("Camille"))
-        assert taken.status_code == 422 and "déjà pris" in taken.text
+        assert taken.status_code == 422 and taken.json()["detail"] == "identifiant_pris"
 
 
 async def test_leaked_password_is_refused(
@@ -238,7 +238,7 @@ async def test_closed_when_full_switched_off_or_demo(runtime: Runtime, secured: 
         assert (await guest.get("/api/auth/signup")).json() == {"open": False}
         closed = await guest.post("/api/auth/signup", json=demand())
         assert closed.status_code == 403
-        assert closed.json()["detail"] == "les demandes de compte sont fermées pour le moment"
+        assert closed.json()["detail"] == "inscriptions_fermees"
         # Le plafond de l'IA n'a pas bougé ; il se règle encore seul.
         budget = await owner.put("/api/platform/settings", json={"ai_total_budget_chf": 40})
         assert budget.json()["ai_total_budget_chf"] == "40" and not budget.json()["signup_open"]

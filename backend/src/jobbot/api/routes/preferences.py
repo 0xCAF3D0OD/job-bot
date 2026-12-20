@@ -24,6 +24,7 @@ from jobbot.core.filter import (
 )
 from jobbot.db.models import Criterion, Setting
 from jobbot.filtering.service import load_criteria, run_filter, save_criteria
+from jobbot.log import get_logger
 from jobbot.notify import service as notify_service
 from jobbot.orp import service as orp_service
 from jobbot.rhythm.service import DEFAULT_DAYS, DEFAULT_HOUR
@@ -33,6 +34,7 @@ from jobbot.scoring.service import budget_details
 from jobbot.worker.queue import enqueue
 from jobbot.worker.tasks.filter import FILTER_JOB
 
+log = get_logger(__name__)
 router = APIRouter(prefix="/api", tags=["preferences"])
 
 ShortText = Annotated[str, Field(min_length=1, max_length=80)]
@@ -369,9 +371,7 @@ async def set_phone(request: Request, body: PhoneIn) -> NotificationsStatus:
     runtime = get_runtime(request)
     async with runtime.sessionmaker.begin() as session:
         if await accounts.is_owner(session):
-            raise HTTPException(
-                status.HTTP_409_CONFLICT, "ton sujet ntfy est un réglage d'installation (README)"
-            )
+            raise HTTPException(status.HTTP_409_CONFLICT, "notifications_installation")
         if body.enabled:
             topic = notify_service.new_topic()
             await session.execute(
@@ -395,10 +395,9 @@ async def test_notification(request: Request) -> None:
     async with runtime.sessionmaker() as session:
         target = await notify_service.phone_settings(session, runtime.settings)
     if target is None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "notifications non configurées")
+        raise HTTPException(status.HTTP_409_CONFLICT, "notifications_indisponibles")
     try:
         await notify_service.send_test(target)
     except httpx.HTTPError as exc:
-        raise HTTPException(
-            status.HTTP_502_BAD_GATEWAY, f"envoi refusé par le serveur ntfy ({type(exc).__name__})"
-        ) from None
+        log.warning("notification_test_failed", error=type(exc).__name__)
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "notifications_envoi_echec") from None

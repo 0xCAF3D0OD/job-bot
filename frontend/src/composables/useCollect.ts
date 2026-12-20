@@ -1,6 +1,7 @@
 import { ref } from "vue";
 
 import { api } from "../api/client";
+import { GENERIC, NETWORK } from "../lib/erreursBase";
 
 // État partagé : le bouton de la barre du haut et celui du Journal affichent le même message.
 const message = ref("");
@@ -16,22 +17,21 @@ export function useCollect() {
       const { data, response } = await api.POST("/api/alerts/refresh");
       if (response.status === 409) {
         failed.value = true;
-        message.value =
-          "Collecte non configurée : renseigne JOBBOT_IMAP_USER et JOBBOT_IMAP_PASSWORD dans .env.";
+        message.value = "La lecture des alertes n’est pas disponible pour le moment.";
       } else if (data?.result === "already_queued") {
         message.value = "Une collecte attend déjà son tour.";
       } else if (data?.result === "queued") {
         message.value = "Collecte lancée. Le journal se met à jour d’ici une minute.";
       } else if (response.status >= 500) {
         failed.value = true;
-        message.value = `L’API ne répond pas (HTTP ${response.status}) : vérifie que make dev tourne, puis réessaie.`;
+        message.value = GENERIC;
       } else {
         failed.value = true;
-        message.value = `La collecte n’a pas pu être lancée (HTTP ${response.status}).`;
+        message.value = "La collecte n’a pas pu être lancée. Réessaie dans un moment.";
       }
     } catch {
       failed.value = true;
-      message.value = "API injoignable : vérifie que make dev tourne, puis réessaie.";
+      message.value = NETWORK;
     } finally {
       running.value = false;
     }

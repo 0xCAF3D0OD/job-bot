@@ -239,7 +239,7 @@ async def test_new_version_and_errors(api: AsyncClient, rt: Runtime, fake: FakeC
             json={"instruction": empty, "base_draft_id": second["id"]},
         )
         assert refused.status_code == 422
-        assert refused.json()["detail"] == "Dis-moi ce que tu veux changer dans ton CV."
+        assert refused.json()["detail"] == "demande_vide"
     assert len(fake.params) == calls
     assert [c["version"] for c in (await api.get(f"/api/offers/{offer_id}/cvs")).json()] == [2, 1]
 

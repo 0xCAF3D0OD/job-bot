@@ -70,7 +70,7 @@ async def test_invitation_creates_an_account_with_its_own_profile(
         taken = await guest.post(
             f"/api/auth/links/{token}", json={"username": "PROPRIETAIRE", "password": PASSWORD}
         )
-        assert taken.status_code == 422 and "déjà pris" in taken.text
+        assert taken.status_code == 422 and taken.json()["detail"] == "identifiant_pris"
         # Un mot de passe connu des fuites est refusé aussi à l'invitation (décision du 1.12.2026).
         secured.settings.pwned_check = True
 

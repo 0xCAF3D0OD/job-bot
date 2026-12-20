@@ -43,11 +43,11 @@ async def check_budget(runtime: Runtime, estimate: Decimal, error: type[Exceptio
     """Refuse (avec `error`) sans IA ou si le plafond du mois ne couvre pas `estimate` ;
     renvoie le taux dollar → franc."""
     if not runtime.settings.llm_configured:
-        raise error("l'IA n'est pas encore activée sur cette plateforme")
+        raise error("ia_indisponible")
     async with runtime.sessionmaker() as session:
         spend, budget, rate = await budget_state(session, datetime.now(UTC))
     if spend + estimate * rate > budget:
-        raise error("plafond mensuel de l'IA atteint")
+        raise error("ia_plafond")
     return rate
 
 
@@ -63,7 +63,7 @@ async def call(
     try:
         raw = await scoring_service.make_client(runtime.settings).score(params)
     except Refused:
-        raise error("réponse refusée par l'IA") from None
+        raise error("ia_refus") from None
     except anthropic.APIStatusError as exc:
         if problem := account_problem(exc):
             raise error(problem) from None

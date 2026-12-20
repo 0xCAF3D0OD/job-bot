@@ -210,9 +210,9 @@ async def read_with_ai(runtime: Runtime, document_id: int) -> None:
     async with runtime.sessionmaker() as session:
         document = await session.get(Document, document_id)
         if document is None or document.kind != CERTIFICATE:
-            raise ReadingUnavailable("ce document n'est pas marqué comme certificat")
+            raise ReadingUnavailable("document_pas_certificat")
         if not (document.extracted_text or "").strip():
-            raise ReadingUnavailable("texte illisible : dépose une version PDF avec du texte")
+            raise ReadingUnavailable("document_illisible")
         identity = await load_identity(session)
         text = without_names(document.extracted_text, _identity_names(identity.name), identity)
     reading = read(document.extracted_text)
@@ -231,7 +231,7 @@ async def read_with_ai(runtime: Runtime, document_id: int) -> None:
     raw, _ = await call(runtime, params, rate, purpose="certificate", error=ReadingUnavailable)
     data = parse_reponse(raw.text)
     if data is None:
-        raise ReadingUnavailable("réponse de l'IA illisible : réessaie plus tard")
+        raise ReadingUnavailable("ia_indisponible")
     ai = _ai(data)
     async with runtime.sessionmaker.begin() as session:
         document = await session.get(Document, document_id)

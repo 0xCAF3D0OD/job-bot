@@ -56,7 +56,12 @@ _WORDS: dict[Language, set[str]] = {
 
 class PracticeUnavailable(Exception):
     """IA non configurée, plafond atteint, compte indisponible, réponse de l'IA refusée ou
-    illisible, entraînement terminé, réponse vide, ou question du recruteur pas encore là."""
+    illisible, entraînement terminé, réponse vide, ou question du recruteur pas encore là : un
+    code du catalogue (jobbot/api/erreurs.py) et ses nombres."""
+
+    def __init__(self, code: str, **values: int) -> None:
+        super().__init__(code)
+        self.values = values
 
 
 def as_kind(value: str | None) -> Kind | None:
@@ -262,7 +267,7 @@ async def _recruiter_turn(
     text, chf = await _call(runtime, params, rate)
     parsed = parse_turn(text)
     if parsed is None:
-        raise PracticeUnavailable("réponse illisible, réessaie")
+        raise PracticeUnavailable("ia_indisponible")
     action, said, tip = parsed
     # Après la cinquième question, seule une relance est possible ; sinon c'est fini.
     if action == "fin" or (action == "question" and number >= QUESTIONS):
@@ -288,9 +293,9 @@ async def start(
         try:
             await plans.check(session, plans.PRACTICE)
         except plans.LimitReached as exc:
-            raise PracticeUnavailable(str(exc)) from exc
+            raise PracticeUnavailable("limite_formule", **exc.values()) from exc
         if application_id is not None and await session.get(Application, application_id) is None:
-            raise LookupError("candidature introuvable")
+            raise LookupError("candidature_introuvable")
         practice = InterviewPractice(
             application_id=application_id, kind=kind, tone=tone, language=language, turns=[]
         )
@@ -313,7 +318,7 @@ async def _load(
     # Verrouillé le temps d'une écriture : deux envois simultanés ne se mélangent pas.
     practice = await session.get(InterviewPractice, practice_id, with_for_update=lock)
     if practice is None:
-        raise LookupError("entraînement introuvable")
+        raise LookupError("entrainement_introuvable")
     return practice
 
 
@@ -349,10 +354,10 @@ async def _candidate(runtime: Runtime, practice_id: int, text: str, skipped: boo
     async with runtime.sessionmaker.begin() as session:
         practice = await _load(session, practice_id, lock=True)
         if practice.status != "en_cours":
-            raise PracticeUnavailable("cet entraînement est terminé")
+            raise PracticeUnavailable("entrainement_termine")
         turns = list(practice.turns or [])
         if not turns or turns[-1].get("role") != "recruteur":
-            raise PracticeUnavailable("attends la question du recruteur")
+            raise PracticeUnavailable("question_en_attente")
         number = current_question(turns)
         turn = {"role": "candidat", "text": "" if skipped else text, "question": number}
         if skipped:
@@ -385,7 +390,7 @@ async def retry(runtime: Runtime, practice_id: int) -> None:
 async def answer(runtime: Runtime, practice_id: int, text: str) -> None:
     text = text.strip()[:ANSWER_MAX]
     if not text:
-        raise PracticeUnavailable("réponse vide")
+        raise PracticeUnavailable("ia_indisponible")
     await _candidate(runtime, practice_id, text, skipped=False)
 
 
@@ -403,7 +408,7 @@ async def finish(runtime: Runtime, practice_id: int) -> None:
         if not any(
             t.get("role") == "candidat" and not t.get("skipped") for t in practice.turns or []
         ):
-            raise PracticeUnavailable("réponds au moins à une question avant le retour")
+            raise PracticeUnavailable("aucune_reponse")
     await _feedback(runtime, practice_id, rate)
 
 
@@ -435,4 +440,4 @@ async def _feedback(runtime: Runtime, practice_id: int, rate: Decimal) -> None:
             stored.feedback = feedback
             stored.status = "termine"
     if feedback is None:
-        raise PracticeUnavailable("retour illisible, réessaie « Terminer et voir le retour »")
+        raise PracticeUnavailable("ia_indisponible")

@@ -67,13 +67,14 @@ describe("lien d’invitation (docs/65 §2, planche Acces du 1.12.2026)", () => 
     invite();
     POST.mockResolvedValue({
       response: { ok: false, status: 422 },
-      error: { detail: "ce mot de passe circule déjà dans des fuites connues. Choisis-en un autre" },
+      error: { detail: "mot_de_passe_compromis" },
     });
     const { wrapper } = await mountAccess();
     await wrapper.find("[data-test=access-username]").setValue("camille");
     await wrapper.find("[data-test=access-password]").setValue("motdepasse12345");
     await wrapper.find("[data-test=access-form]").trigger("submit");
-    await flushPromises();
+    // La phrase du code vient du catalogue, chargé à la première erreur.
+    await vi.waitFor(() => expect(wrapper.find("[data-test=access-error]").exists()).toBe(true));
     const alert = wrapper.find("[data-test=access-error]");
     expect(alert.attributes("role")).toBe("alert");
     expect(alert.text()).toBe("Ce mot de passe circule déjà dans des fuites connues. Choisis-en un autre.");
@@ -83,7 +84,7 @@ describe("lien d’invitation (docs/65 §2, planche Acces du 1.12.2026)", () => 
 
   it("identifiant déjà pris : c’est l’identifiant qui est marqué", async () => {
     invite();
-    POST.mockResolvedValue({ response: { ok: false, status: 422 }, error: { detail: "cet identifiant est déjà pris : choisis-en un autre" } });
+    POST.mockResolvedValue({ response: { ok: false, status: 422 }, error: { detail: "identifiant_pris" } });
     const { wrapper } = await mountAccess();
     await wrapper.find("[data-test=access-username]").setValue("kevin");
     await wrapper.find("[data-test=access-password]").setValue("un-mot-de-passe-solide");
@@ -100,7 +101,7 @@ describe("lien d’invitation (docs/65 §2, planche Acces du 1.12.2026)", () => 
   });
 
   it("lien expiré : le dit", async () => {
-    GET.mockResolvedValue({ data: undefined, error: { detail: "ce lien a expiré : demande-en un nouveau" } });
+    GET.mockResolvedValue({ data: undefined, error: { detail: "lien_expire" } });
     const { wrapper } = await mountAccess();
     expect(wrapper.find("[data-test=access-problem]").text()).toContain("Ce lien a expiré");
     expect(wrapper.find("[data-test=access-form]").exists()).toBe(false);

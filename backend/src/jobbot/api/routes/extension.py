@@ -15,6 +15,7 @@ from sqlalchemy import func, select
 
 from jobbot import accounts, manual_offers
 from jobbot.alerts import service as alert_service
+from jobbot.api import erreurs
 from jobbot.api.deps import get_runtime
 from jobbot.api.routes import applications as application_routes
 from jobbot.api.routes import cvs as cv_routes
@@ -159,7 +160,7 @@ async def _offer(request: Request, offer_id: int) -> Offer:
     async with get_runtime(request).sessionmaker() as session:
         offer = await session.get(Offer, offer_id)
     if offer is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
     return offer
 
 
@@ -183,7 +184,7 @@ async def fill(request: Request, offer_id: int) -> FillOut:
     async with get_runtime(request).sessionmaker() as session:
         offer = await session.get(Offer, offer_id)
         if offer is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
         identity = await load_identity(session)
         letter = await current_draft(session, offer_id, DraftKind.LETTER)
         cv = await current_draft(session, offer_id, DraftKind.CV)
@@ -213,7 +214,7 @@ async def letter_pdf(request: Request, offer_id: int) -> Response:
     async with get_runtime(request).sessionmaker() as session:
         draft = await current_draft(session, offer_id, DraftKind.LETTER)
     if draft is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "aucune lettre pour cette offre")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "lettre_absente")
     return await letter_routes.download_letter_pdf(request, draft.id)
 
 
@@ -228,7 +229,7 @@ async def cv_pdf(request: Request, offer_id: int) -> Response:
     async with get_runtime(request).sessionmaker() as session:
         draft = await current_draft(session, offer_id, DraftKind.CV)
     if draft is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "aucun CV pour cette offre")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "cv_absent")
     return await cv_routes.download_cv_pdf(request, draft.id)
 
 
@@ -254,7 +255,7 @@ async def answer(request: Request, body: QuestionIn) -> AnswerOut:
     try:
         result = await service.answer(get_runtime(request), body.offer_id, body.question)
     except service.AnswerUnavailable as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+        raise erreurs.depuis(status.HTTP_409_CONFLICT, exc) from None
     return AnswerOut(text=result.text, missing=result.missing)
 
 
@@ -371,7 +372,7 @@ async def job_room_values(request: Request, application_id: int) -> JobRoomFillO
     async with get_runtime(request).sessionmaker() as session:
         application = await session.get(Application, application_id)
         if application is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature_introuvable")
         values = job_room_fill(application_data(application))
     return JobRoomFillOut(**values.__dict__)
 
@@ -539,9 +540,8 @@ async def announce_offer(request: Request, body: AnnounceIn) -> AnnounceOut:
     key = f"announce:{accounts.current()}"
     # La réponse à « C'est bien cette offre ? » ne compte pas comme un nouvel envoi.
     if body.choice is None and announce_window.take(key):
-        raise HTTPException(
-            status.HTTP_429_TOO_MANY_REQUESTS,
-            f"{ANNOUNCE_LIMIT} annonces envoyées aujourd'hui : c'est le maximum. Réessaie demain.",
+        raise erreurs.Erreur(
+            status.HTTP_429_TOO_MANY_REQUESTS, "annonces_limite", limite=ANNOUNCE_LIMIT
         )
     page = announce.Page(
         url=body.url, text=body.text, title=body.title, company=body.company, location=body.location
@@ -549,16 +549,14 @@ async def announce_offer(request: Request, body: AnnounceIn) -> AnnounceOut:
     try:
         sent = await announce.send(get_runtime(request), page, body.choice, body.offer_id)
     except announce.ChoiceMismatch:
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, "ce n'est plus la même offre : renvoie l'annonce"
-        ) from None
+        raise HTTPException(status.HTTP_409_CONFLICT, "offre_changee") from None
     except announce.SendProblem as exc:
         code = (
             status.HTTP_429_TOO_MANY_REQUESTS
             if exc.limit
             else status.HTTP_422_UNPROCESSABLE_CONTENT
         )
-        raise HTTPException(code, exc.message) from None
+        raise erreurs.depuis(code, exc) from None
     known = sent.known
     return AnnounceOut(
         outcome=sent.outcome,
@@ -633,7 +631,7 @@ async def alert_created(request: Request, site: str) -> AlertCreatedOut:
     """« J'ai créé l'alerte » depuis l'extension : comme le bouton de l'assistant des alertes
     (`alerts.service.mark_created`), pour les recherches suivies encore à faire sur ce site."""
     if site not in ALERT_SITES:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "site inconnu")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "site_introuvable")
     async with get_runtime(request).sessionmaker.begin() as session:
         searches = list(
             await session.scalars(select(AlertSearch.id).where(AlertSearch.active.is_(True)))
@@ -641,7 +639,7 @@ async def alert_created(request: Request, site: str) -> AlertCreatedOut:
         try:
             marked = await alert_service.mark_created(session, searches, site)
         except alert_service.UnknownSite:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "site inconnu") from None
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "site_introuvable") from None
     if marked:
         # Comme le bouton de l'assistant : le relevé rapide (docs/144).
         await site_codes.expect(get_runtime(request))

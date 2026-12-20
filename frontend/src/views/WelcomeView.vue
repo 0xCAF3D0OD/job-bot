@@ -12,6 +12,7 @@ import SceneIllustration, { type SceneName } from "../components/SceneIllustrati
 import type WelcomeCriteriaComponent from "../components/WelcomeCriteria.vue";
 import type { CriteriaSources } from "../components/WelcomeCriteria.vue";
 import LoadingBlocks from "../components/LoadingBlocks.vue";
+import { errorMessage } from "../lib/erreurs";
 // Les écrans de chargement (§53) : chargés à la demande, seulement quand un CV se lit.
 const LoadingSteps = defineAsyncComponent(() => import("../components/LoadingSteps.vue"));
 import TroupeScene from "../components/TroupeScene.vue";
@@ -366,8 +367,7 @@ async function upload(file: File): Promise<void> {
       cvReason.value = data.text_status === "empty" || data.text_status === "unreadable" ? UNREADABLE : "";
       void understand(data.id);
     } else {
-      const detail = (error as { detail?: unknown } | undefined)?.detail;
-      cvError.value = typeof detail === "string" ? `Refusé : ${detail}.` : "Ce fichier n’a pas pu être importé.";
+      cvError.value = await errorMessage(error, "Ce fichier n’a pas pu être importé.");
     }
   } finally {
     uploading.value = false;

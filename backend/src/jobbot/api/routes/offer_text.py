@@ -12,6 +12,7 @@ from fastapi import APIRouter, File, HTTPException, Request, UploadFile, status
 from pydantic import BaseModel, Field, field_validator
 
 from jobbot import accounts, manual_offers, plans
+from jobbot.api import erreurs
 from jobbot.api.deps import get_runtime
 from jobbot.auth.service import Window
 from jobbot.log import get_logger
@@ -35,9 +36,11 @@ per_given_link = Window(limit=5, period_s=300)
 
 
 def _later(seconds: int) -> HTTPException:
-    minutes = max(1, -(-seconds // 60))
-    word = "minute" if minutes == 1 else "minutes"
-    return HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, f"Réessaie dans {minutes} {word}.")
+    return erreurs.Erreur(
+        status.HTTP_429_TOO_MANY_REQUESTS,
+        "trop_essais",
+        attente=seconds,
+    )
 
 
 class OfferTextOut(BaseModel):
@@ -83,8 +86,8 @@ class OfferLinkIn(BaseModel):
 
 def _refused(exc: Exception) -> HTTPException:
     if isinstance(exc, manual_offers.NoAnnouncement):
-        return HTTPException(status.HTTP_409_CONFLICT, "candidature spontanée : pas d'annonce")
-    return HTTPException(status.HTTP_404_NOT_FOUND, "offre inconnue")
+        return HTTPException(status.HTTP_409_CONFLICT, "candidature_spontanee")
+    return HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
 
 
 @router.post("/{offer_id}/read", operation_id="readOfferText", responses=READ_RESPONSES)

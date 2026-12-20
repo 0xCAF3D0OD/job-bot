@@ -278,27 +278,27 @@ describe("PreparationView", () => {
     mockGet([letter(11, 1)]);
     POST.mockResolvedValue({
       data: undefined,
-      error: { detail: "Je ne peux pas modifier tes coordonnées ici : va dans Profil." },
+      error: { detail: "consigne_refusee" },
       response: { status: 422 },
     });
     const wrapper = await mountView();
     await wrapper.find("[data-test=prep-revise] [data-test=composer-input]").setValue("change mon téléphone");
     await wrapper.find("[data-test=prep-revise] [data-test=composer-send]").trigger("click");
-    await flushPromises();
+    await vi.waitFor(() => expect(wrapper.find("[data-test=instruction-note]").text()).not.toBe(""));
     const note = wrapper.find("[data-test=instruction-note]");
     expect(note.attributes("aria-live")).toBe("polite");
-    expect(note.text()).toBe("Je ne peux pas modifier tes coordonnées ici : va dans Profil.");
+    expect(note.text()).toBe("Cette consigne ne peut pas s’appliquer à la lettre. Change-la, ou rédige une nouvelle version.");
     expect(wrapper.find<HTMLTextAreaElement>("[data-test=prep-revise] [data-test=composer-input]").element.value).toBe("change mon téléphone");
     expect(wrapper.findAll("[data-test=version]")).toHaveLength(0);
   });
 
   it("erreur de l’API : message lisible", async () => {
     mockGet([]);
-    POST.mockResolvedValue({ data: undefined, error: { detail: "plafond mensuel de l’IA atteint" } });
+    POST.mockResolvedValue({ data: undefined, error: { detail: "ia_plafond" } });
     const wrapper = await mountView();
     await wrapper.find("[data-test=write]").trigger("click");
     await flushPromises();
-    expect(wrapper.find("[role=alert]").text()).toBe("Plafond mensuel de l’IA atteint.");
+    expect(wrapper.find("[role=alert]").text()).toBe("Le plafond de l’IA de ce mois est atteint. Réessaie le mois prochain.");
   });
 
   it("coordonnées manquantes : renvoie vers les Réglages", async () => {
@@ -830,7 +830,7 @@ describe("Ma candidature sur téléphone (maquette Preparer, étape 7a)", () => 
 
   it("ordinateur (§7.3) : la lettre en échec, « La lettre n’a pas pu être écrite » et « Réessayer »", async () => {
     mockGet([]);
-    POST.mockResolvedValue({ error: { detail: "le service ne répond pas" }, response: { status: 502 } });
+    POST.mockResolvedValue({ error: { detail: "ia_indisponible" }, response: { status: 502 } });
     const wrapper = await mountView();
     await wrapper.get("[data-test=write]").trigger("click");
     await flushPromises();
@@ -925,7 +925,7 @@ describe("Ma candidature sur téléphone (maquette Preparer, étape 7a)", () => 
 
   it("le serveur répond « aucun bloc de profil actif » : la page envoie vers Profil", async () => {
     mockGet([]);
-    POST.mockResolvedValue({ error: { detail: "aucun bloc de profil actif : rien à rédiger" }, response: { status: 409 } });
+    POST.mockResolvedValue({ error: { detail: "aucun_bloc_actif" }, response: { status: 409 } });
     const wrapper = await mountView();
     await wrapper.get("[data-test=write]").trigger("click");
     await flushPromises();
@@ -937,7 +937,7 @@ describe("Ma candidature sur téléphone (maquette Preparer, étape 7a)", () => 
     GET.mockImplementation((path: string) =>
       Promise.resolve({ data: path === "/api/offers/{offer_id}" ? offer : path === "/api/letters/{draft_id}/page" ? FITS : [] }),
     );
-    POST.mockResolvedValue({ error: { detail: "le service ne répond pas" } });
+    POST.mockResolvedValue({ error: { detail: "ia_indisponible" } });
     const wrapper = await mountView("/offres/7/preparer?doc=cv");
     const empty = wrapper.get("[data-test=no-cv]");
     expect(empty.text()).toContain("Pas encore de CV adapté à cette offre");
@@ -954,7 +954,7 @@ describe("Ma candidature sur téléphone (maquette Preparer, étape 7a)", () => 
   it("« J’ai relu, continuer » refusé (démo) : le refus s’affiche et l’on reste sur la lettre", async () => {
     vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("820px"), addEventListener() {}, removeEventListener() {} }));
     mockGet([letter(11, 1)]);
-    PUT.mockResolvedValue({ error: { detail: "Dans la démo, rien n’est enregistré." } });
+    PUT.mockResolvedValue({ error: { detail: "demo_lecture_seule" } });
     const wrapper = await mountView();
     await wrapper.get("[data-test=bottom-bar] [data-test=next-step]").trigger("click");
     await flushPromises();

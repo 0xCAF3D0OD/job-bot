@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import delete, select
 
 from jobbot.api.deps import get_runtime
+from jobbot.api.erreurs import Erreur
 from jobbot.assistant import actions, service
 from jobbot.db.models import ChatAction, ChatConversation, ChatMessage
 from jobbot.droits import regles as droits_rules
@@ -57,7 +58,7 @@ class ChatActionOut(BaseModel):
     label: str
     state: Literal["proposed", "done", "undone", "declined", "stale"]
     created_at: datetime
-    # Pourquoi rien n'a été fait (proposition qui ne vaut plus, annulation impossible).
+    # Pourquoi rien n'a été fait, en code (proposition qui ne vaut plus, annulation impossible).
     note: str | None = None
 
 
@@ -126,7 +127,7 @@ async def get_conversation(request: Request, conversation_id: int) -> Conversati
     async with get_runtime(request).sessionmaker() as session:
         conversation = await session.get(ChatConversation, conversation_id)
         if conversation is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "discussion introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "discussion_introuvable")
         rows = await session.scalars(
             select(ChatMessage)
             .where(ChatMessage.conversation_id == conversation_id)
@@ -210,7 +211,7 @@ async def ask(request: Request, body: QuestionIn) -> StreamingResponse:
     try:
         first = await anext(events)
     except service.AssistantUnavailable as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+        raise Erreur(status.HTTP_409_CONFLICT, exc.code, **exc.values) from None
 
     async def stream() -> AsyncIterator[str]:
         yield _sse(first)
@@ -231,7 +232,7 @@ async def _decide(request: Request, action_id: int, decision: str) -> ChatAction
     async with get_runtime(request).sessionmaker.begin() as session:
         action = await session.get(ChatAction, action_id, with_for_update=True)
         if action is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "proposition introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "proposition_introuvable")
         try:
             if decision == "confirm":
                 await actions.confirm(session, action)
@@ -241,7 +242,9 @@ async def _decide(request: Request, action_id: int, decision: str) -> ChatAction
                 await actions.decline(action)
         except actions.ActionRefused as exc:
             # L'état « stale » éventuel est gardé ; le reste de la base n'a pas bougé.
-            return _action_out(action, note=str(exc))
+            # Un code pour l'écran (jobbot/api/erreurs.py) ; le refus détaillé est pour l'IA.
+            stale = "changé depuis" in str(exc) or "déjà décidée" in str(exc)
+            return _action_out(action, note="action_perimee" if stale else "action_impossible")
         return _action_out(action)
 
 

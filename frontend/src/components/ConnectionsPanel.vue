@@ -8,6 +8,7 @@ import { knownProviders, oauthMessage, PROVIDER_LABEL, type Provider, startHref 
 import InlineConfirm from "./InlineConfirm.vue";
 import SettingCard from "./SettingCard.vue";
 import SettingRow from "./SettingRow.vue";
+import { errorMessage } from "../lib/erreurs";
 
 // Compte › Connexions (docs/65, complément du 2026-11-05) : les comptes Apple, Google ou Microsoft liés, en lier
 // un, en retirer un. Le dernier moyen de se connecter (pas de mot de passe, un seul lien) ne se retire pas : le
@@ -54,8 +55,7 @@ async function remove(id: number): Promise<void> {
     params: { path: { connection_id: id } },
   });
   if (!response.ok) {
-    const detail = (error as { detail?: unknown } | undefined)?.detail;
-    problem.value = typeof detail === "string" ? detail.charAt(0).toUpperCase() + detail.slice(1) + "." : "Le lien n’a pas pu être retiré.";
+    problem.value = await errorMessage(error, "Le lien n’a pas pu être retiré.");
     return;
   }
   await load();
