@@ -67,6 +67,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Carte « Première candidature notée » : ligne « {Entreprise} · {date courte} », ne se ferme jamais seule (17.11).
 - Rappel des justificatifs en haut de l'Accueil : îlot avec les jetons des feuilles en îlot (17.11).
 - Compte changé dans un autre onglet : barre noire persistante « Recharger » / « Se reconnecter », role="alert", jamais avec un autre message (2.12).
+- Masquer les premiers pas et la carte Google Emplois : un InlineConfirm bleu à la place de la carte (« … pour de bon ? », « Masquer » / « Garder »), puis la carte part tout de suite, retenue pour le compte, et un toast de 5 s le dit, sans bandeau « Annuler » (planches AccueilConfirmer et GoogleEmploisConfirmer, 18.12).
 
 ## 3. Candidatures › Offres
 
