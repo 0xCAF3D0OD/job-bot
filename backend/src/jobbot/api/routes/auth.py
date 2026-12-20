@@ -216,7 +216,7 @@ async def _refuse_pwned(runtime: Runtime, password: str) -> None:
     """422 si le mot de passe figure dans les fuites connues (Have I Been Pwned). Service
     injoignable : accepté, une ligne de journal sans empreinte (`passwords.is_pwned`)."""
     if runtime.settings.pwned_check and await passwords.is_pwned(password):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "mot_de_passe_compromis")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, passwords.PWNED_REFUSAL)
 
 
 class LinkOut(BaseModel):

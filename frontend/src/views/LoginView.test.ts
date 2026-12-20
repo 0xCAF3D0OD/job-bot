@@ -58,8 +58,8 @@ describe("LoginView", () => {
     await wrapper.find("[data-test=username]").setValue("camille");
     await wrapper.find("[data-test=password]").setValue("faux");
     await wrapper.find("[data-test=login-form]").trigger("submit");
-    await flushPromises();
-    expect(wrapper.find("[data-test=login-error]").text()).toBe("Identifiant ou mot de passe incorrect.");
+    // La phrase vient du catalogue des erreurs, chargé à la première erreur.
+    await vi.waitFor(() => expect(wrapper.find("[data-test=login-error]").text()).toBe("Identifiant ou mot de passe incorrect."));
     expect((wrapper.find("[data-test=password]").element as HTMLInputElement).value).toBe("");
 
     await wrapper.find("[data-test=password]").setValue("le-bon-mot-de-passe");

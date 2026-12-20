@@ -7,7 +7,7 @@ const GENERIC = "Une erreur est survenue. Réessaie dans un moment.";
 const NETWORK = "Pas de connexion. Vérifie ton réseau, puis réessaie.";
 const ASSISTANT_DOWN = "L’Assistant est indisponible pour le moment.";
 
-export type Values = Record<string, unknown>;
+type Values = Record<string, unknown>;
 type Text = string | ((values: Values) => string);
 
 const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
