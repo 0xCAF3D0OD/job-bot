@@ -3750,6 +3750,27 @@
         }
       }
     },
+    "/api/searches/unreadable": {
+      "get": {
+        "tags": [
+          "collect"
+        ],
+        "summary": "Count Unreadable Alerts",
+        "operationId": "countUnreadableAlerts",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnreadableAlerts"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/searches/{search_id}": {
       "get": {
         "tags": [
@@ -29387,6 +29408,20 @@
         ],
         "title": "UnderstoodLanguage",
         "description": "Une langue du CV et son niveau (« portugais », « native »)."
+      },
+      "UnreadableAlerts": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count"
+        ],
+        "title": "UnreadableAlerts",
+        "description": "Le nombre d'alertes dont le dernier e-mail, de moins de 7 jours, n'a pas pu être lu."
       },
       "UpcomingInterview": {
         "properties": {

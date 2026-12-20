@@ -1511,6 +1511,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/searches/unreadable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Count Unreadable Alerts */
+        get: operations["countUnreadableAlerts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/searches/{search_id}": {
         parameters: {
             query?: never;
@@ -10191,6 +10208,14 @@ export interface components {
             level: "native" | "fluent" | "intermediate" | "notions";
         };
         /**
+         * UnreadableAlerts
+         * @description Le nombre d'alertes dont le dernier e-mail, de moins de 7 jours, n'a pas pu être lu.
+         */
+        UnreadableAlerts: {
+            /** Count */
+            count: number;
+        };
+        /**
          * UpcomingInterview
          * @description Entretien aujourd'hui ou demain : en tête d'Aujourd'hui (docs/43 n° 30).
          */
@@ -13491,6 +13516,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    countUnreadableAlerts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnreadableAlerts"];
                 };
             };
         };
