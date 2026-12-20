@@ -1,0 +1,1 @@
+L’Assistant écrit sans tiret cadratin, met les noms d’entreprise en minuscules comme le reste de l’application (« Ligentec », les sigles restent en capitales) et n’emploie plus que les noms d’onglets, de statuts et d’étapes qui existent (« Envoyées », « Garder pour plus tard », « Écarter »…). Ses propositions d’action reprennent le libellé du bouton.

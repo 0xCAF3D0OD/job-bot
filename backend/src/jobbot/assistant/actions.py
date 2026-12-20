@@ -28,10 +28,12 @@ from jobbot.rhythm.service import DAY_NAMES, DEFAULT_DAYS
 NAME = "proposer_action"
 MAX_PER_ANSWER = 3
 
+# Les mots des actions de la fiche d'une offre (consigne de l'Assistant, « Termes exacts ») : la
+# proposition se lit comme le bouton qu'elle remplace.
 OFFER_STATUSES = {
-    OfferStatus.LATER: "Plus tard",
-    OfferStatus.IGNORED: "Ignorée",
-    OfferStatus.TO_REVIEW: "Nouvelles",
+    OfferStatus.LATER: "Garder {offer} pour plus tard",
+    OfferStatus.IGNORED: "Écarter {offer}",
+    OfferStatus.TO_REVIEW: "Remettre {offer} dans Nouvelles",
 }
 APPLICATION_STATUSES = {
     ApplicationStatus.RELANCEE: "Relancée",
@@ -184,7 +186,7 @@ async def _check(session: AsyncSession, kind: str, target_id: int, value: str) -
             raise ActionRefused("une candidature est enregistrée pour cette offre")
         if offer.status == value:
             raise ActionRefused("l'offre est déjà dans cet état")
-        return f"Passer {_offer_name(offer)} en {OFFER_STATUSES[OfferStatus(value)]}"
+        return OFFER_STATUSES[OfferStatus(value)].format(offer=_offer_name(offer))
     if kind == "offer_expiry":
         if value not in EXPIRY:
             raise ActionRefused("valeur attendue : expired ou alive")
