@@ -74,6 +74,6 @@ export function nextStep(a: Application, row?: OrpRow | null): NextStep {
 }
 
 // La phrase sous « Supprimer cette candidature ? » (planche CandidatureConfirmer du 18.12) : ce qu'elle quitte.
-export function removeSentence(orpMonth: string | null): string {
+export function removeSentence(orpMonth?: string | null): string {
   return orpMonth ? `Elle sort de tes recherches ORP ${ofMonth(orpMonth)} et de ton bilan.` : "Elle sort de ton bilan.";
 }

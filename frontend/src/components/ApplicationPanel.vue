@@ -125,7 +125,6 @@ const ContactsPanel = defineAsyncComponent(() => import("./ContactsPanel.vue"));
 // « Supprimer » demande d'abord sur place (décision du 18.12, planche CandidatureConfirmer) ; la page supprime au
 // « Supprimer » du bloc, sans bandeau « Annuler ».
 const askingRemove = ref(false);
-const removeDetail = computed(() => removeSentence(props.application.orp_month ?? null));
 </script>
 
 <template>
@@ -163,7 +162,7 @@ const removeDetail = computed(() => removeSentence(props.application.orp_month ?
       v-if="askingRemove"
       class="application-remove-confirm"
       message="Supprimer cette candidature ?"
-      :detail="removeDetail"
+      :detail="removeSentence(application.orp_month)"
       :run="() => removeApplication(application)"
       block
       @cancel="askingRemove = false"

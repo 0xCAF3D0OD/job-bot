@@ -362,7 +362,6 @@ async function setStatus(application: Application, status: ApplicationStatus): P
 async function remove(application: Application): Promise<boolean> {
   const { error } = await api.DELETE("/api/applications/{application_id}", { params: { path: { application_id: application.id } } }).catch(() => ({ error: true }));
   if (error !== undefined) return false;
-  all.value = all.value.filter((a) => a.id !== application.id);
   if (openId.value === application.id) openId.value = null;
   pageToast.value = `Candidature chez ${companyName(application.company)} supprimée`;
   await load();
