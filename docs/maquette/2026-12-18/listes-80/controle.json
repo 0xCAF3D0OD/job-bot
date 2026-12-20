@@ -1,0 +1,604 @@
+{
+ "CandidaturesSelection.dc.html": {
+  "statique": {
+   "espacement hors grille|18 px": 1,
+   "espacement hors grille|14 px": 1,
+   "espacement hors grille|6 px": 8,
+   "rayon hors jeton|22 px": 2,
+   "rayon hors jeton|28 px": 12,
+   "rayon hors jeton|6 px": 4,
+   "rayon hors jeton|26 px": 1,
+   "taille hors échelle|24 px": 1
+  },
+  "rendu": []
+ },
+ "CandidaturesSelectionSombre.dc.html": {
+  "statique": {
+   "couleur hors jeton|#3A5BD9": 1,
+   "couleur hors jeton|#1C3527": 2,
+   "espacement hors grille|18 px": 1,
+   "espacement hors grille|14 px": 1,
+   "espacement hors grille|6 px": 8,
+   "rayon hors jeton|22 px": 2,
+   "rayon hors jeton|28 px": 12,
+   "rayon hors jeton|6 px": 4,
+   "rayon hors jeton|26 px": 1,
+   "taille hors échelle|24 px": 1
+  },
+  "rendu": []
+ },
+ "RendezVousAucunAVenir.dc.html": {
+  "statique": {
+   "espacement hors grille|18 px": 3,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 6,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 9
+  },
+  "rendu": []
+ },
+ "CandidaturesChargementSombre.dc.html": {
+  "statique": {
+   "espacement hors grille|18 px": 1,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 5,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13,
+   "rayon hors jeton|6 px": 4
+  },
+  "rendu": []
+ },
+ "CandidaturesIndice.dc.html": {
+  "statique": {
+   "espacement hors grille|18 px": 6,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 7,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13
+  },
+  "rendu": []
+ },
+ "RendezVous.dc.html": {
+  "statique": {
+   "espacement hors grille|18 px": 2,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 6,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13
+  },
+  "rendu": []
+ },
+ "Candidatures.dc.html": {
+  "statique": {
+   "espacement hors grille|18 px": 1,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 7,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13
+  },
+  "rendu": []
+ },
+ "RendezVousAucunAVenirSombre.dc.html": {
+  "statique": {
+   "couleur hors jeton|#3A5BD9": 1,
+   "espacement hors grille|18 px": 3,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 6,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 9
+  },
+  "rendu": []
+ },
+ "CandidaturesGlisser.dc.html": {
+  "statique": {
+   "espacement hors grille|18 px": 6,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 7,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13
+  },
+  "rendu": []
+ },
+ "CandidaturesIndiceSombre.dc.html": {
+  "statique": {
+   "couleur hors jeton|#3A5BD9": 1,
+   "couleur hors jeton|#1C3527": 2,
+   "espacement hors grille|18 px": 6,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 7,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13
+  },
+  "rendu": []
+ },
+ "CandidaturesAgence.dc.html": {
+  "statique": {
+   "espacement hors grille|18 px": 1,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 7,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13
+  },
+  "rendu": []
+ },
+ "EnvoyeesReplieeSombre.dc.html": {
+  "statique": {
+   "couleur hors jeton|#3A5BD9": 1,
+   "couleur hors jeton|#2B2620": 3,
+   "couleur hors jeton|#C9C2B8": 3,
+   "espacement hors grille|18 px": 2,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 5,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 15
+  },
+  "rendu": []
+ },
+ "CandidaturesRepliee.dc.html": {
+  "statique": {
+   "espacement hors grille|18 px": 1,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 7,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13
+  },
+  "rendu": []
+ },
+ "CandidaturesGlisserSombre.dc.html": {
+  "statique": {
+   "couleur hors jeton|#3A5BD9": 1,
+   "couleur hors jeton|#1C3527": 2,
+   "espacement hors grille|18 px": 6,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 7,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13
+  },
+  "rendu": []
+ },
+ "Envoyees.dc.html": {
+  "statique": {
+   "espacement hors grille|18 px": 2,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 5,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 15
+  },
+  "rendu": []
+ },
+ "RendezVousRepliee.dc.html": {
+  "statique": {
+   "espacement hors grille|18 px": 2,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 6,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13
+  },
+  "rendu": []
+ },
+ "EnvoyeesSombre.dc.html": {
+  "statique": {
+   "couleur hors jeton|#3A5BD9": 1,
+   "couleur hors jeton|#2B2620": 3,
+   "couleur hors jeton|#C9C2B8": 3,
+   "espacement hors grille|18 px": 2,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 5,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 15
+  },
+  "rendu": []
+ },
+ "RendezVousReplieeSombre.dc.html": {
+  "statique": {
+   "couleur hors jeton|#3A5BD9": 1,
+   "couleur hors jeton|#7FD3A6": 1,
+   "espacement hors grille|18 px": 2,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 6,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13
+  },
+  "rendu": []
+ },
+ "RendezVousSombre.dc.html": {
+  "statique": {
+   "couleur hors jeton|#3A5BD9": 1,
+   "couleur hors jeton|#7FD3A6": 1,
+   "espacement hors grille|18 px": 2,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 6,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13
+  },
+  "rendu": []
+ },
+ "CandidaturesSombre.dc.html": {
+  "statique": {
+   "couleur hors jeton|#3A5BD9": 1,
+   "couleur hors jeton|#1C3527": 2,
+   "espacement hors grille|18 px": 1,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 7,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13
+  },
+  "rendu": []
+ },
+ "EnvoyeesRepliee.dc.html": {
+  "statique": {
+   "espacement hors grille|18 px": 2,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 5,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 15
+  },
+  "rendu": []
+ },
+ "CandidaturesReplieeSombre.dc.html": {
+  "statique": {
+   "couleur hors jeton|#3A5BD9": 1,
+   "couleur hors jeton|#1C3527": 2,
+   "espacement hors grille|18 px": 1,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 7,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13
+  },
+  "rendu": []
+ },
+ "CandidaturesChargement.dc.html": {
+  "statique": {
+   "espacement hors grille|18 px": 1,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 5,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13,
+   "rayon hors jeton|6 px": 4
+  },
+  "rendu": []
+ },
+ "CandidaturesAgenceSombre.dc.html": {
+  "statique": {
+   "couleur hors jeton|#3A5BD9": 1,
+   "espacement hors grille|18 px": 1,
+   "espacement hors grille|14 px": 2,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 7,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13
+  },
+  "rendu": []
+ },
+ "CandidaturesVide.dc.html": {
+  "statique": {
+   "couleur hors jeton|#CFCBC1": 1,
+   "espacement hors grille|18 px": 2,
+   "espacement hors grille|14 px": 5,
+   "espacement hors grille|10 px": 2,
+   "espacement hors grille|6 px": 3,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|28 px": 1
+  },
+  "rendu": []
+ },
+ "CandidaturesVideSombre.dc.html": {
+  "statique": {
+   "couleur hors jeton|#3A342D": 1,
+   "espacement hors grille|18 px": 2,
+   "espacement hors grille|14 px": 5,
+   "espacement hors grille|10 px": 2,
+   "espacement hors grille|6 px": 3,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|28 px": 1
+  },
+  "rendu": []
+ },
+ "CandidaturesVideAlertes.dc.html": {
+  "statique": {
+   "couleur hors jeton|#CFCBC1": 1,
+   "espacement hors grille|18 px": 2,
+   "espacement hors grille|14 px": 5,
+   "espacement hors grille|10 px": 2,
+   "espacement hors grille|6 px": 3,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|28 px": 1
+  },
+  "rendu": []
+ },
+ "CandidaturesVideAlertesSombre.dc.html": {
+  "statique": {
+   "couleur hors jeton|#3A342D": 1,
+   "espacement hors grille|18 px": 2,
+   "espacement hors grille|14 px": 5,
+   "espacement hors grille|10 px": 2,
+   "espacement hors grille|6 px": 3,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|28 px": 1
+  },
+  "rendu": []
+ },
+ "AucuneOffre.dc.html": {
+  "statique": {
+   "espacement hors grille|18 px": 1,
+   "espacement hors grille|14 px": 6,
+   "espacement hors grille|10 px": 7,
+   "espacement hors grille|6 px": 7,
+   "espacement hors grille|26 px": 1,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|26 px": 1,
+   "rayon hors jeton|28 px": 1
+  },
+  "rendu": []
+ },
+ "Compte.dc.html": {
+  "statique": {
+   "couleur hors jeton|#CFCBC1": 2,
+   "couleur hors jeton|#EFECE5": 2,
+   "espacement hors grille|18 px": 1,
+   "espacement hors grille|18.5 px": 1,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|17 px": 1,
+   "espacement hors grille|6 px": 17,
+   "espacement hors grille|14 px": 15,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 2,
+   "rayon hors jeton|26 px": 1,
+   "rayon hors jeton|6 px": 1,
+   "rayon hors jeton|28 px": 3
+  },
+  "rendu": []
+ },
+ "CompteSombre.dc.html": {
+  "statique": {
+   "espacement hors grille|18 px": 1,
+   "espacement hors grille|18.5 px": 1,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|17 px": 1,
+   "espacement hors grille|6 px": 17,
+   "espacement hors grille|14 px": 15,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 2,
+   "rayon hors jeton|26 px": 1,
+   "rayon hors jeton|6 px": 1,
+   "rayon hors jeton|28 px": 3
+  },
+  "rendu": []
+ },
+ "CandidaturesAlerteIllisible.dc.html": {
+  "statique": {
+   "espacement hors grille|18 px": 2,
+   "espacement hors grille|14 px": 3,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 7,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13
+  },
+  "rendu": []
+ },
+ "CandidaturesAlerteIllisibleSombre.dc.html": {
+  "statique": {
+   "couleur hors jeton|#3A5BD9": 1,
+   "couleur hors jeton|#1C3527": 2,
+   "couleur hors jeton|#3A342D": 1,
+   "espacement hors grille|18 px": 2,
+   "espacement hors grille|14 px": 3,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 7,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13
+  },
+  "rendu": []
+ },
+ "CandidaturesFiltre.dc.html": {
+  "statique": {
+   "espacement hors grille|18 px": 2,
+   "espacement hors grille|14 px": 4,
+   "espacement hors grille|10 px": 4,
+   "espacement hors grille|6 px": 7,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13
+  },
+  "rendu": []
+ },
+ "CandidaturesFiltreSombre.dc.html": {
+  "statique": {
+   "couleur hors jeton|#3A5BD9": 1,
+   "couleur hors jeton|#1C3527": 2,
+   "couleur hors jeton|#3A342D": 1,
+   "espacement hors grille|18 px": 2,
+   "espacement hors grille|14 px": 4,
+   "espacement hors grille|10 px": 4,
+   "espacement hors grille|6 px": 7,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13
+  },
+  "rendu": []
+ },
+ "CandidaturesDefilee.dc.html": {
+  "statique": {
+   "espacement hors grille|18 px": 2,
+   "espacement hors grille|14 px": 3,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 7,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13
+  },
+  "rendu": []
+ },
+ "CandidaturesDefileeSombre.dc.html": {
+  "statique": {
+   "couleur hors jeton|#3A5BD9": 1,
+   "couleur hors jeton|#1C3527": 2,
+   "couleur hors jeton|#3A342D": 1,
+   "espacement hors grille|18 px": 2,
+   "espacement hors grille|14 px": 3,
+   "espacement hors grille|10 px": 3,
+   "espacement hors grille|6 px": 7,
+   "espacement hors grille|-30 px": 1,
+   "rayon hors jeton|22 px": 1,
+   "rayon hors jeton|14 px": 1,
+   "rayon hors jeton|28 px": 13
+  },
+  "rendu": []
+ },
+ "FicheOffreOrdinateur.dc.html": {
+  "statique": {
+   "couleur hors jeton|#C9C5BA": 2,
+   "couleur hors jeton|#A9A397": 1,
+   "couleur hors jeton|#FDEDE3": 1,
+   "couleur hors jeton|#8A4A16": 1,
+   "couleur hors jeton|#CFCBC1": 7,
+   "couleur hors jeton|#E8B48A": 2,
+   "couleur hors jeton|#1D3B91": 2,
+   "espacement hors grille|13 px": 1,
+   "espacement hors grille|-14 px": 2,
+   "espacement hors grille|14 px": 16,
+   "espacement hors grille|6 px": 14,
+   "espacement hors grille|10 px": 4,
+   "espacement hors grille|18 px": 1,
+   "espacement hors grille|18.5 px": 5,
+   "espacement hors grille|9 px": 1,
+   "espacement hors grille|22 px": 2,
+   "rayon hors jeton|22 px": 9,
+   "rayon hors jeton|11 px": 6,
+   "rayon hors jeton|26 px": 1
+  },
+  "rendu": []
+ },
+ "FicheOffreOrdinateurSombre.dc.html": {
+  "statique": {
+   "couleur hors jeton|#A9A397": 1,
+   "couleur hors jeton|#3A5BD9": 1,
+   "couleur hors jeton|#CFCBC1": 2,
+   "couleur hors jeton|#FF9A85": 2,
+   "couleur hors jeton|#E8B48A": 2,
+   "espacement hors grille|13 px": 1,
+   "espacement hors grille|-14 px": 2,
+   "espacement hors grille|14 px": 16,
+   "espacement hors grille|6 px": 14,
+   "espacement hors grille|10 px": 4,
+   "espacement hors grille|18 px": 1,
+   "espacement hors grille|18.5 px": 5,
+   "espacement hors grille|9 px": 1,
+   "espacement hors grille|22 px": 2,
+   "rayon hors jeton|22 px": 9,
+   "rayon hors jeton|11 px": 6,
+   "rayon hors jeton|26 px": 1
+  },
+  "rendu": []
+ },
+ "FicheOffreOrdinateurIllisible.dc.html": {
+  "statique": {
+   "couleur hors jeton|#C9C5BA": 2,
+   "couleur hors jeton|#A9A397": 1,
+   "couleur hors jeton|#FDEDE3": 1,
+   "couleur hors jeton|#8A4A16": 1,
+   "couleur hors jeton|#CFCBC1": 7,
+   "couleur hors jeton|#E8B48A": 2,
+   "couleur hors jeton|#1D3B91": 2,
+   "espacement hors grille|13 px": 1,
+   "espacement hors grille|-14 px": 2,
+   "espacement hors grille|14 px": 16,
+   "espacement hors grille|6 px": 14,
+   "espacement hors grille|10 px": 4,
+   "espacement hors grille|18 px": 1,
+   "espacement hors grille|18.5 px": 5,
+   "espacement hors grille|9 px": 1,
+   "espacement hors grille|22 px": 2,
+   "rayon hors jeton|22 px": 9,
+   "rayon hors jeton|11 px": 6,
+   "rayon hors jeton|26 px": 1
+  },
+  "rendu": []
+ },
+ "FicheOffreOrdinateurIllisibleSombre.dc.html": {
+  "statique": {
+   "couleur hors jeton|#A9A397": 1,
+   "couleur hors jeton|#3A5BD9": 1,
+   "couleur hors jeton|#CFCBC1": 2,
+   "couleur hors jeton|#FF9A85": 2,
+   "couleur hors jeton|#E8B48A": 2,
+   "espacement hors grille|13 px": 1,
+   "espacement hors grille|-14 px": 2,
+   "espacement hors grille|14 px": 16,
+   "espacement hors grille|6 px": 14,
+   "espacement hors grille|10 px": 4,
+   "espacement hors grille|18 px": 1,
+   "espacement hors grille|18.5 px": 5,
+   "espacement hors grille|9 px": 1,
+   "espacement hors grille|22 px": 2,
+   "rayon hors jeton|22 px": 9,
+   "rayon hors jeton|11 px": 6,
+   "rayon hors jeton|26 px": 1
+  },
+  "rendu": []
+ }
+}

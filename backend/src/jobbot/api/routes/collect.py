@@ -1,7 +1,7 @@
 """Journal des recherches, offres collectées et lancement manuel de la collecte."""
 
 from collections.abc import Sequence
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
@@ -54,6 +54,7 @@ from jobbot.api.routes.collect_schemas import (
     SearchOut,
     SearchPage,
     SiteSlug,
+    UnreadableAlerts,
 )
 from jobbot.collect.service import reparse
 from jobbot.core.contract import Contract
@@ -72,6 +73,7 @@ from jobbot.db.models import (
     ParseStatus,
     Search,
     Setting,
+    received_alert,
 )
 from jobbot.employer import service as employer_service
 from jobbot.filtering.duplicates import applied_before, sent_on
@@ -309,6 +311,42 @@ async def reread_search(request: Request, search_id: int) -> SearchOut:
     await reparse(runtime, search_id=search_id)
     async with runtime.sessionmaker() as session:
         return SearchOut.model_validate(await session.get_one(Search, search_id))
+
+
+# L'encart « N alertes e-mail n'ont pas pu être lues » de la liste Offres (paquet listes-80 du
+# 18.12 ; Kevin, 18.12, 22 h 31) : une alerte compte si son dernier e-mail reçu, de moins de
+# 7 jours, n'a pas pu être lu. Elle ne compte plus dès qu'un e-mail plus récent est lu, que les
+# 7 jours passent ou que la relecture réussit ; ouvrir une page n'y change rien. Seul le nombre
+# part : ni adresse, ni objet, ni contenu d'e-mail.
+UNREADABLE_ALERT_DAYS = 7
+
+
+@router.get("/searches/unreadable", operation_id="countUnreadableAlerts")
+async def count_unreadable_alerts(request: Request) -> UnreadableAlerts:
+    runtime = get_runtime(request)
+    since = datetime.now(UTC) - timedelta(days=UNREADABLE_ALERT_DAYS)
+    # Une alerte : son site et son libellé. Le dernier e-mail de la fenêtre est aussi son
+    # dernier tout court.
+    latest = (
+        select(
+            Search.parse_status,
+            func.row_number()
+            .over(
+                partition_by=(Search.source, func.coalesce(Search.alert_label, "")),
+                order_by=(Search.received_at.desc(), Search.id.desc()),
+            )
+            .label("rank"),
+        )
+        .where(received_alert(), Search.received_at >= since)
+        .subquery()
+    )
+    async with runtime.sessionmaker() as session:
+        count = await session.scalar(
+            select(func.count())
+            .select_from(latest)
+            .where(latest.c.rank == 1, latest.c.parse_status.in_(list(UNREADABLE)))
+        )
+    return UnreadableAlerts(count=count or 0)
 
 
 @router.get("/searches/{search_id}", operation_id="getSearch")
