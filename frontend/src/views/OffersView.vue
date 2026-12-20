@@ -187,7 +187,8 @@ async function loadUnreadableAlerts(): Promise<void> {
 }
 const filterLabel = computed(() => {
   const active = chips.value.length ? `, ${plural(chips.value.length, "filtre actif", "filtres actifs")}` : "";
-  if (phone.value) return `Filtres${active}`;
+  // Téléphone (planche CandidaturesFiltre du paquet listes-80) : « Filtres, 1 actif ».
+  if (phone.value) return chips.value.length ? `Filtres, ${plural(chips.value.length, "actif", "actifs")}` : "Filtres";
   return active ? `Filtrer${active}` : undefined;
 });
 const filterAnchor = ref<HTMLElement | null>(null);
@@ -1066,6 +1067,24 @@ const LOADING_DESK: LoadingRow[] = [
         </button>
       </div>
     </component>
+    <!-- Téléphone (paquet listes-80 du 18.12) : « Sélectionner » en haut à droite, à la place d’« Alertes » ; en mode
+         sélection, la croix de l’en-tête de la sélection est au même endroit. -->
+    <Teleport
+      v-if="phone && canSelect"
+      to="#topbar-page-tools"
+      :disabled="!here"
+      defer
+    >
+      <button
+        type="button"
+        class="offers-select-top"
+        aria-label="Sélectionner des offres"
+        data-test="select-start"
+        @click="startSelection"
+      >
+        Sélectionner
+      </button>
+    </Teleport>
     <UnreadableAlerts
       v-if="phone && unreadableAlerts > 0 && !selection.selecting.value"
       :count="unreadableAlerts"
@@ -1311,21 +1330,7 @@ const LOADING_DESK: LoadingRow[] = [
             target="pile-proches"
             title="Les plus proches"
             :count="plural(shownTotal, 'offre', 'offres')"
-          >
-            <template
-              v-if="canSelect"
-              #action
-            >
-              <button
-                type="button"
-                class="offers-select-link"
-                data-test="select-start"
-                @click="startSelection"
-              >
-                Sélectionner
-              </button>
-            </template>
-          </PileTab>
+          />
           <TransitionGroup
             v-if="!(failed && offline) && !(retrying && loading) && (pileReady || !phone)"
             :id="phone ? 'pile-proches' : undefined"
@@ -1609,7 +1614,6 @@ const LOADING_DESK: LoadingRow[] = [
   <OfferSelectBar
     v-if="phone && selection.selecting.value"
     :count="selection.count.value"
-    @quit="stopSelection"
     @discard="discardSelected"
   />
 </template>
@@ -1652,6 +1656,9 @@ const LOADING_DESK: LoadingRow[] = [
   margin: var(--sl-out) 0 var(--sl-out) auto; padding: 0; border: 0; background: none; color: var(--primary-text);
   font-size: var(--font-small); font-weight: var(--weight-bold);
 }
+/* Téléphone (planche Candidatures du paquet listes-80) : « Sélectionner » dans la ligne du titre, 44 px, 8 px de côté,
+   15 px gras bleu. */
+.offers-select-top { min-height: var(--control-h); padding: 0 var(--space-2); border: 0; background: none; color: var(--primary-text); font-size: var(--font-body); font-weight: var(--weight-bold); }
 /* Téléphone : la barre de la sélection est fixe en bas ; la liste garde sa hauteur dessous pour la dernière carte. */
 .offers-page:has(~ .multi-bar) .offer-cards { --multi-room: 96px; padding-bottom: var(--multi-room); }
 </style>

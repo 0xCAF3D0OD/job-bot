@@ -48,7 +48,7 @@ defineProps<{ count: number }>();
 /* 52 px, coins de 16, --warning-box-* ; 15 px 600 ; 12 px entre icône et texte, 16 à gauche, 12 à droite ; à 14 px des onglets et de la liste (les onglets gardent déjà 8 px dessous). */
 .unreadable-alerts {
   --ua-h: 52px; --ua-r: 16px; --ua-gap: 14px; --ua-font: 15px;
-  display: flex; align-items: center; gap: var(--space-3); min-height: var(--ua-h); margin: calc(var(--ua-gap) - var(--space-2)) 0 var(--ua-gap);
+  display: flex; align-items: center; gap: var(--space-3); min-height: var(--ua-h); margin: calc(var(--ua-gap) - var(--space-2)) 0 var(--space-2);
   padding: 0 var(--space-3) 0 var(--space-4); box-sizing: border-box; border: 1px solid var(--warning-box-line);
   border-radius: var(--ua-r); background: var(--warning-box-bg); color: var(--warning-box-text);
   font-size: var(--ua-font); font-weight: var(--weight-semibold); text-decoration: none;

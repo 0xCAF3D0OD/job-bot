@@ -1,15 +1,15 @@
 /* Offres du téléphone en pile de feuilles (paquet listes-pile du 18.12, planches Candidatures et CandidaturesSombre ;
    décisions de Kevin du 17.12 soir et du 18.12). Chargé avec la fiche du téléphone (offerPhone.ts), à part de
    Candidatures pour le poids de la page ; la liste attend ce fichier avant de s'afficher.
-   - Feuilles : toute la largeur, coins de 28 px en haut, trait --line en haut, ombre vers le haut ; 92 px, dont 72
-     visibles : chacune recouvre la précédente de 20 px.
-   - Dans la feuille : 18 px en haut, 20 sur les côtés ; logo de 28 px sans cadre ni fond dans une zone de 32, ou la tuile
+   - Feuilles : toute la largeur, coins de 28 px en haut, trait --line en haut, ombre vers le haut ; 100 px, dont 80
+     visibles : chacune recouvre la précédente de 20 px (paquet listes-80 du 18.12).
+   - Dans la feuille : 20 px en haut et sur les côtés, 16 en bas ; logo de 28 px sans cadre ni fond dans une zone de 32, ou la tuile
      d'initiales compacte (32 px, coins de 8, lettres 13 px 700) ; 12 px jusqu'au texte ; la note calée en haut.
    - « Les plus proches » : un onglet de section (components/offers/PileTab.vue, paquet listes-onglets du 18.12).
    - Dernière feuille : components/offers/OfferPileEnd.vue. */
 @media (max-width: 820px) {
   .offer-pile {
-    --pile-over: 20px; --pile-h: 92px; --pile-r: 28px; --pile-18: 18px; --pile-15: 15px; --pile-13: 13px; --pile-28: 28px; --pile-10: 10px; --pile-2: 2px;
+    --pile-over: 20px; --pile-h: 100px; --pile-r: 28px; --pile-15: 15px; --pile-13: 13px; --pile-28: 28px; --pile-10: 10px; --pile-2: 2px;
     --pile-shadow: 0 -6px 16px rgba(27, 31, 42, .06);
   }
   .offer-pile { gap: 0; margin: 0 calc(var(--space-5) * -1); }
@@ -21,7 +21,7 @@
   .offer-pile.pile-body > li:last-child:not(.offer-pile-more) .list-card.list-card-offer { height: calc(var(--pile-h) + var(--pile-tail)); align-content: start; }
   .offer-pile .list-card.list-card-offer,
   .offer-pile .list-card.list-card-offer[aria-current="true"] {
-    align-items: start; column-gap: var(--space-3); height: var(--pile-h); padding: var(--pile-18) var(--space-5);
+    align-items: start; column-gap: var(--space-3); height: var(--pile-h); padding: var(--space-5) var(--space-5) var(--space-4);
     border: 0; border-top: 1px solid var(--line); border-radius: var(--pile-r) var(--pile-r) 0 0; box-shadow: var(--pile-shadow);
     background: var(--surface);
   }
