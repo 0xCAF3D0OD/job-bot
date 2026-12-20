@@ -23,6 +23,7 @@ import SidePanel from "../components/SidePanel.vue";
 import ApplicationForm, { type ApplicationFormValue } from "../components/ApplicationForm.vue";
 import BottomSheet from "../components/BottomSheet.vue";
 import DisclosureRow from "../components/DisclosureRow.vue";
+import { errorMessage } from "../lib/erreurs";
 // Le formulaire d'entretien ne s'ouvre qu'après un clic : chargé à la demande, comme l'Assistant (poids de Suivi, audit du 17.11).
 const InterviewForm = defineAsyncComponent(() => import("../components/InterviewForm.vue"));
 import InterviewPreparation from "../components/InterviewPreparation.vue";
@@ -323,10 +324,9 @@ async function save(value: ApplicationFormValue): Promise<void> {
           body: applicationUpdateBody(value),
         });
   // Les champs obligatoires se vérifient sous chaque champ (règles §4, Formulaire) : il ne reste ici
-  // que le refus du serveur, dit tel quel.
+  // que le refus du serveur, dit par la phrase de son code (lib/erreurs.ts).
   if (!result.data) {
-    const detail = (result.error as { detail?: unknown } | undefined)?.detail;
-    error.value = typeof detail === "string" ? detail : "Enregistrement impossible pour l’instant : réessaie.";
+    error.value = await errorMessage(result.error, "Enregistrement impossible pour l’instant : réessaie.");
     return;
   }
   celebrateIf(editing.value.id ?? result.data.id, value.status, value.company);

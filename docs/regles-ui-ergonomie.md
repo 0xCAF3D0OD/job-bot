@@ -190,6 +190,16 @@ Toute valeur passe par une variable de `frontend/src/style.css`.
 - jamais « il y a 3 h » ;
 - seule exception : la feuille ORP imprimée garde le format du formulaire officiel (« 12.10.2026 »).
 
+## 5 bis. Erreurs
+
+Règle de Kevin du 20.12.2026 ; audit et fonctionnement : [docs/erreurs-techniques.md](erreurs-techniques.md).
+
+- **Aucune erreur technique à l'écran** : ni message de serveur, ni nom de variable, ni nom de fournisseur (Anthropic…), ni code HTTP, ni trace, ni texte d'exception, sur aucun écran, ni dans l'extension.
+- **Un code, une phrase** : le serveur répond seulement par un code du catalogue (`backend/src/jobbot/api/erreurs.py`) et ses nombres ; le détail technique va au journal, sans donnée personnelle. L'interface dit la phrase du code (écrite dans `frontend/src/lib/erreursPhrases.ts`, donnée par `frontend/src/lib/erreurs.ts`), qui dit quoi faire. Un code inconnu dit la phrase générique, jamais le texte reçu. Un nouveau code a sa phrase dans la même PR (`test_erreurs.py` le vérifie).
+- **Où** : dans la conversation pour l'Assistant (« L'Assistant est indisponible pour le moment. » et « Réessayer », bouton bleu plein) ; l'état d'erreur de la page pour un chargement ; le toast noir pour une action qui échoue ; sous le champ pour une valeur refusée.
+- **L'exploitant** : une clé d'IA refusée, un crédit épuisé ou un quota dépassé l'alertent (cloche et téléphone) dès la première erreur, puis au plus une fois par jour, puis « rétablie » ; aucune partie de la clé. La personne lit seulement que le service est indisponible.
+- **Contrôle de CI** : `frontend/src/lib/erreurs.test.ts` refuse un `detail` de réponse ou un `message` d'exception affiché directement.
+
 ## 6. Mouvement
 
 - Chargement : §4 « Chargement ». Jamais de chargement rallongé pour une animation, jamais d'animation dans les en-têtes (WCAG 2.2.2).

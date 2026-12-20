@@ -97,7 +97,7 @@ def _offer_name(offer: Offer) -> str:
 async def _offer(session: AsyncSession, offer_id: int) -> Offer:
     offer = await session.get(Offer, offer_id)
     if offer is None:
-        raise ActionRefused("offre introuvable")
+        raise ActionRefused("offre_introuvable")
     return offer
 
 
@@ -190,7 +190,7 @@ async def _check(session: AsyncSession, kind: str, target_id: int, value: str) -
             raise ActionRefused("valeur attendue : expired ou alive")
         offer = await _offer(session, target_id)
         if offer.status == OfferStatus.APPLIED:
-            raise ActionRefused("candidature envoyée : l'offre n'est plus modifiée")
+            raise ActionRefused("candidature_envoyee")
         if (offer.expired_at is not None) == (value == "expired"):
             raise ActionRefused("l'offre est déjà dans cet état")
         return f"Signaler {_offer_name(offer)} comme {EXPIRY[value]}"
@@ -199,7 +199,7 @@ async def _check(session: AsyncSession, kind: str, target_id: int, value: str) -
             raise ActionRefused("statut non proposable (relancee, sans_reponse, refus, engagement)")
         application = await session.get(Application, target_id)
         if application is None:
-            raise ActionRefused("candidature introuvable")
+            raise ActionRefused("candidature_introuvable")
         if application.status == value:
             raise ActionRefused("la candidature est déjà dans cet état")
         label = APPLICATION_STATUSES[ApplicationStatus(value)]

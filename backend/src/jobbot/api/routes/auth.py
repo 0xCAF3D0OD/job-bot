@@ -9,7 +9,9 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func
 
 from jobbot import accounts, welcome
+from jobbot.api import erreurs
 from jobbot.api.deps import get_runtime
+from jobbot.api.erreurs import Erreur
 from jobbot.auth import address, forgot, links, passwords, service, signup, tabs
 from jobbot.auth.middleware import cookie_token, session_cookie
 from jobbot.db.models import User
@@ -140,16 +142,14 @@ async def login(request: Request, body: LoginIn, response: Response) -> None:
     keys = (f"ip:{ip}", f"ip-user:{ip}:{username.casefold()}")
     wait = throttle.wait(*keys)
     if wait:
-        raise HTTPException(
+        raise Erreur(
             status.HTTP_429_TOO_MANY_REQUESTS,
-            f"trop d'essais : réessaie dans {wait} s",
-            headers={"Retry-After": str(wait)},
+            "trop_essais",
+            attente=wait,
         )
     async with runtime.sessionmaker.begin() as session:
         if not await accounts.has_password(session):
-            raise HTTPException(
-                status.HTTP_409_CONFLICT, "aucun compte : lance « jobbot set-password »"
-            )
+            raise HTTPException(status.HTTP_409_CONFLICT, "identifiants_incorrects")
         # La base ne rend que le numéro du compte ; sa ligne est lue ensuite en son nom.
         account = await accounts.account_of_login(session, username)
     with accounts.use(account):
@@ -161,22 +161,20 @@ async def login(request: Request, body: LoginIn, response: Response) -> None:
             if user is not None and valid and user.suspended_at is not None:
                 raise HTTPException(
                     status.HTTP_403_FORBIDDEN,
-                    "compte suspendu : vois avec l'exploitant de la plateforme",
+                    "compte_suspendu",
                 )
             if user is not None and valid and user.approved_at is None:
                 # Seulement avec le bon mot de passe : sinon, rien ne dit que l'identifiant existe.
                 raise HTTPException(
                     status.HTTP_403_FORBIDDEN,
-                    "ton compte attend encore la validation de l'exploitant",
+                    "compte_en_attente",
                 )
             if user is None or not valid:
                 throttle.fail(*keys)
                 # Jamais le mot de passe ni l'identifiant tapé dans les journaux (décision de
                 # Kevin du 2.12.2026) : le numéro du compte s'il existe, sinon rien.
                 log.warning("login_failed", account=user.id if user else None, ip=ip)
-                raise HTTPException(
-                    status.HTTP_401_UNAUTHORIZED, "identifiant ou mot de passe incorrect"
-                )
+                raise HTTPException(status.HTTP_401_UNAUTHORIZED, "identifiants_incorrects")
             token = await service.create_session(
                 session, user.id, request.headers.get("user-agent")
             )
@@ -205,7 +203,7 @@ async def logout_all(request: Request, response: Response) -> None:
     """« Se déconnecter partout » : ferme toutes les sessions du compte, celle-ci comprise."""
     found = _current(request)
     if found is None:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "connexion requise")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "connexion_requise")
     async with get_runtime(request).sessionmaker.begin() as session:
         await service.end_all_sessions(session, found.user_id)
     response.headers["set-cookie"] = session_cookie("", _headers(request), clear=True)
@@ -218,7 +216,7 @@ async def _refuse_pwned(runtime: Runtime, password: str) -> None:
     """422 si le mot de passe figure dans les fuites connues (Have I Been Pwned). Service
     injoignable : accepté, une ligne de journal sans empreinte (`passwords.is_pwned`)."""
     if runtime.settings.pwned_check and await passwords.is_pwned(password):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, passwords.PWNED_REFUSAL)
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "mot_de_passe_compromis")
 
 
 class LinkOut(BaseModel):
@@ -242,7 +240,7 @@ _LINK_STATUS = {
 
 
 def _link_error(exc: links.LinkError) -> HTTPException:
-    return HTTPException(_LINK_STATUS[exc.reason], str(exc))
+    return erreurs.depuis(_LINK_STATUS[exc.reason], exc)
 
 
 async def _owner(runtime: Runtime) -> int:
@@ -400,20 +398,20 @@ async def request_signup(request: Request, body: SignupIn) -> None:
     ip = request.client.host if request.client else "inconnue"
     wait = signup_limit.take(f"ip:{ip}")
     if wait:
-        raise HTTPException(
+        raise Erreur(
             status.HTTP_429_TOO_MANY_REQUESTS,
-            f"trop de demandes depuis cette adresse : réessaie dans {wait // 60 + 1} min",
-            headers={"Retry-After": str(wait)},
+            "trop_essais",
+            attente=wait,
         )
     if not await signup.is_open(runtime):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, signup.CLOSED)
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "inscriptions_fermees")
     if body.website and body.website.strip():
         log.info("signup_ignored", ip=ip)
         return
     if not body.consent:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
-            "coche la case : tu as lu ce que deviennent tes données",
+            "donnees_case_a_cocher",
         )
     if passwords.check_strength(body.password) is None:
         await _refuse_pwned(runtime, body.password)

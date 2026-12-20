@@ -16,6 +16,7 @@ import AppToast from "./AppToast.vue";
 import InlineConfirm from "./InlineConfirm.vue";
 import { usePhone } from "../composables/usePhone";
 import { usePlan } from "../composables/usePlan";
+import { errorMessage } from "../lib/erreurs";
 
 const { aiNote } = usePlan();
 
@@ -67,8 +68,7 @@ async function write(): Promise<void> {
       body: { offer_id: props.offerId, application_id: props.applicationId, ...writer },
     });
     if (!data) {
-      const detail = (error as { detail?: unknown } | undefined)?.detail;
-      writeError.value = typeof detail === "string" ? `Rédaction impossible : ${detail}.` : "Rédaction impossible.";
+      writeError.value = await errorMessage(error, "Rédaction impossible pour l’instant. Réessaie plus tard.");
       return;
     }
     written.value = data.text;

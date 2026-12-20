@@ -337,7 +337,7 @@ async def test_letter_needs_profile(api: AsyncClient, rt: Runtime, fake: FakeCli
         await session.flush()
         offer_id = offer.id
     response = await api.post(f"/api/offers/{offer_id}/letters", json={})
-    assert response.status_code == 409 and "bloc de profil" in response.json()["detail"]
+    assert response.status_code == 409 and response.json()["detail"] == "aucun_bloc_actif"
     assert fake.params == []
 
 
@@ -437,7 +437,7 @@ async def test_instruction_refused_or_without_effect(
         f"/api/offers/{offer_id}/letters",
         json={"instruction": "change mon numéro de téléphone", "base_draft_id": first["id"]},
     )
-    assert refused.status_code == 422 and refused.json()["detail"] == refusal
+    assert refused.status_code == 422 and refused.json()["detail"] == "consigne_refusee"
 
     fake.response = answer(chunk_id)
     same = await api.post(
@@ -445,7 +445,7 @@ async def test_instruction_refused_or_without_effect(
         json={"instruction": "garde tout", "base_draft_id": first["id"]},
     )
     assert same.status_code == 422
-    assert same.json()["detail"].startswith("Cette consigne ne change rien")
+    assert same.json()["detail"] == "consigne_sans_effet"
     versions = (await api.get(f"/api/offers/{offer_id}/letters")).json()
     assert [v["version"] for v in versions] == [1]
 

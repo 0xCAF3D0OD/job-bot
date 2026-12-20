@@ -291,12 +291,12 @@ describe("PracticeView", () => {
     GET.mockResolvedValue({
       data: practice({ waiting: true, turns: [...practice().turns, { role: "candidat", text: "Hello", question: 1, relance: false, skipped: false }] }),
     });
-    POST.mockResolvedValue({ error: { detail: "plafond mensuel de l’IA atteint" } });
+    POST.mockResolvedValue({ error: { detail: "ia_plafond" } });
     const wrapper = mountView();
     await flushPromises();
     expect(wrapper.find("[data-test=practice-input]").exists()).toBe(false);
     await wrapper.find("[data-test=practice-retry]").trigger("click");
-    await flushPromises();
-    expect(wrapper.find("[role=alert]").text()).toBe("Impossible : plafond mensuel de l’IA atteint.");
+    await vi.waitFor(() => expect(wrapper.find("[role=alert]").exists()).toBe(true));
+    expect(wrapper.find("[role=alert]").text()).toBe("Le plafond de l’IA de ce mois est atteint. Réessaie le mois prochain.");
   });
 });

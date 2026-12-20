@@ -4,7 +4,7 @@ import { ref, watch } from "vue";
 import AppIcon from "./AppIcon.vue";
 import BottomSheet from "./BottomSheet.vue";
 import ProfileImage from "./ProfileImage.vue";
-import { AVATARS, cropPhoto, useProfileImage, type ImageChoice } from "../composables/useProfileImage";
+import { AVATARS, cropPhoto, PhotoProblem, useProfileImage, type ImageChoice } from "../composables/useProfileImage";
 import { usePhone } from "../composables/usePhone";
 
 // La fenêtre « Ton image » (maquette du 8 novembre : ProfilOrdinateur état pick, CompteImage) : une grille
@@ -44,7 +44,7 @@ async function onFile(event: Event): Promise<void> {
     pending.value = { kind: "photo", src: photoSrc.value };
     error.value = "";
   } catch (problem) {
-    error.value = problem instanceof Error ? problem.message : "Impossible de lire cette image.";
+    error.value = problem instanceof PhotoProblem ? problem.message : "Impossible de lire cette image.";
   }
 }
 

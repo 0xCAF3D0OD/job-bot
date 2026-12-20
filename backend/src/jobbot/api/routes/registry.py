@@ -44,7 +44,7 @@ class AddressCandidates(BaseModel):
     # Faute de correspondance sûre : adresse trouvée sur Internet par l'IA (0.7.2).
     web_address: str | None = None
     web_source_url: str | None = None
-    # Pourquoi la recherche sur Internet n'a pas été faite (IA non configurée, plafond…).
+    # Pourquoi la recherche sur Internet n'a pas été faite, en code (jobbot/api/erreurs.py).
     web_unavailable: str | None = None
 
 
@@ -61,9 +61,9 @@ async def _offer_company(runtime: Runtime, offer_id: int) -> Offer:
     async with runtime.sessionmaker() as session:
         offer = await session.get(Offer, offer_id)
     if offer is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
     if not offer.company or not name_key(offer.company):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "entreprise non indiquée")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "entreprise_manquante")
     return offer
 
 
@@ -91,7 +91,7 @@ async def get_address_candidates(request: Request, offer_id: int) -> AddressCand
             found = await uid.search(offer.company)
         except (httpx.HTTPError, ValueError):
             raise HTTPException(
-                status.HTTP_503_SERVICE_UNAVAILABLE, "registre IDE injoignable, réessayer"
+                status.HTTP_503_SERVICE_UNAVAILABLE, "registre_indisponible"
             ) from None
         chosen = choose(
             offer.company, found, Place(offer.canton, normalize_location(offer.location))
@@ -128,7 +128,7 @@ async def get_address_candidates(request: Request, offer_id: int) -> AddressCand
         except WebUnavailable as exc:
             web_unavailable = str(exc)
         except (anthropic.APIError, httpx.HTTPError):
-            web_unavailable = "IA momentanément indisponible"
+            web_unavailable = "ia_indisponible"
         else:
             if web_found:
                 known.address, known.source_url = web_found.address, web_found.source_url
@@ -194,13 +194,13 @@ async def choose_address(request: Request, offer_id: int, body: ChooseIn) -> Cho
             found = await uid.search(offer.company)
         except (httpx.HTTPError, ValueError):
             raise HTTPException(
-                status.HTTP_503_SERVICE_UNAVAILABLE, "registre IDE injoignable, réessayer"
+                status.HTTP_503_SERVICE_UNAVAILABLE, "registre_indisponible"
             ) from None
         candidate = next(
             (c.as_dict() for c in proposals(offer.company, found) if c.uid == body.uid), None
         )
     if candidate is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "proposition introuvable")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "proposition_introuvable")
     async with runtime.sessionmaker.begin() as session:
         record = await session.get(Company, key)
         if record is not None and await accounts.is_owner(session):

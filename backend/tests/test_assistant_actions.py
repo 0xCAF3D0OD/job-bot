@@ -88,7 +88,7 @@ async def test_propose_then_confirm_then_undo(
         assert offer is not None and offer.status == "later"
     # Confirmer deux fois ne refait rien.
     again = (await client.post(f"/api/assistant/actions/{proposal['id']}/confirm")).json()
-    assert again["state"] == "done" and again["note"] == "déjà décidée"
+    assert again["state"] == "done" and again["note"] == "action_perimee"
 
     undone = (await client.post(f"/api/assistant/actions/{proposal['id']}/undo")).json()
     assert undone["state"] == "undone"

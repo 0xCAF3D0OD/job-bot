@@ -98,7 +98,7 @@ async def test_ai_cap_template_or_refusal_without_a_call(
         await session.flush()
         application_id = application.id
     drafted = (await api.post(f"/api/applications/{application_id}/follow-up/draft")).json()
-    assert drafted["ai"] is False and drafted["reason"] == "plafond mensuel de l'IA atteint"
+    assert drafted["ai"] is False and drafted["reason"] == "ia_plafond"
     message = await api.post(
         "/api/contacts/message", json={"application_id": application_id, "role": "team"}
     )

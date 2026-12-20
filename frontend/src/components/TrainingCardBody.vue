@@ -15,6 +15,7 @@ import BusyButton from "./BusyButton.vue";
 import CopyButton from "./CopyButton.vue";
 import IconButton from "./IconButton.vue";
 import StatusPill from "./StatusPill.vue";
+import { errorMessage } from "../lib/erreurs";
 
 // Contenu d'une formation (docs/16 §5). Deux présentations (docs/44) : la carte du catalogue,
 // calme (description sur 3 lignes, une ligne en bas : « Suivre », ou l'état et « Gérer ») ;
@@ -183,8 +184,7 @@ async function save(): Promise<void> {
       },
     });
     if (!data) {
-      const detail = (failure as { detail?: unknown } | undefined)?.detail;
-      error.value = typeof detail === "string" ? `Ajout impossible : ${detail}.` : "Ajout impossible : vérifie le titre et le texte.";
+      error.value = await errorMessage(failure, "Ajout impossible : vérifie le titre et le texte.");
       return;
     }
     drafting.value = false;

@@ -196,7 +196,7 @@ async def mark_confirmed(request: Request, search_id: int) -> AlertsPage:
     async with runtime.sessionmaker.begin() as session:
         search = await session.get(Search, search_id)
         if search is None or search.confirm_url is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "e-mail introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "message_introuvable")
         search.confirmed_at = datetime.now(UTC)
     return await _page(runtime)
 
@@ -314,7 +314,7 @@ async def update_alert_search(
     async with get_runtime(request).sessionmaker.begin() as session:
         search = await session.get(AlertSearch, search_id)
         if search is None or search.removed_at is not None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "recherche introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "recherche_introuvable")
         if body.terms is not None:
             search.terms = " ".join(body.terms.split())
         if body.location is not None:
@@ -329,7 +329,7 @@ async def delete_alert_search(request: Request, search_id: int) -> AlertsPage:
     async with get_runtime(request).sessionmaker.begin() as session:
         search = await session.get(AlertSearch, search_id)
         if search is None or search.removed_at is not None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "recherche introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "recherche_introuvable")
         # Retirée, pas effacée (Kevin, 17.11) : en pause et hors de la page, la ligne permet
         # d'ignorer les e-mails que le site envoie encore pour elle.
         search.active, search.removed_at = False, datetime.now(UTC)
@@ -342,11 +342,11 @@ async def mark_alert_created(request: Request, search_id: int, site: str) -> Ale
     async with get_runtime(request).sessionmaker.begin() as session:
         search = await session.get(AlertSearch, search_id)
         if search is None or search.removed_at is not None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "recherche introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "recherche_introuvable")
         try:
             marked = await service.mark_created(session, [search_id], site)
         except service.UnknownSite:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "site inconnu") from None
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "site_introuvable") from None
     # Le site envoie souvent sa confirmation, parfois ses premières offres, dans les minutes qui
     # suivent : le relevé rapide les lit sans attendre le relevé des 2 heures (docs/144).
     if marked:
@@ -495,5 +495,5 @@ async def list_messages(request: Request) -> list[SiteMessageOut]:
 async def get_message(request: Request, search_id: int) -> SiteMessageText:
     text = await site_codes.message_text(get_runtime(request), search_id)
     if text is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "message introuvable")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "message_introuvable")
     return SiteMessageText(text=text)

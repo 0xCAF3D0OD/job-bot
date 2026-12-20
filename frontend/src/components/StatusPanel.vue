@@ -49,7 +49,7 @@ const statusLevel: Record<JobRun["status"], Level> = { running: "warn", success:
 function runLine(run: JobRun): string {
   const counts = `entrées ${run.items_in ?? "–"}, sorties ${run.items_out ?? "–"}`;
   const line = `${sinceText(run.started_at)} · ${counts}`;
-  return run.error ? `${line} · ${run.error}` : line;
+  return run.error ? `${line} · en échec` : line;
 }
 
 onMounted(() => {

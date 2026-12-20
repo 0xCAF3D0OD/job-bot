@@ -33,7 +33,8 @@ export function useAuth() {
     await loading;
   }
 
-  async function login(username: string, password: string): Promise<string | null> {
+  /** null si la connexion réussit, sinon l'erreur reçue : la page de connexion en dit la phrase (lib/erreurs.ts). */
+  async function login(username: string, password: string): Promise<unknown> {
     const { error, response } = await api.POST("/api/auth/login", { body: { username, password } });
     if (response.ok) {
       await load(true);
@@ -41,8 +42,7 @@ export function useAuth() {
       announce("connexion");
       return null;
     }
-    const detail = (error as { detail?: unknown } | undefined)?.detail;
-    return typeof detail === "string" ? detail : "connexion impossible";
+    return error ?? {};
   }
 
   // Même si l'appel échoue (réseau coupé), la page quitte les données du compte.

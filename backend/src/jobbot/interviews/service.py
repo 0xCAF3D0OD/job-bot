@@ -245,7 +245,7 @@ async def coach(runtime: Runtime, application_id: int | None) -> Coaching:
         profile, notes, upcoming = await _context(session, application_id)
     rate = await check_budget(runtime, ESTIMATE_USD, CoachUnavailable)
     if not notes:
-        raise CoachUnavailable("aucun retour d'entretien à analyser")
+        raise CoachUnavailable("aucun_retour")
     content = f"<profil>\n{profile}\n</profil>\n<retours>\n{notes}\n</retours>"
     if upcoming:
         content += f"\n<prochain>\n{upcoming}\n</prochain>"
@@ -259,7 +259,7 @@ async def coach(runtime: Runtime, application_id: int | None) -> Coaching:
     raw, _ = await call(runtime, params, rate, purpose="coach", error=CoachUnavailable)
     parsed = parse_answer(raw.text)
     if parsed is None:
-        raise CoachUnavailable("réponse illisible, réessaie")
+        raise CoachUnavailable("ia_indisponible")
     async with runtime.sessionmaker.begin() as session:
         coaching = Coaching(datetime.now(UTC), application_id, *parsed)
         value = {**coaching.__dict__, "created_at": coaching.created_at.isoformat()}

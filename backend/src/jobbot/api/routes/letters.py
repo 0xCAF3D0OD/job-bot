@@ -268,7 +268,7 @@ async def list_letters(request: Request, offer_id: int) -> list[LetterOut]:
     """Toutes les versions, la plus récente d'abord."""
     async with get_runtime(request).sessionmaker() as session:
         if await session.get(Offer, offer_id) is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
         drafts = await session.scalars(
             select(Draft)
             .where(Draft.offer_id == offer_id, Draft.kind == DraftKind.LETTER)
@@ -359,7 +359,7 @@ async def _write(
         raise writing.unusable() from None
     # Une demande hors de portée (coordonnées, date, destinataire) : une ligne, pas de version.
     if output.refusal:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, output.refusal)
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "consigne_refusee")
     content = output.model_dump(exclude={"language", "refusal"})
     # Une version identique à celle d'où elle part : rien à créer.
     if (
@@ -369,7 +369,7 @@ async def _write(
     ):
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
-            "Cette consigne ne change rien à la lettre : pas de nouvelle version.",
+            "consigne_sans_effet",
         )
     # Les contraintes dures dès la rédaction : la relecture peut échouer sans que l'aveu reste.
     content = _enforced(ctx, content, output.language)
@@ -415,7 +415,7 @@ async def _document_maker(runtime: Runtime, offer_id: int) -> DocumentMaker:
     async with runtime.sessionmaker() as session:
         offer = await session.get(Offer, offer_id)
         if offer is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
         identity = await load_identity(session)
         application = await session.scalar(
             select(Application).where(Application.offer_id == offer_id)
@@ -798,13 +798,11 @@ async def mark_false_claim(request: Request, draft_id: int, body: FalseClaimIn) 
         offer_id, language = draft.offer_id, draft.language
         without = _without(draft.content, sentence)
         if without is None:
-            raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_CONTENT, "Phrase introuvable dans cette version."
-            )
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "phrase_introuvable")
         if body.mode == "remove" and not without["paragraphs"]:
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_CONTENT,
-                "C'est la seule phrase de la lettre : rédige plutôt une nouvelle version.",
+                "phrase_unique",
             )
         claim = ForbiddenClaim(text=sentence, draft_id=draft_id)
         session.add(claim)
@@ -851,7 +849,7 @@ async def delete_forbidden_claim(request: Request, claim_id: int) -> Response:
     async with get_runtime(request).sessionmaker.begin() as session:
         claim = await session.get(ForbiddenClaim, claim_id)
         if claim is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "affirmation introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "affirmation_introuvable")
         await session.delete(claim)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 

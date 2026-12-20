@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.exc import SQLAlchemyError
 
 from jobbot import demo
+from jobbot.api import erreurs
 from jobbot.api.middleware import RequestContextMiddleware, SecurityMiddleware
 from jobbot.api.routes import (
     account,
@@ -110,6 +111,7 @@ def create_app(settings: Settings, runtime: Runtime | None = None) -> FastAPI:
         openapi_url="/api/openapi.json" if docs else None,
     )
     app.state.runtime = runtime
+    erreurs.install(app)
     app.state.maintenance = Watch()
 
     # Ajouté avant le contexte de requête : celui-ci l'enveloppe et journalise aussi les refus.
@@ -120,6 +122,7 @@ def create_app(settings: Settings, runtime: Runtime | None = None) -> FastAPI:
     # plutôt qu'une erreur (docs/81 §2).
     app.add_middleware(MaintenanceMiddleware, only="update")
     app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(erreurs.OperatorAlerts)
     # Le plus à l'extérieur : ses en-têtes vont aussi sur les refus des autres.
     app.add_middleware(SecurityMiddleware)
     if settings.cors_origins:

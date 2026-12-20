@@ -10,6 +10,7 @@ import BrandMark from "../components/BrandMark.vue";
 import PrivacyLink from "../components/PrivacyLink.vue";
 import { useAuth } from "../composables/useAuth";
 import { usePhone } from "../composables/usePhone";
+import { errorMessage } from "../lib/erreurs";
 
 // « Nouveau mot de passe », ouvert par le lien de « Mot de passe oublié » (planches MotDePasseNouveau et
 // MotDePasseExpire du 1.12.2026, téléphone et ordinateur, clair et sombre ; décisions de Kevin du 1.12) : 15
@@ -34,9 +35,8 @@ const count = computed(() => [...password.value].length);
 const enough = computed(() => count.value >= MIN);
 const progress = computed(() => `${Math.min(count.value / MIN, 1) * 100}%`);
 
-function detail(raw: unknown, fallback: string): string {
-  const value = (raw as { detail?: unknown } | undefined)?.detail;
-  return typeof value === "string" ? value : fallback;
+function detail(raw: unknown, fallback: string): Promise<string> {
+  return errorMessage(raw, fallback);
 }
 
 // Pendant la saisie, le focus suit le changement d'écran ; à l'ouverture de la page, il reste au début.
@@ -73,8 +73,7 @@ async function submit(): Promise<void> {
       return;
     }
     if (response.status === 404 || response.status === 410) return expire(true);
-    const text = detail(failed, "enregistrement impossible");
-    error.value = text.charAt(0).toUpperCase() + text.slice(1) + ".";
+    error.value = await detail(failed, "Enregistrement impossible pour l’instant. Réessaie.");
   } finally {
     busy.value = false;
   }

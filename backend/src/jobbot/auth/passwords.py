@@ -23,8 +23,9 @@ MIN_LENGTH = 15
 NEW_MIN_LENGTH = MIN_LENGTH
 MAX_LENGTH = 200
 # Le refus d'un mot de passe connu des fuites (décision de Kevin du 1.12.2026, planche
-# MotDePasseNouveauFuite) ; l'écran met la majuscule et le point final.
-PWNED_REFUSAL = "ce mot de passe circule déjà dans des fuites connues. Choisis-en un autre"
+# MotDePasseNouveauFuite) : un code, la phrase est dans l'interface
+# (frontend/src/lib/erreursPhrases.ts).
+PWNED_REFUSAL = "mot_de_passe_compromis"
 PWNED_URL = "https://api.pwnedpasswords.com/range/"
 PWNED_TIMEOUT_S = 5
 
@@ -61,11 +62,11 @@ def verify_password(password: str, stored: str) -> bool:
 
 
 def check_strength(password: str) -> str | None:
-    """Raison du refus, ou None si le mot de passe convient."""
+    """Code du refus (catalogue de jobbot/api/erreurs.py), ou None si le mot de passe convient."""
     if len(password) < MIN_LENGTH:
-        return f"au moins {MIN_LENGTH} caractères"
+        return "mot_de_passe_court"
     if password.strip() != password:
-        return "pas d'espace au début ni à la fin"
+        return "mot_de_passe_espaces"
     return None
 
 
@@ -73,12 +74,29 @@ def check_new(password: str) -> str | None:
     """La règle d'un mot de passe choisi depuis « Mot de passe oublié » (sans la liste des
     mots de passe fuités, voir `is_pwned`) : raison du refus, ou None."""
     if len(password) < NEW_MIN_LENGTH:
-        return f"au moins {NEW_MIN_LENGTH} caractères"
+        return "mot_de_passe_court"
     if len(password) > MAX_LENGTH:
-        return f"{MAX_LENGTH} caractères au plus"
+        return "mot_de_passe_long"
     if password.strip() != password:
-        return "pas d'espace au début ni à la fin"
+        return "mot_de_passe_espaces"
     return None
+
+
+def limits(code: str) -> dict[str, int]:
+    """Les nombres qui vont avec un refus, pour la phrase de l'interface."""
+    if code == "mot_de_passe_court":
+        return {"min": MIN_LENGTH}
+    if code == "mot_de_passe_long":
+        return {"max": MAX_LENGTH}
+    return {}
+
+
+# Les refus en clair, pour la ligne de commande de l'exploitant.
+READABLE = {
+    "mot_de_passe_court": f"au moins {MIN_LENGTH} caractères",
+    "mot_de_passe_long": f"{MAX_LENGTH} caractères au plus",
+    "mot_de_passe_espaces": "pas d'espace au début ni à la fin",
+}
 
 
 async def is_pwned(password: str, client: httpx.AsyncClient | None = None) -> bool:

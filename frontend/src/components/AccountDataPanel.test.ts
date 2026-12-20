@@ -33,7 +33,7 @@ async function mountPanel(summary = SUMMARY, path = "/reglages") {
 
 describe("Tes données (docs/65 §6)", () => {
   it("le résumé, et l’export après le mot de passe (docs/regles-securite-donnees.md X-1)", async () => {
-    POST.mockResolvedValueOnce({ error: { detail: "mot de passe incorrect" }, response: { ok: false, headers: new Headers() } });
+    POST.mockResolvedValueOnce({ error: { detail: "mot_de_passe_incorrect" }, response: { ok: false, headers: new Headers() } });
     POST.mockResolvedValueOnce({
       data: new Blob(["zip"]),
       response: { ok: true, headers: new Headers({ "content-disposition": 'attachment; filename="jobA1-amy-2026-11-04.zip"' }) },
@@ -94,7 +94,7 @@ describe("Tes données (docs/65 §6)", () => {
   });
 
   it("supprimer : le texte de la maquette, l’export ORP, « Annuler » par défaut, puis le mot de passe", async () => {
-    POST.mockResolvedValueOnce({ error: { detail: "mot de passe incorrect" }, response: { ok: false } });
+    POST.mockResolvedValueOnce({ error: { detail: "mot_de_passe_incorrect" }, response: { ok: false } });
     POST.mockResolvedValueOnce({ response: { ok: true } });
     const { wrapper, router } = await mountPanel();
     expect(wrapper.find("[data-test=delete-account]").text()).toBe("Supprimer mon compte");

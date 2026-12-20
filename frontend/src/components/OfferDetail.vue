@@ -41,6 +41,7 @@ import { languageLabel } from "./ProfileCompletionForm.vue";
 import BusyButton from "./BusyButton.vue";
 import HoverNote from "./HoverNote.vue";
 import IconButton from "./IconButton.vue";
+import { errorMessage, NETWORK } from "../lib/erreurs";
 // Feuille de la compatibilité, ouverte à la demande : chargée à part, comme dans PreparationView (limite de poids,
 // décision de Kevin du 18.11, 13 h 37).
 const OfferCompatSheet = defineAsyncComponent(() => import("./OfferCompatSheet.vue"));
@@ -122,8 +123,7 @@ async function findEmployer(): Promise<void> {
       params: { path: { offer_id: props.offer.id } },
     });
     if (!data) {
-      const detail = (error as { detail?: unknown } | undefined)?.detail;
-      employerMessage.value = typeof detail === "string" ? `Recherche impossible : ${detail}.` : "Recherche impossible.";
+      employerMessage.value = await errorMessage(error, "Recherche impossible pour l’instant. Réessaie plus tard.");
       return;
     }
     // L'état (« Pas trouvée… », lien trouvé) s'affiche avec l'offre rechargée : pas de second message.
@@ -250,7 +250,7 @@ async function searchRegistry(): Promise<void> {
       }
     }
   } catch {
-    registryMessage.value = "API injoignable.";
+    registryMessage.value = NETWORK;
   } finally {
     if (!waiting) searching.value = false;
   }
@@ -417,7 +417,7 @@ async function scoreNow(): Promise<void> {
     else if (data?.score === null || data?.score === undefined) scoreNowError.value = "La note n’a pas pu être calculée : réessaie dans un moment.";
     emit("changed", true);
   } catch {
-    scoreNowError.value = "API injoignable : réessaie dans un moment.";
+    scoreNowError.value = NETWORK;
   } finally {
     scoringNow.value = false;
   }

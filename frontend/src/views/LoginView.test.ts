@@ -51,7 +51,7 @@ describe("LoginView", () => {
 
   it("erreur, puis connexion qui ramène à la page demandée", async () => {
     GET.mockResolvedValueOnce({ data: anonymous }).mockResolvedValue({ data: { ...anonymous, authenticated: true, username: "camille" } });
-    POST.mockResolvedValueOnce({ response: { ok: false }, error: { detail: "identifiant ou mot de passe incorrect" } }).mockResolvedValue({
+    POST.mockResolvedValueOnce({ response: { ok: false }, error: { detail: "identifiants_incorrects" } }).mockResolvedValue({
       response: { ok: true },
     });
     const { wrapper, router } = await mountLogin();
@@ -214,7 +214,7 @@ describe("LoginView, demander un compte (docs/102)", () => {
 
   it("un compte qui attend la validation : le message du serveur, tel quel", async () => {
     answer(true);
-    POST.mockResolvedValue({ response: { ok: false, status: 403 }, error: { detail: "ton compte attend encore la validation de l’exploitant" } });
+    POST.mockResolvedValue({ response: { ok: false, status: 403 }, error: { detail: "compte_en_attente" } });
     const { wrapper } = await mountLogin();
     await wrapper.find("[data-test=username]").setValue("camille");
     await wrapper.find("[data-test=password]").setValue("un-mot-de-passe-solide");

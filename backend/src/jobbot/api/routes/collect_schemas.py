@@ -3,7 +3,7 @@
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from jobbot.core.filter import Language
 from jobbot.db.models import (
@@ -26,6 +26,8 @@ class SearchOut(BaseModel):
     alert_label: str | None
     parse_status: ParseStatus
     parser_version: str | None
+    # Un code seulement (« lecture_impossible ») : le texte de l'erreur reste dans la base et
+    # le journal, jamais à l'écran (règle du 20.12.2026).
     error: str | None
     results_count: int
     new_offers_count: int
@@ -34,6 +36,11 @@ class SearchOut(BaseModel):
     # Le nombre d'offres que l'e-mail annonce (« 2 sur 10 »), null s'il n'en dit rien (Kevin, 2.12).
     announced_count: int | None = None
     collected_at: datetime
+
+    @field_validator("error")
+    @classmethod
+    def _code(cls, value: str | None) -> str | None:
+        return None if value is None else "lecture_impossible"
 
 
 class SearchPage(BaseModel):

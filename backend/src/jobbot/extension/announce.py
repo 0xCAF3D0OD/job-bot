@@ -44,12 +44,16 @@ SITE_NAMES = {
 
 
 class SendProblem(Exception):
-    """Ce qui empêche d'enregistrer l'annonce (texte illisible, IA indisponible, limite)."""
+    """Ce qui empêche d'enregistrer l'annonce (texte illisible, IA indisponible, limite) : un
+    code du catalogue (jobbot/api/erreurs.py) et ses nombres."""
 
-    def __init__(self, message: str, *, limit: bool = False) -> None:
+    def __init__(
+        self, message: str, *, limit: bool = False, values: dict[str, int] | None = None
+    ) -> None:
         super().__init__(message)
         self.message = message
         self.limit = limit
+        self.values = values or {}
 
 
 class ChoiceMismatch(Exception):
@@ -149,7 +153,7 @@ async def _draft(runtime: Runtime, page: Page) -> manual_offers.Draft:
     async with runtime.sessionmaker() as session:
         text = await manual_offers.clean_pasted(session, page.text)
     if len(text) < manual_offers.MIN_PASTED:
-        raise SendProblem("Je ne trouve pas d'annonce sur cette page : ouvre l'annonce elle-même.")
+        raise SendProblem("annonce_absente")
     title = " ".join((page.title or "").split())[:300]
     if title:
         return manual_offers.Draft(
@@ -163,7 +167,7 @@ async def _draft(runtime: Runtime, page: Page) -> manual_offers.Draft:
     try:
         draft = await manual_offers.read_with_ai(runtime, text, page.url)
     except manual_offers.ReadProblem as exc:
-        raise SendProblem(exc.message) from exc
+        raise SendProblem(exc.message, values=exc.values) from exc
     draft.description = text
     return draft
 
@@ -182,7 +186,7 @@ async def _add(runtime: Runtime, draft: manual_offers.Draft, *, separate: bool) 
     try:
         offer_id = await manual_offers.add(runtime, draft, separate=separate)
     except manual_offers.ReadProblem as exc:
-        raise SendProblem(exc.message, limit=True) from exc
+        raise SendProblem(exc.message, limit=True, values=exc.values) from exc
     score, label = await _score(runtime, offer_id, True)
     log.info("extension_offer_added", offer=offer_id, read_by=draft.read_by)
     return Sent(outcome="added", offer_id=offer_id, score=score, label=label)

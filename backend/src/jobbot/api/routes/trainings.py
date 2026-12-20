@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from jobbot import accounts
+from jobbot.api import erreurs
 from jobbot.api.deps import get_runtime
 from jobbot.db.models import ChunkKind, Profile, ProfileChunk, Setting, Training, TrainingMark
 from jobbot.letters.service import load_identity
@@ -262,7 +263,7 @@ async def _visible(session: AsyncSession, request: Request, training_id: int) ->
     profile = await profiles.resolve(session, request.headers.get(profiles.HEADER))
     training = await session.get(Training, training_id)
     if training is None or training.profile_id not in (None, profile.id):
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "formation introuvable")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "formation_introuvable")
     return profile
 
 
@@ -326,7 +327,7 @@ async def review_training(request: Request, training_id: int, body: TrainingRevi
         profile = await profiles.resolve(session, request.headers.get(profiles.HEADER))
         training = await session.get(Training, training_id)
         if training is None or training.origin != "ai" or training.profile_id != profile.id:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "suggestion introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "suggestion_introuvable")
         training.verified = body.keep
         training.dismissed = not body.keep
 
@@ -345,7 +346,7 @@ async def suggest_trainings(request: Request) -> SuggestResult:
             profile = await profiles.resolve(session, request.headers.get(profiles.HEADER))
         added = await service.suggest(runtime, profile.id)
     except SuggestUnavailable as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+        raise erreurs.depuis(status.HTTP_409_CONFLICT, exc) from None
     return SuggestResult(added=added)
 
 
@@ -373,17 +374,15 @@ async def add_to_profile(
         profile = await _visible(session, request, training_id)
         if not profile.is_main:
             # Les blocs servent aux lettres et aux CV : ils appartiennent au profil principal.
-            raise HTTPException(
-                status.HTTP_409_CONFLICT, "les blocs de profil appartiennent au profil principal"
-            )
+            raise HTTPException(status.HTTP_409_CONFLICT, "profil_principal_requis")
         mark = await session.get(TrainingMark, (profile.id, training_id), with_for_update=True)
         if mark is None or mark.status != "done":
-            raise HTTPException(status.HTTP_409_CONFLICT, "formation pas encore terminée")
+            raise HTTPException(status.HTTP_409_CONFLICT, "formation_non_terminee")
         # Un seul bloc par formation (un double clic n'en crée pas un second).
         if mark.chunk_id is not None:
             existing = await session.get(ProfileChunk, mark.chunk_id)
             if existing is not None:
-                raise HTTPException(status.HTTP_409_CONFLICT, "formation déjà dans ton profil")
+                raise HTTPException(status.HTTP_409_CONFLICT, "formation_deja_ajoutee")
         tags: dict[str, str] = {}
         for tag in body.tags:
             if cleaned := tag.strip():
@@ -462,7 +461,7 @@ async def set_funding(request: Request, training_id: int, body: FundingIn) -> Tr
         profile = await _visible(session, request, training_id)
         mark = await session.get(TrainingMark, (profile.id, training_id))
         if mark is None:
-            raise HTTPException(status.HTTP_409_CONFLICT, "marque d'abord la formation")
+            raise HTTPException(status.HTTP_409_CONFLICT, "formation_non_marquee")
         if body.status == "requested" and mark.funding_status != "requested":
             mark.funding_requested_at = funding.local_today()
             mark.funding_reminded_at = None

@@ -95,7 +95,7 @@ class Proposal:
 
 def check(direction: str, reason: str) -> None:
     if reason not in REASONS.get(direction, ()):
-        raise CorrectionRefused("raison inconnue pour ce sens")
+        raise CorrectionRefused("donnees_invalides")
 
 
 # --- Lieu, taux, contrat : un critère -------------------------------------------------------
@@ -275,7 +275,7 @@ async def propose(
     async with runtime.sessionmaker() as session:
         offer = await session.get(Offer, offer_id)
         if offer is None:
-            raise CorrectionRefused("offre introuvable")
+            raise CorrectionRefused("offre_introuvable")
         summary = await session.scalar(
             select(Evaluation.summary_role).where(Evaluation.offer_id == offer_id)
         )
@@ -308,7 +308,7 @@ async def apply(
     async with runtime.sessionmaker.begin() as session:
         offer = await session.get(Offer, offer_id)
         if offer is None:
-            raise CorrectionRefused("offre introuvable")
+            raise CorrectionRefused("offre_introuvable")
         before = await session.scalar(
             select(Evaluation.score).where(Evaluation.offer_id == offer_id)
         )

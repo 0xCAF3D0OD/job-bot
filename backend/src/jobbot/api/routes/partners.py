@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from jobbot import accounts, first_steps
 from jobbot.api.deps import get_runtime
+from jobbot.api.erreurs import Erreur
 from jobbot.api.routes.orp import _default_month
 from jobbot.auth.service import Throttle
 from jobbot.core.orp import due_date
@@ -46,7 +47,7 @@ NO_STORE = "no-store"
 
 def _ready(runtime: Runtime) -> None:
     if not runtime.settings.getemall_ready:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "connexion Get'emAll indisponible")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "getemall_indisponible")
 
 
 # --- Avec la session de la personne -------------------------------------------------------
@@ -116,11 +117,9 @@ async def authorize(
     # Comparée à la liste de la configuration, jamais reprise de la requête sans cela.
     if body.redirect_uri not in runtime.settings.getemall_redirect_uris:
         log.warning("getemall_redirect_refused", account=accounts.current())
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "adresse de retour inconnue")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "adresse_retour_inconnue")
     if not await _tester(runtime):
-        raise HTTPException(
-            status.HTTP_403_FORBIDDEN, "Get'emAll est réservé aux testeurs invités pour l'instant"
-        )
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "getemall_reserve")
     async with runtime.sessionmaker.begin() as session:
         code = await service.create_code(
             session,
@@ -155,7 +154,7 @@ async def refuse(request: Request, body: GetemallRefuseIn) -> GetemallAuthorizeO
     _ready(runtime)
     if body.redirect_uri not in runtime.settings.getemall_redirect_uris:
         log.warning("getemall_redirect_refused", account=accounts.current())
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "adresse de retour inconnue")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "adresse_retour_inconnue")
     log.info("getemall_refused", account=accounts.current())
     query = urlencode({"error": "access_denied", "state": body.state})
     separator = "&" if "?" in body.redirect_uri else "?"
@@ -186,7 +185,7 @@ async def share_orp(request: Request, body: GetemallShare) -> GetemallLinkState:
     async with get_runtime(request).sessionmaker.begin() as session:
         link = await service.current_link(session)
         if link is None or link.revoked_at is not None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "aucune application reliée")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "application_non_reliee")
         link.orp = body.orp
     log.info("getemall_orp_changed", account=accounts.current(), orp=body.orp)
     return await link_state(request)
@@ -228,16 +227,16 @@ async def exchange(
     ip = request.client.host if request.client else "inconnue"
     key = f"getemall:{ip}"
     if wait := throttle.wait(key):
-        raise HTTPException(
+        raise Erreur(
             status.HTTP_429_TOO_MANY_REQUESTS,
-            f"trop d'essais : réessaie dans {wait} s",
-            headers={"Retry-After": str(wait)},
+            "trop_essais",
+            attente=wait,
         )
     if not service.secret_matches(runtime.settings, body.client_secret):
         throttle.fail(key)
         # Jamais le secret, le code ni le vérificateur dans les journaux.
         log.warning("getemall_exchange_refused", reason="secret", ip=ip)
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "secret client invalide")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "secret_invalide")
     throttle.reset(key)
     try:
         granted = await service.exchange(
@@ -248,7 +247,7 @@ async def exchange(
         )
     except service.InvalidCode:
         log.warning("getemall_exchange_refused", reason="code")
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "code invalide ou expiré") from None
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "code_invalide") from None
     log.info("getemall_linked", account=granted.account, orp=granted.orp)
     response.headers["Cache-Control"] = NO_STORE
     return GetemallExchangeOut(subject=granted.subject, token=granted.token, orp=granted.orp)
@@ -304,7 +303,7 @@ async def _link(request: Request, session: AsyncSession) -> PartnerLink:
     link_id = getattr(request.state, "partner_link", None)
     link = await session.get(PartnerLink, link_id) if link_id else None
     if link is None or link.revoked_at is not None:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "jeton de liaison absent ou révoqué")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "jeton_invalide")
     return link
 
 
@@ -361,7 +360,7 @@ async def application_offer(
         await _link(request, session)
         application = await session.get(Application, application_id)
         if application is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature_introuvable")
         offer = await session.get(Offer, application.offer_id) if application.offer_id else None
         contacts = await session.scalars(
             select(Contact.name).where(

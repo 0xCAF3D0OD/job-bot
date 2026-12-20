@@ -18,6 +18,7 @@ import { useProfileImage } from "../composables/useProfileImage";
 import { useProfiles } from "../composables/useProfiles";
 import { useNarrow } from "../composables/usePhone";
 import { plural } from "../lib/format/format";
+import { errorMessage, NETWORK } from "../lib/erreurs";
 
 // Profil en page unique, sur ordinateur (maquette ProfilOrdinateur ; PR 9b) et sur téléphone (maquette ProfilTel ;
 // prompt du 10 novembre, PR 20, décision B) : l'en-tête (image à pastille crayon, nom, poste · lieu, « Modifier »), Mon CV, Compétences trouvées, Ce que je
@@ -121,11 +122,10 @@ async function upload(file: File, replaces?: number): Promise<void> {
       await loadDocuments();
       message.value = data.text_status === "ok" ? "" : "CV déposé, mais son texte n’est pas lisible (PDF scanné ?).";
     } else {
-      const detail = (error as { detail?: unknown } | undefined)?.detail;
-      message.value = typeof detail === "string" ? `Refusé : ${detail}.` : `Refusé (HTTP ${response.status}).`;
+      message.value = await errorMessage(error, "Ce fichier n’a pas pu être importé.");
     }
   } catch {
-    message.value = "API injoignable : réessaie dans un moment.";
+    message.value = NETWORK;
   } finally {
     uploading.value = false;
   }

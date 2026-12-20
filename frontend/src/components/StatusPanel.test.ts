@@ -83,7 +83,8 @@ describe("StatusView", () => {
     await flushPromises();
     expect(wrapper.find("table").exists()).toBe(false);
     const collect = wrapper.findAll("[data-test=indicator]").find((row) => row.find(".setting-row-title").text() === "Collecte");
-    expect(collect?.find(".setting-row-description").text()).toContain("IMAP refusé");
+    expect(collect?.find(".setting-row-description").text()).toBe("Dernière collecte en échec");
+    expect(wrapper.text()).not.toContain("IMAP refusé");
     expect(collect?.find(".setting-row-control").text()).toBe("En panne");
     const header = wrapper.find("[data-test=runs] [data-test=setting-row]");
     expect(header.find(".setting-row-title").text()).toBe("Dernières tâches");

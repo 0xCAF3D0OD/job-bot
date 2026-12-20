@@ -30,7 +30,6 @@ from jobbot.runtime import Runtime
 KEY = "maintenance"
 # Relu au plus toutes les 5 secondes : « maintenance off » vaut dans les 5 secondes.
 CACHE_S = 5.0
-MESSAGE = "jobA1 se met à jour, ça revient dans un instant."
 # Toujours joignables : l'état de la maintenance (l'interface le sonde), et la connexion (pour
 # que l'exploitant entre pendant une maintenance annoncée).
 OPEN_PATHS = ("/api/maintenance", "/api/auth/")
@@ -104,11 +103,7 @@ class Watch:
 
 
 async def _refuse(send: Send, state: State) -> None:
-    detail = (
-        "Maintenance en cours : tu peux consulter, pas encore enregistrer."
-        if state.mode == "lecture"
-        else MESSAGE
-    )
+    detail = "maintenance_lecture" if state.mode == "lecture" else "maintenance"
     body = {
         "detail": detail,
         "maintenance": True,

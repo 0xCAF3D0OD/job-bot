@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from jobbot import accounts
 from jobbot.api.deps import get_runtime
+from jobbot.api.erreurs import Erreur
 from jobbot.api.routes.contacts import ContactOut
 from jobbot.api.routes.interviews import InterviewOut, PlannedOut, Round
 from jobbot.api.routes.orp import mark_changed
@@ -75,14 +76,14 @@ async def set_offer_status(request: Request, offer_id: int, body: OfferStatusIn)
     async with get_runtime(request).sessionmaker.begin() as session:
         offer = await session.get(Offer, offer_id)
         if offer is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
         has_application = await session.scalar(
             select(Application.id).where(Application.offer_id == offer_id)
         )
         if has_application:
             raise HTTPException(
                 status.HTTP_409_CONFLICT,
-                "une candidature est enregistrée pour cette offre : la supprimer d'abord",
+                "candidature_existante",
             )
         recovered = offer.status in SET_ASIDE and body.status not in SET_ASIDE
         offer.status = body.status
@@ -151,11 +152,9 @@ async def set_offer_expiry(request: Request, offer_id: int, body: OfferExpiryIn)
     async with get_runtime(request).sessionmaker.begin() as session:
         offer = await session.get(Offer, offer_id)
         if offer is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
         if offer.status == OfferStatus.APPLIED:
-            raise HTTPException(
-                status.HTTP_409_CONFLICT, "candidature envoyée : l'offre n'est plus modifiée"
-            )
+            raise HTTPException(status.HTTP_409_CONFLICT, "candidature_envoyee")
         if body.expired:
             offer.expired_at = datetime.now(UTC)
             offer.expiry_source, offer.expiry_override = "manual", "expired"
@@ -190,7 +189,7 @@ async def set_offer_address(
     async with get_runtime(request).sessionmaker.begin() as session:
         offer = await session.get(Offer, offer_id)
         if offer is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
         offer.company_address = address or None
         offer.company_address_source = "manual" if address else None
         offer.company_address_url = None
@@ -356,7 +355,7 @@ async def get_application_prefill(request: Request, offer_id: int) -> Applicatio
             select(OfferLink.url).where(OfferLink.offer_id == offer_id).order_by(OfferLink.id)
         )
     if offer is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
     # Coordonnées de l'employeur relevées par l'IA dans l'annonce, pendant la rédaction.
     employer = (letter.content.get("employer") if letter else None) or {}
     return ApplicationPrefill(
@@ -478,14 +477,14 @@ async def create_application(request: Request, body: ApplicationIn) -> Applicati
         if body.offer_id is not None:
             offer = await session.get(Offer, body.offer_id)
             if offer is None:
-                raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
+                raise HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
             existing = await session.scalar(
                 select(Application.id).where(Application.offer_id == body.offer_id)
             )
             if existing:
                 raise HTTPException(
                     status.HTTP_409_CONFLICT,
-                    "une candidature est déjà enregistrée pour cette offre",
+                    "candidature_existante",
                 )
             offer.status = OfferStatus.APPLIED
             letter = await current_draft(session, body.offer_id, DraftKind.LETTER)
@@ -517,7 +516,7 @@ async def update_application(
     async with get_runtime(request).sessionmaker.begin() as session:
         application = await session.get(Application, application_id)
         if application is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature_introuvable")
         before = application.orp_month
         values = body.model_dump()
         if values["interview_at"] is None:
@@ -552,7 +551,7 @@ async def delete_application(request: Request, application_id: int) -> None:
     async with get_runtime(request).sessionmaker.begin() as session:
         application = await session.get(Application, application_id)
         if application is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature_introuvable")
         if application.offer_id is not None:
             offer = await session.get(Offer, application.offer_id)
             if offer is not None:
@@ -567,7 +566,7 @@ async def declare_in_job_room(
     """Marque la candidature saisie dans Job-Room aujourd'hui, ou l'annule (docs/70 §6)."""
     application = await session.get(Application, application_id)
     if application is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature_introuvable")
     if not declared:
         application.job_room_at = None
     elif application.job_room_at is None:
@@ -720,13 +719,13 @@ async def send_email_confirmation(request: Request, tasks: BackgroundTasks) -> N
     async with runtime.sessionmaker() as session:
         current = await address.status(session)
     if account is None or current != "unconfirmed":
-        raise HTTPException(status.HTTP_409_CONFLICT, "aucune adresse à confirmer")
+        raise HTTPException(status.HTTP_409_CONFLICT, "adresse_deja_confirmee")
     wait = confirmation_limit.take(f"account:{account}")
     if wait:
-        raise HTTPException(
+        raise Erreur(
             status.HTTP_429_TOO_MANY_REQUESTS,
-            f"trop d'envois : réessaie dans {wait // 60 + 1} min",
-            headers={"Retry-After": str(wait)},
+            "trop_essais",
+            attente=wait,
         )
     tasks.add_task(address.send_confirmation, runtime, account)
 
@@ -738,7 +737,7 @@ async def guess_identity(request: Request, document_id: int) -> Identity:
     async with get_runtime(request).sessionmaker() as session:
         document = await session.get(Document, document_id)
     if document is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "document introuvable")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "document_introuvable")
     found = guess_contact(document.extracted_text or "")
     return Identity(**asdict(found))
 
@@ -796,7 +795,7 @@ async def draft_follow_up(
     """Le message gardé, ou un nouveau (gardé à son tour) ; `rewrite` : « Réécrire »."""
     result = await followups.draft(get_runtime(request), application_id, rewrite=rewrite)
     if result is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature_introuvable")
     return FollowUpDraftOut(
         subject=result.subject,
         text=result.text,
@@ -819,7 +818,7 @@ async def keep_follow_up(
 ) -> FollowUpDraftIn:
     """« Modifier le message » : la version de la personne remplace celle qui est gardée."""
     if not await followups.keep(get_runtime(request), application_id, body.subject, body.text):
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature_introuvable")
     return body
 
 
@@ -836,13 +835,15 @@ async def set_follow_up_date(
     async with get_runtime(request).sessionmaker.begin() as session:
         application = await session.get(Application, application_id)
         if application is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature_introuvable")
         if body.follow_up_on is not None:
             days = (body.follow_up_on - application.sent_at).days
             if not remind.MIN_DAYS <= days <= remind.MAX_DAYS:
-                raise HTTPException(
+                raise Erreur(
                     status.HTTP_422_UNPROCESSABLE_ENTITY,
-                    f"entre {remind.MIN_DAYS} et {remind.MAX_DAYS} jours après l'envoi",
+                    "relance_delai",
+                    min=remind.MIN_DAYS,
+                    max=remind.MAX_DAYS,
                 )
         application.follow_up_on = body.follow_up_on
         # Une nouvelle date : le rappel pourra repartir à ce jour-là.
@@ -857,11 +858,9 @@ async def mark_followed_up(request: Request, application_id: int) -> Application
     async with get_runtime(request).sessionmaker.begin() as session:
         application = await session.get(Application, application_id)
         if application is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature_introuvable")
         if application.status != ApplicationStatus.EN_ATTENTE:
-            raise HTTPException(
-                status.HTTP_409_CONFLICT, "seule une candidature en attente se relance"
-            )
+            raise HTTPException(status.HTTP_409_CONFLICT, "relance_impossible")
         await followups.mark_followed_up(session, application)
         await session.flush()
         await session.refresh(application)

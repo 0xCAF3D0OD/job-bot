@@ -149,7 +149,7 @@ async def get_insights(
     start: date | None
     if period == "month":
         if month is None:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "mois manquant")
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "mois_manquant")
         year, number = (int(x) for x in month.split("-"))
         start = date(year, number, 1)
         end = min(date(year, number, calendar.monthrange(year, number)[1]), today)

@@ -41,7 +41,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (message?.type !== "link" || typeof message.base !== "string") return false;
   startLink(message.base).then(
     () => reply({ ok: true }),
-    (error) => reply({ ok: false, error: error.message }),
+    () => reply({ ok: false }),
   );
   return true;
 });

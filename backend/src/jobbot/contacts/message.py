@@ -67,18 +67,18 @@ async def draft(
 ) -> Draft:
     settings = runtime.settings
     if not settings.llm_configured:
-        raise MessageUnavailable("IA non configurée")
+        raise MessageUnavailable("ia_indisponible")
     async with runtime.sessionmaker() as session:
         application = await session.get(Application, application_id) if application_id else None
         offer_id = offer_id or (application.offer_id if application else None)
         offer = await session.get(Offer, offer_id) if offer_id else None
         if offer is None and application is None:
-            raise MessageUnavailable("poste introuvable")
+            raise MessageUnavailable("offre_introuvable")
         chunks = await active_profile(session)
         identity = await load_identity(session)
         spend, budget, rate = await budget_state(session, datetime.now(UTC))
     if spend + ESTIMATE_USD * rate > budget:
-        raise MessageUnavailable("plafond mensuel de l'IA atteint")
+        raise MessageUnavailable("ia_plafond")
     if offer is not None:
         title, company = offer.title, offer.company
         description = (offer.description or offer.snippet or "")[:DESCRIPTION_LIMIT]
@@ -102,13 +102,11 @@ async def draft(
     try:
         raw = await client.score(params)
     except Refused:
-        raise MessageUnavailable("message refusé par l'IA") from None
+        raise MessageUnavailable("ia_refus") from None
     except (anthropic.RateLimitError, anthropic.APIConnectionError):
-        raise MessageUnavailable("IA momentanément indisponible, réessaie") from None
+        raise MessageUnavailable("ia_indisponible") from None
     except anthropic.APIStatusError as exc:
-        raise MessageUnavailable(
-            account_problem(exc) or "IA momentanément indisponible, réessaie"
-        ) from None
+        raise MessageUnavailable(account_problem(exc) or "ia_indisponible") from None
     async with runtime.sessionmaker.begin() as session:
         # Seulement une offre de ce compte, lue plus haut (docs/78 §2).
         await record_call(
@@ -116,7 +114,7 @@ async def draft(
         )
     text = raw.text.strip().strip('"«» ').strip()
     if not text:
-        raise MessageUnavailable("réponse vide, réessaie")
+        raise MessageUnavailable("ia_indisponible")
 
     async def correct(current: str, found: list[style.Finding]) -> str | None:
         """Un seul appel de correction des signes d'écriture IA, compté dans le plafond."""

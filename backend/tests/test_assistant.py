@@ -180,12 +180,12 @@ async def test_refusal_and_round_limit(
     fake = FakeChat([turn([], "refusal")])
     monkeypatch.setattr(service, "make_chat_client", lambda _settings: fake)
     found = events((await client.post("/api/assistant/messages", json={"text": "?"})).text)
-    assert ("error", {"message": "l'IA a refusé de répondre à cette question"}) in found
+    assert ("error", {"code": "assistant_refus"}) in found
 
     loop = {"type": "tool_use", "id": "t", "name": "situation", "input": {}}
     fake.turns = [turn([loop], "tool_use") for _ in range(service.MAX_ROUNDS)]
     found = events((await client.post("/api/assistant/messages", json={"text": "?"})).text)
-    assert found[-2][0] == "error" and "précise ta demande" in found[-2][1]["message"]
+    assert found[-2] == ("error", {"code": "assistant_trop_large"})
     await reset(runtime)
 
 

@@ -205,7 +205,7 @@ async def test_coach_counts_an_unreadable_answer(
     async with runtime.engine.begin() as conn:
         await conn.execute(text("DELETE FROM llm_calls WHERE purpose = 'coach'"))
     refused = await client.post("/api/interviews/coach", json={})
-    assert refused.status_code == 409 and "illisible" in refused.json()["detail"]
+    assert refused.status_code == 409 and refused.json()["detail"] == "ia_indisponible"
     async with runtime.engine.begin() as conn:
         counted = await conn.scalar(text("SELECT count(*) FROM llm_calls WHERE purpose = 'coach'"))
     assert counted == 1

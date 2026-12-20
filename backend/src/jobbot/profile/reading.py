@@ -56,20 +56,20 @@ async def propose(
     """L'IA lit le document : les blocs proposés, et la réponse brute (pour `understood`)."""
     settings = runtime.settings
     if not settings.llm_configured:
-        raise ReadingFailed(409, "IA non configurée : renseigner JOBBOT_ANTHROPIC_API_KEY.")
+        raise ReadingFailed(409, "ia_indisponible")
     async with runtime.sessionmaker() as session:
         document = await session.get(Document, document_id)
         if document is None:
-            raise ReadingFailed(404, "document introuvable")
+            raise ReadingFailed(404, "document_introuvable")
         if document.text_status != TextStatus.OK or not document.extracted_text.strip():
-            raise ReadingFailed(422, "ce document n'a pas de texte lisible")
+            raise ReadingFailed(422, "document_illisible")
         existing = await active_profile(session)
         spend, budget, rate = await budget_state(session, datetime.now(UTC))
         # Les coordonnées connues, retirées du texte avant l'envoi (docs/121 §A.3).
         identity = await load_identity(session)
         text = document.extracted_text
     if spend + PROPOSAL_ESTIMATE_USD * rate > budget:
-        raise ReadingFailed(409, "plafond mensuel de l'IA atteint : le relever dans les Réglages")
+        raise ReadingFailed(409, "ia_plafond")
 
     client = scoring_service.make_client(settings)
     params = proposals.request_params(
@@ -83,9 +83,11 @@ async def propose(
     try:
         raw = await client.score(params)
     except Refused:
-        raise ReadingFailed(502, "l'IA a refusé de traiter ce document") from None
-    except (anthropic.RateLimitError, anthropic.APIConnectionError):
-        raise ReadingFailed(503, "IA momentanément indisponible, réessayer") from None
+        raise ReadingFailed(502, "ia_refus") from None
+    except (anthropic.RateLimitError, anthropic.APIConnectionError) as exc:
+        if isinstance(exc, anthropic.RateLimitError):
+            account_problem(exc)
+        raise ReadingFailed(503, "ia_indisponible") from None
     except anthropic.APIStatusError as exc:
         problem = account_problem(exc)
         # Sans le message de l'API, qui peut citer la demande (J-1) : le code, le type
@@ -101,19 +103,14 @@ async def propose(
             error_type=error.get("type"),
             request_id=exc.request_id,
         )
-        raise ReadingFailed(
-            409 if problem else 502,
-            problem
-            or f"l'IA n'a pas pu lire ce document (erreur {exc.status_code}) : "
-            "complète les champs toi-même, rien n'est perdu",
-        ) from None
+        raise ReadingFailed(409 if problem else 502, "lecture_manuelle") from None
 
     async with runtime.sessionmaker.begin() as session:
         await record_call(session, raw, offer_id=None, rate=rate, purpose="propose")
     try:
         result = proposals.parse_output(raw.text, existing)
     except InvalidScore:
-        raise ReadingFailed(502, "réponse de l'IA inutilisable, réessayer") from None
+        raise ReadingFailed(502, "ia_indisponible") from None
     log.info("chunks_proposed", document_id=document_id, proposals=len(result))
     return result, raw.text
 

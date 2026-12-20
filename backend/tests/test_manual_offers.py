@@ -146,7 +146,7 @@ async def test_private_and_protected_pages(monkeypatch: pytest.MonkeyPatch) -> N
     for url in ("http://exemple.ch/annonce", "https://localhost/annonce", "https://127.0.0.1/a"):
         with pytest.raises(manual_offers.ReadProblem) as refused:
             await manual_offers.fetch_page(url)
-        assert refused.value.message.startswith("Lien refusé") and not refused.value.paste
+        assert refused.value.message == "lien_refuse" and not refused.value.paste
 
     async def blocked(_client: Any, url: str, *_args: Any) -> tuple[bytes, str]:
         request = httpx.Request("GET", url)
@@ -155,7 +155,7 @@ async def test_private_and_protected_pages(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setattr(logos, "_get", blocked)
     with pytest.raises(manual_offers.ReadProblem) as protected:
         await manual_offers.fetch_page("https://ch.indeed.com/viewjob?jk=1")
-    assert protected.value.paste and "colle le texte" in protected.value.message
+    assert protected.value.paste and protected.value.message == "site_bloque"
 
 
 async def test_read_link_with_posting_then_add(
@@ -286,7 +286,7 @@ async def test_daily_limit(api: AsyncClient) -> None:
         assert created.status_code == 201
     refused = await api.post("/api/offers/manual", json={"title": "Un de trop"})
     assert refused.status_code == 429
-    assert "20 offres" in refused.json()["detail"]
+    assert refused.json() == {"detail": "offres_limite", "limite": 20}
 
 
 GUEST = "compte-completer"
@@ -548,7 +548,7 @@ async def test_pdf_limit_per_account(api: AsyncClient, monkeypatch: pytest.Monke
     files = {"file": ("annonce.pdf", _pdf("Une annonce assez longue pour etre lue."), "x")}
     assert (await api.post("/api/offers/manual/pdf", files=files)).status_code == 200
     refused = await api.post("/api/offers/manual/pdf", files=files)
-    assert refused.status_code == 429 and refused.json()["detail"].startswith("Réessaie dans")
+    assert refused.status_code == 429 and refused.json()["detail"] == "trop_essais"
 
 
 async def test_contract_goes_to_the_offer(

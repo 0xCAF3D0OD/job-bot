@@ -45,6 +45,7 @@ from jobbot.llm.scoring import (
     request_params,
 )
 from jobbot.log import get_logger
+from jobbot.notify import exploitant
 from jobbot.runtime import Runtime
 from jobbot.settings import Settings
 
@@ -77,10 +78,17 @@ class ScoringUnavailable(Exception):
 
 
 def account_problem(exc: anthropic.APIStatusError) -> str | None:
+    """« ia_indisponible » si le compte du fournisseur refuse l'appel (clé refusée, crédit
+    épuisé) : l'exploitant est prévenu (notify/exploitant.py), la personne ne voit que ce code.
+    Un quota dépassé (429) prévient aussi l'exploitant, mais l'appel peut être refait."""
     if isinstance(exc, anthropic.AuthenticationError | anthropic.PermissionDeniedError):
-        return "clé API Anthropic refusée : vérifier JOBBOT_ANTHROPIC_API_KEY"
+        exploitant.refused("cle_refusee")
+        return "ia_indisponible"
     if "credit balance" in str(exc.message).lower():
-        return "crédit API Anthropic épuisé : en racheter dans la console (Plans & Billing)"
+        exploitant.refused("credit_epuise")
+        return "ia_indisponible"
+    if isinstance(exc, anthropic.RateLimitError):
+        exploitant.refused("quota")
     return None
 
 
@@ -408,6 +416,7 @@ async def record_call(
     batch_id: str | None = None,
     purpose: str = "score",
 ) -> Decimal:
+    exploitant.succeeded()
     usd = cost_usd(raw.model, raw.usage, batch=batch_id is not None)
     chf = (usd * rate).quantize(Decimal("0.00001"))
     session.add(

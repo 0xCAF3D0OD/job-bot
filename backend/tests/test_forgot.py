@@ -84,7 +84,7 @@ async def forgot_links(rt: Runtime) -> list[AccountLink]:
 
 
 def test_new_password_rule() -> None:
-    assert passwords.check_new("a" * 14) == "au moins 15 caractères"
+    assert passwords.check_new("a" * 14) == "mot_de_passe_court"
     assert passwords.check_new("quinze-car-ok!!") is None
     assert passwords.check_new("x" * 201) and passwords.check_new(" " + "a" * 20)
     # Aucune règle de composition : des minuscules seules suffisent.
@@ -197,7 +197,10 @@ async def test_link_changes_the_password_once_and_closes_sessions(
         assert (await api.get(f"/api/auth/links/{token}")).json()["kind"] == "forgot"
 
         short = await api.post(f"/api/auth/links/{token}", json={"password": "a" * 14})
-        assert short.status_code == 422 and "15 caractères" in short.json()["detail"]
+        assert short.status_code == 422 and short.json() == {
+            "detail": "mot_de_passe_court",
+            "min": 15,
+        }
 
         rt.settings.pwned_check = True
         monkeypatch.setattr(passwords, "is_pwned", _always(True))

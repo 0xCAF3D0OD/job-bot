@@ -8,6 +8,9 @@ import type { IconName } from "./icons";
 // collecte, filtre Gmail ou sauvegarde en échec, le point d'exclamation en pêche ; les autres, le document.
 type Kind = { action: string | null; icon: IconName; late?: boolean };
 
+// Une panne que l'exploitant ou la personne doit voir : collecte, filtre Gmail, sauvegarde, IA refusée (20.12).
+const FAILED: Kind = { action: "Voir", icon: "alert-circle", late: true };
+
 const KINDS: Record<string, Kind> = {
   offers: { action: "Voir les offres", icon: "briefcase" },
   first_alert: { action: "Voir les offres", icon: "briefcase" },
@@ -21,9 +24,11 @@ const KINDS: Record<string, Kind> = {
   // La courbe montante (planche Notifications du 16.11), la même que le Bilan de la barre du bas.
   rhythm_week: { action: null, icon: "growth" },
   budget: { action: "Voir le budget", icon: "alert-circle", late: true },
-  collect_failed: { action: "Voir", icon: "alert-circle", late: true },
-  gmail_filter: { action: "Voir", icon: "alert-circle", late: true },
-  backup_failed: { action: "Voir", icon: "alert-circle", late: true },
+  collect_failed: FAILED,
+  gmail_filter: FAILED,
+  backup_failed: FAILED,
+  // L'IA refusée par son fournisseur (clé, crédit, quota) : seulement chez l'exploitant (règle du 20.12).
+  ia_compte: FAILED,
   cv_read: { action: "Choisir", icon: "file" },
 };
 

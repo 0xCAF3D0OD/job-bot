@@ -81,16 +81,16 @@ describe("demander un compte (docs/102)", () => {
   });
 
   it("l’erreur du serveur, comme sur la page d’invitation", async () => {
-    POST.mockResolvedValue({ response: { ok: false, status: 422 }, error: { detail: "cet identifiant est déjà pris" } });
+    POST.mockResolvedValue({ response: { ok: false, status: 422 }, error: { detail: "identifiant_pris" } });
     const wrapper = await mountSignup();
     await fill(wrapper);
     await wrapper.find("[data-test=signup-form]").trigger("submit");
     await flushPromises();
-    expect(wrapper.find("[data-test=signup-error]").text()).toBe("Cet identifiant est déjà pris.");
-    POST.mockResolvedValue({ response: { ok: false, status: 422 }, error: { detail: [{ msg: "too long" }] } });
+    expect(wrapper.find("[data-test=signup-error]").text()).toBe("Cet identifiant est déjà pris. Choisis-en un autre.");
+    POST.mockResolvedValue({ response: { ok: false, status: 422 }, error: { detail: "donnees_invalides" } });
     await wrapper.find("[data-test=signup-form]").trigger("submit");
     await flushPromises();
-    expect(wrapper.find("[data-test=signup-error]").text()).toBe("Demande refusée : vérifie les champs.");
+    expect(wrapper.find("[data-test=signup-error]").text()).toBe("Une valeur n’est pas acceptée. Vérifie les champs, puis réessaie.");
   });
 
   it("demandes fermées : le dit, sans formulaire", async () => {
@@ -101,7 +101,7 @@ describe("demander un compte (docs/102)", () => {
   });
 
   it("fermées entre-temps : la réponse 403 montre la même page", async () => {
-    POST.mockResolvedValue({ response: { ok: false, status: 403 }, error: { detail: "les demandes de compte sont fermées pour le moment" } });
+    POST.mockResolvedValue({ response: { ok: false, status: 403 }, error: { detail: "inscriptions_fermees" } });
     const wrapper = await mountSignup();
     await fill(wrapper);
     await wrapper.find("[data-test=signup-form]").trigger("submit");

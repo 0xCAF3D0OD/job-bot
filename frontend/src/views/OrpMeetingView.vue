@@ -29,6 +29,7 @@ import { usePlan } from "../composables/usePlan";
 import SavedStatus from "../components/SavedStatus.vue";
 import FieldSaveStatus from "../components/FieldSaveStatus.vue";
 import { useSheetIdentity } from "../sheetIdentity";
+import { errorMessage } from "../lib/erreurs";
 // Ouverte à la demande (« Préparer l’entretien ») : chargée à ce moment-là, ce qui compense le poids des onglets
 // gardés (Kevin, 30.11.2026).
 const InterviewPreparation = defineAsyncComponent(() => import("../components/InterviewPreparation.vue"));
@@ -166,7 +167,7 @@ async function writeSheet(): Promise<void> {
   try {
     const { data, error } = await api.POST("/api/orp-meeting/redaction");
     if (data) page.value = data;
-    else writeMessage.value = (error as { detail?: string } | undefined)?.detail ?? "Impossible de rédiger pour l’instant.";
+    else writeMessage.value = await errorMessage(error, "Impossible de rédiger pour l’instant.");
   } finally {
     writing.value = false;
   }
@@ -269,7 +270,7 @@ async function saveQuestions(questions: Question[]): Promise<boolean> {
     savedAt.value = Date.now();
     return true;
   }
-  message.value = (error as { detail?: string } | undefined)?.detail ?? "Impossible d’enregistrer pour l’instant.";
+  message.value = await errorMessage(error, "Impossible d’enregistrer pour l’instant.");
   return false;
 }
 

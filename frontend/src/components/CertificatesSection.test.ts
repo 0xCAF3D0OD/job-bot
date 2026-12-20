@@ -73,12 +73,12 @@ describe("Certificats de travail", () => {
     await flushPromises();
     expect(empty.find("[data-test=certificates]").exists()).toBe(false);
     GET.mockResolvedValue({ data: page });
-    POST.mockResolvedValue({ error: { detail: "plafond mensuel de l’IA atteint" } });
+    POST.mockResolvedValue({ error: { detail: "ia_plafond" } });
     const wrapper = mount(CertificatesSection, { props: { version: 0 } });
     await flushPromises();
     await wrapper.find("[data-test=certificate-read-2]").trigger("click");
     await flushPromises();
-    expect(wrapper.find("[role=status]").text()).toBe("plafond mensuel de l’IA atteint");
+    expect(wrapper.find("[role=status]").text()).toBe("Le plafond de l’IA de ce mois est atteint. Réessaie le mois prochain.");
   });
 
   it("la lettre de correction, puis rédigée par l’IA ; le certificat intermédiaire (0.69.1)", async () => {

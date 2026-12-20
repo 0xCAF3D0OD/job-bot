@@ -22,6 +22,7 @@ import FirstOffers from "../components/FirstOffers.vue";
 import { usePhone } from "../composables/usePhone";
 import { loadOfferHero } from "../lib/offers/offerHero";
 import type { CollectBar, CollectWatch } from "../composables/useCollectWatch";
+import { errorMessage } from "../lib/erreurs";
 // Le panneau « Plus de filtres » de l'ordinateur, chargé au premier appui (poids, issue #797).
 const OfferPileEnd = defineAsyncComponent(() => loadOfferHero().then((m) => m.OfferPileEnd));
 const OfferPileLoading = defineAsyncComponent(() => loadOfferHero().then((m) => m.OfferPileLoading));
@@ -778,8 +779,7 @@ async function saveApplication(value: ApplicationFormValue): Promise<void> {
     body: { ...applicationBody(value), offer_id: value.offer_id ?? null },
   });
   if (!data) {
-    const detail = (error as { detail?: unknown } | undefined)?.detail;
-    applyError.value = typeof detail === "string" ? detail : "Enregistrement impossible pour l’instant : réessaie.";
+    applyError.value = await errorMessage(error, "Enregistrement impossible pour l’instant : réessaie.");
     return;
   }
   applying.value = null;

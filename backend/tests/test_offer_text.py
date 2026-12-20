@@ -124,7 +124,7 @@ async def test_robots_forbidden_page_is_never_read(
     body = (await api.post(f"/api/offers/{offer_id}/read")).json()
 
     assert body["saved"] is False and body["paste"] is True
-    assert "interdit" in body["problem"] and "colle le texte" in body["problem"]
+    assert body["problem"] == "robots_refuse"
     assert fetched == []
     assert await description(ai, offer_id) is None
     assert len(fake.calls) == 1
@@ -249,7 +249,7 @@ async def test_redirect_to_a_host_whose_robots_forbids_is_never_loaded(
     with pytest.raises(manual_offers.ReadProblem) as refused:
         await manual_offers.read_link("https://a.exemple-emplois.ch/jobs/42")
 
-    assert refused.value.paste and "interdit" in refused.value.message
+    assert refused.value.paste and refused.value.message == "robots_refuse"
     assert requested == ["https://a.exemple-emplois.ch/jobs/42"]
 
     # Même chaîne, B ouvert : la page est lue au bout de la redirection.
@@ -271,7 +271,7 @@ async def test_read_now_is_limited_per_offer_and_per_account(
     assert first.status_code == 200 and first.json()["saved"] is False
     again = await api.post(f"/api/offers/{offer_id}/read")
     assert again.status_code == 429
-    assert again.json()["detail"] == "Réessaie dans 5 minutes."
+    assert again.json() == {"detail": "trop_essais", "attente": 300}
     assert fetched == []
 
     # 20 lectures par heure pour le compte, toutes offres confondues.
@@ -281,7 +281,7 @@ async def test_read_now_is_limited_per_offer_and_per_account(
     for other in others:
         assert (await api.post(f"/api/offers/{other}/read")).status_code == 200
     over = await api.post(f"/api/offers/{offer_id}/read")
-    assert over.status_code == 429 and over.json()["detail"].startswith("Réessaie dans ")
+    assert over.status_code == 429 and over.json()["detail"] == "trop_essais"
     # Une offre inconnue reste un 404, même à la limite.
     assert (await api.post("/api/offers/999999/read")).status_code == 404
 
@@ -455,7 +455,7 @@ async def test_given_link_without_announcement_says_so_and_changes_nothing(
     body = (await api.post(f"/api/offers/{offer_id}/read-link", json={"url": EMPLOYER})).json()
 
     assert body["saved"] is False and body["paste"] is True
-    assert body["problem"] == "Cette page ne contient pas d'annonce lisible."
+    assert body["problem"] == "page_sans_annonce"
     assert await description(ai, offer_id) is None
     assert len(fake.calls) == 1
 
@@ -510,7 +510,7 @@ async def test_given_link_unknown_offer_spontaneous_and_limit(
             await api.post(f"/api/offers/{offer_id}/read-link", json={"url": EMPLOYER})
         ).status_code == 200
     late = await api.post(f"/api/offers/{offer_id}/read-link", json={"url": EMPLOYER})
-    assert late.status_code == 429 and "Réessaie dans" in late.json()["detail"]
+    assert late.status_code == 429 and late.json()["detail"] == "trop_essais"
 
 
 def _pdf(*lines: str) -> bytes:

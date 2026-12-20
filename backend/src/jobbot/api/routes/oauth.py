@@ -32,6 +32,7 @@ from sqlalchemy.exc import IntegrityError
 
 from jobbot import accounts, welcome
 from jobbot.api.deps import get_runtime
+from jobbot.api.erreurs import Erreur
 from jobbot.api.routes.auth import _ensure_profile, signup_limit
 from jobbot.auth import oidc, service, signup
 from jobbot.auth.links import USERNAME_MAX, LinkError, free_username
@@ -95,7 +96,7 @@ def _flow_cookie(value: str, headers: dict[str, str], *, clear: bool = False) ->
 
 def _configured(request: Request, provider: str) -> None:
     if provider not in get_runtime(request).settings.oauth_providers:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "fournisseur non configuré")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "fournisseur_indisponible")
 
 
 def _to(base: str, **params: str) -> str:
@@ -138,10 +139,10 @@ async def start(
     _configured(request, provider)
     settings = get_runtime(request).settings
     if wait := start_limit.take(f"ip:{_ip(request)}"):
-        raise HTTPException(
+        raise Erreur(
             status.HTTP_429_TOO_MANY_REQUESTS,
-            f"trop d'essais : réessaie dans {wait} s",
-            headers={"Retry-After": str(wait)},
+            "trop_essais",
+            attente=wait,
         )
     found: service.Authenticated | None = getattr(request.state, "user", None)
     if lier and found is None:
@@ -450,7 +451,7 @@ async def remove_connection(request: Request, connection_id: int) -> None:
         # Relu sous la séparation du compte : le lien d'un autre compte n'existe pas (C-5).
         row = await session.get(OauthLink, connection_id)
         if row is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "lien inconnu")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "lien_inconnu")
         user = await session.get(User, accounts.current())
         others = await session.scalar(
             select(func.count()).select_from(OauthLink).where(OauthLink.id != connection_id)
@@ -459,7 +460,7 @@ async def remove_connection(request: Request, connection_id: int) -> None:
         if not has_password and not others:
             raise HTTPException(
                 status.HTTP_409_CONFLICT,
-                "c'est ton seul moyen de te connecter : lie d'abord un autre compte",
+                "seul_moyen_connexion",
             )
         provider = row.provider
         await session.delete(row)

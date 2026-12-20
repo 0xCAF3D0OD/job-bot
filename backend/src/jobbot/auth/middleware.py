@@ -154,7 +154,7 @@ class AuthMiddleware:
             return
         if cross_site(method, headers) and not FORM_POST_CALLBACK.match(path):
             log.warning("cross_site_refused", path=path, origin=headers.get("origin"))
-            await _json(send, 403, "requête refusée : elle ne vient pas de la plateforme")
+            await _json(send, 403, "requete_refusee")
             return
         runtime: Any = scope["app"].state.runtime
         state = scope.setdefault("state", {})
@@ -200,7 +200,7 @@ class AuthMiddleware:
             # Sans connexion, le profil d'essai demandé est ignoré : profil principal.
             scope["headers"] = [(k, v) for k, v in scope["headers"] if k != PROFILE_HEADER]
             if not is_public(method, path):
-                await _json(send, 401, "connexion requise")
+                await _json(send, 401, "connexion_requise")
                 return
         if (
             found is not None
@@ -255,7 +255,7 @@ class AuthMiddleware:
         """Démo publique (docs/72) : sans connexion, sur le compte fictif, en lecture seule.
         Toute écriture est refusée, avec un message que l'interface montre tel quel."""
         if method not in SAFE_METHODS:
-            await _json(send, 403, demo.MESSAGE, demo=True)
+            await _json(send, 403, demo.REFUSED, demo=True)
             return
         runtime: Any = scope["app"].state.runtime
         async with runtime.sessionmaker.begin() as session:
@@ -282,7 +282,7 @@ class AuthMiddleware:
             async with runtime.sessionmaker.begin() as session:
                 found = await extension_service.authenticate(session, token)
             if found is None:
-                await _json(send, 401, "jeton de l'extension absent ou révoqué")
+                await _json(send, 401, "jeton_invalide")
                 return
             state = scope.setdefault("state", {})
             state["user"] = None
@@ -310,7 +310,7 @@ class AuthMiddleware:
                 async with runtime.sessionmaker.begin() as session:
                     found = await partner_service.authenticate(session, token)
         if found is None:
-            await _json(send, 401, "jeton de liaison absent ou révoqué")
+            await _json(send, 401, "jeton_invalide")
             return
         state = scope.setdefault("state", {})
         state["user"] = None

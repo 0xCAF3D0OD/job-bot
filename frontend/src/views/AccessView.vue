@@ -9,6 +9,7 @@ import AuthIllustration from "../components/AuthIllustration.vue";
 import BrandMark from "../components/BrandMark.vue";
 import { useAuth } from "../composables/useAuth";
 import { untilDay } from "../lib/format/format";
+import { errorMessage } from "../lib/erreurs";
 
 // Lien d'invitation reçu de l'exploitant (docs/65 §2) : choisir son identifiant et son mot de passe, puis la
 // plateforme. Planche Acces du 1.12.2026 (téléphone et ordinateur, clair et sombre ; accord de Kevin du 1.12) : un
@@ -35,13 +36,8 @@ const enough = computed(() => count.value >= MIN);
 const passwordError = computed(() => error.value.includes("mot de passe"));
 const progress = computed(() => `${Math.min(count.value / MIN, 1) * 100}%`);
 
-function sentence(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1) + ".";
-}
-
-function detail(raw: unknown, fallback: string): string {
-  const value = (raw as { detail?: unknown } | undefined)?.detail;
-  return typeof value === "string" ? value : fallback;
+function detail(raw: unknown, fallback: string): Promise<string> {
+  return errorMessage(raw, fallback);
 }
 
 onMounted(async () => {
@@ -53,7 +49,7 @@ onMounted(async () => {
     return;
   }
   if (data) expires.value = data.expires_at;
-  else problem.value = sentence(detail(failed, "lien inconnu : demande-en un nouveau"));
+  else problem.value = await detail(failed, "Ce lien n’est pas valable. Demandes-en un nouveau.");
 });
 
 async function submit(): Promise<void> {
@@ -70,7 +66,7 @@ async function submit(): Promise<void> {
       await router.replace("/aujourdhui");
       return;
     }
-    error.value = sentence(detail(failed, "enregistrement impossible"));
+    error.value = await detail(failed, "Enregistrement impossible pour l’instant. Réessaie.");
   } finally {
     busy.value = false;
   }

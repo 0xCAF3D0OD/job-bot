@@ -15,6 +15,7 @@ import { usePlan } from "../composables/usePlan";
 import { pageToast } from "../composables/useToast";
 import { meetingChip } from "../lib/dates/dates";
 import { FLAGS } from "../flags";
+import { errorMessage } from "../lib/erreurs";
 
 // S'entraîner pour l'entretien (docs/75 ; récapitulatif du 11 novembre, PR 42 ; maquettes Entrainement et
 // EntrainementOrdinateur) : une page, plus une fenêtre. Les réglages (avec qui, le ton, la langue), puis une question
@@ -111,11 +112,8 @@ onUnmounted(() => {
   focus.value = false;
 });
 
-function detail(error: unknown): string {
-  const text = (error as { detail?: unknown } | undefined)?.detail;
-  if (typeof text !== "string") return "Impossible pour l’instant, réessaie.";
-  // Une phrase entière (la limite de la formule, docs/125) se dit telle quelle.
-  return /[.!?]$/.test(text) ? text : `Impossible : ${text}.`;
+function detail(error: unknown): Promise<string> {
+  return errorMessage(error, "Impossible pour l’instant, réessaie.");
 }
 
 async function focusAnswer(): Promise<void> {
@@ -129,7 +127,7 @@ async function run(wait: "start" | "turn" | "feedback", call: () => Promise<{ da
   try {
     const { data, error } = await call();
     if (data) practice.value = data;
-    else message.value = detail(error);
+    else message.value = await detail(error);
   } finally {
     busy.value = "";
     void focusAnswer();

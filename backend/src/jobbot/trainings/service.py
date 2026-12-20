@@ -173,11 +173,11 @@ async def suggest(runtime: Runtime, profile_id: int) -> int:
     """Demande des formations à l'IA ; renvoie le nombre de nouvelles fiches « à vérifier »."""
     settings = runtime.settings
     if not settings.llm_configured:
-        raise SuggestUnavailable("IA non configurée (JOBBOT_ANTHROPIC_API_KEY)")
+        raise SuggestUnavailable("ia_indisponible")
     async with runtime.sessionmaker() as session:
         keywords = await domain.keywords(session, profile_id)
         if not keywords:
-            raise SuggestUnavailable("indique d'abord ton domaine dans Réglages → Actualités")
+            raise SuggestUnavailable("domaine_manquant")
         languages = await domain.languages(session, profile_id)
         # Catalogue et suggestions déjà faites à ce profil (gardées ou écartées).
         visible = await session.scalars(
@@ -190,7 +190,7 @@ async def suggest(runtime: Runtime, profile_id: int) -> int:
         catalog_urls = {t.url for t in known_rows if t.profile_id is None}
         spend, budget, rate = await budget_state(session, datetime.now(UTC))
     if spend + ESTIMATE_USD * rate > budget:
-        raise SuggestUnavailable("plafond mensuel de l'IA atteint")
+        raise SuggestUnavailable("ia_plafond")
     client = scoring_service.make_client(settings)
     try:
         raw = await client.score(request_params(keywords, languages, known))

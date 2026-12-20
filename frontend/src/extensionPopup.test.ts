@@ -292,13 +292,38 @@ describe("envoyer une annonce (ExtAnnonce)", () => {
     expect(document.getElementById("an-done-text")?.textContent).toBe("Elle t’attend dans Candidatures › Nouvelles. Sa note arrive dans un moment.");
   });
 
-  it("30 envois par jour : le message du serveur", async () => {
-    const limit = () => new Response(JSON.stringify({ detail: "30 annonces envoyées aujourd’hui : c’est le maximum. Réessaie demain." }), { status: 429 });
+  it("30 envois par jour : la phrase du code, avec son nombre", async () => {
+    const limit = () => new Response(JSON.stringify({ detail: "annonces_limite", limite: 30 }), { status: 429 });
     await openPopup(annoncePage({ "/api/extension/announce": limit }));
     await click("an-send");
     expect(document.getElementById("an-error")?.textContent).toBe("30 annonces envoyées aujourd’hui : c’est le maximum. Réessaie demain.");
     expect(document.getElementById("an-error")?.getAttribute("role")).toBe("alert");
     expect(document.getElementById("an-send")?.hasAttribute("disabled")).toBe(false);
+  });
+
+  // Règle du 20.12 : aucune erreur technique à l'écran, quelle que soit la panne.
+  it.each([
+    ["clé refusée", () => new Response(JSON.stringify({ detail: "clé API Anthropic refusée : vérifier JOBBOT_ANTHROPIC_API_KEY" }), { status: 409 })],
+    ["erreur 500", () => new Response("Internal Server Error\nTraceback (most recent call last)", { status: 500 })],
+    ["réponse illisible", () => new Response("<html>502 Bad Gateway</html>", { status: 502 })],
+  ])("%s : la phrase générique, jamais le texte reçu", async (_name, answer) => {
+    await openPopup(annoncePage({ "/api/extension/announce": answer }));
+    await click("an-send");
+    const shown = document.getElementById("an-error")?.textContent ?? "";
+    expect(shown).toBe("Une erreur est survenue. Réessaie dans un moment.");
+    expect(shown).not.toMatch(/Anthropic|JOBBOT_|Traceback|50\d|Internal|Gateway/);
+  });
+
+  it("les phrases des codes sont celles de l’application", async () => {
+    const { phrase } = await import("./lib/erreursPhrases");
+    const source = readFileSync(resolve(root, "popup.js"), "utf-8");
+    const block = source.match(/const PHRASES = \{([\s\S]*?)\n\};/)?.[1] ?? "";
+    const entries = [...block.matchAll(/^  (\w+): "([^"]*)",$/gm)];
+    expect(entries.length).toBeGreaterThan(15);
+    for (const [, code, text] of entries) {
+      if (["trop_essais", "offres_limite", "limite_formule"].includes(code ?? "")) continue;
+      expect(text, code).toBe(phrase(code));
+    }
   });
 
   it("le formulaire de candidature d’une offre connue l’emporte sur l’annonce", async () => {

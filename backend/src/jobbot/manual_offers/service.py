@@ -220,14 +220,14 @@ async def read(runtime: Runtime, url: str | None, text: str | None) -> Draft:
             body = main_text(page)
             if len(body) < 200:
                 raise ReadProblem(
-                    "Cette page ne montre pas d'annonce lisible : colle le texte de l'annonce.",
+                    "page_sans_annonce",
                     paste=True,
                 )
             draft = await read_with_ai(runtime, body, url)
     elif text and text.strip():
         draft = await read_with_ai(runtime, text, None)
     else:
-        raise ReadProblem("Colle le lien ou le texte de l'annonce.")
+        raise ReadProblem("texte_ou_lien_requis")
     async with runtime.sessionmaker() as session:
         return await _complete(session, draft)
 
@@ -261,7 +261,7 @@ async def add(runtime: Runtime, draft: Draft, *, separate: bool = False) -> int:
         if existing is not None:
             return existing
         if await added_today(session) >= DAILY_LIMIT:
-            raise ReadProblem(f"{DAILY_LIMIT} offres ajoutées en 24 heures : c'est le maximum.")
+            raise ReadProblem("offres_limite", limite=DAILY_LIMIT)
         fingerprint = norm.fingerprint
         if separate:
             fingerprint = f"{fingerprint}:separee-{secrets.token_hex(4)}"
@@ -447,7 +447,7 @@ async def read_full_text(runtime: Runtime, offer_id: int, *, rescore: bool) -> i
             "offer_text_read_failed", offer=offer_id, domain=None, reason="no-link", transient=False
         )
         raise ReadProblem(
-            "Cette offre n'a pas de lien : colle le texte de l'annonce.",
+            "offre_sans_lien",
             paste=True,
             reason="no-link",
         )
@@ -471,7 +471,7 @@ async def read_full_text(runtime: Runtime, offer_id: int, *, rescore: bool) -> i
     return None
 
 
-NOT_AN_ANNOUNCEMENT = "Cette page ne contient pas d'annonce lisible."
+NOT_AN_ANNOUNCEMENT = "page_sans_annonce"
 
 
 async def read_given_link(runtime: Runtime, offer_id: int, url: str) -> int | None:

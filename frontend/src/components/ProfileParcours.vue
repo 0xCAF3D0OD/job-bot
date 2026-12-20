@@ -27,6 +27,7 @@ import AppToast from "./AppToast.vue";
 import InlineConfirm from "./InlineConfirm.vue";
 import SegmentedControl, { type SegmentOption } from "./SegmentedControl.vue";
 import LoadingBlocks from "./LoadingBlocks.vue";
+import { errorMessage, NETWORK } from "../lib/erreurs";
 // Les exemples de mots-clés parlent à tous les métiers, pas seulement à l'informatique (test du 10 novembre :
 // « infra, linux… » ne disait rien à une employée de commerce).
 const KINDS: { value: ChunkKind; label: string; hint: string; tags: string }[] = [
@@ -143,7 +144,7 @@ async function onFile(event: Event): Promise<void> {
   uploading.value = true;
   message.value = "";
   try {
-    const { data, error, response } = await api.POST("/api/documents", {
+    const { data, error } = await api.POST("/api/documents", {
       body: { file: "" },
       bodySerializer: () => {
         const form = new FormData();
@@ -156,11 +157,10 @@ async function onFile(event: Event): Promise<void> {
       await showText(data.id);
       message.value = data.text_status === "ok" ? "" : "Document déposé, mais son texte n’est pas lisible (PDF scanné ?).";
     } else {
-      const detail = (error as { detail?: unknown } | undefined)?.detail;
-      message.value = typeof detail === "string" ? `Refusé : ${detail}.` : `Refusé (HTTP ${response.status}).`;
+      message.value = await errorMessage(error, "Ce document n’a pas pu être déposé.");
     }
   } catch {
-    message.value = "API injoignable.";
+    message.value = NETWORK;
   } finally {
     uploading.value = false;
   }

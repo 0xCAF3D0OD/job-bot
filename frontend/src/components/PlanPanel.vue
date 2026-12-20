@@ -7,6 +7,7 @@ import { usePlan } from "../composables/usePlan";
 import InlineConfirm from "./InlineConfirm.vue";
 import SettingCard from "./SettingCard.vue";
 import SettingRow from "./SettingRow.vue";
+import { errorMessage } from "../lib/erreurs";
 
 // La formule (docs/125 §4 et §6), dans Réglages › Compte (1.6.67, planche « 5. Réglages ») : une
 // carte avec une ligne d'en-tête (son nom, ce qu'elle limite, quand les compteurs repartent) puis
@@ -58,9 +59,8 @@ function usedText(usage: { key: string; used: number }): string {
   return `${usage.used} ${word} ce mois`;
 }
 
-function detail(error: unknown, fallback: string): string {
-  const text = (error as { detail?: unknown } | undefined)?.detail;
-  return typeof text === "string" ? `${capitalized(text)}.` : fallback;
+function detail(error: unknown, fallback: string): Promise<string> {
+  return errorMessage(error, fallback);
 }
 
 async function buy(): Promise<void> {
@@ -74,7 +74,7 @@ async function buy(): Promise<void> {
   try {
     const { data, error } = await api.POST("/api/billing/checkout", { body: { accept_terms: accepted.value } });
     if (!data) {
-      message.value = { text: detail(error, "La page de paiement ne s’ouvre pas. Réessaie plus tard."), kind: "error" };
+      message.value = { text: await detail(error, "La page de paiement ne s’ouvre pas. Réessaie plus tard."), kind: "error" };
       return;
     }
     // La page de paiement est celle de Payrexx : jobA1 ne voit jamais la carte.
@@ -89,7 +89,7 @@ async function cancel(): Promise<void> {
   try {
     const { data, error } = await api.POST("/api/billing/cancel");
     if (!data) {
-      message.value = { text: detail(error, "La résiliation n’a pas abouti. Réessaie plus tard."), kind: "error" };
+      message.value = { text: await detail(error, "La résiliation n’a pas abouti. Réessaie plus tard."), kind: "error" };
       return;
     }
     confirming.value = false;

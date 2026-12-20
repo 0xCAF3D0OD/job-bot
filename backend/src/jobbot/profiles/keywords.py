@@ -59,11 +59,11 @@ def parse_answer(text: str) -> list[str]:
 async def propose(runtime: Runtime, occupation: str) -> list[str]:
     settings = runtime.settings
     if not settings.llm_configured:
-        raise KeywordsUnavailable("IA non configurée (JOBBOT_ANTHROPIC_API_KEY)")
+        raise KeywordsUnavailable("ia_indisponible")
     async with runtime.sessionmaker() as session:
         spend, budget, rate = await budget_state(session, datetime.now(UTC))
     if spend + ESTIMATE_USD * rate > budget:
-        raise KeywordsUnavailable("plafond mensuel de l'IA atteint")
+        raise KeywordsUnavailable("ia_plafond")
     client = scoring_service.make_client(settings)
     try:
         raw = await client.score(request_params(occupation))

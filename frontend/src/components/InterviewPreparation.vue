@@ -14,6 +14,7 @@ import IconButton from "./IconButton.vue";
 import HoverNote from "./HoverNote.vue";
 import { usePlan } from "../composables/usePlan";
 import PlanLimit from "./PlanLimit.vue";
+import { errorMessage } from "../lib/erreurs";
 
 const { aiNote, reached } = usePlan();
 const router = useRouter();
@@ -63,8 +64,7 @@ async function coach(): Promise<void> {
     const { data, error } = await api.POST("/api/interviews/coach", { body: { application_id: props.application.id } });
     if (data) insights.value = data;
     else {
-      const detail = (error as { detail?: unknown } | undefined)?.detail;
-      message.value = typeof detail === "string" ? `Impossible : ${detail}.` : "Impossible pour l’instant.";
+      message.value = await errorMessage(error, "Impossible pour l’instant. Réessaie plus tard.");
     }
   } finally {
     busy.value = false;

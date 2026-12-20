@@ -382,7 +382,7 @@ async def _from_web(runtime: Runtime, client: httpx.AsyncClient, offer: Offer) -
     async with runtime.sessionmaker() as session:
         spend, budget, rate = await budget_state(session, datetime.now(UTC))
     if spend + ESTIMATE_USD * rate > budget:
-        raise EmployerUnavailable("plafond mensuel de l'IA atteint")
+        raise EmployerUnavailable("ia_plafond")
     try:
         raw = await scoring_service.make_client(settings).score(
             request_params(offer.company, offer.title, offer.location)

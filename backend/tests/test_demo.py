@@ -196,7 +196,7 @@ async def test_read_only_without_login(demo_runtime: Runtime, demo_admin: Runtim
         assert month["count"] == 10
         refused = await client.put("/api/applications/1/job-room")
         assert refused.status_code == 403
-        assert refused.json() == {"detail": demo.MESSAGE, "demo": True}
+        assert refused.json() == {"detail": demo.REFUSED, "demo": True}
         assert (await client.post("/api/collect")).status_code == 403
         login = await client.post("/api/auth/login", json={"username": "x", "password": "y"})
         assert login.status_code == 403

@@ -9,6 +9,7 @@ import AppIcon from "./AppIcon.vue";
 import BusyButton from "./BusyButton.vue";
 import Composer from "./Composer.vue";
 import FormField from "./FormField.vue";
+import { codeMessage, errorMessage } from "../lib/erreurs";
 
 const { plan } = usePlan();
 
@@ -154,7 +155,7 @@ async function read(value: string = entry.value): Promise<void> {
       return;
     }
     if (!data.draft) {
-      problem.value = data.problem ?? "Lecture impossible.";
+      problem.value = await codeMessage(data.problem, {}, "Lecture impossible.");
       // Page protégée ou illisible : on passe au texte, le lien gardé pour la fiche.
       if (data.paste) mode.value = "text";
       return;
@@ -318,8 +319,7 @@ async function add(event: Event | null, separate = false): Promise<void> {
       },
     });
     if (!data) {
-      const detail = (refused as { detail?: unknown } | undefined)?.detail;
-      error.value = typeof detail === "string" ? detail : "Ajout impossible pour l’instant : réessaie.";
+      error.value = await errorMessage(refused, "Ajout impossible pour l’instant : réessaie.");
       return;
     }
     emit("added", data);

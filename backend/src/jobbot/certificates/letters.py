@@ -25,6 +25,7 @@ from jobbot.letters.service import load_identity
 from jobbot.llm import style
 from jobbot.llm.common import SONNET, call, check_budget, clean
 from jobbot.runtime import Runtime
+from jobbot.scoring.service import account_problem
 
 MODEL = SONNET
 MAX_TOKENS = 900
@@ -102,7 +103,7 @@ class NameMissing(LetterUnavailable):
     """Le profil n'a pas de nom : l'écran le demande avant de rédiger (Kevin, 16.12)."""
 
     def __init__(self) -> None:
-        super().__init__("ton nom manque : écris-le pour signer la lettre")
+        super().__init__("nom_manquant")
 
 
 @dataclass(frozen=True)
@@ -156,10 +157,10 @@ async def correction(runtime: Runtime, document_id: int, *, use_ai: bool) -> Let
     async with runtime.sessionmaker() as session:
         document = await session.get(Document, document_id)
         if document is None or document.kind != service.CERTIFICATE:
-            raise LetterUnavailable("ce document n'est pas marqué comme certificat")
+            raise LetterUnavailable("document_pas_certificat")
         text = document.extracted_text or ""
         if not text.strip():
-            raise LetterUnavailable("texte illisible : dépose une version PDF avec du texte")
+            raise LetterUnavailable("document_illisible")
         identity = await load_identity(session)
     if not identity.name:
         raise NameMissing()
@@ -199,14 +200,20 @@ async def correction(runtime: Runtime, document_id: int, *, use_ai: bool) -> Let
         )
     except LetterUnavailable as exc:
         return template(str(exc))
-    except (anthropic.RateLimitError, anthropic.APIConnectionError, anthropic.APIStatusError):
-        return template("IA momentanément indisponible")
+    except (
+        anthropic.RateLimitError,
+        anthropic.APIConnectionError,
+        anthropic.APIStatusError,
+    ) as exc:
+        if isinstance(exc, anthropic.APIStatusError):
+            account_problem(exc)
+        return template("ia_indisponible")
     body = raw.text.strip().strip('"«» ').strip()
     if not body:
-        return template("réponse vide de l'IA")
+        return template("ia_indisponible")
     if any(f.id == "crochet" for f in style.findings(body, language)):
         # Un repère à compléter n'entre jamais dans une lettre (règle 19 de regles-lettre.md).
-        return template("réponse de l'IA incomplète")
+        return template("ia_indisponible")
     return Letter(subject, sign(body, identity.name), ai=True)
 
 

@@ -21,6 +21,7 @@ import { usePhone } from "../composables/usePhone";
 import { usePlan } from "../composables/usePlan";
 import { plural } from "../lib/format/format";
 import { FUNDING, ORP_LINKS, SHORT_FORMATS, progressLabel } from "../trainingLabels";
+import { errorMessage } from "../lib/erreurs";
 
 const { aiNote } = usePlan();
 // Bilan › Formations (docs/16 §5 ; maquette Explorer, onglet Formations ; B15 à B19, Kevin, 2026-11-04).
@@ -185,8 +186,7 @@ async function suggest(): Promise<void> {
   try {
     const { data, error } = await api.POST("/api/trainings/suggest");
     if (!data) {
-      const detail = (error as { detail?: unknown } | undefined)?.detail;
-      message.value = typeof detail === "string" ? `Recherche impossible : ${detail}.` : "Recherche impossible.";
+      message.value = await errorMessage(error, "Recherche impossible pour l’instant. Réessaie plus tard.");
       return;
     }
     message.value = data.added

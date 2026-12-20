@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 
 from jobbot import plans
+from jobbot.api import erreurs
 from jobbot.api.deps import get_runtime
 from jobbot.db.models import ChunkKind, Evaluation, Offer, ProfileChunk, ScoreCorrection
 from jobbot.scoring import corrections
@@ -87,7 +88,7 @@ def _refused(exc: corrections.CorrectionRefused) -> HTTPException:
         if "introuvable" in str(exc)
         else status.HTTP_422_UNPROCESSABLE_CONTENT
     )
-    return HTTPException(code, str(exc))
+    return erreurs.depuis(code, exc)
 
 
 @router.get("/offers/{offer_id}/score-correction", operation_id="getScoreCorrection")
@@ -203,7 +204,7 @@ async def add_gap_block(request: Request, offer_id: int, body: GapBlockIn) -> Ga
     async with runtime.sessionmaker.begin() as session:
         evaluation = await session.scalar(select(Evaluation).where(Evaluation.offer_id == offer_id))
         if evaluation is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre inconnue")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
         chunk = ProfileChunk(
             kind=ChunkKind.COMPETENCE, title=body.title, content=body.content, origin="gap"
         )
@@ -237,9 +238,9 @@ async def retry_score(request: Request, offer_id: int) -> RetryScoreOut:
         )
         row = final.first()
     if row is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "offre inconnue")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
     if row[0] not in (scoring_service.FINAL_EMPTY, scoring_service.FINAL_ERROR):
-        raise HTTPException(status.HTTP_409_CONFLICT, "la note n'est pas en échec")
+        raise HTTPException(status.HTTP_409_CONFLICT, "note_pas_en_echec")
     return RetryScoreOut(score=await scoring_service.score_offer(runtime, offer_id))
 
 
@@ -267,12 +268,12 @@ async def score_now(request: Request, offer_id: int) -> ScoreNowOut:
         # L'id vient du client : relu sous la RLS du compte (C-5).
         offer = await session.get(Offer, offer_id)
         if offer is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre inconnue")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
         score = await session.scalar(
             select(Evaluation.score).where(Evaluation.offer_id == offer_id)
         )
         if score is not None:
-            raise HTTPException(status.HTTP_409_CONFLICT, "offre déjà notée")
+            raise HTTPException(status.HTTP_409_CONFLICT, "offre_deja_notee")
         if offer_id not in await plans.scored_this_month(session):
             try:
                 await plans.check(session, plans.SCORE)

@@ -43,7 +43,13 @@ make_chat_client = chat_client_factory
 
 
 class AssistantUnavailable(Exception):
-    """IA non configurée, plafond atteint ou discussion introuvable."""
+    """IA non configurée, plafond atteint ou discussion introuvable : un code du catalogue
+    (jobbot/api/erreurs.py) et ses nombres."""
+
+    def __init__(self, code: str, **values: int) -> None:
+        super().__init__(code)
+        self.code = code
+        self.values = values
 
 
 @dataclass(frozen=True)
@@ -174,16 +180,16 @@ async def answer(
     """Enregistre la question, fait répondre l'IA au fil de l'eau, enregistre la réponse."""
     settings = runtime.settings
     if not settings.llm_configured:
-        raise AssistantUnavailable("l'IA n'est pas encore activée sur cette plateforme")
+        raise AssistantUnavailable("assistant_indisponible")
     now = datetime.now(UTC)
     async with runtime.sessionmaker.begin() as session:
         try:
             await plans.check(session, plans.CHAT)
         except plans.LimitReached as exc:
-            raise AssistantUnavailable(str(exc)) from exc
+            raise AssistantUnavailable("limite_formule", **exc.values()) from exc
         spend, budget, rate = await budget_state(session, now)
         if spend + ESTIMATE_USD * rate > budget:
-            raise AssistantUnavailable("plafond mensuel de l'IA atteint")
+            raise AssistantUnavailable("ia_plafond")
         if conversation_id is None:
             conversation = ChatConversation(title=_title(text), created_at=now, updated_at=now)
             session.add(conversation)
@@ -191,7 +197,7 @@ async def answer(
         else:
             found = await session.get(ChatConversation, conversation_id)
             if found is None:
-                raise AssistantUnavailable("discussion introuvable")
+                raise AssistantUnavailable("discussion_introuvable")
             conversation = found
             conversation.updated_at = now
         context = await describe(session, page, focus)
@@ -229,14 +235,21 @@ async def answer(
                     if shown := filler.feed(item):
                         yield Event("text", {"text": shown})
         except anthropic.APIStatusError as exc:
-            problem = account_problem(exc) or "l'IA ne répond pas, réessaie dans un moment"
+            account_problem(exc)
             log.warning("assistant_api_error", status=exc.status_code)
+            problem = "assistant_indisponible"
             break
         except anthropic.APIConnectionError:
-            problem = "l'IA ne répond pas, réessaie dans un moment"
+            log.warning("assistant_api_unreachable")
+            problem = "assistant_indisponible"
+            break
+        except Exception as exc:  # réponse illisible : la personne lit seulement « indisponible »
+            log.warning("assistant_unreadable_answer", error=type(exc).__name__)
+            problem = "assistant_indisponible"
             break
         if turn is None:
-            problem = "réponse incomplète, réessaie"
+            log.warning("assistant_incomplete_answer")
+            problem = "assistant_indisponible"
             break
         async with runtime.sessionmaker.begin() as session:
             await record_call(session, turn.raw, offer_id=None, rate=rate, purpose="chat")
@@ -275,14 +288,14 @@ async def answer(
             messages.append({"role": "assistant", "content": turn.content})
             continue
         if stop == "refusal":
-            problem = "l'IA a refusé de répondre à cette question"
+            problem = "assistant_refus"
         elif stop == "max_tokens":
             note = "\n\n(réponse coupée : trop longue)"
             written.append(note)
             yield Event("text", {"text": filler.feed(note)})
         break
     else:
-        problem = "trop de données consultées pour une seule question, précise ta demande"
+        problem = "assistant_trop_large"
 
     if rest := filler.flush():
         yield Event("text", {"text": rest})
@@ -301,7 +314,8 @@ async def answer(
         if found is not None:
             found.updated_at = datetime.now(UTC)
     if problem:
-        yield Event("error", {"message": problem})
+        # Un code seulement (jobbot/api/erreurs.py) : la phrase est écrite dans l'interface.
+        yield Event("error", {"code": problem})
     yield Event("done", {})
 
 

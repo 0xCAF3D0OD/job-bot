@@ -58,7 +58,7 @@ async def read_notification(request: Request, notification_id: int) -> Inbox:
     async with runtime.sessionmaker.begin() as session:
         notification = await session.get(Notification, notification_id)
         if notification is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "alerte introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "alerte_introuvable")
         notification.read_at = notification.read_at or datetime.now(UTC)
     return await _inbox(runtime)
 
@@ -71,7 +71,7 @@ async def archive_notification(request: Request, notification_id: int) -> Inbox:
     async with runtime.sessionmaker.begin() as session:
         notification = await session.get(Notification, notification_id)
         if notification is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "alerte introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "alerte_introuvable")
         notification.archived_at = notification.archived_at or datetime.now(UTC)
     return await _inbox(runtime)
 

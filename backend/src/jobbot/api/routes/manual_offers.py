@@ -9,11 +9,12 @@ import asyncio
 from datetime import date
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, File, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, File, Request, UploadFile, status
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 
 from jobbot import accounts, manual_offers, plans
+from jobbot.api import erreurs
 from jobbot.api.deps import get_runtime
 from jobbot.auth.service import Window
 from jobbot.db.models import Evaluation, Offer
@@ -189,9 +190,11 @@ async def read_pdf(request: Request, file: Annotated[UploadFile, File()]) -> Man
     qui le relit avant « Ajouter l'offre ». Rien n'est créé ici."""
     account = f"compte-{accounts.current()}"
     if wait := pdf_per_account.take(account):
-        minutes = max(1, -(-wait // 60))
-        word = "minute" if minutes == 1 else "minutes"
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, f"Réessaie dans {minutes} {word}.")
+        raise erreurs.Erreur(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "trop_essais",
+            attente=wait,
+        )
     data = await file.read(manual_offers.MAX_PDF_BYTES + 1)
     try:
         text = await asyncio.to_thread(manual_offers.pdf_text, data)
@@ -223,9 +226,11 @@ async def read_file(request: Request, file: Annotated[UploadFile, File()]) -> Ma
     (E-5, J-1) ; rien n'est créé ici."""
     account = f"compte-{accounts.current()}"
     if wait := pdf_per_account.take(account):
-        minutes = max(1, -(-wait // 60))
-        word = "minute" if minutes == 1 else "minutes"
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, f"Réessaie dans {minutes} {word}.")
+        raise erreurs.Erreur(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "trop_essais",
+            attente=wait,
+        )
     data = await file.read(manual_offers.MAX_PDF_BYTES + 1)
     try:
         text = await manual_offers.manual_file_text(get_runtime(request), data)
@@ -260,7 +265,7 @@ async def add(request: Request, body: ManualAddIn) -> ManualAddOut:
         try:
             offer_id = await manual_offers.add(runtime, draft, separate=separate)
         except manual_offers.ReadProblem as exc:
-            raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, exc.message) from exc
+            raise erreurs.depuis(status.HTTP_429_TOO_MANY_REQUESTS, exc) from exc
         # La note part tout de suite, sans attendre la relève des 10 minutes ; l'offre est
         # notée même écartée par les critères (décision de Kevin du 2026-11-15).
         if runtime.settings.llm_configured:

@@ -7,6 +7,7 @@ import DateTimeField from "./DateTimeField.vue";
 import DateTimePanel from "./DateTimePanel.vue";
 import FormField from "./FormField.vue";
 import { usePhone } from "../composables/usePhone";
+import { errorMessage } from "../lib/erreurs";
 
 // Le prochain rendez-vous ORP (maquette RendezVous, état `vide`, 7.11.2026) : la date et l'heure côte à côte,
 // le lieu ou le lien, facultatif. En modification, le conseiller en plus (docs/83). Maquette du 8 novembre (D26) : les
@@ -69,7 +70,7 @@ async function save(): Promise<void> {
     body: { starts_at: new Date(`${day.value}T${time.value}`).toISOString(), place: place.value, advisor: advisor.value },
   });
   if (data) emit("saved", data);
-  else message.value = (error as { detail?: string } | undefined)?.detail ?? "Impossible d’enregistrer pour l’instant.";
+  else message.value = await errorMessage(error, "Impossible d’enregistrer pour l’instant.");
 }
 </script>
 

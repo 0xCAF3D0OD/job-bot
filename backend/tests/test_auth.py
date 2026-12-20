@@ -81,7 +81,7 @@ def test_rules() -> None:
 
 def test_fifteen_characters() -> None:
     """15 caractères au moins pour tout nouveau mot de passe (décision de Kevin du 1.12.2026)."""
-    assert passwords.check_strength("a" * 14) == "au moins 15 caractères"
+    assert passwords.check_strength("a" * 14) == "mot_de_passe_court"
     assert passwords.check_strength("a" * 15) is None
 
 

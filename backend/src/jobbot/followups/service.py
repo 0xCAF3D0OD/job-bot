@@ -183,9 +183,9 @@ async def _write(runtime: Runtime, application_id: int) -> FollowUpDraft | None:
         )
 
     if not settings.llm_configured:
-        return template("IA non configurée")
+        return template("ia_indisponible")
     if spend + ESTIMATE_USD * rate > budget:
-        return template("plafond mensuel de l'IA atteint")
+        return template("ia_plafond")
     strengths = evaluation.strengths if evaluation is not None else []
     strength = next(
         (s.get("text") for s in strengths if isinstance(s, dict) and s.get("text")), None
@@ -209,12 +209,15 @@ async def _write(runtime: Runtime, application_id: int) -> FollowUpDraft | None:
     try:
         raw = await client.score(params)
     except Refused:
-        return template("réponse refusée par l'IA", failed=True)
-    except (anthropic.RateLimitError, anthropic.APIConnectionError):
-        return template("IA momentanément indisponible", failed=True)
+        return template("ia_refus", failed=True)
+    except (anthropic.RateLimitError, anthropic.APIConnectionError) as exc:
+        if isinstance(exc, anthropic.RateLimitError):
+            account_problem(exc)
+        return template("ia_indisponible", failed=True)
     except anthropic.APIStatusError as exc:
         # Clé refusée, crédit épuisé, ou IA surchargée : le modèle gratuit (docs/38 §2).
-        return template(account_problem(exc) or "IA momentanément indisponible", failed=True)
+        account_problem(exc)
+        return template("ia_indisponible", failed=True)
     async with runtime.sessionmaker.begin() as session:
         await record_call(session, raw, offer_id=application.offer_id, rate=rate, purpose="relance")
     text = raw.text.strip().strip('"«» ').strip()

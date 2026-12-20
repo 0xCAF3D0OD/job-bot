@@ -11,6 +11,7 @@ import FormField from "./FormField.vue";
 import LoadingBlocks from "./LoadingBlocks.vue";
 import { useAuth } from "../composables/useAuth";
 import { usePageReady } from "../composables/usePageTransition";
+import { NETWORK } from "../lib/erreurs";
 
 // Coordonnées pour l'en-tête des lettres, du CV et du formulaire ORP : base locale seulement,
 // jamais envoyées à l'IA.
@@ -94,7 +95,7 @@ async function saveIdentity(): Promise<void> {
     } else if (response.status === 404) identityMessage.value = "La plateforme n’est pas à jour : redémarre-la.";
     else identityMessage.value = "Enregistrement refusé : vérifie le NPA (quatre chiffres) et les adresses web.";
   } catch {
-    identityMessage.value = "API injoignable.";
+    identityMessage.value = NETWORK;
   }
 }
 

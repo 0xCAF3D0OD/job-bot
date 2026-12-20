@@ -20,7 +20,7 @@ function link(kind: string | null) {
         ? ME
         : kind
           ? { data: { kind, username: "camille", expires_at: "2026-12-01T12:30:00Z" } }
-          : { error: { detail: "ce lien a expiré : demande-en un nouveau" }, response: { status: 410 } },
+          : { error: { detail: "lien_expire" }, response: { status: 410 } },
     ),
   );
 }
@@ -76,7 +76,7 @@ describe("NewPasswordView (planches MotDePasseNouveau et MotDePasseExpire du 1.1
 
   it("le lien expire pendant la saisie : même écran", async () => {
     link("forgot");
-    POST.mockResolvedValue({ response: { ok: false, status: 410 }, error: { detail: "ce lien a expiré" } });
+    POST.mockResolvedValue({ response: { ok: false, status: 410 }, error: { detail: "lien_expire" } });
     const { wrapper } = await mountPage();
     await wrapper.find("[data-test=new-password]").setValue("un mot de passe très long");
     await wrapper.find("[data-test=new-password-form]").trigger("submit");
@@ -89,12 +89,12 @@ describe("NewPasswordView (planches MotDePasseNouveau et MotDePasseExpire du 1.1
     link("forgot");
     POST.mockResolvedValue({
       response: { ok: false, status: 422 },
-      error: { detail: "ce mot de passe circule déjà dans des fuites connues. Choisis-en un autre" },
+      error: { detail: "mot_de_passe_compromis" },
     });
     const { wrapper } = await mountPage();
     await wrapper.find("[data-test=new-password]").setValue("motdepasse12345");
     await wrapper.find("[data-test=new-password-form]").trigger("submit");
-    await flushPromises();
+    await vi.waitFor(() => expect(wrapper.find("[data-test=new-password-error]").exists()).toBe(true));
     const alert = wrapper.find("[data-test=new-password-error]");
     expect(alert.attributes("role")).toBe("alert");
     expect(alert.text()).toBe("Ce mot de passe circule déjà dans des fuites connues. Choisis-en un autre.");

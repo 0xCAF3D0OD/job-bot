@@ -138,7 +138,7 @@ async def confirm(runtime: Runtime, token: str) -> None:
                 async with runtime.sessionmaker() as own:
                     address = await profile_address(own)
             if address is None or address_hash(address) != link.address_hash:
-                raise links.LinkError("l'adresse a changé : demande un nouveau lien", "gone")
+                raise links.LinkError("adresse_changee", "gone")
             now = datetime.now(UTC)
             user.email_confirmed = address
             user.email_confirmed_at = now

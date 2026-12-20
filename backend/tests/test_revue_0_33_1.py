@@ -78,11 +78,11 @@ async def test_transient_ai_errors_fall_back(
     drafted = await api.post(f"/api/applications/{application_id}/follow-up/draft")
     assert drafted.status_code == 200
     assert drafted.json()["ai"] is False
-    assert drafted.json()["reason"] == "IA momentanément indisponible"
+    assert drafted.json()["reason"] == "ia_indisponible"
     message = await api.post(
         "/api/contacts/message", json={"application_id": application_id, "role": "team"}
     )
-    assert message.status_code == 409 and "réessaie" in message.json()["detail"]
+    assert message.status_code == 409 and message.json()["detail"] == "ia_indisponible"
 
 
 async def test_follow_up_dates_and_statuses(api: AsyncClient, runtime: Runtime) -> None:

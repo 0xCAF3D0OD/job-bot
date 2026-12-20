@@ -235,8 +235,7 @@ async def test_understand_api_error_is_clear_and_logged_without_content(
     )
     response = await api.post(f"/api/documents/{doc}/understand")
     assert response.status_code == 502
-    detail = response.json()["detail"]
-    assert "n'a pas pu lire" in detail and "400" in detail
+    assert response.json() == {"detail": "lecture_manuelle"}
     assert "Acme" not in caplog.text
 
 

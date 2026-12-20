@@ -49,23 +49,23 @@ class Extracted:
 
 def detect_type(filename: str, data: bytes) -> DocumentType:
     if len(data) > MAX_SIZE:
-        raise UnsupportedDocument("fichier trop volumineux (10 Mo au plus)")
+        raise UnsupportedDocument("fichier_trop_lourd")
     if not data:
-        raise UnsupportedDocument("fichier vide")
+        raise UnsupportedDocument("fichier_vide")
     extension = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
     if extension == "pdf":
         if not data.startswith(b"%PDF-"):
-            raise UnsupportedDocument("le contenu n'est pas un PDF")
+            raise UnsupportedDocument("fichier_pas_pdf")
         return DocumentType.PDF
     if extension == "docx":
         if not _is_docx(data):
-            raise UnsupportedDocument("le contenu n'est pas un document Word (.docx)")
+            raise UnsupportedDocument("fichier_pas_docx")
         return DocumentType.DOCX
     if extension in ("txt", "md"):
         if b"\x00" in data[:4096]:
-            raise UnsupportedDocument("le contenu n'est pas du texte")
+            raise UnsupportedDocument("fichier_pas_texte")
         return DocumentType.TEXT if extension == "txt" else DocumentType.MARKDOWN
-    raise UnsupportedDocument("type non accepté : PDF, DOCX, TXT ou MD")
+    raise UnsupportedDocument("fichier_type_refuse")
 
 
 def _is_docx(data: bytes) -> bool:

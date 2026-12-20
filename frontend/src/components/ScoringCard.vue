@@ -8,6 +8,9 @@ import SettingCard from "./SettingCard.vue";
 import SettingRow from "./SettingRow.vue";
 import { useAuth } from "../composables/useAuth";
 
+// La dernière notation a échoué : le détail part dans les journaux, jamais à l’écran (règle du 20.12).
+const SCORING_DOWN = "La dernière notation a échoué. Le détail est dans les journaux du serveur.";
+
 // Audit du 14.12, n° 54 : le renvoi au README est pour l'exploitant ; les autres comptes lisent une phrase simple.
 const { me } = useAuth();
 const status = ref<ScoringStatus | null>(null);
@@ -103,7 +106,7 @@ defineExpose({ load });
     <SettingRow
       v-if="status.last_error"
       title="Dernière erreur"
-      :description="status.last_error.replace(/^ScoringUnavailable: /, '')"
+      :description="SCORING_DOWN"
       data-test="scoring-error"
     >
       <span class="state-word down">À corriger</span>

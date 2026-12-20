@@ -13,6 +13,7 @@ import AppToast from "./AppToast.vue";
 import InlineConfirm from "./InlineConfirm.vue";
 import SettingCard from "./SettingCard.vue";
 import SettingRow from "./SettingRow.vue";
+import { errorMessage } from "../lib/erreurs";
 
 // Profils d'essai (docs/17 §2) : des chercheurs d'emploi fictifs, pour juger si les
 // Actualités et les Formations leur conviennent. Une carte (1.6.67, planche « 5. Réglages ») :
@@ -45,8 +46,7 @@ async function propose(): Promise<void> {
       body: { occupation: form.value.occupation.trim() },
     });
     if (!data) {
-      const detail = (error as { detail?: unknown } | undefined)?.detail;
-      message.value = typeof detail === "string" ? `Proposition impossible : ${detail}.` : "Proposition impossible.";
+      message.value = await errorMessage(error, "Proposition impossible.");
       return;
     }
     if (!data.keywords.length) {

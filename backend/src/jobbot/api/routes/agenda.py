@@ -46,10 +46,10 @@ async def interview_file(
     async with get_runtime(request).sessionmaker() as session:
         application = await session.get(Application, application_id)
     if application is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature_introuvable")
     event = agenda.interview_event(application, _base_url(request, origin))
     if event is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "pas d'entretien prévu")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "entretien_introuvable")
     name = f"entretien-{_slug(application.company)}.ics"
     return Response(
         ics.calendar([event], name=f"Entretien \u2013 {application.company}"),
@@ -63,7 +63,7 @@ async def feed(request: Request, token: str) -> Response:
     async with get_runtime(request).sessionmaker.begin() as session:
         found = await agenda.authenticate(session, token)
         if found is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "abonnement introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "abonnement_introuvable")
         events = await agenda.events(session, _base_url(request, found.origin))
     return Response(
         ics.calendar(events),

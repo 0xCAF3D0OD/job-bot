@@ -15,10 +15,12 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from jobbot import plans
+from jobbot.api.erreurs import Erreur
 from jobbot.db.models import Draft, Evaluation, ForbiddenClaim, Offer, OfferStatus
 from jobbot.llm.client import RawResult, Refused
 from jobbot.llm.letter import Assessment
 from jobbot.llm.scoring import OfferData, ProfileChunkData
+from jobbot.log import get_logger
 from jobbot.runtime import Runtime
 from jobbot.scoring import service as scoring_service
 from jobbot.scoring.service import (
@@ -29,7 +31,7 @@ from jobbot.scoring.service import (
     record_call,
 )
 
-NOUN = {"letter": "lettre", "cv": "CV"}
+log = get_logger(__name__)
 
 
 @dataclass(frozen=True)
@@ -49,7 +51,7 @@ class WritingContext:
 async def get_draft(session: AsyncSession, draft_id: int, kind: str) -> Draft:
     draft = await session.get(Draft, draft_id)
     if draft is None or draft.kind != kind:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"{NOUN[kind]} introuvable")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "document_introuvable")
     return draft
 
 
@@ -73,18 +75,16 @@ async def prepare(
     check_plan: bool = True,
 ) -> WritingContext:
     if not runtime.settings.llm_configured:
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, "IA non configurée : renseigner JOBBOT_ANTHROPIC_API_KEY."
-        )
+        raise HTTPException(status.HTTP_409_CONFLICT, "ia_indisponible")
     async with runtime.sessionmaker() as session:
         offer = await session.get(Offer, offer_id)
         if offer is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "offre_introuvable")
         chunks = await active_profile(session)
         if not chunks:
             raise HTTPException(
                 status.HTTP_409_CONFLICT,
-                "aucun bloc de profil actif : rien à rédiger",
+                "aucun_bloc_actif",
             )
         evaluation = await session.scalar(select(Evaluation).where(Evaluation.offer_id == offer_id))
         previous = None
@@ -92,7 +92,7 @@ async def prepare(
         if base_draft_id is not None:
             base = await get_draft(session, base_draft_id, kind)
             if base.offer_id != offer_id:
-                raise HTTPException(status.HTTP_404_NOT_FOUND, f"{NOUN[kind]} introuvable")
+                raise HTTPException(status.HTTP_404_NOT_FOUND, "document_introuvable")
             previous = base.content
             previous_language = base.language
         elif instruction:
@@ -110,14 +110,16 @@ async def prepare(
             if check_plan:
                 await plans.check(session, kind)
         except plans.LimitReached as exc:
-            raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, str(exc)) from exc
+            raise Erreur(
+                status.HTTP_429_TOO_MANY_REQUESTS, "limite_formule", **exc.values()
+            ) from exc
         spend, budget, rate = await budget_state(session, datetime.now(UTC))
         data = offer_data(offer)
         forbidden = await forbidden_claims(session)
     if spend + estimate_usd * rate > budget:
         raise HTTPException(
             status.HTTP_409_CONFLICT,
-            "plafond mensuel de l'IA atteint : le relever dans les Réglages",
+            "ia_plafond",
         )
     assessment = None
     if evaluation is not None:
@@ -142,18 +144,17 @@ async def call(
     try:
         raw = await client.score(params)
     except Refused:
-        raise HTTPException(
-            status.HTTP_502_BAD_GATEWAY, f"l'IA a refusé de rédiger ce document ({NOUN[kind]})"
-        ) from None
-    except (anthropic.RateLimitError, anthropic.APIConnectionError):
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE, "IA momentanément indisponible, réessayer"
-        ) from None
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "ia_refus") from None
+    except (anthropic.RateLimitError, anthropic.APIConnectionError) as exc:
+        if isinstance(exc, anthropic.RateLimitError):
+            account_problem(exc)
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "ia_indisponible") from None
     except anthropic.APIStatusError as exc:
+        log.warning("writing_api_error", status=exc.status_code)
         problem = account_problem(exc)
         raise HTTPException(
             status.HTTP_409_CONFLICT if problem else status.HTTP_502_BAD_GATEWAY,
-            problem or f"erreur de l'API ({exc.status_code})",
+            "ia_indisponible",
         ) from None
     async with runtime.sessionmaker.begin() as session:
         await record_call(session, raw, offer_id=offer_id, rate=rate, purpose=kind)
@@ -161,7 +162,7 @@ async def call(
 
 
 def unusable() -> HTTPException:
-    return HTTPException(status.HTTP_502_BAD_GATEWAY, "réponse de l'IA inutilisable, réessayer")
+    return HTTPException(status.HTTP_502_BAD_GATEWAY, "ia_indisponible")
 
 
 async def add_version(

@@ -283,7 +283,7 @@ async def submit_month(
         if not first <= sent_on <= _today():
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_ENTITY,
-                "Choisis une date entre le 1er du mois remis et aujourd'hui.",
+                "date_hors_mois",
             )
         # Midi UTC : le jour reste le même en Suisse, été comme hiver.
         submitted_at = datetime.combine(sent_on, time(12), tzinfo=UTC)

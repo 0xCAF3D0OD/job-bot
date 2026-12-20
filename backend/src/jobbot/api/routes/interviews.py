@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from jobbot.api import erreurs
 from jobbot.api.deps import get_runtime
 from jobbot.db.models import Application, ApplicationStatus, Interview, InterviewPractice, Offer
 from jobbot.followups import service as followups
@@ -126,9 +127,9 @@ async def list_interviews(request: Request, application_id: int) -> list[Intervi
 async def add_interview(request: Request, application_id: int, body: InterviewIn) -> InterviewOut:
     async with get_runtime(request).sessionmaker.begin() as session:
         if await session.get(Application, application_id) is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature_introuvable")
         if body.rating is None:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "ressenti global manquant")
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "ressenti_manquant")
         interview = Interview(application_id=application_id, **_values(body))
         session.add(interview)
         await session.flush()
@@ -141,9 +142,9 @@ async def update_interview(request: Request, interview_id: int, body: InterviewI
     async with get_runtime(request).sessionmaker.begin() as session:
         interview = await session.get(Interview, interview_id)
         if interview is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "retour introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "retour_introuvable")
         if body.rating is None and interview.feeling is None:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "ressenti global manquant")
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "ressenti_manquant")
         for key, value in _values(body).items():
             setattr(interview, key, value)
         await session.flush()
@@ -203,7 +204,7 @@ async def plan_interview(request: Request, application_id: int, body: PlanIn) ->
     async with get_runtime(request).sessionmaker.begin() as session:
         application = await session.get(Application, application_id)
         if application is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "candidature_introuvable")
         previous = application.interview_at
         if previous is not None and previous != body.at:
             day = previous.astimezone(LOCAL_TZ).date()
@@ -265,7 +266,7 @@ async def _debrief(
 ) -> tuple[Application, date, Interview | None]:
     application = await session.get(Application, application_id)
     if application is None or application.interview_at is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "entretien introuvable")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "entretien_introuvable")
     # Le jour de l'entretien en Suisse, comme le rappel du lendemain (notify/interviews.py).
     day = application.interview_at.astimezone(LOCAL_TZ).date()
     interview = await session.scalar(
@@ -285,14 +286,14 @@ async def _debrief_of_interview(
     suivi. Ou le point à faire d'un entretien prévu gardé à côté d'un suivant (§72p)."""
     interview = await session.get(Interview, interview_id)
     if interview is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "retour introuvable")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "retour_introuvable")
     # Un entretien prévu gardé à côté d'un suivant (§72p) : son jour est celui de sa date prévue.
     day = interview.held_at or (
         interview.scheduled_at.astimezone(LOCAL_TZ).date() if interview.scheduled_at else None
     )
     application = await session.get(Application, interview.application_id)
     if application is None or day is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "retour introuvable")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "retour_introuvable")
     return application, day, interview
 
 
@@ -465,7 +466,7 @@ async def coach_interviews(request: Request, body: CoachIn) -> InsightsOut:
     try:
         await service.coach(get_runtime(request), body.application_id)
     except service.CoachUnavailable as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+        raise erreurs.depuis(status.HTTP_409_CONFLICT, exc) from None
     return await _insights(get_runtime(request))
 
 
@@ -504,7 +505,7 @@ class PracticeAnswerIn(BaseModel):
     def _filled(cls, value: str) -> str:
         # Une réponse faite d'espaces est refusée comme une réponse vide (422).
         if not value.strip():
-            raise ValueError("réponse vide")
+            raise ValueError("ia_indisponible")
         return value.strip()
 
 
@@ -594,14 +595,14 @@ async def _one(runtime: Runtime, practice_id: int) -> PracticeOut:
     async with runtime.sessionmaker() as session:
         item = await session.get(InterviewPractice, practice_id)
         if item is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "entraînement introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "entrainement_introuvable")
         return await _practice_out(session, item)
 
 
 def _unavailable(exc: Exception) -> HTTPException:
     if isinstance(exc, LookupError):
-        return HTTPException(status.HTTP_404_NOT_FOUND, str(exc))
-    return HTTPException(status.HTTP_409_CONFLICT, str(exc))
+        return erreurs.depuis(status.HTTP_404_NOT_FOUND, exc)
+    return erreurs.depuis(status.HTTP_409_CONFLICT, exc)
 
 
 @router.get("/interview-practices/defaults", operation_id="getPracticeDefaults")
@@ -742,7 +743,7 @@ async def delete_practice(request: Request, practice_id: int) -> None:
     async with get_runtime(request).sessionmaker.begin() as session:
         item = await session.get(InterviewPractice, practice_id)
         if item is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "entraînement introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "entrainement_introuvable")
         await session.delete(item)
 
 
@@ -796,7 +797,7 @@ async def get_board_detail(request: Request, interview_id: int) -> BoardDetailOu
     async with get_runtime(request).sessionmaker() as session:
         found = await board.detail(session, interview_id)
         if found is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "retour introuvable")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "retour_introuvable")
         review, application = found
         return BoardDetailOut(
             **InterviewOut.model_validate(review).model_dump(),
