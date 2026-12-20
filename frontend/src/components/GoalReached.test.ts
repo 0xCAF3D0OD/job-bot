@@ -57,6 +57,9 @@ describe("GoalReached", () => {
     expect(printSheet).toHaveBeenCalledWith(expect.any(HTMLElement), expect.objectContaining({ title: "Justificatifs ORP - 2026-11" }));
     expect(POST).toHaveBeenCalledWith("/api/orp/{month}/exported", { params: { path: { month: "2026-11" } } });
     await wrapper.find("[data-test=cancel-applied]").trigger("click");
+    expect(wrapper.emitted("cancel")).toBeUndefined();
+    expect(wrapper.find(".inline-confirm-question").text()).toBe("Retirer cette candidature ?");
+    await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
     expect(wrapper.emitted("cancel")).toHaveLength(1);
     wrapper.unmount();
   });

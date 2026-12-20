@@ -30,7 +30,6 @@ import { useDataChanged } from "../composables/useDataChanged";
 import { firstGoal } from "../composables/useGoalMoment";
 import { GOOGLE_JOBS_BUTTON, GOOGLE_JOBS_HIDE_LABEL, GOOGLE_JOBS_TITLE, googleJobsPill, hideGoogleJobs } from "../composables/useGoogleJobs";
 import IconButton from "../components/IconButton.vue";
-import { offerUndo } from "../composables/useUndo";
 import { usePageReady } from "../composables/usePageTransition";
 
 // La scène des 4 personnages (§59 du 17.11) à droite du texte de l'accroche, 340 px de large ; la même sur téléphone,
@@ -52,6 +51,9 @@ const HomePhone = defineAsyncComponent(loadHomePhone);
 const TriageMini = defineAsyncComponent(loadTriageMini);
 // « Première candidature notée » ne s'affiche qu'une fois : chargée à part, elle ne pèse pas sur l'Accueil.
 const FirstApplicationCard = defineAsyncComponent(() => import("../components/FirstApplicationCard.vue"));
+// Chargés seulement quand on masque une carte (décision du 18.12) : rien de plus pour l'Accueil ordinaire.
+const InlineConfirm = defineAsyncComponent(() => import("../components/InlineConfirm.vue"));
+const AppToast = defineAsyncComponent(() => import("../components/AppToast.vue"));
 const today = ref<Today | null>(null);
 // L'Accueil du téléphone (docs/139 étape 4) : sa propre mise en page, sous 820 px.
 const { phone } = usePhone();
@@ -424,36 +426,37 @@ async function fetchAll(): Promise<void> {
   }
 }
 
-// Masquer la carte Google Emplois : comme les premiers pas, « Annuler » pendant 6 secondes, puis retenu pour le
-// compte (Kevin, 15.11). Le lien de Candidatures vide reste.
-function hideGoogle(): void {
-  const kept = today.value?.google_jobs;
-  if (!today.value || !kept) return;
-  today.value = { ...today.value, google_jobs: null };
-  void offerUndo({
-    message: "Carte masquée",
-    commit: hideGoogleJobs,
-    restore: () => {
-      if (today.value) today.value = { ...today.value, google_jobs: kept };
-    },
-  });
+// Masquer la carte Google Emplois et les premiers pas (décision du 18.12, planches GoogleEmploisConfirmer et
+// AccueilConfirmer) : un bloc bleu à la place de la carte demande d'abord ; « Masquer » agit tout de suite, puis un
+// toast de 5 s, sans bandeau « Annuler ». Retenu pour le compte (Kevin, 15.11 ; docs/128 §1) ; le lien de
+// Candidatures vide reste, et les premiers pas se retrouvent dans Compte › Aide.
+const confirmingHide = ref<"google" | "steps" | null>(null);
+const hiding = ref(false);
+const hideError = ref("");
+const toast = ref("");
+async function hide(): Promise<void> {
+  const what = confirmingHide.value;
+  if (!what || !today.value || hiding.value) return;
+  hiding.value = true;
+  hideError.value = "";
+  try {
+    const ok =
+      what === "google"
+        ? await hideGoogleJobs()
+        : (await api.PUT("/api/first-steps", { body: { dismissed: true } })).response.ok;
+    if (!ok) throw new Error("refus");
+    if (today.value) today.value = what === "google" ? { ...today.value, google_jobs: null } : { ...today.value, first_steps_dismissed: true };
+    confirmingHide.value = null;
+    toast.value = what === "google" ? "Carte Google Emplois masquée" : "Premiers pas masqués";
+  } catch {
+    hideError.value = "Impossible de masquer : réessaie dans un instant.";
+  } finally {
+    hiding.value = false;
+  }
 }
-
-// Masquer les premiers pas : la carte s'en va tout de suite, « Annuler » pendant 6 secondes
-// (docs/108) ; ensuite, elle ne revient plus (docs/128 §1).
-function dismissSteps(): void {
-  if (!today.value) return;
-  today.value = { ...today.value, first_steps_dismissed: true };
-  void offerUndo({
-    message: "Premiers pas masqués",
-    commit: async (keepalive) => {
-      const { response } = await api.PUT("/api/first-steps", { body: { dismissed: true }, keepalive });
-      return response.ok;
-    },
-    restore: () => {
-      if (today.value) today.value = { ...today.value, first_steps_dismissed: false };
-    },
-  });
+function keep(): void {
+  confirmingHide.value = null;
+  hideError.value = "";
 }
 
 onMounted(() => {
@@ -508,8 +511,28 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
     >
       <strong>Terminer mon accueil</strong> : quelques questions pour régler ta recherche.
     </RouterLink>
+    <InlineConfirm
+      v-if="confirmingHide === 'steps'"
+      class="today-hide-confirm"
+      message="Masquer les premiers pas pour de bon ?"
+      detail="Tu les retrouves dans Compte › Aide."
+      confirm-label="Masquer"
+      :danger="false"
+      :busy="hiding"
+      block
+      @confirm="hide"
+      @cancel="keep"
+    />
+    <p
+      v-if="hideError && confirmingHide === 'steps'"
+      class="field-error"
+      role="alert"
+      data-test="hide-error"
+    >
+      {{ hideError }}
+    </p>
     <FirstStepsList
-      v-if="starting"
+      v-if="starting && confirmingHide !== 'steps'"
       :steps="today.first_steps"
       :summary="today.first_steps_summary ?? null"
       :has-offers="today.has_offers ?? true"
@@ -517,10 +540,30 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
       :pick-ready="!rhythmPaused && best.length > 0"
       :alert-step="today.first_steps_alert_step ?? null"
       phone
-      @dismiss="dismissSteps"
+      @dismiss="confirmingHide = 'steps'"
     />
+    <InlineConfirm
+      v-if="confirmingHide === 'google'"
+      class="today-hide-confirm today-hide-google phone"
+      message="Masquer la carte Google Emplois pour de bon ?"
+      detail="Le lien reste dans Candidatures quand la liste est vide."
+      confirm-label="Masquer"
+      :danger="false"
+      :busy="hiding"
+      block
+      @confirm="hide"
+      @cancel="keep"
+    />
+    <p
+      v-if="hideError && confirmingHide === 'google'"
+      class="field-error"
+      role="alert"
+      data-test="hide-error"
+    >
+      {{ hideError }}
+    </p>
     <section
-      v-if="googleJobs"
+      v-if="googleJobs && confirmingHide !== 'google'"
       class="today-task aj-google aj-google-phone"
       aria-labelledby="google-title"
       data-test="google-jobs"
@@ -542,7 +585,7 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
         class="aj-google-x"
         :label="GOOGLE_JOBS_HIDE_LABEL"
         data-test="google-jobs-hide"
-        @click="hideGoogle"
+        @click="confirmingHide = 'google'"
       />
     </section>
     <div
@@ -653,17 +696,57 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
       </RouterLink>
 
       <!-- Les premiers pas en cinq lignes (§23 du 15.11) : la seule action tant qu'il en manque. -->
+      <InlineConfirm
+        v-if="confirmingHide === 'steps'"
+        class="today-hide-confirm"
+        message="Masquer les premiers pas pour de bon ?"
+        detail="Tu les retrouves dans Compte › Aide."
+        confirm-label="Masquer"
+        :danger="false"
+        :busy="hiding"
+        block
+        @confirm="hide"
+        @cancel="keep"
+      />
+      <p
+        v-if="hideError && confirmingHide === 'steps'"
+        class="field-error"
+        role="alert"
+        data-test="hide-error"
+      >
+        {{ hideError }}
+      </p>
       <FirstStepsList
-        v-if="starting"
+        v-if="starting && confirmingHide !== 'steps'"
         :steps="today.first_steps"
         :summary="today.first_steps_summary ?? null"
         :has-offers="today.has_offers ?? true"
         :offer-id="today.first_steps_offer_id ?? null"
         :pick-ready="!rhythmPaused && best.length > 0"
-        @dismiss="dismissSteps"
+        @dismiss="confirmingHide = 'steps'"
       />
+      <InlineConfirm
+        v-if="confirmingHide === 'google'"
+        class="today-hide-confirm today-hide-google"
+        message="Masquer la carte Google Emplois pour de bon ?"
+        detail="Le lien reste dans Candidatures quand la liste est vide."
+        confirm-label="Masquer"
+        :danger="false"
+        :busy="hiding"
+        block
+        @confirm="hide"
+        @cancel="keep"
+      />
+      <p
+        v-if="hideError && confirmingHide === 'google'"
+        class="field-error"
+        role="alert"
+        data-test="hide-error"
+      >
+        {{ hideError }}
+      </p>
       <section
-        v-if="googleJobs"
+        v-if="googleJobs && confirmingHide !== 'google'"
         class="today-task aj-google"
         aria-labelledby="google-title"
         data-test="google-jobs"
@@ -689,7 +772,7 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
           class="aj-google-x"
           :label="GOOGLE_JOBS_HIDE_LABEL"
           data-test="google-jobs-hide"
-          @click="hideGoogle"
+          @click="confirmingHide = 'google'"
         />
       </section>
       <div
@@ -887,6 +970,11 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
     :target="today.month_target ?? null"
     @close="stepsWon = false"
   />
+  <AppToast
+    v-if="toast"
+    :message="toast"
+    @close="toast = ''"
+  />
 </template>
 
 <style scoped>
@@ -949,6 +1037,8 @@ const LOADING_SIDE: LoadingRow[] = [{ h: 244 }, { h: 447, gap: 24 }];
 .aj-google-go { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--btn-tertiary); --aj-22px: 22px; padding: 0 var(--aj-22px); border-radius: var(--radius-pill); color: var(--text); font-weight: var(--weight-bold); text-decoration: none; white-space: nowrap; }
 .aj-google-x { width: var(--target-min); height: var(--target-min); }
 .aj-google .aj-task-main > span, .aj-google-x { color: var(--text-lead); }
+.today-hide-google { margin-top: var(--space-8); }
+.today-hide-google.phone { margin-top: var(--space-6); }
 .aj-google-links { display: flex; gap: var(--space-6); margin-top: var(--space-2); }
 .aj-google-phone.aj-google { flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); padding: var(--space-4); }
 .aj-google-phone .aj-google-go { order: 1; flex: 1 0 100%; justify-content: center; }

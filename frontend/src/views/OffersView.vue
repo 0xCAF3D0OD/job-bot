@@ -176,6 +176,15 @@ const holdCollectBar = (held: boolean) => collectWatcher?.holdBar(held);
 // L'état « Pas encore d'offre » (planches du 2.12) est chargé à part, seulement quand il s'affiche : il ne pèse pas
 // sur la page des offres (limite de poids, docs/decisions/2026-11-16-1518-limites-par-page.md).
 const OffersNone = defineAsyncComponent(() => import("../components/OffersNone.vue"));
+const UnreadableAlerts = defineAsyncComponent(() => loadOfferHero().then((m) => m.UnreadableAlerts));
+// L'encart « alerte illisible » du téléphone (paquet listes-80 du 18.12 ; Kevin, 18.12, 22 h 31) : seul le nombre
+// d'alertes dont le dernier e-mail, de moins de 7 jours, n'a pas pu être lu. Rien si la demande échoue.
+const unreadableAlerts = ref(0);
+async function loadUnreadableAlerts(): Promise<void> {
+  if (!phone.value) return;
+  const { data } = await api.GET("/api/searches/unreadable").catch(() => ({ data: undefined }));
+  unreadableAlerts.value = data?.count ?? 0;
+}
 const filterLabel = computed(() => {
   const active = chips.value.length ? `, ${plural(chips.value.length, "filtre actif", "filtres actifs")}` : "";
   // Téléphone (planche CandidaturesFiltre du paquet listes-80) : « Filtres, 1 actif ».
@@ -835,6 +844,7 @@ onMounted(() => {
   void loadChunkTitles();
   void loadAddForms();
   void loadSent();
+  void loadUnreadableAlerts();
   // La zone sombre de la fiche du téléphone, chargée à part : prête avant la première fiche ouverte.
   if (phone.value) void loadOfferHero().then(() => (pileReady.value = true));
 });
@@ -1075,6 +1085,10 @@ const LOADING_DESK: LoadingRow[] = [
         Sélectionner
       </button>
     </Teleport>
+    <UnreadableAlerts
+      v-if="phone && unreadableAlerts > 0 && !selection.selecting.value"
+      :count="unreadableAlerts"
+    />
     <OfferFilterChips
       v-if="!chipsInEmpty && !selection.selecting.value"
       :chips="chips"
