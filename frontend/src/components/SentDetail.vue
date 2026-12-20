@@ -6,8 +6,10 @@ import { api, type Application, type ApplicationStatus, type ContactsPage, type 
 import { followUpDue, noAnswerDue } from "../lib/applications/applicationState";
 import { useAssistant } from "../composables/useAssistant";
 import { applicationStatusLabel, companyPlace } from "../lib/format/format";
+import { removeSentence } from "../lib/applications/applicationState";
 import { orpTodo as orpTodoOf, phoneSteps as stepsOnPhone, sentHistory, sentSteps, sentWords } from "../lib/applications/sentDetail";
 import AppIcon from "./AppIcon.vue";
+import InlineConfirm from "./InlineConfirm.vue";
 import ApplicationInterviews from "./ApplicationInterviews.vue";
 import NewMeetingSheet from "./NewMeetingSheet.vue";
 import ContactQuickForm from "./ContactQuickForm.vue";
@@ -21,11 +23,13 @@ import SidePanel from "./SidePanel.vue";
 // CandidaturesOrdinateurB, onglet Envoyées) : des cartes blanches séparées sur le crème, 8 px entre elles. En tête,
 // le statut en mots et le Suivi en 5 étapes ; à gauche la relance conseillée puis l'Historique ; à droite (280 px)
 // « Ce que tu as envoyé » et « Trouver un contact ».
-const props = defineProps<{ application: Application; orpRow?: OrpRow | null; phone?: boolean }>();
+const props = withDefaults(
+  defineProps<{ application: Application; orpRow?: OrpRow | null; phone?: boolean; removeApplication?: (application: Application) => Promise<boolean> }>(),
+  { orpRow: null, phone: false, removeApplication: async () => false },
+);
 const emit = defineEmits<{
   status: [application: Application, status: ApplicationStatus];
   edit: [application: Application];
-  remove: [application: Application];
   interview: [application: Application, interview: Interview | null];
   prepare: [application: Application];
   practice: [application: Application];
@@ -169,7 +173,7 @@ const menuItems = computed<MoreMenuItem[]>(() => {
           run: () => assistant.askAbout({ applicationId: a.id, label: `candidature ${a.job_title} chez ${companyName(a.company)}` }),
         }]
       : []),
-    { label: "Supprimer", test: "panel-remove", icon: "trash", danger: true, separator: true, run: () => emit("remove", a) },
+    { label: "Supprimer", test: "panel-remove", icon: "trash", danger: true, separator: true, run: () => (askingRemove.value = true) },
   ];
 });
 function onStatus(value: ApplicationStatus): void {
@@ -179,6 +183,14 @@ function onStatus(value: ApplicationStatus): void {
 // Les contacts (et leurs choix « Écrire à », « Canal ») chargés à l’ouverture, pas avec Suivi (règle du poids, audit
 // du 17.11) : le panneau attend déjà sa liste du serveur avant de s’afficher.
 const ContactsPanel = defineAsyncComponent(() => import("./ContactsPanel.vue"));
+// « Supprimer » demande d'abord sur place (décision du 18.12, planche CandidatureConfirmer) ; la page supprime au
+// « Supprimer » du bloc, sans bandeau « Annuler ».
+const askingRemove = ref(false);
+const removeConfirm = computed(() => ({
+  message: "Supprimer cette candidature ?",
+  detail: removeSentence(props.application.orp_month ?? null),
+  run: () => props.removeApplication(props.application),
+}));
 </script>
 
 <template>
@@ -210,6 +222,14 @@ const ContactsPanel = defineAsyncComponent(() => import("./ContactsPanel.vue"));
         test-id="panel-more"
       />
     </header>
+    <!-- « Supprimer » du ⋯ demande d'abord sur place, en bloc sous l'en-tête (décision du 18.12, planche CandidatureConfirmer). -->
+    <InlineConfirm
+      v-if="phone && askingRemove"
+      class="application-remove-confirm"
+      v-bind="removeConfirm"
+      block
+      @cancel="askingRemove = false"
+    />
     <!-- Ordinateur (maquette du 14 novembre, §8 Envoyées) : une colonne de cartes empilées, 16 px entre elles. 1. titre ;
          2. le suivi en 5 colonnes égales ; 3. la relance conseillée (ou l’état et les cartes Entretien et ORP) ;
          4. Documents et contacts en deux colonnes, puis la ligne « Historique ». -->
@@ -254,6 +274,14 @@ const ContactsPanel = defineAsyncComponent(() => import("./ContactsPanel.vue"));
           </RouterLink>
         </p>
       </header>
+      <!-- « Supprimer » du ⋯ demande d'abord sur place, en bloc sous l'en-tête (décision du 18.12, planche CandidatureConfirmer). -->
+      <InlineConfirm
+        v-if="askingRemove"
+        class="application-remove-confirm"
+        v-bind="removeConfirm"
+        block
+        @cancel="askingRemove = false"
+      />
       <div class="sent-card sd-steps-card">
         <ol
           class="sent-steps sd-steps"

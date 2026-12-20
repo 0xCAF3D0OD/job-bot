@@ -8,7 +8,9 @@ import { useAssistant } from "../composables/useAssistant";
 import { dateInList, dateInSentence } from "../lib/dates/dates";
 import { applicationStatusLabel } from "../lib/format/format";
 import { contactName, toFollowUp } from "../contactLabels";
+import { removeSentence } from "../lib/applications/applicationState";
 import AppIcon from "./AppIcon.vue";
+import InlineConfirm from "./InlineConfirm.vue";
 import DateField from "./DateField.vue";
 import FollowUpPanel from "./FollowUpPanel.vue";
 import MoreMenu, { type MoreMenuItem } from "./MoreMenu.vue";
@@ -20,12 +22,14 @@ import ApplicationOrp from "./ApplicationOrp.vue";
 // Panneau d'une candidature (docs/46 §3) : Statut, Entretiens, Pour l'ORP, Documents, Contacts.
 // Sur ordinateur, le détail d'Envoyées est SentDetail (§8 du 9 novembre) ; ce panneau sert au téléphone et aux
 // écrans moyens.
-const props = defineProps<{ application: Application; orpRow?: OrpRow | null }>();
+const props = withDefaults(
+  defineProps<{ application: Application; orpRow?: OrpRow | null; removeApplication?: (application: Application) => Promise<boolean> }>(),
+  { orpRow: null, removeApplication: async () => false },
+);
 
 const emit = defineEmits<{
   status: [application: Application, status: ApplicationStatus];
   edit: [application: Application];
-  remove: [application: Application];
   interview: [application: Application, interview: Interview | null];
   prepare: [application: Application];
   practice: [application: Application];
@@ -110,7 +114,7 @@ function askAssistant(): void {
 const menuItems = computed<MoreMenuItem[]>(() => [
   { label: "Modifier", test: "panel-edit", icon: "pencil", run: () => emit("edit", props.application) },
   ...(assistant.available.value ? [{ label: "Demander à l’assistant", test: "panel-ask", icon: "ai" as const, run: askAssistant }] : []),
-  { label: "Supprimer", test: "panel-remove", icon: "trash", run: () => emit("remove", props.application) },
+  { label: "Supprimer", test: "panel-remove", icon: "trash", run: () => (askingRemove.value = true) },
 ]);
 
 const onStatus = (event: Event): void =>
@@ -118,6 +122,9 @@ const onStatus = (event: Event): void =>
 // Les contacts (et leurs choix « Écrire à », « Canal ») chargés à l’ouverture, pas avec Suivi (règle du poids, audit
 // du 17.11) : le panneau attend déjà sa liste du serveur avant de s’afficher.
 const ContactsPanel = defineAsyncComponent(() => import("./ContactsPanel.vue"));
+// « Supprimer » demande d'abord sur place (décision du 18.12, planche CandidatureConfirmer) ; la page supprime au
+// « Supprimer » du bloc, sans bandeau « Annuler ».
+const askingRemove = ref(false);
 </script>
 
 <template>
@@ -150,6 +157,16 @@ const ContactsPanel = defineAsyncComponent(() => import("./ContactsPanel.vue"));
         test-id="panel-more"
       />
     </div>
+    <!-- « Supprimer » du ⋯ demande d'abord sur place, en bloc sous l'en-tête (décision du 18.12, planche CandidatureConfirmer). -->
+    <InlineConfirm
+      v-if="askingRemove"
+      class="application-remove-confirm"
+      message="Supprimer cette candidature ?"
+      :detail="removeSentence(application.orp_month)"
+      :run="() => removeApplication(application)"
+      block
+      @cancel="askingRemove = false"
+    />
 
     <section
       class="panel-section"
