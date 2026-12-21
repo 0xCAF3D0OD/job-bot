@@ -1,0 +1,1 @@
+Quand l’Assistant est indisponible, il le dit dans une de ses bulles, avec « Réessayer » en dessous. S’il faut patienter, le bouton compte les secondes avant de redevenir actif ; pendant le nouvel essai, l’Assistant montre qu’il réfléchit. Les bulles, l’avatar et les écarts de la conversation suivent les nouvelles planches.

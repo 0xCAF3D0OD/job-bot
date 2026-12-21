@@ -30,16 +30,24 @@ type Conversation = components["schemas"]["ConversationOut"];
 // Propositions de l'assistant (docs/52) : affichées sous sa réponse, faites sur un clic.
 // Une réponse qui a lu les règles de « Tes droits » (§72r) : le lien vers la page, une action au plus, la source.
 type RightsLink = { subject: string; to: string; action?: string | null; source: string; verified: string };
-type Line = { role: "user" | "assistant"; content: string; error?: boolean; retry?: string; actions?: ChatAction[]; droits?: RightsLink | null };
+type Line = { role: "user" | "assistant"; content: string; error?: boolean; retry?: string; wait?: number; actions?: ChatAction[]; droits?: RightsLink | null };
 
-// Une panne de l'Assistant se dit en une phrase écrite d'avance, jamais avec le texte reçu (règle 20.12) :
-// « L'Assistant est indisponible pour le moment. » et « Réessayer », qui repose la question. Un code qui a sa
-// phrase (question refusée, limite atteinte…) la dit, sans « Réessayer » (lib/erreursPhrases.ts, chargé à ce moment).
+// Une panne de l'Assistant se dit en une phrase écrite d'avance, jamais avec le texte reçu (règle 20.12), dans
+// une bulle de réponse, « Réessayer » dessous (planches AssistantErreur*, décision de Kevin du 21.12) :
+// - le fournisseur donne une durée (60 s au plus, côté serveur) : « Réessayer dans N s », inactif, puis actif ;
+// - une panne qu'un essai ne règle pas (« assistant_hors_service » : clé refusée, crédit épuisé) et un code qui a
+//   sa phrase (question refusée, plafond atteint…) : la bulle sans bouton (lib/erreursPhrases.ts, chargé ici).
 const ASSISTANT_DOWN = "L’Assistant est indisponible pour le moment.";
-async function failed(line: Line, received: unknown, question: string): Promise<void> {
-  Object.assign(line, { error: true, content: ASSISTANT_DOWN, retry: question });
+let ticker: ReturnType<typeof setInterval> | undefined;
+onBeforeUnmount(() => clearInterval(ticker));
+async function failed(line: Line, received: unknown, question: string, wait: unknown = 0): Promise<void> {
+  Object.assign(line, { error: true, content: ASSISTANT_DOWN, retry: received === "assistant_hors_service" ? undefined : question, wait: Math.max(0, Math.ceil(Number(wait)) || 0) });
   const text = received === "reseau" ? ASSISTANT_DOWN : (await import("../../lib/erreursPhrases")).phrase(received, {}, ASSISTANT_DOWN);
   if (text !== ASSISTANT_DOWN) Object.assign(line, { content: text, retry: undefined });
+  // Un seul minuteur, lancé au premier décompte, qui fait baisser chaque décompte d'une seconde.
+  if (line.wait) ticker ??= setInterval(() => {
+    for (const each of lines.value) if (each.wait) each.wait--;
+  }, 1000);
 }
 
 const route = useRoute();
@@ -256,8 +264,10 @@ function withDocument(body: Record<string, unknown> | null, documentId: number |
   return documentId ? { ...(body ?? {}), document_id: documentId } : body;
 }
 
-// Repose la question d'une réponse en panne : la panne, et la question juste au-dessus, partent.
+// Repose la question d'une réponse en panne : la panne, et la question juste au-dessus, partent ; les trois points
+// de l'attente prennent leur place. Rien pendant le décompte ni pendant un autre envoi (pas de double envoi).
 function retry(line: Line): void {
+  if (line.wait || busy.value) return;
   const at = lines.value.indexOf(line);
   const asked = lines.value[at - 1]?.content === line.retry ? 1 : 0;
   lines.value.splice(at - asked, asked + 1);
@@ -306,7 +316,7 @@ async function send(text: string = draft.value): Promise<void> {
     if (!response.ok || !response.body) {
       const body = ((await response.json().catch(() => null)) ?? {}) as Record<string, unknown>;
       if (body.detail === "compte_change") globalThis.dispatchEvent(new Event(ACCOUNT_CHANGED_EVENT));
-      await failed(reply, body.detail, question);
+      await failed(reply, body.detail, question, body.attente);
       return;
     }
     const reader = response.body.getReader();
@@ -332,7 +342,7 @@ async function send(text: string = draft.value): Promise<void> {
         }
         else if (event === "error") {
           const at = lines.value.push({ role: "assistant", content: "" });
-          await failed(lines.value[at - 1] as Line, data.code, question);
+          await failed(lines.value[at - 1] as Line, data.code, question, data.attente);
         }
       }
     }
@@ -600,7 +610,7 @@ const headItems: MoreMenuItem[] = [
             data-test="assistant-greeting"
           >
             <AssistantMascot
-              :size="page ? 30 : 28"
+              :size="page ? 32 : 28"
               class="assistant-line-mascot"
             />
             <div class="assistant-bubble">
@@ -694,28 +704,18 @@ const headItems: MoreMenuItem[] = [
             <!-- La mascotte devant chaque réponse (docs/97), sans cercle, 28 px (LISEZMOI du 8 novembre). -->
             <AssistantMascot
               v-if="line.role === 'assistant' && (line.content || line.actions?.length)"
-              :size="28"
+              :size="page ? 32 : 28"
               :mood="lineMood(line)"
               class="assistant-line-mascot"
             />
             <div
               v-if="line.error"
-              class="assistant-failed"
+              class="assistant-bubble"
               data-test="assistant-error"
             >
               <p class="assistant-plain">
                 {{ line.content }}
               </p>
-              <button
-                v-if="line.retry"
-                type="button"
-                class="primary small"
-                data-test="assistant-retry"
-                :disabled="busy"
-                @click="retry(line)"
-              >
-                Réessayer
-              </button>
             </div>
             <p
               v-else-if="line.role === 'user'"
@@ -893,6 +893,22 @@ const headItems: MoreMenuItem[] = [
               </p>
             </div>
           </div>
+          <!-- « Réessayer » sous la bulle de la panne, aligné sur les bulles (planches AssistantErreur*, 21.12). Pendant le
+               décompte : « Réessayer dans N s », inactif mais atteignable au clavier (aria-disabled). -->
+          <div
+            v-if="line.error && line.retry"
+            class="assistant-retry"
+          >
+            <button
+              type="button"
+              class="primary small"
+              data-test="assistant-retry"
+              :aria-disabled="line.wait || busy ? 'true' : undefined"
+              @click="retry(line)"
+            >
+              {{ line.wait ? `Réessayer dans ${line.wait} s` : "Réessayer" }}
+            </button>
+          </div>
         </template>
         <!-- L'Assistant écrit (maquette du 8 novembre, lot 11.3) : le logo sans cercle et trois points dans une bulle de
              la forme d’une réponse, jusqu’au premier texte ; la bulle de la réponse prend alors sa place. -->
@@ -904,7 +920,7 @@ const headItems: MoreMenuItem[] = [
           data-test="assistant-waiting"
         >
           <AssistantMascot
-            :size="28"
+            :size="page ? 32 : 28"
             mood="thinking"
             class="assistant-line-mascot"
           />

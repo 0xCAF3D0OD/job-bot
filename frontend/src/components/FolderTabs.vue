@@ -92,7 +92,7 @@ const isSelected = (tab: FolderTab) => props.selected === tab.value;
 <style>
 /* Téléphone (paquet listes-pile du 18.12, toutes les planches du téléphone) : une barre de pastilles. Barre --surface-muted,
    4 px de marge intérieure, coins ronds (24) ; pastilles de 40 px (zone de 44 px par ::before), 4 px entre elles, coins ronds
-   (20), la même largeur pour chacune ; la choisie sur --surface avec une ombre, texte --text 700 ; les autres
+   (20), chacune à la largeur de son texte (Kevin, 21.12) ; la choisie sur --surface avec une ombre, texte --text 700 ; les autres
    transparentes, --text-tertiary 600. Les 6 px de la planche (entre le libellé et sa pastille, dans la pastille) mis sur la
    grille de 4 (audit-grille) : 8 et 4 px. En sombre : barre --bg cerclée de --line, la choisie --surface-muted cerclée de
    --tile-dash. Pastille de nombre 20 px, 12 px 800. */
@@ -107,13 +107,15 @@ const isSelected = (tab: FolderTab) => props.selected === tab.value;
 .folder-tabs .count-badge.orange { background: var(--tab-orange); } /* §66 : 5,0:1 avec le blanc. */
 @media (max-width: 820.98px) {
   .folder-tabs { --tab-orange: #A8540E; padding: var(--space-1); border-radius: var(--radius-pill); background: var(--bar, var(--surface-muted)); box-shadow: inset 0 0 0 1px var(--ring, transparent); }
-  .folder-tabs > a { flex: 1 1 0; min-width: 0; justify-content: center; height: 40px; padding: 0 var(--space-2); border-radius: var(--radius-pill); color: var(--text-tertiary); }
+  /* Chaque onglet prend la largeur de son texte, 4 px de marge intérieure (Kevin, 21.12) : « Rendez-vous » tient entier
+     à 360 px, sans pastille coupée. */
+  .folder-tabs > a { flex: 1 1 auto; min-width: 0; justify-content: center; height: 40px; padding: 0 var(--space-1); border-radius: var(--radius-pill); color: var(--text-tertiary); }
   /* La zone de toucher de 44 px (data-cible des planches) : 2 px de plus en haut et en bas. */
   .folder-tabs > a::before { content: ""; position: absolute; inset: -2px 0; }
   .folder-tabs > a[aria-selected="true"] { background: var(--on, var(--surface)); box-shadow: var(--on-ring, 0 1px 3px rgba(27,31,42,.12)); color: var(--text); font-weight: var(--weight-bold); }
   .folder-tabs .count-badge { padding: 0 var(--space-1); }
-  /* Sous 360 px (CI en 320), les trois pastilles et leurs nombres tiennent sans couper le libellé. */
-  @media (max-width: 359px) { .folder-tabs > a { gap: var(--space-1); padding: 0 var(--space-1); } }
+  /* Sous 360 px seulement (CI en 320) : texte en 13 px, le libellé et son nombre plus proches (Kevin, 21.12). */
+  @media (max-width: 359px) { .folder-tabs > a { --tabs-small-font: 13px; gap: var(--space-1); font-size: var(--tabs-small-font); } }
 }
 /* Ordinateur (§47 du 17.11, inchangé) : les onglets « dossier ». Ligne 1,5 px (#DDD8CC / #38322B), onglet actif 48 px au
    fond de la page, inactif 44 px sur #ECE8DF / #25201B, texte 15 px (800 / 600), coins de 14 px en haut ; marges de

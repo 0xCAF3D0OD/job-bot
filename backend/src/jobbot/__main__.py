@@ -16,6 +16,8 @@ getemall-tester IDENTIFIANT  marque un compte testeur de Get'emAll (--retirer : 
 rattraper-notes  compte les offres jamais notées d'avant A2, et leur coût (--lancer : les noter)
 noter-offres-manuelles  anciennes offres ajoutées à la main sans note : nombre et coût
              (--lancer : les noter)
+reparer-titres  offres abîmées par l'encodage (« â€\u201c ») : à blanc, nombre par compte et
+             5 exemples ; --appliquer les répare (sauvegarde de moins de 24 h)
 logos --clean-generic  retire les logos génériques (--essai : liste sans rien retirer)
 mesure-notes-courtes  coût et qualité des notes courtes (score-v9) ; --lancer appelle l'IA
 mesure-pourquoi  coût de la ligne « Pourquoi » du CV (cv-v2), 5 CV fictifs ; --lancer appelle l'IA
@@ -44,6 +46,7 @@ from jobbot.cli.offres import (
     cmd_noter_offres_manuelles,
     cmd_premieres_offres_web,
     cmd_rattraper_notes,
+    cmd_reparer_titres,
 )
 from jobbot.cli.sauvegarde import (
     cmd_backup,
@@ -155,6 +158,13 @@ def main(argv: list[str] | None = None) -> int:
     manual.add_argument("--lancer", action="store_true", help="les noter")
     manual.add_argument("--compte", type=int, default=None, help="un seul compte")
     manual.set_defaults(func=cmd_noter_offres_manuelles)
+    titles = sub.add_parser("reparer-titres", help="offres abîmées par l'encodage (#1271)")
+    titles.add_argument(
+        "--appliquer",
+        action="store_true",
+        help="écrit la réparation ; sans cette option, rien n'est écrit",
+    )
+    titles.set_defaults(func=cmd_reparer_titres)
     logos = sub.add_parser("logos", help="logos des entreprises (docs/14 §4)")
     logos.add_argument("--clean-generic", action="store_true", help="retire les images génériques")
     logos.add_argument("--essai", action="store_true", help="liste sans rien retirer")

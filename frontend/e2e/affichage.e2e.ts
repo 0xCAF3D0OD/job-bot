@@ -56,7 +56,6 @@ const connu = (d: Defaut, ecran: string, format: string) =>
 // lancer un défilement qui finirait pendant la capture.
 async function poser(page: Page) {
   await page.waitForLoadState("networkidle");
-  await page.locator(".page-veil").waitFor({ state: "detached", timeout: 15_000 });
   await page.evaluate(() => document.fonts.ready);
   // Les entrées des éléments (docs/mouvement.md) : finies avant les contrôles, pour lire les couleurs à opacité pleine.
   // Une animation en pause ou sans fin n'est pas attendue, et l'attente ne dépasse jamais 2 s.

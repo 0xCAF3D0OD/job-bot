@@ -64,6 +64,7 @@ export const LIMITS = {
   "js-remise-orp": 93_000, // nouvelle page (02.12) : sa mesure + 5 %, même règle que les autres
   "js-faire-le-point": 84_100, // nouvelle page (18.11) : sa mesure + 5 %, même règle que les autres
   "js-notifications": 98_500,
+  "js-notifications-groupe": 86_500, // nouvelle page (21.12) : sa mesure + 5 %, même règle que les autres
   "js-humeur": 86_800, // le visage animé chargé à part (10.12), mesure du 10.12 + 5 %
   "js-compte": 97_500,
   "js-droits": 97_500, // « Tes droits » (§72r), sous-page du Compte : la limite du Compte
@@ -129,6 +130,7 @@ export const LIMITS = {
   "css-remise-orp": 57_300,
   "css-faire-le-point": 54_300,
   "css-notifications": 62_200,
+  "css-notifications-groupe": 55_300, // nouvelle page (21.12) : sa mesure + 5 %, même règle que les autres
   "css-humeur": 55_700, // le visage animé chargé à part (10.12), mesure du 10.12 + 5 %
   "css-compte": 60_300,
   "css-droits": 60_300, // « Tes droits » (§72r), sous-page du Compte : la limite du Compte
@@ -240,6 +242,8 @@ export const PAGES = {
   // « Remettre octobre » en pile sur téléphone (Kevin, 02.12.2026, décision 2026-12-02-1215).
   "remise-orp": ["views/OrpRemiseView.vue"],
   notifications: ["views/NotificationsView.vue"],
+  // La page d'un groupe de notifications, téléphone (planche NotificationsRelances du 18.12 ; Kevin, 21.12).
+  "notifications-groupe": ["views/NotificationsGroupView.vue"],
   // Le visage animé des états (maquette Animations), chargé à part par FaceState depuis que Notifications ne l'importe
   // plus (« Tout est lu » sur ordinateur, planche NotificationsOrdinateurVide, 10.12).
   humeur: ["components/MoodAnimation.vue"],

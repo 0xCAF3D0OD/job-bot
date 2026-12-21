@@ -14,7 +14,6 @@ import CopyButton from "../components/CopyButton.vue";
 import DisclosureRow from "../components/DisclosureRow.vue";
 import IconButton from "../components/IconButton.vue";
 import LoadingBlocks, { type LoadingRow } from "../components/LoadingBlocks.vue";
-import { usePageReady } from "../composables/usePageTransition";
 import { onReturn, useHere } from "../composables/useReturn";
 import MoreMenu, { type MoreMenuItem } from "../components/MoreMenu.vue";
 import OrpMeetingEmpty from "../components/OrpMeetingEmpty.vue";
@@ -52,7 +51,6 @@ type Question = components["schemas"]["QuestionIO"];
 type Meeting = components["schemas"]["MeetingOut"];
 
 const page = ref<Page | null>(null);
-usePageReady("orp-meeting", () => !!page.value);
 const failed = ref(false);
 const editing = ref(false);
 const custom = ref("");

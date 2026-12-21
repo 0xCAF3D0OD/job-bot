@@ -51,23 +51,26 @@ describe("NotificationsView (maquette Notifications, étape 9a)", () => {
         ],
       },
     });
-    const { wrapper } = await mountPage();
+    const { wrapper, router } = await mountPage();
     expect(wrapper.find("h1").text()).toBe("Notifications");
     expect(wrapper.find("[data-test=notifications-back]").attributes("aria-label")).toBe("Retour à l’accueil");
-    expect(wrapper.find("[data-test=filter-unread]").text()).toBe("Non lues (2)");
-    // Les groupes ne dépendent que de l'écart en jours ; près de minuit, « Aujourd'hui » peut manquer.
-    // Téléphone (§10.9) : « Aujourd'hui », « Hier », « Plus tôt », plus de « Cette semaine » ; une section nommée par
-    // famille, les cartes sans conteneur.
-    const titles = wrapper.findAll(".notifications-group h2").map((h) => h.text());
+    // Paquet notifications du 18.12 : la barre d'onglets de l'app, le nombre de non lues en pastille.
+    expect(wrapper.find("[data-test=filter-unread]").text()).toBe("Non lues 2");
+    expect(wrapper.find("[data-test=read-all]").text()).toBe("Tout marquer lu");
+    // Les jours sont les onglets repliables des listes, tout déplié ; une feuille par notification.
+    const tabs = wrapper.findAll("[data-test=pile-tab]");
+    const titles = tabs.map((t) => t.text());
     expect(titles).toContain("Plus tôt");
-    expect(titles).not.toContain("Cette semaine");
     expect(titles.at(-1)).toBe("Plus tôt");
-    const section = wrapper.get(".notifications-group");
-    expect(section.attributes("aria-labelledby")).toBe(section.get("h2").attributes("id"));
+    expect(tabs.every((t) => t.attributes("aria-expanded") === "true")).toBe(true);
     expect(wrapper.find(".notifications-card").exists()).toBe(false);
     const rows = wrapper.findAll("[data-test=notification]");
     expect(rows).toHaveLength(4);
     expect(rows.filter((r) => r.classes().includes("unread"))).toHaveLength(2);
+    expect(wrapper.findAll(".notif-sheet.unread")).toHaveLength(2);
+    // « Non lue » dit aux lecteurs d'écran ; ni point ni trait à la vue.
+    expect(rows[0]!.find("[data-test=unread-label]").text()).toBe("Non lue,");
+    expect(wrapper.find("[data-test=unread-dot]").exists()).toBe(false);
     // Une phrase par ligne : la première du message.
     expect(rows[0]!.text()).toContain("Une phrase.");
     expect(rows[0]!.text()).not.toContain("deuxième");
@@ -75,12 +78,13 @@ describe("NotificationsView (maquette Notifications, étape 9a)", () => {
     expect(rows[3]!.element.tagName).toBe("BUTTON");
     expect(wrapper.find("[data-test=notifications-settings]").attributes("href")).toBe("/reglages?rubrique=notifications");
 
-    // §48 du 17.11 : un filtre en deux pastilles (aria-pressed), pas des onglets.
-    expect(wrapper.get(".notif-pills").attributes("role")).toBe("group");
-    expect(wrapper.find("[data-test=filter-all]").attributes("aria-pressed")).toBe("true");
-    await wrapper.find("[data-test=filter-unread]").trigger("click");
-    expect(wrapper.find("[data-test=filter-unread]").attributes("aria-pressed")).toBe("true");
-    expect(wrapper.find("[data-test=filter-all]").attributes("aria-pressed")).toBe("false");
+    // Toutes / Non lues : des onglets (liens), le filtre dans l'adresse.
+    expect(wrapper.get(".notif-tabs").attributes("role")).toBe("tablist");
+    expect(wrapper.find("[data-test=filter-all]").attributes("aria-selected")).toBe("true");
+    await router.push("/notifications?filtre=non-lues");
+    await flushPromises();
+    expect(wrapper.find("[data-test=filter-unread]").attributes("aria-selected")).toBe("true");
+    expect(wrapper.find("[data-test=filter-all]").attributes("aria-selected")).toBe("false");
     expect(wrapper.findAll("[data-test=notification]")).toHaveLength(2);
     wrapper.unmount();
   });
@@ -149,7 +153,7 @@ describe("NotificationsView (maquette Notifications, étape 9a)", () => {
     (document.querySelector("[data-test=notification-action-archive]") as HTMLButtonElement).click();
     await flushPromises();
     expect(wrapper.findAll("[data-test=notification]")).toHaveLength(1);
-    expect(wrapper.find("[data-test=filter-unread]").text()).toBe("Non lues (1)");
+    expect(wrapper.find("[data-test=filter-unread]").text()).toBe("Non lues 1");
     expect(pending.value?.message).toBe("Notification archivée");
     expect(POST).not.toHaveBeenCalled();
     await undo();
@@ -187,8 +191,9 @@ describe("NotificationsView (maquette Notifications, étape 9a)", () => {
 
   it("tout est lu : le Sourire et son ombre, « Tout est lu » et « Voir toutes les notifications »", async () => {
     GET.mockResolvedValue({ data: { unread: 0, items: [item(1, { read_at: hoursAgo(1) })] } });
-    const { wrapper } = await mountPage();
-    await wrapper.find("[data-test=filter-unread]").trigger("click");
+    const { wrapper, router } = await mountPage();
+    await router.push("/notifications?filtre=non-lues");
+    await flushPromises();
     const empty = wrapper.find("[data-test=notifications-empty]");
     expect(empty.text()).toContain("Tout est lu");
     // Corrections du 13.11, §7 : le Sourire, 140 px de haut. Un seul des trois : ni cloche ni logo transformé.
@@ -196,9 +201,33 @@ describe("NotificationsView (maquette Notifications, étape 9a)", () => {
     expect(perso.attributes("src")).toMatch(/sourire-pouce-140\.webp/);
     expect(perso.attributes("height")).toBe("140");
     expect(empty.find(".notifications-perso-shadow").exists()).toBe(true);
-    expect(empty.find(".mood, .face-transform, svg").exists()).toBe(false);
+    expect(empty.find(".mood, .face-transform").exists()).toBe(false);
+    // Planche NotificationsVide du 18.12 : la pastille à cloche.
+    expect(empty.find(".notifications-empty-chip").text()).toBe("Offres et rappels ORP arrivent ici");
     await empty.find("[data-test=show-all]").trigger("click");
+    await flushPromises();
     expect(wrapper.findAll("[data-test=notification]")).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  it("groupes : dès 2 du même type, une feuille avec le nombre qui ouvre la page du groupe ; seule, elle reste seule", async () => {
+    GET.mockResolvedValue({
+      data: {
+        unread: 0,
+        items: [
+          item(1, { kind: "follow_up", title: "4 relances à faire", message: "Sans réponse depuis 10 jours", read_at: hoursAgo(1) }),
+          item(2, { kind: "follow_up", title: "2 relances à faire", message: "Sans réponse depuis 10 jours", read_at: hoursAgo(1) }),
+          item(3, { kind: "offers", title: "5 nouvelles offres", read_at: hoursAgo(1) }),
+        ],
+      },
+    });
+    const { wrapper } = await mountPage();
+    const group = wrapper.get("[data-test=notification-group]");
+    expect(group.text()).toContain("Relances");
+    expect(group.text()).toContain("2");
+    expect(group.text()).toContain("Sans réponse depuis 10 jours");
+    expect(group.attributes("href")).toMatch(/^\/notifications\/relances\?jour=/);
+    expect(wrapper.findAll("[data-test=notification]").map((r) => r.text())).toEqual([expect.stringContaining("5 nouvelles offres")]);
     wrapper.unmount();
   });
 

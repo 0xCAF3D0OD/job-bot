@@ -5,7 +5,6 @@ import { api, type Search, type SearchDetail as Detail } from "../api/client";
 import AppIcon from "../components/AppIcon.vue";
 import SearchDetail from "../components/SearchDetail.vue";
 import ShowMore from "../components/ShowMore.vue";
-import { usePageReady } from "../composables/usePageTransition";
 import { usePhone } from "../composables/usePhone";
 import { UNDO_MS } from "../composables/useUndo";
 import { dayGroup } from "../lib/dates/dates";
@@ -29,7 +28,6 @@ const failed = ref(false);
 const opened = ref<Detail | null>(null);
 // L'adresse de chaque site (« Ouvrir jobup ↗ »), lue dans les sites suivis.
 const siteUrls = ref<Record<string, string>>({});
-usePageReady("alerts", () => loaded.value);
 
 async function load(append = false): Promise<void> {
   loading.value = true;

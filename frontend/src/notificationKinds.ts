@@ -30,6 +30,8 @@ const KINDS: Record<string, Kind> = {
   // L'IA refusée par son fournisseur (clé, crédit, quota) : seulement chez l'exploitant (règle du 20.12).
   ia_compte: FAILED,
   cv_read: { action: "Choisir", icon: "file" },
+  // L'enveloppe (planche Notifications du 18.12) ; pas de libellé d'action sur ordinateur, comme avant.
+  email_unconfirmed: { action: null, icon: "mail" },
 };
 
 export function notificationKind(kind: string): Kind {

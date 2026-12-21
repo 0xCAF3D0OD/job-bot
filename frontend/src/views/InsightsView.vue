@@ -18,7 +18,6 @@ import { daysBefore, formatMonth, plural } from "../lib/format/format";
 import CopyButton from "../components/CopyButton.vue";
 import DisclosureRow from "../components/DisclosureRow.vue";
 import EmptyState from "../components/EmptyState.vue";
-import { usePageReady } from "../composables/usePageTransition";
 import { onReturn } from "../composables/useReturn";
 import { usePhone } from "../composables/usePhone";
 import {
@@ -50,9 +49,6 @@ const meetingPage = ref<MeetingPage | null>(null);
 const { phone } = usePhone();
 const error = ref("");
 const offline = ref(false);
-// Sur ordinateur, la page est prête quand la colonne unique a ses chiffres.
-const wideReady = ref(false);
-usePageReady("insights", () => (phone.value ? !!insights.value || !!error.value : wideReady.value));
 
 function currentMonth(): string {
   const now = new Date();
@@ -167,7 +163,6 @@ const LOADING_PHONE: LoadingRow[] = [{ h: 199 }, { h: 315, gap: 24 }];
   <!-- Ordinateur : une seule colonne (récapitulatif du 11 novembre, PR 33). -->
   <BilanResultsWide
     v-if="!phone"
-    @ready="wideReady = true"
   />
   <section
     v-else
