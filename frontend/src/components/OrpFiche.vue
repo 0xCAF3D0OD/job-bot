@@ -22,7 +22,7 @@ const JOB_ROOM = "https://www.job-room.ch";
 // l'en-tête du panneau (BilanOrpView) ; la candidature en deux lignes sous un trait ; l'encadré « Il manque l'adresse »
 // si elle manque ; les champs en lignes plates, sans blocs ; « Lien de l'annonce » quand il est connu.
 const props = defineProps<{ applicationId: number; month?: string; wide?: boolean }>();
-const emit = defineEmits<{ declared: [] }>();
+const emit = defineEmits<{ declared: []; undeclared: [] }>();
 const id = computed(() => props.applicationId);
 // Sur téléphone, la barre du bas commune (Kevin, 19.11 et 30.11.2026) ; dans le panneau d'ordinateur, la barre du panneau.
 const { phone } = usePhone();
@@ -101,6 +101,20 @@ async function declare(): Promise<void> {
   try {
     await api.PUT("/api/applications/{application_id}/job-room", { params: { path: { application_id: row.value.application_id } } });
     emit("declared");
+  } finally {
+    busy.value = false;
+  }
+}
+// « Annuler » toujours là une fois déclarée (Kevin, 21.12, N4 du contrôle du 20.12) : la fiche reste ouverte et
+// repropose « Marquer comme déclarée ».
+async function undeclare(): Promise<void> {
+  if (!row.value || busy.value) return;
+  busy.value = true;
+  try {
+    const { error } = await api.DELETE("/api/applications/{application_id}/job-room", { params: { path: { application_id: row.value.application_id } } });
+    if (error !== undefined) return;
+    row.value = { ...row.value, declared_at: null };
+    emit("undeclared");
   } finally {
     busy.value = false;
   }
@@ -242,6 +256,15 @@ async function declare(): Promise<void> {
       <template v-if="row.declared_at">
         <p class="orp-fiche-done bb-note">
           Déclarée dans Job-Room {{ dateInSentence(`${row.declared_at}T12:00:00`) }}.
+          <button
+            type="button"
+            class="link cible"
+            :disabled="busy"
+            data-test="orp-fiche-undo"
+            @click="undeclare"
+          >
+            Annuler
+          </button>
         </p>
       </template>
       <template v-else>

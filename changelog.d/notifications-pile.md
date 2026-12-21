@@ -1,0 +1,1 @@
+Notifications sur téléphone : une pile de feuilles comme les offres, les jours en onglets repliables, « Toutes » et « Non lues » en barre d'onglets, les relances et les nouvelles offres regroupées dans une page, et un glissement vers la gauche qui archive directement.

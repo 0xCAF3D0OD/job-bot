@@ -222,4 +222,6 @@ Classement du rangement du 9.12 (208 fichiers) : 190 intégrées aux règles, 11
 | [2026-12-14-1315-trier-raisons-32](2026-12-14-1315-trier-raisons-32.md) | intégrée aux règles | raisons à 32 caractères au lieu de 40 ; pastille télétravail gardée |
 | [2026-12-18-1822-glisser-ecarter](2026-12-18-1822-glisser-ecarter.md) | intégrée aux règles | remplace la ligne du 10.12 (seuil de 40 %, « Écarter » dans le ⋯ de la carte) : « Sélectionner » est l’équivalent permanent |
 | [2026-12-18-2105-listes-entete](2026-12-18-2105-listes-entete.md) | à appliquer, en partie au moins | encart « alerte illisible » livré ; le reste est une ligne de a-appliquer.md |
-| [2026-12-20-1426-erreurs-techniques](2026-12-20-1426-erreurs-techniques.md) | à appliquer, en partie au moins | règle et correctif livrés (CLAUDE.md §8, regles-ui-ergonomie.md §5 bis) ; la planche de l'état d'erreur de l'Assistant est une ligne de a-appliquer.md |
+| [2026-12-20-1426-erreurs-techniques](2026-12-20-1426-erreurs-techniques.md) | intégrée aux règles | — |
+| [2026-12-21-1120-notifications-pile](2026-12-21-1120-notifications-pile.md) | intégrée aux règles | remplace, au téléphone, les cartes séparées et le glisser qui découvrait un bouton « Archiver » de 104 px (2026-12-18-1407-notifications-archiver) ; NotificationsConfirmer à redessiner par Maquette (LISEZMOI du paquet, question 3) |
+| [2026-12-21-assistant-erreur](2026-12-21-assistant-erreur.md) | intégrée aux règles | — |

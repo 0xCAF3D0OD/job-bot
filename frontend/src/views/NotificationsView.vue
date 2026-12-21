@@ -1,26 +1,33 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 
 import type { InboxItem } from "../api/client";
 import AppIcon from "../components/AppIcon.vue";
 import AppToast from "../components/AppToast.vue";
 import InlineConfirm from "../components/InlineConfirm.vue";
 import FaceTransform from "../components/FaceTransform.vue";
+import FolderTabs, { type FolderTab } from "../components/FolderTabs.vue";
+import PileTab from "../components/offers/PileTab.vue";
 import NotificationActionSheet from "../components/NotificationActionSheet.vue";
 import NotificationCard from "../components/NotificationCard.vue";
 import NotificationRow from "../components/NotificationRow.vue";
 import { archiveNotification } from "../composables/inboxArchive";
 import { useInbox } from "../composables/useInbox";
 import { usePhone } from "../composables/usePhone";
-import { dayFamily, dayGroup } from "../lib/dates/dates";
+import { dayFamily, dayGroup, timeInCard } from "../lib/dates/dates";
+import { daySlug, groupLine, pileEntries } from "../lib/notifications/groups";
 import { plural } from "../lib/format/format";
 import "../blocks.css";
+import "../lib/notifications/notifPile.css";
 
 // La page Notifications (maquette Notifications, docs/139 étape 9a ; décisions de Kevin du 2026-11-04) :
 // retour à l'accueil, « Tout lire » (annulable 6 s), le filtre Toutes · Non lues, les notifications par
-// jour, puis « Choisir mes notifications ». Sur téléphone (MODIFICATIONS du 8 novembre au soir, §10.9) : les
-// familles « Aujourd'hui », « Hier », « Plus tôt », une carte cliquable par notification, sans conteneur ; quand
-// tout est lu, le personnage assis (perso-05-assis, 150 px de large) et son ombre ovale.
+// jour, puis « Choisir mes notifications ». Sur téléphone (paquet notifications du 18.12, réponses de Kevin du 21.12) :
+// une pile de feuilles, une par notification, comme les offres ; les jours (Aujourd'hui, Hier, Plus tôt) sont les
+// onglets repliables des listes (PileTab, tout déplié à l'ouverture) ; dans un jour, dès 2 notifications du même type
+// (Relances, Nouvelles offres), une seule feuille qui ouvre la page du groupe (NotificationsGroupView) ;
+// « Choisir mes notifications » ferme la pile. Quand tout est lu, le Sourire et son ombre ovale.
 const { inbox, unread, refresh, markRead, readAllNow } = useInbox();
 
 // « Tout marquer comme lu » (décision du 18.12, planche NotificationsConfirmer) : un bloc bleu sous l'en-tête
@@ -45,7 +52,13 @@ async function confirmReadAll(): Promise<void> {
   toast.value = plural(count, "notification marquée comme lue", "notifications marquées comme lues");
 }
 const archive = archiveNotification;
-const filter = ref<"all" | "unread">("all");
+// Le filtre : dans l'adresse (« ?filtre=non-lues »), pour que les onglets du téléphone soient des liens (FolderTabs).
+const route = useRoute();
+const router = useRouter();
+const filter = computed<"all" | "unread">(() => (route.query.filtre === "non-lues" ? "unread" : "all"));
+function setFilter(value: "all" | "unread"): void {
+  void router.replace({ query: value === "unread" ? { filtre: "non-lues" } : {} });
+}
 // Ordinateur dès 1 024 px (maquette du 8 novembre, NotificationsOrdinateur) : le titre et les onglets sur une ligne,
 // « Tout marquer comme lu », les jours en titres, les lignes sans icône.
 const { phone } = usePhone();
@@ -62,6 +75,12 @@ const options = computed<{ value: "all" | "unread"; label: string; test: string 
     test: "filter-unread",
   },
 ]);
+// Téléphone (planche Notifications du 18.12) : la barre d'onglets de l'app, le nombre de non lues en pastille bleue,
+// absente à 0.
+const phoneTabs = computed<FolderTab[]>(() => [
+  { value: "all", label: "Toutes", to: { query: {} }, test: "filter-all" },
+  { value: "unread", label: "Non lues", to: { query: { filtre: "non-lues" } }, test: "filter-unread", count: unread.value },
+]);
 const shown = computed(() => inbox.value.items.filter((item) => filter.value === "all" || !item.read_at));
 const groups = computed(() => {
   const found: { title: string; items: InboxItem[] }[] = [];
@@ -72,6 +91,16 @@ const groups = computed(() => {
     else found.push({ title, items: [item] });
   }
   return found;
+});
+
+// Téléphone : les feuilles de chaque jour (groupes en tête) ; l'indice va sur la 1re notification seule.
+const phoneGroups = computed(() => groups.value.map((group) => ({ title: group.title, entries: pileEntries(group.items) })));
+const hintId = computed(() => {
+  for (const group of phoneGroups.value) {
+    const first = group.entries.find((entry) => entry.type === "item");
+    if (first?.type === "item") return first.item.id;
+  }
+  return null;
 });
 
 // Téléphone (planches Notifications du 17.12) : la feuille Archiver / Marquer comme lu, ouverte par le « ⋯ » ou l'appui
@@ -130,7 +159,7 @@ onMounted(() => {
             class="notif-pill"
             :aria-pressed="filter === option.value"
             :data-test="option.test"
-            @click="filter = option.value"
+            @click="setFilter(option.value)"
           >
             {{ option.label }}
           </button>
@@ -167,7 +196,7 @@ onMounted(() => {
           data-test="read-all"
           @click="confirmingAll = true"
         >
-          Tout lire
+          Tout marquer lu
         </button>
       </header>
       <InlineConfirm
@@ -190,24 +219,13 @@ onMounted(() => {
       >
         {{ readAllError }}
       </p>
-      <div
+      <FolderTabs
         v-if="!wide"
-        class="notif-pills"
-        role="group"
-        aria-label="Filtre"
-      >
-        <button
-          v-for="option in options"
-          :key="option.value"
-          type="button"
-          class="notif-pill"
-          :aria-pressed="filter === option.value"
-          :data-test="option.test"
-          @click="filter = option.value"
-        >
-          {{ option.label }}
-        </button>
-      </div>
+        class="notif-tabs"
+        :tabs="phoneTabs"
+        :selected="filter"
+        label="Filtre"
+      />
       <template v-if="groups.length">
         <template v-if="wide">
           <section
@@ -231,33 +249,76 @@ onMounted(() => {
         </template>
         <div
           v-else
-          class="blocks-page notifications-families"
+          class="notif-pile"
         >
-          <section
-            v-for="(group, index) in groups"
+          <template
+            v-for="(group, index) in phoneGroups"
             :key="group.title"
-            class="notifications-group"
-            :aria-labelledby="`notif-fam-${index}`"
           >
-            <h2 :id="`notif-fam-${index}`">
-              {{ group.title }}
-            </h2>
-            <ul class="notifications-list">
+            <PileTab
+              :target="`notif-jour-${index}`"
+              :title="group.title"
+              :next="index > 0"
+              :level="index + 1"
+            />
+            <ol
+              :id="`notif-jour-${index}`"
+              :class="['pile-body', 'notif-pile-body', { 'is-last': index === phoneGroups.length - 1 }]"
+              :style="{ zIndex: (index + 1) * 10 }"
+              :aria-label="group.title"
+            >
               <li
-                v-for="item in group.items"
-                :key="item.id"
+                v-for="entry in group.entries"
+                :key="entry.type === 'item' ? entry.item.id : `g-${entry.group.key}`"
+                :class="['notif-sheet', { unread: entry.type === 'item' ? !entry.item.read_at : entry.items.some((i) => !i.read_at) }]"
               >
                 <NotificationCard
-                  :item="item"
-                  :hint="hint && item.id === groups[0]?.items[0]?.id"
+                  v-if="entry.type === 'item'"
+                  :item="entry.item"
+                  :hint="hint && entry.item.id === hintId"
                   @open="markRead"
                   @actions="acting = $event"
                   @archive="archive"
                   @hinted="hintSeen"
                 />
+                <RouterLink
+                  v-else
+                  :to="{ path: `/notifications/${entry.group.key}`, query: { jour: daySlug(group.title), ...(filter === 'unread' ? { filtre: 'non-lues' } : {}) } }"
+                  :class="['notif-card', 'notif-group', { unread: entry.items.some((i) => !i.read_at) }]"
+                  data-test="notification-group"
+                >
+                  <span
+                    v-if="entry.items.some((i) => !i.read_at)"
+                    class="visually-hidden"
+                  >Non lue, </span>
+                  <span class="notif-card-icon"><AppIcon :name="entry.group.icon" /></span>
+                  <span class="notif-card-text-col">
+                    <span class="notif-group-head"><span class="notif-card-title">{{ entry.group.title }}</span><span
+                      class="notif-group-count"
+                      :aria-label="`${entry.items.length} notifications`"
+                    >{{ entry.items.length }}</span></span>
+                    <span class="notif-card-sub"><span class="notif-card-text">{{ groupLine(entry.group, entry.items[0]!) }}</span><span
+                      v-if="entry.group.key === 'offres'"
+                      class="notif-card-time"
+                    ><span aria-hidden="true"> · </span>{{ timeInCard(entry.items[0]!.created_at) }}</span></span>
+                  </span>
+                  <AppIcon
+                    class="notif-group-chevron"
+                    name="chevron"
+                  />
+                </RouterLink>
               </li>
-            </ul>
-          </section>
+            </ol>
+          </template>
+          <div class="notif-sheet notif-pile-end">
+            <RouterLink
+              to="/reglages?rubrique=notifications"
+              class="notifications-settings"
+              data-test="notifications-settings"
+            >
+              Choisir mes notifications
+            </RouterLink>
+          </div>
         </div>
         <NotificationActionSheet
           v-if="!wide"
@@ -267,14 +328,12 @@ onMounted(() => {
           @read="readFrom"
         />
         <RouterLink
+          v-if="wide"
           to="/reglages?rubrique=notifications"
           class="notifications-settings"
           data-test="notifications-settings"
         >
-          Choisir mes notifications<AppIcon
-            v-if="wide"
-            name="chevron"
-          />
+          Choisir mes notifications<AppIcon name="chevron" />
         </RouterLink>
       </template>
       <div
@@ -315,9 +374,9 @@ onMounted(() => {
         <h2 class="face-state-title">
           {{ inbox.items.length ? "Tout est lu" : "Aucune notification pour l’instant" }}
         </h2>
-        <!-- Ordinateur, liste lue : la pastille à cloche de la planche ; sinon la phrase. -->
+        <!-- Liste lue : la pastille à cloche (planches NotificationsOrdinateurVide et NotificationsVide) ; sinon la phrase. -->
         <p
-          v-if="wide && inbox.items.length"
+          v-if="inbox.items.length"
           class="notifications-empty-chip"
         >
           <AppIcon name="bell" />Offres et rappels ORP arrivent ici
@@ -333,7 +392,7 @@ onMounted(() => {
           type="button"
           class="secondary"
           data-test="show-all"
-          @click="filter = 'all'"
+          @click="setFilter('all')"
         >
           Voir toutes les notifications
         </button>
@@ -386,7 +445,6 @@ onMounted(() => {
 .notifications-empty-chip .icon { width: var(--space-4); height: var(--space-4); }
 .notifications-wide .notifications-empty [data-test=show-all] { min-height: var(--btn-secondary); margin-top: var(--notif-empty-gap); padding: 0 var(--space-6); border: 1.5px solid var(--action); border-radius: var(--radius-pill); background: var(--surface); color: var(--primary-text); font-size: var(--font-body); font-weight: var(--weight-bold); }
 @media (max-width: 820px) {
-.notifications-page:not(.notifications-wide) { gap: var(--space-3); }
 .notifications-confirm-error { margin: 0; color: var(--danger); font-size: var(--font-label); }
 .notifications-page:not(.notifications-wide) .notifications-empty { --notif-empty-h: calc(100dvh - 168px); min-height: var(--notif-empty-h); box-sizing: border-box; align-content: center; padding: var(--space-6); }
 .notifications-page:not(.notifications-wide) .notifications-empty [data-test=show-all] { min-height: var(--btn-secondary); margin-top: var(--space-2); padding: 0 var(--space-6); border-radius: var(--radius-pill); }

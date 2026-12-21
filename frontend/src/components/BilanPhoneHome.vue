@@ -6,7 +6,6 @@ import type { components } from "../api/schema";
 import AppIcon from "./AppIcon.vue";
 import NetworkError from "./NetworkError.vue";
 import { useAuth } from "../composables/useAuth";
-import { usePageReady } from "../composables/usePageTransition";
 import { onReturn } from "../composables/useReturn";
 import { formatMonth, orpLeftLine, shiftMonth } from "../lib/format/format";
 import { isNetworkError } from "../network";
@@ -29,7 +28,6 @@ const failed = ref(false);
 // Sans réseau, « Pas de connexion » comme sur ordinateur (audit du 14.12, n° 34) ; une autre erreur garde la phrase.
 // Gardé pendant un nouvel essai, pour que la page ne clignote pas.
 const offline = ref(false);
-usePageReady("bilan-orp", () => loaded.value || failed.value);
 
 function thisMonth(): string {
   const now = new Date();

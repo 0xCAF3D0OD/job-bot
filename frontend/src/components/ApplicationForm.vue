@@ -20,7 +20,7 @@ const props = defineProps<{
   focusAddress?: boolean;
   // « + Ajouter une recherche » depuis le Bilan, sur téléphone (Kevin, 02.12.2026, choix A ; planche
   // AjouterRechercheOrpTel corrigée) : dans la feuille du bas de la page, Entreprise, Poste et « Envoyée le » seulement,
-  // l'encart doux, et le bouton de la feuille. Le reste se complète ensuite depuis la fiche (« Infos à compléter »).
+  // l'encart doux, et le bouton de la feuille. Le reste se complète ensuite depuis la fiche (« À compléter pour l’ORP »).
   search?: boolean;
   formId?: string;
 }>();

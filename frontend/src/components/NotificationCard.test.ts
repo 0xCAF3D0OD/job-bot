@@ -19,18 +19,17 @@ const item = (extra: Record<string, unknown> = {}) => ({
 const mountCard = (extra: Record<string, unknown> = {}) => mount(NotificationCard, { props: { item: item(extra) }, global: { plugins: [router] } });
 
 describe("NotificationCard (planche Notifications et décision de Kevin du 01.12.2026, partie D)", () => {
-  it("une carte cliquable sur deux lignes : icône, titre, première ligne · heure, point « Non lue », « ⋯ »", () => {
+  it("une ligne cliquable sur deux lignes : icône, titre, première ligne · heure, « Non lue » lu, « ⋯ »", () => {
     const wrapper = mountCard();
     const card = wrapper.get("[data-test=notification]");
     expect(card.element.tagName).toBe("A");
-    expect(card.classes()).toContain("block-row");
     expect(card.classes()).toContain("unread");
     expect(card.findAll("a, button")).toHaveLength(0);
     expect(wrapper.get(".notif-card-icon").attributes("data-icon")).toBe("briefcase");
     expect(wrapper.get(".notif-card-text").text()).toBe(", Infomaniak en tête");
-    // §48 du 17.11 : le point bleu à gauche, lu « Non lue » par les lecteurs d'écran ; le titre reste en gras.
-    expect(wrapper.get("[data-test=unread-dot]").attributes("aria-label")).toBe("Non lue");
-    expect(wrapper.get("[data-test=unread-dot]").attributes("role")).toBe("img");
+    // Paquet du 18.12 : « Non lue » dit aux lecteurs d'écran, ni point ni trait (le bord bleu est sur la feuille).
+    expect(wrapper.get("[data-test=unread-label]").text()).toBe("Non lue,");
+    expect(wrapper.find("[data-test=unread-dot]").exists()).toBe(false);
     // Jamais de ligne à part pour la date : le sous-titre finit par « · heure ».
     expect(wrapper.get(".notif-card-sub").text()).toMatch(/^, Infomaniak en tête,\s+· \d\d:\d\d$/);
     expect(wrapper.get(".notif-card-time").text()).toMatch(/^,\s+· \d\d:\d\d$/);
@@ -45,8 +44,7 @@ describe("NotificationCard (planche Notifications et décision de Kevin du 01.12
   it("lue : ni point ni « Non lue » ; sans description, le sous-titre n’a que l’heure", () => {
     const wrapper = mountCard({ read_at: new Date().toISOString(), message: null });
     expect(wrapper.get("[data-test=notification]").classes()).not.toContain("unread");
-    expect(wrapper.find("[data-test=unread-dot]").exists()).toBe(false);
-    expect(wrapper.find(".notif-card-unread").exists()).toBe(false);
+    expect(wrapper.find("[data-test=unread-label]").exists()).toBe(false);
     expect(wrapper.find(".notif-card-text").exists()).toBe(false);
     expect(wrapper.get(".notif-card-sub").text()).toMatch(/^, \d\d:\d\d$/);
   });
@@ -73,7 +71,7 @@ describe("NotificationCard (planche Notifications et décision de Kevin du 01.12
   });
 });
 
-describe("NotificationCard : « ⋯ », appui long et glisser (planches Notifications du 17.12)", () => {
+describe("NotificationCard : « ⋯ », appui long (planches du 17.12) et glisser (paquet du 18.12)", () => {
   afterEach(() => vi.useRealTimers());
   // jsdom n'a pas de PointerEvent : un événement simple qui porte les coordonnées.
   const at = (x: number, y = 0) => ({ clientX: x, clientY: y, isPrimary: true, button: 0, pointerId: 1 });
@@ -103,22 +101,27 @@ describe("NotificationCard : « ⋯ », appui long et glisser (planches Notifica
     expect(wrapper.emitted("open")).toBeUndefined();
   });
 
-  it("glisser à gauche au-delà de 52 px découvre « Archiver » ; en deçà, la carte revient", async () => {
+  it("glisser à gauche : la bande « Archiver » (pas un bouton) ; en deçà de 40 %, la ligne revient ; au-delà, archivée", async () => {
+    vi.useFakeTimers();
     const wrapper = mountCard();
     const slide = wrapper.get(".notif-slide");
-    await fire(slide, "pointerdown", at(200));
-    await fire(slide, "pointermove", at(160));
-    await fire(slide, "pointerup", at(160));
-    expect(wrapper.get(".notif-item").classes()).not.toContain("revealed");
-    expect(wrapper.get("[data-test=notification-swipe-archive]").attributes("inert")).toBeDefined();
+    // jsdom : largeur 0, la ligne prend 390 px ; seuil 156 px.
+    expect(wrapper.get("[data-test=notification-swipe-band]").attributes("aria-hidden")).toBe("true");
+    expect(wrapper.find("[data-test=notification-swipe-band] button").exists()).toBe(false);
+    await fire(slide, "pointerdown", at(300));
+    await fire(slide, "pointermove", at(200));
+    expect(slide.attributes("style")).toContain("translateX(-100px)");
+    await fire(slide, "pointerup", at(200));
+    expect(slide.attributes("style")).toBeUndefined();
+    expect(wrapper.emitted("archive")).toBeUndefined();
 
-    await fire(slide, "pointerdown", at(200));
-    await fire(slide, "pointermove", at(120));
-    await fire(slide, "pointerup", at(120));
-    expect(wrapper.get(".notif-item").classes()).toContain("revealed");
-    expect(slide.attributes("style")).toContain("translateX(-104px)");
-    await wrapper.get("[data-test=notification-swipe-archive]").trigger("click");
+    await fire(slide, "pointerdown", at(300));
+    await fire(slide, "pointermove", at(100));
+    await fire(slide, "pointerup", at(100));
+    expect(wrapper.get(".notif-item").classes()).toContain("leaving");
+    vi.advanceTimersByTime(600);
     expect(wrapper.emitted("archive")).toHaveLength(1);
+    await wrapper.get("[data-test=notification]").trigger("click");
     expect(wrapper.emitted("open")).toBeUndefined();
   });
 

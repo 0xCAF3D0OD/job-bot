@@ -7,10 +7,14 @@ import OrpFicheView from "./OrpFicheView.vue";
 
 const GET = vi.fn();
 const PUT = vi.fn();
-vi.mock("../api/client", () => ({ api: { GET: (...a: unknown[]) => GET(...a), PUT: (...a: unknown[]) => PUT(...a) } }));
+const DELETE = vi.fn();
+vi.mock("../api/client", () => ({
+  api: { GET: (...a: unknown[]) => GET(...a), PUT: (...a: unknown[]) => PUT(...a), DELETE: (...a: unknown[]) => DELETE(...a) },
+}));
 afterEach(() => {
   GET.mockReset();
   PUT.mockReset();
+  DELETE.mockReset();
 });
 
 const field = (label: string, value: string, choice = false) => ({ step: "", label, value, choice });
@@ -22,7 +26,7 @@ const row = {
   method: "électronique",
   result: "en suspens",
   missing: [],
-  declared_at: null,
+  declared_at: null as string | null,
   job_room: [
     field("Date", "29.10.2026"),
     field("Mode", "Par voie électronique", true),
@@ -37,7 +41,7 @@ const row = {
   ],
 };
 
-async function mountView() {
+async function mountView(data = row) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -46,7 +50,7 @@ async function mountView() {
     ],
   });
   await router.push("/bilan/orp/candidature/7?mois=2026-10");
-  GET.mockResolvedValue({ data: { rows: [row] } });
+  GET.mockResolvedValue({ data: { rows: [data] } });
   const wrapper = mount(OrpFicheView, { global: { plugins: [router] } });
   await flushPromises();
   return { wrapper, router };
@@ -87,5 +91,15 @@ describe("OrpFicheView", () => {
     await flushPromises();
     expect(PUT).toHaveBeenCalledWith("/api/applications/{application_id}/job-room", { params: { path: { application_id: 7 } } });
     expect(router.currentRoute.value.fullPath).toBe("/bilan/orp?mois=2026-10");
+  });
+
+  it("déclarée : « Annuler » toujours là, la fiche repropose « Marquer comme déclarée » (Kevin, 21.12)", async () => {
+    const { wrapper } = await mountView({ ...row, declared_at: "2026-12-20" });
+    DELETE.mockResolvedValue({ response: { status: 204 } });
+    expect(wrapper.find("[data-test=orp-fiche-declare]").exists()).toBe(false);
+    await wrapper.get("[data-test=orp-fiche-undo]").trigger("click");
+    await flushPromises();
+    expect(DELETE).toHaveBeenCalledWith("/api/applications/{application_id}/job-room", { params: { path: { application_id: 7 } } });
+    expect(wrapper.find("[data-test=orp-fiche-declare]").exists()).toBe(true);
   });
 });
