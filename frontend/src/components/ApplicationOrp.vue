@@ -120,6 +120,7 @@ function onDeclared(): void {
         :application-id="application.id"
         :month="ficheTo.query.mois"
         @declared="onDeclared"
+        @undeclared="emit('changed')"
       />
     </SidePanel>
   </section>
