@@ -91,6 +91,20 @@ describe("Le détail d’Envoyées en cartes (§8.1)", () => {
     expect(wrapper.find("[data-test=follow-open]").text()).toContain("Copier et ouvrir LinkedIn");
   });
 
+  it("pendant la rédaction, « Copier et ouvrir LinkedIn » reste bleu (aria-disabled, pas disabled) et ne fait rien (contrôle du 20.12, N20)", async () => {
+    let resolve: (value: unknown) => void = () => undefined;
+    POST.mockReturnValueOnce(new Promise((r) => (resolve = r)));
+    const wrapper = mountDetail({ id: 71 });
+    await flushPromises();
+    const open = wrapper.get("[data-test=follow-open]");
+    expect(open.attributes("disabled")).toBeUndefined();
+    expect(open.attributes("aria-disabled")).toBe("true");
+    expect(wrapper.get("[data-test=follow-edit]").attributes("aria-disabled")).toBe("true");
+    resolve({ data: { subject: "Relance", text: "Bonjour.", language: "fr", ai: true, reason: null } });
+    await flushPromises();
+    expect(wrapper.get("[data-test=follow-open]").attributes("aria-disabled")).toBeUndefined();
+  });
+
   it("avec une adresse : « Ouvrir l’e-mail » prépare le message ; « Modifier » rend le texte modifiable", async () => {
     const wrapper = mountDetail({ id: 10, contact_email: "rh@exemple.ch", contact_name: "Mme Rochat" });
     await flushPromises();

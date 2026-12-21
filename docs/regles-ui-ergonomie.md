@@ -165,6 +165,8 @@ Toute valeur passe par une variable de `frontend/src/style.css`.
 
 - Les titres, boutons et liens actifs sont en 600 ; les liens inactifs du menu en 400.
 - Le bouton secondaire se voit à son bord : `--faint`, 3:1 au moins. Le bouton principal désactivé est gris, pas bleu pâle.
+- Pendant une attente courte avant que l'action soit prête (la relance qui s'écrit), le bouton principal reste bleu, `aria-disabled`, sans effet : jamais pâle puis bleu à l'affichage (contrôle du 20.12, N20).
+- Toast au téléphone : 8 px au-dessus du bouton central de la barre du bas, en comptant ce qui dépasse de la barre (Kevin, 21.12, N7 ; captures 390 et 360 px dans docs/captures/relance-toast-2012).
 - Un seul gris pour le texte secondaire, `--muted` (au moins 4,5:1) ; `--faint` est réservé à ce qui n'est pas du texte (chevrons, soulignés en pointillé, encre des dessins, bord des boutons secondaires, jours vides, cases ORP et points des premiers pas à faire), au moins 3:1 (3,3:1 visé en clair).
 - Une seule orange pour l'interface, `--orange`, avec `--orange-text` pour le texte et `--orange-soft` pour les fonds ; `--logo-spark` est réservé au logo et au visage du 1.
 - Hors échelle : la lettre, le CV et la feuille ORP (ils imitent le papier et le PDF), les valeurs en `em`, les pourcentages, les réserves de place d'un élément fixe, les textes des graphiques en SVG.
