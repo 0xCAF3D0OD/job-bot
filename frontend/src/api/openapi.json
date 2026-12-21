@@ -25786,12 +25786,37 @@
             "type": "string",
             "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Estimate Usd"
+          },
+          "estimate_chf": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Estimate Chf"
+          },
+          "usd_chf_rate": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Usd Chf Rate"
+          },
+          "rate_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate On"
           }
         },
         "type": "object",
         "required": [
           "pending",
-          "estimate_usd"
+          "estimate_usd",
+          "estimate_chf",
+          "usd_chf_rate",
+          "rate_on"
         ],
         "title": "RemoteStatus",
         "description": "Offres à examiner déjà notées dont le télétravail n'est pas relevé (docs/26 §2)."
@@ -26222,6 +26247,18 @@
               }
             ],
             "title": "Last Error"
+          },
+          "down_since": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Down Since"
           }
         },
         "type": "object",

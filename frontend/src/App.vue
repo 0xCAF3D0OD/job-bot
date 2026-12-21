@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import AppFooter from "./components/AppFooter.vue";
@@ -70,6 +70,17 @@ watch(() => route.fullPath, () => closeAllLayers());
 function skipToContent(): void {
   document.getElementById("contenu")?.focus();
 }
+// Une page ouverte par la barre du bas ou le menu de l'en-tête : le focus passe au contenu, le lecteur d'écran
+// annonce la nouvelle page (contrôle du 20.12, N28). Une page qui place le focus elle-même garde son choix.
+watch(
+  () => route.name,
+  (now, before) => {
+    if (before === undefined || now === before) return;
+    void nextTick(() => {
+      if (document.activeElement?.closest(".tab-bar, .topbar nav")) document.getElementById("contenu")?.focus({ preventScroll: true });
+    });
+  },
+);
 
 // Session finie (expirée, ou fermée depuis un autre onglet) : la page est rechargée sur la connexion, pour que
 // rien du compte ne reste en mémoire ni à l'écran (incident du 2026-11-09).

@@ -354,7 +354,7 @@ describe("barre de candidature", () => {
     expect(wrapper.find("[data-test=back-to-offer]").attributes("href")).toBe("/candidatures/offres/7");
     expect(wrapper.find("h1").text()).toBe(offer.title);
     expect(wrapper.find("[data-test=prep-offer-title]").text()).toBe(offer.title);
-    expect(document.title).toBe(`Ma candidature, ${offer.title}, jobA1`);
+    expect(document.title).toBe(`Ma candidature · ${offer.title} · jobA1`);
     // La ligne de l'entreprise, sans le canton (maquette : « Alpstack · Lausanne »).
     expect(wrapper.find(".prep-desk-title p").text()).toMatch(/· Lausanne$/);
     const steps = wrapper.find("[data-test=apply-steps]");
