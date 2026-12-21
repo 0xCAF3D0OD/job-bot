@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onActivated, onDeactivated, onMounted, onUnmounted, ref, Teleport, watch } from "vue";
+import { computed, defineAsyncComponent, nextTick, onActivated, onDeactivated, onMounted, onUnmounted, ref, shallowRef, Teleport, watch } from "vue";
 import { companyName } from "../lib/format/companyName";
 import { useRoute, useRouter } from "vue-router";
 
@@ -24,9 +24,11 @@ import { loadOfferHero } from "../lib/offers/offerHero";
 import type { CollectBar, CollectWatch } from "../composables/useCollectWatch";
 import { errorMessage } from "../lib/erreurs";
 // Le panneau « Plus de filtres » de l'ordinateur, chargé au premier appui (poids, issue #797).
-const OfferPileEnd = defineAsyncComponent(() => loadOfferHero().then((m) => m.OfferPileEnd));
-const OfferPileLoading = defineAsyncComponent(() => loadOfferHero().then((m) => m.OfferPileLoading));
-const PileTab = defineAsyncComponent(() => loadOfferHero().then((m) => m.PileTab));
+// La pile du téléphone (onglet, chargement, dernière feuille) : le module gardé une fois chargé, pour que ses pièces se
+// dessinent dans la même image que les offres. Un composant asynchrone attendrait une image de plus et la pile
+// descendrait sous l'onglet arrivé après elle (contrôle du 20.12, N2).
+type OfferHeroModule = Awaited<ReturnType<typeof loadOfferHero>>;
+const hero = shallowRef<OfferHeroModule | null>(null);
 const OfferFilterPanel = defineAsyncComponent(() => import("../components/OfferFilterPanel.vue"));
 import OfferFilterSheet from "../components/OfferFilterSheet.vue";
 import BottomSheet from "../components/BottomSheet.vue";
@@ -44,7 +46,6 @@ import NetworkError from "../components/NetworkError.vue";
 import { isNetworkError } from "../network";
 import { useDataChanged } from "../composables/useDataChanged";
 import { offerUndo } from "../composables/useUndo";
-import { usePageReady } from "../composables/usePageTransition";
 import { useProfileEmpty } from "../composables/useProfileEmpty";
 import PlanLimit from "../components/PlanLimit.vue";
 import CountBadge from "../components/CountBadge.vue";
@@ -120,7 +121,6 @@ const offline = ref(false);
 // « Réessayer » après une connexion perdue : le feston d'attente jusqu'à la réponse (maquette ErreurConnexion).
 const retrying = ref(false);
 const firstLoaded = ref(false);
-usePageReady("offers", () => firstLoaded.value);
 const selectedId = ref<number | null>(null);
 const chunkTitles = ref<Record<number, string>>({});
 const filtersOpen = ref(false);
@@ -136,7 +136,7 @@ const chips = computed(() => activeChips(filters.value));
 // Aucune offre avec ces filtres, sur téléphone (AucuneOffre, §13 et §17 du 15 novembre) : les filtres actifs passent en
 // pastilles sous le titre, sans la rangée du haut ni le bloc « Autres offres ».
 // La pile du téléphone attend ses styles (offerPile.css, chargé avec la fiche) : des blocs gardent sa place d'ici là.
-const pileReady = ref(false);
+const pileReady = computed(() => hero.value !== null);
 const phoneEmptyFiltered = computed(() => phone.value && !loading.value && items.value.length === 0 && activeCount(filters.value) > 0);
 // Ordinateur aussi (AucuneOffreOrdinateur du 2.12) : les pastilles sous le titre de l'état vide, pas au-dessus de la recherche.
 const chipsInEmpty = computed(() => (phone.value || wide.value) && !loading.value && items.value.length === 0 && activeCount(filters.value) > 0);
@@ -846,10 +846,10 @@ onMounted(() => {
   void loadSent();
   void loadUnreadableAlerts();
   // La zone sombre de la fiche du téléphone, chargée à part : prête avant la première fiche ouverte.
-  if (phone.value) void loadOfferHero().then(() => (pileReady.value = true));
+  if (phone.value) void loadOfferHero().then((m) => (hero.value = m));
 });
 watch(phone, (now) => {
-  if (now && !pileReady.value) void loadOfferHero().then(() => (pileReady.value = true));
+  if (now && !pileReady.value) void loadOfferHero().then((m) => (hero.value = m));
 });
 // Glisser pour écarter et l'indice du premier passage (planches CandidaturesGlisser et CandidaturesIndice du 18.12) :
 // branchés sur la pile « Les plus proches » une fois là ; le mode « Sélectionner » en est l'équivalent permanent.
@@ -911,11 +911,7 @@ onReturn(() => load(false, Math.max(items.value.length, PAGE_SIZE)));
 // Partie (onglet gardé), ses outils quittent l’en-tête et #jobs-tools.
 const here = useHere();
 // Le squelette de la liste (Kevin, 30.11.2026) : le titre du jour, puis les cartes, aux tailles et écarts de la
-// liste chargée (mesurés sur la démo, 390 et 1440 px).
-const LOADING_PHONE: LoadingRow[] = [
-  { h: 40, gap: 8, w: "45%", bar: 18 }, { h: 114, gap: 10 }, { h: 114, gap: 10 },
-  { h: 40, gap: 18, w: "45%", bar: 18 }, { h: 114, gap: 10 }, { h: 40, gap: 18, w: "45%", bar: 18 }, { h: 114, gap: 10 },
-];
+// liste chargée (mesurés sur la démo, 1440 px ; le téléphone a sa pile, planche CandidaturesChargement).
 const LOADING_DESK: LoadingRow[] = [
   { h: 19, gap: 4, w: "35%" }, { h: 104, gap: 10 }, { h: 105, gap: 10 }, { h: 19, gap: 14, w: "35%" },
   { h: 105, gap: 10 }, { h: 19, gap: 14, w: "35%" }, { h: 104, gap: 10 }, { h: 104, gap: 10 },
@@ -1069,8 +1065,10 @@ const LOADING_DESK: LoadingRow[] = [
     </component>
     <!-- Téléphone (paquet listes-80 du 18.12) : « Sélectionner » en haut à droite, à la place d’« Alertes » ; en mode
          sélection, la croix de l’en-tête de la sélection est au même endroit. -->
+    <!-- Déjà là pendant le chargement, comme sur la planche CandidaturesChargement : l'en-tête garde sa hauteur quand
+         les offres arrivent (contrôle du 20.12, N2) ; sans offre à cocher, il ne fait rien. -->
     <Teleport
-      v-if="phone && canSelect"
+      v-if="phone && (canSelect || (loading && !items.length))"
       to="#topbar-page-tools"
       :disabled="!here"
       defer
@@ -1080,7 +1078,8 @@ const LOADING_DESK: LoadingRow[] = [
         class="offers-select-top"
         aria-label="Sélectionner des offres"
         data-test="select-start"
-        @click="startSelection"
+        :aria-disabled="canSelect ? undefined : 'true'"
+        @click="canSelect && startSelection()"
       >
         Sélectionner
       </button>
@@ -1178,10 +1177,19 @@ const LOADING_DESK: LoadingRow[] = [
           </p>
           <!-- La liste charge : des blocs gardent sa place (comme Aujourd'hui). -->
           <!-- Au téléphone, la pile charge : planche CandidaturesChargement du 18.12. -->
-          <OfferPileLoading v-else-if="phone && pileReady && loading && !items.length" />
+          <component
+            :is="hero.OfferPileLoading"
+            v-else-if="phone && hero && loading && !items.length"
+          />
+          <!-- Téléphone, avant la pile : rien plutôt que des blocs d'une autre forme, un seul état de chargement
+               (contrôle du 20.12, T4). -->
+          <div
+            v-else-if="phone && !hero && (loading || items.length)"
+            aria-hidden="true"
+          />
           <LoadingBlocks
-            v-else-if="(loading && !items.length) || (phone && !pileReady && items.length)"
-            :rows="phone ? LOADING_PHONE : LOADING_DESK"
+            v-else-if="!phone && loading && !items.length"
+            :rows="LOADING_DESK"
           />
           <!-- Un compte neuf, sans offre ni filtre : OffersNone (planches CandidaturesVide, CandidaturesVideAlertes et
                CandidaturesOrdinateurVide du 2.12). -->
@@ -1325,14 +1333,17 @@ const LOADING_DESK: LoadingRow[] = [
           </FaceState>
           <!-- Connexion perdue ou nouvel essai : l'écran d'erreur seul, sans l'ancienne liste dessous. -->
           <!-- Téléphone : l'onglet de la section (paquet listes-onglets du 18.12) ; toucher replie ou rouvre la pile. -->
-          <PileTab
-            v-if="phone && pileReady && rows.length && !(failed && offline) && !(retrying && loading)"
+          <component
+            :is="hero.PileTab"
+            v-if="phone && hero && rows.length && !(failed && offline) && !(retrying && loading)"
             target="pile-proches"
             title="Les plus proches"
             :count="plural(shownTotal, 'offre', 'offres')"
           />
+          <!-- Pas de liste vide sous le chargement de la pile : elle remonterait d'un coup à l'arrivée des offres
+               (contrôle du 20.12, N2). -->
           <TransitionGroup
-            v-if="!(failed && offline) && !(retrying && loading) && (pileReady || !phone)"
+            v-if="!(failed && offline) && !(retrying && loading) && (pileReady || !phone) && !(phone && loading && !items.length)"
             :id="phone ? 'pile-proches' : undefined"
             tag="ul"
             name="card"
@@ -1404,8 +1415,9 @@ const LOADING_DESK: LoadingRow[] = [
                CandidaturesSombre, état bas-de-liste) : un bouton contour pleine largeur, puis le groupe « Autres offres ». -->
           <!-- La dernière feuille de la pile (planche Candidatures du 18.12) : « Afficher N offres de plus », puis « Autres
                offres » (Loin de ton profil, Expirées, Postuler spontanément ; PR 35, Kevin le 10.11). Chargée avec la fiche. -->
-          <OfferPileEnd
-            v-if="phone && pileReady && !loading && !failed && !phoneEmptyFiltered && !bare"
+          <component
+            :is="hero.OfferPileEnd"
+            v-if="phone && hero && !loading && !failed && !phoneEmptyFiltered && !bare"
             :far="hidesFar ? farCount : 0"
             :far-open="showFar"
             :expired="filters.view === 'pending' ? counts.expired : 0"

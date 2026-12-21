@@ -10,7 +10,6 @@ import PageHero from "../components/PageHero.vue";
 import PlanPanel from "../components/PlanPanel.vue";
 import { usePhone } from "../composables/usePhone";
 import { usePlan } from "../composables/usePlan";
-import { usePageReady } from "../composables/usePageTransition";
 import AccountDataPanel from "../components/AccountDataPanel.vue";
 import AgendaPanel from "../components/AgendaPanel.vue";
 import ExtensionPanel from "../components/ExtensionPanel.vue";
@@ -409,7 +408,6 @@ watch(
   () => (grouped.value && allReady.value) || (active.value === "recherche-outils" && toolsReady.value),
   (ready) => ready && restoreRow(),
 );
-usePageReady("settings", () => allReady.value);
 watch(
   [allReady, active],
   async () => {

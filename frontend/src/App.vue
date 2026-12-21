@@ -13,7 +13,6 @@ import BottomNav from "./components/BottomNav.vue";
 import AssistantLauncher from "./components/AssistantLauncher.vue";
 import AppToast from "./components/AppToast.vue";
 import UndoToast from "./components/UndoToast.vue";
-import PageTransition from "./components/PageTransition.vue";
 import DismissLayer from "./components/DismissLayer.vue";
 import { closeAllLayers } from "./composables/useDismissLayer";
 import MaintenanceOverlay from "./components/MaintenanceOverlay.vue";
@@ -203,7 +202,6 @@ onUnmounted(() => {
     @retry="maintenanceRetry"
   />
   <DismissLayer />
-  <PageTransition />
   <AssistantLauncher v-if="loggedIn && !bare" />
   <AccountChangedBar
     v-if="tabChange"

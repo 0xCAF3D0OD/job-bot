@@ -2322,15 +2322,6 @@ a[download][data-file="failed"]::after { content: "· Réessayer"; margin-left: 
 @media (max-width: 820px) {
   .success-card .success-art { width: 170px; }
 }
-/* Transition d'une page qui charge (docs/61 §2) : voile gris, illustration au centre. */
-.page-veil { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: var(--space-2); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(3px); }
-.page-veil .face-state-title { font-size: var(--font-body); font-weight: var(--weight-semibold); color: var(--muted); }
-.page-veil-enter-active, .page-veil-leave-active { transition: opacity 400ms ease; }
-.page-veil-enter-active .face-mark, .page-veil-enter-active .face-transform { animation: veil-rise 400ms var(--ease-out) both; }
-@keyframes veil-rise { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
-.page-veil-enter-from, .page-veil-leave-to { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .page-veil-enter-active, .page-veil-leave-active { transition: none; } .page-veil-enter-active .face-mark, .page-veil-enter-active .face-transform { animation: none; } }
-
 /* Des blocs à leur taille (docs/63 §2). */
 @media (min-width: 821px) {
   /* Réglages : les rubriques à la largeur de lecture. */

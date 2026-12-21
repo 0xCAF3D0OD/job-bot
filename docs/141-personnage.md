@@ -142,7 +142,6 @@ le personnage à capuche partout, **sauf dans les notifications**. Composant `Tr
 - Jamais sur un refus, une échéance ORP dépassée, une perte de données ou une erreur grave : la réponse négative
   montre une icône sobre (`MomentScreen` avec `icon`), testé dans `personnage.test.ts`.
 - La scène « ecriture » (réserve) n'est pas placée ; les originaux haute définition restent dans le zip du 9 novembre.
-- L'attente : `TroupeLoader.vue`, rien sous 1 s, les 4 morceaux qui sautent l'un après l'autre jusqu'à 10 s, puis un
-  texte. Placé dans le voile du premier chargement (téléphone, et Formations sur ordinateur), à 1 s au lieu de 300 ms
-  et jusqu'à 10 s au lieu de 8. Sur ordinateur, les pages avec un objet gardent le logo transformé.
+- L'attente : plus de voile de chargement par-dessus une page (contrôle du 20.12, T4) ; l'écran de lancement au
+  démarrage à froid, puis le squelette de chaque page (regles-ecrans.md §1).
 - Entretien décroché (absent du tableau du §15) : la scène « objectif », à confirmer par Kevin.

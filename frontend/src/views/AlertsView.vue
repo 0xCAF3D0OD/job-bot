@@ -19,7 +19,6 @@ import SiteMail from "../components/SiteMail.vue";
 import TroupeScene from "../components/TroupeScene.vue";
 import { useJobsMemory } from "../composables/useJobsMemory";
 import { onReturn } from "../composables/useReturn";
-import { usePageReady } from "../composables/usePageTransition";
 import { usePhone } from "../composables/usePhone";
 import { offerUndo } from "../composables/useUndo";
 import { HOME_SCENE } from "../lib/illustrations/troupe";
@@ -39,7 +38,6 @@ const page = ref<AlertsPage | null>(null);
 // Téléphone (maquette du 8 novembre, AlertesTel) : le retour aux candidatures, le titre « Alertes e-mail », la phrase,
 // le bandeau pêche et la même liste.
 const { phone } = usePhone();
-usePageReady("alerts", () => !!page.value);
 const mode = ref<"auto" | "wizard" | "manage">("auto");
 // « Créer » sur une ligne : le pas à pas de ce site, pour cette recherche.
 const focus = ref<{ site: string; terms: string } | null>(null);

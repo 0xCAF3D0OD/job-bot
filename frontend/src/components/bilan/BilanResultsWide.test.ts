@@ -64,7 +64,6 @@ describe("Bilan › Résultats sur ordinateur", () => {
     expect(wrapper.find(".bilan-period").exists()).toBe(false);
     expect(wrapper.text()).not.toContain("Mois par mois");
     expect(wrapper.text()).not.toContain("Ce qui marche");
-    expect(wrapper.emitted("ready")).toHaveLength(1);
   });
 
   it("« Ce qui bloque » : les réponses, les sites du plus fourni au moins fourni, les relances en attente et l’action", async () => {

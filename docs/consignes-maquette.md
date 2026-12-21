@@ -106,7 +106,6 @@ Règles :
 | FieldSaveStatus, SavedStatus | « Enregistré » | Sous un champ ou après une case qui s'enregistre seule. |
 | Illustration | Personnage | Un moment ou un écran plein, jamais un écran de travail. |
 | MoodAnimation | Petite mascotte d'humeur | Chargement, erreur dans la page, notifications. |
-| TroupeLoader | Attente longue | Une attente de plus d'une seconde (lecture du CV, écriture). |
 | PrivacyLink | Lien « Protection des données » | En bas des pages sans connexion, sur téléphone. |
 
 ## 2. Jetons de design
