@@ -146,11 +146,11 @@ async def test_budget_alert_once_per_month(rt: Runtime, sent: list[Message]) -> 
     assert [m.title for m in sent] == ["Budget IA presque atteint"]
     # Le téléphone garde la conséquence ; la cloche, deux lignes (Kevin, 01.12.2026, partie D).
     assert sent[0].message == (
-        "8.50 CHF sur 10 ce mois. Au-delà, les nouvelles offres ne sont plus notées."
+        "8,50 CHF sur 10 ce mois. Au-delà, les nouvelles offres ne sont plus notées."
     )
     async with rt.sessionmaker() as session:
         bell = await session.scalar(select(Notification).where(Notification.kind == "budget"))
-    assert bell is not None and bell.message == "8.50 CHF sur 10 ce mois"
+    assert bell is not None and bell.message == "8,50 CHF sur 10 ce mois"
 
 
 async def test_send_failure_does_not_fail_scoring(

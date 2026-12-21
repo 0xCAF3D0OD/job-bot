@@ -29,11 +29,15 @@ defineEmits<{ click: [] }>();
       :name="icon"
       :class="['account-line-icon', tone]"
     />
-    <span class="account-line-title">{{ title }}</span>
+    <!-- La virgule lue avant la valeur reste collée au titre : « Apparence, Auto », pas « Apparence , Auto » (N17). -->
+    <span class="account-line-title">{{ title }}<span
+      v-if="value"
+      class="sr-comma"
+    >,</span></span>
     <span
       v-if="value"
       class="account-line-value"
-    ><span class="visually-hidden">, </span>{{ value }}</span>
+    >{{ value }}</span>
     <span
       class="account-line-chevron"
       aria-hidden="true"

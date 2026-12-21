@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, useId } from "vue";
 
+import { plural } from "../lib/format/format";
+
 // Le cercle liquide de l'ORP (D6, 2026-11-02 ; maquettes AccueilSmile et Orp) : l'eau monte selon la part
 // faite, « x/y » toujours écrit au centre. L'eau monte une fois et la vague passe deux fois (D9) ; rien ne
 // bouge si l'appareil demande moins d'animations.
@@ -10,7 +12,7 @@ const clip = `liquid-${useId()}`;
 const share = computed(() => (props.target > 0 ? Math.min(1, props.count / props.target) : 0));
 // Le niveau de l'eau dans le cercle (rayon 44, centré en 50) : de 94 (vide) à 6 (plein).
 const level = computed(() => 94 - share.value * 88);
-const label = computed(() => `${props.count} recherches sur ${props.target}`);
+const label = computed(() => `${plural(props.count, "recherche", "recherches")} sur ${props.target}`);
 // Une vague régulière, deux fois plus large que le cercle, qui glisse d'une période.
 const WAVE = `M -100 0 ${"q 12.5 -3 25 0 q 12.5 3 25 0 ".repeat(6)}L 200 120 L -100 120 Z`;
 </script>

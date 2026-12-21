@@ -192,6 +192,10 @@ Toute valeur passe par une variable de `frontend/src/style.css`.
 - jamais « il y a 3 h » ;
 - seule exception : la feuille ORP imprimée garde le format du formulaire officiel (« 12.10.2026 »).
 
+**Montants et accords** : un montant en CHF s'écrit avec la virgule partout, notifications comprises (« 8,50 CHF ») ; un nombre s'accorde (« 1 recherche sur 13 ») avec `plural` ; un message ne nomme que des onglets et sections qui existent dans l'app (« Offre écartée », plus « Tu la retrouves dans Suivi ») (contrôle du 20.12, N8 et N22).
+
+**Lecteur d'écran** : la virgule lue entre deux morceaux d’une ligne se colle au morceau d’avant avec la classe `.sr-comma` (« Apparence, Auto ») ; `.visually-hidden`, en position absolue, ferait lire « Apparence , Auto » (contrôle du 20.12, N17). Un texte provisoire faux ne s'affiche pas en attendant les données : pas de « Compte de kevin » tiré du nom de connexion avant le profil, pas de « Ton nom » dans l'aperçu de la lettre quand le profil a un nom (N21, N27).
+
 ## 5 bis. Erreurs
 
 Règle de Kevin du 20.12.2026 ; audit et fonctionnement : [docs/erreurs-techniques.md](erreurs-techniques.md).

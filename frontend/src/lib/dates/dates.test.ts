@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dateInList, dateInSentence, dateWithTime, dayFamily, dayMonthShort, dayGroup, inDays, meetingDate, sinceDays, timeInCard, timeInList, timeOfDay } from "./dates";
+import { dateInList, dateInSentence, dateWithTime, dayFamily, dayMonthShort, dayGroup, inDays, meetingDate, sinceDays, sinceTime, timeInCard, timeInList, timeOfDay } from "./dates";
 
 // Midi à Zurich le 27 octobre 2026 (heure d'hiver depuis le 25 : UTC+1).
 const now = new Date("2026-10-27T11:00:00Z");
@@ -42,6 +42,11 @@ describe("Les dates de jobA1 (1.6.74, règle §5)", () => {
     expect(timeOfDay("2026-10-27T13:00:00Z")).toBe("14 h");
     expect(dateWithTime("2026-10-27T13:00:00Z", now)).toBe("aujourd’hui à 14 h");
     expect(dateWithTime("2026-10-26T08:30:00Z", now)).toBe("hier à 9 h 30");
+  });
+
+  it("le début d’une panne : l’heure exacte, la date courte un autre jour (N6)", () => {
+    expect(sinceTime("2026-10-27T10:42:00Z", now)).toBe("depuis 11 h 42");
+    expect(sinceTime("2026-10-26T10:42:00Z", now)).toBe("depuis le 26.10, 11 h 42");
   });
 
   it("un rendez-vous : jour, date et heure", () => {

@@ -20,6 +20,8 @@ export type ImageChoice = { kind: "initials" } | { kind: "avatar"; avatar: numbe
 const avatar = ref<number | null>(null);
 const photo = ref<string | null>(null);
 const fullName = ref<string | null>(null);
+// Vrai une fois l'identité lue : avant, le prénom n'est pas tiré du nom de connexion (« Compte de kevin », contrôle du 20.12, N27).
+const identityRead = ref(false);
 // L'e-mail de la fiche d'identité, montré à l'utilisateur seul (en-tête du panneau du compte) ; jamais envoyé ailleurs.
 const email = ref<string | null>(null);
 // La ville de la fiche d'identité : sous le nom, en tête du Profil (maquette ProfilOrdinateur).
@@ -54,6 +56,7 @@ export function forgetProfileImage(): void {
   avatar.value = null;
   photo.value = null;
   fullName.value = null;
+  identityRead.value = false;
   email.value = null;
   city.value = null;
   loading = null;
@@ -90,7 +93,7 @@ export async function cropPhoto(file: File): Promise<string> {
 export function useProfileImage() {
   const { me } = useAuth();
   const name = computed(() => fullName.value || me.value?.username || "");
-  const firstName = computed(() => name.value.trim().split(/\s+/)[0] ?? "");
+  const firstName = computed(() => (identityRead.value ? (name.value.trim().split(/\s+/)[0] ?? "") : ""));
   const initials = computed(() => initialsOf(name.value) || "?");
   const choice = computed<ImageChoice>(() => {
     if (photo.value) return { kind: "photo", src: photo.value };
@@ -111,6 +114,7 @@ export function useProfileImage() {
       ]);
       avatar.value = image.data?.avatar ?? null;
       fullName.value = identity.data?.name ?? null;
+      identityRead.value = true;
       email.value = identity.data?.email?.trim() || null;
       city.value = identity.data?.city?.trim() || null;
     })();
@@ -126,5 +130,7 @@ export function useProfileImage() {
     writePhoto(loadedFor, photo.value);
   }
 
-  return { choice, initials, name, firstName, email, city, avatar, photo, load, save };
+  // Le nom du profil seul, sans repli sur le nom de connexion (aperçu de la lettre, N21).
+  const profileName = computed(() => fullName.value?.trim() || "");
+  return { choice, initials, name, firstName, profileName, email, city, avatar, photo, load, save };
 }

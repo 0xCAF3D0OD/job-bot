@@ -39,8 +39,8 @@ defineEmits<{ far: []; expired: []; spontaneous: [] }>();
           @click="$emit('far')"
         >
           <span class="offers-other-text">
-            <strong>Loin de ton profil</strong>
-            <span><span class="visually-hidden">, </span>{{ plural(far, "offre", "offres") }}{{ farOpen ? (far > 1 ? " affichées" : " affichée") : ", notées plus bas" }}</span>
+            <strong>Loin de ton profil<span class="sr-comma">,</span></strong>
+            <span>{{ plural(far, "offre", "offres") }}{{ farOpen ? (far > 1 ? " affichées" : " affichée") : ", notées plus bas" }}</span>
           </span>
           <span
             class="list-chevron"
@@ -56,8 +56,8 @@ defineEmits<{ far: []; expired: []; spontaneous: [] }>();
           @click="$emit('expired')"
         >
           <span class="offers-other-text">
-            <strong>Expirées</strong>
-            <span><span class="visually-hidden">, </span>{{ plural(expired, "offre", "offres") }}{{ expiredOpen ? (expired > 1 ? " affichées" : " affichée") : ", pour mémoire" }}</span>
+            <strong>Expirées<span class="sr-comma">,</span></strong>
+            <span>{{ plural(expired, "offre", "offres") }}{{ expiredOpen ? (expired > 1 ? " affichées" : " affichée") : ", pour mémoire" }}</span>
           </span>
           <span
             class="list-chevron"
@@ -72,8 +72,8 @@ defineEmits<{ far: []; expired: []; spontaneous: [] }>();
           @click="$emit('spontaneous')"
         >
           <span class="offers-other-text">
-            <strong>Postuler spontanément</strong>
-            <span><span class="visually-hidden">, </span>À une entreprise sans offre publiée</span>
+            <strong>Postuler spontanément<span class="sr-comma">,</span></strong>
+            <span>À une entreprise sans offre publiée</span>
           </span>
           <span
             class="list-chevron"

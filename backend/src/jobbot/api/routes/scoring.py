@@ -1,17 +1,19 @@
 """État de la note IA et renotation sur demande (docs/06 §4 et §5)."""
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel
 from sqlalchemy import and_, func, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from jobbot import accounts
+from jobbot import accounts, platform
 from jobbot.api.deps import get_runtime
-from jobbot.db.models import Evaluation, JobRun, JobRunStatus, LlmBatch, Offer
+from jobbot.db.models import Evaluation, JobRun, JobRunStatus, LlmBatch, Offer, Setting
 from jobbot.llm.scoring import COMPATIBLE_VERSIONS, profile_hash
+from jobbot.notify import exploitant
 from jobbot.scoring import remote
 from jobbot.scoring.service import TO_SCORE, active_profile, budget_details
 from jobbot.worker.queue import enqueue
@@ -37,6 +39,9 @@ class ScoringStatus(BaseModel):
     pending_batches: int
     # Erreur de la dernière exécution de la notation, si elle a échoué (crédit épuisé…).
     last_error: str | None
+    # Depuis quand l'IA est en panne : le fournisseur refuse les appels (notify/exploitant.py) ou la
+    # dernière notation a échoué. Vide dès qu'un appel réussit (Kevin, 21.12, N6).
+    down_since: datetime | None = None
 
 
 class RescoreResponse(BaseModel):
@@ -101,6 +106,7 @@ async def get_scoring_status(request: Request) -> ScoringStatus:
             )
             or 0
         )
+        down_since = await _down_since(session, latest if last_error is not None else None)
     return ScoringStatus(
         configured=runtime.settings.llm_configured,
         model=runtime.settings.llm_model,
@@ -115,7 +121,31 @@ async def get_scoring_status(request: Request) -> ScoringStatus:
         failed=failed,
         pending_batches=pending,
         last_error=last_error,
+        down_since=down_since,
     )
+
+
+async def _down_since(session: AsyncSession, failed: JobRun | None) -> datetime | None:
+    """Le début de la panne : pour l'exploitant, celui que son alerte a noté (une panne de compte
+    de l'IA ne prévient que lui, CLAUDE.md §8) ; sinon la première notation en échec depuis la
+    dernière réussie, quand elle concerne ce compte."""
+    if await accounts.is_owner(session):
+        state = await platform.get(session, exploitant.STATE_KEY)
+        if state and state.get("since"):
+            return datetime.fromisoformat(state["since"])
+    if failed is None:
+        return None
+    last_ok = await session.scalar(
+        select(func.max(JobRun.finished_at)).where(
+            JobRun.job.in_((SCORE_JOB, RESCORE_JOB)), JobRun.status == JobRunStatus.SUCCESS
+        )
+    )
+    first = select(func.min(JobRun.finished_at)).where(
+        JobRun.job.in_((SCORE_JOB, RESCORE_JOB)), JobRun.status == JobRunStatus.FAILURE
+    )
+    if last_ok is not None:
+        first = first.where(JobRun.finished_at > last_ok)
+    return await session.scalar(first) or failed.finished_at
 
 
 class RemoteStatus(BaseModel):
@@ -123,14 +153,28 @@ class RemoteStatus(BaseModel):
 
     pending: int
     estimate_usd: Decimal
+    # Le coût en CHF au taux des Réglages, comme la notification Budget de l'IA, avec le taux et le
+    # jour où il a été fixé (vide : le taux par défaut) (Kevin, 21.12, contrôle du 20.12, N22).
+    estimate_chf: Decimal
+    usd_chf_rate: Decimal
+    rate_on: date | None
 
 
 @router.get("/scoring/remote", operation_id="getRemoteStatus")
 async def get_remote_status(request: Request) -> RemoteStatus:
     async with get_runtime(request).sessionmaker() as session:
         pending = await remote.pending_count(session)
+        budget = await budget_details(session, datetime.now(UTC))
+        set_at = await session.scalar(
+            select(Setting.updated_at).where(Setting.key == "usd_chf_rate")
+        )
+    usd = Decimal("0.001") * pending
     return RemoteStatus(
-        pending=pending, estimate_usd=(Decimal("0.001") * pending).quantize(Decimal("0.01"))
+        pending=pending,
+        estimate_usd=usd.quantize(Decimal("0.01")),
+        estimate_chf=(usd * budget.rate).quantize(Decimal("0.01")),
+        usd_chf_rate=budget.rate,
+        rate_on=set_at.date() if set_at else None,
     )
 
 

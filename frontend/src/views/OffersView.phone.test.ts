@@ -90,7 +90,8 @@ describe("Candidatures sur téléphone, étape 5d (docs/139, C6 et C9)", () => {
     const titles = () => host.findAll("[data-test=offer] [data-test=list-card-title]").map((t) => t.text());
     expect(titles()).toEqual(["DevOps Engineer", "SRE"]);
     const toggle = host.find("[data-test=offers-far]");
-    expect(toggle.text()).toBe("Loin de ton profil, 2 offres, notées plus bas");
+    // La virgule lue est collée au titre (.sr-comma, N17) : le lecteur d’écran dit « Loin de ton profil, 2 offres ».
+    expect(toggle.text()).toBe("Loin de ton profil,2 offres, notées plus bas");
     expect(toggle.attributes("aria-expanded")).toBe("false");
     // « Afficher n offres » du tri compte la liste montrée : 3 au total, moins les 2 « Loin » cachées.
     const sheetTotal = () => host.findComponent(OfferFilterSheet).props("total");
@@ -99,7 +100,7 @@ describe("Candidatures sur téléphone, étape 5d (docs/139, C6 et C9)", () => {
     expect(titles()).toEqual(["DevOps Engineer", "Data Engineer", "SRE"]);
     expect(sheetTotal()).toBe(3);
     // Ouverte (Kevin, 10.11) : même titre, « n offres affichées », chevron vers le haut.
-    expect(toggle.text()).toBe("Loin de ton profil, 2 offres affichées");
+    expect(toggle.text()).toBe("Loin de ton profil,2 offres affichées");
     expect(toggle.find("[data-icon=chevron-up]").exists()).toBe(true);
     expect(toggle.attributes("aria-expanded")).toBe("true");
   });
@@ -120,10 +121,10 @@ describe("Candidatures sur téléphone, étape 5d (docs/139, C6 et C9)", () => {
     expect(plain!.findAll("[data-test=offer-chip]")).toHaveLength(0);
     expect(plain!.find("[data-test=list-card-notice]").exists()).toBe(false);
     const notice = warned!.find("[data-test=list-card-notice]");
-    expect(notice.text()).toBe("Arnaque possible");
+    expect(notice.text()).toBe("Arnaque possible,");
     expect(notice.classes()).toContain("warn");
-    expect(warned!.find("[data-test=list-card-notice-line]").text()).toBe("Alpstack · Arnaque possible, Lausanne");
-    expect(warned!.find("[data-test=list-card-notice-line] .visually-hidden").text()).toBe(", Lausanne");
+    expect(warned!.find("[data-test=list-card-notice-line]").text()).toBe("Alpstack · Arnaque possible,Lausanne");
+    expect(warned!.find("[data-test=list-card-notice-line] .visually-hidden").text()).toBe("Lausanne");
   });
 
   it("les offres expirées : la ligne « Expirées » d’« Autres offres », seulement s’il y en a (PR 35)", async () => {
@@ -132,12 +133,12 @@ describe("Candidatures sur téléphone, étape 5d (docs/139, C6 et C9)", () => {
     document.body.innerHTML = "";
     const host = await mountAt("/offres", [offer(1, "DevOps Engineer")], facets, { ...counts, expired: 3 });
     const link = host.find("[data-test=offers-expired]");
-    expect(link.text()).toBe("Expirées, 3 offres, pour mémoire");
+    expect(link.text()).toBe("Expirées,3 offres, pour mémoire");
     expect(link.attributes("aria-expanded")).toBe("false");
     await link.trigger("click");
     await flushPromises();
     expect(GET.mock.calls.at(-1)?.[1]).toMatchObject({ params: { query: { with_expired: true } } });
-    expect(host.find("[data-test=offers-expired]").text()).toBe("Expirées, 3 offres affichées");
+    expect(host.find("[data-test=offers-expired]").text()).toBe("Expirées,3 offres affichées");
     expect(host.find("[data-test=offers-expired]").attributes("aria-expanded")).toBe("true");
   });
 
@@ -154,7 +155,7 @@ describe("Candidatures sur téléphone, étape 5d (docs/139, C6 et C9)", () => {
     expect(document.activeElement?.closest("[data-offer-row]")?.getAttribute("data-offer-row")).toBe("3");
     // Tout est chargé : plus de bouton ; « Postuler spontanément » reste dans « Autres offres ».
     expect(host.find("[data-test=offers-more]").exists()).toBe(false);
-    expect(host.get("[data-test=spontaneous-open]").text()).toBe("Postuler spontanément, À une entreprise sans offre publiée");
+    expect(host.get("[data-test=spontaneous-open]").text()).toBe("Postuler spontanément,À une entreprise sans offre publiée");
   });
 
   it("un filtre de note posé : les offres « Loin » restent dans la liste, sans le lien", async () => {

@@ -1297,6 +1297,9 @@ html.search-open,
 .status-pill.later, .status-pill.ignored, .status-pill.filtered_out { background: var(--band); color: var(--muted); border: 1px solid var(--border); }
 .status-pill.expired, .badge.warn, .day-marks .mark.remind, .state-pill.todo { background: var(--orange-soft); color: var(--orange-text); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* La virgule lue entre deux morceaux d’une ligne, collée au morceau d’avant : en ligne (pas en position absolue comme
+   .visually-hidden), le lecteur d’écran ne met pas d’espace devant (« Apparence, Auto », contrôle du 20.12, N17). */
+.sr-comma { font-size: 0; }
 .logo.image { background: #fff; border: 1px solid var(--border); overflow: hidden; padding: var(--space-1); }
 .logo.image img { width: 100%; height: 100%; object-fit: contain; }
 
