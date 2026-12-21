@@ -24,7 +24,7 @@ afterEach(() => vi.resetAllMocks());
 const router = () => createRouter({ history: createMemoryHistory(), routes: [{ path: "/:any(.*)*", component: { template: "<div />" } }] });
 
 describe("Notifications sur ordinateur (NotificationsOrdinateur)", () => {
-  it("le titre, Toutes · Non lues · N, « Tout marquer comme lu », des lignes sans icône au point à gauche", async () => {
+  it("le titre, les onglets Toutes / Non lues et leur pastille, « Tout marquer lu », des lignes sans icône, non lue en bleu", async () => {
     const now = new Date().toISOString();
     GET.mockResolvedValue({
       data: {
@@ -41,13 +41,17 @@ describe("Notifications sur ordinateur (NotificationsOrdinateur)", () => {
     await flushPromises();
     expect(wrapper.find(".notifications-wide").exists()).toBe(true);
     expect(wrapper.find("[data-test=notifications-back]").exists()).toBe(false);
-    expect(wrapper.find("[data-test=filter-unread]").text()).toBe("Non lues · 1");
-    expect(wrapper.find("[data-test=read-all]").text()).toBe("Tout marquer comme lu");
-    // Pas d'icône à fond (D23) : le point « non lue » seulement, sur la ligne non lue.
+    // Planches du 21.12 : la barre d'onglets de l'app, la pastille du nombre de non lues.
+    expect(wrapper.find(".notifications-head-wide [role=tablist]").exists()).toBe(true);
+    expect(wrapper.get("[data-test=filter-unread]").attributes("href")).toBe("/notifications?filtre=non-lues");
+    expect(wrapper.get("[data-test=filter-unread] .tab-count").text()).toBe("1");
+    expect(wrapper.find("[data-test=read-all]").text()).toBe("Tout marquer lu");
+    // Pas d'icône à fond (D23) ; la non lue porte la classe du bord bleu et « Non lue » pour le lecteur d'écran.
     expect(wrapper.find(".notif-icon").exists()).toBe(false);
     const rows = wrapper.findAll("[data-test=notification]");
-    expect(rows[0]!.find("[data-test=unread-dot]").exists()).toBe(true);
-    expect(rows[1]!.find("[data-test=unread-dot]").exists()).toBe(false);
+    expect(rows[0]!.classes()).toContain("unread");
+    expect(rows[0]!.find("[data-test=unread-label]").text()).toBe("Non lue,");
+    expect(rows[1]!.find("[data-test=unread-label]").exists()).toBe(false);
     expect(rows[0]!.find("[data-test=notification-action] .icon").exists()).toBe(true);
   });
 });

@@ -109,6 +109,10 @@ describe("NotificationsView (maquette Notifications, étape 9a)", () => {
     await wrapper.find("[data-test=read-all]").trigger("click");
     expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(true);
     expect(wrapper.find(".inline-confirm-detail").text()).toBe("Tes 2 notifications non lues passent en lues.");
+    // Planche NotificationsConfirmer du 21.12 : l'encart sous les onglets, « Annuler » et « Tout marquer lu ».
+    expect(wrapper.find(".notif-tabs + [data-test=inline-confirm]").exists()).toBe(true);
+    expect(wrapper.get("[data-test=inline-confirm-no]").text()).toBe("Annuler");
+    expect(wrapper.get("[data-test=inline-confirm-yes]").text()).toBe("Tout marquer lu");
     await wrapper.find("[data-test=inline-confirm-no]").trigger("click");
     expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(false);
     expect(POST).not.toHaveBeenCalled();
