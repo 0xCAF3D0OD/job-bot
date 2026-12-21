@@ -292,6 +292,13 @@ export const routes: RouteRecordRaw[] = [
   // Les notifications (maquette Notifications, docs/139 étape 9a) : la page de la cloche sur téléphone, « Tout
   // voir » sur ordinateur.
   { path: "/notifications", name: "notifications", component: NotificationsView },
+  // La page d'un groupe de notifications, téléphone (planche NotificationsRelances du 18.12 ; Kevin, 21.12).
+  {
+    path: "/notifications/:groupe(relances|offres)",
+    name: "notifications-groupe",
+    component: () => import("./views/NotificationsGroupView.vue"),
+    props: true,
+  },
   // Diagnostic technique, sorti des Réglages (docs/21 §6).
   { path: "/reglages/diagnostic", name: "diagnostic", component: DiagnosticView },
   // L'administration sur ordinateur (planches AdministrationOrdinateur*, décision de Kevin du 02.12.2026) : une page à

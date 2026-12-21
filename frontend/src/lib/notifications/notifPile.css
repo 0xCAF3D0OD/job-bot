@@ -1,0 +1,60 @@
+/* La pile des Notifications du téléphone et la page d'un groupe (paquet notifications du 18.12 ; réponses de Kevin du
+   21.12). Chargé par NotificationsView et NotificationsGroupView. */
+/* Planche Notifications du 18.12 : ligne de 68 px, 12 px en haut et en bas, 20 px à gauche, 60 px à droite (la place du
+   « ⋯ » de 44 px posé à 4 px du bord) ; icône 24 px, 16 px jusqu'au texte (14 sur la planche, mis sur la grille de 4) ; titre 16/22 (700 non lue, 500 lue),
+   sous-titre 14/20 --text-secondary, chacun sur une ligne. Le fond de la ligne est celui de sa feuille. */
+.notif-card {
+  --notif-read: 500; --notif-gap: var(--space-4);
+  display: flex; align-items: center; gap: var(--notif-gap); box-sizing: border-box; width: 100%; min-height: 68px; margin: 0;
+  padding: var(--space-3) 60px var(--space-3) var(--space-5); border: 0; border-radius: 0; background: transparent; color: var(--text);
+  text-align: left; text-decoration: none; font: inherit; box-shadow: none; -webkit-tap-highlight-color: transparent;
+}
+.notif-card:hover:not(:disabled) { background: transparent; box-shadow: none; }
+.notif-card:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.notif-card-icon { display: flex; flex: none; color: var(--primary-graphic); }
+.notif-card-icon.late { color: var(--peach-text); }
+.notif-card-icon .icon { width: 24px; height: 24px; }
+.notif-card-text-col { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
+.notif-card-title { min-width: 0; font-size: var(--font-body); line-height: var(--row-title-lh); font-weight: var(--notif-read); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.notif-card.unread .notif-card-title { font-weight: var(--weight-bold); }
+.notif-card-sub { display: flex; min-width: 0; font-size: var(--font-small); line-height: var(--space-5); color: var(--text-secondary); white-space: nowrap; }
+.notif-card-text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.notif-card-time { flex: none; white-space: pre; }
+/* Téléphone (paquet notifications du 18.12, planches Notifications, NotificationsNonLues et NotificationsVide). */
+@media (max-width: 820px) {
+.notifications-page:not(.notifications-wide), .notif-group-page { --sheet-over: 20px; --sheet-r: 28px; --sheet-tail: 52px; --sheet-shadow: 0 -6px 16px rgba(27, 31, 42, .06); --notif-unread-bg: #F4F6FD; --notif-unread-line: #2445C2; --notif-unread-edge: 1.5px; display: flex; flex-direction: column; gap: 0; min-height: 100dvh; box-sizing: border-box; padding-bottom: 0; }
+.notifications-page:not(.notifications-wide) .notif-tabs { margin: var(--space-1) 0 var(--space-4); }
+.notif-pile { display: flex; flex: 1 1 auto; flex-direction: column; }
+.notif-pile > .pile-tab-row:first-child { margin-top: var(--space-1); }
+/* Le chevron de l'onglet : collé à l'écart de 8 px (les 2 px de plus de la planche hors de la grille de 4). */
+.notif-pile .pile-tab-chevron { margin-left: 0; }
+.notif-pile-body { margin-bottom: 0; }
+/* Une feuille : toute la largeur, coins de 28 px en haut, trait --line en haut, ombre vers le haut ; 92 px dont 72
+   visibles (2 px en haut, la ligne de 68, puis 22 sous la feuille suivante, qui la recouvre de 20) ; la dernière d'un
+   jour s'allonge de 52 px, l'onglet suivant s'y pose. Non lue : fond bleuté, bord du haut de 1,5 px bleu. */
+.notif-sheet { --sheet-bg: var(--surface); position: relative; box-sizing: border-box; height: 92px; margin: 0 calc(var(--space-5) * -1); border-top: 1px solid var(--line); border-radius: var(--sheet-r) var(--sheet-r) 0 0; background: var(--sheet-bg); box-shadow: var(--sheet-shadow); }
+/* La ligne à 2 px sous le bord du haut (décalage, pas une marge : la grille de 4 n'a pas de pas de 2). */
+.notif-sheet:not(.notif-pile-end) > * { position: relative; top: 2px; }
+.notif-sheet + .notif-sheet, .notif-pile-body + .notif-pile-end { margin-top: calc(var(--sheet-over) * -1); }
+.notif-sheet.unread { --sheet-bg: var(--notif-unread-bg); border-top: var(--notif-unread-edge) solid var(--notif-unread-line); }
+.notif-pile-body:not(.is-last) > .notif-sheet:last-child { height: calc(92px + var(--sheet-tail)); }
+.notif-group { position: relative; padding-right: var(--space-5); }
+.notif-group-head { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.notif-group-count { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 var(--space-1); border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text); font-size: 13px; font-weight: var(--weight-bold); }
+.notif-group-chevron { flex: none; width: 20px; height: 20px; margin-left: auto; color: var(--text-secondary); }
+/* La fin de la pile : « Choisir mes notifications » sur une dernière feuille qui descend jusqu'en bas. */
+.notif-pile-end { z-index: 40; display: flex; flex: 1 1 auto; justify-content: center; height: auto; min-height: 120px; padding: 28px var(--space-5) var(--space-6); }
+.notifications-page:not(.notifications-wide) .notif-pile-end .notifications-settings { display: flex; align-items: center; justify-content: center; width: 100%; height: var(--target-min); min-height: 48px; }
+.notifications-page:not(.notifications-wide) .notifications-head .notifications-read-all { font-size: var(--font-label); font-weight: var(--weight-bold); }
+/* 320 px : « Tout marquer lu » ne serre pas la flèche de retour sous 44 px ; le titre se coupe s’il le faut. */
+:is(.notifications-page, .notif-group-page) .notifications-head .icon-button { flex: none; }
+:is(.notifications-page, .notif-group-page) .notifications-head h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notifications-page:not(.notifications-wide) .notifications-empty [data-test=show-all] { border: 1.5px solid var(--action); background: var(--surface); color: var(--primary-text); font-size: var(--font-label); font-weight: var(--weight-bold); }
+.notifications-page:not(.notifications-wide) .notifications-empty .face-state-title { font-size: 22px; font-weight: var(--weight-heavy); }
+}
+@media (max-width: 820px) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.notifications-page:not(.notifications-wide), .notif-group-page) { --notif-unread-bg: #1F2538; --notif-unread-line: #7D95FF; }
+}
+@media (max-width: 820px) {
+  :root[data-theme="dark"] :is(.notifications-page:not(.notifications-wide), .notif-group-page) { --notif-unread-bg: #1F2538; --notif-unread-line: #7D95FF; }
+}
