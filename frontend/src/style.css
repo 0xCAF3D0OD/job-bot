@@ -959,8 +959,13 @@ button.link { border-radius: var(--radius-sm); transition: color 0.15s, backgrou
 .link.danger,
 .danger,
 .contact-message-foot .over-limit,
-.assistant-line.error { color: var(--down-text); }
-.assistant-failed { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+/* La panne de l'Assistant (planches AssistantErreur*, 21.12) : une bulle de réponse ordinaire, « Réessayer » dessous,
+   aligné sur les bulles (avatar 32 px + 12 px) ; pendant le décompte, inactif aux couleurs des jetons. */
+.assistant-retry { display: flex; padding-left: calc(var(--space-8) + var(--space-3)); }
+.assistant-retry > button { min-height: var(--target-min); padding: 0 var(--space-6); border-radius: var(--radius-pill); font-size: var(--font-label); font-weight: var(--weight-bold); }
+.assistant-page .assistant-retry > button { min-height: 48px; }
+.side-panel-modeless .assistant-retry { padding-left: calc(var(--space-8) + var(--space-1)); /* 36 px : avatar 28 + écart 8 */ }
+.assistant-retry > button[aria-disabled="true"] { background: var(--surface-muted); border-color: var(--surface-muted); color: var(--chevron); cursor: default; }
 .doc-text {
   white-space: pre-wrap;
   font-size: var(--font-small);
@@ -1853,20 +1858,22 @@ button, .button-link { max-width: 100%; }
 .assistant-page { inset: 0; width: auto; border: 0; border-radius: 0; box-shadow: none; background: var(--bg); }
 .assistant-page .assistant-head { border: 0; padding: var(--space-4) var(--space-3) var(--space-2) var(--space-5); }
 .assistant-page-title { display: flex; align-items: center; gap: var(--space-3); margin: 0; font-size: var(--title-tab); line-height: var(--leading-tight); letter-spacing: -0.02em; }
+/* Écart entre les messages : 16 px (planches passées aux jetons, 21.12). */
+.assistant-page .assistant-body { gap: var(--space-4); }
 .assistant-page .assistant-line { max-width: none; font-size: var(--font-body); }
 .assistant-page .assistant-line.assistant { grid-template-columns: 2rem minmax(0, 1fr); align-items: end; column-gap: var(--space-3); }
-.assistant-page .assistant-bubble { justify-self: start; max-width: 18rem; padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card) var(--radius-card) var(--radius-card) var(--radius-sm); }
-.assistant-page .assistant-line.user { max-width: 17rem; padding: var(--space-3) var(--space-4); background: var(--primary); color: var(--on-primary); border-radius: var(--radius-card) var(--radius-card) var(--radius-sm) var(--radius-card); }
+.assistant-page .assistant-bubble { justify-self: start; max-width: 18rem; padding: var(--space-3) var(--space-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card) var(--radius-card) var(--radius-card) var(--radius-sm); }
+.assistant-page .assistant-line.user { max-width: 17rem; padding: var(--space-3) var(--space-5); background: var(--primary); color: var(--on-primary); border-radius: var(--radius-card) var(--radius-card) var(--radius-sm) var(--radius-card); }
 .assistant-replies { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); padding-left: var(--target-min); }
-/* Lot 16.1 : 48 px au moins, 10 × 20 de marge, texte à gauche sur 21 px, contour bleu (niveau 2). */
+/* Lot 16.1 : 48 px au moins, 12 × 20 de marge (jetons, 21.12), texte à gauche sur 21 px, contour bleu (niveau 2). */
 /* Une réponse sur « Tes droits » (planche AssistantDroits, §72r) : « Voir dans Tes droits › » sous un filet dans la
    bulle, 16/700 bleu ; l'action en bouton à contour à droite ; la source en pastille grise 13/600. */
 .assistant-rights-link { --rights-12: 12px; --rights-44: 44px; --rights-20: 20px; display: flex; align-items: center; justify-content: space-between; min-height: var(--rights-44); margin-top: var(--rights-12); padding-top: var(--rights-12); border-top: 1px solid var(--line); color: var(--primary-text); font-weight: var(--weight-bold); text-decoration: none; }
 .assistant-rights-link .icon { width: var(--rights-20); height: var(--rights-20); }
 .assistant-rights-action { justify-self: end; margin-top: var(--space-3); text-decoration: none; }
-.assistant-rights-source { --rights-5: 5px; --rights-13: 13px; --rights-15: 15px; margin: var(--space-3) 0 0; }
-.assistant-rights-source span { display: inline-flex; padding: var(--rights-5) var(--space-3); border-radius: var(--rights-15); background: var(--line-soft); color: var(--text-lead); font-size: var(--rights-13); font-weight: var(--weight-semibold); }
-.assistant-reply { --reply-48: 48px; --reply-pad: 10px 20px; --reply-lh: 21px; box-sizing: border-box; max-width: 100%; display: inline-flex; align-items: center; min-height: var(--reply-48); padding: var(--reply-pad); border: var(--action-line) solid var(--primary-graphic); border-radius: var(--radius-pill); background: var(--surface); color: var(--primary-text); font: inherit; font-size: var(--font-label); font-weight: var(--weight-semibold); line-height: var(--reply-lh); text-align: left; cursor: pointer; }
+.assistant-rights-source { --rights-13: 13px; margin: var(--space-3) 0 0; }
+.assistant-rights-source span { display: inline-flex; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text-lead); font-size: var(--rights-13); font-weight: var(--weight-semibold); }
+.assistant-reply { --reply-48: 48px; --reply-pad: var(--space-3) var(--space-5); --reply-lh: 21px; box-sizing: border-box; max-width: 100%; display: inline-flex; align-items: center; min-height: var(--reply-48); padding: var(--reply-pad); border: var(--action-line) solid var(--primary-graphic); border-radius: var(--radius-pill); background: var(--surface); color: var(--primary-text); font: inherit; font-size: var(--font-label); font-weight: var(--weight-semibold); line-height: var(--reply-lh); text-align: left; cursor: pointer; }
 /* Lot 17 : sur la page, le formulaire n'est qu'un emplacement ; la seule pilule est celle du Composer. */
 .assistant-page .assistant-form { margin: var(--space-2) var(--space-4) 0; padding: 0; border: 0; }
 
@@ -4433,6 +4440,8 @@ button.orp-export { justify-content: center; min-height: var(--btn-primary); bor
 .composer-send { background: var(--action); color: var(--on-action); }
 /* Rien à envoyer (AjouterOffreTel, §17 du 15 novembre) : gris #E5E2D9, flèche #8C8478, aria-disabled. */
 .composer-send[aria-disabled="true"], .composer-send-round[aria-disabled="true"] .composer-send-dot { background: var(--line); color: var(--field-border); }
+/* L'Assistant (planches passées aux jetons, 21.12) : Envoyer inactif en --surface-muted / --chevron. */
+.assistant-form .composer-send-round[aria-disabled="true"] .composer-send-dot { background: var(--surface-muted); color: var(--chevron); }
 .composer-files { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-2) 0; list-style: none; }
 /* La pièce jointe de la zone de saisie : la croix fait 44 px (cible tactile), la puce suit. */
 .composer-file { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target-min); padding: 0 var(--space-1) 0 var(--space-3); border-radius: var(--radius-sm); background: var(--surface-muted); font-size: var(--font-small); font-weight: var(--weight-semibold); }
@@ -4453,7 +4462,7 @@ button.orp-export { justify-content: center; min-height: var(--btn-primary); bor
    à 10 px du texte (14 px, interligne 20) ; boutons de 40 px arrondis à 20, largeur du texte, 15 px gras, à 8 px l'un de
    l'autre et 12 px sous le texte : « Annuler » à contour bleu sur fond transparent, « Dicter » plein. L'ordinateur en
    sombre n'a pas de planche : mêmes couleurs que AssistantDicteeSombre (variables communes). */
-.composer-consent { --consent-pad-y: 14px; --consent-r: 16px; --consent-gap: 10px; --consent-icon: 18px; --consent-line: 20px; --consent-btn-h: 40px; --consent-btn-r: 20px; padding: var(--consent-pad-y) var(--space-4); border-radius: var(--consent-r); background: var(--info-soft-bg); color: var(--info-soft-text); font-size: var(--font-small); line-height: var(--consent-line); }
+.composer-consent { --consent-pad-y: var(--space-4); --consent-r: 16px; --consent-gap: var(--space-3); --consent-icon: 18px; --consent-line: 20px; --consent-btn-h: 40px; --consent-btn-r: 20px; padding: var(--consent-pad-y) var(--space-4); border-radius: var(--consent-r); background: var(--info-soft-bg); color: var(--info-soft-text); font-size: var(--font-small); line-height: var(--consent-line); }
 .composer-consent-text { display: flex; gap: var(--consent-gap); margin: 0; }
 .composer-consent-text .icon { flex: none; width: var(--consent-icon); height: var(--consent-icon); margin-top: 1px; stroke-width: 2; color: var(--info-soft-text); }
 .composer-consent-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-3); }
