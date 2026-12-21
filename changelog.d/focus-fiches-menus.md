@@ -1,0 +1,1 @@
+Clavier et lecteur d’écran : le focus entre dans la fiche d’une offre au téléphone et revient sur sa carte, il revient sur « ⋯ » après Statut ou Nouveau rendez-vous, et le compteur du texte d’une annonce ne parle plus à l’ouverture.

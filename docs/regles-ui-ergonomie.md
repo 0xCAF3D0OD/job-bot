@@ -218,7 +218,8 @@ Règle de Kevin du 20.12.2026 ; audit et fonctionnement : [docs/erreurs-techniqu
 - Vrais éléments : `<button>`, `<a href>`, `<label>` ; jamais de clic sur une `div`.
 - Lien « Aller au contenu » en premier.
 - Une seule étape marquée comme courante dans un parcours.
-- Le focus passe au contenu ouvert (détail d'une offre).
+- Le focus passe au contenu ouvert (détail d'une offre) ; au téléphone, la liste cachée sous la fiche est inerte, et le focus revient sur sa carte à la fermeture. Une fenêtre ouverte depuis un menu « ⋯ » rend le focus à « ⋯ » (contrôle du 20.12, N3 et N5).
+- Une zone annoncée (`aria-live`) ne parle qu'après un changement fait par la personne, jamais à l'ouverture d'une page (N18).
 - Une couleur ne porte jamais seule une information : toujours un mot ou une forme.
 
 ## 8. Confiance

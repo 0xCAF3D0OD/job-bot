@@ -4061,7 +4061,7 @@ main:focus { outline: none; }
   border: 1px solid var(--panel-float-line); border-radius: var(--sheet-radius) var(--sheet-radius) 0 0; background: var(--surface); color: var(--text); box-shadow: var(--panel-float-shadow); }
 .sheet::backdrop { background: var(--voile, rgb(27 31 42 / 45%)); }
 .sheet-inner { display: flex; flex-direction: column; height: 100%; max-height: inherit; padding: var(--space-3) 0 calc(var(--sheet-pad) + env(safe-area-inset-bottom)); box-sizing: border-box; }
-.sheet-head { flex: none; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--panel-close-edge) var(--space-2) var(--sheet-pad); touch-action: none; }
+.sheet-head { flex: none; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--panel-close-edge) var(--space-2) var(--sheet-pad); touch-action: none; -webkit-user-select: none; user-select: none; }
 .sheet-handle + .sheet-head { padding-top: 0; }
 .sheet-heading { flex: 1 1 auto; min-width: 0; }
 .sheet-title { margin: 0; }

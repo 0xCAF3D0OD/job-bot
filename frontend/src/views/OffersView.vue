@@ -409,7 +409,19 @@ function selectOffer(id: number): void {
   if (phone.value) {
     if (route.params.id !== String(id)) opening = router.push({ name: "offers", params: { id: String(id) }, query: route.query });
   } else if (route.query.offre !== String(id)) opening = router.push({ query: { ...route.query, offre: String(id) } });
-  void nextTick(() => document.querySelector<HTMLElement>("[data-test=offer-detail-title]")?.focus({ preventScroll: true }));
+  void nextTick(() => focusDetailTitle());
+}
+// Téléphone, fiche refermée : le focus revient sur la carte de l'offre dans la liste, qui n'est plus inerte.
+watch(selectedId, (now, before) => {
+  if (!phone.value || now !== null || before === null) return;
+  void nextTick(() => document.querySelector<HTMLElement>(`[data-offer-row="${before}"] .list-card`)?.focus({ preventScroll: true }));
+});
+// La fiche du téléphone arrive une ou deux images après (sa zone sombre est chargée à part) : le titre prend le focus
+// dès qu'il est là, sinon le focus resterait sur la carte de la liste cachée dessous (contrôle du 20.12, N3).
+function focusDetailTitle(tries = 30): void {
+  const title = document.querySelector<HTMLElement>("[data-test=offer-detail-title]");
+  if (title) title.focus({ preventScroll: true });
+  else if (tries > 0) requestAnimationFrame(() => focusDetailTitle(tries - 1));
 }
 
 // Sélection multiple (§72q, Kevin le 19.11) : « Sélectionner » à droite du premier titre de section ; chaque carte devient
@@ -1119,6 +1131,7 @@ const LOADING_DESK: LoadingRow[] = [
       <div
         v-show="!(!phone && filtersOpen)"
         ref="listEl"
+        :inert="phone && !!selected"
         :class="['offers-list', { 'linked-list': linked && !bare, 'offers-list-bare': bare }]"
       >
         <div
