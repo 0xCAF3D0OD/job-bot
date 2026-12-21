@@ -48,6 +48,7 @@ CODES: dict[str, str] = {
     "ia_refus": "l'IA a refusé de répondre",
     "limite_formule": "usage du mois épuisé ; valeurs « jour » et « mois » du retour",
     "assistant_indisponible": "l'Assistant ne répond pas",
+    "assistant_hors_service": "assistant en panne durable (clé, crédit, configuration)",
     "assistant_refus": "l'Assistant refuse cette question",
     "assistant_trop_large": "question qui demande trop de lectures",
     "action_impossible": "proposition de l'Assistant impossible",
