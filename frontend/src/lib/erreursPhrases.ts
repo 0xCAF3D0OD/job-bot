@@ -57,6 +57,7 @@ const MESSAGES: Record<string, Text> = {
     return `Tu as utilisé ce que ta formule permet ce mois-ci.${when}`;
   },
   assistant_indisponible: ASSISTANT_DOWN,
+  assistant_hors_service: ASSISTANT_DOWN,
   assistant_refus: "L’Assistant ne peut pas répondre à cette question. Pose-la autrement.",
   assistant_trop_large: "Ta question demande trop de recherches. Précise-la, puis réessaie.",
   action_impossible: "Impossible pour l’instant. Réessaie.",

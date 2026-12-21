@@ -459,9 +459,12 @@ describe("L’Assistant en panne (règle du 20.12)", () => {
     const failed = wrapper.find("[data-test=assistant-error]");
     expect(failed.find(".assistant-plain").text()).toBe("L’Assistant est indisponible pour le moment.");
     expect(wrapper.find(".assistant-log").exists() ? wrapper.find(".assistant-log").text() : wrapper.text()).not.toMatch(TECHNICAL);
-    const retry = failed.find("[data-test=assistant-retry]");
+    // La panne est une bulle de réponse ordinaire, « Réessayer » dessous, bouton bleu plein actif (planche AssistantErreur).
+    expect(failed.classes()).toContain("assistant-bubble");
+    const retry = wrapper.find("[data-test=assistant-retry]");
     expect(retry.text()).toBe("Réessayer");
     expect(retry.classes()).toContain("primary");
+    expect(retry.attributes("aria-disabled")).toBeUndefined();
   });
 
   it("« Réessayer » repose la même question, et la réponse prend la place de la panne", async () => {
@@ -479,6 +482,61 @@ describe("L’Assistant en panne (règle du 20.12)", () => {
     expect(wrapper.find("[data-test=assistant-error]").exists()).toBe(false);
     expect(wrapper.findAll(".assistant-line.user")).toHaveLength(1);
     expect(wrapper.text()).toContain("Trois candidatures attendent une réponse.");
+  });
+
+  it("une durée du fournisseur : « Réessayer dans N s », inactif, puis « Réessayer » à 0 (planche AssistantErreurAttente)", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    try {
+      const fetch = vi.fn().mockResolvedValueOnce(stream(["error", { code: "assistant_indisponible", attente: 3 }]));
+      vi.stubGlobal("fetch", fetch);
+      const wrapper = await mountPanel();
+      await ask(wrapper);
+      await vi.waitFor(() => expect(wrapper.find("[data-test=assistant-retry]").text()).toBe("Réessayer dans 3 s"));
+      const retry = () => wrapper.find("[data-test=assistant-retry]");
+      expect(retry().attributes("aria-disabled")).toBe("true");
+      await retry().trigger("click");
+      expect(fetch).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(1000);
+      await flushPromises();
+      expect(retry().text()).toBe("Réessayer dans 2 s");
+      vi.advanceTimersByTime(2000);
+      await flushPromises();
+      expect(retry().text()).toBe("Réessayer");
+      expect(retry().attributes("aria-disabled")).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("pendant le nouvel essai : plus de bouton, les trois points ; un second clic n’envoie rien", async () => {
+    let answer!: (value: unknown) => void;
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(stream(["error", { code: "assistant_indisponible" }]))
+      .mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+    vi.stubGlobal("fetch", fetch);
+    const wrapper = await mountPanel();
+    await ask(wrapper);
+    const retry = wrapper.find("[data-test=assistant-retry]");
+    await retry.trigger("click");
+    await retry.trigger("click");
+    await flushPromises();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(wrapper.find("[data-test=assistant-retry]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=assistant-waiting]").exists()).toBe(true);
+    answer(stream(["text", { text: "Voilà." }], ["done", {}]));
+    await flushPromises();
+  });
+
+  it.each([
+    ["clé refusée ou crédit épuisé", () => Promise.resolve(stream(["error", { code: "assistant_hors_service" }]))],
+    ["IA non configurée", () => Promise.resolve({ ok: false, status: 409, json: () => Promise.resolve({ detail: "assistant_hors_service" }) })],
+  ])("%s : la phrase dans la bulle, sans « Réessayer » (un essai ne règle rien)", async (_name, answer) => {
+    vi.stubGlobal("fetch", vi.fn(answer));
+    const wrapper = await mountPanel();
+    await ask(wrapper);
+    await vi.waitFor(() => expect(wrapper.find("[data-test=assistant-error]").text()).toBe("L’Assistant est indisponible pour le moment."));
+    expect(wrapper.find("[data-test=assistant-retry]").exists()).toBe(false);
   });
 
   it("une question refusée le dit en mots, sans « Réessayer »", async () => {

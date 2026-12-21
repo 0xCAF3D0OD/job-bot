@@ -55,7 +55,7 @@ const how = (method: string) => (/^[ée]lectronique$/i.test(method.trim()) ? "En
           :size="36"
         />
         <span class="bilan-card-what"><strong>{{ companyName(row.company) }}</strong><span>{{ row.job_title }} · {{ orpChannel(row.method) }}</span></span>
-        <span :class="['bilan-card-state', row.missing.length ? 'todo' : 'ok']">{{ row.missing.length ? "Justificatif à joindre" : "Justificatif joint" }}</span>
+        <span :class="['bilan-card-state', row.missing.length ? 'todo' : 'ok']">{{ row.missing.length ? "À compléter pour l’ORP" : "Justificatif joint" }}</span>
         <span
           class="list-chevron"
           aria-hidden="true"

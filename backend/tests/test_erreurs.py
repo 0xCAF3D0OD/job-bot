@@ -149,9 +149,13 @@ async def test_api_errors_carry_only_a_code(
 # --- L'Assistant en panne -------------------------------------------------------------------
 
 
-def _status(cls: type[anthropic.APIStatusError], status: int, message: str) -> Exception:
+def _status(
+    cls: type[anthropic.APIStatusError], status: int, message: str, wait: str | None = None
+) -> Exception:
     request = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
-    return cls(message, response=httpx2.Response(status, request=request), body=None)
+    headers = {"retry-after": wait} if wait else None
+    response = httpx2.Response(status, request=request, headers=headers)
+    return cls(message, response=response, body=None)
 
 
 def _timeout() -> Exception:
@@ -170,25 +174,67 @@ class Broken:
 
 
 @pytest.mark.parametrize(
-    ("error", "operator"),
+    ("error", "operator", "sent"),
     [
-        (lambda: _status(anthropic.AuthenticationError, 401, "invalid x-api-key"), True),
-        (lambda: _timeout(), False),
-        (lambda: _status(anthropic.InternalServerError, 500, "Internal server error"), False),
-        (lambda: json.JSONDecodeError("Expecting value", "<html>", 0), False),
+        (
+            lambda: _status(anthropic.AuthenticationError, 401, "invalid x-api-key"),
+            True,
+            {"code": "assistant_hors_service"},
+        ),
+        (
+            lambda: _status(anthropic.BadRequestError, 400, "Your credit balance is too low"),
+            True,
+            {"code": "assistant_hors_service"},
+        ),
+        (lambda: _timeout(), False, {"code": "assistant_indisponible"}),
+        (
+            lambda: _status(anthropic.InternalServerError, 500, "Internal server error"),
+            False,
+            {"code": "assistant_indisponible"},
+        ),
+        (
+            lambda: _status(anthropic.RateLimitError, 429, "rate_limit_error", wait="12.5"),
+            True,
+            {"code": "assistant_indisponible", "attente": 13},
+        ),
+        (
+            lambda: _status(anthropic.InternalServerError, 529, "overloaded_error", wait="600"),
+            False,
+            {"code": "assistant_indisponible", "attente": 60},
+        ),
+        (
+            lambda: json.JSONDecodeError("Expecting value", "<html>", 0),
+            False,
+            {"code": "assistant_indisponible"},
+        ),
     ],
-    ids=["cle-refusee", "delai-depasse", "erreur-500", "reponse-illisible"],
+    ids=[
+        "cle-refusee",
+        "credit-epuise",
+        "delai-depasse",
+        "erreur-500",
+        "debit-limite-avec-duree",
+        "surcharge-duree-plafonnee",
+        "reponse-illisible",
+    ],
 )
 async def test_assistant_failure_says_only_unavailable(
-    settings: Settings, rt: Runtime, monkeypatch: pytest.MonkeyPatch, error: Any, operator: bool
+    settings: Settings,
+    rt: Runtime,
+    monkeypatch: pytest.MonkeyPatch,
+    error: Any,
+    operator: bool,
+    sent: dict[str, Any],
 ) -> None:
+    """Décision de Kevin du 21.12 : une panne qu'un essai ne règle pas (clé, crédit) n'a pas de
+    « Réessayer » ; la durée d'attente du fournisseur part avec le code, 60 s au plus."""
     monkeypatch.setattr(type(rt.settings), "llm_configured", property(lambda _self: True))
     monkeypatch.setattr(assistant, "make_chat_client", lambda _settings: Broken(error()))
     app = create_app(settings, rt)
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as api:
         response = await api.post("/api/assistant/messages", json={"text": "Bonjour"})
     assert response.status_code == 200
-    assert 'event: error\ndata: {"code": "assistant_indisponible"}' in response.text
+    assert f"event: error\ndata: {json.dumps(sent)}" in response.text
     shown = re.sub(r"^event: \w+$", "", response.text, flags=re.MULTILINE)
     assert not TECHNICAL.search(shown), shown
     # Une clé refusée prévient l'exploitant, et seulement lui ; une panne passagère, personne.

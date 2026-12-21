@@ -99,8 +99,10 @@ function close(focus = false): void {
   if (focus) toggleButton.value?.focus();
 }
 
+// Le focus revient à « ⋯ » avant l'action (bouton de menu, APG du W3C) : une fenêtre ouverte par l'entrée le rend
+// à « ⋯ » en se fermant, au lieu de le perdre avec l'entrée disparue (contrôle du 20.12, N5).
 function choose(item: MoreMenuItem): void {
-  close();
+  close(true);
   item.run?.();
 }
 

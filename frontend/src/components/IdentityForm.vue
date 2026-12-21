@@ -10,7 +10,6 @@ import FormAnswerSheet from "./FormAnswerSheet.vue";
 import FormField from "./FormField.vue";
 import LoadingBlocks from "./LoadingBlocks.vue";
 import { useAuth } from "../composables/useAuth";
-import { usePageReady } from "../composables/usePageTransition";
 import { NETWORK } from "../lib/erreurs";
 
 // Coordonnées pour l'en-tête des lettres, du CV et du formulaire ORP : base locale seulement,
@@ -100,8 +99,6 @@ async function saveIdentity(): Promise<void> {
 }
 
 const loaded = ref(false);
-// La page Coordonnées n'a plus la jauge du profil (planches du 1.12) : le formulaire annonce que la page est prête.
-usePageReady("profile", () => loaded.value);
 
 // État de l'adresse e-mail (paquet etats_email_v2 du 1.12.2026 et règle des messages de Kevin du 1.12) : dans le champ,
 // « Confirmer », puis « Renvoyer » avec un toast, ou « ✓ Confirmée » ; après 3 envois dans l'heure, plus de bouton et un
