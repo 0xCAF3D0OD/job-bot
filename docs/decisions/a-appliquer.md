@@ -2,8 +2,6 @@
 
 Les décisions de Kevin prises mais pas encore appliquées dans le code, une ligne chacune : date, écran, décision, ce qu'on attend (décision du 9.12). La PR qui applique une ligne la retire, écrit sa règle dans le document de règles concerné (CLAUDE.md, docs/regles-ecrans.md, docs/regles-ui-ergonomie.md, docs/regles-securite-donnees.md) et range le détail dans docs/decisions/archive/. Rien d'interface ne s'applique avant la fin de D0b (gel du 9.12).
 
-- 2026-12-21 · Bilan › ORP, les deux · Cocher « déclarée » affiche le bandeau « Recherche déclarée · Annuler » de 6 s, le même composant que « Notification archivée » ; « Annuler » reste toujours disponible dans la fiche ORP (N4 du contrôle du 20.12). Réponse de Kevin du 21.12, 10 h 21.
-- 2026-12-21 · Bilan › ORP, fiche ORP, détail d'une candidature · Un seul libellé pour une déclaration incomplète, « À compléter pour l'ORP », sur les trois écrans ; une ligne au téléphone, sans augmenter la hauteur de la carte (N9). Réponse de Kevin du 21.12.
 - 2026-12-21 · Offres, téléphone · La liste qui saute au premier chargement (N2), les cartes délavées pendant le fondu (T2) et le double état de chargement au démarrage (T4) dans une même PR ; T5 reste au fil des animations. Réponse de Kevin du 21.12.
 - 2026-12-21 · Toasts, téléphone · Le toast se pose 8 px au-dessus du bouton central de la barre du bas, en comptant ce qui dépasse de la barre (N7) ; captures à 390 et 360 px, clair et sombre. Réponse de Kevin du 21.12.
 - 2026-12-21 · Compte, téléphone et menu du compte · « Aide » est masqué tant que l'adresse de contact de l'exploitant est vide ; Kevin la renseigne en production (N26). Réponse de Kevin du 21.12.
