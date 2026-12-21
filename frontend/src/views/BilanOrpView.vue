@@ -19,6 +19,7 @@ import OrpSheet from "../components/OrpSheet.vue";
 import SidePanel from "../components/SidePanel.vue";
 import TaskCheck from "../components/TaskCheck.vue";
 import { onReturn } from "../composables/useReturn";
+import { offerUndo } from "../composables/useUndo";
 import { usePhone } from "../composables/usePhone";
 import { formatMonth, ofMonth, orpChannel, orpLeftLine, plural, shiftMonth } from "../lib/format/format";
 import { dateText, meetingsToNote, pastTitle, timeAndPlace } from "../lib/orp/rendezVous";
@@ -167,23 +168,42 @@ const phonePending = computed(() => (expanded.value || declareAll.value ? phoneR
 // Rapport d'audit du 14.12, n° 31 : le compteur dit 4, la liste en montre 3 ; « Voir l'autre » montre la suite sur
 // place, comme sur ordinateur.
 const phoneMore = computed(() => (expanded.value || declareAll.value ? 0 : Math.max(0, phoneRows.value.length - PHONE_DECLARE)));
+// Cocher : la ligne passe à « Déclarée » tout de suite, le serveur la reçoit 6 s plus tard sauf « Annuler », comme
+// « Notification archivée » (Kevin, 21.12, N4 du contrôle du 20.12). Décocher l'enlève tout de suite ; la fiche ORP
+// garde « Annuler » ensuite.
+function markDeclared(id: number, on: boolean): void {
+  const today = new Date().toISOString().slice(0, 10);
+  for (const month of [previous.value, current.value]) {
+    const found = month?.rows.find((r) => r.application_id === id);
+    if (found) found.declared_at = on ? today : null;
+  }
+  const next = new Map(checked.value);
+  if (on) next.set(id, SHORT_DAY.format(new Date()));
+  else next.delete(id);
+  checked.value = next;
+}
 async function declare(row: Pending, on: boolean): Promise<void> {
   const id = row.application_id;
   if (busyRows.value.has(id)) return;
+  const params = { params: { path: { application_id: id } } };
+  if (on) {
+    markDeclared(id, true);
+    void offerUndo({
+      message: "Recherche déclarée",
+      commit: async (keepalive) => {
+        // Décochée entre-temps : rien à envoyer.
+        if (!checked.value.has(id)) return true;
+        const { error } = await api.PUT("/api/applications/{application_id}/job-room", { ...params, keepalive });
+        return error === undefined;
+      },
+      restore: () => markDeclared(id, false),
+    });
+    return;
+  }
   busyRows.value = new Set([...busyRows.value, id]);
   try {
-    const params = { params: { path: { application_id: id } } };
-    const { error } = on ? await api.PUT("/api/applications/{application_id}/job-room", params) : await api.DELETE("/api/applications/{application_id}/job-room", params);
-    if (error !== undefined) return;
-    const today = new Date().toISOString().slice(0, 10);
-    for (const month of [previous.value, current.value]) {
-      const found = month?.rows.find((r) => r.application_id === id);
-      if (found) found.declared_at = on ? today : null;
-    }
-    const next = new Map(checked.value);
-    if (on) next.set(id, SHORT_DAY.format(new Date()));
-    else next.delete(id);
-    checked.value = next;
+    const { error } = await api.DELETE("/api/applications/{application_id}/job-room", params);
+    if (error === undefined) markDeclared(id, false);
   } finally {
     const left = new Set(busyRows.value);
     left.delete(id);
@@ -363,7 +383,7 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
                 aria-hidden="true"
               ><span /></span>
               <span class="bilan-card-what"><strong>{{ companyName(row.company) }}</strong><span>{{ row.job_title }} · {{ orpChannel(row.method) }} · {{ shortDay(row) }}</span></span>
-              <span :class="['bilan-card-state', row.missing.length ? 'todo' : 'ok']">{{ row.missing.length ? "Infos à compléter" : "Prête" }}</span>
+              <span :class="['bilan-card-state', row.missing.length ? 'todo' : 'ok']">{{ row.missing.length ? "À compléter pour l’ORP" : "Prête" }}</span>
               <span
                 class="list-chevron"
                 aria-hidden="true"
@@ -563,6 +583,7 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
             :month="fiche.month"
             wide
             @declared="onDeclared"
+            @undeclared="load()"
           />
         </SidePanel>
       </template>
@@ -667,7 +688,7 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
                     <strong class="orp-phone-top"><span>{{ companyName(row.company) }}</span><span
                       v-if="row.missing.length && !checked.has(row.application_id)"
                       class="orp-phone-chip todo"
-                    >Infos à compléter</span></strong>
+                    >À compléter pour l’ORP</span></strong>
                     <span>{{ checked.has(row.application_id) ? `Déclarée · ${checked.get(row.application_id)}` : `${row.job_title} · ${shortDay(row)}` }}</span>
                   </span>
                   <span
@@ -709,7 +730,7 @@ const LOADING_DESK: LoadingRow[] = [{ h: 152 }, { h: 116, gap: 32 }, { h: 44, ga
               @click="openSearch(row.application_id)"
             >
               <span class="bilan-card-what">
-                <strong class="orp-phone-top"><span>{{ companyName(row.company) }}</span><span :class="['orp-phone-chip', row.missing.length ? 'todo' : 'ok']">{{ row.missing.length ? "Justificatif à joindre" : "Justificatif joint" }}</span></strong>
+                <strong class="orp-phone-top"><span>{{ companyName(row.company) }}</span><span :class="['orp-phone-chip', row.missing.length ? 'todo' : 'ok']">{{ row.missing.length ? "À compléter pour l’ORP" : "Justificatif joint" }}</span></strong>
                 <span>{{ row.job_title }} · {{ shortDay(row) }}</span>
               </span>
               <span

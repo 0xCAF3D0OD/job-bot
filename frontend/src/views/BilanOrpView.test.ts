@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { reactive, ref } from "vue";
 
 import BilanOrpView from "./BilanOrpView.vue";
+import { useUndo } from "../composables/useUndo";
 
 const GET = vi.fn();
 const PUT = vi.fn();
@@ -15,7 +16,12 @@ const route = reactive<{ query: Record<string, string> }>({ query: {} });
 const push = vi.fn();
 vi.mock("vue-router", () => ({ useRoute: () => route, useRouter: () => ({ push: (...a: unknown[]) => push(...a) }) }));
 vi.mock("../composables/usePhone", () => ({ usePhone: () => ({ phone: ref(true) }) }));
-afterEach(() => GET.mockReset());
+afterEach(async () => {
+  await useUndo().flush();
+  GET.mockReset();
+  PUT.mockReset();
+  DELETE.mockReset();
+});
 
 const row = (id: number, date: string, company: string, missing: string[] = []) => ({
   application_id: id,
@@ -69,7 +75,7 @@ describe("Bilan › ORP sur téléphone (§37 du 16.11, planches OrpMois, OrpMoi
     expect(cards).toHaveLength(3);
     expect(cards[0]!.find(".orp-phone-top > span").text()).toBe("Vaud Network");
     expect(cards[0]!.find(".bilan-card-what > span").text()).toBe("DevOps Engineer · 17 oct.");
-    expect(cards[2]!.find(".orp-phone-chip.todo").text()).toBe("Infos à compléter");
+    expect(cards[2]!.find(".orp-phone-chip.todo").text()).toBe("À compléter pour l’ORP");
     // Pas de phrase sous les intertitres (16.11) ; « Voir l'autre » montre la 4e sur place (audit du 14.12, n° 31).
     const more = declare.get("[data-test=orp-declare-more]");
     expect(more.text()).toBe("Voir l’autre");
@@ -93,7 +99,11 @@ describe("Bilan › ORP sur téléphone (§37 du 16.11, planches OrpMois, OrpMoi
     expect(check.attributes("aria-label")).toBe("Marquer Vaud Network comme déclarée");
     await check.trigger("click");
     await flushPromises();
-    expect(PUT).toHaveBeenCalledWith("/api/applications/{application_id}/job-room", { params: { path: { application_id: 1 } } });
+    // Le bandeau « Recherche déclarée · Annuler » (Kevin, 21.12) : le serveur ne reçoit rien avant la fin des 6 s.
+    expect(useUndo().pending.value?.message).toBe("Recherche déclarée");
+    expect(PUT).not.toHaveBeenCalled();
+    await useUndo().flush();
+    expect(PUT).toHaveBeenCalledWith("/api/applications/{application_id}/job-room", { params: { path: { application_id: 1 } }, keepalive: false });
     const declare = wrapper.get("[data-test=orp-to-declare]");
     expect(declare.get("h2").text()).toBe("À déclarer à l’ORP · 3");
     expect(declare.get("[data-test=orp-declare-check-1]").attributes("aria-checked")).toBe("true");
@@ -103,6 +113,20 @@ describe("Bilan › ORP sur téléphone (§37 du 16.11, planches OrpMois, OrpMoi
     await flushPromises();
     expect(DELETE).toHaveBeenCalledWith("/api/applications/{application_id}/job-room", { params: { path: { application_id: 1 } } });
     expect(wrapper.get("[data-test=orp-to-declare] h2").text()).toBe("À déclarer à l’ORP · 4");
+  });
+
+  it("« Annuler » du bandeau remet la ligne à déclarer, sans rien envoyer (N4 du contrôle du 20.12)", async () => {
+    PUT.mockResolvedValue({});
+    const wrapper = mountView(10);
+    await flushPromises();
+    await wrapper.get("[data-test=orp-declare-check-1]").trigger("click");
+    await flushPromises();
+    expect(wrapper.get("[data-test=orp-to-declare] h2").text()).toBe("À déclarer à l’ORP · 3");
+    await useUndo().undo();
+    await flushPromises();
+    expect(wrapper.get("[data-test=orp-to-declare] h2").text()).toBe("À déclarer à l’ORP · 4");
+    expect(wrapper.get("[data-test=orp-declare-check-1]").attributes("aria-checked")).toBe("false");
+    expect(PUT).not.toHaveBeenCalled();
   });
 
   it("déplié : toutes à déclarer, les recherches du mois avec leur pastille, puis « Replier le mois »", async () => {
