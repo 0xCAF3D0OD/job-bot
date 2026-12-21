@@ -4,6 +4,7 @@ L'IA ne reçoit pas les données d'avance : elle appelle les fonctions de `tools
 Seul le texte des répliques est gardé, 30 jours ; les 20 dernières répliques sont renvoyées.
 """
 
+import math
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
@@ -40,6 +41,24 @@ INSTRUCTIONS = resources.files("jobbot.llm").joinpath("prompts/assistant-v24.md"
 
 # Remplaçable en test par un faux client.
 make_chat_client = chat_client_factory
+
+
+# Une panne qu'un nouvel essai ne règle pas (clé refusée, crédit épuisé, IA non configurée ;
+# décision de Kevin du 21.12) : la phrase sans « Réessayer ». L'exploitant est prévenu à part.
+OUT_OF_SERVICE = "assistant_hors_service"
+# Le décompte de « Réessayer » (décision du 21.12) : la durée du fournisseur, 60 s au plus.
+MAX_WAIT_S = 60
+
+
+def retry_after(exc: anthropic.APIStatusError) -> int | None:
+    """La durée d'attente donnée par le fournisseur (en-tête Retry-After, en secondes), 60 s
+    au plus ; None s'il n'en donne pas : « Réessayer » est actif tout de suite."""
+    raw = exc.response.headers.get("retry-after") if exc.response is not None else None
+    try:
+        seconds = math.ceil(float(raw)) if raw else 0
+    except ValueError:
+        return None
+    return min(seconds, MAX_WAIT_S) if seconds > 0 else None
 
 
 class AssistantUnavailable(Exception):
@@ -180,7 +199,7 @@ async def answer(
     """Enregistre la question, fait répondre l'IA au fil de l'eau, enregistre la réponse."""
     settings = runtime.settings
     if not settings.llm_configured:
-        raise AssistantUnavailable("assistant_indisponible")
+        raise AssistantUnavailable(OUT_OF_SERVICE)
     now = datetime.now(UTC)
     async with runtime.sessionmaker.begin() as session:
         try:
@@ -224,6 +243,7 @@ async def answer(
     proposed = 0
     written: list[str] = []
     problem: str | None = None
+    wait: int | None = None
     for _ in range(MAX_ROUNDS):
         turn: ChatTurn | None = None
         try:
@@ -235,9 +255,11 @@ async def answer(
                     if shown := filler.feed(item):
                         yield Event("text", {"text": shown})
         except anthropic.APIStatusError as exc:
-            account_problem(exc)
             log.warning("assistant_api_error", status=exc.status_code)
-            problem = "assistant_indisponible"
+            if account_problem(exc):
+                problem = OUT_OF_SERVICE
+            else:
+                problem, wait = "assistant_indisponible", retry_after(exc)
             break
         except anthropic.APIConnectionError:
             log.warning("assistant_api_unreachable")
@@ -315,7 +337,7 @@ async def answer(
             found.updated_at = datetime.now(UTC)
     if problem:
         # Un code seulement (jobbot/api/erreurs.py) : la phrase est écrite dans l'interface.
-        yield Event("error", {"code": problem})
+        yield Event("error", {"code": problem} | ({"attente": wait} if wait else {}))
     yield Event("done", {})
 
 

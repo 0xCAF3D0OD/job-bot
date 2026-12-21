@@ -85,9 +85,8 @@ async def main(base: str, out: Path) -> int:
                 for path in PAGES + extra + PUBLIC:
                     await page.goto(f"{base}/{path}")
                     await page.wait_for_timeout(1700)
-                    # La page est chargée : plus de requête en cours ni de voile de chargement.
+                    # La page est chargée : plus de requête en cours.
                     await page.wait_for_load_state("networkidle")
-                    await page.locator(".page-veil").wait_for(state="detached", timeout=15000)
                     name = slug(path.replace(offer, "offre") if offer else path)
                     async for state in states(page):
                         suffix = f"--{slug(state)}" if state else ""

@@ -33,6 +33,8 @@ describe("MoreMenu (docs/50 §1)", () => {
     await wrapper.find("[data-test=edit]").trigger("click");
     expect(run).toHaveBeenCalledOnce();
     expect(wrapper.find("[role=menu]").exists()).toBe(false);
+    // Le focus est sur « ⋯ » quand l'action part : une fenêtre ouverte par elle l'y rendra (contrôle du 20.12, N5).
+    expect(document.activeElement?.getAttribute("data-test")).toBe("more");
     document.removeEventListener("keydown", outside);
     wrapper.unmount();
   });

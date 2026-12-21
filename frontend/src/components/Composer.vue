@@ -51,6 +51,9 @@ const area = ref<HTMLTextAreaElement | null>(null);
 const plusButton = ref<HTMLButtonElement | null>(null);
 const menuId = useId();
 const counterId = useId();
+// Le compteur ne parle qu'une fois le texte changé : rien n'est annoncé à l'ouverture de la fiche (contrôle du 20.12, N18).
+const counterLive = ref(false);
+watch(() => props.modelValue, () => (counterLive.value = true));
 const menu = useDismissLayer("composer", undefined, { nested: true });
 const dragging = ref(false);
 const multi = computed(() => props.rows > 1 && !props.stacked);
@@ -426,7 +429,7 @@ defineExpose({ focus: () => area.value?.focus() });
       :id="counterId"
       class="composer-counter"
       :class="{ 'composer-counter-ok': !short && enough }"
-      aria-live="polite"
+      :aria-live="counterLive ? 'polite' : 'off'"
       data-test="composer-counter"
     >
       {{ short ? `${count} caractères · il en faut au moins ${minChars}` : `${count} caractères${enough ? ` · ${enough}` : ""}` }}

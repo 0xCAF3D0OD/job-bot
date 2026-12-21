@@ -196,6 +196,11 @@ describe("Le détail d’Envoyées en cartes (§8.1)", () => {
     await wrapper.find("[data-test=panel-more] button, button[data-test=panel-more]").trigger("click");
     const item = wrapper.find("[data-test=panel-status-open]");
     await item.trigger("click");
+    // « En attente » coché, et dessous le temps de l'en-tête (Kevin, 21.12, N16).
+    const since = wrapper.get("[data-test=status-waiting-since]");
+    expect(since.text()).toBe("Sans réponse depuis 56 jours");
+    expect(wrapper.get("[data-test=panel-status] input[value=en_attente]").attributes("aria-describedby")).toBe(since.attributes("id"));
+    expect(wrapper.findAll("[data-test=status-waiting-since]")).toHaveLength(1);
     await wrapper.find("[data-test=panel-status] input[value=entretien]").setValue(true);
     expect(wrapper.emitted("status")?.[0]?.[1]).toBe("entretien");
   });

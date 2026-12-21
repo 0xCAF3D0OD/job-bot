@@ -173,3 +173,51 @@ def cmd_premieres_offres_web(args: argparse.Namespace) -> int:
         note = chosen.note if len(chosen.note) <= 800 else chosen.note[:800] + "…"
         print(f"\nNote de l'IA : {note}")
     return 0
+
+
+def cmd_reparer_titres(args: argparse.Namespace) -> int:
+    """Offres abîmées par l'encodage avant #1271 (Kevin, 21.12) : à blanc, le nombre par compte
+    et 5 exemples avant/après ; `--appliquer` les répare, avec une sauvegarde de moins de 24 h."""
+    from jobbot.cli.commun import backup_age
+    from jobbot.collect.reparer_titres import repair_all
+    from jobbot.runtime import Runtime
+    from jobbot.worker.tasks.backup import read_status
+
+    settings = cli_settings()
+
+    async def run() -> int:
+        runtime = Runtime.create(settings, "worker")
+        try:
+            if args.appliquer:
+                last = backup_age(await read_status(runtime), datetime.now(UTC))
+                if last is None:
+                    print(
+                        "Refusé : aucune sauvegarde de moins de 24 h. Lance d'abord "
+                        "`jobbot backup`, puis relance.",
+                        file=sys.stderr,
+                    )
+                    return 1
+                print(f"Dernière sauvegarde : il y a {last}.")
+            results = await repair_all(runtime, write=args.appliquer)
+        finally:
+            await runtime.dispose()
+        # Un numéro de compte et des chiffres ; les exemples sont des titres d'offres, à
+        # l'écran seulement, jamais dans un journal (R-1, J-1).
+        for account, result in sorted(results.items()):
+            if result.offers:
+                print(f"compte {account} : {plural(result.offers, 'offre', 'offres')}")
+        total = sum(r.offers for r in results.values())
+        examples = [e for r in results.values() for e in r.examples]
+        if examples:
+            print("Exemples (avant → après) :")
+            for before, after in examples:
+                print(f"  {before!r} → {after!r}")
+        if args.appliquer:
+            print(f"Total : {plural(total, 'offre réparée', 'offres réparées')}.")
+        else:
+            print(f"Total : {plural(total, 'offre à réparer', 'offres à réparer')}.")
+        if not args.appliquer:
+            print("Rien n'est écrit ; relance avec --appliquer.")
+        return 0
+
+    return asyncio.run(run())

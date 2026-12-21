@@ -11,7 +11,6 @@ import { accountMenuRequest } from "./composables/useAccountMenu";
 import { useAssistant } from "./composables/useAssistant";
 import { useAuth } from "./composables/useAuth";
 import { useJobsMemory } from "./composables/useJobsMemory";
-import { startPage } from "./composables/usePageTransition";
 import { PHONE_QUERY } from "./composables/usePhone";
 import type { IconName } from "./icons";
 
@@ -292,6 +291,13 @@ export const routes: RouteRecordRaw[] = [
   // Les notifications (maquette Notifications, docs/139 étape 9a) : la page de la cloche sur téléphone, « Tout
   // voir » sur ordinateur.
   { path: "/notifications", name: "notifications", component: NotificationsView },
+  // La page d'un groupe de notifications, téléphone (planche NotificationsRelances du 18.12 ; Kevin, 21.12).
+  {
+    path: "/notifications/:groupe(relances|offres)",
+    name: "notifications-groupe",
+    component: () => import("./views/NotificationsGroupView.vue"),
+    props: true,
+  },
   // Diagnostic technique, sorti des Réglages (docs/21 §6).
   { path: "/reglages/diagnostic", name: "diagnostic", component: DiagnosticView },
   // L'administration sur ordinateur (planches AdministrationOrdinateur*, décision de Kevin du 02.12.2026) : une page à
@@ -409,9 +415,7 @@ router.beforeEach(async (to, from) => {
   return { name: "login", query: { suite: to.fullPath } };
 });
 
-// Retour à la dernière page de la rubrique Candidatures depuis le menu (docs/19). À l'arrivée
-// sur une autre page, sa transition si elle charge des données (docs/61 §2) ; pas en changeant
-// seulement un filtre, un mois ou un onglet dans la page.
+// Retour à la dernière page de la rubrique Candidatures depuis le menu (docs/19).
 // Le titre de l'onglet du navigateur, « Page · jobA1 » (WCAG 2.4.2, audit du 22.10.2026).
 const PAGE_TITLES: Record<string, string> = {
   today: "Aujourd’hui",
@@ -469,7 +473,7 @@ router.beforeEach((_to, from) => {
   if (tab) scrolls.set(tab, window.scrollY);
 });
 
-router.afterEach((to, from) => {
+router.afterEach((to) => {
   // Le panneau « Mon compte » demandé par /compte s'ouvre une fois la page posée : un changement de page referme
   // tous les panneaux (App.vue), il ne doit pas refermer celui-ci.
   if (accountMenuPending) {
@@ -478,5 +482,4 @@ router.afterEach((to, from) => {
   }
   document.title = pageTitle(to.name);
   useJobsMemory().remember(to.fullPath, to.name !== "not-found");
-  if (to.name !== from.name) startPage(typeof to.name === "string" ? to.name : null);
 });
