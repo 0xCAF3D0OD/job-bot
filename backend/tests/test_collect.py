@@ -684,14 +684,14 @@ async def test_reparer_titres_dry_run_then_apply_then_replay(
     applied = await reparer_titres.repair_all(collect_runtime, write=True)
     assert sum(r.offers for r in applied.values()) == 1
     async with collect_runtime.sessionmaker() as session:
-        offer = await session.get_one(Offer, offer_id)
-    assert (offer.title, offer.snippet, offer.company, offer.location) == (
+        fixed = await session.get_one(Offer, offer_id)
+    assert (fixed.title, fixed.snippet, fixed.company, fixed.location) == (
         clean,
         f"Extrait : {clean}",
         None,
         "Lutry",
     )
-    assert (offer.canton, (offer.latitude, offer.longitude)) == (canton, point)
+    assert (fixed.canton, (fixed.latitude, fixed.longitude)) == (canton, point)
 
     replay = await reparer_titres.repair_all(collect_runtime, write=True)
     assert sum(r.offers for r in replay.values()) == 0
