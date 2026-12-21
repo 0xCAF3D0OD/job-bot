@@ -38,6 +38,11 @@ const emit = defineEmits<{
 }>();
 
 const words = computed(() => sentWords(props.application, props.orpRow));
+// Sous « En attente » dans Statut, le même temps que l'en-tête « Sans réponse · 10 jours » (Kevin, 21.12, N16).
+const waitingFor = computed(() => {
+  const word = words.value.find((w) => w.test === "word-no-answer");
+  return props.application.status === "en_attente" && word ? `Sans réponse depuis ${word.text.replace(/^Sans réponse · /, "")}` : null;
+});
 const steps = computed(() => sentSteps(props.application, props.orpRow));
 const history = computed(() => sentHistory(props.application, props.orpRow));
 const followUp = computed(() => followUpDue(props.application));
@@ -671,9 +676,15 @@ const removeConfirm = computed(() => ({
             name="sent-status"
             :value="value"
             :checked="application.status === value"
+            :aria-describedby="value === 'en_attente' && waitingFor ? `status-since-${application.id}` : undefined"
             @change="onStatus(value)"
           >
-          {{ text }}
+          <span class="sent-status-text">{{ text }}<span
+            v-if="value === 'en_attente' && waitingFor"
+            :id="`status-since-${application.id}`"
+            class="sent-status-since"
+            data-test="status-waiting-since"
+          >{{ waitingFor }}</span></span>
         </label>
       </fieldset>
     </component>
@@ -776,6 +787,8 @@ const removeConfirm = computed(() => ({
 .sent-contacted-fold .icon { width: 20px; height: 20px; }
 .sent-contacts-all { display: flex; align-items: center; min-height: var(--target-min); font-size: var(--font-small); font-weight: var(--weight-bold); }
 .sent-status-choices { display: flex; flex-direction: column; margin: 0; padding: 0; border: 0; }
+.sent-status-text { display: flex; flex-direction: column; min-width: 0; }
+.sent-status-since { font-size: var(--font-small); font-weight: var(--weight-regular); color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sent-status-choices label { display: flex; align-items: center; gap: var(--space-3); min-height: var(--sent-56); border-top: 1px solid var(--line-soft); font-size: var(--font-label); font-weight: var(--weight-semibold); }
 /* Ordinateur, maquette du 14 novembre (§8 Envoyées, §9) : 16 px entre les cartes ; le suivi seul dans sa carte, 5 colonnes
    égales, cercle et libellés centrés ; Documents et contacts en deux colonnes séparées d’un filet de 1 px, lignes de
