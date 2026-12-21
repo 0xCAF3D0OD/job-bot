@@ -159,8 +159,6 @@
   --info-soft-text: #5E5341;
   /* Le choix actif du sélecteur Apparence (planche ReglagesOrdinateur du 2.12) : blanc, sombre #3A342D. */
   --segment-on-bg: #FFFFFF;
-  /* Derrière une notification qu'on glisse : « Archiver » (planches Notifications du 17.12), sombre #3A342D. */
-  --swipe-under-bg: #ECE9E1;
   --segment-on-shadow: rgb(27 31 42 / 12%);
   --warning-box-bg: #FBF0DF;
   --warning-box-line: #EBCB9A;
@@ -387,7 +385,6 @@
     --info-soft-bg: #2C2722;
     --info-soft-text: #CFC6B8;
     --segment-on-bg: #3A342D;
-    --swipe-under-bg: #3A342D;
     --segment-on-shadow: rgb(0 0 0 / 30%);
     --warning-box-bg: #3A281E;
     --warning-box-line: #6B4526;
@@ -499,7 +496,6 @@
   --info-soft-bg: #2C2722;
   --info-soft-text: #CFC6B8;
   --segment-on-bg: #3A342D;
-  --swipe-under-bg: #3A342D;
   --segment-on-shadow: rgb(0 0 0 / 30%);
   --warning-box-bg: #3A281E;
   --warning-box-line: #6B4526;
@@ -2329,15 +2325,6 @@ a[download][data-file="failed"]::after { content: "· Réessayer"; margin-left: 
 @media (max-width: 820px) {
   .success-card .success-art { width: 170px; }
 }
-/* Transition d'une page qui charge (docs/61 §2) : voile gris, illustration au centre. */
-.page-veil { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: var(--space-2); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(3px); }
-.page-veil .face-state-title { font-size: var(--font-body); font-weight: var(--weight-semibold); color: var(--muted); }
-.page-veil-enter-active, .page-veil-leave-active { transition: opacity 400ms ease; }
-.page-veil-enter-active .face-mark, .page-veil-enter-active .face-transform { animation: veil-rise 400ms var(--ease-out) both; }
-@keyframes veil-rise { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
-.page-veil-enter-from, .page-veil-leave-to { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .page-veil-enter-active, .page-veil-leave-active { transition: none; } .page-veil-enter-active .face-mark, .page-veil-enter-active .face-transform { animation: none; } }
-
 /* Des blocs à leur taille (docs/63 §2). */
 @media (min-width: 821px) {
   /* Réglages : les rubriques à la largeur de lecture. */
@@ -4077,7 +4064,7 @@ main:focus { outline: none; }
   border: 1px solid var(--panel-float-line); border-radius: var(--sheet-radius) var(--sheet-radius) 0 0; background: var(--surface); color: var(--text); box-shadow: var(--panel-float-shadow); }
 .sheet::backdrop { background: var(--voile, rgb(27 31 42 / 45%)); }
 .sheet-inner { display: flex; flex-direction: column; height: 100%; max-height: inherit; padding: var(--space-3) 0 calc(var(--sheet-pad) + env(safe-area-inset-bottom)); box-sizing: border-box; }
-.sheet-head { flex: none; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--panel-close-edge) var(--space-2) var(--sheet-pad); touch-action: none; }
+.sheet-head { flex: none; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--panel-close-edge) var(--space-2) var(--sheet-pad); touch-action: none; -webkit-user-select: none; user-select: none; }
 .sheet-handle + .sheet-head { padding-top: 0; }
 .sheet-heading { flex: 1 1 auto; min-width: 0; }
 .sheet-title { margin: 0; }

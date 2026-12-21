@@ -90,7 +90,7 @@ describe("Bilan › ORP sur ordinateur (maquette du 9 novembre)", () => {
     expect(card.attributes("aria-label")).toBe("Novembre : 4 recherches sur 13. Voir tout le mois");
   });
 
-  it("« À déclarer à l’ORP » en cartes : « Prête » ou « Infos à compléter », trois montrées, puis le panneau « Pour l’ORP »", async () => {
+  it("« À déclarer à l’ORP » en cartes : « Prête » ou « À compléter pour l’ORP », trois montrées, puis le panneau « Pour l’ORP »", async () => {
     const wrapper = mountView();
     await flushPromises();
     const declare = wrapper.find("[data-test=orp-to-declare]");
@@ -102,7 +102,7 @@ describe("Bilan › ORP sur ordinateur (maquette du 9 novembre)", () => {
     expect(cards[0]!.find(".bilan-card-state").text()).toBe("Prête");
     expect(cards[2]!.find(".bilan-card-what").text()).toBe("Qim infoDevOps Engineer · e-mail · 22 oct.");
     expect(cards[2]!.find(".bilan-card-state").classes()).toContain("todo");
-    expect(cards[2]!.find(".bilan-card-state").text()).toBe("Infos à compléter");
+    expect(cards[2]!.find(".bilan-card-state").text()).toBe("À compléter pour l’ORP");
     expect(cards[0]!.attributes("aria-haspopup")).toBe("dialog");
     const more = declare.find("[data-test=orp-declare-more]");
     expect(more.text()).toBe("Voir l’autre");
@@ -123,7 +123,7 @@ describe("Bilan › ORP sur ordinateur (maquette du 9 novembre)", () => {
     // Rapport d'audit du 14.12, n° 32 : plus de phrase d'explication sous le titre de section.
     expect(searches.find("[data-test=orp-proof-note]").exists()).toBe(false);
     const states = searches.findAll(".bilan-card-state").map((s) => s.text());
-    expect(states).toEqual(["Justificatif à joindre", "Justificatif joint"]);
+    expect(states).toEqual(["À compléter pour l’ORP", "Justificatif joint"]);
     expect(searches.find("[data-test=orp-all]").text()).toBe("Voir tout le mois et les justificatifs");
     // PR 33 : plus de page Suivi ORP à part ; le lien déplie le mois sur place, une ligne ouvre la candidature dans Envoyées.
     expect(searches.find("[data-test=orp-all]").attributes("data-to")).toBe(JSON.stringify({ path: "/bilan", query: { tout: "1" } }));

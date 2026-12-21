@@ -38,6 +38,13 @@ describe("Composer (docs/143, D25)", () => {
     expect(wrapper.get("[data-test=composer-counter]").text()).toBe("5 caractères · il en faut au moins 200");
   });
 
+  it("le compteur ne parle qu'après un changement du texte (contrôle du 20.12, N18)", async () => {
+    const wrapper = mount(Composer, { props: { modelValue: "", placeholder: "Message", minChars: 200 } });
+    expect(wrapper.get("[data-test=composer-counter]").attributes("aria-live")).toBe("off");
+    await wrapper.setProps({ modelValue: "a" });
+    expect(wrapper.get("[data-test=composer-counter]").attributes("aria-live")).toBe("polite");
+  });
+
   it("`sendText` : un bouton à texte, `aria-disabled` sous le minimum ; le compteur passe au vert (PR 25)", async () => {
     const wrapper = mount(Composer, { props: { modelValue: "court", placeholder: "Texte", minChars: 200, rows: 5, sendText: "Refaire la note", enough: "assez pour noter" } });
     const send = wrapper.get("[data-test=composer-send]");

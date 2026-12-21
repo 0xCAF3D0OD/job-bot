@@ -118,9 +118,12 @@ describe("« Pour l’ORP » sur ordinateur (lot 18, §10.3)", () => {
     });
     expect(wrapper.find("orp-fiche-stub").exists()).toBe(false);
     await wrapper.find("[data-test=orp-fiche-open]").trigger("click");
+    // La fiche est chargée à l'ouverture (allègement du 21.12).
+    await vi.dynamicImportSettled();
+    await flushPromises();
     const fiche = wrapper.find("orp-fiche-stub");
     expect(fiche.attributes("month")).toBe("2026-10");
-    expect(fiche.attributes("applicationid")).toBe("3");
+    expect(fiche.attributes("application-id")).toBe("3");
     expect(wrapper.find(".side-panel-480").attributes("aria-label")).toBe("Pour l’ORP");
   });
 });

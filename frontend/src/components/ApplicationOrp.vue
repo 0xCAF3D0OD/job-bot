@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, defineAsyncComponent, ref } from "vue";
 
 import type { Application, OrpRow } from "../api/client";
 import { usePhone } from "../composables/usePhone";
 import CopyButton from "./CopyButton.vue";
 import JobRoomDeclared from "./JobRoomDeclared.vue";
-import OrpFiche from "./OrpFiche.vue";
 import SidePanel from "./SidePanel.vue";
 
 // « Pour l'ORP » d'une candidature (lot 18, §10.3) : ce qui manque, la fiche à recopier (sous-page sur téléphone,
@@ -23,6 +22,8 @@ const ficheTo = computed(() => {
   return { path: `/bilan/orp/candidature/${props.application.id}`, query: m && y ? { mois: `${y}-${m}` } : {} };
 });
 const ficheOpen = ref(false);
+// La fiche n'est chargée qu'à son ouverture (allègement du 21.12 : Suivi reste sous sa limite de poids).
+const OrpFiche = defineAsyncComponent(() => import("./OrpFiche.vue"));
 function onDeclared(): void {
   ficheOpen.value = false;
   emit("changed");
@@ -120,6 +121,7 @@ function onDeclared(): void {
         :application-id="application.id"
         :month="ficheTo.query.mois"
         @declared="onDeclared"
+        @undeclared="emit('changed')"
       />
     </SidePanel>
   </section>
