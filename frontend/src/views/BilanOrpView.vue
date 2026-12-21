@@ -18,7 +18,6 @@ import OrpFiche from "../components/OrpFiche.vue";
 import OrpSheet from "../components/OrpSheet.vue";
 import SidePanel from "../components/SidePanel.vue";
 import TaskCheck from "../components/TaskCheck.vue";
-import { usePageReady } from "../composables/usePageTransition";
 import { onReturn } from "../composables/useReturn";
 import { usePhone } from "../composables/usePhone";
 import { formatMonth, ofMonth, orpChannel, orpLeftLine, plural, shiftMonth } from "../lib/format/format";
@@ -82,7 +81,6 @@ const meetings = ref<MeetingPage | null>(null);
 const orp = ref<OrpMonth | null>(null);
 const error = ref(false);
 const offline = ref(false);
-usePageReady("bilan-orp", () => !!orp.value || error.value);
 
 const LAST_WIDE = 4;
 const DECLARE_SHOWN = 3;

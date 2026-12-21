@@ -30,7 +30,6 @@ import { useDataChanged } from "../composables/useDataChanged";
 import { firstGoal } from "../composables/useGoalMoment";
 import { GOOGLE_JOBS_BUTTON, GOOGLE_JOBS_HIDE_LABEL, GOOGLE_JOBS_TITLE, googleJobsPill, hideGoogleJobs } from "../composables/useGoogleJobs";
 import IconButton from "../components/IconButton.vue";
-import { usePageReady } from "../composables/usePageTransition";
 
 // La scène des 4 personnages (§59 du 17.11) à droite du texte de l'accroche, 340 px de large ; la même sur téléphone,
 // au-dessus du titre (HomePhone). Une seule constante, HOME_SCENE (troupe.ts).
@@ -60,7 +59,6 @@ const { phone } = usePhone();
 void (phone.value ? loadHomePhone() : loadTriageMini());
 // Le prénom de « Bonjour Kevin. » : le premier mot du nom des Coordonnées.
 const firstName = ref<string | null>(null);
-usePageReady("today", () => !!today.value);
 // Les meilleures offres encore à examiner : la feuille « Top du jour » (§40) et « Choisir pour moi ».
 const BEST = 5;
 const best = ref<Offer[]>([]);

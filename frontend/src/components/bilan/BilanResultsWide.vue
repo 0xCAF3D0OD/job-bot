@@ -37,7 +37,6 @@ const months = ref<MonthFacts[]>([]);
 const today = ref<Today | null>(null);
 const error = ref(false);
 const offline = ref(false);
-const emit = defineEmits<{ ready: [] }>();
 
 async function load(): Promise<void> {
   error.value = false;
@@ -56,8 +55,6 @@ async function load(): Promise<void> {
   } catch (cause) {
     error.value = true;
     offline.value = isNetworkError(cause);
-  } finally {
-    emit("ready");
   }
 }
 onMounted(() => void load());
