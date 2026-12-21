@@ -47,8 +47,8 @@ Une fonction qui ne sert aucun de ces niveaux ne s'ajoute pas.
 - Un élément qui ne répond pas à la question de sa page change de page ou disparaît.
 - Profondeur maximale : 2 niveaux (page, puis détail). Pas de troisième niveau d'onglets.
 - Lien de retour : forme et couleur dans `docs/design/regles.md` §6 (téléphone : flèche « ← » puis le titre ; ordinateur : « ‹ Page » en bleu au-dessus du titre).
-- Chaque page a son titre d'onglet : « Page · jobA1 ».
-- Ouvrir un détail change l'adresse ; le bouton Retour le referme.
+- Chaque page a son titre d'onglet : « Page · jobA1 », avec le nom affiché dans l'app (« Envoyées ») ; un détail ouvert met son titre devant (« Titre de l'offre · Offres · jobA1 », « Ma candidature · Titre · jobA1 ») (contrôle du 20.12, N23).
+- Ouvrir un détail change l'adresse ; le bouton Retour le referme. Sur deux colonnes, la sélection d'une candidature reste dans l'adresse (`?candidature=`) et survit au rechargement, sans ajouter d'étape à l'historique (contrôle du 20.12, N13).
 
 ## 3. Gabarit de page
 
@@ -222,6 +222,8 @@ Règle de Kevin du 20.12.2026 ; audit et fonctionnement : [docs/erreurs-techniqu
 - Une seule étape marquée comme courante dans un parcours.
 - Le focus passe au contenu ouvert (détail d'une offre) ; au téléphone, la liste cachée sous la fiche est inerte, et le focus revient sur sa carte à la fermeture. Une fenêtre ouverte depuis un menu « ⋯ » rend le focus à « ⋯ » (contrôle du 20.12, N3 et N5).
 - Une zone annoncée (`aria-live`) ne parle qu'après un changement fait par la personne, jamais à l'ouverture d'une page (N18).
+- Après un changement de page par la barre du bas ou le menu du haut, le focus passe au contenu (`#contenu`) (contrôle du 20.12, N28).
+- L'ordre du code suit l'ordre de lecture : sur deux colonnes, la liste vient avant le détail (contrôle du 20.12, N24).
 - Une couleur ne porte jamais seule une information : toujours un mot ou une forme.
 
 ## 8. Confiance

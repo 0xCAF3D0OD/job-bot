@@ -381,11 +381,13 @@ watch(
   { immediate: true },
 );
 // Ouvrir une candidature depuis la liste, les blocs ORP ou « À déclarer » : sur deux colonnes, elle s'affiche à droite
-// (pas d'entrée d'historique, on passe de l'une à l'autre) ; sinon, une entrée `?candidature=ID`, comme une offre.
+// et l'adresse la garde sans entrée d'historique (on passe de l'une à l'autre ; un rechargement la retrouve, contrôle
+// du 20.12, N13) ; sinon, une entrée `?candidature=ID`, comme une offre.
 function openApplication(id: number): void {
   openId.value = id;
-  if (twoColumns.value || route.query.candidature === String(id)) return;
-  void router.push({ query: { ...route.query, candidature: String(id) } });
+  if (route.query.candidature === String(id)) return;
+  const to = { query: { ...route.query, candidature: String(id) } };
+  void (twoColumns.value ? router.replace(to) : router.push(to));
 }
 const opened = computed(() => (openId.value === null ? null : (all.value.find((a) => a.id === openId.value) ?? null)));
 // Sur téléphone, la candidature remplace la liste : elle s'ouvre en haut, et le retour (navigateur ou app) ramène la
@@ -708,42 +710,6 @@ const LOADING_DESK: LoadingRow[] = [
       @reset="resetSentFilters"
       @close="sentFiltersOpen = false"
     />
-    <aside
-      v-if="shown"
-      class="sent-detail"
-      :aria-label="companyName(shown.company)"
-      data-test="sent-detail"
-    >
-      <LinkedDetail :list="sentList">
-        <SentDetail
-          :application="shown"
-          :orp-row="rowsById.get(shown.id) ?? null"
-          :remove-application="remove"
-          @status="setStatus"
-          @edit="editFromPanel"
-          @interview="interviewFromPanel"
-          @prepare="prepareFromPanel"
-          @practice="practiceFromPanel"
-          @changed="load"
-        />
-      </LinkedDetail>
-    </aside>
-    <aside
-      v-else-if="choosing"
-      class="sent-detail"
-      aria-label="Aucune candidature ouverte"
-    >
-      <LinkedDetail :list="sentList">
-        <EmptyState
-          class="choose-detail"
-          data-test="choose-detail"
-          scene="choisis-candidature"
-          title="Choisis une candidature"
-          :width="340"
-          :desktop-width="340"
-        />
-      </LinkedDetail>
-    </aside>
     <!-- Ordinateur (§11 du 15 novembre) : la colonne liste, reliée au détail ; les filtres restent en
          haut, seules les cartes défilent. Ailleurs, la colonne n’existe pas pour la mise en page (display: contents). -->
     <div
@@ -1178,6 +1144,43 @@ const LOADING_DESK: LoadingRow[] = [
         :name="shown.company ?? shown.job_title"
       />
     </div>
+    <!-- Le détail après la liste dans l'ordre de lecture (WCAG 1.3.2, contrôle du 20.12, N24) ; la grille le pose à droite. -->
+    <aside
+      v-if="shown"
+      class="sent-detail"
+      :aria-label="companyName(shown.company)"
+      data-test="sent-detail"
+    >
+      <LinkedDetail :list="sentList">
+        <SentDetail
+          :application="shown"
+          :orp-row="rowsById.get(shown.id) ?? null"
+          :remove-application="remove"
+          @status="setStatus"
+          @edit="editFromPanel"
+          @interview="interviewFromPanel"
+          @prepare="prepareFromPanel"
+          @practice="practiceFromPanel"
+          @changed="load"
+        />
+      </LinkedDetail>
+    </aside>
+    <aside
+      v-else-if="choosing"
+      class="sent-detail"
+      aria-label="Aucune candidature ouverte"
+    >
+      <LinkedDetail :list="sentList">
+        <EmptyState
+          class="choose-detail"
+          data-test="choose-detail"
+          scene="choisis-candidature"
+          title="Choisis une candidature"
+          :width="340"
+          :desktop-width="340"
+        />
+      </LinkedDetail>
+    </aside>
   </section>
 
   <!-- Téléphone (§8.3, EnvoyeeDetail) : la candidature est un écran poussé, par-dessus la liste et la barre d'onglets. -->
