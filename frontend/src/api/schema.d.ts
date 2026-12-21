@@ -8956,6 +8956,12 @@ export interface components {
             pending: number;
             /** Estimate Usd */
             estimate_usd: string;
+            /** Estimate Chf */
+            estimate_chf: string;
+            /** Usd Chf Rate */
+            usd_chf_rate: string;
+            /** Rate On */
+            rate_on: string | null;
         };
         /** RereadOut */
         RereadOut: {
@@ -9128,6 +9134,8 @@ export interface components {
             pending_batches: number;
             /** Last Error */
             last_error: string | null;
+            /** Down Since */
+            down_since?: string | null;
         };
         /** SearchDetail */
         SearchDetail: {

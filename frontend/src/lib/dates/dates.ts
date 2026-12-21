@@ -71,6 +71,15 @@ export function timeOfDay(value: string | Date): string {
   return minute ? `${hour} h ${String(minute).padStart(2, "0")}` : `${hour} h`;
 }
 
+/** Le début d'une panne, l'heure exacte et jamais « il y a » : « depuis 11 h 42 » le jour même,
+ * « depuis le 20.12, 11 h 42 » un autre jour (Kevin, 21.12, contrôle du 20.12, N6). */
+export function sinceTime(value: string | Date, now: Date = new Date()): string {
+  const at = zoned(toDate(value));
+  if (at.day === zoned(now).day) return `depuis ${timeOfDay(value)}`;
+  const [, month, day] = at.day.split("-");
+  return `depuis le ${day}.${month}, ${timeOfDay(value)}`;
+}
+
 /** Quand l'heure compte : « aujourd'hui à 14 h », « hier à 9 h 30 », « 12 oct. à 8 h ». */
 export function dateWithTime(value: string | Date, now: Date = new Date()): string {
   return `${dateInList(value, now)} à ${timeOfDay(value)}`;
