@@ -41,7 +41,7 @@ const words = computed(() => sentWords(props.application, props.orpRow));
 // Sous « En attente » dans Statut, le même temps que l'en-tête « Sans réponse · 10 jours » (Kevin, 21.12, N16).
 const waitingFor = computed(() => {
   const word = words.value.find((w) => w.test === "word-no-answer");
-  return props.application.status === "en_attente" && word ? `Sans réponse depuis ${word.text.replace(/^Sans réponse · /, "")}` : null;
+  return props.application.status === "en_attente" && word ? `Sans réponse depuis ${word.text.slice(15)}` : null;
 });
 const steps = computed(() => sentSteps(props.application, props.orpRow));
 const history = computed(() => sentHistory(props.application, props.orpRow));
@@ -676,12 +676,12 @@ const removeConfirm = computed(() => ({
             name="sent-status"
             :value="value"
             :checked="application.status === value"
-            :aria-describedby="value === 'en_attente' && waitingFor ? `status-since-${application.id}` : undefined"
+            :aria-describedby="value === 'en_attente' && waitingFor ? 'status-since' : undefined"
             @change="onStatus(value)"
           >
           <span class="sent-status-text">{{ text }}<span
             v-if="value === 'en_attente' && waitingFor"
-            :id="`status-since-${application.id}`"
+            id="status-since"
             class="sent-status-since"
             data-test="status-waiting-since"
           >{{ waitingFor }}</span></span>
