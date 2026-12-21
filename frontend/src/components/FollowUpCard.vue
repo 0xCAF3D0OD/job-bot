@@ -228,7 +228,7 @@ function draftCache(): Map<number, { subject: string; text: string }> {
           v-else
           type="button"
           class="primary"
-          :disabled="!draft"
+          :aria-disabled="draft ? undefined : 'true'"
           data-test="follow-open"
           @click="copyAndOpen"
         >
@@ -237,10 +237,10 @@ function draftCache(): Map<number, { subject: string; text: string }> {
         <button
           type="button"
           class="secondary"
-          :disabled="!draft"
+          :aria-disabled="draft ? undefined : 'true'"
           :aria-pressed="editing"
           data-test="follow-edit"
-          @click="editing = !editing"
+          @click="draft && (editing = !editing)"
         >
           {{ editing ? "Terminé" : "Modifier le message" }}
         </button>
@@ -290,9 +290,9 @@ function draftCache(): Map<number, { subject: string; text: string }> {
       v-else
       type="button"
       class="primary follow-card-wide"
-      :disabled="loading"
+      :aria-disabled="loading ? 'true' : undefined"
       data-test="follow-sheet-open"
-      @click="sheetOpen = true"
+      @click="!loading && (sheetOpen = true)"
     >
       {{ loading ? "J’écris ton message…" : "Voir et envoyer" }}
     </button>
