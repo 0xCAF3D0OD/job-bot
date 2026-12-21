@@ -144,8 +144,8 @@ onBeforeUnmount(stopHold);
     :class="['notif-item', { hint, dragging, leaving }]"
     data-test="notification-item"
   >
-    <!-- Derrière la ligne : la bande « Archiver », découverte au glisser. Ce n'est pas un bouton : le « ⋯ » est
-         l'équivalent sans geste (WCAG 2.5.1). -->
+    <!-- Derrière la ligne : la bande « Archiver », découverte au glisser. Ce n’est pas un bouton : le « ⋯ » est
+         l’équivalent sans geste (WCAG 2.5.1). -->
     <span
       class="notif-under"
       aria-hidden="true"
@@ -215,7 +215,7 @@ onBeforeUnmount(stopHold);
 
 <style>
 /* La ligne et ses textes : lib/notifications/notifPile.css. Ici, le glisser et l'indice. */
-.notif-item { --notif-swipe-font: 13px; position: relative; overflow: hidden; border-radius: 26px 26px 0 0; }
+.notif-item { --notif-swipe-font: 13px; --notif-item-r: 26px; position: relative; overflow: hidden; border-radius: var(--notif-item-r) var(--notif-item-r) 0 0; }
 /* La ligne glisse sur sa bande : le fond de la feuille, sans ombre (la limite avec la bande reste nette). */
 .notif-slide { position: relative; background: var(--sheet-bg, var(--surface)); transition: transform 200ms var(--ease-soft); touch-action: pan-y; -webkit-touch-callout: none; user-select: none; }
 .notif-item.dragging .notif-slide { transition: none; }
