@@ -864,9 +864,10 @@ const compat = computed(() => {
 });
 // Le verdict à côté de l'anneau de l'en-tête (D5 : Proche --success, À creuser --score-dig, Loin --neutral).
 const verdict = computed(() => (offer.value?.score === null || offer.value?.score === undefined ? null : scoreWord(Math.round(offer.value.score))));
-// « Ma candidature » ne s'affiche plus sur ordinateur ; il reste dans le titre de l'onglet (lot 15.1).
+// « Ma candidature » ne s'affiche plus sur ordinateur ; il reste dans le titre de l'onglet (lot 15.1), au format
+// « Page · jobA1 » de tout l'app (contrôle du 20.12, N23).
 watch([offer, () => route.fullPath], ([o]) => {
-  if (o) void nextTick(() => (document.title = `Ma candidature, ${o.title}, jobA1`));
+  if (o) void nextTick(() => (document.title = `Ma candidature · ${o.title} · jobA1`));
 });
 // « J'ai relu la lettre » sur ordinateur (lot 15.1) et « J'ai relu, continuer » sur téléphone (§9) : un bouton plein.
 // Il note la relecture, gardée avec la version pour un autre appareil, puis passe au CV ; un refus le dit et reste là.

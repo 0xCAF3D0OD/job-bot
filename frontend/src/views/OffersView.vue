@@ -20,6 +20,7 @@ import type SpontaneousFormType from "../components/SpontaneousForm.vue";
 import type ManualOfferFormType from "../components/ManualOfferForm.vue";
 import FirstOffers from "../components/FirstOffers.vue";
 import { usePhone } from "../composables/usePhone";
+import { displayTitle } from "../offerTitle";
 import { loadOfferHero } from "../lib/offers/offerHero";
 import type { CollectBar, CollectWatch } from "../composables/useCollectWatch";
 import { errorMessage } from "../lib/erreurs";
@@ -901,7 +902,15 @@ onDeactivated(() => {
   stopSelection();
   assistant.setFocus(null);
 });
+// Le titre de l'onglet suit l'offre ouverte, « <titre> · Offres · jobA1 », et revient à « Offres · jobA1 » sans offre
+// (contrôle du 20.12, N23).
+function offerTitle(): void {
+  if (!here.value) return;
+  document.title = selected.value ? `${displayTitle(selected.value.title, selected.value)} · Offres · jobA1` : "Offres · jobA1";
+}
+watch([selected, () => route.fullPath], () => void nextTick(offerTitle));
 onActivated(() => {
+  void nextTick(offerTitle);
   if (!away) return;
   away = false;
   listen(true);

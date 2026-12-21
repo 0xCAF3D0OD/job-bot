@@ -417,7 +417,7 @@ const PAGE_TITLES: Record<string, string> = {
   today: "Aujourd’hui",
   assistant: "Assistant",
   offers: "Offres",
-  applications: "Suivi",
+  applications: "Envoyées",
   alerts: "Alertes",
   insights: "Bilan",
   "orp-meeting": "Rendez-vous ORP",
