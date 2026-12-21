@@ -30,8 +30,9 @@ import "../lib/notifications/notifPile.css";
 // « Choisir mes notifications » ferme la pile. Quand tout est lu, le Sourire et son ombre ovale.
 const { inbox, unread, refresh, markRead, readAllNow } = useInbox();
 
-// « Tout marquer comme lu » (décision du 18.12, planche NotificationsConfirmer) : un bloc bleu sous l'en-tête
-// demande d'abord ; « Tout marquer » agit tout de suite, puis un toast de 5 s, sans bandeau « Annuler ».
+// « Tout marquer lu » (décision du 18.12 ; planches NotificationsConfirmer du 21.12) : un encart cerclé de bleu sous
+// les onglets demande d'abord, « Annuler » à contour puis « Tout marquer lu » plein ; ce dernier agit tout
+// de suite, puis un toast de 5 s, sans bandeau « Annuler ».
 const confirmingAll = ref(false);
 const markingAll = ref(false);
 const toast = ref("");
@@ -59,25 +60,14 @@ const filter = computed<"all" | "unread">(() => (route.query.filtre === "non-lue
 function setFilter(value: "all" | "unread"): void {
   void router.replace({ query: value === "unread" ? { filtre: "non-lues" } : {} });
 }
-// Ordinateur dès 1 024 px (maquette du 8 novembre, NotificationsOrdinateur) : le titre et les onglets sur une ligne,
-// « Tout marquer comme lu », les jours en titres, les lignes sans icône.
+// Ordinateur dès 1 024 px (planche NotificationsOrdinateur du 21.12) : le titre, les onglets et « Tout marquer lu » sur
+// une ligne, les jours en titres, les lignes sans icône.
 const { phone } = usePhone();
 const { phone: wideQuery } = usePhone("(min-width: 1024px)");
 const wide = computed(() => wideQuery.value && !phone.value);
-
-// « Toutes » et « Non lues » : un filtre, pas une navigation (LISEZMOI du 17.11, §48) : deux pastilles de 44 px,
-// aria-pressed, comme les filtres du catalogue de formations.
-const options = computed<{ value: "all" | "unread"; label: string; test: string }[]>(() => [
-  { value: "all", label: "Toutes", test: "filter-all" },
-  {
-    value: "unread",
-    label: unread.value ? (wide.value ? `Non lues · ${unread.value}` : `Non lues (${unread.value})`) : "Non lues",
-    test: "filter-unread",
-  },
-]);
-// Téléphone (planche Notifications du 18.12) : la barre d'onglets de l'app, le nombre de non lues en pastille bleue,
-// absente à 0.
-const phoneTabs = computed<FolderTab[]>(() => [
+// « Toutes » / « Non lues » : la barre d'onglets de l'app au téléphone (planche Notifications du 18.12) comme sur
+// ordinateur (planches du 21.12), le nombre de non lues en pastille bleue, absente à 0.
+const tabs = computed<FolderTab[]>(() => [
   { value: "all", label: "Toutes", to: { query: {} }, test: "filter-all" },
   { value: "unread", label: "Non lues", to: { query: { filtre: "non-lues" } }, test: "filter-unread", count: unread.value },
 ]);
@@ -147,33 +137,21 @@ onMounted(() => {
         class="notifications-head-wide"
       >
         <h1>Notifications</h1>
-        <div
-          class="notif-pills"
-          role="group"
-          aria-label="Filtre"
-        >
-          <button
-            v-for="option in options"
-            :key="option.value"
-            type="button"
-            class="notif-pill"
-            :aria-pressed="filter === option.value"
-            :data-test="option.test"
-            @click="setFilter(option.value)"
-          >
-            {{ option.label }}
-          </button>
-        </div>
-        <!-- « Tout est lu » (planche NotificationsOrdinateurVide) : pas de bouton quand la liste affichée est vide. -->
+        <FolderTabs
+          class="notif-tabs"
+          :tabs="tabs"
+          :selected="filter"
+          label="Filtre"
+        />
+        <!-- « Tout marquer lu », grisé quand rien n’est à marquer (planches du 21.12, NotificationsOrdinateurVide comprise). -->
         <button
-          v-if="shown.length"
           type="button"
           class="notifications-read-all"
           :disabled="!unread"
           data-test="read-all"
           @click="confirmingAll = true"
         >
-          Tout marquer comme lu
+          Tout marquer lu
         </button>
       </header>
       <header
@@ -199,12 +177,20 @@ onMounted(() => {
           Tout marquer lu
         </button>
       </header>
+      <FolderTabs
+        v-if="!wide"
+        class="notif-tabs"
+        :tabs="tabs"
+        :selected="filter"
+        label="Filtre"
+      />
       <InlineConfirm
         v-if="confirmingAll && unread"
         class="notifications-confirm"
         message="Tout marquer comme lu ?"
         :detail="readAllQuestion"
-        confirm-label="Tout marquer"
+        confirm-label="Tout marquer lu"
+        cancel-label="Annuler"
         :danger="false"
         :busy="markingAll"
         block
@@ -219,13 +205,6 @@ onMounted(() => {
       >
         {{ readAllError }}
       </p>
-      <FolderTabs
-        v-if="!wide"
-        class="notif-tabs"
-        :tabs="phoneTabs"
-        :selected="filter"
-        label="Filtre"
-      />
       <template v-if="groups.length">
         <template v-if="wide">
           <section
@@ -390,7 +369,7 @@ onMounted(() => {
         <button
           v-if="inbox.items.length"
           type="button"
-          class="secondary"
+          class="primary"
           data-test="show-all"
           @click="setFilter('all')"
         >
@@ -408,18 +387,36 @@ onMounted(() => {
 
 <style>
 /* Sorti de style.css (allègement du 16.11, issue #797) : ces règles ne servent qu'ici, chargées avec ce composant. */
-/* §48 : pastille active à l'encre, inactive blanche au trait #DDD8CC (sombre #221E1A, trait #38322B). */
-.notif-pills { --notif-pill-line: #DDD8CC; --notif-pill-pad: 14.5px; display: flex; gap: var(--space-2); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .notif-pills { --notif-pill-line: var(--line); } }
-:root[data-theme="dark"] .notif-pills { --notif-pill-line: var(--line); }
-.notif-pill {
-  min-height: var(--target-min); padding: 0 var(--notif-pill-pad); border: 1.5px solid var(--notif-pill-line); border-radius: var(--radius-pill);
-  background: var(--surface); color: var(--text); font-size: var(--font-label); font-weight: var(--weight-semibold); box-shadow: none;
+/* Ordinateur (planches NotificationsOrdinateur du 21.12) : la barre d’onglets du téléphone, pas les onglets « dossier » :
+   barre --surface-muted, 4 px de marge, onglets de 40 px ; le choisi sur --surface avec une ombre, --text 700. */
+@media (min-width: 821px) {
+  .notif-tabs { --notif-tab-shadow: 0 1px 3px rgba(27, 31, 42, .12); }
+  .folder-tabs.notif-tabs { align-items: center; height: auto; padding: var(--space-1); border: 0; border-radius: var(--radius-pill); background: var(--surface-muted); }
+  .folder-tabs.notif-tabs > a { height: var(--btn-compact); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); transform: none; background: transparent; color: var(--text-tertiary); font-weight: var(--weight-semibold); }
+  .folder-tabs.notif-tabs > a[aria-selected="true"] { background: var(--surface); box-shadow: var(--notif-tab-shadow); color: var(--text); font-weight: var(--weight-bold); }
+  .notif-tabs .count-badge { background: var(--action); color: var(--on-action); }
 }
-.notif-pill:hover:not(:disabled) { background: var(--surface); box-shadow: none; }
-.notif-pill[aria-pressed="true"], .notif-pill[aria-pressed="true"]:hover { border-color: var(--text); background: var(--text); color: var(--bg); font-weight: var(--weight-bold); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .notif-tabs { --notif-tab-shadow: 0 1px 3px rgba(0, 0, 0, .4); } }
+:root[data-theme="dark"] .notif-tabs { --notif-tab-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+/* L’encart « Tout marquer comme lu ? » (planches NotificationsConfirmer du 21.12) : cadre de 1 px --action, 20 px de marge,
+   question 17/24, phrase 15/22 ; à droite, « Annuler » à contour puis « Tout marquer lu » plein (48 px au téléphone, 44 sur
+   ordinateur). */
+.inline-confirm.block.notifications-confirm { --ic-border: 1px; --ic-q: 17px; --ic-line: 24px; --ic-detail-line: 22px; padding: var(--space-5); }
+.notifications-confirm .inline-confirm-question { font-size: var(--ic-q); }
+.notifications-confirm p.inline-confirm-detail { font-size: var(--font-label); }
+.notifications-confirm .inline-confirm-actions { justify-content: flex-end; margin-top: var(--space-4); }
+.notifications-confirm .inline-confirm-button, .notifications-confirm .inline-confirm-button:hover:not(:disabled) { height: var(--target-min); min-height: var(--target-min); font-size: var(--font-label); }
+.notifications-confirm [data-test=inline-confirm-no] { order: -1; }
+.notifications-confirm [data-test=inline-confirm-yes], .notifications-confirm [data-test=inline-confirm-yes]:hover:not(:disabled) { border-color: var(--action); background: var(--action); color: var(--on-action); }
+@media (max-width: 820px) {
+  .notifications-page:not(.notifications-wide) .notifications-confirm { margin-bottom: var(--space-4); }
+  .notifications-confirm .inline-confirm-button, .notifications-confirm .inline-confirm-button:hover:not(:disabled) { height: var(--btn-tertiary); min-height: var(--btn-tertiary); }
+}
 .notifications-card li + li { border-top: 1px solid var(--line-soft); }
-.notifications-head-wide .notifications-read-all { align-self: stretch; padding: 0 var(--space-1); font-size: var(--font-label); }
+.notifications-head-wide .notifications-read-all { min-height: var(--target-min); padding: 0 var(--space-1); font-size: var(--font-label); font-weight: var(--weight-bold); }
+.notifications-wide .notifications-head-wide { align-items: center; gap: var(--space-6); }
+/* La carte du jour garde son trait (planches du 21.12), malgré les blocs sans bordure du lot 18. */
+.page-blocks-wide .notifications-wide ul.notifications-card { border: 1px solid var(--card-line); }
 .notifications-wide .notifications-group { gap: var(--notif-10); }
 .notifications-wide .notifications-group h2 { padding: 0 var(--space-1); font-size: var(--font-title); letter-spacing: normal; text-transform: none; color: var(--text); }
 .notifications-wide .notifications-settings { justify-content: flex-start; justify-self: start; gap: var(--space-1); min-height: var(--target-min); font-size: var(--font-label); }
@@ -435,7 +432,7 @@ onMounted(() => {
 }
 :root[data-theme="dark"] .notifications-perso { --perso-shadow: rgb(0 0 0 / 35%); }
 /* Ordinateur (planches NotificationsOrdinateur et NotificationsOrdinateurVide du 16.11) : fond de page --bg ; « Tout est
-   lu » centré, Sourire de 200 px sans ombre, titre 28/34 800, pastille à cloche, bouton pilule de 52 px. */
+   lu » centré, Sourire de 200 px sans ombre, titre 28/34 800, pastille à cloche, bouton pilule de 52 px, bleu plein (21.12). */
 .band.page-blocks-wide:has(> .notifications-wide) { background: var(--bg); }
 .notifications-wide .notifications-empty { --notif-empty-title: 28px; --notif-empty-chip-pad: 6px; --notif-empty-gap: 28px; --notif-empty-bottom: 72px; --notif-empty-h: calc(100dvh - 260px); min-height: var(--notif-empty-h); box-sizing: border-box; align-content: center; gap: 0; padding: 0 0 var(--notif-empty-bottom); }
 .notifications-wide .notifications-perso-shadow { display: none; }
@@ -443,7 +440,7 @@ onMounted(() => {
 .notifications-wide .notifications-empty .face-state-title { margin-top: var(--space-6); font-size: var(--notif-empty-title); line-height: calc(var(--notif-empty-title) + var(--notif-empty-chip-pad)); font-weight: var(--weight-heavy); }
 .notifications-empty-chip { display: inline-flex; align-items: center; gap: var(--notif-empty-chip-pad); margin: var(--space-3) 0 0; padding: var(--notif-empty-chip-pad) var(--space-3); border-radius: var(--radius-pill); background: var(--primary-soft); color: var(--primary-text); font-size: var(--font-small); line-height: var(--space-5); font-weight: var(--weight-semibold); }
 .notifications-empty-chip .icon { width: var(--space-4); height: var(--space-4); }
-.notifications-wide .notifications-empty [data-test=show-all] { min-height: var(--btn-secondary); margin-top: var(--notif-empty-gap); padding: 0 var(--space-6); border: 1.5px solid var(--action); border-radius: var(--radius-pill); background: var(--surface); color: var(--primary-text); font-size: var(--font-body); font-weight: var(--weight-bold); }
+.notifications-wide .notifications-empty [data-test=show-all] { min-height: var(--btn-secondary); margin-top: var(--notif-empty-gap); padding: 0 var(--space-6); border: 0; border-radius: var(--radius-pill); background: var(--action); color: var(--on-action); font-size: var(--font-body); font-weight: var(--weight-bold); }
 @media (max-width: 820px) {
 .notifications-confirm-error { margin: 0; color: var(--danger); font-size: var(--font-label); }
 .notifications-page:not(.notifications-wide) .notifications-empty { --notif-empty-h: calc(100dvh - 168px); min-height: var(--notif-empty-h); box-sizing: border-box; align-content: center; padding: var(--space-6); }

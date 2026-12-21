@@ -18,12 +18,12 @@ const item = (extra: Record<string, unknown> = {}) => ({
 const mountRow = (extra: Record<string, unknown> = {}) => mount(NotificationRow, { props: { item: item(extra) }, global: { plugins: [router] } });
 
 describe("NotificationRow (ordinateur, NotificationsOrdinateur)", () => {
-  it("un seul lien : le point « non lue », le titre, la première ligne et le libellé de l’action", () => {
+  it("un seul lien : « Non lue » pour le lecteur d’écran, le titre, la première ligne et le libellé de l’action", () => {
     const wrapper = mountRow();
     const link = wrapper.get("[data-test=notification]");
     expect(link.element.tagName).toBe("A");
     expect(link.attributes("href")).toBe("/candidatures/offres?tri=score");
-    expect(wrapper.find("[data-test=unread-dot]").exists()).toBe(true);
+    expect(wrapper.find("[data-test=unread-label]").exists()).toBe(true);
     expect(wrapper.get(".notif-row-text").text()).toBe(", Infomaniak en tête");
     // Deux lignes (Kevin, 01.12.2026, partie D) : le sous-titre finit par « · heure ».
     expect(wrapper.get(".notif-row-time").text()).toMatch(/^,\s+· \d\d:\d\d$/);

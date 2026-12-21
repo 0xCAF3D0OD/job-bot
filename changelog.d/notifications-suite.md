@@ -1,0 +1,1 @@
+Notifications : « Tout marquer lu » demande dans un encart sous les onglets, avec « Annuler » et un bouton bleu plein ; sur ordinateur, « Toutes » et « Non lues » prennent la barre d'onglets de l'app et une notification non lue se repère à son bord bleu en haut.
