@@ -10,7 +10,9 @@ const logout = vi.fn();
 const me = ref<Record<string, unknown>>({ username: "kevin", auth_enabled: true, demo: false, is_owner: true });
 vi.mock("../composables/useAuth", () => ({ useAuth: () => ({ me, logout }) }));
 vi.mock("../composables/useProfiles", () => ({ useProfiles: () => ({ load: vi.fn() }) }));
+let contact: string | null = "Kevin, aide@example.ch";
 const GET = vi.fn(async (path: string) => {
+  if (path === "/api/privacy") return { data: { contact } };
   if (path === "/api/identity") return { data: { name: "Kevin Di Nocera", email: "kevin@example.ch" } };
   if (path === "/api/profile-image") return { data: { avatar: null } };
   if (path === "/api/documents") return { data: [{ kind: "cv", uploaded_at: "2026-11-02T08:00:00Z" }] };
@@ -52,6 +54,7 @@ afterEach(() => {
   mounted.splice(0).forEach((wrapper) => wrapper.unmount());
   document.body.innerHTML = "";
   me.value = { username: "kevin", auth_enabled: true, demo: false, is_owner: true };
+  contact = "Kevin, aide@example.ch";
 });
 
 describe("Panneau du compte (maquette du 8 novembre, docs/143, D24)", () => {
@@ -77,6 +80,16 @@ describe("Panneau du compte (maquette du 8 novembre, docs/143, D24)", () => {
     // Le titre prend le focus à l'ouverture.
     expect(document.activeElement).toBe(q("[data-test=account-name]"));
     expect(q("[data-test=logout]")?.textContent?.trim()).toBe("Se déconnecter");
+    expect(q("[data-test=account-help]")?.getAttribute("href")).toBe("mailto:aide@example.ch");
+  });
+
+  it("sans e-mail de contact, ni « Aide » ni sa ligne (Kevin, 21.12, N26)", async () => {
+    contact = null;
+    const { wrapper } = await mountAt("/aujourdhui");
+    await wrapper.find("[data-test=account-menu]").trigger("click");
+    await flushPromises();
+    expect(qa(".panel-eyebrow").map((h) => h.textContent?.trim())).toEqual(["Mon compte", "Affichage"]);
+    expect(q("[data-test=account-help]")).toBeNull();
   });
 
   // Incident du 2026-11-09 : le clic menait vers une page qui n'existe pas, la page restait affichée.

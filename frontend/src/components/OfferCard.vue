@@ -178,10 +178,13 @@ const { reached } = usePlan();
       ><AppIcon
         v-if="notice.warn"
         name="alert-circle"
-      />{{ notice.text }}</span><span
+      />{{ notice.text }}<span
+        v-if="hiddenPlace"
+        class="sr-comma"
+      >,</span></span><span
         v-if="hiddenPlace"
         class="visually-hidden"
-      >, {{ hiddenPlace }}</span></span>
+      >{{ hiddenPlace }}</span></span>
     </template>
     <template
       v-if="!phone"

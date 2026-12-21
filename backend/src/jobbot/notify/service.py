@@ -302,8 +302,8 @@ async def notify_new_scores(runtime: Runtime, now: datetime | None = None) -> No
 
 
 def _chf(amount: float | Decimal) -> str:
-    """« 16 », « 8.50 » : les centimes seulement quand il y en a."""
-    return f"{amount:.2f}".removesuffix(".00")
+    """« 16 », « 8,50 » : les centimes seulement quand il y en a, avec la virgule de l'interface (contrôle du 20.12, N22)."""
+    return f"{amount:.2f}".removesuffix(".00").replace(".", ",")
 
 
 async def _budget_alert(runtime: Runtime) -> bool:

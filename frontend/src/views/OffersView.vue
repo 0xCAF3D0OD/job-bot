@@ -713,7 +713,7 @@ async function setStatus(status: "to_review" | "later" | "ignored" | "preparing"
   // « Écarter » depuis « En préparation » a aussi son « Annuler » (§36 du 16.11 : la planche écarte une offre en préparation).
   const undoable = previous === "to_review" || previous === "later" || previous === "ignored" || (status === "ignored" && previous === "preparing");
   if (status in STATUS_TEXT && previous !== status && undoable) {
-    const discarded = phone.value ? "Offre écartée. Tu la retrouves dans Suivi." : "Offre écartée";
+    const discarded = "Offre écartée";
     void offerUndo({
       message: status === "ignored" ? discarded : status === "later" ? "Déplacée dans Gardées" : status === "to_review" ? "Remise dans Nouvelles" : `Passée en ${STATUS_TEXT[status]}.`,
       commit: () => true,

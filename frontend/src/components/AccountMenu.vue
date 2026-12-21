@@ -206,23 +206,25 @@ watch(
             @keydown="radioKey"
           />
         </div>
-        <h3 class="panel-eyebrow">
-          Aide
-        </h3>
-        <component
-          :is="operatorEmail ? 'a' : 'RouterLink'"
-          v-bind="operatorEmail ? { href: `mailto:${operatorEmail}` } : { to: '/a-propos' }"
-          class="panel-row"
-          data-test="account-help"
-          @click="layer.hide(false)"
-        >
-          <AppIcon name="help" />
-          <span class="panel-row-text panel-row-title">Aide et contact</span>
-          <AppIcon
-            :name="operatorEmail ? 'external' : 'chevron'"
-            class="panel-row-chevron"
-          />
-        </component>
+        <!-- « Aide » : masquée tant que l'e-mail de l'exploitant n'est pas renseigné (Kevin, 21.12, N26). -->
+        <template v-if="operatorEmail">
+          <h3 class="panel-eyebrow">
+            Aide
+          </h3>
+          <a
+            :href="`mailto:${operatorEmail}`"
+            class="panel-row"
+            data-test="account-help"
+            @click="layer.hide(false)"
+          >
+            <AppIcon name="help" />
+            <span class="panel-row-text panel-row-title">Aide et contact</span>
+            <AppIcon
+              name="external"
+              class="panel-row-chevron"
+            />
+          </a>
+        </template>
       </nav>
       <template
         v-if="me?.auth_enabled"

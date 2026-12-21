@@ -1,0 +1,1 @@
+Textes du contrôle du 20.12 : « Offre écartée » sans renvoi à Suivi, « Aide » masquée sans contact, montants en CHF avec virgule, « 1 recherche », nom du profil dans l'aperçu de la lettre, plus de « Compte de kevin » au chargement, virgules propres au lecteur d'écran.
