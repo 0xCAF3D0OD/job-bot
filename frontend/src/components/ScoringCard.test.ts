@@ -26,6 +26,32 @@ const base = {
 };
 
 describe("ScoringCard", () => {
+  it("« En panne depuis » à l'heure exacte, puis « Active » ; le coût de la relecture en CHF avec le taux (N6, N22)", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-21T12:00:00Z"));
+    GET.mockImplementation(async (path: string) =>
+      path === "/api/scoring/remote"
+        ? { data: { pending: 40, estimate_usd: "0.04", estimate_chf: "0.04", usd_chf_rate: "0.89", rate_on: "2026-12-21" } }
+        : { data: { ...base, down_since: "2026-12-21T10:42:00Z" } },
+    );
+    const wrapper = mount(ScoringCard);
+    await flushPromises();
+    const state = wrapper.get("[data-test=scoring-state]");
+    expect(state.text()).toBe("En panne depuis 11 h 42");
+    expect(state.classes()).toContain("down");
+    expect(wrapper.text()).toContain("environ 0,04 CHF (1 USD = 0,89 CHF au 21.12)");
+    expect(wrapper.text()).not.toContain("$");
+    GET.mockImplementation(async () => ({ data: { ...base, down_since: "2026-12-20T10:42:00Z" } }));
+    await (wrapper.vm as unknown as { load: () => Promise<void> }).load();
+    await flushPromises();
+    expect(wrapper.get("[data-test=scoring-state]").text()).toBe("En panne depuis le 20.12, 11 h 42");
+    GET.mockImplementation(async () => ({ data: { ...base, down_since: null } }));
+    await (wrapper.vm as unknown as { load: () => Promise<void> }).load();
+    await flushPromises();
+    expect(wrapper.get("[data-test=scoring-state]").text()).toBe("Active");
+    vi.useRealTimers();
+  });
+
   it("affiche la dépense et les compteurs", async () => {
     GET.mockResolvedValue({ data: base });
     const wrapper = mount(ScoringCard);

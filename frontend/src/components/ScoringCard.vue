@@ -7,6 +7,7 @@ import AppIcon from "./AppIcon.vue";
 import SettingCard from "./SettingCard.vue";
 import SettingRow from "./SettingRow.vue";
 import { useAuth } from "../composables/useAuth";
+import { sinceTime } from "../lib/dates/dates";
 
 // La dernière notation a échoué : le détail part dans les journaux, jamais à l’écran (règle du 20.12).
 const SCORING_DOWN = "La dernière notation a échoué. Le détail est dans les journaux du serveur.";
@@ -15,7 +16,7 @@ const SCORING_DOWN = "La dernière notation a échoué. Le détail est dans les 
 const { me } = useAuth();
 const status = ref<ScoringStatus | null>(null);
 // Offres déjà notées dont le télétravail n'est pas relevé (docs/26 §2).
-const remote = ref<{ pending: number; estimate_usd: string } | null>(null);
+const remote = ref<{ pending: number; estimate_chf: string; usd_chf_rate: string; rate_on: string | null } | null>(null);
 const message = ref("");
 const busy = ref(false);
 
@@ -80,11 +81,23 @@ const counts = computed(() => {
     plural(s.failed, "échec", "échecs", "aucun échec"),
   ].join(" · ") + ".";
 });
-const remoteCost = computed(() =>
-  remote.value && Number(remote.value.estimate_usd) >= 0.01
-    ? `environ ${remote.value.estimate_usd.replace(".", ",")} $`
-    : "moins de 0,01 $",
-);
+// Le coût en CHF, au taux des Réglages comme la notification Budget de l'IA, avec ce taux et sa date à côté
+// (Kevin, 21.12, contrôle du 20.12, N22).
+const remoteCost = computed(() => {
+  const r = remote.value;
+  if (!r) return "";
+  const cost = Number(r.estimate_chf) >= 0.01 ? `environ ${chf(r.estimate_chf)} CHF` : "moins de 0,01 CHF";
+  const [, month, day] = r.rate_on?.split("-") ?? [];
+  return `${cost} (1 USD = ${chf(r.usd_chf_rate)} CHF${r.rate_on ? ` au ${day}.${month}` : ""})`;
+});
+// L'état de l'IA : « En panne depuis 11 h 42 » quand le dernier appel a échoué, « Active » dès qu'un appel réussit,
+// dans la même pastille, en couleur d'erreur (Kevin, 21.12, N6).
+const state = computed(() => {
+  const s = status.value;
+  if (!s?.configured) return { text: "Non configurée", tone: "warn" };
+  if (s.down_since) return { text: `En panne ${sinceTime(s.down_since)}`, tone: "down" };
+  return { text: "Active", tone: "ok" };
+});
 
 onMounted(() => void load());
 defineExpose({ load });
@@ -101,7 +114,10 @@ defineExpose({ load });
       title="Intelligence artificielle"
       :description="status.configured ? 'Elle note les offres.' : me?.is_owner ? 'Réglage d’installation, voir le README.' : 'Elle ne note pas les offres sur cette plateforme.'"
     >
-      <span :class="['state-word', status.configured ? 'ok' : 'warn']">{{ status.configured ? "Active" : "Non configurée" }}</span>
+      <span
+        :class="['state-word', state.tone]"
+        data-test="scoring-state"
+      >{{ state.text }}</span>
     </SettingRow>
     <SettingRow
       v-if="status.last_error"

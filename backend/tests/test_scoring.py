@@ -12,6 +12,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select, text, update
 
+from jobbot import platform
 from jobbot.api.app import create_app
 from jobbot.core.filter import Criteria, RemotePolicy
 from jobbot.db.models import (
@@ -42,6 +43,7 @@ from jobbot.llm.scoring import (
     request_params,
     why_sentence,
 )
+from jobbot.notify import exploitant
 from jobbot.runtime import Runtime
 from jobbot.scoring import manual_backlog, remote, service, short_notes
 from jobbot.settings import Settings
@@ -386,6 +388,27 @@ async def test_api_scores_sort_filter_and_status(
         status["active_chunks"],
     ) == (True, 2, 1, 2)
     assert status["model"] == "claude-opus-5"
+
+
+async def test_api_scoring_down_since_and_remote_chf(ai: Runtime, api: AsyncClient) -> None:
+    """« En panne depuis » vient de l'alerte de l'exploitant et s'efface au retour ; le coût de la
+    relecture est en CHF avec le taux des Réglages (Kevin, 21.12, contrôle du 20.12, N6 et N22)."""
+    assert (await api.get("/api/scoring")).json()["down_since"] is None
+    since = datetime(2026, 12, 21, 10, 42, tzinfo=UTC)
+    async with ai.sessionmaker.begin() as session:
+        await platform.put(
+            session, exploitant.STATE_KEY, {"cause": "cle_refusee", "since": since.isoformat()}
+        )
+    down = (await api.get("/api/scoring")).json()["down_since"]
+    assert datetime.fromisoformat(down) == since
+    async with ai.sessionmaker.begin() as session:
+        await platform.put(session, exploitant.STATE_KEY, None)
+    assert (await api.get("/api/scoring")).json()["down_since"] is None
+
+    remote_status = (await api.get("/api/scoring/remote")).json()
+    assert Decimal(remote_status["usd_chf_rate"]) == Decimal("0.8")
+    assert Decimal(remote_status["estimate_chf"]) == Decimal(0)
+    assert "rate_on" in remote_status
 
 
 async def test_api_rescore_requires_key(client: AsyncClient) -> None:
