@@ -1,0 +1,1 @@
+Nouvelle commande `jobbot reparer-titres` : répare les offres déjà en base dont le texte a été abîmé par l'encodage (« â€“ », « Â »), toutes sources, sans IA ; à blanc par défaut (nombre par compte et 5 exemples), `--appliquer` avec une sauvegarde de moins de 24 h

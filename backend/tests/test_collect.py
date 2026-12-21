@@ -10,7 +10,7 @@ from sqlalchemy import func, select, text, update
 
 from jobbot import manual_offers
 from jobbot.api.app import create_app
-from jobbot.collect import service
+from jobbot.collect import reparer_titres, service
 from jobbot.db.models import (
     AlertSearch,
     EnrichStatus,
@@ -648,6 +648,53 @@ async def test_reparse_never_empties_a_filled_field(
         "Lutry",
     )
     assert (offer.canton, offer.latitude) == (canton, latitude)
+
+
+async def test_reparer_titres_dry_run_then_apply_then_replay(
+    collect_runtime: Runtime, mailbox: FakeMailbox, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`jobbot reparer-titres` (Kevin, 21.12) : à blanc rien n'est écrit, avec l'exemple
+    avant/après ; appliqué, titre et entreprise réparés, champ vide laissé vide, lieu, canton et
+    coordonnées inchangés ; rejoué, plus rien à faire. Données inventées."""
+    monkeypatch.setattr(sources, "PARSERS", [LineParser(source=Source.JOBUP, domain="jobup.ch")])
+    mailbox.add(
+        make_email(
+            message_id="<encodage@jobup.ch>",
+            sender="noreply@jobup.ch",
+            received_at=T0,
+            offers=[("Poste Exemple", "", "Lutry", "https://j/8", "J8")],
+        ),
+        "<encodage@jobup.ch>",
+    )
+    await service.collect(collect_runtime)
+    clean = "Poste Exemple \u2013 Équipe\u00a0A"
+    damaged = clean.encode().decode("cp1252")
+    async with collect_runtime.sessionmaker.begin() as session:
+        offer = await session.scalar(select(Offer))
+        assert offer is not None and offer.company is None
+        offer.title, offer.snippet = damaged, f"Extrait : {damaged}"
+        offer_id, canton, point = offer.id, offer.canton, (offer.latitude, offer.longitude)
+
+    trial = await reparer_titres.repair_all(collect_runtime, write=False)
+    assert sum(r.offers for r in trial.values()) == 1
+    assert [e for r in trial.values() for e in r.examples] == [(damaged, clean)]
+    async with collect_runtime.sessionmaker() as session:
+        assert (await session.get_one(Offer, offer_id)).title == damaged
+
+    applied = await reparer_titres.repair_all(collect_runtime, write=True)
+    assert sum(r.offers for r in applied.values()) == 1
+    async with collect_runtime.sessionmaker() as session:
+        offer = await session.get_one(Offer, offer_id)
+    assert (offer.title, offer.snippet, offer.company, offer.location) == (
+        clean,
+        f"Extrait : {clean}",
+        None,
+        "Lutry",
+    )
+    assert (offer.canton, (offer.latitude, offer.longitude)) == (canton, point)
+
+    replay = await reparer_titres.repair_all(collect_runtime, write=True)
+    assert sum(r.offers for r in replay.values()) == 0
 
 
 async def _failed_alert(
