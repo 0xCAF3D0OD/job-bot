@@ -242,6 +242,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Apparence sur ordinateur : sélecteur « Clair / Sombre / Auto » dans la ligne (`role="radiogroup"`) (2.12).
 - Accord avant la première dictée : encart doux dans la zone de saisie, « Annuler » puis « Dicter » (2.12).
 - Liens légaux : téléphone, Compte › Confidentialité et aide (Mes données, L'IA et tes données, Protection des données, À propos de jobA1, Aide) ; « Données personnelles » devient « Protection des données » ; pages sans connexion : seul ce lien en bas ; page À propos (Conditions, Accessibilité, Version, mention GeoNames) (2.12).
+- « Aide » (téléphone, Compte ; ordinateur, panneau du compte) : un lien `mailto:` vers le contact de l'exploitant ; masquée tant que ce contact n'est pas renseigné (Kevin, 21.12, N26).
 - Menu du compte sur ordinateur : « Tes droits » seul (1.12).
 - Entrée sur invitation seulement pour la phase de test : demandes de compte fermées par défaut, seul l'exploitant invite, bouton « Copier » sans « Partager » ni invitation par les membres (2.11).
 - Administration : page `/administration` à 4 onglets (Comptes, Invitations, Suivi, Plateforme), tout calculé dans le navigateur ; Plateforme : « Responsable du traitement » (obligatoire) et « Contact affiché » (repli sur le responsable), modifiés dans la ligne (champ de 440 px) ; vide « Non renseigné » ; ligne « Onglets désynchronisés » ; Suivi garde les vrais noms des étapes de l'app, la planche a tort (2.12, 9.12).

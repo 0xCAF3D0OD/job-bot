@@ -80,7 +80,7 @@ describe("AccountView (maquette Compte, étape 10a ; blocs du lot 18, §10.4)", 
     const groups = wrapper.findAll(".account-group");
     // Mon parcours, Préférences, Recherche et outils, Confidentialité et aide ; « Se déconnecter » à part.
     expect(groups).toHaveLength(4);
-    expect(groups[0]!.findAll(".account-line").map((r) => r.find(".account-line-title").text())).toEqual(["Tes droits", "Formations", "CV et lettres"]);
+    expect(groups[0]!.findAll(".account-line").map((r) => r.find(".account-line-title").text().replace(/,$/, ""))).toEqual(["Tes droits", "Formations", "CV et lettres"]);
   });
 
   it("sur ordinateur, la carte du profil reste et la zone sombre n’y est pas (paquet du 18.12 : téléphone seulement)", async () => {
@@ -116,7 +116,7 @@ describe("AccountView (maquette Compte, étape 10a ; blocs du lot 18, §10.4)", 
     // « CV et lettres » compte les CV déposés, pas les certificats (C5), plus les lettres et CV adaptés préparés.
     expect(href(wrapper, "account-cv")).toBe("/profil?onglet=parcours");
     // §51 : la valeur utile à droite, en gris, avant le chevron.
-    expect(wrapper.get("[data-test=account-cv] .account-line-value").text()).toBe(", 6");
+    expect(wrapper.get("[data-test=account-cv] .account-line-value").text()).toBe("6");
     // §49 : un chevron décoratif sur chaque ligne ; la pastille du profil aussi.
     expect(card.get(".icon").attributes("aria-hidden")).toBe("true");
     expect(wrapper.get("[data-test=account-trainings] .account-line-chevron").attributes("aria-hidden")).toBe("true");
@@ -167,14 +167,14 @@ describe("AccountView (maquette Compte, étape 10a ; blocs du lot 18, §10.4)", 
     wrapper.unmount();
   });
 
-  it("sans nom ni contact : « Ton profil », l’aide mène à À propos ; la démo ne collecte pas", async () => {
+  it("sans nom ni contact : « Ton profil », pas de ligne « Aide » ; la démo ne collecte pas", async () => {
     DATA["/api/identity"] = { name: "" };
     DATA["/api/privacy"] = { contact: null };
     me.value = { username: "demo", auth_enabled: false, demo: true };
     const wrapper = await mountPage();
     expect(wrapper.get("[data-test=account-hero]").text()).toContain("Ton profil");
     expect(wrapper.find("[data-test=account-image] [data-test=profile-image]").exists()).toBe(true);
-    expect(href(wrapper, "account-help")).toBe("/a-propos");
+    expect(wrapper.find("[data-test=account-help]").exists()).toBe(false);
     expect(wrapper.find("[data-test=account-collect]").exists()).toBe(false);
   });
 });
@@ -201,7 +201,7 @@ describe("Collecter maintenant (reprise de la 502)", () => {
   });
   it("« Formations · 2 en cours » ; à 0 ou si l’appel échoue, la ligne seule (Kevin, 17.11)", async () => {
     const wrapper = await mountPage();
-    expect(wrapper.get("[data-test=account-trainings]").text()).toBe("Formations, 2 en cours");
+    expect(wrapper.get("[data-test=account-trainings]").text()).toBe("Formations,2 en cours"); // lu « Formations, 2 en cours » : la virgule est collée au titre (N17).
     DATA["/api/trainings/in-progress"] = { in_progress: 0 };
     expect((await mountPage()).get("[data-test=account-trainings]").text()).toBe("Formations");
     delete DATA["/api/trainings/in-progress"];

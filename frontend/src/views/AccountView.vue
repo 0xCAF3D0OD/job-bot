@@ -442,11 +442,11 @@ onMounted(() => {
             icon="info"
             data-test="account-about"
           />
-          <!-- « Aide » (§51) : l'« Aide et contact » d'avant, l'e-mail de l'exploitant ou la page À propos. -->
+          <!-- « Aide » (§51) : l'e-mail de l'exploitant ; masqué tant qu'il n'est pas renseigné (Kevin, 21.12, N26). -->
           <AccountLine
+            v-if="operatorEmail"
             title="Aide"
-            :href="operatorEmail ? `mailto:${operatorEmail}` : undefined"
-            :to="operatorEmail ? undefined : '/a-propos'"
+            :href="`mailto:${operatorEmail}`"
             icon="help"
             data-test="account-help"
           />

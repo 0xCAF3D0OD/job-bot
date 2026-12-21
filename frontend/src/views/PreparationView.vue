@@ -36,6 +36,7 @@ import { firstGoal, forgetGoal } from "../composables/useGoalMoment";
 import { usePhone } from "../composables/usePhone";
 import DemoBanner from "../components/DemoBanner.vue";
 import { useAuth } from "../composables/useAuth";
+import { useProfileImage } from "../composables/useProfileImage";
 import { useAssistant } from "../composables/useAssistant";
 import Composer from "../components/Composer.vue";
 import SuggestionChips from "../components/SuggestionChips.vue";
@@ -316,7 +317,10 @@ const versionsOpen = ref(false);
 // modèle choisi ; l'aperçu touché ouvre la lettre entière, modifiable.
 const { template } = useDocTemplate();
 const letterOpen = ref(false);
-const previewName = computed(() => doc.value?.sender[0] || "Ton nom");
+// Sans expéditeur dans la lettre, le nom du profil ; « Ton nom » seulement s'il n'y en a pas (contrôle du 20.12, N21).
+const profileImage = useProfileImage();
+void profileImage.load();
+const previewName = computed(() => doc.value?.sender[0] || profileImage.profileName.value || "Ton nom");
 // L'expéditeur sous le nom en tête : sans le nom, déjà écrit au-dessus (hors Sobre), comme le PDF.
 const senderLines = computed(() => {
   const sender = doc.value?.sender ?? [];
