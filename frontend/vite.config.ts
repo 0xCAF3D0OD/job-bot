@@ -71,6 +71,13 @@ export default defineConfig({
               name: "ui-telephone",
               test: /src[\\/]ui[\\/](Icone|Onglets|Pastille|LienTexte)\.vue/,
             },
+            // Les cartes à entête (GroupCard, GroupRow) et useSombre, que les pages du téléphone chargent ensemble : un
+            // seul fichier. Sans ce groupe, la page Compte, qui n'a pas besoin de useSombre, sortait GroupRow dans un
+            // fichier à part, et la liste des Candidatures chargeait un fichier de plus (22.12 soir).
+            {
+              name: "cartes-entete",
+              test: /src[\\/]ui[\\/](Group(Card|Row)\.vue|useSombre\.ts)/,
+            },
             // Pas de groupe « partage » (retiré le 16.11 après #795) : réunir les petits composants partagés allégeait
             // js-total de 2,7 Ko, mais chaque page qui en chargeait un les recevait tous (Trier, Alertes, Relances,
             // Résultats, Formations et État du service : de + 5,6 à + 12,9 Ko). Les limites portent sur les pages.

@@ -74,6 +74,7 @@ export const LIMITS = {
   "js-notifications-groupe-telephone": 86_500, // la page neuve du téléphone (22.12) : la limite de la page du groupe
   "js-humeur": 86_800, // le visage animé chargé à part (10.12), mesure du 10.12 + 5 %
   "js-compte": 97_500,
+  "js-compte-telephone": 97_500, // la page neuve du téléphone (22.12) : la limite du Compte
   "js-droits": 97_500, // « Tes droits » (§72r), sous-page du Compte : la limite du Compte
   "js-profil": 135_800,
   "js-reglages": 137_800,
@@ -147,6 +148,7 @@ export const LIMITS = {
   "css-notifications-groupe-telephone": 55_300, // la page neuve du téléphone (22.12) : la limite de la page du groupe
   "css-humeur": 55_700, // le visage animé chargé à part (10.12), mesure du 10.12 + 5 %
   "css-compte": 60_300,
+  "css-compte-telephone": 60_300, // la page neuve du téléphone (22.12) : la limite du Compte
   "css-droits": 60_300, // « Tes droits » (§72r), sous-page du Compte : la limite du Compte
   "css-profil": 64_300,
   "css-reglages": 61_600,
@@ -278,7 +280,8 @@ export const PAGES = {
   // Le visage animé des états (maquette Animations), chargé à part par FaceState depuis que Notifications ne l'importe
   // plus (« Tout est lu » sur ordinateur, planche NotificationsOrdinateurVide, 10.12).
   humeur: ["components/MoodAnimation.vue"],
-  compte: ["views/AccountView.vue"],
+  compte: ["views/CompteSelonEcran.vue", "views/AccountView.vue"],
+  "compte-telephone": ["views/CompteSelonEcran.vue", "pages/CompteTelephone.vue"],
   droits: ["views/DroitsView.vue"], // Compte › Tes droits
   // Profil avec la lecture du CV en cours (§53) : les étapes de ChargementCV, chargées seulement pendant la lecture.
   profil: ["views/ProfileView.vue", "components/LoadingSteps.vue"],

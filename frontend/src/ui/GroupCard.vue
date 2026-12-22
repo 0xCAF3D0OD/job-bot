@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Une carte par groupe au téléphone, avec son entête (décision de Kevin du 22.12,
-// docs/decisions/2026-12-22-1526-cartes-entete-telephone.md, points 1 à 3, 7 et 11) : d'un bord à l'autre, rayon 32 px en
+// docs/decisions/archive/2026-12-22-1526-cartes-entete-telephone.md, points 1 à 3, 7 et 11) : d'un bord à l'autre, rayon 32 px en
 // haut, la carte suivante recouvre 28 px de la précédente, ombre vers le haut, trait de 1 px en haut. L'entête (64 px,
 // titre 22 px 800, nombre à droite, chevron pour replier) reste collé en haut de la zone qui défile tant que son groupe
 // est à l'écran ; le groupe suivant le recouvre en montant (pas d'entêtes empilés). La dernière carte prend la hauteur

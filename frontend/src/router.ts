@@ -40,7 +40,7 @@ const NotFoundView = () => import("./views/NotFoundView.vue");
 const PreparationView = () => import("./views/PreparationView.vue");
 const BilanView = () => import("./views/BilanView.vue");
 const ProfileView = () => import("./views/ProfileView.vue");
-const AccountView = () => import("./views/AccountView.vue");
+const AccountView = () => import("./views/CompteSelonEcran.vue");
 const SettingsView = () => import("./views/SettingsView.vue");
 const SignupView = () => import("./views/SignupView.vue");
 const TodayView = () => import("./views/TodayView.vue");
@@ -173,8 +173,9 @@ export const routes: RouteRecordRaw[] = [
         component: views[entry.name] ?? PlaceholderView,
         props: views[entry.name] ? false : { entry },
         // Aujourd'hui reste montée quand on change d'onglet (KeptRouterView, Kevin 30.11.2026). Mon profil est une
-        // sous-page sur téléphone : sa barre « ← Mon profil » seule, sans l'en-tête de l'app (Kevin, 14.12).
-        meta: { keep: entry.name === "today", barePhone: entry.name === "profile" },
+        // sous-page sur téléphone : sa barre « ← Mon profil » seule, sans l'en-tête de l'app (Kevin, 14.12). Compte a sa
+        // page neuve au téléphone, qui rend elle-même le bandeau Démo (22.12).
+        meta: { keep: entry.name === "today", barePhone: entry.name === "profile" || entry.name === "account" },
       }),
     ),
   {

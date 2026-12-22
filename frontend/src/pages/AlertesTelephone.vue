@@ -28,7 +28,7 @@ import SiteMail from "../components/SiteMail.vue";
 const AlertsSearchPanel = defineAsyncComponent(() => import("../components/AlertsSearchPanel.vue"));
 
 // Alertes e-mail au téléphone, refaite à neuf en cartes à entête (planches du paquet du 22.12 soir,
-// docs/maquette/2026-12-22/alertes ; décision de Kevin du 22.12, docs/decisions/2026-12-22-1526-cartes-entete-telephone.md,
+// docs/maquette/2026-12-22/alertes ; décision de Kevin du 22.12, docs/decisions/archive/2026-12-22-1526-cartes-entete-telephone.md,
 // et son accord du 22.12 sur la page d'une recherche). L'ordinateur garde views/AlertsView.vue ; la logique est la même
 // (composables/useAlertes.ts) :
 // - l'en-tête de sous-page : le retour aux candidatures, « Alertes e-mail », « + » (Ajouter une recherche) ;

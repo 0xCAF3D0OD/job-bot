@@ -25,7 +25,7 @@ import FaceTransform from "../components/FaceTransform.vue";
 import NotificationActionSheet from "../components/NotificationActionSheet.vue";
 
 // Les Notifications au téléphone, refaites à neuf en cartes à entête (planches du paquet du 22.12 soir,
-// docs/maquette/2026-12-22/notifications/ ; décision de Kevin du 22.12, docs/decisions/2026-12-22-1526-cartes-entete-telephone.md).
+// docs/maquette/2026-12-22/notifications/ ; décision de Kevin du 22.12, docs/decisions/archive/2026-12-22-1526-cartes-entete-telephone.md).
 // Sous 1 024 px ; l'ordinateur garde views/NotificationsView.vue. La logique est celle d'avant (composables/useNotifications.ts) :
 // - en-tête de sous-page (retour à l'accueil, « Notifications », « Tout marquer lu », grisé sans non lue), les onglets
 //   Toutes / Non lues (le nombre en pastille), l'encart « Tout marquer comme lu ? » (planche du 21.12) dessous ;
