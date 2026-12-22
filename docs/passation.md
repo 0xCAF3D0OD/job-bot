@@ -42,6 +42,8 @@ Prêt le 21.12 : « Corriger les défauts du contrôle du 20.12 » (prod 19d15d5
 
 Prêt le 22.12 : « Corriger les problèmes d'affichage du 22.12 » (captures de Kevin dans une fenêtre d'environ 408 px), une PR par écran, style seul, ordinateur inchangé, chacune avec son test d'affichage qui échoue sur main : #1306 (page Assistant du téléphone pleine largeur : les règles du panneau, déplacées le 18.12 dans AssistantPanel.vue, l'emportaient par l'ordre de chargement ; « ? » insécable), #1307 (fiche d'une offre : un titre long d'« Autres offres chez … » élargissait la grille `.detail-panel`), #1310 (Notifications : la dernière feuille touche le bas, sans bande beige), #1311 (Bilan : la feuille Formations touche le bas d'un écran haut). Captures dans captures/*-2212. Piège : déplacer des règles de style.css vers le `<style>` d'un composant change l'ordre de la cascade.
 
+Prêt le 22.12 : « Refaire à neuf les 4 pages du téléphone » (règle et méthode du 22.12 dans [decisions/2026-12-22-refaire-la-page-entiere.md](decisions/2026-12-22-refaire-la-page-entiere.md) et [decisions/2026-12-22-methode-nouveau-style.md](decisions/2026-12-22-methode-nouveau-style.md)). Une PR par page, à fusionner dans l'ordre : #1313 Offres, #1314 Envoyées, #1315 Rendez-vous, #1316 Notifications (chacune part de la précédente). Pièces dans `frontend/src/ui/`, pages dans `frontend/src/pages/`, routes par `views/*SelonEcran.vue` (téléphone : page neuve, ordinateur : vue d'avant), logique déplacée telle quelle dans `composables/`. Chaque page a son test Playwright contre ses planches (`e2e/<page>-telephone.e2e.ts`, données dans `e2e/planches/`), bloquant dans le test d'affichage. Restent : fiche d'une offre (planches Offre*) et veille de rendez-vous (RendezVousFeuilleV2), chacune dans une PR à part avec son zip ; chargement et erreur des Notifications (useInbox n'a pas ces états).
+
 Fils en attente d'une réponse de Kevin :
 - « Rendre la fiche offre Indeed conforme » : correction prête sur sa branche (ligne dans a-appliquer.md).
 - « Finir l'alerte en pile de l'onboarding » et « Recevoir les codes d'inscription d'Indeed et LinkedIn » : bloqués depuis le 2.12.
@@ -65,4 +67,5 @@ Branches distantes : rien n'est supprimé sans l'accord de Kevin (CLAUDE.md §7)
 ## Questions qui attendent Kevin
 
 - Les lignes « Attend … » de [decisions/a-appliquer.md](decisions/a-appliquer.md) (planches, paquets, activation des adresses sans « + »).
+- Pages neuves du téléphone (22.12) : questions de #1315 (veille de rendez-vous à part, carte du dernier rendez-vous noté, pastilles, titre et ligne des cartes coupés par « … » dans l'audit téléphone) et de #1316 (planche NotificationsConfirmer du 22.12 à réexporter).
 - Les fichiers du projet à retirer : liste dans les fichiers du projet, nettoyage-0912/fichiers-a-retirer.md (Kevin les retire lui-même).
