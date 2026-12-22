@@ -46,6 +46,7 @@ import RetourHaut from "../ui/RetourHaut.vue";
 // Gardées sans planche, telles quelles.
 import AppToast from "../components/AppToast.vue";
 import DemoBanner from "../components/DemoBanner.vue";
+import FaceState from "../components/FaceState.vue";
 import LoadingBlocks from "../components/LoadingBlocks.vue";
 import MeetingPrepSheet from "../components/MeetingPrepSheet.vue";
 import MoreMenu from "../components/MoreMenu.vue";
@@ -129,7 +130,8 @@ const upcoming = computed<Upcoming[]>(() =>
   page.value ? upcomingAppointments(page.value.meeting ?? null, applications.value, now).filter((item) => appointmentMatches(item, words.value)) : [],
 );
 // « Aucun rendez-vous à venir » (planche RendezVousAucunAVenir) : la carte et « Ajouter », comme avant (OrpMeetingEmpty).
-const noneUpcoming = computed(() => !upcoming.value.length && !meeting.value && !editing.value && !noApplications.value && !words.value.length);
+// Comme avant (OrpMeetingEmpty) : tant qu'aucun rendez-vous ORP n'est prévu, la carte reste, sous les entretiens à venir.
+const noneUpcoming = computed(() => !meeting.value && !editing.value && !noApplications.value);
 const lines = computed(() => (prep.value ? sheetLines(prep.value) : []));
 const readyWord = computed(() => (lines.value.length ? "Feuille prête" : "Feuille à compléter"));
 // La 2e ligne d'une carte à venir (planche RendezVous) : « 9 h 30 · ORP Renens », « Alpstack · 14 h · visio ».
@@ -293,12 +295,26 @@ const imageVideSombre = sceneFile("rendez-vous-vide", 234, true);
           </RouterLink>
         </EtatVide>
         <!-- Sans candidature, « Ajouter un rendez-vous » ouvre le formulaire ORP sur place, comme avant. -->
-        <OrpMeetingForm
-          v-else-if="formOpen && noApplications && !meeting"
-          :meeting="null"
-          @saved="meetingSaved"
-          @cancel="formOpen = false"
-        />
+        <template v-else-if="formOpen && noApplications && !meeting">
+          <OrpMeetingForm
+            :meeting="null"
+            @saved="meetingSaved"
+            @cancel="formOpen = false"
+          />
+          <FaceState
+            title="Pas encore de candidature"
+            data-test="sheet-none-yet"
+          >
+            <p>Ta feuille ORP se remplit avec tes candidatures.</p>
+            <RouterLink
+              to="/candidatures/offres"
+              class="p-rdv-lien"
+              data-test="see-offers"
+            >
+              Voir les offres
+            </RouterLink>
+          </FaceState>
+        </template>
         <template v-else>
           <!-- Modifier le rendez-vous ORP (« ⋯ ») : le formulaire d'avant, au-dessus des groupes. -->
           <OrpMeetingForm
@@ -328,30 +344,6 @@ const imageVideSombre = sceneFile("rendez-vous-vide", 234, true);
             >
               <ul class="p-rdv-pile">
                 <template v-if="group.key === 'venir'">
-                  <li
-                    v-if="noneUpcoming"
-                    class="p-rdv-aucun"
-                    data-test="rdv-none-upcoming"
-                    :style="{ zIndex: 1 }"
-                  >
-                    <div class="p-rdv-aucun-texte">
-                      <p class="p-rdv-aucun-titre">
-                        Aucun rendez-vous à venir
-                      </p>
-                      <p class="p-rdv-aucun-sous">
-                        jobA1 prépare ta feuille la veille.
-                      </p>
-                    </div>
-                    <BoutonContour
-                      petit
-                      aria-label="Ajouter un rendez-vous"
-                      aria-haspopup="dialog"
-                      data-test="rdv-empty-add"
-                      @click="openAdd()"
-                    >
-                      Ajouter
-                    </BoutonContour>
-                  </li>
                   <template
                     v-for="(item, at) in upcoming"
                     :key="item.key"
@@ -369,7 +361,7 @@ const imageVideSombre = sceneFile("rendez-vous-vide", 234, true);
                     <PileCarteBase
                       v-else-if="item.kind === 'orp'"
                       :layer="layers.get(item.key) ?? 1"
-                      :fin="group.key !== lastGroup && at === upcoming.length - 1"
+                      :fin="group.key !== lastGroup && at === upcoming.length - 1 && !noneUpcoming"
                       :label="upcomingLabel(item, readyWord, now)"
                       aria-haspopup="dialog"
                       test="rdv-prep-open"
@@ -390,7 +382,7 @@ const imageVideSombre = sceneFile("rendez-vous-vide", 234, true);
                     <PileCarteBase
                       v-else
                       :layer="layers.get(item.key) ?? 1"
-                      :fin="group.key !== lastGroup && at === upcoming.length - 1"
+                      :fin="group.key !== lastGroup && at === upcoming.length - 1 && !noneUpcoming"
                       :label="upcomingLabel(item, 'Entretien', now)"
                       :test="`rdv-prepare-${item.application.id}`"
                       @select="prepareInterview(item.application)"
@@ -405,6 +397,30 @@ const imageVideSombre = sceneFile("rendez-vous-vide", 234, true);
                       />
                     </PileCarteBase>
                   </template>
+                  <li
+                    v-if="noneUpcoming"
+                    class="p-rdv-aucun"
+                    data-test="rdv-none-upcoming"
+                    :style="{ zIndex: upcoming.length + 1 }"
+                  >
+                    <div class="p-rdv-aucun-texte">
+                      <p class="p-rdv-aucun-titre">
+                        Aucun rendez-vous à venir
+                      </p>
+                      <p class="p-rdv-aucun-sous">
+                        jobA1 prépare ta feuille la veille.
+                      </p>
+                    </div>
+                    <BoutonContour
+                      petit
+                      aria-label="Ajouter un rendez-vous"
+                      aria-haspopup="dialog"
+                      data-test="meeting-add"
+                      @click="openAdd()"
+                    >
+                      Ajouter
+                    </BoutonContour>
+                  </li>
                 </template>
                 <template v-else-if="group.key === 'noter'">
                   <template
@@ -511,6 +527,21 @@ const imageVideSombre = sceneFile("rendez-vous-vide", 234, true);
               Effacer la recherche
             </BoutonContour>
           </div>
+          <!-- Aucune candidature encore (docs/128 §3), gardé sans planche : la feuille se remplira avec elles. -->
+          <FaceState
+            v-if="noApplications"
+            title="Pas encore de candidature"
+            data-test="sheet-none-yet"
+          >
+            <p>Ta feuille ORP se remplit avec tes candidatures.</p>
+            <RouterLink
+              to="/candidatures/offres"
+              class="p-rdv-lien"
+              data-test="see-offers"
+            >
+              Voir les offres
+            </RouterLink>
+          </FaceState>
           <div
             v-if="groups.length"
             class="p-rdv-fond"
@@ -614,6 +645,7 @@ const imageVideSombre = sceneFile("rendez-vous-vide", 234, true);
   margin: 0 calc(-1 * var(--page-pad)); padding: var(--space-6) var(--page-pad) var(--rdv-aucun-bas); list-style: none; background: var(--surface);
   border-top: 1px solid var(--line); border-radius: var(--pile-r) var(--pile-r) 0 0; box-shadow: 0 calc(-1 * var(--pile-lift)) var(--space-4) var(--pile-shadow);
 }
+.p-rdv-pile > * + .p-rdv-aucun { margin-top: calc(-1 * var(--pile-over)); }
 .p-rdv-aucun-texte { flex: 1; min-width: 0; }
 .p-rdv-aucun-titre { margin: 0; font-size: var(--font-body); line-height: var(--space-5); font-weight: var(--weight-bold); color: var(--text); }
 .p-rdv-aucun-sous { margin: var(--space-1) 0 0; font-size: var(--font-small); line-height: var(--pile-sous-lh); color: var(--text-secondary); }

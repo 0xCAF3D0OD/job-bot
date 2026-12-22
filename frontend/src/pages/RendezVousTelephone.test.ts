@@ -14,7 +14,7 @@ vi.mock("../api/client", () => ({
   api: { GET: (...a: unknown[]) => GET(...a), PUT: (...a: unknown[]) => PUT(...a), POST: vi.fn(), DELETE: vi.fn() },
 }));
 
-import OrpMeetingView from "./OrpMeetingView.vue";
+import RendezVousSelonEcran from "../views/RendezVousSelonEcran.vue";
 
 // Candidatures › Rendez-vous sur téléphone (maquettes RendezVous et RendezVousSombre, 6.11.2026).
 const EMPTY = { outcome_at: null, agreed_target: null, measures: [], assignments: null, note: null, asked: [], next_starts_at: null, sheet_text: null };
@@ -61,10 +61,12 @@ function serve(page: object, applications: object[] = []): void {
 async function open(query = "") {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: "/candidatures/rendez-vous-orp", component: OrpMeetingView }],
+    routes: [{ path: "/candidatures/rendez-vous-orp", component: RendezVousSelonEcran }, { path: "/:p(.*)*", component: { template: "<div />" } }],
   });
   await router.push(`/candidatures/rendez-vous-orp${query}`);
-  const wrapper = mount(OrpMeetingView, { global: { plugins: [router], stubs: { InterviewPreparation: true, teleport: true } } });
+  const wrapper = mount({ template: "<RouterView />" }, { global: { plugins: [router], stubs: { InterviewPreparation: true, teleport: true } } });
+  await flushPromises();
+  await vi.dynamicImportSettled();
   await flushPromises();
   return { wrapper, router };
 }
@@ -75,30 +77,27 @@ afterEach(() => {
 });
 
 describe("Rendez-vous sur téléphone", () => {
-  it("« À venir » : l’ORP et les entretiens mêlés, par date ; puis « Derniers rendez-vous ORP »", async () => {
+  it("« À venir » : l’ORP et les entretiens mêlés, par date ; puis « Passés » avec le dernier noté et le Carnet ORP", async () => {
     serve({ meeting: MEETING, preparation: PREP, past: [PAST], target: 10, trainings: [] }, [
       interview(7, "2099-11-16T09:00:00Z"),
       interview(8, "2099-11-08T13:00:00Z"),
     ]);
     const { wrapper } = await open();
-    const upcoming = wrapper.get("[data-test=rdv-upcoming]");
-    expect(upcoming.get("h2").text()).toBe("À venir3 rendez-vous");
-    const order = upcoming.findAll("article").map((a) => a.attributes("data-test"));
-    expect(order).toEqual(["rdv-interview-8", "rdv-orp", "rdv-interview-7"]);
-    // Le bloc date est décoratif ; la date est aussi dite en texte.
-    const orp = wrapper.get("[data-test=rdv-orp]");
-    expect(orp.get(".rdv-date").attributes("aria-hidden")).toBe("true");
-    // Deux lignes (demande de Kevin du 16.11) : le titre et « Feuille prête », puis l'heure, le délai et le lieu.
-    expect(orp.get(".rdv-line").text()).toBe("Rendez-vous ORP Feuille prête");
-    expect(orp.get(".rdv-meta").text()).toMatch(/^9 h 30 · dans \d+ jours\s·\sORP Renens$/);
-    // Ni « Dans N jours » au-dessus du titre, ni rangée de pastilles à part (§39 du 16.11).
-    expect(orp.find(".rdv-kicker").exists()).toBe(false);
-    expect(orp.findAll(".rdv-body > *")).toHaveLength(2);
+    // Les titres de groupe (décision du 22.12) : un h2 avec un bouton, le nombre à droite, sans « · ».
+    const head = wrapper.get("[data-test=rdv-section-venir]");
+    expect(head.get("h2 button").text()).toBe("À venir3 rendez-vous");
+    expect(head.get("h2 button").attributes("aria-expanded")).toBe("true");
+    const order = wrapper.findAll("#rdv-venir .ui-carte-pile").map((a) => a.attributes("data-test"));
+    expect(order).toEqual(["rdv-prepare-8", "rdv-prep-open", "rdv-prepare-7"]);
+    // Le calendrier est décoratif ; la date est dite dans le nom de la carte.
+    const orp = wrapper.get("[data-test=rdv-prep-open]");
+    expect(orp.get(".ui-calendrier").attributes("aria-hidden")).toBe("true");
+    // Deux lignes (planche RendezVous du 22.12) : le titre et « Feuille prête », puis l'heure et le lieu.
+    expect(orp.get(".ui-pile-texte-haut").text()).toBe("Rendez-vous ORPFeuille prête");
+    expect(orp.get(".ui-pile-texte-sous").text()).toBe("9 h 30 · ORP Renens");
     // Toute la carte ouvre la feuille avec « Où tu en es » ; son nom dit titre, pastille, date, heure et délai.
-    expect(orp.get("[data-test=rdv-prep-open]").attributes("aria-label")).toMatch(
-      /^Rendez-vous ORP, feuille prête, mardi 10 novembre à 9 h 30, dans \d+ jours, ORP Renens$/,
-    );
-    expect(orp.find("[data-test=rdv-pdf]").exists()).toBe(false);
+    expect(orp.attributes("aria-label")).toMatch(/^Rendez-vous ORP, feuille prête, mardi 10 novembre à 9 h 30, dans \d+ jours, ORP Renens$/);
+    expect(orp.attributes("aria-haspopup")).toBe("dialog");
     // §46 du 17.11 : une page entière, la flèche « Retour » à la place de la croix.
     const prep = wrapper.get("[data-test=rdv-prep-sheet]");
     expect(prep.classes()).toContain("sheet-full");
@@ -108,15 +107,25 @@ describe("Rendez-vous sur téléphone", () => {
       "Ce qui bloqueFormulaires en ligne : 0 réponse sur 9",
       "Ce qui te manqueTerraform, demandé dans 14 offres sur 22",
     ]);
-    expect(wrapper.get("[data-test=rdv-interview-7]").text()).toContain("Avenue de la Gare 12, Lausanne");
+    expect(wrapper.get("[data-test=rdv-prepare-7]").text()).toContain("Avenue de la Gare 12, Lausanne");
     // La page de l'ordinateur ne s'affiche pas.
     expect(wrapper.find("[data-test=meeting-when]").exists()).toBe(false);
     expect(wrapper.find("[data-test=sheet-questions]").exists()).toBe(false);
     expect(wrapper.find("[data-test=sheet-facts]").exists()).toBe(false);
-    const past = wrapper.get("[data-test=rdv-past]");
-    expect(past.text()).toContain("Rendez-vous ORP du 13 octobre");
-    expect(past.get("[data-test=rdv-agreed]").text()).toContain("Objectif10 recherches par mois");
-    expect(past.get("[data-test=rdv-log]").text()).toContain("Carnet ORP1 rendez-vous");
+    // « Passés » : le dernier rendez-vous noté (gardé sans planche, question du 22.12), puis le Carnet ORP.
+    expect(wrapper.get("[data-test=rdv-section-passes] h2 button").text()).toBe("Passés");
+    expect(wrapper.get("[data-test=rdv-agreed]").text()).toContain("Rendez-vous ORP du 13 octobre");
+    expect(wrapper.get("[data-test=rdv-log]").text()).toBe("Carnet ORP1 rendez-vous");
+  });
+
+  it("un groupe se replie : son bouton le dit (aria-expanded), son corps se ferme", async () => {
+    serve({ meeting: MEETING, preparation: PREP, past: [PAST], target: 10, trainings: [] });
+    const { wrapper } = await open();
+    const button = wrapper.get("[data-test=rdv-section-venir] h2 button");
+    expect(button.attributes("aria-controls")).toBe("rdv-venir");
+    await button.trigger("click");
+    expect(button.attributes("aria-expanded")).toBe("false");
+    expect(wrapper.get("#rdv-venir").classes()).toContain("replie");
   });
 
   it("« Feuille prête » seulement avec au moins une ligne ; sinon « Feuille à compléter »", async () => {
@@ -137,7 +146,7 @@ describe("Rendez-vous sur téléphone", () => {
     serve({ meeting: MEETING, preparation: PREP, past: [], target: 10, trainings: [] });
     const { wrapper } = await open();
     await wrapper.get("[data-test=rdv-more]").trigger("click");
-    const items = wrapper.findAll("[data-test=rdv-orp] [role=menuitem]").map((i) => i.text());
+    const items = wrapper.findAll(".p-rdv-plus [role=menuitem]").map((i) => i.text());
     expect(items).toEqual(["Modifier le rendez-vous", "Supprimer"]);
     await wrapper.get("[data-test=rdv-edit]").trigger("click");
     expect(wrapper.find("[data-test=meeting-form]").exists()).toBe(true);
@@ -378,10 +387,9 @@ describe("Rendez-vous sur téléphone", () => {
   it("une seule action dans la carte : « Préparer le rendez-vous », plus de « Voir ma feuille » (PR 7)", async () => {
     serve({ meeting: MEETING, preparation: PREP, past: [PAST], target: 10, trainings: [] });
     const { wrapper } = await open();
-    const orp = wrapper.get("[data-test=rdv-orp]");
-    // Le menu « Plus d'actions » (modifier, annuler) reste une icône dans le coin.
-    expect(orp.findAll("button").map((b) => b.attributes("data-test")).filter((t) => t !== "rdv-more")).toEqual(["rdv-prep-open"]);
-    expect(orp.get("[data-test=rdv-prep-open]").attributes("aria-haspopup")).toBe("dialog");
+    const orp = wrapper.get("[data-test=rdv-prep-open]");
+    expect(orp.element.tagName).toBe("BUTTON");
+    expect(orp.findAll("button")).toHaveLength(0);
     expect(wrapper.find("[data-test=rdv-sheet]").exists()).toBe(false);
     expect(orp.find("[data-test=rdv-ready]").exists()).toBe(true);
   });
@@ -389,15 +397,14 @@ describe("Rendez-vous sur téléphone", () => {
   it("aucun rendez-vous (RendezVousVide, §13 du 15 novembre) : l’état vide, « Ajouter un rendez-vous » ouvre le panneau", async () => {
     serve({ meeting: null, preparation: PREP, past: [], target: 10, trainings: [] });
     const { wrapper } = await open();
-    expect(wrapper.find("[data-test=rdv-upcoming]").exists()).toBe(false);
-    expect(wrapper.find("[data-test=rdv-past]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=rdv-section-venir]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=rdv-section-passes]").exists()).toBe(false);
     expect(wrapper.find("[data-test=meeting-form]").exists()).toBe(false);
-    expect(wrapper.find("[data-test=meeting-empty]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=rdv-none-upcoming]").exists()).toBe(false);
     const empty = wrapper.get("[data-test=rdv-none-yet]");
     expect(empty.find("h2").text()).toBe("Aucun rendez-vous");
-    expect(empty.get("[data-test=empty-pill]").text()).toBe("jobA1 prépare ta feuille la veille");
-    // Rien encore : pas de recherche (§13).
-    expect(wrapper.find(".rdv-search").exists()).toBe(false);
+    // Rien encore : pas de recherche (§13 ; planche RendezVousVide du 22.12, sans la pastille d'avant).
+    expect(wrapper.find(".ui-recherche").exists()).toBe(false);
     await empty.get("[data-test=rdv-none-add]").trigger("click");
     expect(wrapper.find("[data-test=new-meeting] [data-test=new-meeting-form]").exists()).toBe(true);
   });
@@ -405,7 +412,9 @@ describe("Rendez-vous sur téléphone", () => {
   it("un entretien sans rendez-vous ORP : l’entretien à venir, puis le formulaire du rendez-vous", async () => {
     serve({ meeting: null, preparation: PREP, past: [], target: 10, trainings: [] }, [interview(8, "2099-11-08T13:00:00Z")]);
     const { wrapper } = await open();
-    expect(wrapper.get("[data-test=rdv-upcoming] h2").text()).toBe("À venir1 rendez-vous");
+    expect(wrapper.get("[data-test=rdv-section-venir] h2").text()).toBe("À venir1 rendez-vous");
+    // « Aucun rendez-vous à venir » (planche RendezVousAucunAVenir) reste sous l'entretien, comme avant.
+    expect(wrapper.get("[data-test=rdv-none-upcoming]").text()).toContain("Aucun rendez-vous à venir");
     expect(wrapper.find("[data-test=meeting-add]").exists()).toBe(true);
   });
 
@@ -415,10 +424,9 @@ describe("Rendez-vous sur téléphone", () => {
       { ...interview(7, "2099-11-16T09:00:00Z"), interview_place: link },
     ]);
     const { wrapper } = await open();
-    const card = wrapper.get("[data-test=rdv-interview-7]");
-    expect(card.get(".rdv-meta").text()).toMatch(new RegExp(` · ${link.replace(/[.]/g, "\\.")}$`));
-    // L'heure et le délai, à part : jamais coupés.
-    expect(card.get(".rdv-when > span").text()).toMatch(/^\d+ h · dans \d+ jours$/);
+    const card = wrapper.get("[data-test=rdv-prepare-7]");
+    // « Entreprise · heure · lieu » (planche RendezVous du 22.12).
+    expect(card.get(".ui-pile-texte-sous").text()).toMatch(new RegExp(`^Entreprise 7 · \\d+ h · ${link.replace(/[.]/g, "\\.")}$`));
     expect(card.text()).not.toContain("Avenue de la Gare 12");
   });
 
@@ -426,8 +434,8 @@ describe("Rendez-vous sur téléphone", () => {
     const started = { ...MEETING, starts_at: "2026-10-13T08:00:00Z" };
     serve({ meeting: started, preparation: PREP, past: [], target: 10, trainings: [] });
     const { wrapper } = await open();
-    expect(wrapper.find("[data-test=rdv-upcoming]").exists()).toBe(false);
-    expect(wrapper.find("[data-test=rdv-to-note]").exists()).toBe(true);
+    expect(wrapper.find("[data-test=rdv-prep-open]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=rdv-section-noter]").exists()).toBe(true);
     expect(wrapper.findComponent({ name: "OrpOutcomeSheet" }).props("meeting")).toBeNull();
     await wrapper.get("[data-test=rdv-note]").trigger("click");
     expect(wrapper.findComponent({ name: "OrpOutcomeSheet" }).props("meeting")).toMatchObject({ id: 1 });
@@ -438,21 +446,20 @@ describe("Rendez-vous sur téléphone", () => {
     const yesterday = new Date(Date.now() - 2 * 24 * 3600 * 1000).toISOString();
     serve({ meeting: started, preparation: PREP, past: [], target: 10, trainings: [] }, [interview(5, yesterday)]);
     const { wrapper } = await open();
-    const section = wrapper.get("[data-test=rdv-to-note]");
-    expect(section.get("h2").text()).toContain("2 rendez-vous");
-    const card = wrapper.get("[data-test=rdv-to-note-point-5]");
+    expect(wrapper.get("[data-test=rdv-section-noter] h2").text()).toContain("2 rendez-vous");
+    const card = wrapper.get("[data-test=rdv-point-5]");
     expect(card.text()).toContain("Poste 5");
-    expect(card.text()).toContain("À noter");
-    expect(card.get(".rdv-meta").text()).toMatch(/^Entretien · Entreprise 5 · \d+ \S+$/);
-    expect(card.get("a").attributes("href")).toBe("/entretien/5/faire-le-point");
+    expect(card.attributes("aria-label")).toContain("à noter");
+    expect(card.get(".ui-pile-texte-sous").text()).toMatch(/^Entretien · Entreprise 5 · \d+ \S+$/);
+    expect(card.attributes("href")).toBe("/entretien/5/faire-le-point");
     // Du plus ancien au plus récent : l’ORP du 13 octobre d’abord.
-    expect(section.findAll("article")[0]!.text()).toContain("ORP du 13 octobre");
+    expect(wrapper.findAll("#rdv-noter .ui-carte-pile")[0]!.text()).toContain("ORP du 13 octobre");
   });
 
   it("pas encore de candidature : l’état vide, puis le formulaire sur place après le bouton", async () => {
     serve({ meeting: null, preparation: { ...PREP, has_applications: false }, past: [], target: 10, trainings: [] });
     const { wrapper } = await open();
-    expect(wrapper.find("[data-test=rdv-upcoming]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=rdv-section-venir]").exists()).toBe(false);
     expect(wrapper.find("[data-test=meeting-form]").exists()).toBe(false);
     await wrapper.get("[data-test=rdv-none-add]").trigger("click");
     expect(wrapper.find("[data-test=meeting-form]").exists()).toBe(true);
@@ -465,7 +472,7 @@ describe("Rendez-vous sur téléphone", () => {
     const { wrapper, router } = await open("?convenu=3");
     expect(wrapper.findComponent({ name: "OrpOutcomeSheet" }).props("meeting")).toMatchObject({ id: 3 });
     expect(router.currentRoute.value.query.convenu).toBeUndefined();
-    expect(wrapper.find("[data-test=rdv-upcoming]").exists()).toBe(true);
+    expect(wrapper.find("[data-test=rdv-prep-open]").exists()).toBe(true);
   });
 
   it("?convenu= d’un rendez-vous inconnu : la page seule, sans feuille", async () => {

@@ -23,8 +23,6 @@ import FieldSaveStatus from "../components/FieldSaveStatus.vue";
 // Ouverte à la demande (« Préparer l’entretien ») : chargée à ce moment-là, ce qui compense le poids des onglets
 // gardés (Kevin, 30.11.2026).
 const InterviewPreparation = defineAsyncComponent(() => import("../components/InterviewPreparation.vue"));
-import RendezVousPhone from "../components/orp/RendezVousPhone.vue";
-import OfferSearch from "../components/OfferSearch.vue";
 // La confirmation de suppression (paquet du 18.12), chargée seulement quand elle s'ouvre : poids des Rendez-vous.
 const InlineConfirm = defineAsyncComponent(() => import("../components/InlineConfirm.vue"));
 
@@ -74,11 +72,9 @@ const {
   saveQuestions,
   toggle,
   addQuestion,
-  phoneMeetingItems,
   meetingItems,
   phone,
   sheetPart,
-  sheetView,
   compact,
   wideView,
   applications,
@@ -86,15 +82,10 @@ const {
   loadApplications,
   noMeetings,
   addFirst,
-  query,
-  words,
-  searchEmpty,
   openSheet,
   nameLine,
   openName,
-  viewSheetFromPrep,
   logRow,
-  here,
   LOADING_PHONE,
   LOADING_DESK,
 } = useRendezVous();
@@ -104,20 +95,6 @@ void logRow;
 
 <template>
   <section :class="['jobs-body', 'orp-meeting', { 'jobs-empty': noMeetings }]">
-    <Teleport
-      v-if="phone && !sheetView && !noMeetings"
-      to="#jobs-tools"
-      :disabled="!here"
-      defer
-    >
-      <OfferSearch
-        class="rdv-search"
-        :value="query"
-        placeholder="Poste, entreprise, lieu"
-        label="Rechercher un rendez-vous"
-        @search="query = $event"
-      />
-    </Teleport>
     <p
       v-if="failed"
       class="notice error"
@@ -181,48 +158,6 @@ void logRow;
       @add="openAdd"
     />
     <template v-else>
-      <!-- Ordre de la planche RendezVous du 18.11 (Kevin, 18.11) : « À venir », puis « À noter », puis les derniers
-           rendez-vous ORP. Avant : « À noter » en premier (corrections du 9 novembre). -->
-      <RendezVousPhone
-        v-if="compact"
-        part="upcoming"
-        :page="page"
-        :applications="applications"
-        :sheet-link="sheetLink"
-        :meeting-items="editing ? [] : phoneMeetingItems"
-        :meeting-confirm="meetingConfirm"
-        :words="words"
-        :save-questions="saveQuestions"
-        @keep-meeting="confirmingMeeting = false"
-        @toggle="toggle"
-        @sheet="viewSheetFromPrep"
-        @prepare="preparing = $event"
-      />
-      <RendezVousPhone
-        v-if="compact"
-        part="to-note"
-        :page="page"
-        :applications="applications"
-        :sheet-link="sheetLink"
-        :words="words"
-        @note="noting = $event"
-      />
-      <div
-        v-if="searchEmpty"
-        class="sent-none"
-        role="status"
-        data-test="rdv-search-none"
-      >
-        <p>Aucun rendez-vous ne correspond</p>
-        <button
-          type="button"
-          class="secondary"
-          data-test="rdv-search-clear"
-          @click="query = ''"
-        >
-          Effacer la recherche
-        </button>
-      </div>
       <!-- La conclusion d'abord (règles §3.2, décision du 25/10) : date, heure et lieu, et le « ⋯ » du rendez-vous à
            droite (dessous sur téléphone). Plus de lien « Préparer » : il menait à la section juste en dessous (K30,
            décision de Kevin du 17.11). -->
@@ -490,16 +425,6 @@ void logRow;
       </FaceState>
       <!-- Le mois (règles §3.4, décision du 25/10) : une ligne repliable par partie, avec son résumé ;
            « Le mois en bref » ouvert ; une partie vide ne s’affiche pas (docs/131 §B.8). -->
-      <RendezVousPhone
-        v-if="compact"
-        part="past"
-        :page="page"
-        :applications="applications"
-        :sheet-link="sheetLink"
-        :words="words"
-        @note="noting = $event"
-        @log="openSheet('carnet')"
-      />
       <template v-if="((prep && !noApplications) || page.past.length) && !compact">
         <h2 class="section-title orp-section">
           Le mois
