@@ -3,8 +3,8 @@ import AppIcon from "./AppIcon.vue";
 
 // L'en-tête de la sélection multiple (§72q, planches CandidaturesSelection et CandidaturesOrdinateurSelection du 19.11) :
 // la croix ronde « Quitter la sélection » et « N sélectionnées » ; dessous, la pastille-bouton « Toutes les expirées · N »
-// (masquée s'il n'y en a aucune). Sur ordinateur, « Annuler » et « Écarter N offres » sont sur la même ligne ; sur
-// téléphone, ils sont dans la barre du bas (OfferSelectBar).
+// (masquée s'il n'y en a aucune), et « Annuler » et « Écarter N offres » sur la même ligne. Ordinateur seul : le
+// téléphone a sa page neuve (pages/OffresTelephone.vue, barre BarreAction).
 const props = defineProps<{ count: number; expired: number; allExpired: boolean; actions: boolean }>();
 const emit = defineEmits<{ quit: []; expired: []; discard: [] }>();
 

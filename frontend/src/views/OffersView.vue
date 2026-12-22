@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, shallowRef, Teleport, watch } from "vue";
+import { defineAsyncComponent, Teleport } from "vue";
 import { companyName } from "../lib/format/companyName";
 import AppIcon from "../components/AppIcon.vue";
 import BusyButton from "../components/BusyButton.vue";
@@ -9,18 +9,10 @@ import OfferDetail from "../components/OfferDetail.vue";
 import LinkedDetail, { Plain } from "../components/LinkedDetail.vue";
 import LinkedPin from "../components/LinkedPin.vue";
 import ShowMore from "../components/ShowMore.vue";
-import SidePanel from "../components/SidePanel.vue";
 import SegmentedControl from "../components/SegmentedControl.vue";
 import FirstOffers from "../components/FirstOffers.vue";
-import { loadOfferHero } from "../lib/offers/offerHero";
 // Le panneau « Plus de filtres » de l'ordinateur, chargé au premier appui (poids, issue #797).
-// La pile du téléphone (onglet, chargement, dernière feuille) : le module gardé une fois chargé, pour que ses pièces se
-// dessinent dans la même image que les offres. Un composant asynchrone attendrait une image de plus et la pile
-// descendrait sous l'onglet arrivé après elle (contrôle du 20.12, N2).
-type OfferHeroModule = Awaited<ReturnType<typeof loadOfferHero>>;
-const hero = shallowRef<OfferHeroModule | null>(null);
 const OfferFilterPanel = defineAsyncComponent(() => import("../components/OfferFilterPanel.vue"));
-import OfferFilterSheet from "../components/OfferFilterSheet.vue";
 import BottomSheet from "../components/BottomSheet.vue";
 import OfferFilterChips from "../components/OfferFilterChips.vue";
 import OfferSearch from "../components/OfferSearch.vue";
@@ -47,7 +39,6 @@ const GoalReached = defineAsyncComponent(() => loadSent().then(([, m]) => m.defa
 // L'en-tête et la barre de la sélection multiple (§72q) : chargés à part, au premier « Sélectionner ».
 const loadSelect = () => import("../lib/offerSelect");
 const OfferSelectHead = defineAsyncComponent(() => loadSelect().then((m) => m.OfferSelectHead));
-const OfferSelectBar = defineAsyncComponent(() => loadSelect().then((m) => m.OfferSelectBar));
 
 const {
   filters,
@@ -70,11 +61,9 @@ const {
   selectedId,
   chunkTitles,
   filtersOpen,
-  phone,
   wide,
   tiny,
   chips,
-  phoneEmptyFiltered,
   chipsInEmpty,
   digCount,
   emptyWithFilters,
@@ -85,7 +74,6 @@ const {
   collectNow,
   collectRetry,
   holdCollectBar,
-  unreadableAlerts,
   filterLabel,
   filterAnchor,
   filterToggle,
@@ -96,14 +84,10 @@ const {
   manualOpen,
   shared,
   selected,
-  showFar,
   hidesFar,
   farCount,
   shownTotal,
   shown,
-  remaining,
-  moreLabel,
-  remainingLabel,
   pinnedId,
   outside,
   outsideId,
@@ -138,7 +122,6 @@ const {
   flashId,
   openExisting,
   loadMore,
-  showMoreOffers,
   load,
   setStatus,
   setExpiry,
@@ -150,56 +133,11 @@ const {
 // Les refs de gabarit (ref="grid", ref="filterAnchor"…) se lient par leur nom à ces variables du composable.
 void [grid, filterAnchor, filterToggle, filterPanel];
 
-// Aucune offre avec ces filtres, sur téléphone (AucuneOffre, §13 et §17 du 15 novembre) : les filtres actifs passent en
-// pastilles sous le titre, sans la rangée du haut ni le bloc « Autres offres ».
-// La pile du téléphone attend ses styles (offerPile.css, chargé avec la fiche) : des blocs gardent sa place d'ici là.
-const pileReady = computed(() => hero.value !== null);
 // L'état « Pas encore d'offre » (planches du 2.12) est chargé à part, seulement quand il s'affiche : il ne pèse pas
 // sur la page des offres (limite de poids, docs/decisions/2026-11-16-1518-limites-par-page.md).
 const OffersNone = defineAsyncComponent(() => import("../components/OffersNone.vue"));
-const UnreadableAlerts = defineAsyncComponent(() => loadOfferHero().then((m) => m.UnreadableAlerts));
-// La zone sombre de la fiche du téléphone, chargée à part : prête avant la première fiche ouverte.
-onMounted(() => {
-  if (phone.value) void loadOfferHero().then((m) => (hero.value = m));
-});
-watch(phone, (now) => {
-  if (now && !pileReady.value) void loadOfferHero().then((m) => (hero.value = m));
-});
-// Glisser pour écarter et l'indice du premier passage (planches CandidaturesGlisser et CandidaturesIndice du 18.12) :
-// branchés sur la pile « Les plus proches » une fois là ; le mode « Sélectionner » en est l'équivalent permanent.
-const swipeable = (id: number) => {
-  const offer = items.value.find((o) => o.id === id);
-  return !selection.selecting.value && !!offer && selectable(offer);
-};
-let unswipe: (() => void) | null = null;
-let swipeList: HTMLElement | null = null;
-watch(
-  () => phone.value && pileReady.value && rows.value.length > 0,
-  async () => {
-    await nextTick();
-    const list = phone.value && pileReady.value ? document.getElementById("pile-proches") : null;
-    if (list === swipeList) return;
-    unswipe?.();
-    unswipe = null;
-    swipeList = list;
-    if (!list) return;
-    const m = await loadOfferHero();
-    if (swipeList !== list) return;
-    unswipe = m.pileSwipe(list, { canSwipe: swipeable, discard: discardOne });
-    m.pileHint(list, swipeable);
-  },
-  { flush: "post" },
-);
-// Refusé (hors ligne, démo), ou gardé dans la liste (vue « Toutes ») : la feuille revient à sa place.
-async function discardOne(id: number): Promise<boolean> {
-  const offer = items.value.find((o) => o.id === id);
-  if (!offer) return true;
-  await setStatus("ignored", offer);
-  return !items.value.some((o) => o.id === id);
-}
-onUnmounted(() => unswipe?.());
 // Le squelette de la liste (Kevin, 30.11.2026) : le titre du jour, puis les cartes, aux tailles et écarts de la
-// liste chargée (mesurés sur la démo, 1440 px ; le téléphone a sa pile, planche CandidaturesChargement).
+// liste chargée (mesurés sur la démo, 1440 px).
 const LOADING_DESK: LoadingRow[] = [
   { h: 19, gap: 4, w: "35%" }, { h: 104, gap: 10 }, { h: 105, gap: 10 }, { h: 19, gap: 14, w: "35%" },
   { h: 105, gap: 10 }, { h: 19, gap: 14, w: "35%" }, { h: 104, gap: 10 }, { h: 104, gap: 10 },
@@ -221,10 +159,9 @@ const LOADING_DESK: LoadingRow[] = [
     v-else
     class="offers-page"
   >
-    <!-- La conclusion en une phrase (règles §3.2), le compte en accent comme sur Aujourd'hui. Pas sur téléphone :
-         le nombre est sur la pastille de « Toutes » (maquette Candidatures, Kevin, 2026-11-05). -->
+    <!-- La conclusion en une phrase (règles §3.2), le compte en accent comme sur Aujourd'hui. -->
     <p
-      v-if="!phone && !wide && !failed && (!loading || items.length)"
+      v-if="!wide && !failed && (!loading || items.length)"
       class="offers-sentence"
       data-test="offers-sentence"
     >
@@ -233,19 +170,17 @@ const LOADING_DESK: LoadingRow[] = [
     <!-- La barre d'outils (1.6.55, planche « Barre d'outils Offres ») : la recherche qui prend la ligne
          (ordinateur), « Filtrer » et « + Ajouter » ; les filtres actifs en pastilles dessous. La liste a
          toute la largeur, sans colonne de filtres. -->
-    <!-- Téléphone (docs/139 étape 5a, maquette Candidatures) : la recherche et « Ajouter » montent au-dessus
-         des vues (#jobs-tools), le bouton des filtres dans l’en-tête, à côté d'« Alertes ». -->
     <component
-      :is="phone || wide ? Teleport : 'div'"
+      :is="wide ? Teleport : 'div'"
       v-if="!bare"
-      v-bind="phone || wide ? { to: phone ? '#jobs-tools' : '#offers-list-tools', defer: true, disabled: !here } : { class: 'in-place' }"
+      v-bind="wide ? { to: '#offers-list-tools', defer: true, disabled: !here } : { class: 'in-place' }"
     >
       <OfferSelectHead
         v-if="selection.selecting.value"
         :count="selection.count.value"
         :expired="expiredIds.length"
         :all-expired="allExpired"
-        :actions="!phone"
+        :actions="true"
         @quit="stopSelection"
         @expired="toggleExpired"
         @discard="discardSelected"
@@ -258,40 +193,16 @@ const LOADING_DESK: LoadingRow[] = [
         <OfferSearch
           class="offers-toolbar-search"
           :value="filters.q"
-          :placeholder="tiny ? 'Rechercher' : phone ? 'Poste, entreprise, lieu' : wide ? 'Filtrer par titre ou entreprise' : undefined"
+          :placeholder="tiny ? 'Rechercher' : wide ? 'Filtrer par titre ou entreprise' : undefined"
           :label="tiny ? 'Rechercher un poste, une entreprise, un lieu' : undefined"
-          :icon="wide && !phone ? 'filter' : undefined"
+          :icon="wide ? 'filter' : undefined"
           @search="(q) => update({ q })"
-        >
-          <!-- Téléphone (planche Candidatures du 18.12) : le bouton des filtres dans le champ de recherche. -->
-          <button
-            v-if="phone"
-            ref="filterToggle"
-            type="button"
-            class="search-filters"
-            :aria-label="filterLabel"
-            :aria-expanded="filtersOpen"
-            aria-controls="offers-filters"
-            data-test="filters-toggle"
-            @click="filtersOpen ? closeFilters() : openFilters()"
-          >
-            <AppIcon name="settings" />
-            <CountBadge
-              v-if="chips.length"
-              aria-hidden="true"
-              data-test="filters-count"
-              :count="chips.length"
-            />
-          </button>
-        </OfferSearch>
+        />
         <div
           ref="filterAnchor"
           class="offers-filter"
         >
-          <div
-            v-if="!phone"
-            class="in-place"
-          >
+          <div class="in-place">
             <!-- L'entonnoir et le mot (1.6.26), le nombre de filtres actifs en pastille. -->
             <button
               ref="filterToggle"
@@ -312,36 +223,10 @@ const LOADING_DESK: LoadingRow[] = [
               />
             </button>
           </div>
-          <!-- Téléphone (sous 820 px, seuil unique D8) : la feuille « Filtres » de la maquette ; ordinateur : le
-               panneau sous le bouton, sans Teleport, pour ne pas être recréé à chaque filtre. -->
-          <OfferFilterSheet
-            v-if="phone"
-            :open="filtersOpen"
-            :filters="filters"
-            :facets="facets"
-            :total="shownTotal"
-            :counts="counts"
-            :far="hidesFar && !showFar ? farCount : 0"
-            @update="update"
-            @reset="reset"
-            @close="closeFilters"
-          />
         </div>
-        <!-- Téléphone (décision de Kevin du 15.11, place définitive) : « + » rond de 48 px à 8 px du champ, nommé
-             « Ajouter une offre » ; il suit la recherche (masqué avec elle sur un écran vide). « Postuler spontanément »
-             est un lien au bas de la liste. Ordinateur : un seul « + Ajouter » et son menu (1.6.47). -->
+        <!-- Ordinateur : un seul « + Ajouter » et son menu (1.6.47). -->
         <button
-          v-if="phone"
-          type="button"
-          class="offers-add-compact"
-          aria-label="Ajouter une offre"
-          data-test="manual-open"
-          @click="openManual"
-        >
-          <AppIcon name="plus" />
-        </button>
-        <button
-          v-else-if="!wide"
+          v-if="!wide"
           type="button"
           class="secondary offers-add"
           data-test="add-open"
@@ -351,31 +236,6 @@ const LOADING_DESK: LoadingRow[] = [
         </button>
       </div>
     </component>
-    <!-- Téléphone (paquet listes-80 du 18.12) : « Sélectionner » en haut à droite, à la place d’« Alertes » ; en mode
-         sélection, la croix de l’en-tête de la sélection est au même endroit. -->
-    <!-- Déjà là pendant le chargement, comme sur la planche CandidaturesChargement : l'en-tête garde sa hauteur quand
-         les offres arrivent (contrôle du 20.12, N2) ; sans offre à cocher, il ne fait rien. -->
-    <Teleport
-      v-if="phone && (canSelect || (loading && !items.length))"
-      to="#topbar-page-tools"
-      :disabled="!here"
-      defer
-    >
-      <button
-        type="button"
-        class="offers-select-top"
-        aria-label="Sélectionner des offres"
-        data-test="select-start"
-        :aria-disabled="canSelect ? undefined : 'true'"
-        @click="canSelect && startSelection()"
-      >
-        Sélectionner
-      </button>
-    </Teleport>
-    <UnreadableAlerts
-      v-if="phone && unreadableAlerts > 0 && !selection.selecting.value"
-      :count="unreadableAlerts"
-    />
     <OfferFilterChips
       v-if="!chipsInEmpty && !selection.selecting.value"
       :chips="chips"
@@ -385,12 +245,12 @@ const LOADING_DESK: LoadingRow[] = [
 
     <div
       ref="grid"
-      :class="['offers-grid', { 'has-selection': selected, 'offers-grid-empty': (emptyWithFilters || bare) && wide && !phone }]"
+      :class="['offers-grid', { 'has-selection': selected, 'offers-grid-empty': (emptyWithFilters || bare) && wide }]"
       :style="wide ? { '--offers-top': `${gridTop}px` } : undefined"
     >
       <!-- Ordinateur : « Plus de filtres » remplace la colonne liste ; la liste reste montée, ses choix gardés. -->
       <div
-        v-if="!phone && filtersOpen"
+        v-if="filtersOpen"
         ref="filterPanel"
         class="offers-filter-column"
       >
@@ -405,13 +265,12 @@ const LOADING_DESK: LoadingRow[] = [
         />
       </div>
       <div
-        v-show="!(!phone && filtersOpen)"
+        v-show="!filtersOpen"
         ref="listEl"
-        :inert="phone && !!selected"
         :class="['offers-list', { 'linked-list': linked && !bare, 'offers-list-bare': bare }]"
       >
         <div
-          v-if="wide && !phone && !bare"
+          v-if="wide && !bare"
           id="offers-list-tools"
           class="offers-list-tools"
           data-linked-tools
@@ -440,7 +299,6 @@ const LOADING_DESK: LoadingRow[] = [
             @arrived="load()"
           />
           <PlanLimit usage="score" />
-          <!-- Téléphone (maquette ErreurConnexion, C9) : le visage, la phrase des offres, « Réessayer ». -->
           <FaceState
             v-if="retrying && loading"
             title="Chargement…"
@@ -453,9 +311,6 @@ const LOADING_DESK: LoadingRow[] = [
           </FaceState>
           <NetworkError
             v-else-if="failed && offline"
-            :class="{ 'network-waiting': phone }"
-            :title="phone ? 'Connexion perdue' : undefined"
-            :line="phone ? 'Impossible de charger les offres. Vérifie ta connexion, puis réessaie.' : undefined"
             @retry="retrying = true; load()"
           />
           <p
@@ -465,19 +320,8 @@ const LOADING_DESK: LoadingRow[] = [
             Impossible de charger les offres.
           </p>
           <!-- La liste charge : des blocs gardent sa place (comme Aujourd'hui). -->
-          <!-- Au téléphone, la pile charge : planche CandidaturesChargement du 18.12. -->
-          <component
-            :is="hero.OfferPileLoading"
-            v-else-if="phone && hero && loading && !items.length"
-          />
-          <!-- Téléphone, avant la pile : rien plutôt que des blocs d'une autre forme, un seul état de chargement
-               (contrôle du 20.12, T4). -->
-          <div
-            v-else-if="phone && !hero && (loading || items.length)"
-            aria-hidden="true"
-          />
           <LoadingBlocks
-            v-else-if="!phone && loading && !items.length"
+            v-else-if="loading && !items.length"
             :rows="LOADING_DESK"
           />
           <!-- Un compte neuf, sans offre ni filtre : OffersNone (planches CandidaturesVide, CandidaturesVideAlertes et
@@ -516,16 +360,14 @@ const LOADING_DESK: LoadingRow[] = [
               </RouterLink>
             </div>
           </FaceState>
-          <!-- Téléphone (maquette AucuneOffre, §15 du 9 novembre) : la scène « aucune-offre » (330 px), ce qui filtre,
-               en mots, et « Modifier les filtres ». -->
           <!-- Ordinateur (maquette AucuneOffreOrdinateur) : le même écran, la scène à 482 px,
                « Tout effacer » puis « Modifier les filtres ». -->
           <CharacterState
-            v-else-if="!loading && items.length === 0 && activeCount(filters) && (phone || wide)"
+            v-else-if="!loading && items.length === 0 && activeCount(filters) && wide"
             scene="aucune-offre"
             title="Aucune offre avec ces filtres"
-            :full="wide && !phone"
-            :class="{ 'character-state-wide': wide && !phone }"
+            full
+            class="character-state-wide"
             data-test="offers-empty"
           >
             <div
@@ -546,7 +388,6 @@ const LOADING_DESK: LoadingRow[] = [
             </div>
             <div class="face-state-actions">
               <button
-                v-if="wide && !phone"
                 type="button"
                 class="secondary offers-empty-reset"
                 data-test="offers-reset"
@@ -564,16 +405,7 @@ const LOADING_DESK: LoadingRow[] = [
               </button>
             </div>
             <button
-              v-if="phone"
-              type="button"
-              class="link offers-empty-clear"
-              data-test="offers-reset"
-              @click="reset(true)"
-            >
-              Tout effacer
-            </button>
-            <button
-              v-if="wide && !phone && digCount"
+              v-if="digCount"
               type="button"
               class="link offers-empty-dig"
               data-test="offers-empty-dig"
@@ -582,10 +414,7 @@ const LOADING_DESK: LoadingRow[] = [
               Voir aussi les offres à creuser ({{ digCount }})<AppIcon name="chevron" />
             </button>
             <!-- Sous un trait de 420 px (§2.7, AucuneOffreOrdinateur) : la candidature spontanée, qui ouvre « Ajouter ». -->
-            <div
-              v-if="wide && !phone"
-              class="offers-empty-spontaneous"
-            >
+            <div class="offers-empty-spontaneous">
               <p>Tu vises une entreprise précise, même sans offre ?</p>
               <button
                 type="button"
@@ -621,22 +450,11 @@ const LOADING_DESK: LoadingRow[] = [
             <p>Rien ne correspond pour l’instant.</p>
           </FaceState>
           <!-- Connexion perdue ou nouvel essai : l'écran d'erreur seul, sans l'ancienne liste dessous. -->
-          <!-- Téléphone : l'onglet de la section (paquet listes-onglets du 18.12) ; toucher replie ou rouvre la pile. -->
-          <component
-            :is="hero.PileTab"
-            v-if="phone && hero && rows.length && !(failed && offline) && !(retrying && loading)"
-            target="pile-proches"
-            title="Les plus proches"
-            :count="plural(shownTotal, 'offre', 'offres')"
-          />
-          <!-- Pas de liste vide sous le chargement de la pile : elle remonterait d'un coup à l'arrivée des offres
-               (contrôle du 20.12, N2). -->
           <TransitionGroup
-            v-if="!(failed && offline) && !(retrying && loading) && (pileReady || !phone) && !(phone && loading && !items.length)"
-            :id="phone ? 'pile-proches' : undefined"
+            v-if="!(failed && offline) && !(retrying && loading)"
             tag="ul"
             name="card"
-            :class="['offer-cards', { 'offer-pile': phone, 'pile-body': phone }]"
+            class="offer-cards"
           >
             <li
               v-for="row in rows"
@@ -676,44 +494,14 @@ const LOADING_DESK: LoadingRow[] = [
                 @select="selection.selecting.value ? selectable(row.offer) && selection.toggle(row.offer.id) : selectOffer(row.offer.id)"
               />
             </li>
-            <!-- La dernière feuille de la section : « Afficher N offres de plus » (PR 35). -->
-            <li
-              v-if="phone && pileReady && remaining > 0 && !loading && !failed"
-              key="more"
-              class="offer-pile-more"
-            >
-              <button
-                type="button"
-                class="offers-more-phone"
-                data-test="offers-more"
-                @click="showMoreOffers"
-              >
-                <strong>{{ moreLabel }}</strong><span>{{ remainingLabel }}</span>
-              </button>
-            </li>
           </TransitionGroup>
           <!-- Ordinateur : la suite de la liste, sur place (règles §4, « Afficher plus (N) ») : chargée par pages. -->
           <ShowMore
-            v-if="!phone && items.length < total"
+            v-if="items.length < total"
             :model-value="false"
             :hidden="total - items.length"
             test-id="offers-more"
             @update:model-value="loadMore"
-          />
-          <!-- Téléphone, bas de la liste (prompt du 10 novembre, fin de soirée, PR 35 ; maquettes Candidatures et
-               CandidaturesSombre, état bas-de-liste) : un bouton contour pleine largeur, puis le groupe « Autres offres ». -->
-          <!-- La dernière feuille de la pile (planche Candidatures du 18.12) : « Afficher N offres de plus », puis « Autres
-               offres » (Loin de ton profil, Expirées, Postuler spontanément ; PR 35, Kevin le 10.11). Chargée avec la fiche. -->
-          <component
-            :is="hero.OfferPileEnd"
-            v-if="phone && hero && !loading && !failed && !phoneEmptyFiltered && !bare"
-            :far="hidesFar ? farCount : 0"
-            :far-open="showFar"
-            :expired="filters.view === 'pending' ? counts.expired : 0"
-            :expired-open="filters.showExpired"
-            @far="showFar = !showFar"
-            @expired="update({ showExpired: !filters.showExpired })"
-            @spontaneous="spontaneousOpen = true"
           />
         </div>
         <LinkedPin
@@ -803,7 +591,7 @@ const LOADING_DESK: LoadingRow[] = [
     </button>
   </div>
   <BottomSheet
-    v-if="!phone && (manualOpen || spontaneousOpen)"
+    v-if="manualOpen || spontaneousOpen"
     open
     title="Ajouter"
     subtitle="Une offre ou une candidature spontanée"
@@ -871,52 +659,6 @@ const LOADING_DESK: LoadingRow[] = [
       </BusyButton>
     </template>
   </BottomSheet>
-  <SidePanel
-    v-if="phone && spontaneousOpen"
-    open
-    title="Candidature spontanée"
-    @close="spontaneousOpen = false"
-  >
-    <SpontaneousForm
-      @created="load()"
-      @open="openExisting"
-    />
-  </SidePanel>
-  <BottomSheet
-    v-if="phone && manualOpen"
-    open
-    title="Ajouter une offre"
-    class="manual-sheet"
-    @close="manualOpen = false"
-  >
-    <ManualOfferForm
-      ref="manualForm"
-      form-id="add-offer-form"
-      :initial-url="shared.url"
-      :initial-text="shared.text"
-      @added="manualAdded"
-    />
-    <template
-      v-if="manualForm?.shown && !manualForm?.duplicate"
-      #actions
-    >
-      <BusyButton
-        type="submit"
-        form="add-offer-form"
-        class="primary"
-        :busy="manualForm?.busy ?? false"
-        :busy-label="manualForm?.busyLabel ?? 'Ajout…'"
-        data-test="manual-add"
-      >
-        {{ manualForm?.label ?? "Ajouter l’offre" }}
-      </BusyButton>
-    </template>
-  </BottomSheet>
-  <OfferSelectBar
-    v-if="phone && selection.selecting.value"
-    :count="selection.count.value"
-    @discard="discardSelected"
-  />
 </template>
 
 <style>
@@ -943,28 +685,17 @@ const LOADING_DESK: LoadingRow[] = [
   margin: var(--sl-out) 0 var(--sl-out) auto; padding: 0; border: 0; background: none; color: var(--primary-text);
   font-size: var(--font-small); font-weight: var(--weight-bold);
 }
-/* Téléphone (planche Candidatures du paquet listes-80) : « Sélectionner » dans la ligne du titre, 44 px, 8 px de côté,
-   15 px gras bleu. */
-.offers-select-top { min-height: var(--control-h); padding: 0 var(--space-2); border: 0; background: none; color: var(--primary-text); font-size: var(--font-body); font-weight: var(--weight-bold); }
-/* Téléphone : la barre de la sélection est fixe en bas ; la liste garde sa hauteur dessous pour la dernière carte. */
-.offers-page:has(~ .multi-bar) .offer-cards { --multi-room: 96px; padding-bottom: var(--multi-room); }
 </style>
 
 <style scoped>
-/* AucuneOffre (téléphone) : pastilles de 36 px bleu clair, 14/600, croix de 14 px, 8 px entre elles, centrées ; puis le
-   bouton et le lien « Tout effacer » de 44 px. */
+/* Aucune offre avec ces filtres : pastilles de 36 px bleu clair, 14/600, croix de 14 px, 8 px entre elles, centrées. */
 .offers-empty-chips { --chip-36: 36px; --chip-14: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: var(--space-2); }
 .offers-empty-chip { gap: var(--space-1); height: var(--chip-36); min-height: 0; padding: 0 var(--space-2) 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: var(--primary-soft); color: var(--primary-text); font: inherit; font-size: var(--font-small); font-weight: var(--weight-semibold); }
 .offers-empty-chip .icon { width: var(--chip-14); height: var(--chip-14); stroke-width: 2.6; }
-.offers-empty-clear { min-height: var(--target-min); font-size: var(--font-label); font-weight: var(--weight-bold); }
 .offers-empty-chips + .face-state-actions .primary { --empty-52: 52px; min-height: var(--empty-52); padding: 0 var(--space-6); border-radius: var(--radius-pill); font-size: var(--font-body); }
-/* Rien encore (§13) : l'état vide occupe la hauteur sous l'en-tête. Téléphone (CandidaturesVide) : du haut de la liste
-   (144 px sans le bandeau Démo) à 130 px du bas de l'écran, la marge basse de la page au-dessus de la barre d'onglets. */
+/* Rien encore (§13) : l'état vide occupe la hauteur sous l'en-tête. */
 .offers-list-bare { display: flex; flex-direction: column; }
-@media (max-width: 820px) {
-  .offers-list-bare { --bare-chrome: 274px; min-height: calc(100dvh - var(--bare-chrome)); }
-}
-/* Maquette ErreurConnexion (téléphone) : « Connexion perdue » puis l'attente après « Réessayer », centrés,
+/* Maquette ErreurConnexion : l'attente après « Réessayer », centrée,
    titre 22 px gras, phrase 16 px, « Réessayer » en pilule de 52 px. Valeurs de l’échelle les plus proches
    (gap 14, 800, marge 10 de la maquette n’y sont pas). Ici plutôt que dans NetworkError, pour ne pas
    peser sur le CSS du premier écran. */
