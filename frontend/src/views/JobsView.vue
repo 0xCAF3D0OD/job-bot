@@ -121,6 +121,10 @@ onMounted(() => void refresh());
 onReturn(refresh);
 // La page Mes alertes, sans l'en-tête des vues (ordinateur et téléphone).
 const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "alertes");
+// Offres au téléphone : la page neuve (pages/OffresTelephone.vue, planches du 22.12) a son propre en-tête et lit ici
+// les onglets et leurs nombres.
+const ownHead = computed(() => phone.value && tab.value === "offres");
+provide("candidaturesOnglets", segments);
 </script>
 
 <template>
@@ -129,7 +133,7 @@ const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "
        recréait #jobs-tools vide au retour, et la recherche d’Offres, gardée en mémoire, ne retrouvait plus sa place
        (un grand vide sous le titre). -->
   <div
-    v-show="!alertsPage"
+    v-show="!alertsPage && !ownHead"
     :class="['jobs-head', 'jobs-candidatures', 'folder-head', { wide: tab === 'offres' }]"
   >
     <div
