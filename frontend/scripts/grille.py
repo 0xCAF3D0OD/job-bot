@@ -69,7 +69,7 @@ PRELUDE = r"""(mapping) => {
 # Les écrans téléphone du lot 18 (§10). `{offer}` et `{application}` : une offre à traiter et une candidature
 # envoyée de la démo. Un état (« ouvrir ») est un sélecteur sur lequel cliquer avant l'audit.
 SCREENS: list[tuple[str, str | None]] = [
-    ("compte", None),
+    # Compte (page neuve du 22.12, cartes à entête) est comparée à ses planches (e2e/compte-telephone.e2e.ts).
     ("bilan/orp", None),
     ("bilan", None),
     ("bilan/orp/candidature/{application}", None),
