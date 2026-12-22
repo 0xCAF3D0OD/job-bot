@@ -336,7 +336,7 @@ onReturn(load);
 }
 /* La première feuille commence juste sous la barre du logo (planche BilanAccueil) : l'en-tête de la page, sans onglets,
    ne garde que son titre pour les lecteurs d'écran. */
-.page-head:has(+ .bilan-stack) { padding: 0; }
+.page-head:has(+ .bilan-stack) { box-sizing: border-box; width: 100%; padding: 0; }
 .page-head:has(+ .bilan-stack) h1 { margin: 0; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .bilan-stack {
