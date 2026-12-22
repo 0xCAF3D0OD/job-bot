@@ -38,6 +38,8 @@ extension/web-ext-artifacts/
 
 # Test d'affichage (frontend/e2e) : résultats et rapport d'un passage, jamais dans git ; les références, si.
 frontend/e2e/resultats/
+# Les captures des planches, refaites à chaque test depuis docs/maquette (e2e/planches/planche.ts).
+frontend/e2e/references/*/planches-*
 frontend/e2e/rapport/
 
 # Assemblés, jamais dans git (décision de Kevin du 8.12, docs/decisions/2026-12-08-assemblage-hors-main.md) :
