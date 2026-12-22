@@ -236,6 +236,16 @@ watch(
 );
 onUnmounted(() => unswipe?.());
 
+// « Afficher N offres de plus » : la première nouvelle offre prend le focus (la carte neuve, PileCarte).
+async function plus(): Promise<void> {
+  const before = new Set(shown.value.map((o) => o.id));
+  await showMoreOffers();
+  const first = shown.value.find((o) => !before.has(o.id));
+  if (!first) return;
+  await nextTick();
+  document.querySelector<HTMLElement>(`[data-offer-row="${first.id}"] .list-card-offer`)?.focus();
+}
+
 // --- « Autres offres » : Loin de ton profil, Expirées, Postuler spontanément. ---
 const far = computed(() => (hidesFar.value ? farCount.value : 0));
 const expired = computed(() => (filters.value.view === "pending" ? counts.value.expired : 0));
@@ -683,7 +693,7 @@ onMounted(() => scrolled());
             >
               <BoutonContour
                 data-test="offers-more"
-                @click="showMoreOffers"
+                @click="plus"
               >
                 {{ moreLabel }}
               </BoutonContour>
@@ -746,8 +756,13 @@ onMounted(() => scrolled());
       @reset="reset()"
       @close="closeFilters"
     />
-
-    <!-- La fiche d'une offre, telle quelle (planches Offre*, refaite plus tard avec son propre paquet). -->
+  </div>
+  <!-- La fiche d’une offre, telle quelle (planches Offre*, refaite plus tard avec son propre paquet) : hors de la page,
+       pour couvrir l’écran et la barre du bas ; son enveloppe garde le nom que ses règles attendent (style.css). -->
+  <div
+    v-if="!goalMoment && !sentMoment"
+    class="offers-grid p-offres-fiche"
+  >
     <Transition
       name="detail"
       :css="!detailInstant"

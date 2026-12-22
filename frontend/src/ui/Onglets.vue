@@ -38,8 +38,10 @@ defineProps<{ tabs: Onglet[]; selected: string; label: string; loading?: boolean
 .ui-onglet {
   all: unset; box-sizing: border-box; flex: 1 1 0%; height: var(--btn-compact); padding: 0 var(--space-2); display: inline-flex; align-items: center;
   justify-content: center; gap: var(--tab-gap); border-radius: var(--tab-r); font-size: var(--font-label); font-weight: var(--weight-semibold);
-  color: var(--text-tertiary); white-space: nowrap; cursor: pointer;
+  color: var(--text-tertiary); white-space: nowrap; cursor: pointer; position: relative;
 }
+/* La zone touchée fait 44 px de haut (contrôle f) ; le dessin de la planche garde ses 40 px. */
+.ui-onglet::before { content: ""; position: absolute; inset: calc(var(--space-1) * -0.5) 0; }
 .ui-onglet.on { background: var(--tab-on-bg); box-shadow: var(--tab-on-shadow); font-weight: var(--weight-bold); color: var(--text); }
 .ui-onglet:focus-visible { outline: 2px solid var(--primary-graphic); outline-offset: 2px; }
 </style>

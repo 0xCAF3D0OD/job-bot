@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, watch } from "vue";
 
+import { useFilterEntry } from "../filterHistory";
 import Icone from "./Icone.vue";
 
 // La feuille « Filtres » du téléphone (planches Filtres et FiltresSombre du 22.12) : elle monte du bas jusqu'à 96 px du
@@ -26,8 +27,46 @@ function arrows(event: KeyboardEvent, r: RubriqueFiltre): void {
   buttons[(at + step + buttons.length) % buttons.length]?.focus();
   event.preventDefault();
 }
+// Le bouton retour du téléphone ferme la feuille et garde les choix : une seule entrée d'historique par application
+// (règle de Kevin du 17.11, docs/decisions/2026-11-17-1327-filtres-historique.md).
+useFilterEntry(() => emit("close"));
+// La tabulation tourne dans la feuille (WCAG 2.4.3) ; Échap la ferme.
+const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])";
 function key(event: KeyboardEvent): void {
-  if (event.key === "Escape") emit("close");
+  if (event.key === "Escape") {
+    event.preventDefault();
+    emit("close");
+    return;
+  }
+  if (event.key !== "Tab" || !sheet.value) return;
+  const stops = [...sheet.value.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((s) => !s.hasAttribute("disabled"));
+  const first = stops[0];
+  const last = stops[stops.length - 1];
+  if (!first || !last) return;
+  const at = document.activeElement;
+  if (event.shiftKey ? at === first || at === sheet.value : at === last) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  }
+}
+// Tirée vers le bas par sa poignée ou son titre, au-delà de 80 px, la feuille se ferme.
+const DRAG_CLOSE = 80;
+const drag = ref(0);
+let dragStart: number | null = null;
+function dragDown(event: PointerEvent): void {
+  if ((event.target as HTMLElement).closest("button")) return;
+  dragStart = event.clientY;
+  (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+}
+function dragMove(event: PointerEvent): void {
+  if (dragStart !== null) drag.value = Math.max(0, event.clientY - dragStart);
+}
+function dragEnd(): void {
+  if (dragStart === null) return;
+  const far = drag.value > DRAG_CLOSE;
+  dragStart = null;
+  drag.value = 0;
+  if (far) emit("close");
 }
 let before: HTMLElement | null = null;
 watch(
@@ -59,34 +98,43 @@ void props;
       aria-labelledby="ui-filtres-titre"
       tabindex="-1"
       data-test="filters-sheet"
+      :style="drag ? { transform: `translateY(${drag}px)` } : undefined"
       @keydown="key"
     >
       <div
-        class="ui-feuille-poignee"
-        aria-hidden="true"
+        class="ui-feuille-prise"
+        @pointerdown="dragDown"
+        @pointermove="dragMove"
+        @pointerup="dragEnd"
+        @pointercancel="dragEnd"
       >
-        <span />
-      </div>
-      <div class="ui-feuille-tete">
-        <h2
-          id="ui-filtres-titre"
-          class="ui-feuille-titre"
+        <div
+          class="ui-feuille-poignee"
+          aria-hidden="true"
         >
-          Filtres
-        </h2>
-        <button
-          type="button"
-          class="ui-feuille-fermer"
-          aria-label="Fermer"
-          data-test="filters-close"
-          @click="emit('close')"
-        >
-          <Icone
-            name="croix"
-            :size="20"
-            :stroke="2.4"
-          />
-        </button>
+          <span />
+        </div>
+        <div class="ui-feuille-tete">
+          <h2
+            id="ui-filtres-titre"
+            class="ui-feuille-titre"
+          >
+            Filtres
+          </h2>
+          <button
+            type="button"
+            class="ui-feuille-fermer"
+            aria-label="Fermer"
+            data-test="sheet-close"
+            @click="emit('close')"
+          >
+            <Icone
+              name="croix"
+              :size="20"
+              :stroke="2.4"
+            />
+          </button>
+        </div>
       </div>
       <div class="ui-feuille-corps">
         <div
@@ -182,6 +230,7 @@ void props;
   position: fixed; left: 0; right: 0; bottom: 0; top: var(--feuille-haut); z-index: 91; display: flex; flex-direction: column; background: var(--surface);
   border-radius: var(--pile-r) var(--pile-r) 0 0; box-shadow: var(--feuille-ombre); color: var(--text); outline: none;
 }
+.ui-feuille-prise { touch-action: none; }
 .ui-feuille-poignee { display: flex; justify-content: center; padding: var(--poignee-haut) 0 0; }
 .ui-feuille-poignee > span { width: var(--poignee-w); height: var(--poignee-h); border-radius: var(--poignee-r); background: var(--poignee); }
 .ui-feuille-tete { display: flex; align-items: center; justify-content: space-between; padding: var(--space-2) var(--space-3) var(--space-3) var(--page-pad); }
