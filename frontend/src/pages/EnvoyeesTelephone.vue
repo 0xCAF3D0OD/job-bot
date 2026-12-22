@@ -22,10 +22,11 @@ import ChampRecherche from "../ui/ChampRecherche.vue";
 import EnTete from "../ui/EnTete.vue";
 import EtatVide from "../ui/EtatVide.vue";
 import FeuilleFiltres, { type RubriqueFiltre } from "../ui/FeuilleFiltres.vue";
-import GroupHeader from "../ui/GroupHeader.vue";
+import GroupCard from "../ui/GroupCard.vue";
+import GroupRow from "../ui/GroupRow.vue";
+import LogoEntreprise from "../ui/LogoEntreprise.vue";
 import Onglets, { type Onglet } from "../ui/Onglets.vue";
-import PileCarteEnvoyee from "../ui/PileCarteEnvoyee.vue";
-import type { TonStatut } from "../ui/PileTexte.vue";
+import PileTexte, { type TonStatut } from "../ui/PileTexte.vue";
 import RetourHaut from "../ui/RetourHaut.vue";
 // Gardées sans planche, telles quelles.
 import AppIcon from "../components/AppIcon.vue";
@@ -111,10 +112,10 @@ function toggleGroup(key: SentSectionKey): void {
   closedGroups.value = next;
 }
 
-// --- Les cartes : « entreprise · quand » ; la pastille d'état, sauf sous « À relancer » et « Entretiens », dont le titre
+// --- Les lignes : « entreprise, quand » (point 9) ; la pastille d'état, sauf sous « À relancer » et « Entretiens », dont le titre
 // dit déjà l'état (une information une fois par carte). ---
 function line(a: Application, key: SentSectionKey): string {
-  return [companyName(a.company), sentWhen(a, key)].filter(Boolean).join(" · ");
+  return [companyName(a.company), sentWhen(a, key)].filter(Boolean).join(", ");
 }
 function status(a: Application, key: SentSectionKey): { word: string | null; tone: TonStatut } {
   const s = sentStatus(a, key);
@@ -128,19 +129,8 @@ function href(a: Application): string {
   const query = new URLSearchParams({ ...(route.query as Record<string, string>), candidature: String(a.id) }).toString();
   return `${route.path}?${query}`;
 }
-let layer = 0;
-function nextLayer(): number {
-  layer += 1;
-  return layer;
-}
-const layered = computed(() => {
-  layer = 0;
-  return sections.value.map((section, index) => ({
-    ...section,
-    last: index === sections.value.length - 1,
-    cards: section.items.map((a) => ({ a, layer: nextLayer() })),
-  }));
-});
+// La teinte des groupes (point 7 de la décision du 22.12) : pêche pour ce qui demande d'agir, bleu pour les entretiens.
+const TEINTES: Partial<Record<SentSectionKey, "peche" | "bleu">> = { follow: "peche", interviews: "bleu" };
 
 // --- La feuille des filtres (planche FiltresEnvoyees) : le statut et le tri. ---
 const filtersOpen = ref(false);
@@ -247,19 +237,18 @@ watch(opened, (application) => {
     :class="['p-envoyees', { vide: noneSent || !sections.length }]"
     data-test="envoyees-telephone"
   >
-    <header :class="['p-envoyees-tete', { replie: folded, vide: noneSent }]">
+    <header :class="['p-envoyees-tete', { replie: folded }]">
       <EnTete
         title="Candidatures"
         :folded="folded"
-        :basse="noneSent"
       />
       <DemoBanner
         v-if="me?.demo"
         under-head
         class="p-envoyees-demo"
       />
+      <!-- Les états vides gardent la recherche (point 13 de la décision du 22.12) : les onglets ne sautent pas. -->
       <ChampRecherche
-        v-if="!noneSent"
         :value="words"
         label="Rechercher une candidature"
         :placeholder="tiny ? 'Rechercher' : 'Poste, entreprise, lieu'"
@@ -329,53 +318,56 @@ watch(opened, (application) => {
               Effacer les filtres
             </button>
           </div>
-          <template
-            v-for="(section, index) in layered"
+          <GroupCard
+            v-for="(section, index) in sections"
+            :id="`envoyees-${section.key}`"
             :key="section.key"
+            :titre="section.title"
+            :compte="plural(section.items.length, 'candidature', 'candidatures')"
+            :teinte="TEINTES[section.key] ?? 'gris'"
+            :ouvert="!closedGroups.has(section.key)"
+            :couche="index + 1"
+            :derniere="index === sections.length - 1"
+            :test="`sent-section-${section.key}`"
+            @toggle="toggleGroup(section.key)"
           >
-            <GroupHeader
-              :class="['p-envoyees-groupe', index === 0 ? 'premier' : 'suivant']"
-              :style="{ zIndex: 30 + index * 10 }"
-              :title="section.title"
-              :count="plural(section.items.length, 'candidature', 'candidatures')"
-              :expanded="!closedGroups.has(section.key)"
-              :controls="`envoyees-${section.key}`"
-              :data-test="`sent-section-${section.key}`"
-              @toggle="toggleGroup(section.key)"
-            />
-            <div
-              :id="`envoyees-${section.key}`"
-              :class="['p-envoyees-corps', { replie: closedGroups.has(section.key), dernier: section.last }]"
-              :style="{ zIndex: 10 + index * 10 }"
+            <ul
+              class="p-envoyees-lignes"
+              data-test="sent-list"
             >
-              <ul
-                class="p-envoyees-pile"
-                data-test="sent-list"
+              <li
+                v-for="a in section.items"
+                :key="a.id"
               >
-                <PileCarteEnvoyee
-                  v-for="(card, at) in section.cards"
-                  :key="card.a.id"
-                  :href="href(card.a)"
-                  :label="label(card.a, section.key)"
-                  :title="card.a.job_title"
-                  :line="line(card.a, section.key)"
-                  :name="card.a.company || card.a.job_title"
-                  :status="status(card.a, section.key).word"
-                  :tone="status(card.a, section.key).tone"
-                  :fin="!section.last && at === section.cards.length - 1"
-                  :selected="opened?.id === card.a.id"
-                  :layer="card.layer"
-                  :etat="card.a.status"
-                  @select="openApplication(card.a.id)"
-                />
-              </ul>
-            </div>
-          </template>
-          <div
-            v-if="sections.length"
-            class="p-envoyees-fond"
-            aria-hidden="true"
-          />
+                <GroupRow
+                  :href="href(a)"
+                  :label="label(a, section.key)"
+                  chevron
+                  :selected="opened?.id === a.id"
+                  :data-status="a.status"
+                  test="application"
+                  @select="openApplication(a.id)"
+                >
+                  <template #debut>
+                    <LogoEntreprise
+                      :src="null"
+                      :name="a.company || a.job_title"
+                      grand
+                    />
+                  </template>
+                  <PileTexte
+                    :title="a.job_title"
+                    :line="line(a, section.key)"
+                    :status="status(a, section.key).word"
+                    :tone="status(a, section.key).tone"
+                    test-titre="list-card-title"
+                    test-statut="sent-status"
+                    test-ligne="sent-line"
+                  />
+                </GroupRow>
+              </li>
+            </ul>
+          </GroupCard>
         </template>
         <NetworkError
           v-else-if="offline"
@@ -459,29 +451,27 @@ watch(opened, (application) => {
 
 <style scoped>
 /* La page occupe l'écran au-dessus de la barre du bas, comme la planche : l'en-tête, la liste qui défile, la marge
-   blanche de 22 px. */
+   de 22 px. Fond blanc, une carte grise par groupe, pêche pour « À relancer », bleue pour « Entretiens » (points 7 et 11
+   de la décision du 22.12). */
 .p-envoyees {
   --page-pad: var(--space-5);
+  --groupe-page: var(--bg-liste);
+  --tabs-bg: var(--rail);
+  --statut-neutre-bg: var(--statut-carte);
   line-height: normal;
-  position: fixed; inset: 0 0 var(--nav-height); z-index: 1; display: flex; flex-direction: column; background: var(--bg); color: var(--text);
+  position: fixed; inset: 0 0 var(--nav-height); z-index: 1; display: flex; flex-direction: column; background: var(--bg-liste); color: var(--text);
 }
 .p-envoyees-tete { flex: none; display: flex; flex-direction: column; gap: var(--entete-gap); padding: var(--space-4) var(--page-pad) var(--space-3); transition: box-shadow var(--t-fast); }
-.p-envoyees-tete.replie { box-shadow: 0 1px 0 var(--line); }
+.p-envoyees-tete.replie { box-shadow: 0 1px 0 var(--line-muted); }
 .p-envoyees-demo { margin: 0 calc(-1 * var(--page-pad)); }
 .p-envoyees-zone { position: relative; flex: 1; min-height: 0; display: flex; }
-.p-envoyees-liste { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 0 var(--page-pad); overscroll-behavior: contain; outline: none; }
+.p-envoyees-liste { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; overscroll-behavior: contain; outline: none; scrollbar-width: none; }
 .p-envoyees-liste.vide { padding: 0 0 var(--space-6); }
-/* Les titres de groupe posés sur le fond (décision du 22.12) : le premier remonte de 8 px sous l'en-tête ; les suivants
-   se posent sur le bas de la dernière carte du groupe d'avant, qui mesure 152 px. */
-.p-envoyees-groupe { position: relative; }
-.p-envoyees-groupe.premier { margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-1)); }
-.p-envoyees-groupe.suivant { margin: calc(-1 * var(--groupe-sur-feuille)) 0 calc(-1 * var(--space-1)); }
-.p-envoyees-corps { position: relative; flex: none; display: flex; flex-direction: column; margin: 0 calc(-1 * var(--page-pad)); padding: 0 var(--page-pad); border-top: 1px solid transparent; }
-.p-envoyees-corps.replie { box-sizing: content-box; height: var(--corps-replie); overflow: hidden; background: var(--surface); border-top-color: var(--line); border-radius: 0 var(--space-4) 0 0; }
-.p-envoyees-corps.dernier.replie { height: var(--corps-replie-dernier); }
-.p-envoyees-corps.replie > * { visibility: hidden; }
-.p-envoyees-pile { margin: 0; padding: 0; display: flex; flex-direction: column; }
-.p-envoyees-fond { position: relative; z-index: 90; flex: 1 0 auto; min-height: var(--fond-min); margin: calc(-1 * var(--pile-over)) calc(-1 * var(--page-pad)) 0; background: var(--surface); }
-.p-envoyees-marge { flex: none; height: var(--nav-spacer); background: var(--surface); }
-.p-envoyees.vide .p-envoyees-marge { background: var(--bg); }
+/* Ce qui n'est pas une carte (chargement, erreur, « Aucune candidature ne correspond ») garde la marge de la page. */
+.p-envoyees-liste:not(.vide) > :not(.ui-groupe) { margin-left: var(--page-pad); margin-right: var(--page-pad); }
+.p-envoyees-lignes { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.p-envoyees-lignes > li + li > :deep(.ui-ligne)::before {
+  content: ""; position: absolute; top: 0; left: var(--ligne-retrait); right: var(--space-5); height: 1px; background: var(--line-muted);
+}
+.p-envoyees-marge { flex: none; height: var(--nav-spacer); background: var(--bg-liste); }
 </style>

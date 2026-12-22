@@ -133,18 +133,19 @@ onBeforeUnmount(() => observateur?.disconnect());
   --tile-on-card: #FFFFFF;
   --tile-on-tint: #FFFFFF;
   --pressed: rgba(36,69,194,.08);
+  --statut-carte: #FFFFFF;
   --card-up-shadow: 0 -4px 10px rgba(27,31,42,.04);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
   --bg-liste: #171411; --bg-gris: #171411; --card-muted: #221E1A; --card-peach: #2A211B; --card-blue: #1F2436; --line-muted: #38322B; --rail: #171411;
-  --tile-muted: #2C2722; --tile-on-card: #2C2722; --tile-on-tint: #221E1A; --pressed: rgba(125,149,255,.14);
+  --tile-muted: #2C2722; --tile-on-card: #2C2722; --tile-on-tint: #221E1A; --pressed: rgba(125,149,255,.14); --statut-carte: #2B2620;
   --card-up-shadow: 0 -4px 10px rgba(0,0,0,.25);
   }
 }
 :root[data-theme="dark"] {
   --bg-liste: #171411; --bg-gris: #171411; --card-muted: #221E1A; --card-peach: #2A211B; --card-blue: #1F2436; --line-muted: #38322B; --rail: #171411;
-  --tile-muted: #2C2722; --tile-on-card: #2C2722; --tile-on-tint: #221E1A; --pressed: rgba(125,149,255,.14);
+  --tile-muted: #2C2722; --tile-on-card: #2C2722; --tile-on-tint: #221E1A; --pressed: rgba(125,149,255,.14); --statut-carte: #2B2620;
   --card-up-shadow: 0 -4px 10px rgba(0,0,0,.25);
 }
 </style>
