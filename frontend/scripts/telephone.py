@@ -229,6 +229,10 @@ AUDIT = r"""() => {
       // reste sur une ligne, coupée par « … », le texte complet dans le nom lu de la ligne (audit du 14.12,
       // n° 49, accord de Kevin). Le libellé du bouton lui-même reste contrôlé.
       if (box.closest('.block-row-line')) continue;
+      // Le titre et la ligne d'une carte en pile des pages neuves du téléphone (planches du 22.12) : un contenu sur une
+      // ligne, coupé par « … » comme sur la planche ; le texte complet est dans le nom lu de la carte (aria-label).
+      // À valider par Kevin (question de la PR des Rendez-vous du 22.12).
+      if (box.closest('.ui-pile-texte') && el.hasAttribute('aria-label')) continue;
       const own = [...box.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
       if (!own.length) continue;
       let left = Infinity, right = -Infinity;

@@ -20,7 +20,7 @@ const AlertsView = () => import("./views/AlertsView.vue");
 const ReceivedAlertsView = () => import("./views/ReceivedAlertsView.vue");
 const InsightsView = () => import("./views/InsightsView.vue");
 const BilanOrpView = () => import("./views/BilanOrpView.vue");
-const OrpMeetingView = () => import("./views/OrpMeetingView.vue");
+const OrpMeetingView = () => import("./views/RendezVousSelonEcran.vue");
 const DiagnosticView = () => import("./views/DiagnosticView.vue");
 const AccessView = () => import("./views/AccessView.vue");
 const AccessibilityView = () => import("./views/AccessibilityView.vue");
@@ -221,7 +221,7 @@ export const routes: RouteRecordRaw[] = [
         path: "rendez-vous-orp",
         name: "orp-meeting",
         component: OrpMeetingView,
-        meta: { tab: "rendez-vous" },
+        meta: { tab: "rendez-vous", barePhone: true, barePhoneSauf: "feuille" },
       },
     ],
   },

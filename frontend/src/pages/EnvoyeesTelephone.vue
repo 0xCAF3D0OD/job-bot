@@ -24,7 +24,8 @@ import EtatVide from "../ui/EtatVide.vue";
 import FeuilleFiltres, { type RubriqueFiltre } from "../ui/FeuilleFiltres.vue";
 import GroupHeader from "../ui/GroupHeader.vue";
 import Onglets, { type Onglet } from "../ui/Onglets.vue";
-import PileCarteEnvoyee, { type TonStatut } from "../ui/PileCarteEnvoyee.vue";
+import PileCarteEnvoyee from "../ui/PileCarteEnvoyee.vue";
+import type { TonStatut } from "../ui/PileTexte.vue";
 import RetourHaut from "../ui/RetourHaut.vue";
 // Gardées sans planche, telles quelles.
 import AppIcon from "../components/AppIcon.vue";

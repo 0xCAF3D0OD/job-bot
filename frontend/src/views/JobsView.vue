@@ -123,7 +123,7 @@ onReturn(refresh);
 const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "alertes");
 // Offres et Envoyées au téléphone : les pages neuves (pages/OffresTelephone.vue, pages/EnvoyeesTelephone.vue, planches
 // du 22.12) ont leur propre en-tête et lisent ici les onglets et leurs nombres.
-const ownHead = computed(() => phone.value && (tab.value === "offres" || tab.value === "suivi"));
+const ownHead = computed(() => phone.value && (tab.value === "offres" || tab.value === "suivi" || (tab.value === "rendez-vous" && typeof route.query.feuille !== "string")));
 provide("candidaturesOnglets", segments);
 </script>
 

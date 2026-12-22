@@ -75,7 +75,8 @@ SCREENS: list[tuple[str, str | None]] = [
     ("bilan/orp/candidature/{application}", None),
     ("candidatures/offres/{offer}", None),
     ("candidatures/offres/{offer}", "[data-test=compat-open]"),
-    ("candidatures/rendez-vous-orp", None),
+    # La liste Rendez-vous (page neuve du 22.12) est comparée à ses planches (e2e/rendezvous-telephone.e2e.ts), comme
+    # Offres et Envoyées : seule la feuille de préparation, d'avant, reste ici.
     ("candidatures/rendez-vous-orp", "[data-test=rdv-prep-open]"),
     ("candidatures/offres/{offer}/preparer", "[data-test=layout-change]"),
     ("candidatures/alertes", None),
@@ -182,7 +183,7 @@ async def main() -> int:
                 for step in opener.split(" && ") if opener else []:
                     await page.click(step)
                     await page.wait_for_timeout(600)
-                scope = SCOPES.get(path, MAPPING["scroll"]) if not phone else (".sent-screen" if "sent-list" in (opener or "") else MAPPING["scroll"])
+                scope = SCOPES.get(path, MAPPING["scroll"]) if not phone else (".sent-screen" if "sent-list" in (opener or "") else "[data-test=rdv-prep-sheet]" if "rdv-prep-open" in (opener or "") else MAPPING["scroll"])
                 await page.evaluate(PRELUDE, {**MAPPING, "scroll": scope})
                 faults = await page.evaluate(audit)
                 where = f"/{url}" + (f" ({opener})" if opener else "")
