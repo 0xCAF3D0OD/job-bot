@@ -47,7 +47,7 @@ const TodayView = () => import("./views/TodayView.vue");
 const TriageView = () => import("./views/TriageView.vue");
 const FollowUpsView = () => import("./views/FollowUpsView.vue");
 const TrainingsView = () => import("./views/TrainingsView.vue");
-const NotificationsView = () => import("./views/NotificationsView.vue");
+const NotificationsSelonEcran = () => import("./views/NotificationsSelonEcran.vue");
 
 export interface NavEntry {
   path: string;
@@ -291,13 +291,14 @@ export const routes: RouteRecordRaw[] = [
   },
   // Les notifications (maquette Notifications, docs/139 étape 9a) : la page de la cloche sur téléphone, « Tout
   // voir » sur ordinateur.
-  { path: "/notifications", name: "notifications", component: NotificationsView },
-  // La page d'un groupe de notifications, téléphone (planche NotificationsRelances du 18.12 ; Kevin, 21.12).
+  { path: "/notifications", name: "notifications", component: NotificationsSelonEcran, meta: { barePhone: true } },
+  // La page d'un groupe de notifications (planche NotificationsRelances du 22.12 au téléphone ; Kevin, 21.12).
   {
     path: "/notifications/:groupe(relances|offres)",
     name: "notifications-groupe",
-    component: () => import("./views/NotificationsGroupView.vue"),
+    component: () => import("./views/NotificationsGroupeSelonEcran.vue"),
     props: true,
+    meta: { barePhone: true },
   },
   // Diagnostic technique, sorti des Réglages (docs/21 §6).
   { path: "/reglages/diagnostic", name: "diagnostic", component: DiagnosticView },

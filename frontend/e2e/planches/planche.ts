@@ -19,6 +19,8 @@ export async function capturePlanche(
   browser: Browser,
   fichier: string,
   prete?: (page: Page) => Promise<void>,
+  /** Ne capturer qu'un élément de la planche (l'encart de confirmation des Notifications). */
+  element?: string,
 ): Promise<Buffer> {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -54,10 +56,10 @@ export async function capturePlanche(
   // flexible de l'écran (planche RendezVousVide : l'écran tombait à 573 px). Elle ne compte plus dans la mise en page.
   await page.addStyleTag({ content: "sc-if { display: contents; }" });
   if (prete) await prete(page);
-  const image = await page.screenshot({
-    animations: "disabled",
-    caret: "hide",
-  });
+  const options = { animations: "disabled" as const, caret: "hide" as const };
+  const image = element
+    ? await page.locator(element).first().screenshot(options)
+    : await page.screenshot(options);
   await context.close();
   return image;
 }
