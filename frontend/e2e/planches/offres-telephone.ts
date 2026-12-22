@@ -331,7 +331,7 @@ export const ETATS: Etat[] = [
     donnees: base(),
     agir: async (page) => {
       await page
-        .locator("main.p-offres-liste")
+        .locator(".p-offres-liste")
         .evaluate((el) => el.scrollTo(0, 240));
       await page.waitForTimeout(200);
     },
