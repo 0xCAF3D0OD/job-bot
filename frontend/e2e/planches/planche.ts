@@ -50,6 +50,9 @@ export async function capturePlanche(
       .querySelectorAll('sc-if[hint-placeholder-val="{{ false }}"]')
       .forEach((e) => e.remove()),
   );
+  // Le moteur des planches ne dessine pas la balise d'un bloc conditionnel (sc-if) : sans lui, elle coupe la colonne
+  // flexible de l'écran (planche RendezVousVide : l'écran tombait à 573 px). Elle ne compte plus dans la mise en page.
+  await page.addStyleTag({ content: "sc-if { display: contents; }" });
   if (prete) await prete(page);
   const image = await page.screenshot({
     animations: "disabled",
