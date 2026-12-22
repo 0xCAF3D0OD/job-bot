@@ -49,4 +49,29 @@ describe("NotificationRow (ordinateur, NotificationsOrdinateur)", () => {
     expect(noLink.get("[data-test=notification]").element.tagName).toBe("BUTTON");
     expect(noLink.find("[data-test=notification-action]").exists()).toBe(false);
   });
+
+  it("« ··· » ouvre le menu « Archiver » ; Échap le ferme et rend le focus ; « Archiver » émet l’archivage", async () => {
+    const wrapper = mount(NotificationRow, { props: { item: item() }, global: { plugins: [router] }, attachTo: document.body });
+    const more = wrapper.get("[data-test=notification-more]");
+    expect(more.attributes("aria-haspopup")).toBe("menu");
+    await more.trigger("click");
+    expect(more.attributes("aria-expanded")).toBe("true");
+    expect(wrapper.get("[data-test=notification-menu]").attributes("role")).toBe("menu");
+    expect(document.activeElement).toBe(wrapper.get("[data-test=notification-archive]").element);
+    await wrapper.get(".notif-line").trigger("keydown", { key: "Escape" });
+    expect(wrapper.find("[data-test=notification-menu]").exists()).toBe(false);
+    expect(document.activeElement).toBe(more.element);
+    await more.trigger("click");
+    await wrapper.get("[data-test=notification-archive]").trigger("click");
+    expect(wrapper.emitted("archive")).toHaveLength(1);
+    expect(wrapper.find("[data-test=notification-menu]").exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it("lue : le point reste à sa place sans couleur, pas de « Non lue »", () => {
+    const wrapper = mountRow({ read_at: new Date().toISOString() });
+    expect(wrapper.get("[data-test=notification]").classes()).not.toContain("unread");
+    expect(wrapper.find(".notif-row-mark").exists()).toBe(true);
+    expect(wrapper.find("[data-test=unread-label]").exists()).toBe(false);
+  });
 });

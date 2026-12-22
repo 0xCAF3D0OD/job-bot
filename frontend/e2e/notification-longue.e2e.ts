@@ -3,7 +3,7 @@
 // « · date », l'heure jamais coupée.
 //
 // Le test copie la première notification de la page, lui donne un titre et un sous-titre de 120 caractères, la pose
-// sous l'originale, et compare les deux hauteurs, en 390 (carte) et en 1440 (ligne), clair et sombre.
+// sous l'originale (sur ordinateur, avec sa ligne .notif-line), et compare les deux hauteurs, en 390 (carte) et en 1440 (ligne), clair et sombre.
 import { expect, test } from "@playwright/test";
 
 const HEURE = process.env.E2E_TIME ?? "2026-11-18T10:00:00+01:00";
@@ -24,14 +24,17 @@ test("une notification au texte très long garde la hauteur d'une notification c
 
   const { courte, longue, defauts } = await notification.evaluate(
     (el, { titre, sousTitre }) => {
-      const copie = el.cloneNode(true) as HTMLElement;
-      copie.setAttribute("data-e2e-copie", "");
+      // Sur ordinateur, la ligne et son « ··· » vont ensemble (.notif-line) : on copie la ligne entière.
+      const ligne = el.closest(".notif-line") ?? el;
+      const copieLigne = ligne.cloneNode(true) as HTMLElement;
+      copieLigne.setAttribute("data-e2e-copie", "");
+      const copie = (copieLigne.matches("[data-test=notification]") ? copieLigne : copieLigne.querySelector("[data-test=notification]")!) as HTMLElement;
       const titreEl = copie.querySelector(".notif-card-title, .notif-row-title")!;
       titreEl.textContent = titre;
       const texteEl = copie.querySelector(".notif-card-text, .notif-row-text");
       if (texteEl) texteEl.textContent = sousTitre;
       const heureEl = copie.querySelector(".notif-card-time, .notif-row-time")!;
-      el.after(copie);
+      ligne.after(copieLigne);
       const uneLigne = (e: Element | null) =>
         !!e && e.getBoundingClientRect().height < 2 * parseFloat(getComputedStyle(e).lineHeight || "0") - 1;
       const coupe = (e: Element | null) => !!e && e.scrollWidth > e.clientWidth && getComputedStyle(e).textOverflow === "ellipsis";
