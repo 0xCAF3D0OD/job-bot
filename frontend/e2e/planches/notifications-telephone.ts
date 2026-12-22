@@ -83,20 +83,11 @@ async function archiver(page: Page): Promise<void> {
   await page.waitForTimeout(400);
 }
 
-// La planche décale de 4 px vers la droite les lignes des feuilles de « Plus tôt » après la première (marge de 2 px 4 px
-// sur ces feuilles seulement, aucune autre) : l'app garde la même ligne sur toutes les feuilles. Listé dans la PR.
-const DECALAGE: Ecart[] = [
-  {
-    raison: "lignes décalées de 4 px sur les feuilles de « Plus tôt » après la première (planche seule)",
-    app: "ol.p-notifs-corps:last-of-type > li:nth-child(n+2) > *",
-  },
-];
-
 export const ETATS: Etat[] = [
-  { planche: "Notifications", adresse: "/notifications", donnees: base(liste()), attendre: "[data-test='notification-item']", ecarts: DECALAGE },
+  { planche: "Notifications", adresse: "/notifications", donnees: base(liste()), attendre: "[data-test='notification-item']" },
   { planche: "NotificationsNonLues", adresse: "/notifications?filtre=non-lues", donnees: base(liste()), attendre: "[data-test='notification-item']" },
-  { planche: "NotificationsGlisser", adresse: "/notifications", donnees: base(liste()), attendre: "[data-test='notification-item']", agir: glisser, ecarts: DECALAGE },
-  { planche: "NotificationsArchivee", adresse: "/notifications", donnees: base(liste()), attendre: "[data-test='notification-item']", agir: archiver, ecarts: DECALAGE },
+  { planche: "NotificationsGlisser", adresse: "/notifications", donnees: base(liste()), attendre: "[data-test='notification-item']", agir: glisser },
+  { planche: "NotificationsArchivee", adresse: "/notifications", donnees: base(liste()), attendre: "[data-test='notification-item']", agir: archiver },
   { planche: "NotificationsRelances", adresse: "/notifications/relances?jour=plus-tot", donnees: base(relances()), attendre: "[data-test='notification']" },
   { planche: "NotificationsVide", adresse: "/notifications?filtre=non-lues", donnees: base(liste(true)), attendre: "[data-test='notifications-empty']" },
   {

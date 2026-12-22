@@ -60,8 +60,8 @@ describe("Notifications au téléphone (pages/NotificationsTelephone.vue, planch
     // Paquet notifications du 18.12 : la barre d'onglets de l'app, le nombre de non lues en pastille.
     expect(wrapper.find("[data-test=filter-unread]").text()).toMatch(/^Non lues\s*2/);
     expect(wrapper.find("[data-test=read-all]").text()).toBe("Tout marquer lu");
-    // Les jours en titres de groupe (petites capitales) qui replient leur groupe, tout déplié ; une feuille par notification.
-    const tabs = wrapper.findAll("[data-test^=notifications-jour] button");
+    // Une carte par jour (cartes à entête du 22.12 soir), son entête replie le groupe, tout déplié ; une ligne par notification.
+    const tabs = wrapper.findAll("[data-test^=notifications-jour] [data-test=groupe-entete]");
     const titles = tabs.map((t) => t.text());
     expect(titles).toContain("Plus tôt");
     expect(titles.at(-1)).toBe("Plus tôt");
@@ -70,10 +70,10 @@ describe("Notifications au téléphone (pages/NotificationsTelephone.vue, planch
     const rows = wrapper.findAll("[data-test=notification]");
     expect(rows).toHaveLength(4);
     expect(rows.filter((r) => r.classes().includes("unread"))).toHaveLength(2);
-    expect(wrapper.findAll(".ui-feuille-notif.unread")).toHaveLength(2);
-    // « Non lue » dit aux lecteurs d'écran ; ni point ni trait à la vue.
+    expect(wrapper.findAll(".ui-groupe")).toHaveLength(3);
+    // « Non lue » dit aux lecteurs d'écran ; à la vue, le point bleu de 8 px (point 12 de la décision du 22.12).
     expect(rows[0]!.find("[data-test=unread-label]").text()).toBe("Non lue,");
-    expect(wrapper.find("[data-test=unread-dot]").exists()).toBe(false);
+    expect(wrapper.findAll("[data-test=unread-dot]")).toHaveLength(2);
     // Une phrase par ligne : la première du message.
     expect(rows[0]!.text()).toContain("Une phrase.");
     expect(rows[0]!.text()).not.toContain("deuxième");
