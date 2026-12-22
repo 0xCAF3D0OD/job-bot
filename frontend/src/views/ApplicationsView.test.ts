@@ -401,43 +401,7 @@ describe("Suivi, l’essentiel d’abord (1.6.20, annexe de l’audit : Suivi tr
     expect(wrapper.find("#orp-month-title").text()).toContain("Recherches du mois");
   });
 
-  it("sur téléphone, une candidature d’Envoyées s’ouvre en écran poussé ; « ‹ Envoyées » revient à la liste (§8.3)", async () => {
-    mockApi(() => month(), [application]);
-    vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("820px"), addEventListener() {}, removeEventListener() {} }));
-    const { wrapper } = await mountView(`/candidatures/suivi?candidature=${application.id}`);
-    vi.unstubAllGlobals();
-    const screen = wrapper.find("[data-test=sent-screen]");
-    expect(screen.exists()).toBe(true);
-    expect(screen.find("h1[data-test=panel-title]").text()).toBe(application.job_title);
-    expect(wrapper.find(".side-panel").exists()).toBe(false);
-    await screen.find("[data-test=sent-back]").trigger("click");
-    await flushPromises();
-    expect(wrapper.find("[data-test=sent-screen]").exists()).toBe(false);
-  });
 
-  it("sur téléphone, ouvrir une candidature lui donne son adresse : le retour la ferme sans quitter la page, à la même position (audit N25)", async () => {
-    mockApi(() => month(), [application]);
-    vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("820px"), addEventListener() {}, removeEventListener() {} }));
-    const { wrapper, router } = await mountView("/candidatures/suivi");
-    vi.unstubAllGlobals();
-    // Le retour ramène la liste à sa position de défilement (Kevin, 17.11, point 1).
-    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
-    Object.defineProperty(window, "scrollY", { value: 600, configurable: true });
-    await wrapper.find("[data-test=application]").trigger("click");
-    await flushPromises();
-    expect(scrollTo).toHaveBeenLastCalledWith(0, 0);
-    expect(router.currentRoute.value.query.candidature).toBe(String(application.id));
-    expect(wrapper.find("[data-test=sent-screen]").exists()).toBe(true);
-    router.back();
-    await flushPromises();
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    await flushPromises();
-    expect(router.currentRoute.value.fullPath).toBe("/candidatures/suivi");
-    expect(wrapper.find("[data-test=sent-screen]").exists()).toBe(false);
-    expect(scrollTo).toHaveBeenLastCalledWith(0, 600);
-    scrollTo.mockRestore();
-    Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
-  });
 
   it("la notification « Comment s’est passé ton entretien ? » ouvre la candidature et « Faire le point » (16.11)", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -572,31 +536,6 @@ describe("Envoyées (maquette Envoyees, 7.11.2026)", () => {
     expect(cards[0]!.findAll("button")).toHaveLength(0);
   });
 
-  it("téléphone (planche Envoyees, §27) : le poste et sa pastille d’état, puis « entreprise · quand » ; ni puce ni colonne de statut", async () => {
-    vi.stubGlobal("matchMedia", (media: string) => ({ matches: media.includes("820px"), addEventListener() {}, removeEventListener() {} }));
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-11-07T08:00:00Z"));
-    mockApi(() => month({ month: "2026-11" }), [
-      at("2026-10-26", { id: 1, company: "Muette SA", job_title: "DevOps Engineer" }),
-      at("2026-11-03", { id: 4, company: "Romandie", job_title: "Ingénieur Cloud", application_url: "https://exemple.ch/postuler" }),
-    ]);
-    const { wrapper } = await mountView();
-    const cards = wrapper.findAll("[data-test=application]");
-    expect(cards[0]!.find("[data-test=list-card-title]").text()).toBe("DevOps Engineer");
-    // À relancer : plus de pastille « Sans réponse » (le titre de la rubrique le dit), le nom lu la garde (14.12).
-    expect(cards[0]!.find("[data-test=sent-status]").exists()).toBe(false);
-    expect(cards[0]!.find("[data-test=sent-line]").text()).toBe("Muette SA · 26 oct.");
-    expect(cards[0]!.attributes("aria-label")).toBe("DevOps Engineer, Muette SA, Sans réponse, 26 oct.");
-    expect(cards[1]!.find("[data-test=sent-status]").text()).toBe("Envoyée");
-    expect(cards[1]!.find("[data-test=sent-line]").text()).toBe("Romandie · 3 nov.");
-    expect(wrapper.findAll("[data-test=sent-chip]")).toHaveLength(0);
-    // Chaque information une seule fois par carte.
-    for (const card of cards.slice(1)) {
-      const words = card.text();
-      expect(words.split(card.find("[data-test=sent-status]").text()).length).toBe(2);
-    }
-    vi.unstubAllGlobals();
-  });
 
   it("une carte ouvre le panneau de la candidature et se marque", async () => {
     mockApi(() => month(), [at("2026-10-02", { company: "Lente SA" })]);

@@ -34,7 +34,6 @@ import LinkedDetail from "../components/LinkedDetail.vue";
 import LinkedPin from "../components/LinkedPin.vue";
 import SentFilterPanel from "../components/applications/SentFilterPanel.vue";
 import SentFilters from "../components/SentFilters.vue";
-import SentPhoneFilters from "../components/applications/SentPhoneFilters.vue";
 // Les justificatifs du mois passé (§58 du 17.11) : seulement sur la page Suivi ORP du téléphone, chargés à part pour ne
 // pas peser sur les autres vues de Candidatures (limite de poids js-suivi).
 const OrpProofCard = defineAsyncComponent(() => import("../components/OrpProofCard.vue"));
@@ -64,7 +63,6 @@ const {
   statusCounts,
   filtering,
   clearFilters,
-  resetPhoneSentFilters,
   sections,
   rowsById,
   incomplete,
@@ -417,19 +415,9 @@ const {
           <template v-else-if="loaded">
             <!-- Envoyées : les rubriques, la carte de Toutes (maquette Envoyees). -->
             <template v-if="!orpPage">
-              <!-- Téléphone (maquette du 14 novembre, Envoyees, §3 et §6) : la recherche au-dessus des onglets, l’icône
-                   Filtres dans l’en-tête, statuts et tri dans la feuille Filtres. -->
-              <SentPhoneFilters
-                v-if="phone"
-                v-model:words="words"
-                v-model:filter="statusFilter"
-                v-model:sort="sentSort"
-                :counts="statusCounts"
-                :total="shownCount"
-                @reset="resetPhoneSentFilters"
-              />
+              <!-- Le téléphone a sa page neuve (pages/EnvoyeesTelephone.vue, planches du 22.12). -->
               <SentFilters
-                v-else-if="!twoColumns"
+                v-if="!twoColumns"
                 v-model:words="words"
                 v-model:filter="statusFilter"
                 v-model:sort="sentSort"
