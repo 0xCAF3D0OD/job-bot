@@ -97,6 +97,6 @@ onMounted(() => void refresh());
 <style>
 /* Planche NotificationsRelances : la première feuille à 16 px sous l'en-tête ; la dernière, vide, descend jusqu'en bas.
    Les feuilles et leurs lignes : lib/notifications/notifPile.css. */
-.notif-group-page { display: flex; flex-direction: column; min-height: 100dvh; box-sizing: border-box; padding-bottom: 0; }
+.notif-group-page { display: flex; flex: 1 0 auto; flex-direction: column; box-sizing: border-box; padding-bottom: 0; }
 .notif-group-list { display: flex; flex: 1 1 auto; flex-direction: column; margin: var(--space-4) 0 0; padding: 0; list-style: none; }
 </style>
