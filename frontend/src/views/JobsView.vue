@@ -121,9 +121,9 @@ onMounted(() => void refresh());
 onReturn(refresh);
 // La page Mes alertes, sans l'en-tête des vues (ordinateur et téléphone).
 const alertsPage = computed(() => (wide.value || phone.value) && tab.value === "alertes");
-// Offres au téléphone : la page neuve (pages/OffresTelephone.vue, planches du 22.12) a son propre en-tête et lit ici
-// les onglets et leurs nombres.
-const ownHead = computed(() => phone.value && tab.value === "offres");
+// Offres et Envoyées au téléphone : les pages neuves (pages/OffresTelephone.vue, pages/EnvoyeesTelephone.vue, planches
+// du 22.12) ont leur propre en-tête et lisent ici les onglets et leurs nombres.
+const ownHead = computed(() => phone.value && (tab.value === "offres" || tab.value === "suivi"));
 provide("candidaturesOnglets", segments);
 </script>
 

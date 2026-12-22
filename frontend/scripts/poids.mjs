@@ -51,6 +51,7 @@ export const LIMITS = {
   "js-preparer": 157_400,
   "js-preparer-panneaux": 157_400,
   "js-suivi": 176_800,
+  "js-suivi-telephone": 176_800, // la page neuve du téléphone (22.12) : la limite d'Envoyées
   "js-alertes": 124_800,
   "js-alertes-ta-recherche": 124_800,
   "js-alertes-recues": 124_800, // Alertes reçues (lot 6, Kevin 02.12.2026), sous-page des Alertes : la limite des Alertes
@@ -118,6 +119,7 @@ export const LIMITS = {
   "css-preparer": 70_500,
   "css-preparer-panneaux": 70_500,
   "css-suivi": 73_600,
+  "css-suivi-telephone": 73_600, // la page neuve du téléphone (22.12) : la limite d'Envoyées
   "css-alertes": 63_000,
   "css-alertes-ta-recherche": 63_000,
   "css-alertes-recues": 63_000, // Alertes reçues, sous-page des Alertes : la limite des Alertes
@@ -228,7 +230,9 @@ export const PAGES = {
   ],
   // Suivi avec les prises de contact ouvertes (ContactsPanel, chargé à l'ouverture depuis l'audit du 17.11) ; avec
   // l'Assistant ouvert, ce panneau latéral est fermé (un seul panneau à la fois).
-  suivi: ["views/JobsView.vue", "views/ApplicationsView.vue", "components/ContactsPanel.vue"],
+  suivi: ["views/JobsView.vue", "views/EnvoyeesSelonEcran.vue", "views/ApplicationsView.vue", "components/ContactsPanel.vue"],
+  // Envoyées au téléphone : la page neuve (22.12), avec les prises de contact ouvertes depuis une candidature.
+  "suivi-telephone": ["views/JobsView.vue", "views/EnvoyeesSelonEcran.vue", "pages/EnvoyeesTelephone.vue", "components/ContactsPanel.vue"],
   alertes: ["views/JobsView.vue", "views/AlertsView.vue"],
   // Alertes vides sur ordinateur avec l'écran « Ta recherche » et son volet, chargés à la demande (Kevin, 17.11) : le
   // pire cas garde les limites des Alertes, pour qu'ouvrir le volet ne coûte jamais plus que la page.
@@ -313,10 +317,10 @@ export const PAGES = {
   // La page d'attente d'une entrée de menu sans écran, chargée à part (allègement du 3.12) : aucune entrée n'en a
   // besoin aujourd'hui.
   attente: ["views/PlaceholderView.vue"],
-  "suivi-assistant": ["views/JobsView.vue", "views/ApplicationsView.vue", "components/assistant/AssistantPanel.vue"],
+  "suivi-assistant": ["views/JobsView.vue", "views/EnvoyeesSelonEcran.vue", "views/ApplicationsView.vue", "components/assistant/AssistantPanel.vue"],
   // Le formulaire d'entretien chargé à la demande (audit du 17.11) : Suivi avec le formulaire ouvert garde les limites
   // de Suivi, ouvrir le formulaire ne coûte jamais plus qu'avant.
-  "suivi-entretien": ["views/JobsView.vue", "views/ApplicationsView.vue", "components/InterviewForm.vue"],
+  "suivi-entretien": ["views/JobsView.vue", "views/EnvoyeesSelonEcran.vue", "views/ApplicationsView.vue", "components/InterviewForm.vue"],
 };
 
 // Les dossiers d'illustrations : WebP (ou SVG) seulement. Les icônes de l'application (favicon, écran d'accueil)

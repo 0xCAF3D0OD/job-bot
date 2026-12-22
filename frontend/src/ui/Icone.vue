@@ -12,6 +12,7 @@ const SHAPES: Record<string, Shape[]> = {
   coche: [{ d: "M5 12l5 5 9-10" }],
   alerte: [{ circle: [12, 12, 9] }, { d: "M12 7.5v5.5M12 16.5v.01" }],
   "fleche-haut": [{ d: "M12 19V5M6 11l6-6 6 6" }],
+  "fleche-droite": [{ d: "M5 12h14M13 6l6 6-6 6" }],
   cloche: [{ d: "M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z" }, { d: "M10 20a2 2 0 0 0 4 0" }],
   "loupe-fine": [{ circle: [11, 11, 6.5] }, { d: "m20 20-4.2-4.2" }],
   "lien-externe": [{ d: "M8 16 17 7M9 7h8v8" }],

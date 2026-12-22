@@ -130,6 +130,15 @@
   --pastille-r: 10px;
   --tile-r: 12px;
   --logo-img: 28px;
+  /* Envoyées (planches du 22.12) */
+  --logo-grand-img: 36px;
+  --pile-h-fin: 152px;
+  --pile-texte-gap: 3px;
+  --pile-titre-lh-grand: 22px;
+  --statut-lh: 18px;
+  --vide-image-petite: 161px;
+  --vide-action-petite: 300px;
+  --feuille-max: 780px;
   --icone-24: 24px;
   --case: 24px;
   --case-r: 6px;
@@ -199,6 +208,8 @@
   --squelette-reflet: #F3F1EB;
   --case-trait: #8C8478;
   --retour-bg: #1B1F2A;
+  --statut-neutre-bg: #F1EFE9;
+  --statut-neutre-texte: #3D4250;
   --swipe-text: #FFFFFF;
   --poignee: #B9B4A8;
   --choix-trait: #C9C5BA;
@@ -260,6 +271,8 @@
     --squelette-reflet: #38322B;
     --case-trait: #4A443C;
     --retour-bg: #3A342D;
+    --statut-neutre-bg: #2B2620;
+    --statut-neutre-texte: #C9C2B8;
     --swipe-text: #F3EEE6;
     --poignee: #4A443C;
     --choix-trait: #4A443C;
@@ -318,6 +331,8 @@
   --squelette-reflet: #38322B;
   --case-trait: #4A443C;
   --retour-bg: #3A342D;
+  --statut-neutre-bg: #2B2620;
+  --statut-neutre-texte: #C9C2B8;
   --swipe-text: #F3EEE6;
   --poignee: #4A443C;
   --choix-trait: #4A443C;

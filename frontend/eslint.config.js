@@ -52,6 +52,13 @@ export default tseslint.config(
                 "!**/components/OfferDetail.vue",
                 "!**/components/PlanLimit.vue",
                 "!**/components/SidePanel.vue",
+                // Envoyées (22.12) : sans planche dans le paquet, gardées telles quelles.
+                "!**/components/AppIcon.vue",
+                "!**/components/EngagementMoment.vue",
+                "!**/components/InterviewPreparation.vue",
+                "!**/components/LoadingBlocks.vue",
+                "!**/components/MomentScreen.vue",
+                "!**/components/SentDetail.vue",
               ],
               message: "Une page neuve n'importe pas d'ancienne pièce : la refaire dans src/ui/ d'après la planche, ou la garder sans planche en la listant ici et dans la PR.",
             },
