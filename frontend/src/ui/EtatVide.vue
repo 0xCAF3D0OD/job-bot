@@ -8,8 +8,9 @@ import { useSombre } from "./useSombre";
 // en 22 px très gras, un seul bouton plein de 48 px, puis « Autres pistes » : une carte à trait de 1,5 px, des lignes de
 // 56 px avec leur icône de couleur et le chevron (ou la flèche en biais pour un lien qui sort de l'app).
 export type Piste = { key: string; label: string; icon: string; tone: "bleu" | "vert" | "ambre"; href?: string; ariaLabel?: string; test?: string };
-// `petite` : l'image de 161 px (planche EnvoyeesVide du 22.12) ; sans pistes, pas de carte « Autres pistes ».
-const props = defineProps<{ image: string; imageSombre?: string; title: string; action: string; actionIcon: string; busy?: boolean; pistes?: Piste[]; test?: string; petite?: boolean; actionTest?: string; actionStroke?: number }>();
+// `petite` : l'image de 161 px (planche EnvoyeesVide du 22.12) ; `mini` : celle de 117 px (planche RendezVousVide) ;
+// sans pistes, pas de carte « Autres pistes ».
+const props = defineProps<{ image: string; imageSombre?: string; title: string; action: string; actionIcon: string; busy?: boolean; pistes?: Piste[]; test?: string; petite?: boolean; mini?: boolean; actionTest?: string; actionStroke?: number }>();
 const emit = defineEmits<{ action: []; piste: [key: string] }>();
 const sombre = useSombre();
 const src = computed(() => (sombre.value && props.imageSombre ? props.imageSombre : props.image));
@@ -21,7 +22,7 @@ const src = computed(() => (sombre.value && props.imageSombre ? props.imageSombr
     :data-test="test"
   >
     <img
-      :class="['ui-vide-image', { petite }]"
+      :class="['ui-vide-image', { petite: petite || mini, mini }]"
       :src="src"
       alt=""
       aria-hidden="true"
@@ -106,6 +107,7 @@ const src = computed(() => (sombre.value && props.imageSombre ? props.imageSombr
 .ui-vide { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 var(--page-pad) var(--space-10); }
 .ui-vide-image { display: block; width: var(--vide-image); height: auto; }
 .ui-vide-image.petite { width: var(--vide-image-petite); }
+.ui-vide-image.mini { width: var(--vide-image-mini); }
 .ui-vide-titre { margin: var(--page-pad) 0 0; font-size: var(--title-sub); line-height: var(--vide-titre-lh); font-weight: var(--weight-heavy); letter-spacing: normal; color: var(--text); }
 .ui-vide-actions { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-6); width: 100%; max-width: var(--vide-max); }
 .ui-vide-bouton {

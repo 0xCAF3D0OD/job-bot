@@ -137,6 +137,9 @@
   --pile-titre-lh-grand: 22px;
   --statut-lh: 18px;
   --vide-image-petite: 161px;
+  --vide-image-mini: 117px;
+  --rdv-aucun-h: 144px;
+  --rdv-aucun-bas: 18px;
   --vide-action-petite: 300px;
   --feuille-max: 780px;
   --icone-24: 24px;
@@ -210,6 +213,9 @@
   --retour-bg: #1B1F2A;
   --statut-neutre-bg: #F1EFE9;
   --statut-neutre-texte: #3D4250;
+  --statut-pret-bg: #E3F3EA;
+  --statut-pret-texte: #17734A;
+  --cal-bleu: #2445C2;
   --swipe-text: #FFFFFF;
   --poignee: #B9B4A8;
   --choix-trait: #C9C5BA;
@@ -273,6 +279,9 @@
     --retour-bg: #3A342D;
     --statut-neutre-bg: #2B2620;
     --statut-neutre-texte: #C9C2B8;
+    --statut-pret-bg: #1F3A2C;
+    --statut-pret-texte: #7FD3A6;
+    --cal-bleu: #AEBDFF;
     --swipe-text: #F3EEE6;
     --poignee: #4A443C;
     --choix-trait: #4A443C;
@@ -333,6 +342,9 @@
   --retour-bg: #3A342D;
   --statut-neutre-bg: #2B2620;
   --statut-neutre-texte: #C9C2B8;
+  --statut-pret-bg: #1F3A2C;
+  --statut-pret-texte: #7FD3A6;
+  --cal-bleu: #AEBDFF;
   --swipe-text: #F3EEE6;
   --poignee: #4A443C;
   --choix-trait: #4A443C;
