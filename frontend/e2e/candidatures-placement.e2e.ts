@@ -1,0 +1,45 @@
+// Mêmes éléments, même place (décision de Kevin du 22.12, point 13, docs/decisions/2026-12-22-1526-cartes-entete-telephone.md) :
+// dans Candidatures au téléphone, mesuré à 390 × 844, le logo et le titre à y 20, la recherche à y 74, les onglets à
+// y 138, le premier groupe à y 199, au repos, vide et en chargement ; les états vides gardent la recherche (et le + sur
+// Offres), pour que les onglets ne sautent pas d'un onglet ou d'un état à l'autre.
+import { expect, test, type Page } from "@playwright/test";
+
+import { ETATS as OFFRES } from "./planches/offres-telephone";
+import { servir, type Donnees } from "./planches/servir";
+
+const HEURE = process.env.E2E_TIME ?? "2026-11-18T10:00:00+01:00";
+
+type Cas = { nom: string; chemin: string; donnees: Donnees; attendre: string; groupe: boolean };
+const offres = (planche: string) => OFFRES.find((e) => e.planche === planche)!;
+
+export const CAS: Cas[] = [
+  { nom: "Offres", chemin: "/candidatures/offres", donnees: offres("Candidatures").donnees, attendre: "[data-test='offer']", groupe: true },
+  { nom: "Offres, chargement", chemin: "/candidatures/offres", donnees: offres("CandidaturesChargement").donnees, attendre: "[aria-busy='true']", groupe: true },
+  { nom: "Offres, vide", chemin: "/candidatures/offres", donnees: offres("CandidaturesVideAlertes").donnees, attendre: "[data-test='offers-none-yet']", groupe: false },
+];
+
+async function boite(page: Page, selecteur: string): Promise<number> {
+  const b = await page.locator(`${selecteur} >> visible=true`).first().boundingBox();
+  expect(b, selecteur).not.toBeNull();
+  return Math.round(b!.y);
+}
+
+for (const cas of CAS) {
+  test(`placement dans Candidatures : ${cas.nom}`, async ({ page }, info) => {
+    test.skip(!info.project.name.startsWith("telephone"), "la mesure est celle du téléphone");
+    await page.clock.setFixedTime(new Date(HEURE));
+    await page.addInitScript(() => localStorage.setItem("jobbot-offres-indice", "1"));
+    await servir(page, cas.donnees);
+    await page.goto(cas.chemin);
+    await page.locator(cas.attendre).first().waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(200);
+    expect(await boite(page, "h1")).toBe(20);
+    expect(await boite(page, ".ui-recherche")).toBe(74);
+    expect(await boite(page, ".ui-onglets")).toBe(138);
+    // Le titre du premier groupe (le h2), sous le trait de 1 px du haut de sa carte, comme sur les planches.
+    if (cas.groupe) expect(await boite(page, ".ui-groupe h2")).toBe(199);
+    // Des réponses de la démo encore en route quand la page se ferme : on les laisse tomber.
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+  });
+}

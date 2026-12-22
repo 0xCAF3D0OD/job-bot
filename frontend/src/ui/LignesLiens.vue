@@ -41,7 +41,7 @@ defineEmits<{ pick: [key: string] }>();
   all: unset; box-sizing: content-box; display: flex; align-items: center; gap: var(--space-3); min-height: var(--ligne-min); padding: var(--space-2) var(--space-4);
   color: var(--text); cursor: pointer; text-align: left;
 }
-.ui-ligne + .ui-ligne { border-top: 1px solid var(--line); }
+.ui-ligne + .ui-ligne { border-top: 1px solid var(--lignes-trait, var(--line)); }
 .ui-ligne:focus-visible { outline: 2px solid var(--primary-graphic); outline-offset: -2px; border-radius: var(--radius-sm); }
 .ui-ligne-texte { flex: 1; min-width: 0; }
 .ui-ligne-titre { display: block; font-size: var(--font-body); font-weight: var(--weight-bold); }

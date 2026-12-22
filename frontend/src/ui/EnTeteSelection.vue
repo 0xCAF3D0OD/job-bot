@@ -2,7 +2,7 @@
 import Icone from "./Icone.vue";
 
 // L'en-tête du mode sélection (planche CandidaturesSelection du 22.12) : la croix ronde « Quitter la sélection » (44 px,
-// trait fin) et « N sélectionnées » en 24 px très gras ; dessous, la pastille-bouton « Toutes les expirées · N ».
+// trait fin) et « N sélectionnées » en 24 px très gras ; dessous, la pastille-bouton « Toutes les expirées, N ».
 defineProps<{ title: string; expired: number; allExpired: boolean }>();
 defineEmits<{ quit: []; expired: [] }>();
 </script>
@@ -44,7 +44,7 @@ defineEmits<{ quit: []; expired: [] }>();
         name="coche"
         :size="16"
         :stroke="3"
-      />Toutes les expirées · {{ expired }}
+      />Toutes les expirées, {{ expired }}
     </button>
   </div>
 </template>

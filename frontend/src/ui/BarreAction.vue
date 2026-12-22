@@ -24,7 +24,7 @@ const press = () => !props.disabled && emit("click");
 <style scoped>
 .ui-barre-action {
   position: relative; z-index: 9; flex: none; display: flex; gap: var(--space-3);
-  padding: var(--space-3) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0)); background: var(--bg); border-top: 1px solid var(--line);
+  padding: var(--space-3) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0)); background: var(--barre-fond, var(--bg)); border-top: 1px solid var(--line);
 }
 .ui-barre-action-bouton {
   all: unset; box-sizing: border-box; flex: 1; height: var(--btn-secondary); border-radius: var(--btn-secondary-r); background: var(--action); color: var(--on-action);
