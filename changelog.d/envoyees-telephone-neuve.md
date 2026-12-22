@@ -1,0 +1,1 @@
+Candidatures › Envoyées sur téléphone : la page est refaite à neuf d’après ses planches du 22.12 ; le titre de chaque groupe de candidatures est posé sur le fond, en petites capitales, et chaque groupe se replie.
