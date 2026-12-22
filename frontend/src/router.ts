@@ -32,6 +32,7 @@ const GetemallAuthorizeView = () => import("./views/GetemallAuthorizeView.vue");
 const PrivacyView = () => import("./views/PrivacyView.vue");
 const WelcomeView = () => import("./views/WelcomeView.vue");
 const ApplicationsView = () => import("./views/ApplicationsView.vue");
+const EnvoyeesView = () => import("./views/EnvoyeesSelonEcran.vue");
 const JobsView = () => import("./views/JobsView.vue");
 const LoginView = () => import("./views/LoginView.vue");
 const OffersView = () => import("./views/OffresSelonEcran.vue");
@@ -201,8 +202,8 @@ export const routes: RouteRecordRaw[] = [
       {
         path: "suivi",
         name: "applications",
-        component: ApplicationsView,
-        meta: { tab: "suivi" },
+        component: EnvoyeesView,
+        meta: { tab: "suivi", barePhone: true },
         beforeEnter: (to) =>
           (to.query.mois || to.query.jour) && !to.query.candidature && !to.query.q ? { path: "/bilan/orp", query: to.query } : true,
       },
