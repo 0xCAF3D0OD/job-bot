@@ -6,10 +6,15 @@ import { describe, expect, it } from "vitest";
 import BottomSheet from "./components/BottomSheet.vue";
 import OfferFilterChips from "./components/OfferFilterChips.vue";
 import OfferFilterPanel from "./components/OfferFilterPanel.vue";
-import OfferFilterSheet from "./components/OfferFilterSheet.vue";
 import { activeChips, useOfferFilters } from "./composables/useOfferFilters";
+import FeuilleFiltres, { type RubriqueFiltre } from "./ui/FeuilleFiltres.vue";
 
 const facets = { sources: [], cantons: [], scores: [], unscored: 0, sure: 1, provisional: 1, rates: [], contracts: [], distances: [] };
+// Les deux rubriques de la feuille que touchent ces tests : le statut et la note.
+const sheetGroups = (view: string, minScore: number | null): RubriqueFiltre[] => [
+  { key: "view", title: "Statut", choices: [{ key: "to_review", label: "Nouvelles", checked: view === "to_review", test: "sheet-view-to_review" }] },
+  { key: "score", title: "Note minimale", choices: [{ key: "75", label: "75 et +", checked: minScore === 75, test: "sheet-score-75" }] },
+];
 const counts = { pending: 38, to_review: 12, later: 4, in_progress: 2, filtered_out: 3, expired: 1, all: 50 };
 // history.back() de jsdom part dans une tâche à part : on laisse passer l’événement popstate et la navigation.
 const settle = async () => {
@@ -19,8 +24,10 @@ const settle = async () => {
   }
 };
 
-// La page Offres réduite à ses filtres : la feuille du téléphone, ou le panneau de l’ordinateur (monté en v-if), et
-// les pastilles sous la barre.
+// La feuille du téléphone est posée sur le body (Teleport) : on la touche par le document.
+const tap = (test: string) => document.querySelector<HTMLElement>(`[data-test=${test}]`)!.click();
+// La page Offres réduite à ses filtres : la feuille du téléphone (pages/OffresTelephone.vue, montée en v-if), ou le
+// panneau de l’ordinateur (monté en v-if), et les pastilles sous la barre.
 async function mountOffers(start: string, desktop = false) {
   const open = ref(false);
   const Host = defineComponent({
@@ -33,7 +40,17 @@ async function mountOffers(start: string, desktop = false) {
             ? open.value
               ? h(OfferFilterPanel, { filters: filters.value, facets, total: 3, counts, onUpdate: update, onReset: reset, onClose: () => (open.value = false) })
               : null
-            : h(OfferFilterSheet, { open: open.value, filters: filters.value, facets, total: 3, counts, onUpdate: update, onReset: reset, onClose: () => (open.value = false) }),
+            : open.value
+              ? h(FeuilleFiltres, {
+                  rubriques: sheetGroups(filters.value.view, filters.value.minScore),
+                  interrupteurs: [],
+                  show: "Afficher 3 offres",
+                  onPick: (rubrique: string, choix: string) =>
+                    update(rubrique === "view" ? { view: filters.value.view === choix ? "pending" : choix } : { minScore: Number(choix) } as object),
+                  onReset: reset,
+                  onClose: () => (open.value = false),
+                })
+              : null,
         ]);
     },
   });
@@ -54,9 +71,9 @@ describe("Filtres et historique (Kevin, 17.11)", () => {
   it("téléphone : « Nouvelles » choisi dans la feuille reste après la fermeture (le bug de « Gardées »)", async () => {
     const { wrapper, router, open, show } = await mountOffers("/offres?statut=later");
     await show();
-    await wrapper.find("[data-test=sheet-view-to_review]").trigger("click");
+    tap("sheet-view-to_review");
     await settle();
-    await wrapper.find("[data-test=sheet-show]").trigger("click");
+    tap("sheet-show");
     await settle();
     expect(open.value).toBe(false);
     expect(router.currentRoute.value.query.statut).toBe("to_review");
@@ -70,11 +87,11 @@ describe("Filtres et historique (Kevin, 17.11)", () => {
   it("téléphone : la note et le statut changés ensemble, fermés par la croix, restent ; une entrée pour les deux", async () => {
     const { wrapper, router, show } = await mountOffers("/offres?statut=later");
     await show();
-    await wrapper.find("[data-test=sheet-view-to_review]").trigger("click");
+    tap("sheet-view-to_review");
     await settle();
-    await wrapper.find("[data-test=sheet-score-75]").trigger("click");
+    tap("sheet-score-75");
     await settle();
-    await wrapper.find("[data-test=sheet-close]").trigger("click");
+    tap("sheet-close");
     await settle();
     expect(router.currentRoute.value.query).toMatchObject({ statut: "to_review", note: "75" });
     router.back();
@@ -87,7 +104,7 @@ describe("Filtres et historique (Kevin, 17.11)", () => {
   it("téléphone : retour pendant que la feuille est ouverte applique aussi (Kevin, 17.11, 13 h 43) ; retour encore ramène les filtres d’avant", async () => {
     const { wrapper, router, open, show } = await mountOffers("/offres?statut=later");
     await show();
-    await wrapper.find("[data-test=sheet-view-to_review]").trigger("click");
+    tap("sheet-view-to_review");
     await settle();
     // Pas de clignotement (14 h 07) : le routeur ne repasse jamais par les filtres d’avant.
     const seen: unknown[] = [];
@@ -121,7 +138,7 @@ describe("Filtres et historique (Kevin, 17.11)", () => {
     const { wrapper, router, show } = await mountOffers("/offres?statut=later");
     const before = window.history.state?.position;
     await show();
-    await wrapper.find("[data-test=sheet-close]").trigger("click");
+    tap("sheet-close");
     await settle();
     expect(router.currentRoute.value.query.statut).toBe("later");
     expect(window.history.state?.sheet).toBeUndefined();

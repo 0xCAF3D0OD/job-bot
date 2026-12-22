@@ -15,7 +15,7 @@ vi.mock("../api/client", () => ({
 }));
 
 import JobsView from "./JobsView.vue";
-import OffersView from "./OffersView.vue";
+import OffresTelephone from "../pages/OffresTelephone.vue";
 
 const blank = { template: "<div />" };
 // L'en-tête de l'application, réduit à ce que Candidatures y pose.
@@ -44,7 +44,7 @@ describe("Candidatures sur téléphone (docs/139 étape 5a, maquette Candidature
           path: "/candidatures",
           component: JobsView,
           children: [
-            { path: "offres", name: "offers", component: OffersView, meta: { tab: "offres" } },
+            { path: "offres", name: "offers", component: OffresTelephone, meta: { tab: "offres" } },
             { path: "suivi", name: "applications", component: blank, meta: { tab: "suivi" } },
             { path: "alertes", name: "alerts", component: blank, meta: { tab: "alertes" } },
             { path: "rendez-vous-orp", name: "orp-meeting", component: blank, meta: { tab: "rendez-vous" } },
@@ -60,29 +60,19 @@ describe("Candidatures sur téléphone (docs/139 étape 5a, maquette Candidature
     const header = wrapper.find("[data-test=header-tools]");
     // « Alertes » quitte l'en-tête (paquet listes-80 du 18.12) : la page est dans Compte.
     expect(wrapper.find("[data-test=jobs-alerts]").exists()).toBe(false);
-    // Le bouton des filtres dans le champ de recherche (planche Candidatures du 18.12), plus dans l'en-tête.
-    expect(header.find("[data-test=filters-toggle]").exists()).toBe(false);
-    const filters = wrapper.find("#jobs-tools .filters-search-wrap [data-test=filters-toggle]");
-    expect(filters.attributes("aria-label")).toBe("Filtres");
-    expect(filters.text()).toBe("");
-
-    // Les vues en onglets « dossier » (§47 du 17.11) ; la vue ouverte porte aria-current et aria-selected. La
-    // pastille des nouvelles offres suit le libellé.
-    const segments = wrapper.findAll(".jobs-segments a");
-    expect(segments.map((s) => s.find(".folder-tab-label").text())).toEqual(["Offres", "Envoyées", "Rendez-vous"]);
-    expect(segments[0]!.attributes("aria-selected")).toBe("true");
-    expect(segments[0]!.attributes("aria-current")).toBe("page");
-
-    // Au-dessus des vues : la recherche (C4) et le « + » rond (décision de Kevin du 15.11).
-    const tools = wrapper.find("#jobs-tools");
-    expect(tools.find("[data-test=search]").attributes("placeholder")).toBe("Poste, entreprise, lieu");
-    expect(tools.find("[data-test=manual-open]").attributes("aria-label")).toBe("Ajouter une offre");
-    expect(tools.find("[data-test=manual-open]").text()).toBe("");
-    expect(tools.find("[data-test=add-menu]").exists()).toBe(false);
-    // « Postuler spontanément » : une ligne du groupe « Autres offres », au bas de la liste (PR 35), chargée avec la fiche.
-    await vi.dynamicImportSettled();
-    await flushPromises();
-    expect(wrapper.find("[data-test=spontaneous-open]").classes()).toContain("offers-other-row");
+    // La page Offres neuve (planches du 22.12) porte son en-tête : le titre, « Sélectionner », la recherche avec le
+    // bouton des filtres, le « + » rond, puis les onglets ; l'en-tête des vues de Candidatures est caché, l'en-tête de
+    // l'application ne reçoit rien.
+    expect(wrapper.find(".jobs-head").isVisible()).toBe(false);
+    expect(header.element.children).toHaveLength(0);
+    const page = wrapper.find("[data-test=offres-telephone]");
+    expect(page.find("h1").text()).toBe("Candidatures");
+    expect(page.find("input[type=search]").attributes("placeholder")).toBe("Poste, entreprise, lieu");
+    expect(page.find("[data-test=filters-open]").attributes("aria-label")).toBe("Filtres");
+    expect(page.find("[data-test=manual-open]").attributes("aria-label")).toBe("Ajouter une offre");
+    const tabs = page.findAll("nav.ui-onglets a");
+    expect(tabs.map((s) => s.text())).toEqual(["Offres4, 4 nouvelles", "Envoyées", "Rendez-vous"]);
+    expect(tabs[0]!.attributes("aria-current")).toBe("page");
 
     // Sur Envoyées, pas d'outils d'offres, ni « Sélectionner » en haut.
     await router.push("/candidatures/suivi");
@@ -113,7 +103,7 @@ describe("Candidatures sur téléphone (docs/139 étape 5a, maquette Candidature
           path: "/candidatures",
           component: JobsView,
           children: [
-            { path: "offres", name: "offers", component: OffersView, meta: { tab: "offres" } },
+            { path: "offres", name: "offers", component: OffresTelephone, meta: { tab: "offres" } },
             { path: "alertes", name: "alerts", component: blank, meta: { tab: "alertes" } },
           ],
         },
@@ -133,7 +123,7 @@ describe("Candidatures sur téléphone (docs/139 étape 5a, maquette Candidature
     await router.push("/candidatures/offres");
     await flushPromises();
     expect(order()).toEqual([]);
-    expect(wrapper.find("#jobs-tools [data-test=search]").exists()).toBe(true);
+    expect(wrapper.find("[data-test=offres-telephone] input[type=search]").exists()).toBe(true);
     wrapper.unmount();
   });
 });
