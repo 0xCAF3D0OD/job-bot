@@ -1,8 +1,8 @@
 import type { InboxItem } from "../../api/client";
 import type { IconName } from "../../icons";
 
-// Les groupes de la pile des Notifications du téléphone (paquet notifications du 18.12, planches Notifications et
-// NotificationsRelances ; réponses de Kevin du 21.12, point 3). Dans un même jour (Aujourd'hui, Hier, Plus tôt), dès 2
+// Les groupes des Notifications (téléphone : paquet notifications du 18.12, planches Notifications et NotificationsRelances,
+// réponses de Kevin du 21.12, point 3 ; ordinateur : planches ordinateur-4 du 22.12, réponses de Maquette du 22.12, point 2). Dans un même jour (Aujourd'hui, Hier, Plus tôt), dès 2
 // notifications du même type, une seule feuille avec le nombre et un chevron, qui ouvre la page du groupe ; une
 // notification seule reste seule. Les groupes passent en tête du jour, les notifications seules suivent dans leur ordre.
 
@@ -39,8 +39,8 @@ export function pileEntries(items: InboxItem[]): PileEntry[] {
   return [...groups, ...items.filter((item) => !grouped.has(item.id)).map((item): PileEntry => ({ type: "item", item }))];
 }
 
-/** Le jour d'une feuille dans l'adresse de la page d'un groupe (« ?jour=plus-tot »). */
-const DAY_SLUGS: Record<string, string> = { "Aujourd’hui": "aujourdhui", Hier: "hier", "Plus tôt": "plus-tot" };
+/** Le jour d'une feuille dans l'adresse de la page d'un groupe (« ?jour=plus-tot ») ; « Cette semaine » : ordinateur. */
+const DAY_SLUGS: Record<string, string> = { "Aujourd’hui": "aujourdhui", Hier: "hier", "Cette semaine": "cette-semaine", "Plus tôt": "plus-tot" };
 export function daySlug(title: string): string {
   return DAY_SLUGS[title] ?? "";
 }

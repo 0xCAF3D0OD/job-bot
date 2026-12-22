@@ -1,0 +1,1 @@
+Notifications sur ordinateur : une non lue se repère à son point bleu, les relances et les nouvelles offres d'un même jour se regroupent sur une ligne qui ouvre leur page, et le menu « ··· » d'une ligne permet de l'archiver.
