@@ -1,45 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted } from "vue";
-import { useRoute } from "vue-router";
-
 import AppIcon from "../components/AppIcon.vue";
 import NotificationRow from "../components/NotificationRow.vue";
 import { archiveNotification } from "../composables/inboxArchive";
-import { usePhone } from "../composables/usePhone";
-import { dayFamily, dayGroup, timeInCard } from "../lib/dates/dates";
-import { dayFromSlug, GROUPS, type GroupKey } from "../lib/notifications/groups";
-import { useInbox } from "../composables/useInbox";
+import { useNotificationsGroupe } from "../composables/useNotificationsGroupe";
+import { timeInCard } from "../lib/dates/dates";
+import type { GroupKey } from "../lib/notifications/groups";
 import { notificationLine } from "../notificationKinds";
 import "../lib/notifications/notifPile.css";
 
-// La page d'un groupe de notifications (paquet notifications du 18.12, planche NotificationsRelances ; réponses de Kevin
-// du 21.12, point 3) : ouverte par la feuille « Relances » ou « Nouvelles offres » de la pile, au lieu de la déplier sur
-// place. En-tête de sous-page (retour aux Notifications, le nom du groupe), puis une feuille par notification du groupe
-// et de son jour (« ?jour= »), avec un chevron ; la toucher la marque lue et ouvre sa page (une relance ouvre Envoyées).
-// « ?filtre=non-lues » : seulement les non lues, comme la liste d'où l'on vient. Sur ordinateur (planche
-// NotificationsGroupeOrdinateur du 22.12) : le lien « Notifications », le titre, une carte de lignes à 2 niveaux
-// (NotificationRow, action en lien à droite, « ··· » qui archive) ; les jours y sont ceux de l'ordinateur (dayGroup).
+// La logique est dans composables/useNotificationsGroupe.ts, partagée avec la page neuve du téléphone.
 const props = defineProps<{ groupe: GroupKey }>();
-const route = useRoute();
-const { inbox, refresh, markRead } = useInbox();
-const { phone } = usePhone();
-const { phone: wideQuery } = usePhone("(min-width: 1024px)");
-const wide = computed(() => wideQuery.value && !phone.value);
-
-const group = computed(() => GROUPS[props.groupe]);
-const day = computed(() => dayFromSlug(route.query.jour));
-const unreadOnly = computed(() => route.query.filtre === "non-lues");
-const back = computed(() => ({ path: "/notifications", query: unreadOnly.value ? { filtre: "non-lues" } : {} }));
-const items = computed(() =>
-  inbox.value.items.filter(
-    (item) =>
-      group.value.kinds.includes(item.kind) &&
-      (!day.value || (wide.value ? dayGroup : dayFamily)(item.created_at) === day.value) &&
-      (!unreadOnly.value || !item.read_at),
-  ),
-);
-
-onMounted(() => void refresh());
+const { markRead, wide, group, back, items } = useNotificationsGroupe(props);
 </script>
 
 <template>
