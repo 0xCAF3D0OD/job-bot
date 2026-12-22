@@ -280,7 +280,7 @@ async function reprendre(groupe: SearchGroup): Promise<void> {
               test="alerts-todo"
               @toggle="basculer('faire')"
             >
-              <ul class="p-alertes-lignes">
+              <ul class="p-alertes-lignes p-alertes-faire">
                 <li v-if="page.criteria_changed">
                   <GroupRow
                     retrait="aucun"
@@ -714,4 +714,7 @@ async function reprendre(groupe: SearchGroup): Promise<void> {
 .p-alertes-barre.haut { top: var(--space-5); left: 0; width: 34%; }
 .p-alertes-barre.bas { top: calc(var(--space-5) + var(--space-6)); left: 0; width: 52%; }
 .p-alertes-barre.droite { top: calc(var(--space-6) + var(--space-2)); right: 0; width: 20%; }
+/* Les sites à confirmer ou à créer passent à la ligne sur un écran étroit plutôt que d'être coupés (audit libellé, 320 px) ;
+   à 390 px ils tiennent sur une ligne, comme sur la planche. */
+.p-alertes-faire :deep(.ui-ligne-sous) { white-space: normal; }
 </style>
