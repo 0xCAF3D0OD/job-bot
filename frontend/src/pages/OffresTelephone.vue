@@ -500,7 +500,7 @@ onMounted(() => scrolled());
           </LienTexte>
         </EnTete>
         <!-- Le bandeau « Démo », sans planche, gardé tel quel sous le titre comme avant : la page couvre l'écran, celui de
-             l'application, caché sur cette route (barePhone), ne se verrait pas. -->
+             l’application, caché sur cette route (barePhone), ne se verrait pas. -->
         <DemoBanner
           v-if="me?.demo"
           under-head

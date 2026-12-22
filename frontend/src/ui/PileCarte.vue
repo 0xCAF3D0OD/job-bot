@@ -11,7 +11,7 @@ import Icone from "./Icone.vue";
 // titre et le signet « Gardée », la ligne « entreprise · lieu » (ou « entreprise · avertissement »), le carré de la note.
 // La ligne de la liste porte `data-offer-row` et la feuille la classe `list-card-offer` : le geste « glisser pour
 // écarter » et son indice (lib/offers/pileSwipe.ts) s'y accrochent.
-export type Avertissement = { text: string; warn?: boolean };
+type Avertissement = { text: string; warn?: boolean };
 const props = defineProps<{
   id: number;
   to: RouteLocationRaw;
