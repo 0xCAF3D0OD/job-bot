@@ -2,19 +2,15 @@
 import AppIcon from "../components/AppIcon.vue";
 import AppToast from "../components/AppToast.vue";
 import InlineConfirm from "../components/InlineConfirm.vue";
-import FaceTransform from "../components/FaceTransform.vue";
 import FolderTabs from "../components/FolderTabs.vue";
-import PileTab from "../components/offers/PileTab.vue";
-import NotificationActionSheet from "../components/NotificationActionSheet.vue";
-import NotificationCard from "../components/NotificationCard.vue";
 import NotificationRow from "../components/NotificationRow.vue";
 import { useNotifications } from "../composables/useNotifications";
 import { timeInCard } from "../lib/dates/dates";
 import { daySlug, groupLine, pileEntries } from "../lib/notifications/groups";
 import "../blocks.css";
-import "../lib/notifications/notifPile.css";
 
-// La logique est dans composables/useNotifications.ts, partagée avec la page neuve des Notifications du téléphone.
+// Les Notifications sur ordinateur (dès 1 024 px ; le téléphone : pages/NotificationsTelephone.vue, par
+// NotificationsSelonEcran.vue). La logique est dans composables/useNotifications.ts, partagée avec la page du téléphone.
 const {
   inbox,
   unread,
@@ -28,29 +24,18 @@ const {
   archive,
   filter,
   setFilter,
-  wide,
   tabs,
   groups,
-  phoneGroups,
-  hintId,
-  acting,
-  hint,
-  hintSeen,
-  archiveFrom,
-  readFrom,
 } = useNotifications();
 </script>
 
 <template>
   <section class="band page-blocks-wide">
     <div
-      :class="['container', 'notifications-page', { 'notifications-wide': wide }]"
+      :class="['container', 'notifications-page', 'notifications-wide']"
       data-test="notifications"
     >
-      <header
-        v-if="wide"
-        class="notifications-head-wide"
-      >
+      <header class="notifications-head-wide">
         <h1>Notifications</h1>
         <FolderTabs
           class="notif-tabs"
@@ -69,36 +54,6 @@ const {
           Tout marquer lu
         </button>
       </header>
-      <header
-        v-else
-        class="notifications-head"
-      >
-        <RouterLink
-          to="/"
-          class="icon-button icon-only"
-          aria-label="Retour à l’accueil"
-          data-test="notifications-back"
-        >
-          <AppIcon name="arrow-left" />
-        </RouterLink>
-        <h1>Notifications</h1>
-        <button
-          type="button"
-          class="notifications-read-all"
-          :disabled="!unread"
-          data-test="read-all"
-          @click="confirmingAll = true"
-        >
-          Tout marquer lu
-        </button>
-      </header>
-      <FolderTabs
-        v-if="!wide"
-        class="notif-tabs"
-        :tabs="tabs"
-        :selected="filter"
-        label="Filtre"
-      />
       <InlineConfirm
         v-if="confirmingAll && unread"
         class="notifications-confirm"
@@ -121,142 +76,59 @@ const {
         {{ readAllError }}
       </p>
       <template v-if="groups.length">
-        <template v-if="wide">
-          <section
-            v-for="group in groups"
-            :key="group.title"
-            class="notifications-group"
-          >
-            <h2>{{ group.title }}</h2>
-            <ul class="notifications-card">
-              <li
-                v-for="entry in pileEntries(group.items)"
-                :key="entry.type === 'item' ? entry.item.id : `g-${entry.group.key}`"
-              >
-                <NotificationRow
-                  v-if="entry.type === 'item'"
-                  :item="entry.item"
-                  @open="markRead"
-                  @archive="archive"
-                />
-                <!-- Dès 2 Relances ou Nouvelles offres du même jour, une ligne qui ouvre la page du groupe (réponses de
+        <section
+          v-for="group in groups"
+          :key="group.title"
+          class="notifications-group"
+        >
+          <h2>{{ group.title }}</h2>
+          <ul class="notifications-card">
+            <li
+              v-for="entry in pileEntries(group.items)"
+              :key="entry.type === 'item' ? entry.item.id : `g-${entry.group.key}`"
+            >
+              <NotificationRow
+                v-if="entry.type === 'item'"
+                :item="entry.item"
+                @open="markRead"
+                @archive="archive"
+              />
+              <!-- Dès 2 Relances ou Nouvelles offres du même jour, une ligne qui ouvre la page du groupe (réponses de
                      Maquette du 22.12, point 2) : le point des non lues, le nom et le nombre, la 2e ligne du groupe,
                      un chevron. -->
-                <RouterLink
-                  v-else
-                  :to="{ path: `/notifications/${entry.group.key}`, query: { jour: daySlug(group.title), ...(filter === 'unread' ? { filtre: 'non-lues' } : {}) } }"
-                  :class="['notif-row', 'notif-row-plain', 'notif-row-group', { unread: entry.items.some((i) => !i.read_at) }]"
-                  data-test="notification-group"
-                >
-                  <span
-                    class="notif-row-mark"
-                    aria-hidden="true"
-                  />
-                  <span
-                    v-if="entry.items.some((i) => !i.read_at)"
-                    class="visually-hidden"
-                  >Non lue, </span>
-                  <span class="notif-row-body">
-                    <span class="notif-row-group-head"><strong class="notif-row-title">{{ entry.group.title }}</strong><span
-                      class="notif-row-count"
-                      :aria-label="`${entry.items.length} notifications`"
-                    >{{ entry.items.length }}</span></span>
-                    <span class="notif-row-sub"><span class="notif-row-text">{{ groupLine(entry.group, entry.items[0]!) }}</span><span
-                      v-if="entry.group.key === 'offres'"
-                      class="notif-row-time"
-                    ><span aria-hidden="true"> · </span>{{ timeInCard(entry.items[0]!.created_at) }}</span></span>
-                  </span>
-                  <AppIcon
-                    class="notif-row-chevron"
-                    name="chevron"
-                  />
-                </RouterLink>
-              </li>
-            </ul>
-          </section>
-        </template>
-        <div
-          v-else
-          class="notif-pile"
-        >
-          <template
-            v-for="(group, index) in phoneGroups"
-            :key="group.title"
-          >
-            <PileTab
-              :target="`notif-jour-${index}`"
-              :title="group.title"
-              :next="index > 0"
-              :level="index + 1"
-            />
-            <ol
-              :id="`notif-jour-${index}`"
-              :class="['pile-body', 'notif-pile-body', { 'is-last': index === phoneGroups.length - 1 }]"
-              :style="{ zIndex: (index + 1) * 10 }"
-              :aria-label="group.title"
-            >
-              <li
-                v-for="entry in group.entries"
-                :key="entry.type === 'item' ? entry.item.id : `g-${entry.group.key}`"
-                :class="['notif-sheet', { unread: entry.type === 'item' ? !entry.item.read_at : entry.items.some((i) => !i.read_at) }]"
+              <RouterLink
+                v-else
+                :to="{ path: `/notifications/${entry.group.key}`, query: { jour: daySlug(group.title), ...(filter === 'unread' ? { filtre: 'non-lues' } : {}) } }"
+                :class="['notif-row', 'notif-row-plain', 'notif-row-group', { unread: entry.items.some((i) => !i.read_at) }]"
+                data-test="notification-group"
               >
-                <NotificationCard
-                  v-if="entry.type === 'item'"
-                  :item="entry.item"
-                  :hint="hint && entry.item.id === hintId"
-                  @open="markRead"
-                  @actions="acting = $event"
-                  @archive="archive"
-                  @hinted="hintSeen"
+                <span
+                  class="notif-row-mark"
+                  aria-hidden="true"
                 />
-                <RouterLink
-                  v-else
-                  :to="{ path: `/notifications/${entry.group.key}`, query: { jour: daySlug(group.title), ...(filter === 'unread' ? { filtre: 'non-lues' } : {}) } }"
-                  :class="['notif-card', 'notif-group', { unread: entry.items.some((i) => !i.read_at) }]"
-                  data-test="notification-group"
-                >
-                  <span
-                    v-if="entry.items.some((i) => !i.read_at)"
-                    class="visually-hidden"
-                  >Non lue, </span>
-                  <span class="notif-card-icon"><AppIcon :name="entry.group.icon" /></span>
-                  <span class="notif-card-text-col">
-                    <span class="notif-group-head"><span class="notif-card-title">{{ entry.group.title }}</span><span
-                      class="notif-group-count"
-                      :aria-label="`${entry.items.length} notifications`"
-                    >{{ entry.items.length }}</span></span>
-                    <span class="notif-card-sub"><span class="notif-card-text">{{ groupLine(entry.group, entry.items[0]!) }}</span><span
-                      v-if="entry.group.key === 'offres'"
-                      class="notif-card-time"
-                    ><span aria-hidden="true"> · </span>{{ timeInCard(entry.items[0]!.created_at) }}</span></span>
-                  </span>
-                  <AppIcon
-                    class="notif-group-chevron"
-                    name="chevron"
-                  />
-                </RouterLink>
-              </li>
-            </ol>
-          </template>
-          <div class="notif-sheet notif-pile-end">
-            <RouterLink
-              to="/reglages?rubrique=notifications"
-              class="notifications-settings"
-              data-test="notifications-settings"
-            >
-              Choisir tes notifications
-            </RouterLink>
-          </div>
-        </div>
-        <NotificationActionSheet
-          v-if="!wide"
-          :item="acting"
-          @close="acting = null"
-          @archive="archiveFrom"
-          @read="readFrom"
-        />
+                <span
+                  v-if="entry.items.some((i) => !i.read_at)"
+                  class="visually-hidden"
+                >Non lue, </span>
+                <span class="notif-row-body">
+                  <span class="notif-row-group-head"><strong class="notif-row-title">{{ entry.group.title }}</strong><span
+                    class="notif-row-count"
+                    :aria-label="`${entry.items.length} notifications`"
+                  >{{ entry.items.length }}</span></span>
+                  <span class="notif-row-sub"><span class="notif-row-text">{{ groupLine(entry.group, entry.items[0]!) }}</span><span
+                    v-if="entry.group.key === 'offres'"
+                    class="notif-row-time"
+                  ><span aria-hidden="true"> · </span>{{ timeInCard(entry.items[0]!.created_at) }}</span></span>
+                </span>
+                <AppIcon
+                  class="notif-row-chevron"
+                  name="chevron"
+                />
+              </RouterLink>
+            </li>
+          </ul>
+        </section>
         <RouterLink
-          v-if="wide"
           to="/reglages?rubrique=notifications"
           class="notifications-settings"
           data-test="notifications-settings"
@@ -270,9 +142,8 @@ const {
         role="status"
         data-test="notifications-empty"
       >
-        <!-- « Tout est lu » : le Sourire et son ombre (liseré clair en sombre), 140 px sur téléphone (corrections du
-             13.11 au soir, §7), 200 px sur ordinateur (planche NotificationsOrdinateurVide du 16.11). Un seul des trois
-             personnages par écran. -->
+        <!-- « Tout est lu » : le Sourire, 200 px (planche NotificationsOrdinateurVide du 16.11). Un seul des trois
+             personnages par écran. Le téléphone : pages/NotificationsTelephone.vue. -->
         <div
           v-if="inbox.items.length"
           class="notifications-perso"
@@ -280,10 +151,9 @@ const {
         >
           <img
             class="notifications-sourire"
-            :src="wide ? '/illustrations/sourire-pouce-280.webp' : '/illustrations/sourire-pouce-140.webp'"
-            :srcset="wide ? undefined : '/illustrations/sourire-pouce-140.webp 1x, /illustrations/sourire-pouce-280.webp 2x'"
-            :width="wide ? 211 : 148"
-            :height="wide ? 200 : 140"
+            src="/illustrations/sourire-pouce-280.webp"
+            width="211"
+            height="200"
             alt=""
             aria-hidden="true"
             decoding="async"
@@ -297,17 +167,12 @@ const {
         <!-- Aucune notification, sur ordinateur (planche NotificationsPageOrdinateurVide du 22.12) : la cloche, « Rien de
              nouveau » et sa phrase, sans bouton. -->
         <AppIcon
-          v-else-if="wide"
+          v-else
           class="notifications-empty-bell"
           name="bell"
         />
-        <FaceTransform
-          v-else
-          kind="alerts"
-          :size="120"
-        />
         <h2 class="face-state-title">
-          {{ inbox.items.length ? "Tout est lu" : wide ? "Rien de nouveau" : "Aucune notification pour l’instant" }}
+          {{ inbox.items.length ? "Tout est lu" : "Rien de nouveau" }}
         </h2>
         <!-- Liste lue : la pastille à cloche (planches NotificationsOrdinateurVide et NotificationsVide) ; sinon la phrase. -->
         <p
@@ -320,7 +185,7 @@ const {
           v-else
           class="face-state-line"
         >
-          {{ wide ? "Les relances, les rappels ORP et les nouvelles offres arriveront ici." : "Les nouvelles offres et les rappels ORP arriveront ici." }}
+          Les relances, les rappels ORP et les nouvelles offres arriveront ici.
         </p>
         <button
           v-if="inbox.items.length"
@@ -364,10 +229,6 @@ const {
 .notifications-confirm .inline-confirm-button, .notifications-confirm .inline-confirm-button:hover:not(:disabled) { height: var(--target-min); min-height: var(--target-min); font-size: var(--font-label); }
 .notifications-confirm [data-test=inline-confirm-no] { order: -1; }
 .notifications-confirm [data-test=inline-confirm-yes], .notifications-confirm [data-test=inline-confirm-yes]:hover:not(:disabled) { border-color: var(--action); background: var(--action); color: var(--on-action); }
-@media (max-width: 820px) {
-  .notifications-page:not(.notifications-wide) .notifications-confirm { margin-bottom: var(--space-4); }
-  .notifications-confirm .inline-confirm-button, .notifications-confirm .inline-confirm-button:hover:not(:disabled) { height: var(--btn-tertiary); min-height: var(--btn-tertiary); }
-}
 .notifications-card li + li { border-top: 1px solid var(--line-soft); }
 .notifications-head-wide .notifications-read-all { min-height: var(--target-min); padding: 0 var(--space-1); font-size: var(--font-label); font-weight: var(--weight-bold); }
 .notifications-wide .notifications-head-wide { align-items: center; gap: var(--space-6); }
@@ -386,9 +247,6 @@ const {
 .notifications-wide .notifications-group { gap: var(--space-3); min-width: 0; }
 .notifications-wide .notifications-group h2 { padding: 0; font-size: var(--font-title); font-weight: var(--weight-heavy); letter-spacing: normal; text-transform: none; color: var(--text); }
 .notifications-wide .notifications-settings { justify-content: flex-start; justify-self: start; gap: var(--space-1); min-height: var(--target-min); font-size: var(--font-label); }
-/* Titres de section en casse normale (planche Notifications et décision de Kevin du 01.12.2026, D3) : 18 px, 800, encre. */
-.notifications-families .notifications-group h2 { padding: 0; font-size: var(--font-title); line-height: var(--space-4); font-weight: var(--weight-heavy); letter-spacing: normal; text-transform: none; color: var(--text); }
-.notifications-page:not(.notifications-wide) .notifications-settings { min-height: var(--btn-tertiary); color: var(--primary-text); font-size: var(--font-label); }
 @media (prefers-color-scheme: dark) {
 :root:not([data-theme="light"]) .notifications-sourire { filter: drop-shadow(0 0 1px var(--text)) drop-shadow(0 0 1px var(--text)); }
 }
@@ -413,9 +271,4 @@ const {
 .notifications-empty-chip { display: inline-flex; align-items: center; gap: var(--notif-empty-chip-pad); margin: var(--space-3) 0 0; padding: var(--notif-empty-chip-pad) var(--space-3); border-radius: var(--radius-pill); background: var(--primary-soft); color: var(--primary-text); font-size: var(--font-small); line-height: var(--space-5); font-weight: var(--weight-semibold); }
 .notifications-empty-chip .icon { width: var(--space-4); height: var(--space-4); }
 .notifications-wide .notifications-empty [data-test=show-all] { min-height: var(--btn-secondary); margin-top: var(--notif-empty-gap); padding: 0 var(--space-6); border: 0; border-radius: var(--radius-pill); background: var(--action); color: var(--on-action); font-size: var(--font-body); font-weight: var(--weight-bold); }
-@media (max-width: 820px) {
-.notifications-confirm-error { margin: 0; color: var(--danger); font-size: var(--font-label); }
-.notifications-page:not(.notifications-wide) .notifications-empty { --notif-empty-h: calc(100dvh - 168px); min-height: var(--notif-empty-h); box-sizing: border-box; align-content: center; padding: var(--space-6); }
-.notifications-page:not(.notifications-wide) .notifications-empty [data-test=show-all] { min-height: var(--btn-secondary); margin-top: var(--space-2); padding: 0 var(--space-6); border-radius: var(--radius-pill); }
-}
 </style>

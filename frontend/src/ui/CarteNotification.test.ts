@@ -3,7 +3,7 @@ import { nextTick } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
 
-import NotificationCard from "./NotificationCard.vue";
+import CarteNotification from "./CarteNotification.vue";
 
 const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/:any(.*)*", component: { template: "<div />" } }] });
 const item = (extra: Record<string, unknown> = {}) => ({
@@ -16,24 +16,25 @@ const item = (extra: Record<string, unknown> = {}) => ({
   read_at: null,
   ...extra,
 });
-const mountCard = (extra: Record<string, unknown> = {}) => mount(NotificationCard, { props: { item: item(extra) }, global: { plugins: [router] } });
+// La carte est la feuille d'une liste (<li>) : montée seule, dans un <ol>.
+const mountCard = (extra: Record<string, unknown> = {}, hint = false) =>
+  mount(CarteNotification, { props: { item: item(extra), hint, layer: 1 }, global: { plugins: [router] }, attachTo: document.createElement("ol") });
 
-describe("NotificationCard (planche Notifications et décision de Kevin du 01.12.2026, partie D)", () => {
+describe("CarteNotification (planche Notifications du 22.12 et décision de Kevin du 01.12.2026, partie D)", () => {
   it("une ligne cliquable sur deux lignes : icône, titre, première ligne · heure, « Non lue » lu, « ⋯ »", () => {
     const wrapper = mountCard();
     const card = wrapper.get("[data-test=notification]");
     expect(card.element.tagName).toBe("A");
     expect(card.classes()).toContain("unread");
     expect(card.findAll("a, button")).toHaveLength(0);
-    expect(wrapper.get(".notif-card-icon").attributes("data-icon")).toBe("briefcase");
-    expect(wrapper.get(".notif-card-text").text()).toBe(", Infomaniak en tête");
+    expect(wrapper.get(".ui-ligne-notif-icone").attributes("data-icon")).toBe("valise");
+    expect(wrapper.get(".ui-ligne-notif-phrase").text()).toBe(", Infomaniak en tête");
     // Paquet du 18.12 : « Non lue » dit aux lecteurs d'écran, ni point ni trait (le bord bleu est sur la feuille).
     expect(wrapper.get("[data-test=unread-label]").text()).toBe("Non lue,");
     expect(wrapper.find("[data-test=unread-dot]").exists()).toBe(false);
     // Jamais de ligne à part pour la date : le sous-titre finit par « · heure ».
-    expect(wrapper.get(".notif-card-sub").text()).toMatch(/^, Infomaniak en tête,\s+· \d\d:\d\d$/);
-    expect(wrapper.get(".notif-card-time").text()).toMatch(/^,\s+· \d\d:\d\d$/);
-    expect(wrapper.find(".notif-card-info").exists()).toBe(false);
+    expect(wrapper.get(".ui-ligne-notif-sous").text()).toMatch(/^, Infomaniak en tête,\s+· \d\d:\d\d$/);
+    expect(wrapper.get(".ui-ligne-notif-heure").text()).toMatch(/^,\s+· \d\d:\d\d$/);
     // Planches du 17.12 : le « ⋯ » prend la place du chevron, à côté de la carte (jamais un bouton dans un lien).
     expect(wrapper.find(".list-chevron").exists()).toBe(false);
     const more = wrapper.get("[data-test=notification-more]");
@@ -45,19 +46,20 @@ describe("NotificationCard (planche Notifications et décision de Kevin du 01.12
     const wrapper = mountCard({ read_at: new Date().toISOString(), message: null });
     expect(wrapper.get("[data-test=notification]").classes()).not.toContain("unread");
     expect(wrapper.find("[data-test=unread-label]").exists()).toBe(false);
-    expect(wrapper.find(".notif-card-text").exists()).toBe(false);
-    expect(wrapper.get(".notif-card-sub").text()).toMatch(/^, \d\d:\d\d$/);
+    expect(wrapper.find(".ui-ligne-notif-phrase").exists()).toBe(false);
+    expect(wrapper.get(".ui-ligne-notif-sous").text()).toMatch(/^, \d\d:\d\d$/);
   });
 
   it.each([
-    ["follow_up", "send", false],
-    ["orp_due", "alert-circle", true],
-    ["budget", "alert-circle", true],
-    ["rhythm_week", "growth", false],
-    ["orp_meeting", "calendar", false],
-    ["site_code", "file", false],
+    ["follow_up", "envoi", false],
+    ["orp_due", "attention", true],
+    ["budget", "attention", true],
+    ["rhythm_week", "tendance", false],
+    ["orp_meeting", "calendrier", false],
+    ["email_unconfirmed", "enveloppe", false],
+    ["site_code", "document", false],
   ])("%s : icône %s", (kind, icon, late) => {
-    const icon_ = mountCard({ kind }).get(".notif-card-icon");
+    const icon_ = mountCard({ kind }).get(".ui-ligne-notif-icone");
     expect(icon_.attributes("data-icon")).toBe(icon);
     expect(icon_.classes().includes("late")).toBe(late);
   });
@@ -71,7 +73,7 @@ describe("NotificationCard (planche Notifications et décision de Kevin du 01.12
   });
 });
 
-describe("NotificationCard : « ⋯ », appui long (planches du 17.12) et glisser (paquet du 18.12)", () => {
+describe("CarteNotification : « ⋯ », appui long et glisser (planches NotificationsGlisser et NotificationsArchivee)", () => {
   afterEach(() => vi.useRealTimers());
   // jsdom n'a pas de PointerEvent : un événement simple qui porte les coordonnées.
   const at = (x: number, y = 0) => ({ clientX: x, clientY: y, isPrimary: true, button: 0, pointerId: 1 });
@@ -90,7 +92,7 @@ describe("NotificationCard : « ⋯ », appui long (planches du 17.12) et glisse
   it("appui long : la feuille, et le clic qui suit n’ouvre pas la notification", async () => {
     vi.useFakeTimers();
     const wrapper = mountCard();
-    const slide = wrapper.get(".notif-slide");
+    const slide = wrapper.get(".ui-carte-notif-glisse");
     await fire(slide, "pointerdown", at(100));
     vi.advanceTimersByTime(499);
     expect(wrapper.emitted("actions")).toBeUndefined();
@@ -104,7 +106,7 @@ describe("NotificationCard : « ⋯ », appui long (planches du 17.12) et glisse
   it("glisser à gauche : la bande « Archiver » (pas un bouton) ; en deçà de 40 %, la ligne revient ; au-delà, archivée", async () => {
     vi.useFakeTimers();
     const wrapper = mountCard();
-    const slide = wrapper.get(".notif-slide");
+    const slide = wrapper.get(".ui-carte-notif-glisse");
     // jsdom : largeur 0, la ligne prend 390 px ; seuil 156 px.
     expect(wrapper.get("[data-test=notification-swipe-band]").attributes("aria-hidden")).toBe("true");
     expect(wrapper.find("[data-test=notification-swipe-band] button").exists()).toBe(false);
@@ -118,7 +120,7 @@ describe("NotificationCard : « ⋯ », appui long (planches du 17.12) et glisse
     await fire(slide, "pointerdown", at(300));
     await fire(slide, "pointermove", at(100));
     await fire(slide, "pointerup", at(100));
-    expect(wrapper.get(".notif-item").classes()).toContain("leaving");
+    expect(wrapper.get(".ui-carte-notif").classes()).toContain("leaving");
     vi.advanceTimersByTime(600);
     expect(wrapper.emitted("archive")).toHaveLength(1);
     await wrapper.get("[data-test=notification]").trigger("click");
@@ -127,7 +129,7 @@ describe("NotificationCard : « ⋯ », appui long (planches du 17.12) et glisse
 
   it("un geste vertical fait défiler : la carte ne bouge pas", async () => {
     const wrapper = mountCard();
-    const slide = wrapper.get(".notif-slide");
+    const slide = wrapper.get(".ui-carte-notif-glisse");
     await fire(slide, "pointerdown", at(200, 100));
     await fire(slide, "pointermove", at(190, 140));
     await fire(slide, "pointerup", at(120, 140));
@@ -136,7 +138,7 @@ describe("NotificationCard : « ⋯ », appui long (planches du 17.12) et glisse
 
   it("indice : l’anneau seulement sur la carte désignée", () => {
     expect(mountCard().find("[data-test=notification-hint]").exists()).toBe(false);
-    const wrapper = mount(NotificationCard, { props: { item: item(), hint: true }, global: { plugins: [router] } });
+    const wrapper = mountCard({}, true);
     expect(wrapper.get("[data-test=notification-hint]").attributes("aria-hidden")).toBe("true");
   });
 });
