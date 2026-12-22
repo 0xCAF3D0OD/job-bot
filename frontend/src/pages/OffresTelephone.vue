@@ -15,6 +15,7 @@ import { pileHint, pileSwipe } from "../lib/offers/pileSwipe";
 import { displayTitle } from "../offerTitle";
 import { sceneFile } from "../lib/illustrations/troupe";
 import {
+  activeCount,
   basisChoices,
   choiceCount,
   CONTRACT_CHOICES,
@@ -448,6 +449,8 @@ const discardLabel = computed(() => `Écarter ${plural(selection.count.value, "o
 const loadingFirst = computed(() => loading.value && !items.value.length && !failed.value);
 const searchValue = computed(() => filters.value.q ?? "");
 const showList = computed(() => !noneYet.value && !(failed.value && offline.value) && !(retrying.value && loading.value));
+// La liste et son fond blanc ; sans elle (un état vide, une erreur), la marge du bas prend le fond de la page.
+const listVisible = computed(() => showList.value && (loadingFirst.value || shown.value.length > 0 || (hidesFar.value && farCount.value > 0)));
 
 onMounted(() => scrolled());
 </script>
@@ -465,7 +468,7 @@ onMounted(() => scrolled());
   />
   <div
     v-else
-    :class="['p-offres', { selection: selecting, vide: noneYet }]"
+    :class="['p-offres', { selection: selecting, vide: noneYet || !listVisible }]"
     data-test="offres-telephone"
   >
     <header :class="['p-offres-tete', { replie: folded }]">
@@ -611,12 +614,31 @@ onMounted(() => scrolled());
         >
           <p>Les nouvelles arrivent chaque matin.</p>
         </FaceState>
+        <!-- Sans planche (gardés tels quels, règle 3 du 14.11, liste dans la PR) : « Rien à préparer » sur la vue
+             Préparation, et « Modifier les filtres » sous « Aucune offre avec ces filtres » (« Tout effacer » reste la puce du haut). -->
+        <FaceState
+          v-else-if="!loading && items.length === 0 && filters.view === 'in_progress' && !activeCount(filters)"
+          title="Rien à préparer pour l’instant"
+          illustration="preparer-vide"
+          data-test="offers-nothing-to-prepare"
+        >
+          <p>Garde une offre dans le tri : sa lettre et son CV se préparent ici.</p>
+          <BoutonContour @click="router.push({ name: 'triage' })">
+            Commencer le tri
+          </BoutonContour>
+        </FaceState>
         <FaceState
           v-else-if="!loading && items.length === 0 && chips.length"
           title="Aucune offre avec ces filtres"
           data-test="offers-empty"
         >
           <p>Retire un filtre ou efface-les tous.</p>
+          <BoutonContour
+            data-test="offers-edit-filters"
+            @click="openFilters()"
+          >
+            Modifier les filtres
+          </BoutonContour>
         </FaceState>
         <FaceState
           v-else-if="!loading && shown.length === 0 && !(hidesFar && farCount)"
@@ -626,7 +648,7 @@ onMounted(() => scrolled());
           <p>Rien ne correspond pour l’instant.</p>
         </FaceState>
 
-        <template v-if="showList && (loadingFirst || shown.length || (hidesFar && farCount))">
+        <template v-if="listVisible">
           <GroupHeader
             class="p-offres-groupe premier"
             title="Les plus proches"
@@ -700,7 +722,7 @@ onMounted(() => scrolled());
             </PileFeuille>
           </div>
           <GroupHeader
-            class="p-offres-groupe second"
+            :class="['p-offres-groupe', 'second', { 'apres-cartes': !loadingFirst && !(remaining > 0 && !failed) }]"
             title="Autres offres"
             :expanded="open.autres"
             controls="pile-autres"
@@ -882,6 +904,9 @@ onMounted(() => scrolled());
 .p-offres-groupe { position: relative; z-index: 30; }
 .p-offres-groupe.premier { margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-1)); }
 .p-offres-groupe.second { z-index: 40; margin: calc(-1 * var(--groupe-sur-feuille)) 0 calc(-1 * var(--space-1)); }
+/* Sans « Afficher n offres de plus » (toute la liste est montrée, aucune planche) : le groupe suivant commence 24 px sous
+   la dernière carte (décision du 22.12). */
+.p-offres-groupe.second.apres-cartes { margin-top: var(--space-6); }
 .p-offres-corps { position: relative; z-index: 10; flex: none; display: flex; flex-direction: column; margin: 0 calc(-1 * var(--page-pad)); padding: 0 var(--page-pad); border-top: 1px solid transparent; }
 .p-offres-corps.dernier { z-index: 20; }
 .p-offres-corps.replie { box-sizing: content-box; height: var(--corps-replie); overflow: hidden; background: var(--surface); border-top-color: var(--line); border-radius: 0 var(--space-4) 0 0; }

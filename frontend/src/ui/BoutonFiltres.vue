@@ -32,12 +32,18 @@ const label = () => (props.count ? `Filtres, ${props.count} ${props.count > 1 ? 
 
 <style scoped>
 .ui-bouton-filtres {
-  all: unset; box-sizing: border-box; position: relative; flex: none; width: var(--target-min); height: var(--target-min); margin-right: calc(-1 * var(--space-2));
-  display: flex; align-items: center; justify-content: center; color: var(--text); border-left: 1px solid var(--line); cursor: pointer;
+  all: unset; box-sizing: border-box; position: relative; flex: none; width: var(--target-min); height: var(--btn-tertiary); margin-right: calc(-1 * var(--space-2));
+  display: flex; align-items: center; justify-content: center; color: var(--text); cursor: pointer;
+}
+/* Le bouton prend la hauteur du champ (une rangée de hauteurs égales, contrôle de la grille) ; son trait garde les 44 px
+   de la planche. */
+.ui-bouton-filtres::after {
+  content: ""; position: absolute; left: 0; top: calc((var(--btn-tertiary) - var(--target-min)) / 2); width: 1px; height: var(--target-min);
+  background: var(--line);
 }
 .ui-bouton-filtres:focus-visible { outline: 2px solid var(--primary-graphic); outline-offset: -2px; }
 .ui-bouton-filtres-nombre {
-  position: absolute; top: var(--space-1); right: var(--space-1); min-width: var(--pastille); height: var(--pastille); padding: 0 var(--space-1);
+  position: absolute; top: calc(var(--space-1) + (var(--btn-tertiary) - var(--target-min)) / 2); right: var(--space-1); min-width: var(--pastille); height: var(--pastille); padding: 0 var(--space-1);
   box-sizing: border-box; border-radius: var(--radius-pill); background: var(--pastille-bleu); color: var(--on-primary);
   font-size: var(--font-caption); font-weight: var(--weight-bold); display: flex; align-items: center; justify-content: center;
 }

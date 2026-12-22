@@ -211,6 +211,19 @@ describe("Offres du téléphone, page neuve (planches du 22.12)", () => {
     const { host } = await mountAt("/candidatures/offres?note=75&taux=80");
     expect(host.find("[data-test=offers-empty]").exists()).toBe(true);
     expect(host.get("[data-test=offers-reset]").text()).toBe("Tout effacer");
+    // Gardé sans planche : « Modifier les filtres » ouvre la feuille.
+    await host.get("[data-test=offers-edit-filters]").trigger("click");
+    await flushPromises();
+    expect(document.querySelector("[data-test=sheet-show]")).not.toBeNull();
+  });
+
+  it("la vue Préparation vide : « Rien à préparer pour l’instant » et « Commencer le tri » (gardé sans planche)", async () => {
+    answer([]);
+    const { host, router } = await mountAt("/candidatures/offres?statut=in_progress");
+    expect(host.get("[data-test=offers-nothing-to-prepare]").text()).toContain("Rien à préparer pour l’instant");
+    await host.get("[data-test=offers-nothing-to-prepare] button").trigger("click");
+    await flushPromises();
+    expect(router.currentRoute.value.name).toBe("triage");
   });
 
   it("connexion perdue : la phrase des offres et « Réessayer »", async () => {
