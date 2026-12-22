@@ -135,7 +135,7 @@ onMounted(() => void refresh());
 <style>
 /* Planche NotificationsRelances : la première feuille à 16 px sous l'en-tête ; la dernière, vide, descend jusqu'en bas.
    Les feuilles et leurs lignes : lib/notifications/notifPile.css. */
-.notif-group-page { display: flex; flex-direction: column; min-height: 100dvh; box-sizing: border-box; padding-bottom: 0; }
+.notif-group-page { display: flex; flex: 1 0 auto; flex-direction: column; box-sizing: border-box; padding-bottom: 0; }
 /* Ordinateur (planche NotificationsGroupeOrdinateur du 22.12) : 720 px de contenu ; « ← Notifications » 15/700 à 16 px du haut ; titre
    32 px à 8 px ; la carte à 24 px, comme celles de la page Notifications. */
 .notif-group-wide { --notif-card-line: var(--surface-muted); --notif-card-shadow: 0 1px 2px rgba(27, 31, 42, .04), 0 4px 12px rgba(27, 31, 42, .04); display: grid; justify-items: start; max-width: 768px; padding-top: var(--space-4); padding-bottom: var(--space-12); }

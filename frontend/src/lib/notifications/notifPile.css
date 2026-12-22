@@ -22,7 +22,7 @@
 .notif-card-time { flex: none; white-space: pre; }
 /* Téléphone (paquet notifications du 18.12, planches Notifications, NotificationsNonLues et NotificationsVide). */
 @media (max-width: 820px) {
-.notifications-page:not(.notifications-wide), .notif-group-page { --sheet-over: 20px; --sheet-r: 28px; --sheet-tail: 52px; --sheet-shadow: 0 -6px 16px rgba(27, 31, 42, .06); --notif-unread-bg: #F4F6FD; --notif-unread-line: #2445C2; --notif-unread-edge: 1.5px; --notif-13: 13px; --notif-22: 22px; --notif-28: 28px; display: flex; flex-direction: column; gap: 0; min-height: 100dvh; box-sizing: border-box; padding-bottom: 0; }
+.notifications-page:not(.notifications-wide), .notif-group-page { --sheet-over: 20px; --sheet-r: 28px; --sheet-tail: 52px; --sheet-shadow: 0 -6px 16px rgba(27, 31, 42, .06); --notif-unread-bg: #F4F6FD; --notif-unread-line: #2445C2; --notif-unread-edge: 1.5px; --notif-13: 13px; --notif-22: 22px; --notif-28: 28px; display: flex; flex-direction: column; gap: 0; box-sizing: border-box; padding-bottom: 0; }
 .notifications-page:not(.notifications-wide) .notif-tabs { margin: var(--space-1) 0 var(--space-4); }
 .notif-pile { display: flex; flex: 1 1 auto; flex-direction: column; }
 .notif-pile > .pile-tab-row:first-child { margin-top: var(--space-1); }
@@ -42,6 +42,13 @@
 .notif-group-head { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .notif-group-count { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 var(--space-1); border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text); font-size: var(--notif-13); font-weight: var(--weight-bold); }
 .notif-group-chevron { flex: none; width: 20px; height: 20px; margin-left: auto; color: var(--text-secondary); }
+/* La pile remplit l'écran sous l'en-tête, sans plus (22.12) : la page à 100dvh, ajoutée aux marges de la bande et de
+   <main>, faisait défiler la page et laissait une bande beige sous la dernière feuille. <main>, la bande et la page se
+   partagent la hauteur en colonne ; la dernière feuille prend le reste. */
+:root:has(:is(.notifications-page:not(.notifications-wide), .notif-group-page)) main { display: flex; flex-direction: column; padding-bottom: 0; }
+.band:has(> :is(.notifications-page:not(.notifications-wide), .notif-group-page)) { display: flex; flex: 1 0 auto; flex-direction: column; padding-bottom: 0; }
+/* Les feuilles (z-index jusqu'à 40) restent sous la barre du bas (z-index 20) de la page d'un groupe : contexte isolé. */
+.notifications-page:not(.notifications-wide), .notif-group-page { flex: 1 0 auto; width: 100%; min-height: 0; isolation: isolate; }
 /* La fin de la pile : « Choisir tes notifications » sur une dernière feuille qui descend jusqu'en bas. */
 .notif-pile-end { z-index: 40; display: flex; flex: 1 1 auto; justify-content: center; height: auto; min-height: 120px; padding: var(--notif-28) var(--space-5) var(--space-6); }
 .notifications-page:not(.notifications-wide) .notif-pile-end .notifications-settings { display: flex; align-items: center; justify-content: center; width: 100%; height: var(--target-min); min-height: 48px; }
