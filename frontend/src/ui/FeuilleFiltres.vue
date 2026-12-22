@@ -9,13 +9,15 @@ import Icone from "./Icone.vue";
 // chacune une grille de pastilles de 44 px (3 colonnes, 2 pour 2 ou 4 choix) ; des interrupteurs ; en pied, « Tout
 // effacer » à contour et « Afficher N offres » plein. Le fond s'assombrit ; Échap ou le fond referment.
 export type ChoixFiltre = { key: string; label: string; count?: string; checked: boolean; empty?: boolean; test?: string };
-export type RubriqueFiltre = { key: string; title: string; note?: string; multiple?: boolean; choices: ChoixFiltre[] };
+export type RubriqueFiltre = { key: string; title: string; note?: string; multiple?: boolean; columns?: 2 | 3; choices: ChoixFiltre[] };
 export type Interrupteur = { key: string; title: string; description?: string; on: boolean; test?: string };
-const props = defineProps<{ rubriques: RubriqueFiltre[]; interrupteurs: Interrupteur[]; show: string }>();
+// Le titre (« Filtres des envoyées », planche FiltresEnvoyees) ; `ajustee` : la feuille prend la hauteur de son contenu,
+// jusqu'à 780 px (même planche), au lieu de monter à 96 px du haut.
+const props = defineProps<{ rubriques: RubriqueFiltre[]; interrupteurs?: Interrupteur[]; show: string; titre?: string; ajustee?: boolean }>();
 const emit = defineEmits<{ pick: [rubrique: string, choix: string]; toggle: [key: string]; reset: []; close: [] }>();
 
 const sheet = ref<HTMLElement | null>(null);
-const columns = (r: RubriqueFiltre) => (r.choices.length === 2 || r.choices.length === 4 ? 2 : 3);
+const columns = (r: RubriqueFiltre) => r.columns ?? (r.choices.length === 2 || r.choices.length === 4 ? 2 : 3);
 // Une seule pastille dans l'ordre Tab par groupe à choix unique : la choisie, sinon la première.
 const tabStop = (r: RubriqueFiltre, c: ChoixFiltre) => (r.multiple || c.checked || (!r.choices.some((x) => x.checked) && c === r.choices[0]) ? 0 : -1);
 // Flèches dans un groupe à choix unique : la pastille suivante prend le focus (pas le choix : il faut l'appuyer).
@@ -92,7 +94,7 @@ void props;
     />
     <section
       ref="sheet"
-      class="ui-feuille-filtres"
+      :class="['ui-feuille-filtres', { ajustee }]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="ui-filtres-titre"
@@ -119,7 +121,7 @@ void props;
             id="ui-filtres-titre"
             class="ui-feuille-titre"
           >
-            Filtres
+            {{ titre ?? "Filtres" }}
           </h2>
           <button
             type="button"
@@ -178,7 +180,7 @@ void props;
           </div>
         </div>
         <label
-          v-for="i in interrupteurs"
+          v-for="i in interrupteurs ?? []"
           :key="i.key"
           class="ui-interrupteur-ligne"
           :data-test="i.test"
@@ -230,6 +232,7 @@ void props;
   position: fixed; left: 0; right: 0; bottom: 0; top: var(--feuille-haut); z-index: 91; display: flex; flex-direction: column; background: var(--surface);
   border-radius: var(--pile-r) var(--pile-r) 0 0; box-shadow: var(--feuille-ombre); color: var(--text); outline: none;
 }
+.ui-feuille-filtres.ajustee { top: auto; max-height: var(--feuille-max); }
 .ui-feuille-prise { touch-action: none; }
 .ui-feuille-poignee { display: flex; justify-content: center; padding: var(--poignee-haut) 0 0; }
 .ui-feuille-poignee > span { width: var(--poignee-w); height: var(--poignee-h); border-radius: var(--poignee-r); background: var(--poignee); }

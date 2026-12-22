@@ -8,7 +8,8 @@ import { useSombre } from "./useSombre";
 // en 22 px très gras, un seul bouton plein de 48 px, puis « Autres pistes » : une carte à trait de 1,5 px, des lignes de
 // 56 px avec leur icône de couleur et le chevron (ou la flèche en biais pour un lien qui sort de l'app).
 export type Piste = { key: string; label: string; icon: string; tone: "bleu" | "vert" | "ambre"; href?: string; ariaLabel?: string; test?: string };
-const props = defineProps<{ image: string; imageSombre?: string; title: string; action: string; actionIcon: string; busy?: boolean; pistes: Piste[]; test?: string }>();
+// `petite` : l'image de 161 px (planche EnvoyeesVide du 22.12) ; sans pistes, pas de carte « Autres pistes ».
+const props = defineProps<{ image: string; imageSombre?: string; title: string; action: string; actionIcon: string; busy?: boolean; pistes?: Piste[]; test?: string; petite?: boolean; actionTest?: string; actionStroke?: number }>();
 const emit = defineEmits<{ action: []; piste: [key: string] }>();
 const sombre = useSombre();
 const src = computed(() => (sombre.value && props.imageSombre ? props.imageSombre : props.image));
@@ -20,7 +21,7 @@ const src = computed(() => (sombre.value && props.imageSombre ? props.imageSombr
     :data-test="test"
   >
     <img
-      class="ui-vide-image"
+      :class="['ui-vide-image', { petite }]"
       :src="src"
       alt=""
       aria-hidden="true"
@@ -34,18 +35,19 @@ const src = computed(() => (sombre.value && props.imageSombre ? props.imageSombr
         class="ui-vide-bouton"
         :aria-busy="busy || undefined"
         :disabled="busy"
-        data-test="offers-none-action"
+        :data-test="actionTest ?? 'offers-none-action'"
         @click="emit('action')"
       >
         <Icone
           :name="actionIcon"
           :size="18"
+          :stroke="actionStroke ?? 2.2"
         />{{ action }}
       </button>
     </div>
     <slot />
     <section
-      v-if="pistes.length"
+      v-if="pistes?.length"
       class="ui-vide-pistes"
       aria-labelledby="ui-vide-pistes-titre"
     >
@@ -103,6 +105,7 @@ const src = computed(() => (sombre.value && props.imageSombre ? props.imageSombr
 <style scoped>
 .ui-vide { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 var(--page-pad) var(--space-10); }
 .ui-vide-image { display: block; width: var(--vide-image); height: auto; }
+.ui-vide-image.petite { width: var(--vide-image-petite); }
 .ui-vide-titre { margin: var(--page-pad) 0 0; font-size: var(--title-sub); line-height: var(--vide-titre-lh); font-weight: var(--weight-heavy); letter-spacing: normal; color: var(--text); }
 .ui-vide-actions { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-6); width: 100%; max-width: var(--vide-max); }
 .ui-vide-bouton {
@@ -110,6 +113,7 @@ const src = computed(() => (sombre.value && props.imageSombre ? props.imageSombr
   color: var(--on-action); font-size: var(--font-body); font-weight: var(--weight-bold); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); cursor: pointer;
 }
 .ui-vide-bouton:focus-visible, .ui-vide-ligne:focus-visible { outline: 2px solid var(--primary-graphic); outline-offset: 2px; }
+.ui-vide-image.petite ~ .ui-vide-actions { max-width: var(--vide-action-petite); }
 .ui-vide-pistes { width: 100%; max-width: var(--vide-max); margin-top: var(--vide-pistes-haut); text-align: left; }
 .ui-vide-pistes-titre { margin: 0 0 var(--space-3); font-size: var(--font-body); line-height: var(--vide-pistes-lh); font-weight: var(--weight-bold); letter-spacing: normal; color: var(--text); }
 .ui-vide-carte { background: var(--surface); border: var(--outline-w) solid var(--card-line); border-radius: var(--radius-card); overflow: hidden; }

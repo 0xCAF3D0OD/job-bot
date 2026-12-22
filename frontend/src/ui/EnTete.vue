@@ -3,12 +3,13 @@ import { LOGO_EYE, LOGO_ONE, LOGO_SMILE, LOGO_SPARK, LOGO_TILT, LOGO_VIEWBOX } f
 
 // L'en-tête d'une page d'onglet au téléphone (planches du 22.12) : le logo de 28 px et le titre de 30 px, l'action de la
 // page à droite (slot). Replié au défilement (planche CandidaturesDefilee), il laisse sa place aux outils dessous.
-defineProps<{ title: string; folded?: boolean }>();
+// `basse` : sans action, la rangée n'a que la hauteur du titre (planche EnvoyeesVide).
+defineProps<{ title: string; folded?: boolean; basse?: boolean }>();
 </script>
 
 <template>
   <div
-    :class="['ui-entete', { folded }]"
+    :class="['ui-entete', { folded, basse }]"
     :aria-hidden="folded ? 'true' : undefined"
     :inert="folded || undefined"
   >
@@ -61,5 +62,6 @@ defineProps<{ title: string; folded?: boolean }>();
 .ui-entete-logo circle.spark { fill: var(--spark); }
 .ui-entete-titre { margin: 0; font-size: var(--title-tab); line-height: var(--title-tab-lh); font-weight: var(--weight-bold); letter-spacing: var(--title-tab-spacing); color: var(--text); }
 .ui-entete-action { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; min-height: var(--target-min); }
+.ui-entete.basse .ui-entete-action { min-height: 0; }
 @media (prefers-reduced-motion: reduce) { .ui-entete { transition: opacity var(--t-fast); } }
 </style>
