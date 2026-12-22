@@ -23,7 +23,6 @@ import {
   meetingMatches,
   meetingsToNote,
   notedMeetings,
-  notedSummary,
   pastTitle,
   sheetLines,
   upcomingAppointments,
@@ -37,10 +36,10 @@ import ChampRecherche from "../ui/ChampRecherche.vue";
 import DateCalendrier from "../ui/DateCalendrier.vue";
 import EnTete from "../ui/EnTete.vue";
 import EtatVide from "../ui/EtatVide.vue";
-import GroupHeader from "../ui/GroupHeader.vue";
+import GroupCard from "../ui/GroupCard.vue";
+import GroupRow from "../ui/GroupRow.vue";
 import Icone from "../ui/Icone.vue";
 import Onglets, { type Onglet } from "../ui/Onglets.vue";
-import PileCarteBase from "../ui/PileCarteBase.vue";
 import PileTexte from "../ui/PileTexte.vue";
 import RetourHaut from "../ui/RetourHaut.vue";
 // Gardées sans planche, telles quelles.
@@ -134,12 +133,12 @@ const upcoming = computed<Upcoming[]>(() =>
 const noneUpcoming = computed(() => !meeting.value && !editing.value && !noApplications.value);
 const lines = computed(() => (prep.value ? sheetLines(prep.value) : []));
 const readyWord = computed(() => (lines.value.length ? "Feuille prête" : "Feuille à compléter"));
-// La 2e ligne d'une carte à venir (planche RendezVous) : « 9 h 30 · ORP Renens », « Alpstack · 14 h · visio ».
+// La 2e ligne d'une ligne à venir (planche RendezVous) : « 9 h 30, ORP Renens », « Alpstack, 14 h, visio » (point 9).
 function upcomingLine(item: Upcoming): string {
-  if (item.kind === "orp") return [timeOfDay(item.at), item.meeting.place?.trim()].filter(Boolean).join(" · ");
+  if (item.kind === "orp") return [timeOfDay(item.at), item.meeting.place?.trim()].filter(Boolean).join(", ");
   const a = item.application;
-  // Au milieu de la ligne, le format en minuscules (« Alpstack · 14 h · visio »).
-  return [companyName(a.company), timeOfDay(item.at), interviewFormat(a)?.toLowerCase(), interviewPlace(a)].filter(Boolean).join(" · ");
+  // Au milieu de la ligne, le format en minuscules (« Alpstack, 14 h, visio »).
+  return [companyName(a.company), timeOfDay(item.at), interviewFormat(a)?.toLowerCase(), interviewPlace(a)].filter(Boolean).join(", ");
 }
 function cal(iso: string): { day: number; month: number } {
   const d = new Date(iso);
@@ -159,9 +158,14 @@ const toNoteRows = computed<ToNoteRow[]>(() => {
   ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 });
 const orpTitle = (at: string): string => `ORP ${dateInSentence(at, now).replace(/^le /, "du ")}`;
-const pointLine = (item: InterviewToNote): string => `Entretien · ${companyName(item.application.company)} · ${dayMonthShort(todayDay(new Date(item.at)))}`;
-// Le dernier rendez-vous ORP noté (« Derniers rendez-vous ORP » d'avant), gardé sans planche dans « Passés » (question 2).
+const pointLine = (item: InterviewToNote): string => `Entretien, ${companyName(item.application.company)}, ${dayMonthShort(todayDay(new Date(item.at)))}`;
+// Le dernier rendez-vous ORP noté, une ligne de « Passés » au-dessus de Carnet ORP (point 14 de la décision du 22.12) :
+// l'objectif convenu, sinon les mesures.
 const lastNoted = computed<Meeting | null>(() => (page.value ? (notedMeetings(page.value, now).filter((m) => meetingMatches(m, words.value))[0] ?? null) : null));
+function agreedLine(m: Meeting): string {
+  if (m.agreed_target) return `Objectif : ${plural(m.agreed_target, "recherche", "recherches")} par mois`;
+  return m.measures.map((x) => x.text).join(", ") || "Rien de particulier";
+}
 const pastCount = computed(() => page.value?.past.length ?? 0);
 
 type Group = { key: GroupKey; title: string; count: string | null };
@@ -176,16 +180,8 @@ const groups = computed<Group[]>(() => {
 });
 const lastGroup = computed(() => groups.value.at(-1)?.key);
 
-// Les couches de la pile : chaque feuille passe sur la précédente, d'un groupe à l'autre.
-const layers = computed(() => {
-  let n = 0;
-  const at = new Map<string, number>();
-  for (const item of upcoming.value) at.set(item.key, ++n);
-  for (const row of toNoteRows.value) at.set(row.key, ++n);
-  if (lastNoted.value) at.set("noted", ++n);
-  at.set("carnet", ++n);
-  return at;
-});
+// La teinte des groupes (point 7 de la décision du 22.12) : bleu pour ce qui vient, pêche pour ce qui est à noter.
+const TEINTES: Record<GroupKey, "bleu" | "peche" | "gris"> = { venir: "bleu", noter: "peche", passes: "gris" };
 
 // --- La préparation du rendez-vous ORP (planche RendezVousFeuilleV2, refaite à part, question 1) : la page d'avant. ---
 const prepOpen = ref(false);
@@ -230,17 +226,14 @@ const imageVideSombre = sceneFile("rendez-vous-vide", 234, true);
       <EnTete
         title="Candidatures"
         :folded="folded"
-        :basse="noMeetings"
       />
       <DemoBanner
         v-if="me?.demo"
         under-head
         class="p-rdv-demo"
       />
-      <div
-        v-if="!noMeetings"
-        class="p-rdv-recherche"
-      >
+      <!-- Les états vides gardent la recherche (point 13 de la décision du 22.12) : les onglets ne sautent pas. -->
+      <div class="p-rdv-recherche">
         <ChampRecherche
           :value="query"
           label="Rechercher un rendez-vous"
@@ -323,54 +316,52 @@ const imageVideSombre = sceneFile("rendez-vous-vide", 234, true);
             @saved="meetingSaved"
             @cancel="editing = false"
           />
-          <template
+          <GroupCard
             v-for="(group, index) in groups"
+            :id="`rdv-${group.key}`"
             :key="group.key"
+            :titre="group.title"
+            :compte="group.count"
+            :teinte="TEINTES[group.key]"
+            :ouvert="!closedGroups.has(group.key)"
+            :couche="index + 1"
+            :derniere="group.key === lastGroup"
+            :test="`rdv-section-${group.key}`"
+            @toggle="toggleGroup(group.key)"
           >
-            <GroupHeader
-              :class="['p-rdv-groupe', index === 0 ? 'premier' : 'suivant']"
-              :style="{ zIndex: 30 + index * 10 }"
-              :title="group.title"
-              :count="group.count ?? ''"
-              :expanded="!closedGroups.has(group.key)"
-              :controls="`rdv-${group.key}`"
-              :data-test="`rdv-section-${group.key}`"
-              @toggle="toggleGroup(group.key)"
-            />
-            <div
-              :id="`rdv-${group.key}`"
-              :class="['p-rdv-corps', { replie: closedGroups.has(group.key), dernier: group.key === lastGroup }]"
-              :style="{ zIndex: 10 + index * 10 }"
-            >
-              <ul class="p-rdv-pile">
-                <template v-if="group.key === 'venir'">
-                  <template
-                    v-for="(item, at) in upcoming"
-                    :key="item.key"
+            <ul class="p-rdv-lignes">
+              <template v-if="group.key === 'venir'">
+                <template
+                  v-for="item in upcoming"
+                  :key="item.key"
+                >
+                  <li
+                    v-if="item.kind === 'orp' && meetingConfirm"
+                    class="p-rdv-confirmer"
                   >
-                    <li
-                      v-if="item.kind === 'orp' && meetingConfirm"
-                      class="p-rdv-confirmer"
-                    >
-                      <InlineConfirm
-                        block
-                        v-bind="meetingConfirm"
-                        @cancel="confirmingMeeting = false"
-                      />
-                    </li>
-                    <PileCarteBase
-                      v-else-if="item.kind === 'orp'"
-                      :layer="layers.get(item.key) ?? 1"
-                      :fin="group.key !== lastGroup && at === upcoming.length - 1 && !noneUpcoming"
+                    <InlineConfirm
+                      block
+                      v-bind="meetingConfirm"
+                      @cancel="confirmingMeeting = false"
+                    />
+                  </li>
+                  <li
+                    v-else-if="item.kind === 'orp'"
+                    class="p-rdv-orp"
+                  >
+                    <GroupRow
+                      chevron
                       :label="upcomingLabel(item, readyWord, now)"
                       aria-haspopup="dialog"
                       test="rdv-prep-open"
                       @select="openPrep"
                     >
-                      <DateCalendrier
-                        v-bind="cal(item.at)"
-                        tone="orp"
-                      />
+                      <template #debut>
+                        <DateCalendrier
+                          v-bind="cal(item.at)"
+                          tone="orp"
+                        />
+                      </template>
                       <PileTexte
                         title="Rendez-vous ORP"
                         :line="upcomingLine(item)"
@@ -378,140 +369,153 @@ const imageVideSombre = sceneFile("rendez-vous-vide", 234, true);
                         :tone="lines.length ? 'pret' : 'neutre'"
                         :test-statut="lines.length ? 'rdv-ready' : 'rdv-todo'"
                       />
-                    </PileCarteBase>
-                    <PileCarteBase
-                      v-else
-                      :layer="layers.get(item.key) ?? 1"
-                      :fin="group.key !== lastGroup && at === upcoming.length - 1 && !noneUpcoming"
+                    </GroupRow>
+                    <!-- Le « ⋯ » du rendez-vous ORP (Modifier, Supprimer), gardé sans planche, à gauche du chevron. -->
+                    <div
+                      v-if="meeting && !started && !editing"
+                      class="p-rdv-plus"
+                    >
+                      <MoreMenu
+                        :items="phoneMeetingItems"
+                        :inline="false"
+                        label="Plus d’actions sur le rendez-vous ORP"
+                        test-id="rdv-more"
+                      />
+                    </div>
+                  </li>
+                  <li v-else>
+                    <GroupRow
+                      chevron
                       :label="upcomingLabel(item, 'Entretien', now)"
                       :test="`rdv-prepare-${item.application.id}`"
                       @select="prepareInterview(item.application)"
                     >
-                      <DateCalendrier
-                        v-bind="cal(item.at)"
-                        tone="bleu"
-                      />
+                      <template #debut>
+                        <DateCalendrier
+                          v-bind="cal(item.at)"
+                          tone="bleu"
+                        />
+                      </template>
                       <PileTexte
                         :title="item.application.job_title || 'Poste non indiqué'"
                         :line="upcomingLine(item)"
                       />
-                    </PileCarteBase>
-                  </template>
-                  <li
-                    v-if="noneUpcoming"
-                    class="p-rdv-aucun"
-                    data-test="rdv-none-upcoming"
-                    :style="{ zIndex: upcoming.length + 1 }"
-                  >
-                    <div class="p-rdv-aucun-texte">
-                      <p class="p-rdv-aucun-titre">
-                        Aucun rendez-vous à venir
-                      </p>
-                      <p class="p-rdv-aucun-sous">
-                        jobA1 prépare ta feuille la veille.
-                      </p>
-                    </div>
-                    <BoutonContour
-                      petit
-                      aria-label="Ajouter un rendez-vous"
-                      aria-haspopup="dialog"
-                      data-test="meeting-add"
-                      @click="openAdd()"
-                    >
-                      Ajouter
-                    </BoutonContour>
+                    </GroupRow>
                   </li>
                 </template>
-                <template v-else-if="group.key === 'noter'">
-                  <template
-                    v-for="(row, at) in toNoteRows"
-                    :key="row.key"
+                <li
+                  v-if="noneUpcoming"
+                  data-test="rdv-none-upcoming"
+                >
+                  <GroupRow
+                    statique
+                    retrait="aucun"
+                    class="p-rdv-aucun"
                   >
-                    <PileCarteBase
-                      v-if="row.kind === 'orp'"
-                      :layer="layers.get(row.key) ?? 1"
-                      :fin="group.key !== lastGroup && at === toNoteRows.length - 1"
-                      :label="`${orpTitle(row.at)}, à noter`"
-                      test="rdv-note"
-                      @select="noting = row.meeting.id"
-                    >
+                    <span class="p-rdv-aucun-texte">
+                      <span class="p-rdv-aucun-titre">Aucun rendez-vous à venir</span>
+                      <span class="p-rdv-aucun-sous">jobA1 prépare ta feuille la veille.</span>
+                    </span>
+                    <template #fin>
+                      <BoutonContour
+                        petit
+                        aria-label="Ajouter un rendez-vous"
+                        aria-haspopup="dialog"
+                        data-test="meeting-add"
+                        @click="openAdd()"
+                      >
+                        Ajouter
+                      </BoutonContour>
+                    </template>
+                  </GroupRow>
+                </li>
+              </template>
+              <template v-else-if="group.key === 'noter'">
+                <li
+                  v-for="row in toNoteRows"
+                  :key="row.key"
+                >
+                  <GroupRow
+                    v-if="row.kind === 'orp'"
+                    :label="`${orpTitle(row.at)}, à noter`"
+                    aria-haspopup="dialog"
+                    test="rdv-note"
+                    @select="noting = row.meeting.id"
+                  >
+                    <template #debut>
                       <DateCalendrier
                         v-bind="cal(row.at)"
                         tone="orp"
                       />
-                      <PileTexte
-                        :title="orpTitle(row.at)"
-                        line="1 minute pour noter l’essentiel"
-                      />
-                    </PileCarteBase>
-                    <PileCarteBase
-                      v-else
-                      :layer="layers.get(row.key) ?? 1"
-                      :fin="group.key !== lastGroup && at === toNoteRows.length - 1"
-                      :href="`/entretien/${row.application.id}/faire-le-point`"
-                      :label="`${row.application.job_title || 'Poste non indiqué'}, ${pointLine(row)}, à noter`"
-                      :test="`rdv-point-${row.application.id}`"
-                      @select="$router.push(`/entretien/${row.application.id}/faire-le-point`)"
-                    >
+                    </template>
+                    <PileTexte
+                      :title="orpTitle(row.at)"
+                      line="1 minute pour noter l’essentiel"
+                    />
+                  </GroupRow>
+                  <GroupRow
+                    v-else
+                    :href="`/entretien/${row.application.id}/faire-le-point`"
+                    :label="`${row.application.job_title || 'Poste non indiqué'}, ${pointLine(row)}, à noter`"
+                    :test="`rdv-point-${row.application.id}`"
+                    @select="$router.push(`/entretien/${row.application.id}/faire-le-point`)"
+                  >
+                    <template #debut>
                       <DateCalendrier
                         v-bind="cal(row.at)"
                         tone="orp"
                       />
-                      <PileTexte
-                        :title="row.application.job_title || 'Poste non indiqué'"
-                        :line="pointLine(row)"
-                      />
-                    </PileCarteBase>
-                  </template>
-                </template>
-                <template v-else>
-                  <!-- Le dernier rendez-vous noté, gardé sans planche (question 2) : toucher le rouvre pour le modifier. -->
-                  <PileCarteBase
-                    v-if="lastNoted"
-                    :layer="layers.get('noted') ?? 1"
-                    :label="`${pastTitle(lastNoted.starts_at, now)}, ce qui a été convenu : ${notedSummary(lastNoted)}`"
+                    </template>
+                    <PileTexte
+                      :title="row.application.job_title || 'Poste non indiqué'"
+                      :line="pointLine(row)"
+                    />
+                  </GroupRow>
+                </li>
+              </template>
+              <template v-else>
+                <!-- Le dernier rendez-vous ORP noté et son objectif (point 14 de la décision du 22.12) : toucher le rouvre,
+                     l’objectif s’y modifie. -->
+                <li v-if="lastNoted">
+                  <GroupRow
+                    chevron
+                    :label="`${pastTitle(lastNoted.starts_at, now)}, ${agreedLine(lastNoted)}`"
+                    aria-haspopup="dialog"
                     test="rdv-agreed"
                     @select="noting = lastNoted.id"
                   >
-                    <DateCalendrier
-                      v-bind="cal(lastNoted.starts_at)"
-                      tone="orp"
-                    />
+                    <template #debut>
+                      <DateCalendrier
+                        v-bind="cal(lastNoted.starts_at)"
+                        tone="gris"
+                      />
+                    </template>
                     <PileTexte
                       :title="pastTitle(lastNoted.starts_at, now)"
-                      :line="notedSummary(lastNoted)"
+                      :line="agreedLine(lastNoted)"
                     />
-                  </PileCarteBase>
-                  <PileCarteBase
-                    :layer="layers.get('carnet') ?? 1"
+                  </GroupRow>
+                </li>
+                <li>
+                  <GroupRow
                     :label="`Carnet ORP, ${plural(pastCount, 'rendez-vous', 'rendez-vous')}`"
+                    class="p-rdv-carnet-ligne"
                     test="rdv-log"
                     @select="openSheet('carnet')"
                   >
                     <span class="p-rdv-carnet">Carnet ORP</span>
-                    <span class="p-rdv-carnet-nombre">{{ plural(pastCount, "rendez-vous", "rendez-vous") }}<Icone
-                      name="chevron-droite"
-                      :size="18"
-                      :stroke="2.4"
-                    /></span>
-                  </PileCarteBase>
-                </template>
-              </ul>
-              <!-- Le « ⋯ » de la carte ORP (Modifier, Supprimer), gardé sans planche, dans le coin de sa carte. -->
-              <div
-                v-if="group.key === 'venir' && meeting && !started && !editing && !meetingConfirm && upcoming.some((i) => i.kind === 'orp')"
-                class="p-rdv-plus"
-                :style="{ top: `${upcoming.findIndex((i) => i.kind === 'orp') * 80}px` }"
-              >
-                <MoreMenu
-                  :items="phoneMeetingItems"
-                  :inline="false"
-                  label="Plus d’actions sur le rendez-vous ORP"
-                  test-id="rdv-more"
-                />
-              </div>
-            </div>
-          </template>
+                    <template #fin>
+                      <span class="p-rdv-carnet-nombre">{{ plural(pastCount, "rendez-vous", "rendez-vous") }}<Icone
+                        name="chevron-droite"
+                        :size="18"
+                        :stroke="2.4"
+                      /></span>
+                    </template>
+                  </GroupRow>
+                </li>
+              </template>
+            </ul>
+          </GroupCard>
           <div
             v-if="searchEmpty"
             class="p-rdv-aucun-resultat"
@@ -542,11 +546,6 @@ const imageVideSombre = sceneFile("rendez-vous-vide", 234, true);
               Voir les offres
             </RouterLink>
           </FaceState>
-          <div
-            v-if="groups.length"
-            class="p-rdv-fond"
-            aria-hidden="true"
-          />
         </template>
       </div>
       <RetourHaut
@@ -615,44 +614,41 @@ const imageVideSombre = sceneFile("rendez-vous-vide", 234, true);
 
 <style scoped>
 /* La page occupe l'écran au-dessus de la barre du bas, comme la planche : l'en-tête, la liste qui défile, la marge
-   blanche de 22 px. */
+   de 22 px. Fond blanc, une carte par groupe : « À venir » bleue, « À noter » pêche, « Passés » gris clair (points 7 et
+   11 de la décision du 22.12). */
 .p-rdv {
   --page-pad: var(--space-5);
+  --groupe-page: var(--bg-liste);
+  --tabs-bg: var(--rail);
+  --statut-neutre-bg: var(--statut-carte);
   line-height: normal;
-  position: fixed; inset: 0 0 var(--nav-height); z-index: 1; display: flex; flex-direction: column; background: var(--bg); color: var(--text);
+  position: fixed; inset: 0 0 var(--nav-height); z-index: 1; display: flex; flex-direction: column; background: var(--bg-liste); color: var(--text);
 }
 .p-rdv-tete { flex: none; display: flex; flex-direction: column; gap: var(--entete-gap); padding: var(--space-4) var(--page-pad) var(--space-3); transition: box-shadow var(--t-fast); }
-.p-rdv-tete.replie { box-shadow: 0 1px 0 var(--line); }
+.p-rdv-tete.replie { box-shadow: 0 1px 0 var(--line-muted); }
 .p-rdv-recherche { display: flex; }
 .p-rdv-demo { margin: 0 calc(-1 * var(--page-pad)); }
 .p-rdv-zone { position: relative; flex: 1; min-height: 0; display: flex; }
-.p-rdv-liste { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 0 var(--page-pad); overscroll-behavior: contain; outline: none; }
+.p-rdv-liste { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; overscroll-behavior: contain; outline: none; scrollbar-width: none; }
 .p-rdv-liste.vide { padding: 0 0 var(--space-6); }
-.p-rdv-groupe { position: relative; }
-.p-rdv-groupe.premier { margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-1)); }
-.p-rdv-groupe.suivant { margin: calc(-1 * var(--groupe-sur-feuille)) 0 calc(-1 * var(--space-1)); }
-.p-rdv-corps { position: relative; flex: none; display: flex; flex-direction: column; margin: 0 calc(-1 * var(--page-pad)); padding: 0 var(--page-pad); border-top: 1px solid transparent; }
-.p-rdv-corps.replie { box-sizing: content-box; height: var(--corps-replie); overflow: hidden; background: var(--surface); border-top-color: var(--line); border-radius: 0 var(--space-4) 0 0; }
-.p-rdv-corps.dernier.replie { height: var(--corps-replie-dernier); }
-.p-rdv-corps.replie > * { visibility: hidden; }
-.p-rdv-pile { margin: 0; padding: 0; display: flex; flex-direction: column; }
-.p-rdv-fond { position: relative; z-index: 90; flex: 1 0 auto; min-height: var(--fond-min); margin: calc(-1 * var(--pile-over)) calc(-1 * var(--page-pad)) 0; background: var(--surface); }
-.p-rdv-marge { flex: none; height: var(--nav-spacer); background: var(--surface); }
-.p-rdv.vide .p-rdv-marge { background: var(--bg); }
-/* « Aucun rendez-vous à venir » (planche RendezVousAucunAVenir) : une feuille de 144 px, le texte et « Ajouter ». */
-.p-rdv-aucun {
-  position: relative; box-sizing: border-box; display: flex; flex-wrap: nowrap; align-items: flex-start; gap: var(--space-3); height: var(--rdv-aucun-h);
-  margin: 0 calc(-1 * var(--page-pad)); padding: var(--space-6) var(--page-pad) var(--rdv-aucun-bas); list-style: none; background: var(--surface);
-  border-top: 1px solid var(--line); border-radius: var(--pile-r) var(--pile-r) 0 0; box-shadow: 0 calc(-1 * var(--pile-lift)) var(--space-4) var(--pile-shadow);
+/* Ce qui n'est pas une carte (chargement, erreur, formulaire, « Aucun rendez-vous ne correspond ») garde la marge. */
+.p-rdv-liste:not(.vide) > :not(.ui-groupe) { margin-left: var(--page-pad); margin-right: var(--page-pad); }
+.p-rdv-lignes { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.p-rdv-lignes > li + li > :deep(.ui-ligne)::before {
+  content: ""; position: absolute; top: 0; left: var(--ligne-retrait); right: var(--space-5); height: 1px; background: var(--line-muted);
 }
-.p-rdv-pile > * + .p-rdv-aucun { margin-top: calc(-1 * var(--pile-over)); }
-.p-rdv-aucun-texte { flex: 1; min-width: 0; }
-.p-rdv-aucun-titre { margin: 0; font-size: var(--font-body); line-height: var(--space-5); font-weight: var(--weight-bold); color: var(--text); }
-.p-rdv-aucun-sous { margin: var(--space-1) 0 0; font-size: var(--font-small); line-height: var(--pile-sous-lh); color: var(--text-secondary); }
-.p-rdv-confirmer { list-style: none; }
-.p-rdv-plus { position: absolute; right: 0; z-index: 100; }
-/* « Carnet ORP » (planche RendezVous) : le titre en 15 px gras, le nombre et le chevron à droite. */
-.p-rdv-carnet { font-size: var(--font-label); font-weight: var(--weight-bold); }
+/* Les calendriers de 48 px dans la place de la tuile de 44 px, comme la planche (le trait part à 76 px). */
+.p-rdv-lignes :deep(.ui-ligne-debut) { width: auto; height: auto; margin-top: calc(-1 * var(--space-1)); }
+.p-rdv-marge { flex: none; height: var(--nav-spacer); background: var(--bg-liste); }
+/* « Aucun rendez-vous à venir » (planche RendezVousAucunAVenir) : le texte et « Ajouter ». */
+.p-rdv-aucun-texte { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.p-rdv-aucun-titre { font-size: var(--font-body); line-height: var(--space-5); font-weight: var(--weight-bold); color: var(--text); }
+.p-rdv-aucun-sous { font-size: var(--font-small); line-height: var(--pile-sous-lh); color: var(--text-secondary); }
+.p-rdv-confirmer { list-style: none; padding: var(--space-3) var(--space-5); }
+.p-rdv-orp { position: relative; }
+.p-rdv-plus { position: absolute; top: 50%; right: var(--space-8); z-index: 2; transform: translateY(-50%); }
+/* « Carnet ORP » (planche RendezVous) : le titre aligné sur le texte des lignes, le nombre et le chevron à droite. */
+.p-rdv-carnet { padding-left: calc(var(--ligne-tuile) - var(--space-6)); font-size: var(--font-body); font-weight: var(--weight-bold); }
 .p-rdv-carnet-nombre { display: flex; align-items: center; gap: var(--tab-gap); font-size: var(--font-small); color: var(--text-secondary); }
 .p-rdv-aucun-resultat { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-8) 0; font-weight: var(--weight-semibold); }
 .p-rdv-aucun-resultat p { margin: 0; }
