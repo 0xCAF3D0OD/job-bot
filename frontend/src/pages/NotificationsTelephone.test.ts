@@ -43,6 +43,11 @@ afterEach(async () => {
 
 describe("Notifications au téléphone (pages/NotificationsTelephone.vue, planches du 22.12)", () => {
   it("retour, titre, filtre, groupes par jour, lignes lues et non lues, réglages", async () => {
+    // Midi : « il y a 30 heures » tombe hier quelle que soit l'heure où tourne le test (juste après minuit, c'était
+    // avant-hier, et le groupe « Hier » manquait).
+    const midi = new Date();
+    midi.setHours(12, 0, 0, 0);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"], now: midi });
     GET.mockResolvedValue({
       data: {
         unread: 2,
