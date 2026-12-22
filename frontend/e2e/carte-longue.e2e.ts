@@ -6,7 +6,8 @@
 // Le test copie une carte d'offre de la liste, lui donne un titre de 80 caractères, une entreprise de 60 caractères et
 // 6 pastilles, la pose sous l'originale, et compare les deux hauteurs, en 390 et en 1440 (clair et sombre). Sur
 // téléphone, la carte fine de 72 px (Kevin, 14.12) n'a pas de rangée de pastilles : seuls le titre et la ligne de
-// l'entreprise sont allongés.
+// l'entreprise sont allongés. La page Offres du téléphone, refaite à neuf le 22.12, a sa carte (src/ui/PileCarte.vue :
+// .list-card-offer, .ui-pile-titre, .ui-pile-sous).
 import { expect, test } from "@playwright/test";
 
 const HEURE = process.env.E2E_TIME ?? "2026-11-18T10:00:00+01:00";
@@ -21,7 +22,7 @@ test("une carte au texte très long garde la hauteur d'une carte courte", async 
   await page.clock.setFixedTime(new Date(HEURE));
   await page.goto("/candidatures/offres");
   await page.waitForLoadState("networkidle");
-  const carte = page.locator("a.list-card").first();
+  const carte = page.locator("a.list-card, a.list-card-offer").first();
   await carte.waitFor();
   await page.evaluate(() => document.fonts.ready);
 
@@ -30,8 +31,8 @@ test("une carte au texte très long garde la hauteur d'une carte courte", async 
       const copie = el.cloneNode(true) as HTMLElement;
       copie.removeAttribute("aria-current");
       copie.setAttribute("data-e2e-copie", "");
-      copie.querySelector(".list-card-title")!.textContent = titre;
-      const sous = copie.querySelector(".list-card-sub");
+      copie.querySelector(".list-card-title, .ui-pile-titre")!.textContent = titre;
+      const sous = copie.querySelector(".list-card-sub, .ui-pile-sous");
       if (sous) sous.textContent = `${entreprise} · Lausanne`;
       const rangee = copie.querySelector(".list-card-chips");
       const modele = rangee?.firstElementChild;
@@ -47,7 +48,7 @@ test("une carte au texte très long garde la hauteur d'une carte courte", async 
       el.after(copie);
       const coupe = (e: Element | null) => !!e && getComputedStyle(e).whiteSpace === "nowrap" && e.getBoundingClientRect().height < 2 * parseFloat(getComputedStyle(e).lineHeight || "0") + 1;
       const debordements = [
-        ...[copie.querySelector(".list-card-title"), copie.querySelector(".list-card-sub")].filter((e) => e && !coupe(e)).map((e) => e!.className),
+        ...[copie.querySelector(".list-card-title, .ui-pile-titre"), copie.querySelector(".list-card-sub, .ui-pile-sous")].filter((e) => e && !coupe(e)).map((e) => e!.className),
         ...(rangee && rangee.getBoundingClientRect().height > (rangee.lastElementChild?.getBoundingClientRect().height ?? 0) + 1 ? ["rangée de pastilles plus haute qu'une pastille"] : []),
         ...(copie.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5 ? ["la carte dépasse de l'écran"] : []),
       ];

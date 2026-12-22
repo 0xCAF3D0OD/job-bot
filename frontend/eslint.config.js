@@ -22,4 +22,42 @@ export default tseslint.config(
       "vue/multiline-html-element-content-newline": ["warn", { ignores: IGNORED }],
     },
   },
+  // Les pages refaites à neuf (méthode « construire à neuf, puis remplacer », décision de Kevin du 22.12,
+  // docs/decisions/2026-12-22-methode-nouveau-style.md) : seulement les pièces de src/ui/, jamais une ancienne pièce
+  // (src/components/, src/views/) ni une feuille de style, pour qu'aucun ancien style ne s'applique. Les exceptions sont
+  // les pièces sans planche, gardées telles quelles et listées dans la PR de la page.
+  {
+    files: ["src/pages/**/*.vue", "src/pages/**/*.ts", "src/ui/**/*.vue", "src/ui/**/*.ts"],
+    ignores: ["src/pages/**/*.test.ts", "src/ui/**/*.test.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["**/*.css", "**/views/*"],
+              message: "Une page neuve n'importe aucune feuille de style ni aucune vue : ses pièces sont dans src/ui/.",
+            },
+            {
+              group: [
+                "**/components/**",
+                // Offres (22.12) : sans planche dans le paquet, gardées telles quelles.
+                "!**/components/ApplicationForm.vue",
+                "!**/components/BottomSheet.vue",
+                "!**/components/BusyButton.vue",
+                "!**/components/DemoBanner.vue",
+                "!**/components/FaceState.vue",
+                "!**/components/FirstOffers.vue",
+                "!**/components/NetworkError.vue",
+                "!**/components/OfferDetail.vue",
+                "!**/components/PlanLimit.vue",
+                "!**/components/SidePanel.vue",
+              ],
+              message: "Une page neuve n'importe pas d'ancienne pièce : la refaire dans src/ui/ d'après la planche, ou la garder sans planche en la listant ici et dans la PR.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

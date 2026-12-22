@@ -1,0 +1,60 @@
+// Ouvrir une planche du paquet de maquette (docs/maquette/<date>/...) seule, à 390 × 844, et la capturer. La police de
+// la planche (Figtree, chargée chez Google) est servie depuis le fichier de l'app (@fontsource-variable/figtree) : la
+// planche et l'app dessinent leurs lettres avec le même fichier.
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import type { Browser, Page } from "@playwright/test";
+
+const MAQUETTE = fileURLToPath(
+  new URL("../../../docs/maquette/2026-12-22/", import.meta.url),
+);
+const POLICES = fileURLToPath(
+  new URL("../../node_modules/@fontsource-variable/figtree/", import.meta.url),
+);
+const CSS = readFileSync(`${POLICES}index.css`, "utf8")
+  .replaceAll("'Figtree Variable'", "Figtree")
+  .replaceAll("./files/", "https://police.planche/");
+
+export async function capturePlanche(
+  browser: Browser,
+  fichier: string,
+  prete?: (page: Page) => Promise<void>,
+): Promise<Buffer> {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    reducedMotion: "reduce",
+    isMobile: false,
+    hasTouch: false,
+    colorScheme: "light",
+  });
+  const page = await context.newPage();
+  await page.route("https://fonts.googleapis.com/**", (route) =>
+    route.fulfill({ contentType: "text/css", body: CSS }),
+  );
+  await page.route("https://police.planche/**", (route) =>
+    route.fulfill({
+      contentType: "font/woff2",
+      body: readFileSync(
+        `${POLICES}files/${new URL(route.request().url()).pathname.slice(1)}`,
+      ),
+    }),
+  );
+  await page.goto(`file://${MAQUETTE}${fichier}`);
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(300);
+  // Un bloc conditionnel que la planche dessine faute de son moteur (« Retour en haut » sur Vide, par exemple) : il
+  // est caché quand sa valeur d'aperçu est fausse, comme sur les captures du paquet.
+  await page.evaluate(() =>
+    document
+      .querySelectorAll('sc-if[hint-placeholder-val="{{ false }}"]')
+      .forEach((e) => e.remove()),
+  );
+  if (prete) await prete(page);
+  const image = await page.screenshot({
+    animations: "disabled",
+    caret: "hide",
+  });
+  await context.close();
+  return image;
+}

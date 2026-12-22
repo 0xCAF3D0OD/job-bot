@@ -106,6 +106,104 @@
   --swipe-keep: #F2B98E;
   /* Haut de la fiche teinté par la couleur du logo (18.12) : part de la couleur au plus, en clair comme en sombre ; le serveur calcule la teinte (backend logos/color.py). */
   --hero-tint-max: 18%;
+
+  /* Pages neuves du téléphone (planches du 22.12, méthode « construire à neuf, puis remplacer ») : mesures */
+  --caps-spacing: .06em;
+  --hairline-2: 2px;
+  --space-10: 40px;
+  --entete-gap: 14px;
+  --entete-max: 84px;
+  --marque-gap: 10px;
+  --title-tab-lh: 36px;
+  --title-tab-spacing: -0.5px;
+  --target-half: 22px;
+  --target-half-l: 24px;
+  --btn-secondary-r: 26px;
+  --outline-w: 1.5px;
+  --search-pad: 14px;
+  --search-r: 14px;
+  --tabs-r: 24px;
+  --tab-r: 20px;
+  --tab-gap: 6px;
+  --pastille: 20px;
+  --pastille-pad: 6px;
+  --pastille-r: 10px;
+  --tile-r: 12px;
+  --logo-img: 28px;
+  --icone-24: 24px;
+  --case: 24px;
+  --case-r: 6px;
+  --pile-h: 100px;
+  --pile-over: 20px;
+  --pile-r: 28px;
+  --pile-lift: 6px;
+  --pile-titre-lh: 21px;
+  --pile-sous-lh: 20px;
+  --feuille-plus: 149px;
+  --feuille-chargement: 205px;
+  --groupe-sur-feuille: 56px;
+  --corps-replie: 88px;
+  --corps-replie-dernier: 36px;
+  --fond-min: 200px;
+  --ligne-min: 64px;
+  --bandeau-min: 52px;
+  --puce-h: 36px;
+  --puce-pad: 14px;
+  --puce-pad-fin: 10px;
+  --puce-r: 18px;
+  --selection-titre: 24px;
+  --retour-pad: 14px;
+  --retour-pad-fin: 18px;
+  --retour-ombre: 0 6px 16px rgba(27,31,42,.22);
+  --squelette-ms: 1.4s;
+  --sq-bloc: 56px;
+  --sq-lien: 120px;
+  --swipe-pad: 28px;
+  --swipe-label-h: 72px;
+  --swipe-armed: 1.08;
+  --finger-x: 278px;
+  --finger-y: 28px;
+  --finger-scale: .85;
+  --finger-shadow: 0 2px 8px rgba(0,0,0,.25);
+  --finger-bg: rgba(27,31,42,.28);
+  --finger-line: rgba(255,255,255,.9);
+  --vide-image: 260px;
+  --vide-max: 342px;
+  --vide-titre-lh: 28px;
+  --vide-pistes-haut: 28px;
+  --vide-pistes-lh: 22px;
+  --vide-ligne: 56px;
+  --vide-ligne-gap: 14px;
+  --feuille-haut: 96px;
+  --feuille-ombre: 0 -8px 24px rgba(0,0,0,.18);
+  --font-feuille-titre: 20px;
+  --poignee-haut: 10px;
+  --poignee-w: 36px;
+  --poignee-h: 5px;
+  --poignee-r: 3px;
+  --choix-gap: 5px;
+  --choix-r: 20px;
+  --switch-w: 52px;
+  --switch-h: 32px;
+  --switch-r: 16px;
+  --switch-course: 20px;
+  --retour-texte: #FFFFFF;
+  /* Pages neuves du téléphone (22.12) : couleurs */
+  --pastille-bleu: #2445C2;
+  --on-warning: #FFFFFF;
+  --tabs-bg: #ECE9E1;
+  --tabs-ring: 0 0 0 0 transparent;
+  --tab-on-bg: #FFFFFF;
+  --tab-on-shadow: 0 1px 3px rgba(27,31,42,.12);
+  --squelette: #ECE9E1;
+  --squelette-reflet: #F3F1EB;
+  --case-trait: #8C8478;
+  --retour-bg: #1B1F2A;
+  --swipe-text: #FFFFFF;
+  --poignee: #B9B4A8;
+  --choix-trait: #C9C5BA;
+  --switch-thumb: #FFFFFF;
+  --voile-feuille: rgba(27,31,42,.4);
 }
 
 /* Mode sombre chaud
@@ -151,6 +249,22 @@
     --danger-line: #6B3329;
     --trier-bg: #232B45;
     --swipe-discard: #171411;
+    /* Pages neuves du téléphone (22.12) */
+    --pastille-bleu: #3A5BD9;
+    --on-warning: #171411;
+    --tabs-bg: #171411;
+    --tabs-ring: inset 0 0 0 1px #38322B;
+    --tab-on-bg: #2C2722;
+    --tab-on-shadow: inset 0 0 0 1px #4A443C;
+    --squelette: #2C2722;
+    --squelette-reflet: #38322B;
+    --case-trait: #4A443C;
+    --retour-bg: #3A342D;
+    --swipe-text: #F3EEE6;
+    --poignee: #4A443C;
+    --choix-trait: #4A443C;
+    --switch-thumb: #171411;
+    --voile-feuille: rgba(0,0,0,.55);
   }
 }
 :root[data-theme="dark"] {
@@ -193,6 +307,22 @@
   --danger-line: #6B3329;
   --trier-bg: #232B45;
   --swipe-discard: #171411;
+  /* Pages neuves du téléphone (22.12) */
+  --pastille-bleu: #3A5BD9;
+  --on-warning: #171411;
+  --tabs-bg: #171411;
+  --tabs-ring: inset 0 0 0 1px #38322B;
+  --tab-on-bg: #2C2722;
+  --tab-on-shadow: inset 0 0 0 1px #4A443C;
+  --squelette: #2C2722;
+  --squelette-reflet: #38322B;
+  --case-trait: #4A443C;
+  --retour-bg: #3A342D;
+  --swipe-text: #F3EEE6;
+  --poignee: #4A443C;
+  --choix-trait: #4A443C;
+  --switch-thumb: #171411;
+  --voile-feuille: rgba(0,0,0,.55);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -46,6 +46,7 @@ export const LIMITS = {
   "js-candidatures-collecte": 175_500, // le suivi de « Collecter maintenant », chargé au premier appui : la limite de Candidatures
   "js-candidatures-filtres": 175_500, // le panneau « Plus de filtres » (ordinateur), chargé au premier appui : la limite de Candidatures
   "js-candidatures-selection": 175_500,
+  "js-candidatures-telephone": 175_500, // la page neuve du téléphone (22.12), avec la fiche et « Ajouter » : la limite de Candidatures
   "js-candidatures-fiche-telephone": 175_500, // la zone sombre de la fiche du téléphone (17.12), préchargée : la limite de Candidatures // la sélection multiple (§72q), chargée au premier « Sélectionner » : la limite de Candidatures
   "js-preparer": 157_400,
   "js-preparer-panneaux": 157_400,
@@ -112,6 +113,7 @@ export const LIMITS = {
   "css-candidatures-collecte": 72_500, // le suivi de « Collecter maintenant », chargé au premier appui : la limite de Candidatures
   "css-candidatures-filtres": 72_500, // le panneau « Plus de filtres » (ordinateur), chargé au premier appui : la limite de Candidatures
   "css-candidatures-selection": 72_500,
+  "css-candidatures-telephone": 72_500, // la page neuve du téléphone (22.12), avec la fiche et « Ajouter » : la limite de Candidatures
   "css-candidatures-fiche-telephone": 72_500, // la zone sombre de la fiche du téléphone (17.12) : la limite de Candidatures // la sélection multiple (§72q), chargée au premier « Sélectionner » : la limite de Candidatures
   "css-preparer": 70_500,
   "css-preparer-panneaux": 70_500,
@@ -183,26 +185,30 @@ export const PAGES = {
   // téléphone avec lui, sous la même limite que sans lui.
   "accueil-telephone-rappel": ["views/TodayView.vue", "components/HomePhone.vue", "components/FirstApplicationCard.vue", "components/OrpReminder.vue"],
   trier: ["views/TriageView.vue"],
-  candidatures: ["views/JobsView.vue", "views/OffersView.vue"], // Candidatures › Offres
+  candidatures: ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue"], // Candidatures › Offres
   // La fiche d'une offre qui lit un fichier pour « Refaire la note » (Q1 du 17.11), chargé au premier fichier.
-  "candidatures-fichier": ["views/JobsView.vue", "views/OffersView.vue", "offerFile.ts"],
+  "candidatures-fichier": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "offerFile.ts"],
   // Les blocs de la fiche d'une offre chargés à part (planche Offre du 18.11), chacun avec la page et sous ses limites :
   // « Autres offres chez … » (téléphone, à l'ouverture de la fiche) et la feuille de la compatibilité (à la demande).
-  "candidatures-autres-offres": ["views/JobsView.vue", "views/OffersView.vue", "components/CompanyOffers.vue"],
-  "candidatures-compatibilite": ["views/JobsView.vue", "views/OffersView.vue", "components/OfferCompatSheet.vue"],
-  "candidatures-menu": ["views/JobsView.vue", "views/OffersView.vue", "components/OfferActionSheet.vue"],
+  "candidatures-autres-offres": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "components/CompanyOffers.vue"],
+  "candidatures-compatibilite": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "components/OfferCompatSheet.vue"],
+  "candidatures-menu": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "components/OfferActionSheet.vue"],
   // Les formulaires du panneau « Ajouter » (une offre, une candidature spontanée), chargés à part et préchargés dès
   // l'affichage de la page (même règle que la compatibilité), mesurés avec la page sous les limites de Candidatures.
-  "candidatures-ajout": ["views/JobsView.vue", "views/OffersView.vue", "lib/addForms.ts"],
+  "candidatures-ajout": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "lib/addForms.ts"],
   // La sélection multiple (§72q, 19.11) : son en-tête et sa barre, chargés au premier « Sélectionner », avec les
   // formulaires d'« Ajouter » déjà préchargés : le pire cas, sous les limites de Candidatures.
-  "candidatures-vide": ["views/JobsView.vue", "views/OffersView.vue", "components/OffersNone.vue"],
-  "candidatures-collecte": ["views/JobsView.vue", "views/OffersView.vue", "components/OffersNone.vue", "composables/useCollectWatch.ts"],
-  "candidatures-selection": ["views/JobsView.vue", "views/OffersView.vue", "lib/addForms.ts", "lib/offerSelect.ts"],
+  "candidatures-vide": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "components/OffersNone.vue"],
+  "candidatures-collecte": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "components/OffersNone.vue", "composables/useCollectWatch.ts"],
+  "candidatures-selection": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "lib/addForms.ts", "lib/offerSelect.ts"],
   // La zone sombre de la fiche du téléphone (paquet du 17.12), chargée à part et préchargée sur téléphone, avec la page.
-  "candidatures-fiche-telephone": ["views/JobsView.vue", "views/OffersView.vue", "lib/offers/offerPhone.ts"],
+  "candidatures-fiche-telephone": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "lib/offers/offerPhone.ts"],
+  // Candidatures › Offres du téléphone, refaite à neuf (planches du 22.12) : la page neuve, chargée à la place de la page
+  // de l'ordinateur, avec la zone sombre de la fiche et les formulaires d'« Ajouter », préchargés : le pire cas, sous les
+  // limites de Candidatures.
+  "candidatures-telephone": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "pages/OffresTelephone.vue", "lib/offers/offerPhone.ts", "lib/addForms.ts"],
   // Le panneau « Plus de filtres » de l'ordinateur, chargé au premier appui (2.12), avec la page.
-  "candidatures-filtres": ["views/JobsView.vue", "views/OffersView.vue", "components/OfferFilterPanel.vue"],
+  "candidatures-filtres": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "components/OfferFilterPanel.vue"],
   // Préparer avec les contacts de l'entreprise (étape Postuler, ordinateur), chargés à part depuis le 19.11.
   preparer: ["views/PreparationView.vue", "components/ContactsPanel.vue"],
   // Préparer avec l'étape CV et tous ses panneaux chargés à la demande ouverts (allègement (c), issue #797) : le pire cas garde les

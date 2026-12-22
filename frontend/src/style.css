@@ -294,6 +294,107 @@
   line-height: var(--leading-normal);
 }
 
+/* Pages neuves du téléphone (planches du 22.12, docs/mobile/tokens.css) : un bloc à part. */
+:root {
+  /* Pages neuves du téléphone (planches du 22.12, méthode « construire à neuf, puis remplacer ») : mesures */
+  --caps-spacing: .06em;
+  --hairline-2: 2px;
+  --space-10: 40px;
+  --entete-gap: 14px;
+  --entete-max: 84px;
+  --marque-gap: 10px;
+  --title-tab-lh: 36px;
+  --title-tab-spacing: -0.5px;
+  --target-half: 22px;
+  --target-half-l: 24px;
+  --btn-secondary-r: 26px;
+  --outline-w: 1.5px;
+  --search-pad: 14px;
+  --search-r: 14px;
+  --tabs-r: 24px;
+  --tab-r: 20px;
+  --tab-gap: 6px;
+  --pastille: 20px;
+  --pastille-pad: 6px;
+  --pastille-r: 10px;
+  --tile-r: 12px;
+  --logo-img: 28px;
+  --icone-24: 24px;
+  --case: 24px;
+  --case-r: 6px;
+  --pile-h: 100px;
+  --pile-over: 20px;
+  --pile-r: 28px;
+  --pile-lift: 6px;
+  --pile-titre-lh: 21px;
+  --pile-sous-lh: 20px;
+  --feuille-plus: 149px;
+  --feuille-chargement: 205px;
+  --groupe-sur-feuille: 56px;
+  --corps-replie: 88px;
+  --corps-replie-dernier: 36px;
+  --fond-min: 200px;
+  --ligne-min: 64px;
+  --bandeau-min: 52px;
+  --puce-h: 36px;
+  --puce-pad: 14px;
+  --puce-pad-fin: 10px;
+  --puce-r: 18px;
+  --selection-titre: 24px;
+  --retour-pad: 14px;
+  --retour-pad-fin: 18px;
+  --retour-ombre: 0 6px 16px rgba(27,31,42,.22);
+  --squelette-ms: 1.4s;
+  --sq-bloc: 56px;
+  --sq-lien: 120px;
+  --swipe-pad: 28px;
+  --swipe-label-h: 72px;
+  --swipe-armed: 1.08;
+  --finger-x: 278px;
+  --finger-y: 28px;
+  --finger-scale: .85;
+  --finger-shadow: 0 2px 8px rgba(0,0,0,.25);
+  --finger-bg: rgba(27,31,42,.28);
+  --finger-line: rgba(255,255,255,.9);
+  --vide-image: 260px;
+  --vide-max: 342px;
+  --vide-titre-lh: 28px;
+  --vide-pistes-haut: 28px;
+  --vide-pistes-lh: 22px;
+  --vide-ligne: 56px;
+  --vide-ligne-gap: 14px;
+  --feuille-haut: 96px;
+  --feuille-ombre: 0 -8px 24px rgba(0,0,0,.18);
+  --font-feuille-titre: 20px;
+  --poignee-haut: 10px;
+  --poignee-w: 36px;
+  --poignee-h: 5px;
+  --poignee-r: 3px;
+  --choix-gap: 5px;
+  --choix-r: 20px;
+  --switch-w: 52px;
+  --switch-h: 32px;
+  --switch-r: 16px;
+  --switch-course: 20px;
+  --retour-texte: #FFFFFF;
+  /* Pages neuves du téléphone (22.12) : couleurs */
+  --pastille-bleu: #2445C2;
+  --on-warning: #FFFFFF;
+  --tabs-bg: #ECE9E1;
+  --tabs-ring: 0 0 0 0 transparent;
+  --tab-on-bg: #FFFFFF;
+  --tab-on-shadow: 0 1px 3px rgba(27,31,42,.12);
+  --squelette: #ECE9E1;
+  --squelette-reflet: #F3F1EB;
+  --case-trait: #8C8478;
+  --retour-bg: #1B1F2A;
+  --swipe-text: #FFFFFF;
+  --poignee: #B9B4A8;
+  --choix-trait: #C9C5BA;
+  --switch-thumb: #FFFFFF;
+  --voile-feuille: rgba(27,31,42,.4);
+}
+
 @media (prefers-color-scheme: dark) {
   /* Automatique : suit l'appareil ; data-theme="light" ou "dark" sur <html> force le choix (Compte › Apparence,
      Q7). Le bloc forcé ci-dessous porte les mêmes valeurs (tokens.test.ts le vérifie).
@@ -408,6 +509,22 @@
     --field-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ABA398' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
     --accent-band: var(--primary-soft);
     color-scheme: dark;
+    /* Pages neuves du téléphone (22.12, docs/mobile/tokens.css) */
+    --pastille-bleu: #3A5BD9;
+    --on-warning: #171411;
+    --tabs-bg: #171411;
+    --tabs-ring: inset 0 0 0 1px #38322B;
+    --tab-on-bg: #2C2722;
+    --tab-on-shadow: inset 0 0 0 1px #4A443C;
+    --squelette: #2C2722;
+    --squelette-reflet: #38322B;
+    --case-trait: #4A443C;
+    --retour-bg: #3A342D;
+    --swipe-text: #F3EEE6;
+    --poignee: #4A443C;
+    --choix-trait: #4A443C;
+    --switch-thumb: #171411;
+    --voile-feuille: rgba(0,0,0,.55);
   }
 }
 :root[data-theme="dark"] {
@@ -519,6 +636,22 @@
   --field-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ABA398' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   --accent-band: var(--primary-soft);
   color-scheme: dark;
+  /* Pages neuves du téléphone (22.12, docs/mobile/tokens.css) */
+  --pastille-bleu: #3A5BD9;
+  --on-warning: #171411;
+  --tabs-bg: #171411;
+  --tabs-ring: inset 0 0 0 1px #38322B;
+  --tab-on-bg: #2C2722;
+  --tab-on-shadow: inset 0 0 0 1px #4A443C;
+  --squelette: #2C2722;
+  --squelette-reflet: #38322B;
+  --case-trait: #4A443C;
+  --retour-bg: #3A342D;
+  --swipe-text: #F3EEE6;
+  --poignee: #4A443C;
+  --choix-trait: #4A443C;
+  --switch-thumb: #171411;
+  --voile-feuille: rgba(0,0,0,.55);
 }
 
 * { box-sizing: border-box; }
@@ -1803,17 +1936,10 @@ button, .button-link { max-width: 100%; }
      puis les onglets, sur les trois onglets ; 8 et 12 px au lieu de 6 et 14 (grille de 4, segments à la même hauteur). */
   .jobs-head.jobs-candidatures { padding-top: var(--space-2); }
   .jobs-head .jobs-tools { margin: 0 0 var(--space-3); }
-  .jobs-tools .offers-toolbar { flex-wrap: nowrap; margin: 0; }
-  .jobs-tools .offers-toolbar-search { flex: 1 1 auto; }
   /* Ni trait sous l'en-tête d'une page d'onglet, ni sous les vues de Candidatures (maquette). */
   .topbar:is([data-variant="tab"], [data-variant="home"]) { border-bottom: 0; }
   .jobs-band { border-top: 0; }
-  /* « + » (décision de Kevin du 15.11) : rond de 48 px, à la hauteur du champ et 8 px après lui, contour bleu de 1,5 px. */
-  .jobs-tools .offers-toolbar,
 .prep-revise { gap: var(--space-2); }
-  .jobs-tools .offers-filter { display: contents; }
-  .jobs-tools .offers-add-compact { --add-22: 22px; display: grid; flex: none; place-items: center; width: var(--field-h); height: var(--field-h); padding: 0; border: 1.5px solid var(--primary-graphic); border-radius: var(--radius-pill); background: var(--surface); color: var(--primary-text); }
-  .jobs-tools .offers-add-compact .icon { width: var(--add-22); height: var(--add-22); stroke-width: 2.4; }
 .logo:not(.image) { font-weight: var(--weight-bold); }
   /* Haut de la liste : une carte qui prend le focus (« Afficher n offres de plus ») s'arrête sous l'en-tête collant et
      le titre du jour, avec 8 px d'air. */

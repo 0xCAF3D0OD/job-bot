@@ -34,7 +34,7 @@ const WelcomeView = () => import("./views/WelcomeView.vue");
 const ApplicationsView = () => import("./views/ApplicationsView.vue");
 const JobsView = () => import("./views/JobsView.vue");
 const LoginView = () => import("./views/LoginView.vue");
-const OffersView = () => import("./views/OffersView.vue");
+const OffersView = () => import("./views/OffresSelonEcran.vue");
 const NotFoundView = () => import("./views/NotFoundView.vue");
 const PreparationView = () => import("./views/PreparationView.vue");
 const BilanView = () => import("./views/BilanView.vue");
@@ -195,7 +195,7 @@ export const routes: RouteRecordRaw[] = [
       },
       // L'offre ouverte sur téléphone est une sous-page (docs/139 étape 6, O1) : /candidatures/offres/12, avec les
       // filtres de la liste. Même entrée que la liste : la vue reste montée, son défilement et ses filtres aussi.
-      { path: "offres/:id(\\d+)?", name: "offers", component: OffersView, meta: { tab: "offres" } },
+      { path: "offres/:id(\\d+)?", name: "offers", component: OffersView, meta: { tab: "offres", barePhone: true } },
       // Envoyées. Un lien vers un mois ou un jour (rappels, assistant, Aujourd'hui) mène au Suivi ORP (B9,
       // 2026-11-04) ; celui d'une candidature (?candidature=) ou d'une recherche (?q=) reste ici.
       {
