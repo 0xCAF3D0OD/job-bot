@@ -280,7 +280,7 @@ watch(opened, (application) => {
     </header>
 
     <div class="p-envoyees-zone">
-      <main
+      <div
         ref="list"
         :class="['p-envoyees-liste', { vide: noneSent }]"
         tabindex="-1"
@@ -364,6 +364,7 @@ watch(opened, (application) => {
                   :fin="!section.last && at === section.cards.length - 1"
                   :selected="opened?.id === card.a.id"
                   :layer="card.layer"
+                  :etat="card.a.status"
                   @select="openApplication(card.a.id)"
                 />
               </ul>
@@ -383,7 +384,7 @@ watch(opened, (application) => {
           v-else
           :rows="LOADING_PHONE"
         />
-      </main>
+      </div>
       <RetourHaut
         v-if="backToTop"
         @click="toTop"

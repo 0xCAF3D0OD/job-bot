@@ -17,6 +17,8 @@ defineProps<{
   fin?: boolean;
   selected?: boolean;
   layer: number;
+  /** L'état de la candidature, lu par les audits (scripts/grille.py). */
+  etat?: string;
 }>();
 const emit = defineEmits<{ select: [] }>();
 function click(event: MouseEvent): void {
@@ -36,6 +38,7 @@ function click(event: MouseEvent): void {
       :class="['ui-envoyee', { fin }]"
       :aria-label="label"
       :aria-current="selected ? 'true' : undefined"
+      :data-status="etat"
       data-test="application"
       @click="click"
     >
