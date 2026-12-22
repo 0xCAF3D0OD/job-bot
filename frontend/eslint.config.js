@@ -68,6 +68,9 @@ export default tseslint.config(
                 "!**/components/NewMeetingSheet.vue",
                 "!**/components/OrpMeetingForm.vue",
                 "!**/components/OrpOutcomeSheet.vue",
+                // Notifications (22.12) : sans planche dans le paquet, gardées telles quelles.
+                "!**/components/FaceTransform.vue",
+                "!**/components/NotificationActionSheet.vue",
               ],
               message: "Une page neuve n'importe pas d'ancienne pièce : la refaire dans src/ui/ d'après la planche, ou la garder sans planche en la listant ici et dans la PR.",
             },

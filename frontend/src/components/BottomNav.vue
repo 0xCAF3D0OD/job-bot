@@ -12,10 +12,10 @@ import AppIcon from "./AppIcon.vue";
 // Bilan, Compte, libellés toujours visibles. L'onglet actif est un rond plein posé dans un creux de la barre,
 // à l'encre (crème en sombre ; LISEZMOI du 17.11, §55), seule exception à la pastille teintée ; une zone vide de 22 px au-dessus de la barre (--nav-spacer) garde le
 // rond loin du texte. Aucun onglet ne porte de pastille (planches du 18.11, Kevin le 18.11 : pas de nombre sur Candidatures). Les écrans de travail (Préparer, le tri,
-// l'accueil des nouveaux comptes) la cachent (docs/75, 1.6.50), comme les Réglages et les Notifications (Kevin, 6.11).
+// l'accueil des nouveaux comptes) la cachent (docs/75, 1.6.50), comme les Réglages et les Notifications (Kevin, 6.11), page d’un groupe comprise (planche NotificationsRelances du 22.12).
 // Assistant mène à sa page (étape 11a), seulement quand l'IA est branchée ; la barre attend de le savoir pour se
 // dessiner (AS8). Compte mène à la page Compte (étape 10a) et reste actif sur le Profil et les Réglages.
-const HIDDEN = new Set(["preparation", "welcome", "triage", "settings", "notifications", "droits"]);
+const HIDDEN = new Set(["preparation", "welcome", "triage", "settings", "notifications", "notifications-groupe", "droits"]);
 
 const route = useRoute();
 // L'adresse de la page dès le premier dessin (comme data-route dans App.vue) : la première navigation attend

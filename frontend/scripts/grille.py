@@ -81,9 +81,8 @@ SCREENS: list[tuple[str, str | None]] = [
     ("candidatures/offres/{offer}/preparer", "[data-test=layout-change]"),
     ("candidatures/alertes", None),
     ("candidatures/alertes", "[data-test^=alert-card-]"),
-    ("notifications", None),
-    # « Tout est lu » : tout lire, puis l'onglet « Non lues ».
-    ("notifications", "[data-test=read-all] && [data-test=filter-unread]"),
+    # Notifications et la page d'un groupe (pages neuves du 22.12) sont comparées à leurs planches
+    # (e2e/notifications-telephone.e2e.ts), comme Offres, Envoyées et Rendez-vous.
     # Envoyées, détail poussé et ses 3 feuilles (PR 5b, §8.3) : la première candidature de la liste (« À relancer » en tête), quel que soit le jour où tourne la démo.
     ("candidatures/suivi", "[data-test=sent-list] [data-test=application] >> nth=0"),
     # La feuille de relance : la première candidature encore en attente (une relancée sans réponse est aussi « À relancer »

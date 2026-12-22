@@ -1,8 +1,10 @@
 <script setup lang="ts">
 // Les icônes des pages neuves (méthode du 22.12) : les tracés exacts des planches du 22.12, au trait (currentColor).
 // Chaque icône dit sa taille et son épaisseur de trait, comme sur la planche ; décorative par défaut.
-type Shape = { d?: string; circle?: [number, number, number] };
-const SHAPES: Record<string, Shape[]> = {
+import type { Formes } from "./formes";
+
+// `formes` : une autre table de tracés (ui/formesNotification.ts), chargée seulement par les pages qui s'en servent.
+const SHAPES: Formes = {
   loupe: [{ circle: [11, 11, 7] }, { d: "m20 20-3.5-3.5" }],
   reglages: [{ d: "M4 7h10M18 7h2M4 17h4M12 17h8" }, { circle: [16, 7, 2] }, { circle: [10, 17, 2] }],
   plus: [{ d: "M12 5v14M5 12h14" }],
@@ -19,7 +21,12 @@ const SHAPES: Record<string, Shape[]> = {
   envoi: [{ d: "M21 3 10 14" }, { d: "M21 3l-7 18-4-7-7-4z" }],
   recharger: [{ d: "M20 11a8 8 0 1 0-2.3 5.7" }, { d: "M20 5v6h-6" }],
 };
-withDefaults(defineProps<{ name: string; size?: number; stroke?: number; label?: string }>(), { size: 24, stroke: 2.2, label: undefined });
+withDefaults(defineProps<{ name: string; size?: number; stroke?: number; label?: string; formes?: Formes }>(), {
+  size: 24,
+  stroke: 2.2,
+  label: undefined,
+  formes: undefined,
+});
 </script>
 
 <template>
@@ -39,7 +46,7 @@ withDefaults(defineProps<{ name: string; size?: number; stroke?: number; label?:
     focusable="false"
   >
     <template
-      v-for="(shape, index) in SHAPES[name] ?? []"
+      v-for="(shape, index) in (formes ?? SHAPES)[name] ?? []"
       :key="index"
     >
       <path
@@ -51,6 +58,16 @@ withDefaults(defineProps<{ name: string; size?: number; stroke?: number; label?:
         :cx="shape.circle[0]"
         :cy="shape.circle[1]"
         :r="shape.circle[2]"
+        :fill="shape.plein ? 'currentColor' : undefined"
+        :stroke="shape.plein ? 'none' : undefined"
+      />
+      <rect
+        v-else-if="shape.rect"
+        :x="shape.rect[0]"
+        :y="shape.rect[1]"
+        :width="shape.rect[2]"
+        :height="shape.rect[3]"
+        :rx="shape.rect[4]"
       />
     </template>
   </svg>

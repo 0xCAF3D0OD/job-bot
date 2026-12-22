@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
 
 import { useUndo } from "../composables/useUndo";
-import NotificationsView from "./NotificationsView.vue";
+import NotificationsSelonEcran from "../views/NotificationsSelonEcran.vue";
 
 const GET = vi.fn();
 const POST = vi.fn();
@@ -26,7 +26,10 @@ const item = (id: number, extra: Record<string, unknown> = {}) => ({
 async function mountPage() {
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/:any(.*)*", component: { template: "<div />" } }] });
   await router.push("/notifications");
-  const wrapper = mount(NotificationsView, { global: { plugins: [router] }, attachTo: document.body });
+  // Sous 1 024 px (jsdom n'a pas de largeur) : la page neuve du téléphone, chargée à part.
+  const wrapper = mount(NotificationsSelonEcran, { global: { plugins: [router] }, attachTo: document.body });
+  await flushPromises();
+  await vi.dynamicImportSettled();
   await flushPromises();
   return { wrapper, router };
 }
@@ -38,7 +41,7 @@ afterEach(async () => {
   vi.resetAllMocks();
 });
 
-describe("NotificationsView (maquette Notifications, étape 9a)", () => {
+describe("Notifications au téléphone (pages/NotificationsTelephone.vue, planches du 22.12)", () => {
   it("retour, titre, filtre, groupes par jour, lignes lues et non lues, réglages", async () => {
     GET.mockResolvedValue({
       data: {
@@ -55,10 +58,10 @@ describe("NotificationsView (maquette Notifications, étape 9a)", () => {
     expect(wrapper.find("h1").text()).toBe("Notifications");
     expect(wrapper.find("[data-test=notifications-back]").attributes("aria-label")).toBe("Retour à l’accueil");
     // Paquet notifications du 18.12 : la barre d'onglets de l'app, le nombre de non lues en pastille.
-    expect(wrapper.find("[data-test=filter-unread]").text()).toBe("Non lues 2");
+    expect(wrapper.find("[data-test=filter-unread]").text()).toMatch(/^Non lues\s*2/);
     expect(wrapper.find("[data-test=read-all]").text()).toBe("Tout marquer lu");
-    // Les jours sont les onglets repliables des listes, tout déplié ; une feuille par notification.
-    const tabs = wrapper.findAll("[data-test=pile-tab]");
+    // Les jours en titres de groupe (petites capitales) qui replient leur groupe, tout déplié ; une feuille par notification.
+    const tabs = wrapper.findAll("[data-test^=notifications-jour] button");
     const titles = tabs.map((t) => t.text());
     expect(titles).toContain("Plus tôt");
     expect(titles.at(-1)).toBe("Plus tôt");
@@ -67,7 +70,7 @@ describe("NotificationsView (maquette Notifications, étape 9a)", () => {
     const rows = wrapper.findAll("[data-test=notification]");
     expect(rows).toHaveLength(4);
     expect(rows.filter((r) => r.classes().includes("unread"))).toHaveLength(2);
-    expect(wrapper.findAll(".notif-sheet.unread")).toHaveLength(2);
+    expect(wrapper.findAll(".ui-feuille-notif.unread")).toHaveLength(2);
     // « Non lue » dit aux lecteurs d'écran ; ni point ni trait à la vue.
     expect(rows[0]!.find("[data-test=unread-label]").text()).toBe("Non lue,");
     expect(wrapper.find("[data-test=unread-dot]").exists()).toBe(false);
@@ -79,12 +82,12 @@ describe("NotificationsView (maquette Notifications, étape 9a)", () => {
     expect(wrapper.find("[data-test=notifications-settings]").attributes("href")).toBe("/reglages?rubrique=notifications");
 
     // Toutes / Non lues : des onglets (liens), le filtre dans l'adresse.
-    expect(wrapper.get(".notif-tabs").attributes("role")).toBe("tablist");
-    expect(wrapper.find("[data-test=filter-all]").attributes("aria-selected")).toBe("true");
+    expect(wrapper.get("nav.ui-onglets").attributes("aria-label")).toBe("Filtre");
+    expect(wrapper.find("[data-test=filter-all]").attributes("aria-current")).toBe("page");
     await router.push("/notifications?filtre=non-lues");
     await flushPromises();
-    expect(wrapper.find("[data-test=filter-unread]").attributes("aria-selected")).toBe("true");
-    expect(wrapper.find("[data-test=filter-all]").attributes("aria-selected")).toBe("false");
+    expect(wrapper.find("[data-test=filter-unread]").attributes("aria-current")).toBe("page");
+    expect(wrapper.find("[data-test=filter-all]").attributes("aria-current")).toBeUndefined();
     expect(wrapper.findAll("[data-test=notification]")).toHaveLength(2);
     wrapper.unmount();
   });
@@ -108,15 +111,15 @@ describe("NotificationsView (maquette Notifications, étape 9a)", () => {
 
     await wrapper.find("[data-test=read-all]").trigger("click");
     expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(true);
-    expect(wrapper.find(".inline-confirm-detail").text()).toBe("Tes 2 notifications non lues passent en lues.");
+    expect(wrapper.find(".ui-encart-detail").text()).toBe("Tes 2 notifications non lues passent en lues.");
     // Planche NotificationsConfirmer du 21.12 : l'encart sous les onglets, « Annuler » et « Tout marquer lu ».
-    expect(wrapper.find(".notif-tabs + [data-test=inline-confirm]").exists()).toBe(true);
+    expect(wrapper.find(".ui-onglets + [data-test=inline-confirm]").exists()).toBe(true);
     expect(wrapper.get("[data-test=inline-confirm-no]").text()).toBe("Annuler");
     expect(wrapper.get("[data-test=inline-confirm-yes]").text()).toBe("Tout marquer lu");
     await wrapper.find("[data-test=inline-confirm-no]").trigger("click");
     expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(false);
     expect(POST).not.toHaveBeenCalled();
-    expect(wrapper.findAll(".notif-card.unread")).toHaveLength(2);
+    expect(wrapper.findAll("[data-test=notification].unread")).toHaveLength(2);
 
     await wrapper.find("[data-test=read-all]").trigger("click");
     await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
@@ -124,7 +127,7 @@ describe("NotificationsView (maquette Notifications, étape 9a)", () => {
     expect(POST).toHaveBeenCalledWith("/api/inbox/read-all", { keepalive: false });
     expect(pending.value).toBeNull();
     expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(false);
-    expect(wrapper.findAll(".notif-card.unread")).toHaveLength(0);
+    expect(wrapper.findAll("[data-test=notification].unread")).toHaveLength(0);
     expect(wrapper.find("[data-test=toast]").text()).toContain("2 notifications marquées comme lues");
     wrapper.unmount();
   });
@@ -134,12 +137,12 @@ describe("NotificationsView (maquette Notifications, étape 9a)", () => {
     POST.mockResolvedValue({ data: undefined });
     const { wrapper } = await mountPage();
     await wrapper.find("[data-test=read-all]").trigger("click");
-    expect(wrapper.find(".inline-confirm-detail").text()).toBe("Ta notification non lue passe en lue.");
+    expect(wrapper.find(".ui-encart-detail").text()).toBe("Ta notification non lue passe en lue.");
     await wrapper.find("[data-test=inline-confirm-yes]").trigger("click");
     await flushPromises();
     expect(wrapper.find("[data-test=inline-confirm]").exists()).toBe(true);
     expect(wrapper.find("[data-test=read-all-error]").exists()).toBe(true);
-    expect(wrapper.findAll(".notif-card.unread")).toHaveLength(1);
+    expect(wrapper.findAll("[data-test=notification].unread")).toHaveLength(1);
     wrapper.unmount();
   });
 
@@ -157,7 +160,7 @@ describe("NotificationsView (maquette Notifications, étape 9a)", () => {
     (document.querySelector("[data-test=notification-action-archive]") as HTMLButtonElement).click();
     await flushPromises();
     expect(wrapper.findAll("[data-test=notification]")).toHaveLength(1);
-    expect(wrapper.find("[data-test=filter-unread]").text()).toBe("Non lues 1");
+    expect(wrapper.find("[data-test=filter-unread]").text()).toMatch(/^Non lues\s*1/);
     expect(pending.value?.message).toBe("Notification archivée");
     expect(POST).not.toHaveBeenCalled();
     await undo();
@@ -189,25 +192,25 @@ describe("NotificationsView (maquette Notifications, étape 9a)", () => {
     (document.querySelector("[data-test=notification-action-read]") as HTMLButtonElement).click();
     await flushPromises();
     expect(POST).toHaveBeenCalledWith("/api/inbox/{notification_id}/read", { params: { path: { notification_id: 1 } } });
-    expect(wrapper.findAll(".notif-card.unread")).toHaveLength(0);
+    expect(wrapper.findAll("[data-test=notification].unread")).toHaveLength(0);
     wrapper.unmount();
   });
 
-  it("tout est lu : le Sourire et son ombre, « Tout est lu » et « Voir toutes les notifications »", async () => {
+  it("tout est lu : le Sourire et son ombre, « Tout est lu », la pastille et « Voir toutes les notifications »", async () => {
     GET.mockResolvedValue({ data: { unread: 0, items: [item(1, { read_at: hoursAgo(1) })] } });
     const { wrapper, router } = await mountPage();
     await router.push("/notifications?filtre=non-lues");
     await flushPromises();
     const empty = wrapper.find("[data-test=notifications-empty]");
     expect(empty.text()).toContain("Tout est lu");
-    // Corrections du 13.11, §7 : le Sourire, 140 px de haut. Un seul des trois : ni cloche ni logo transformé.
-    const perso = empty.get("[data-test=notifications-perso] img");
+    // Planche NotificationsVide du 22.12 : le Sourire, 140 px de haut, et son ombre. Un seul des trois personnages.
+    const perso = empty.get("[data-test=notifications-sourire]");
     expect(perso.attributes("src")).toMatch(/sourire-pouce-140\.webp/);
     expect(perso.attributes("height")).toBe("140");
-    expect(empty.find(".notifications-perso-shadow").exists()).toBe(true);
+    expect(empty.find(".ui-tout-lu-ombre").exists()).toBe(true);
     expect(empty.find(".mood, .face-transform").exists()).toBe(false);
-    // Planche NotificationsVide du 18.12 : la pastille à cloche.
-    expect(empty.find(".notifications-empty-chip").text()).toBe("Offres et rappels ORP arrivent ici");
+    // La pastille à cloche.
+    expect(empty.find(".ui-tout-lu-puce").text()).toBe("Offres et rappels ORP arrivent ici");
     await empty.find("[data-test=show-all]").trigger("click");
     await flushPromises();
     expect(wrapper.findAll("[data-test=notification]")).toHaveLength(1);
@@ -241,7 +244,7 @@ describe("NotificationsView (maquette Notifications, étape 9a)", () => {
     const empty = wrapper.find("[data-test=notifications-empty]");
     expect(empty.text()).toContain("Aucune notification pour l’instant");
     expect(empty.find("[data-test=show-all]").exists()).toBe(false);
-    expect(wrapper.find("[data-test=read-all]").attributes("disabled")).toBeDefined();
+    expect(wrapper.find("[data-test=read-all]").attributes("aria-disabled")).toBe("true");
     wrapper.unmount();
   });
 });

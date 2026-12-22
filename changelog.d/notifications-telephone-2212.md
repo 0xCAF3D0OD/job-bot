@@ -1,0 +1,1 @@
+Notifications sur téléphone : page refaite à neuf d’après les planches du 22.12 ; les groupes du jour ont un titre en petites capitales posé sur le fond, à la place de l’onglet blanc, et la page d’un groupe (Relances) suit, sans la barre du bas, comme la page Notifications.
