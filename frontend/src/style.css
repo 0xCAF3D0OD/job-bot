@@ -752,7 +752,9 @@ button.small { padding: var(--space-2) var(--space-4); font-size: var(--font-sma
 .logo.large { width: 3rem; height: 3rem; border-radius: var(--radius); font-size: var(--font-title); }
 .job-title { font-weight: var(--weight-semibold); font-size: var(--font-body); line-height: var(--leading-tight); display: block; }
 
-.detail-panel { position: sticky; top: 5.5rem; display: grid; }
+/* Une colonne qui ne grandit pas avec son contenu (22.12) : un titre long sur une ligne (« Autres offres chez … »)
+   élargissait la fiche au-delà de l'écran du téléphone, coupée à droite. */
+.detail-panel { position: sticky; top: 5.5rem; display: grid; grid-template-columns: minmax(0, 1fr); }
 .detail-panel h2 { font-size: var(--font-figure); line-height: var(--leading-tight); }
 .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-3); }
 .checks li { display: flex; gap: var(--space-2); align-items: center; font-size: var(--font-small); }
