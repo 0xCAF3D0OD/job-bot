@@ -885,7 +885,9 @@ button.small { padding: var(--space-2) var(--space-4); font-size: var(--font-sma
 .logo.large { width: 3rem; height: 3rem; border-radius: var(--radius); font-size: var(--font-title); }
 .job-title { font-weight: var(--weight-semibold); font-size: var(--font-body); line-height: var(--leading-tight); display: block; }
 
-.detail-panel { position: sticky; top: 5.5rem; display: grid; }
+/* Une colonne qui ne grandit pas avec son contenu (22.12) : un titre long sur une ligne (« Autres offres chez … »)
+   élargissait la fiche au-delà de l'écran du téléphone, coupée à droite. */
+.detail-panel { position: sticky; top: 5.5rem; display: grid; grid-template-columns: minmax(0, 1fr); }
 .detail-panel h2 { font-size: var(--font-figure); line-height: var(--leading-tight); }
 .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-3); }
 .checks li { display: flex; gap: var(--space-2); align-items: center; font-size: var(--font-small); }
@@ -1983,8 +1985,9 @@ button, .button-link { max-width: 100%; }
 
 /* Téléphone : l'Assistant envoie avec la touche du clavier (retour du 2026-10-15) */
 .assistant-disclaimer { margin: 0; padding: var(--space-2) var(--space-4) var(--space-3); text-align: center; font-size: var(--font-caption); line-height: var(--space-4); color: var(--text-secondary); }
-/* La page Assistant du téléphone (maquette Assistant, étape 11a) */
-.assistant-page { inset: 0; width: auto; border: 0; border-radius: 0; box-shadow: none; background: var(--bg); }
+/* La page Assistant du téléphone (maquette Assistant, étape 11a). Deux classes : les règles du panneau (.assistant-panel)
+   sont chargées après style.css, avec AssistantPanel.vue, et prenaient le dessus (bande à droite, coins, ombre, 22.12). */
+.assistant-panel.assistant-page { inset: 0; width: auto; border: 0; border-radius: 0; box-shadow: none; background: var(--bg); }
 .assistant-page .assistant-head { border: 0; padding: var(--space-4) var(--space-3) var(--space-2) var(--space-5); }
 .assistant-page-title { display: flex; align-items: center; gap: var(--space-3); margin: 0; font-size: var(--title-tab); line-height: var(--leading-tight); letter-spacing: -0.02em; }
 /* Écart entre les messages : 16 px (planches passées aux jetons, 21.12). */

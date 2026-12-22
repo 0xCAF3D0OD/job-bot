@@ -359,7 +359,7 @@ describe("La page Assistant du téléphone (étape 11a, décisions de Kevin du 2
     expect(wrapper.find("[data-test=assistant-new]").attributes("aria-label")).toBe("Nouvelle discussion");
     // Le tri de l'Accueil : 3 offres (la dose), pas les 4 à examiner.
     expect(wrapper.find("[data-test=assistant-greeting]").text()).toBe(
-      "Bonjour Kevin. 3 offres t’attendent et 13 relances sont en retard. On commence par quoi ?",
+      "Bonjour Kevin. 3 offres t’attendent et 13 relances sont en retard. On commence par quoi\u00a0?",
     );
     const replies = wrapper.findAll("[data-test=assistant-reply]");
     expect(replies.map((r) => r.text())).toEqual(["Préparer la lettre pour Alpstack", "Préparer les relances", "Préparer mon rendez-vous ORP", "Mes droits au chômage"]);
@@ -376,7 +376,7 @@ describe("La page Assistant du téléphone (étape 11a, décisions de Kevin du 2
     localStorage.clear();
     GET.mockReset();
     const { wrapper } = await mountPage({ ...TODAY, to_follow_up: 0, orp_meeting_at: null, rhythm: { research_today: true, pause_until: "2026-12-01" } });
-    expect(wrapper.find("[data-test=assistant-greeting]").text()).toBe("Bonjour Kevin. Tout est à jour. Une question ?");
+    expect(wrapper.find("[data-test=assistant-greeting]").text()).toBe("Bonjour Kevin. Tout est à jour. Une question\u00a0?");
     expect(wrapper.findAll("[data-test=assistant-reply]").map((r) => r.text())).toContain("Que faire aujourd’hui ?");
   });
 
@@ -396,7 +396,7 @@ describe("La page Assistant du téléphone (étape 11a, décisions de Kevin du 2
     const wrapper = await desk(TODAY, [{ id: 12, status: "preparing", company: "Alpstack" }]);
     const panel = wrapper.get("[data-test=assistant-panel]");
     expect(panel.classes()).not.toContain("assistant-page");
-    expect(panel.get("[data-test=assistant-greeting]").text()).toContain("On commence par quoi ?");
+    expect(panel.get("[data-test=assistant-greeting]").text()).toContain("On commence par quoi\u00a0?");
     expect(panel.findAll("[data-test=assistant-reply]").map((r) => r.text())).toContain("Préparer les relances");
     expect(panel.get("[data-test=assistant-new]").text()).toBe("Nouvelle");
     expect(panel.find("[data-test=assistant-close]").exists()).toBe(true);
@@ -412,7 +412,7 @@ describe("La page Assistant du téléphone (étape 11a, décisions de Kevin du 2
     localStorage.clear();
     GET.mockReset();
     const { wrapper } = await mountPage({ ...TODAY, to_follow_up: 0, orp_meeting_at: null, rhythm: { research_today: false } });
-    expect(wrapper.find("[data-test=assistant-greeting]").text()).toBe("Bonjour Kevin. 3 offres t’attendent. On commence par quoi ?");
+    expect(wrapper.find("[data-test=assistant-greeting]").text()).toBe("Bonjour Kevin. 3 offres t’attendent. On commence par quoi\u00a0?");
   });
 
   it("un raccourci « Demander à l’assistant » sur téléphone mène à la page", async () => {
