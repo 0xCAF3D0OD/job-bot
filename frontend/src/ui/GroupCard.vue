@@ -178,9 +178,11 @@ onBeforeUnmount(() => observateur?.disconnect());
 }
 .ui-groupe-bouton.fixe { cursor: auto; }
 .ui-groupe-bouton:focus-visible { outline: 2px solid var(--primary-graphic); outline-offset: -2px; border-radius: var(--radius-sm); }
+/* Le titre n'est jamais coupé par « … » (audit téléphone) : sur un écran étroit (320 px) il passe à la ligne, les
+   deux lignes tiennent dans l'entête de 64 px. */
 .ui-groupe-nom {
   flex: 1; min-width: 0; text-align: left; font-size: var(--groupe-titre); line-height: var(--groupe-titre-lh); font-weight: var(--weight-heavy);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .ui-groupe-compte { flex: none; font-size: var(--font-small); font-weight: var(--weight-semibold); color: var(--text-secondary); }
 .ui-groupe-chevron {
