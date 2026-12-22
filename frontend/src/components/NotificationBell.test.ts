@@ -50,6 +50,17 @@ describe("NotificationBell", () => {
     wrapper.unmount();
   });
 
+  it("le nombre exact jusqu'à 99, puis « 99+ » (Kevin, 22.12)", async () => {
+    GET.mockResolvedValue({ data: { unread: 42, items: [item(1)] } });
+    const first = await mountBell();
+    expect(first.wrapper.find("[data-test=bell-badge]").text()).toBe("42");
+    first.wrapper.unmount();
+    GET.mockResolvedValue({ data: { unread: 120, items: [item(1)] } });
+    const second = await mountBell();
+    expect(second.wrapper.find("[data-test=bell-badge]").text()).toBe("99+");
+    second.wrapper.unmount();
+  });
+
   it("pastille, panneau aux lignes de la page, ligne-lien qui marque lue et ouvre la page", async () => {
     GET.mockResolvedValue({ data: { unread: 2, items: [item(1), item(2, { read_at: "2026-10-05T08:00:00Z", title: "Ancienne" })] } });
     POST.mockResolvedValue({ data: { unread: 1, items: [] } });

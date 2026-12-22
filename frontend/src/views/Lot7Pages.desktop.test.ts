@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter } from "vue-router";
 
 import AlertsView from "./AlertsView.vue";
 import NotificationsView from "./NotificationsView.vue";
+import NotificationsGroupView from "./NotificationsGroupView.vue";
 import SettingsView from "./SettingsView.vue";
 
 // Ordinateur : la requête de 1 024 px répond oui, celle du téléphone non (maquette du 8 novembre, lot 7).
@@ -53,6 +54,46 @@ describe("Notifications sur ordinateur (NotificationsOrdinateur)", () => {
     expect(rows[0]!.find("[data-test=unread-label]").text()).toBe("Non lue,");
     expect(rows[1]!.find("[data-test=unread-label]").exists()).toBe(false);
     expect(rows[0]!.find("[data-test=notification-action] .icon").exists()).toBe(true);
+  });
+});
+
+describe("Groupes de notifications sur ordinateur (planches ordinateur-4 du 22.12)", () => {
+  const old = (days: number, extra: Record<string, unknown> = {}) => ({
+    kind: "follow_up",
+    title: "Candidatures sans réponse",
+    message: "Sans réponse depuis 10 jours",
+    link: "/candidatures/envoyees",
+    created_at: new Date(Date.now() - days * 86_400_000).toISOString(),
+    read_at: new Date().toISOString(),
+    ...extra,
+  });
+
+  it("dès 2 Relances du même jour, une seule ligne avec le nombre qui ouvre la page du groupe ; une seule reste seule", async () => {
+    GET.mockResolvedValue({ data: { unread: 1, items: [{ id: 1, ...old(20, { read_at: null }) }, { id: 2, ...old(21) }, { id: 3, ...old(1) }] } });
+    const r = router();
+    await r.push("/notifications");
+    const wrapper = mount(NotificationsView, { global: { plugins: [r] } });
+    await flushPromises();
+    const group = wrapper.get("[data-test=notification-group]");
+    expect(group.attributes("href")).toBe("/notifications/relances?jour=plus-tot");
+    expect(group.get(".notif-row-count").text()).toBe("2");
+    expect(group.classes()).toContain("unread");
+    expect(wrapper.findAll("[data-test=notification]")).toHaveLength(1);
+    expect(wrapper.get("[data-test=notifications-settings]").text()).toBe("Choisir tes notifications");
+  });
+
+  it("la page du groupe : le lien « Notifications », le titre, une ligne par notification du jour", async () => {
+    GET.mockResolvedValue({ data: { unread: 0, items: [{ id: 1, ...old(20) }, { id: 2, ...old(21) }, { id: 3, ...old(3) }] } });
+    const r = router();
+    await r.push("/notifications/relances?jour=plus-tot");
+    const wrapper = mount(NotificationsGroupView, { props: { groupe: "relances" }, global: { plugins: [r] } });
+    await flushPromises();
+    expect(wrapper.find(".notif-group-wide").exists()).toBe(true);
+    expect(wrapper.get("[data-test=notifications-back]").text()).toBe("Notifications");
+    expect(wrapper.get("h1").text()).toBe("Relances");
+    // « Plus tôt » sur ordinateur : la notification d'il y a 3 jours est dans « Cette semaine ».
+    expect(wrapper.findAll("[data-test=notification]")).toHaveLength(2);
+    expect(wrapper.findAll("[data-test=notification-more]")).toHaveLength(2);
   });
 });
 

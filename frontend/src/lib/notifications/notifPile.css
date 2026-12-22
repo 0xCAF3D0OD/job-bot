@@ -49,7 +49,7 @@
 .band:has(> :is(.notifications-page:not(.notifications-wide), .notif-group-page)) { display: flex; flex: 1 0 auto; flex-direction: column; padding-bottom: 0; }
 /* Les feuilles (z-index jusqu'à 40) restent sous la barre du bas (z-index 20) de la page d'un groupe : contexte isolé. */
 .notifications-page:not(.notifications-wide), .notif-group-page { flex: 1 0 auto; width: 100%; min-height: 0; isolation: isolate; }
-/* La fin de la pile : « Choisir mes notifications » sur une dernière feuille qui descend jusqu'en bas. */
+/* La fin de la pile : « Choisir tes notifications » sur une dernière feuille qui descend jusqu'en bas. */
 .notif-pile-end { z-index: 40; display: flex; flex: 1 1 auto; justify-content: center; height: auto; min-height: 120px; padding: var(--notif-28) var(--space-5) var(--space-6); }
 .notifications-page:not(.notifications-wide) .notif-pile-end .notifications-settings { display: flex; align-items: center; justify-content: center; width: 100%; height: var(--target-min); min-height: 48px; }
 .notifications-page:not(.notifications-wide) .notifications-head .notifications-read-all { font-size: var(--font-label); font-weight: var(--weight-bold); }

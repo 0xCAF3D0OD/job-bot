@@ -752,7 +752,9 @@ button.small { padding: var(--space-2) var(--space-4); font-size: var(--font-sma
 .logo.large { width: 3rem; height: 3rem; border-radius: var(--radius); font-size: var(--font-title); }
 .job-title { font-weight: var(--weight-semibold); font-size: var(--font-body); line-height: var(--leading-tight); display: block; }
 
-.detail-panel { position: sticky; top: 5.5rem; display: grid; }
+/* Une colonne qui ne grandit pas avec son contenu (22.12) : un titre long sur une ligne (« Autres offres chez … »)
+   élargissait la fiche au-delà de l'écran du téléphone, coupée à droite. */
+.detail-panel { position: sticky; top: 5.5rem; display: grid; grid-template-columns: minmax(0, 1fr); }
 .detail-panel h2 { font-size: var(--font-figure); line-height: var(--leading-tight); }
 .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-3); }
 .checks li { display: flex; gap: var(--space-2); align-items: center; font-size: var(--font-small); }
@@ -1857,8 +1859,9 @@ button, .button-link { max-width: 100%; }
 
 /* Téléphone : l'Assistant envoie avec la touche du clavier (retour du 2026-10-15) */
 .assistant-disclaimer { margin: 0; padding: var(--space-2) var(--space-4) var(--space-3); text-align: center; font-size: var(--font-caption); line-height: var(--space-4); color: var(--text-secondary); }
-/* La page Assistant du téléphone (maquette Assistant, étape 11a) */
-.assistant-page { inset: 0; width: auto; border: 0; border-radius: 0; box-shadow: none; background: var(--bg); }
+/* La page Assistant du téléphone (maquette Assistant, étape 11a). Deux classes : les règles du panneau (.assistant-panel)
+   sont chargées après style.css, avec AssistantPanel.vue, et prenaient le dessus (bande à droite, coins, ombre, 22.12). */
+.assistant-panel.assistant-page { inset: 0; width: auto; border: 0; border-radius: 0; box-shadow: none; background: var(--bg); }
 .assistant-page .assistant-head { border: 0; padding: var(--space-4) var(--space-3) var(--space-2) var(--space-5); }
 .assistant-page-title { display: flex; align-items: center; gap: var(--space-3); margin: 0; font-size: var(--title-tab); line-height: var(--leading-tight); letter-spacing: -0.02em; }
 /* Écart entre les messages : 16 px (planches passées aux jetons, 21.12). */
@@ -4713,16 +4716,13 @@ a.panel-row:hover { background: var(--band); }
 .sent-screen { position: fixed; inset: 0; z-index: 44; overflow-y: auto; background: var(--bg); }
 .today-orp-chevron { width: 16px; height: 16px; color: var(--text-secondary); }
 
-/* Notifications sur ordinateur (maquette du 8 novembre, NotificationsOrdinateur) : 880 px, le titre et les onglets sur
+/* Notifications sur ordinateur (planches NotificationsPageOrdinateur du 22.12) : 720 px de contenu, le titre et les onglets sur
    une ligne, les jours en titres de 18, une carte par jour, des lignes sans icône (D23) ; non lue : NotificationRow. */
-.notifications-wide { --notif-40: 40px; --notif-14: 14px; --notif-10: 10px; --notif-3: 3px; --notif-6: 6px; --notif-500: 500; max-width: 880px; gap: var(--space-8); padding-top: var(--space-6); padding-bottom: var(--space-12); }
+.notifications-wide { --notif-40: 40px; max-width: 768px; gap: var(--space-8); padding-top: var(--space-6); padding-bottom: var(--space-12); }
 .notifications-head-wide { display: flex; align-items: flex-end; gap: var(--space-3); }
 .notifications-head-wide h1 { flex: 1; margin: 0; font-size: var(--font-page); line-height: var(--notif-40); font-weight: var(--weight-heavy); letter-spacing: -0.4px; }
-.notif-row.notif-row-plain { display: flex; gap: var(--notif-14); padding: var(--space-4) var(--space-5); background: var(--surface); }
-.notif-row-plain .notif-row-body { flex: 1; gap: 0; }
 .bell-row.unread .bell-row-dot { background: var(--primary-graphic); }
-.notif-row-plain .notif-row-title { flex: 0 1 auto; font-weight: var(--notif-500); }
-.notif-row-plain .notif-row-action { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 0; margin-top: var(--notif-6); padding: 0; background: transparent; }
+.notif-row-plain .notif-row-action { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 0; padding: 0; background: transparent; }
 .notif-row-plain .notif-row-action .icon { width: 1rem; height: 1rem; }
 
 /* Mes alertes e-mail sur ordinateur (maquette du 8 novembre, AlertesOrdinateur) : 880 px ; le titre, la phrase et
@@ -4816,7 +4816,7 @@ html.text-large { font-size: 125%; }
 
 /* Notifications sur téléphone (MODIFICATIONS du 8 novembre au soir, §10.9 ; HTML de Notifications et
    NotificationsSombre) : familles à 16 px l'une de l'autre, sur-titre 13/16 en capitales sans retrait, 8 px entre
-   les cartes ; « Choisir mes notifications » 48 px, 15 px, --primary-text ; « Tout est lu » : le personnage assis,
+   les cartes ; « Choisir tes notifications » 48 px, 15 px, --primary-text ; « Tout est lu » : le personnage assis,
    150 px de large, posé sur une ombre ovale de 120 x 12 px (10 % du texte en clair, 35 % de noir en sombre).
    Règle réunie plus haut avec « .application-panel », même style (allègement du 16.11). */
 .filter-outcome-rows .criteria-row:hover, .notifications-families.blocks-page { background: transparent; }

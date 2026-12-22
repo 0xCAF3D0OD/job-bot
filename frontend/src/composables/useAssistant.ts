@@ -85,14 +85,15 @@ export function focusBody(value: AssistantFocus | null): Record<string, unknown>
 }
 
 // Le premier message de la page Assistant (AS3) : « Bonjour Kevin. 5 offres t'attendent et 13 relances sont en
-// retard. On commence par quoi ? », écrit par l'app avec les chiffres de l'Accueil.
+// retard. On commence par quoi ? », écrit par l'app avec les chiffres de l'Accueil. Espace insécable avant « ? » : il ne
+// passe jamais seul à la ligne (22.12).
 export function greetingText(name: string, offers: number, followUps: number): string {
   const hello = name ? `Bonjour ${name}.` : "Bonjour.";
   const parts: string[] = [];
   if (offers) parts.push(offers === 1 ? "1 offre t’attend" : `${offers} offres t’attendent`);
   if (followUps) parts.push(followUps === 1 ? "1 relance est en retard" : `${followUps} relances sont en retard`);
-  if (!parts.length) return `${hello} Tout est à jour. Une question ?`;
-  return `${hello} ${parts.join(" et ")}. On commence par quoi ?`;
+  if (!parts.length) return `${hello} Tout est à jour. Une question\u00a0?`;
+  return `${hello} ${parts.join(" et ")}. On commence par quoi\u00a0?`;
 }
 
 // Trois suggestions selon la page et l'élément choisi (docs/24 §1).

@@ -330,10 +330,13 @@ onReturn(load);
   --sheet-late-bg: #FDF0E2; --sheet-late-text: #8A4A16; --sheet-pill: #FFFFFF;
   --sheet-overlap: -28px; --sheet-bar: 10px; --sheet-pill-h: 28px; --sheet-title: var(--font-figure); --sheet-title-lh: 32px; --sheet-13: 13px; --sheet-lh-22: 22px; --sheet-lh-20: 20px;
   display: flex; flex-direction: column;
+  /* Les feuilles remplissent l'écran sous la barre du logo (22.12) : sur un écran haut, la feuille Formations
+     s'arrêtait avant la barre du bas et laissait une bande beige. <main> les range en colonne, la pile prend le reste. */
+  flex: 1 0 auto;
 }
 /* La première feuille commence juste sous la barre du logo (planche BilanAccueil) : l'en-tête de la page, sans onglets,
    ne garde que son titre pour les lecteurs d'écran. */
-.page-head:has(+ .bilan-stack) { padding: 0; }
+.page-head:has(+ .bilan-stack) { box-sizing: border-box; width: 100%; padding: 0; }
 .page-head:has(+ .bilan-stack) h1 { margin: 0; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .bilan-stack {
@@ -361,11 +364,11 @@ onReturn(load);
    Elle prend la hauteur de son contenu, 90 % de l'écran au plus, et défile à l'intérieur au-delà (Kevin, 17.12,
    point 4 ; audit des espacements, n° 13). */
 .bilan-sheet-trainings {
-  top: calc(var(--header-h) + 128px); z-index: 3; max-height: 90dvh; overflow-y: auto; box-sizing: border-box; background: var(--sheet-trainings);
+  top: calc(var(--header-h) + 128px); z-index: 3; flex: 1 0 auto; max-height: 90dvh; overflow-y: auto; box-sizing: border-box; background: var(--sheet-trainings);
   padding-bottom: calc(var(--tabbar-h) + var(--space-12) + env(safe-area-inset-bottom));
 }
 .bilan-stack-no-orp .bilan-sheet-trainings { top: calc(var(--header-h) + 64px); }
-:root:has(.bilan-stack) main { padding-bottom: 0; }
+:root:has(.bilan-stack) main { display: flex; flex-direction: column; padding-bottom: 0; }
 .bilan-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 0 var(--space-6) var(--space-3); }
 .bilan-sheet-orp .bilan-sheet-head { margin-bottom: var(--space-3); }
 /* Sous 360 px, la pastille passe sous le titre plutôt que de chevaucher « Voir le suivi ». */

@@ -225,3 +225,4 @@ Classement du rangement du 9.12 (208 fichiers) : 190 intégrées aux règles, 11
 | [2026-12-20-1426-erreurs-techniques](2026-12-20-1426-erreurs-techniques.md) | intégrée aux règles | — |
 | [2026-12-21-1120-notifications-pile](2026-12-21-1120-notifications-pile.md) | intégrée aux règles | remplace, au téléphone, les cartes séparées et le glisser qui découvrait un bouton « Archiver » de 104 px (2026-12-18-1407-notifications-archiver) ; NotificationsConfirmer à redessiner par Maquette (LISEZMOI du paquet, question 3) |
 | [2026-12-21-assistant-erreur](2026-12-21-assistant-erreur.md) | intégrée aux règles | — |
+| [2026-12-22-0924-notifications-ordinateur](2026-12-22-0924-notifications-ordinateur.md) | intégrée aux règles (regles-ecrans §13 ; cloche #1305, ordinateur #1308) | remplace « 9+ » sur la cloche ; NotificationsOrdinateur* et NotificationsOrdinateurRelances* du 21.12 remplacées par le paquet ordinateur-4 |

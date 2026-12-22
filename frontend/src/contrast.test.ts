@@ -295,19 +295,15 @@ describe("les puces et le contrôle segmenté (D4, 2026-11-03)", () => {
   });
 });
 
-describe("une notification non lue (maquette Notifications, N5)", () => {
-  it("le titre et le message restent lisibles sur le fond des non lues, en clair et en sombre (WCAG 1.4.3)", () => {
-    // En clair, la moitié de --primary-soft sur la carte ; en sombre, #1F2538 (planches NotificationsOrdinateur du 21.12).
-    expect(appCss).toContain("--notif-unread: color-mix(in srgb, var(--primary-soft) 50%, var(--surface));");
-    expect(appCss).toContain(':root:not([data-theme="light"]) .notif-row { --notif-unread: #1F2538; }');
-    expect(appCss).toContain(':root[data-theme="dark"] .notif-row { --notif-unread: #1F2538; }');
-    const backgrounds = [mix(light["primary-soft"]!, light.surface!, 0.5), "#1F2538"];
-    for (const [theme, background] of [[light, backgrounds[0]!], [dark, backgrounds[1]!]] as const) {
-      expect(ratio(theme.text!, background), "titre").toBeGreaterThanOrEqual(4.5);
-      expect(ratio(theme["text-tertiary"]!, background), "message").toBeGreaterThanOrEqual(4.5);
-      expect(ratio(theme["text-secondary"]!, background), "heure").toBeGreaterThanOrEqual(4.5);
-      // Le libellé de l'action (N8) : sur sa pastille.
-      expect(ratio(theme["primary-text"]!, theme["primary-soft"]!), "action").toBeGreaterThanOrEqual(4.5);
+describe("une notification non lue sur ordinateur (planches NotificationsPageOrdinateur du 22.12)", () => {
+  it("le point bleu se voit sur la carte, le texte reste lisible, en clair et en sombre (WCAG 1.4.1, 1.4.3, 1.4.11)", () => {
+    // Plus de fond bleuté : le point --action et le titre en gras (réponses de Maquette du 22.12, point 1).
+    expect(appCss).toContain(".notif-row-plain.unread .notif-row-mark { background: var(--action); }");
+    for (const theme of [light, dark]) {
+      expect(ratio(theme.action!, theme.surface!), "point").toBeGreaterThanOrEqual(3);
+      expect(ratio(theme.text!, theme.surface!), "titre").toBeGreaterThanOrEqual(4.5);
+      expect(ratio(theme["text-secondary"]!, theme.surface!), "détail").toBeGreaterThanOrEqual(4.5);
+      expect(ratio(theme["primary-text"]!, theme.surface!), "action").toBeGreaterThanOrEqual(4.5);
     }
   });
 });
