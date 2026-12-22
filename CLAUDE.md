@@ -10,7 +10,7 @@ Dans l'ordre : une décision de Kevin, les décisions écrites des paquets de ma
 
 ## 2. Changer l'interface
 
-Style dessiné sur une planche : coder directement. Comportement, données ou parcours : annoncer en cinq lignes au plus, attendre l'accord de Kevin. Partir de la planche, jamais d'un composant qui « ressemble » ; ne rien retirer de ce qui marche dans main sans demander. Une information une fois par carte. Une page, une branche, une PR. Détail : [regles-travail.md §2](docs/regles-travail.md#2-changer-linterface).
+Style dessiné sur une planche : coder directement. Comportement, données ou parcours : annoncer en cinq lignes au plus, attendre l'accord de Kevin. Partir de la planche, jamais d'un composant qui « ressemble » ; ne rien retirer de ce qui marche dans main sans demander. Une information une fois par carte. Un changement qui touche la structure d'une page la fait refaire entière, à neuf, puis remplacer ; hors structure (logo, icône, image), seul l'élément change (22.12). Une page, une branche, une PR. Détail : [regles-travail.md §2](docs/regles-travail.md#2-changer-linterface).
 
 ## 3. Contrôle visuel
 
