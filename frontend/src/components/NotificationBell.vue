@@ -33,7 +33,8 @@ const recent = computed(() => inbox.value.items.slice(0, PANEL_MAX));
 const fresh = computed(() => recent.value.filter((item) => !item.read_at));
 const earlier = computed(() => recent.value.filter((item) => item.read_at));
 
-const badge = computed(() => (inbox.value.unread > 9 ? "9+" : String(inbox.value.unread)));
+// Le nombre exact jusqu'à 99, puis « 99+ » (Kevin, 22.12 : même nombre que « Non lues »).
+const badge = computed(() => (inbox.value.unread > 99 ? "99+" : String(inbox.value.unread)));
 const label = computed(() =>
   inbox.value.unread ? `Notifications, ${plural(inbox.value.unread, "nouvelle", "nouvelles")}` : "Notifications, aucune nouvelle",
 );
