@@ -23,11 +23,11 @@ import "../lib/notifications/notifPile.css";
 
 // La page Notifications (maquette Notifications, docs/139 étape 9a ; décisions de Kevin du 2026-11-04) :
 // retour à l'accueil, « Tout lire » (annulable 6 s), le filtre Toutes · Non lues, les notifications par
-// jour, puis « Choisir mes notifications ». Sur téléphone (paquet notifications du 18.12, réponses de Kevin du 21.12) :
+// jour, puis « Choisir tes notifications ». Sur téléphone (paquet notifications du 18.12, réponses de Kevin du 21.12) :
 // une pile de feuilles, une par notification, comme les offres ; les jours (Aujourd'hui, Hier, Plus tôt) sont les
 // onglets repliables des listes (PileTab, tout déplié à l'ouverture) ; dans un jour, dès 2 notifications du même type
 // (Relances, Nouvelles offres), une seule feuille qui ouvre la page du groupe (NotificationsGroupView) ;
-// « Choisir mes notifications » ferme la pile. Quand tout est lu, le Sourire et son ombre ovale.
+// « Choisir tes notifications » ferme la pile. Quand tout est lu, le Sourire et son ombre ovale.
 const { inbox, unread, refresh, markRead, readAllNow } = useInbox();
 
 // « Tout marquer lu » (décision du 18.12 ; planches NotificationsConfirmer du 21.12) : un encart cerclé de bleu sous
@@ -215,13 +215,47 @@ onMounted(() => {
             <h2>{{ group.title }}</h2>
             <ul class="notifications-card">
               <li
-                v-for="item in group.items"
-                :key="item.id"
+                v-for="entry in pileEntries(group.items)"
+                :key="entry.type === 'item' ? entry.item.id : `g-${entry.group.key}`"
               >
                 <NotificationRow
-                  :item="item"
+                  v-if="entry.type === 'item'"
+                  :item="entry.item"
                   @open="markRead"
+                  @archive="archive"
                 />
+                <!-- Dès 2 Relances ou Nouvelles offres du même jour, une ligne qui ouvre la page du groupe (réponses de
+                     Maquette du 22.12, point 2) : le point des non lues, le nom et le nombre, la 2e ligne du groupe,
+                     un chevron. -->
+                <RouterLink
+                  v-else
+                  :to="{ path: `/notifications/${entry.group.key}`, query: { jour: daySlug(group.title), ...(filter === 'unread' ? { filtre: 'non-lues' } : {}) } }"
+                  :class="['notif-row', 'notif-row-plain', 'notif-row-group', { unread: entry.items.some((i) => !i.read_at) }]"
+                  data-test="notification-group"
+                >
+                  <span
+                    class="notif-row-mark"
+                    aria-hidden="true"
+                  />
+                  <span
+                    v-if="entry.items.some((i) => !i.read_at)"
+                    class="visually-hidden"
+                  >Non lue, </span>
+                  <span class="notif-row-body">
+                    <span class="notif-row-group-head"><strong class="notif-row-title">{{ entry.group.title }}</strong><span
+                      class="notif-row-count"
+                      :aria-label="`${entry.items.length} notifications`"
+                    >{{ entry.items.length }}</span></span>
+                    <span class="notif-row-sub"><span class="notif-row-text">{{ groupLine(entry.group, entry.items[0]!) }}</span><span
+                      v-if="entry.group.key === 'offres'"
+                      class="notif-row-time"
+                    ><span aria-hidden="true"> · </span>{{ timeInCard(entry.items[0]!.created_at) }}</span></span>
+                  </span>
+                  <AppIcon
+                    class="notif-row-chevron"
+                    name="chevron"
+                  />
+                </RouterLink>
               </li>
             </ul>
           </section>
@@ -295,7 +329,7 @@ onMounted(() => {
               class="notifications-settings"
               data-test="notifications-settings"
             >
-              Choisir mes notifications
+              Choisir tes notifications
             </RouterLink>
           </div>
         </div>
@@ -312,7 +346,7 @@ onMounted(() => {
           class="notifications-settings"
           data-test="notifications-settings"
         >
-          Choisir mes notifications<AppIcon name="chevron" />
+          Choisir tes notifications<AppIcon name="chevron" />
         </RouterLink>
       </template>
       <div
@@ -345,13 +379,20 @@ onMounted(() => {
             aria-hidden="true"
           />
         </div>
+        <!-- Aucune notification, sur ordinateur (planche NotificationsPageOrdinateurVide du 22.12) : la cloche, « Rien de
+             nouveau » et sa phrase, sans bouton. -->
+        <AppIcon
+          v-else-if="wide"
+          class="notifications-empty-bell"
+          name="bell"
+        />
         <FaceTransform
           v-else
           kind="alerts"
           :size="120"
         />
         <h2 class="face-state-title">
-          {{ inbox.items.length ? "Tout est lu" : "Aucune notification pour l’instant" }}
+          {{ inbox.items.length ? "Tout est lu" : wide ? "Rien de nouveau" : "Aucune notification pour l’instant" }}
         </h2>
         <!-- Liste lue : la pastille à cloche (planches NotificationsOrdinateurVide et NotificationsVide) ; sinon la phrase. -->
         <p
@@ -364,7 +405,7 @@ onMounted(() => {
           v-else
           class="face-state-line"
         >
-          Les nouvelles offres et les rappels ORP arriveront ici.
+          {{ wide ? "Les relances, les rappels ORP et les nouvelles offres arriveront ici." : "Les nouvelles offres et les rappels ORP arriveront ici." }}
         </p>
         <button
           v-if="inbox.items.length"
@@ -415,10 +456,20 @@ onMounted(() => {
 .notifications-card li + li { border-top: 1px solid var(--line-soft); }
 .notifications-head-wide .notifications-read-all { min-height: var(--target-min); padding: 0 var(--space-1); font-size: var(--font-label); font-weight: var(--weight-bold); }
 .notifications-wide .notifications-head-wide { align-items: center; gap: var(--space-6); }
-/* La carte du jour garde son trait (planches du 21.12), malgré les blocs sans bordure du lot 18. */
-.page-blocks-wide .notifications-wide ul.notifications-card { border: 1px solid var(--card-line); }
-.notifications-wide .notifications-group { gap: var(--notif-10); }
-.notifications-wide .notifications-group h2 { padding: 0 var(--space-1); font-size: var(--font-title); letter-spacing: normal; text-transform: none; color: var(--text); }
+/* La carte du jour (planches NotificationsPageOrdinateur du 22.12), malgré les blocs sans bordure du lot 18 : trait de 1 px,
+   20 px de marge sur les côtés, ombre légère (aucune en sombre) ; les lignes séparées par --line, dans la marge. La ligne
+   d'un groupe : le nom, son nombre dans une pastille --surface-muted, un chevron à droite. */
+.notifications-wide { --notif-card-line: var(--surface-muted); --notif-card-shadow: 0 1px 2px rgba(27, 31, 42, .04), 0 4px 12px rgba(27, 31, 42, .04); --notif-count: 22px; --notif-count-font: 13px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .notifications-wide { --notif-card-line: var(--line); --notif-card-shadow: none; } }
+:root[data-theme="dark"] .notifications-wide { --notif-card-line: var(--line); --notif-card-shadow: none; }
+.page-blocks-wide .notifications-wide ul.notifications-card { min-width: 0; padding: 0 var(--space-5); border: 1px solid var(--notif-card-line); box-shadow: var(--notif-card-shadow); overflow: visible; }
+.notifications-wide .notifications-card li + li { border-top-color: var(--line); }
+.notif-row-group-head { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.notif-row-count { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: var(--notif-count); height: var(--notif-count); box-sizing: border-box; padding: 0 var(--space-1); border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text); font-size: var(--notif-count-font); font-weight: var(--weight-bold); }
+.notif-row-plain .notif-row-chevron { flex: none; align-self: center; width: var(--space-5); height: var(--space-5); color: var(--text-secondary); }
+/* Les lignes coupent leur texte par « … » au lieu d’élargir la grille de la page. */
+.notifications-wide .notifications-group { gap: var(--space-3); min-width: 0; }
+.notifications-wide .notifications-group h2 { padding: 0; font-size: var(--font-title); font-weight: var(--weight-heavy); letter-spacing: normal; text-transform: none; color: var(--text); }
 .notifications-wide .notifications-settings { justify-content: flex-start; justify-self: start; gap: var(--space-1); min-height: var(--target-min); font-size: var(--font-label); }
 /* Titres de section en casse normale (planche Notifications et décision de Kevin du 01.12.2026, D3) : 18 px, 800, encre. */
 .notifications-families .notifications-group h2 { padding: 0; font-size: var(--font-title); line-height: var(--space-4); font-weight: var(--weight-heavy); letter-spacing: normal; text-transform: none; color: var(--text); }
@@ -438,6 +489,12 @@ onMounted(() => {
 .notifications-wide .notifications-perso-shadow { display: none; }
 .notifications-wide .notifications-sourire { height: var(--notif-empty-perso, 200px); }
 .notifications-wide .notifications-empty .face-state-title { margin-top: var(--space-6); font-size: var(--notif-empty-title); line-height: calc(var(--notif-empty-title) + var(--notif-empty-chip-pad)); font-weight: var(--weight-heavy); }
+/* Planche NotificationsPageOrdinateurVide du 22.12 : à 120 px sous les onglets, cloche de 40 px, titre 18/27 800 à 16 px,
+   phrase 14/21 sur 280 px à 8 px. */
+.notifications-wide .notifications-empty:not(:has(.notifications-perso)) { --notif-empty-w: 280px; --notif-empty-top: 120px; --notif-27: 27px; min-height: 0; align-content: start; padding: var(--notif-empty-top) 0 0; }
+.notifications-empty-bell { width: var(--btn-compact); height: var(--btn-compact); color: var(--text-secondary); }
+.notifications-wide .notifications-empty:not(:has(.notifications-perso)) .face-state-title { margin-top: var(--space-4); font-size: var(--font-title); line-height: var(--notif-27); }
+.notifications-wide .notifications-empty:not(:has(.notifications-perso)) .face-state-line { max-width: var(--notif-empty-w); margin: var(--space-2) auto 0; font-size: var(--font-small); color: var(--text-secondary); }
 .notifications-empty-chip { display: inline-flex; align-items: center; gap: var(--notif-empty-chip-pad); margin: var(--space-3) 0 0; padding: var(--notif-empty-chip-pad) var(--space-3); border-radius: var(--radius-pill); background: var(--primary-soft); color: var(--primary-text); font-size: var(--font-small); line-height: var(--space-5); font-weight: var(--weight-semibold); }
 .notifications-empty-chip .icon { width: var(--space-4); height: var(--space-4); }
 .notifications-wide .notifications-empty [data-test=show-all] { min-height: var(--btn-secondary); margin-top: var(--notif-empty-gap); padding: 0 var(--space-6); border: 0; border-radius: var(--radius-pill); background: var(--action); color: var(--on-action); font-size: var(--font-body); font-weight: var(--weight-bold); }
