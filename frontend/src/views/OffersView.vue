@@ -926,20 +926,6 @@ const LOADING_DESK: LoadingRow[] = [
 @media (min-width: 821px) {
   .linked-cards .offer-day { position: sticky; top: 0; z-index: 2; background: var(--bg); box-shadow: 0 2px 0 var(--space-1) var(--bg); }
 }
-@media (max-width: 1200px) {
-.detail-enter-active .detail-panel { transition: transform var(--motion-enter); }
-.detail-leave-active .detail-panel { transition: transform var(--motion-exit); }
-}
-@media (prefers-reduced-motion: reduce) {
-.panel-section .full-text { transition: none; }
-}
-.offer-reading-track { stroke: var(--line); }
-.offer-reading-arc { stroke: var(--primary); }
-.offer-company { --block-cap: 13px; --block-cap-lh: 18px; --field-pad: 16px; --field-label-lh: 18px; --field-value-lh: 22px; }
-.gap-fill { display: grid; gap: var(--space-3); margin: var(--space-3) 0 var(--space-4); line-height: var(--leading-normal); }
-@media (max-width: 820px) {
-.offer-save[aria-pressed="true"] svg { fill: currentColor; }
-}
 .offers-chip {
   display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-h); box-sizing: border-box;
   padding: 0 var(--space-2) 0 var(--space-4); border: 1px solid var(--accent); border-radius: var(--radius-pill);

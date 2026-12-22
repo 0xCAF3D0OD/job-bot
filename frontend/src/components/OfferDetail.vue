@@ -2098,6 +2098,21 @@ watch(
 </template>
 
 <style>
+/* Venues d'OffersView (22.12) : elles servent à la fiche, ouverte aussi par la page Offres neuve du téléphone. */
+@media (max-width: 1200px) {
+.detail-enter-active .detail-panel { transition: transform var(--motion-enter); }
+.detail-leave-active .detail-panel { transition: transform var(--motion-exit); }
+}
+@media (prefers-reduced-motion: reduce) {
+.panel-section .full-text { transition: none; }
+}
+.offer-reading-track { stroke: var(--line); }
+.offer-reading-arc { stroke: var(--primary); }
+.offer-company { --block-cap: 13px; --block-cap-lh: 18px; --field-pad: 16px; --field-label-lh: 18px; --field-value-lh: 22px; }
+.gap-fill { display: grid; gap: var(--space-3); margin: var(--space-3) 0 var(--space-4); line-height: var(--leading-normal); }
+@media (max-width: 820px) {
+.offer-save[aria-pressed="true"] svg { fill: currentColor; }
+}
 /* Hors du téléphone, l’enveloppe de la feuille (17.12) ne compte pas dans la mise en page. */
 .od-pass { display: contents; }
 /* « Compléter mon profil » sous la phrase, quand le profil manque : le style du lien « Ce qui part à l’IA ». */
