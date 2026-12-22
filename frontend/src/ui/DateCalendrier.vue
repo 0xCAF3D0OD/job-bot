@@ -37,12 +37,17 @@ const mois = computed(() => monthCaps(props.month));
       x="24"
       y="18"
       text-anchor="middle"
+      font-size="8.5"
+      font-weight="800"
+      letter-spacing="0.4"
       class="mois"
     >{{ mois }}</text>
     <text
       x="24"
       y="42"
       text-anchor="middle"
+      font-size="18"
+      font-weight="800"
       class="jour"
     >{{ day }}</text>
   </svg>
@@ -54,6 +59,7 @@ const mois = computed(() => monthCaps(props.month));
 .fond { fill: var(--surface); stroke: var(--cal); stroke-width: 2.5; }
 .trait { stroke: var(--cal); stroke-width: 2; }
 .anneaux { stroke: var(--cal); stroke-width: 3; stroke-linecap: round; }
-.mois { font-family: inherit; font-size: 8.5px; font-weight: 800; letter-spacing: 0.4px; fill: var(--cal); }
-.jour { font-family: inherit; font-size: 18px; font-weight: 800; fill: var(--text); }
+/* Tailles et graisses en unités du dessin (attributs du SVG), comme CalendarDate. */
+.mois { font-family: inherit; fill: var(--cal); }
+.jour { font-family: inherit; fill: var(--text); }
 </style>
