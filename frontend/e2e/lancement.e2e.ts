@@ -12,4 +12,20 @@ test.describe("écran de lancement", () => {
     await expect(page.locator("[data-test=assistant-panel]")).toBeVisible();
     await expect(page.locator("#lancement")).toBeHidden();
   });
+
+  // 22.12 : les règles du panneau de l'ordinateur, chargées après style.css, posaient la page à 1 rem du bord droit,
+  // sous la barre du logo, avec coins et ombre. La page couvre tout l'écran, bord à bord.
+  test("la page Assistant du téléphone prend toute la largeur", async ({ page }) => {
+    await page.route("**/api/assistant/status", (route) => route.fulfill({ json: { available: true, model: "demo" } }));
+    await page.goto("/assistant");
+    const panneau = page.locator("[data-test=assistant-panel]");
+    await expect(panneau).toBeVisible();
+    const { gauche, droite, haut, largeur } = await panneau.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { gauche: r.left, droite: r.right, haut: r.top, largeur: document.documentElement.clientWidth };
+    });
+    expect(gauche).toBe(0);
+    expect(droite).toBe(largeur);
+    expect(haut).toBe(0);
+  });
 });
