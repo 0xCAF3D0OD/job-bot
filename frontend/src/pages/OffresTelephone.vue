@@ -565,7 +565,7 @@ onMounted(() => scrolled());
     </header>
 
     <div class="p-offres-zone">
-      <main
+      <div
         ref="list"
         :class="['p-offres-liste', { vide: noneYet }]"
         :aria-busy="loadingFirst || undefined"
@@ -759,7 +759,7 @@ onMounted(() => scrolled());
             aria-hidden="true"
           />
         </template>
-      </main>
+      </div>
       <RetourHaut
         v-if="backToTop"
         @click="toTop"
