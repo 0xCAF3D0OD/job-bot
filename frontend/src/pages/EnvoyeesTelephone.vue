@@ -408,7 +408,7 @@ watch(opened, (application) => {
   </div>
 
   <!-- La candidature ouverte (§8.3, EnvoyeeDetail), telle quelle : un écran poussé, par-dessus la page et la barre
-       d'onglets ; elle a ses planches sur la toile et sera refaite avec son propre paquet. -->
+       d’onglets ; elle a ses planches sur la toile et sera refaite avec son propre paquet. -->
   <div
     v-if="opened"
     class="sent-screen"
