@@ -57,7 +57,7 @@ const { phone } = usePhone();
           />
         </FeuilleNotification>
       </ol>
-      <!-- Elle couvre la barre du bas (z-index 20), comme avant : la planche n’en a pas. -->
+      <!-- La dernière feuille, vide, descend jusqu’en bas ; pas de barre du bas ici (planche NotificationsRelances). -->
       <FinDePile :layer="40" />
     </div>
   </div>
