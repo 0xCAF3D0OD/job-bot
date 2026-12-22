@@ -45,6 +45,7 @@ export default tseslint.config(
                 "!**/components/ApplicationForm.vue",
                 "!**/components/BottomSheet.vue",
                 "!**/components/BusyButton.vue",
+                "!**/components/DemoBanner.vue",
                 "!**/components/FaceState.vue",
                 "!**/components/FirstOffers.vue",
                 "!**/components/NetworkError.vue",

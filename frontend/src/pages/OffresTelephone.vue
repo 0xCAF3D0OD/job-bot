@@ -33,6 +33,7 @@ import {
   type OfferFilters,
   type View,
 } from "../composables/useOfferFilters";
+import { useAuth } from "../composables/useAuth";
 import { useProfileEmpty } from "../composables/useProfileEmpty";
 import { loadAddForms, loadSent, useOffresListe } from "../composables/useOffresListe";
 import Bandeau from "../ui/Bandeau.vue";
@@ -59,6 +60,7 @@ import Squelette from "../ui/Squelette.vue";
 import ApplicationForm from "../components/ApplicationForm.vue";
 import BottomSheet from "../components/BottomSheet.vue";
 import BusyButton from "../components/BusyButton.vue";
+import DemoBanner from "../components/DemoBanner.vue";
 import FaceState from "../components/FaceState.vue";
 import FirstOffers from "../components/FirstOffers.vue";
 import NetworkError from "../components/NetworkError.vue";
@@ -170,6 +172,7 @@ const open = ref({ proches: true, autres: true });
 
 // --- Les cartes. ---
 const { empty: profileEmpty } = useProfileEmpty();
+const { me } = useAuth();
 const unscored = (o: Offer) => o.score === null || o.score === undefined;
 const setAside = (o: Offer) => unscored(o) && !o.added_by_you && (o.status === "filtered_out" || o.status === "ignored");
 const noScore = (o: Offer) => unscored(o) && !setAside(o) && !!o.score_final;
@@ -496,6 +499,13 @@ onMounted(() => scrolled());
             Sélectionner
           </LienTexte>
         </EnTete>
+        <!-- Le bandeau « Démo », sans planche, gardé tel quel sous le titre comme avant : la page couvre l'écran, celui de
+             l'application, caché sur cette route (barePhone), ne se verrait pas. -->
+        <DemoBanner
+          v-if="me?.demo"
+          under-head
+          class="p-offres-demo"
+        />
         <div
           v-if="!bare"
           class="p-offres-outils"
@@ -915,6 +925,7 @@ onMounted(() => scrolled());
 .p-offres-fond { position: relative; z-index: 30; flex: 1 0 auto; min-height: var(--fond-min); margin: calc(-1 * var(--pile-over)) calc(-1 * var(--page-pad)) 0; background: var(--surface); }
 .p-offres-marge { flex: none; height: var(--nav-spacer); background: var(--surface); }
 .p-offres.vide .p-offres-marge { background: var(--bg); }
+.p-offres-demo { margin: 0 calc(-1 * var(--page-pad)); }
 .sq-bouton { width: 100%; height: var(--btn-tertiary); border-radius: var(--target-half-l); }
 .sq-bloc { width: 100%; height: var(--sq-bloc); border-radius: var(--tile-r); }
 .sq-lien { width: var(--sq-lien); height: var(--space-4); border-radius: var(--radius-sm); }
