@@ -9,7 +9,7 @@ import GroupRow from "./GroupRow.vue";
 
 const sfc = (name: string) => readFileSync(resolve(process.cwd(), "src/ui", name), "utf8");
 
-// Les cartes à entête du téléphone (décision de Kevin du 22.12, docs/decisions/2026-12-22-1526-cartes-entete-telephone.md).
+// Les cartes à entête du téléphone (décision de Kevin du 22.12, docs/decisions/archive/2026-12-22-1526-cartes-entete-telephone.md).
 describe("GroupCard (points 1 à 3, 7 et 11)", () => {
   it("un h2 avec un bouton : titre, nombre, chevron ; aria-expanded et aria-controls lisent le corps", () => {
     const wrapper = mount(GroupCard, {

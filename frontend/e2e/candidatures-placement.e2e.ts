@@ -1,4 +1,4 @@
-// Mêmes éléments, même place (décision de Kevin du 22.12, point 13, docs/decisions/2026-12-22-1526-cartes-entete-telephone.md) :
+// Mêmes éléments, même place (décision de Kevin du 22.12, point 13, docs/decisions/archive/2026-12-22-1526-cartes-entete-telephone.md) :
 // dans Candidatures au téléphone, mesuré à 390 × 844, le logo et le titre à y 20, la recherche à y 74, les onglets à
 // y 138, le premier groupe à y 199, au repos, vide et en chargement ; les états vides gardent la recherche (et le + sur
 // Offres), pour que les onglets ne sautent pas d'un onglet ou d'un état à l'autre.

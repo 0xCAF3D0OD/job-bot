@@ -163,6 +163,7 @@ describe("Mon profil sur téléphone (Kevin, 14.12)", () => {
     const { router } = await import("./router");
     const profile = router.getRoutes().find((route) => route.name === "profile");
     expect(profile?.meta.barePhone).toBe(true);
-    expect(router.getRoutes().find((route) => route.name === "account")?.meta.barePhone).toBe(false);
+    // Le Compte aussi depuis les cartes à entête (22.12 soir) : sa zone bleue tient lieu d'en-tête (planche Compte).
+    expect(router.getRoutes().find((route) => route.name === "account")?.meta.barePhone).toBe(true);
   });
 });
