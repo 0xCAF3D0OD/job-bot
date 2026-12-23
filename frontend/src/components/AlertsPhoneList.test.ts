@@ -33,11 +33,12 @@ function mountList() {
   return mount(AlertsPhoneList, {
     attachTo: document.body,
     props: { page: PAGE, groups: searchGroups(PAGE, NOW) },
-    global: { plugins: [router] },
+    global: { plugins: [router], stubs: { teleport: true } },
   });
 }
 
-describe("AlertsPhoneList (§10.8, maquettes AlertesTel, AlertesTelConfirmer, AlertesTelAlerte)", () => {
+// L'ordinateur seulement (AlertesOrdinateur, §2.8) : le téléphone a sa page, pages/AlertesTelephone.vue.
+describe("AlertsPhoneList (§2.8, maquette AlertesOrdinateur)", () => {
   it("les recherches par famille, dans l’ordre À confirmer, Actives, À créer ; une carte par site", () => {
     const wrapper = mountList();
     const titles = wrapper.findAll(".alerts-family-title").map((t) => t.text());
@@ -45,14 +46,14 @@ describe("AlertsPhoneList (§10.8, maquettes AlertesTel, AlertesTelConfirmer, Al
     expect(wrapper.find(".alerts-family-help").exists()).toBe(false);
     const confirm = wrapper.get("[data-test=alert-card-1-indeed]");
     expect(confirm.text()).toContain("Kubernetes");
-    expect(confirm.text()).toContain("Lausanne");
-    expect(confirm.text()).toContain("Indeed · confirmation demandée");
-    expect(wrapper.get("[data-test=alert-card-2-indeed]").text()).toContain("Indeed · reçue le 5 nov.");
-    expect(wrapper.get("[data-test=alert-card-2-jobup]").text()).toContain("jobup · pas encore créée");
+    expect(confirm.text()).toContain("Lausanne · Indeed");
+    expect(confirm.text()).toContain("Confirmation demandée");
+    expect(wrapper.get("[data-test=alert-card-2-indeed]").text()).toContain("Reçue le 5 nov.");
+    expect(wrapper.get("[data-test=alert-card-2-jobup]").text()).toContain("Pas encore créée");
     wrapper.unmount();
   });
 
-  it("feuille « Alerte » à confirmer : le lien du site, puis « Ne plus suivre »", async () => {
+  it("panneau « Alerte » à confirmer : le lien du site, puis « Ne plus suivre »", async () => {
     const wrapper = mountList();
     await wrapper.get("[data-test=alert-card-1-indeed]").trigger("click");
     expect(wrapper.get("[data-test=alert-sheet-state]").text()).toBe("À confirmer sur Indeed");
@@ -64,7 +65,7 @@ describe("AlertsPhoneList (§10.8, maquettes AlertesTel, AlertesTelConfirmer, Al
     wrapper.unmount();
   });
 
-  it("feuille « Alerte » active : les actions ; à créer : « Créer l’alerte sur jobup »", async () => {
+  it("panneau « Alerte » active : les actions ; une carte « À créer » ouvre directement la création", async () => {
     const wrapper = mountList();
     await wrapper.get("[data-test=alert-card-2-indeed]").trigger("click");
     expect(wrapper.get("[data-test=alert-sheet-state]").text()).toBe("Active · reçue le 5 nov.");
@@ -74,7 +75,6 @@ describe("AlertsPhoneList (§10.8, maquettes AlertesTel, AlertesTelConfirmer, Al
     expect((wrapper.emitted("remove")?.[0]?.[0] as { terms: string }).terms).toBe("Linux");
 
     await wrapper.get("[data-test=alert-card-2-jobup]").trigger("click");
-    await wrapper.get("[data-test=alert-create]").trigger("click");
     expect(wrapper.emitted("create")?.[0]).toEqual(["jobup", "Linux"]);
     wrapper.unmount();
   });

@@ -5,25 +5,22 @@ import type { AlertsPage } from "../api/client";
 import type { SearchGroup, SiteState } from "../lib/alerts/alertsState";
 import AppIcon from "./AppIcon.vue";
 import BlockRow from "./BlockRow.vue";
-import BottomSheet from "./BottomSheet.vue";
 import SidePanel from "./SidePanel.vue";
 import "../blocks.css";
 
-// Les alertes e-mail sur téléphone (MODIFICATIONS du 8 novembre au soir, §10.8 ; maquettes AlertesTel,
-// AlertesTelConfirmer, AlertesTelAlerte) : une carte cliquable (D29) par recherche et par site, rangées par famille
-// (« À confirmer », « Actives », « À créer » ; une famille vide n'est pas affichée), puis « + Ajouter une recherche ».
-// La carte ouvre la feuille « Alerte » : le rappel, « La recherche » (lieux, site), puis selon l'état confirmer,
-// créer, ou les actions ; « Ne plus suivre cette recherche » partout.
+// Les alertes e-mail sur ordinateur (maquette AlertesOrdinateur du 9 novembre, §2.8 ; d'abord dessinées pour le
+// téléphone, §10.8, qui a sa page depuis le 22.12, pages/AlertesTelephone.vue) : une carte cliquable (D29) par recherche
+// et par site, rangées par famille (« À confirmer », « Actives », « À créer » ; une famille vide n'est pas affichée) ;
+// « lieux · site » sous le titre, le mot d'état à droite en couleur, « + Ajouter une recherche » dans l'en-tête de la
+// page. La carte ouvre le panneau « Alerte » à droite (`al`, `cf`) : le rappel, « La recherche » (lieux, site), puis
+// selon l'état confirmer, créer, ou les actions ; « Ne plus suivre cette recherche » partout. Une carte « À créer »
+// ouvre directement le panneau de création.
 // Une alerte déclarée créée dont le site n'a encore rien écrit (état « pending », Kevin, 18.11) va dans « À confirmer »,
 // avec « Coller le code » (jobup) : le panneau de création, où le code s'affiche.
-// `desk` (maquette AlertesOrdinateur du 9 novembre, §2.8) : la même liste sur ordinateur ; « lieux · site » sous le
-// titre, le mot d'état à droite en couleur, « + Ajouter une recherche » dans l'en-tête de la page ; la feuille devient
-// le panneau de droite (`al`, `cf`), et la note sur le filtre Gmail ferme la liste
-// (seulement avec l'adresse par compte, où les e-mails arrivent par ce filtre).
+// La note sur le filtre Gmail ferme la liste (seulement avec l'adresse par compte, où les e-mails arrivent par ce filtre).
 // `highlighted` : la recherche venue de la recherche globale (?recherche=…), ses cartes sont mises en avant.
-const props = defineProps<{ page: AlertsPage; groups: SearchGroup[]; desk?: boolean; highlighted?: string | null }>();
+const props = defineProps<{ page: AlertsPage; groups: SearchGroup[]; highlighted?: string | null }>();
 const emit = defineEmits<{
-  add: [];
   create: [site: string, terms: string];
   remove: [group: SearchGroup];
   confirmed: [searchId: number];
@@ -72,8 +69,6 @@ function aside(card: Card): { text: string; tone: "todo" | "plain" | "muted" } {
   if (card.kind === "todo") return { text: DESK_WORD.todo(""), tone: "muted" };
   return { text: DESK_WORD[card.site.state.kind](card.site.state.label), tone: card.site.state.kind === "silent" ? "todo" : "plain" };
 }
-const status = (card: Card) =>
-  `${card.site.name} · ${card.kind === "confirm" && card.confirm ? "confirmation demandée" : STATE_WORD[card.site.state.kind](card.site.state.label)}`;
 
 // Plus d'aide sous le titre des familles (§72g, Kevin 18.11) : le titre et les cartes suffisent.
 const families = computed(() =>
@@ -92,9 +87,9 @@ const open = ref(false);
 const searchId = useId();
 const actionsId = useId();
 function show(card: Card): void {
-  // Ordinateur, carte « À créer » : directement le panneau « Alerte <site> » (planche AlertesOrdinateurSite) ; le
-  // focus revient sur la carte à la fermeture.
-  if (props.desk && card.kind === "todo") {
+  // Carte « À créer » : directement le panneau « Alerte <site> » (planche AlertesOrdinateurSite) ; le focus revient sur
+  // la carte à la fermeture.
+  if (card.kind === "todo") {
     emit("create", card.site.slug, card.group.terms);
     return;
   }
@@ -124,7 +119,7 @@ function remove(): void {
 
 <template>
   <div
-    :class="['blocks-page', 'alerts-families', { desk }]"
+    class="blocks-page alerts-families desk"
     data-test="alert-searches"
   >
     <section
@@ -144,26 +139,16 @@ function remove(): void {
         v-for="card in family.cards"
         :key="card.key"
         :title="card.group.terms"
-        :lines="desk ? [`${card.places} · ${card.site.name}`] : [card.places, status(card)]"
-        :aside="desk ? aside(card) : null"
+        :lines="[`${card.places} · ${card.site.name}`]"
+        :aside="aside(card)"
         :class="{ highlighted: !!highlighted && card.group.terms === highlighted }"
         aria-haspopup="dialog"
         :data-test="`alert-card-${card.group.ids[0]}-${card.site.slug}`"
         @click="show(card)"
       />
     </section>
-    <button
-      v-if="!desk"
-      type="button"
-      class="secondary action-2 alerts-add-phone"
-      data-test="add-search"
-      @click="emit('add')"
-    >
-      + Ajouter une recherche
-    </button>
   </div>
-  <component
-    :is="desk ? SidePanel : BottomSheet"
+  <SidePanel
     :open="open"
     title="Alerte"
     @close="open = false"
@@ -305,9 +290,9 @@ function remove(): void {
         Ne plus suivre cette recherche
       </button>
     </div>
-  </component>
+  </SidePanel>
   <p
-    v-if="desk && page.personal_address"
+    v-if="page.personal_address"
     class="alerts-desk-note"
     data-test="alerts-note"
   >
@@ -316,9 +301,7 @@ function remove(): void {
 </template>
 
 <style>
-/* Valeurs du HTML d'AlertesTel : familles à 16 px l'une de l'autre (plus l'écart de la page), sur-titre 13/16 en
-   capitales dans la couleur de l’état, aide 14/20 avec 4 px dessous, 8 px entre les cartes ; « + Ajouter une
-   recherche » sur toute la largeur, 48 px. */
+/* Valeurs du HTML d'AlertesTel, reprises par AlertesOrdinateur (règles .desk plus bas) : 8 px entre les cartes. */
 .alerts-families { display: flex; flex-direction: column; gap: var(--space-4); }
 .alerts-family { display: flex; flex-direction: column; gap: var(--space-2); }
 .alerts-family + .alerts-family { margin-top: var(--space-4); }
@@ -329,14 +312,10 @@ function remove(): void {
 /* Les lieux et la ligne « site · état » tiennent sur une ligne, coupés par « … » (§10.8 ; audit du 14.12, n° 49 : à 320 px
    la carte ne grandit plus). */
 .alerts-families.blocks-page { background: transparent; }
-.alerts-families .alerts-add-phone { width: 100%; height: var(--btn-tertiary); min-height: var(--btn-tertiary); justify-content: center; }
-/* §2.9 : sous la liste, « J'attends un code » et « Afficher plus » ont aussi 44 px de haut. */
-.alerts-phone :is(.show-more, button.small) { min-height: var(--target-min); }
 .alert-sheet { display: contents; }
 .alerts-desk-note { margin: 0 var(--space-1); font-size: var(--font-small); line-height: var(--space-5); color: var(--text-secondary); }
 .alert-sheet-state { font-weight: var(--weight-bold); }
-/* Panneau « Alerte » sur ordinateur (AlertesOrdinateur, état ouvert) : la valeur sous l'étiquette, 15/700, 4 px dessous
-   l'étiquette (le téléphone, AlertesTelAlerte, la garde en graisse normale). */
+/* Panneau « Alerte » (AlertesOrdinateur, état ouvert) : la valeur sous l'étiquette, 15/700, 4 px dessous l'étiquette. */
 .side-panel .alert-sheet .sheet-text { margin-top: var(--space-1); font-weight: var(--weight-bold); }
 .alert-sheet-state.active { color: var(--success); }
 .alert-sheet-state.confirm { color: var(--peach-text); }
