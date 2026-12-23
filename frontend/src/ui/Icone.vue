@@ -10,6 +10,7 @@ const SHAPES: Formes = {
   plus: [{ d: "M12 5v14M5 12h14" }],
   "chevron-bas": [{ d: "M6 9l6 6 6-6" }],
   "chevron-droite": [{ d: "m9 6 6 6-6 6" }],
+  "chevron-haut": [{ d: "m6 15 6-6 6 6" }],
   croix: [{ d: "M6 6l12 12M18 6 6 18" }],
   coche: [{ d: "M5 12l5 5 9-10" }],
   alerte: [{ circle: [12, 12, 9] }, { d: "M12 7.5v5.5M12 16.5v.01" }],
