@@ -15,8 +15,8 @@ const collectNow = vi.fn();
 const running = ref(false);
 const collectMessage = ref("");
 vi.mock("../composables/useCollect", () => ({ useCollect: () => ({ running, message: collectMessage, collectNow }) }));
-const phone = ref(true);
-vi.mock("../composables/usePhone", () => ({ usePhone: () => ({ phone }) }));
+// L'ordinateur seulement : le téléphone a sa page (pages/CompteTelephone.vue, ses tests à côté).
+vi.mock("../composables/usePhone", () => ({ usePhone: () => ({ phone: ref(false) }) }));
 vi.mock("../composables/usePlan", () => ({ usePlan: () => ({ plan: ref({ plan: "essentiel" }) }) }));
 vi.mock("../composables/useProfiles", () => ({
   useProfiles: () => ({ list: ref(null), current: ref(null), load: vi.fn(), choose: vi.fn() }),
@@ -50,29 +50,17 @@ afterEach(() => {
 });
 
 describe("AccountView (maquette Compte, étape 10a ; blocs du lot 18, §10.4)", () => {
-  it("« Se déconnecter », dernière ligne en rouge, sans l’adresse, qui est dans la zone sombre ; pas sans connexion (paquet du 18.12)", async () => {
+  it("« Se déconnecter » : le lien rouge sous les blocs (MODIFICATIONS_9 ordinateur, §4) ; pas sans connexion", async () => {
     const wrapper = await mountPage();
     const button = wrapper.get("[data-test=logout]");
     expect(button.text()).toBe("Se déconnecter");
-    expect(button.find("[data-test=logout-email]").exists()).toBe(false);
-    expect(button.classes()).toContain("account-logout-row");
-    expect(button.element.closest(".account-logout-group")).not.toBeNull();
-    expect(wrapper.get("[data-test=account-hero] [data-test=account-email]").text()).toBe("kevin@example.ch");
+    expect(button.classes()).toContain("account-logout");
     await button.trigger("click");
     await flushPromises();
     expect(logout).toHaveBeenCalledTimes(1);
     me.value = { ...me.value, auth_enabled: false };
     await wrapper.vm.$nextTick();
     expect(wrapper.find("[data-test=logout]").exists()).toBe(false);
-  });
-
-  it("sur ordinateur, « Se déconnecter » reste le lien rouge sous les blocs (MODIFICATIONS_9 ordinateur, §4)", async () => {
-    phone.value = false;
-    const wrapper = await mountPage();
-    const button = wrapper.get("[data-test=logout]");
-    expect(button.text()).toBe("Se déconnecter");
-    expect(button.classes()).toContain("account-logout");
-    phone.value = true;
   });
 
   it("un groupe par rubrique (PR 8 du 9 novembre ; paquet du 18.12)", async () => {
@@ -83,8 +71,7 @@ describe("AccountView (maquette Compte, étape 10a ; blocs du lot 18, §10.4)", 
     expect(groups[0]!.findAll(".account-line").map((r) => r.find(".account-line-title").text().replace(/,$/, ""))).toEqual(["Tes droits", "Formations", "CV et lettres"]);
   });
 
-  it("sur ordinateur, la carte du profil reste et la zone sombre n’y est pas (paquet du 18.12 : téléphone seulement)", async () => {
-    phone.value = false;
+  it("la carte du profil, sans zone sombre (paquet du 18.12 : téléphone seulement)", async () => {
     const wrapper = await mountPage();
     expect(wrapper.find("[data-test=account-hero]").exists()).toBe(false);
     const card = wrapper.get("[data-test=account-profile-card]");
@@ -92,20 +79,12 @@ describe("AccountView (maquette Compte, étape 10a ; blocs du lot 18, §10.4)", 
     expect(card.get("[data-test=account-image] [data-test=profile-image]").text()).toBe("KD");
     expect(card.text()).toContain("Kevin Di Nocera");
     expect(card.get(".account-line-chevron").attributes("aria-hidden")).toBe("true");
-    phone.value = true;
   });
 
-  it("la zone sombre du téléphone, puis les quatre groupes et leurs liens", async () => {
+  it("les quatre groupes et leurs liens", async () => {
     const wrapper = await mountPage();
-    // Paquet du 18.12 : le titre, l'image (initiales), le nom, l'adresse, et la pastille « Mon profil et mon CV ».
-    const hero = wrapper.get("[data-test=account-hero]");
-    expect(hero.get("h1").text()).toBe("Compte");
-    expect(hero.get("[data-test=account-image] [data-test=profile-image]").text()).toBe("KD");
-    expect(hero.text()).toContain("Kevin Di Nocera");
-    expect(wrapper.find(".account-profile").exists()).toBe(false);
-    const card = hero.get("[data-test=account-profile-card]");
+    const card = wrapper.get("[data-test=account-profile-card]");
     expect(card.attributes("href")).toBe("/profil");
-    expect(card.text()).toBe("Mon profil et mon CV");
     expect(wrapper.findAll(".account-block .account-cap").map((t) => t.text())).toEqual([
       "Mon parcours",
       "Préférences",
@@ -117,7 +96,7 @@ describe("AccountView (maquette Compte, étape 10a ; blocs du lot 18, §10.4)", 
     expect(href(wrapper, "account-cv")).toBe("/profil?onglet=parcours");
     // §51 : la valeur utile à droite, en gris, avant le chevron.
     expect(wrapper.get("[data-test=account-cv] .account-line-value").text()).toBe("6");
-    // §49 : un chevron décoratif sur chaque ligne ; la pastille du profil aussi.
+    // §49 : un chevron décoratif sur chaque ligne ; la carte du profil aussi.
     expect(card.get(".icon").attributes("aria-hidden")).toBe("true");
     expect(wrapper.get("[data-test=account-trainings] .account-line-chevron").attributes("aria-hidden")).toBe("true");
     expect(href(wrapper, "account-criteria")).toBe("/profil");
@@ -138,15 +117,15 @@ describe("AccountView (maquette Compte, étape 10a ; blocs du lot 18, §10.4)", 
     expect(icons("account-ai-data").attributes("data-icon")).toBe("shield");
     expect(icons("account-help").attributes("data-icon")).toBe("help");
     expect(icons("account-orp").attributes("aria-hidden")).toBe("true");
-    // Recherche et outils, en couleur sur téléphone (planche du 18.12).
-    expect(icons("account-orp").classes()).toContain("green");
-    expect(icons("account-rhythm").classes()).toContain("peach");
+    // Recherche et outils : en gris sur ordinateur (la couleur est celle du téléphone, planche du 18.12).
+    expect(icons("account-orp").classes()).not.toContain("green");
+    expect(icons("account-rhythm").classes()).not.toContain("peach");
     // « Alertes e-mail », entre l'objectif ORP et le rythme (paquet listes-80 du 18.12).
     expect(href(wrapper, "account-alerts")).toBe("/candidatures/alertes");
-    expect(icons("account-alerts").classes()).toContain("blue");
+    expect(icons("account-alerts").classes()).not.toContain("blue");
     expect(icons("account-alerts").attributes("data-icon")).toBe("mail");
-    expect(icons("account-ai").classes()).toContain("peach");
-    expect(icons("account-ai").attributes("data-icon")).toBe("spark");
+    expect(icons("account-ai").classes()).not.toContain("peach");
+    expect(icons("account-ai").attributes("data-icon")).toBe("ai");
     // L'administration et l'état du service, à l'exploitant seulement.
     expect(wrapper.find("[data-test=account-admin]").exists()).toBe(false);
     expect(wrapper.find("[data-test=account-diagnostic]").exists()).toBe(false);
@@ -158,7 +137,7 @@ describe("AccountView (maquette Compte, étape 10a ; blocs du lot 18, §10.4)", 
     forgetProfileImage();
     DATA["/api/profile-image"] = { avatar: 3 };
     const wrapper = await mountPage();
-    const image = wrapper.get("[data-test=account-hero] [data-test=account-image]");
+    const image = wrapper.get("[data-test=account-profile-card] [data-test=account-image]");
     expect(image.get("img").attributes("src")).toContain("avatar-3");
     expect(image.find(".account-image-badge").exists()).toBe(false);
     expect(wrapper.findComponent({ name: "AvatarPicker" }).exists()).toBe(false);
@@ -172,7 +151,7 @@ describe("AccountView (maquette Compte, étape 10a ; blocs du lot 18, §10.4)", 
     DATA["/api/privacy"] = { contact: null };
     me.value = { username: "demo", auth_enabled: false, demo: true };
     const wrapper = await mountPage();
-    expect(wrapper.get("[data-test=account-hero]").text()).toContain("Ton profil");
+    expect(wrapper.get("[data-test=account-profile-card]").text()).toContain("Ton profil");
     expect(wrapper.find("[data-test=account-image] [data-test=profile-image]").exists()).toBe(true);
     expect(wrapper.find("[data-test=account-help]").exists()).toBe(false);
     expect(wrapper.find("[data-test=account-collect]").exists()).toBe(false);
