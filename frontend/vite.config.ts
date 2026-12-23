@@ -66,7 +66,7 @@ export default defineConfig({
             },
             // Les pièces des pages neuves du téléphone que les quatre listes chargent toutes (22.12) : un seul fichier au
             // lieu de trois ou quatre petits, découpés dès que la page des Notifications les partage aussi. GroupHeader en
-            // est sorti avec les cartes à entête (22.12 soir) : Offres ne s'en sert plus.
+            // est sorti avec les cartes à entête (22.12 soir), puis a été supprimé avec la page des Notifications.
             {
               name: "ui-telephone",
               test: /src[\\/]ui[\\/](Icone|Onglets|Pastille|LienTexte)\.vue/,
