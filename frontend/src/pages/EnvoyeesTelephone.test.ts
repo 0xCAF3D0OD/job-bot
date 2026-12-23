@@ -115,7 +115,7 @@ async function mountView(path = "/candidatures/suivi") {
 const at = (sent_at: string, extra: Record<string, unknown> = {}) => ({ ...application, interview_at: null, sent_at, ...extra });
 
 describe("Envoyées au téléphone (pages/EnvoyeesTelephone.vue)", () => {
-  it("téléphone (planche Envoyees, §27) : le poste et sa pastille d’état, puis « entreprise · quand » ; ni puce ni colonne de statut", async () => {
+  it("téléphone (planche Envoyees, §27) : le poste et sa pastille d’état, puis « entreprise, quand » (point 9 du 22.12) ; ni puce ni colonne de statut", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-07T08:00:00Z"));
     mockApi([
@@ -127,10 +127,10 @@ describe("Envoyées au téléphone (pages/EnvoyeesTelephone.vue)", () => {
     expect(cards[0]!.find("[data-test=list-card-title]").text()).toBe("DevOps Engineer");
     // À relancer : plus de pastille « Sans réponse » (le titre de la rubrique le dit), le nom lu la garde (14.12).
     expect(cards[0]!.find("[data-test=sent-status]").exists()).toBe(false);
-    expect(cards[0]!.find("[data-test=sent-line]").text()).toBe("Muette SA · 26 oct.");
+    expect(cards[0]!.find("[data-test=sent-line]").text()).toBe("Muette SA, 26 oct.");
     expect(cards[0]!.attributes("aria-label")).toBe("DevOps Engineer, Muette SA, Sans réponse, 26 oct.");
     expect(cards[1]!.find("[data-test=sent-status]").text()).toBe("Envoyée");
-    expect(cards[1]!.find("[data-test=sent-line]").text()).toBe("Romandie · 3 nov.");
+    expect(cards[1]!.find("[data-test=sent-line]").text()).toBe("Romandie, 3 nov.");
     expect(wrapper.findAll("[data-test=sent-chip]")).toHaveLength(0);
     // Chaque information une seule fois par carte.
     for (const card of cards.slice(1)) {
@@ -170,7 +170,7 @@ describe("Envoyées au téléphone (pages/EnvoyeesTelephone.vue)", () => {
     scrollTo.mockRestore();
     Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
   });
-  it("groupes : titre en capitales, nombre, chevron ; replier cache les cartes du groupe (planche EnvoyeesRepliee)", async () => {
+  it("groupes en cartes : titre, nombre, chevron ; replier cache les lignes du groupe (planche EnvoyeesRepliee)", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-07T08:00:00Z"));
     mockApi([at("2026-10-26", { id: 1, company: "Muette SA" }), at("2026-11-03", { id: 4, company: "Romandie" })]);
@@ -182,7 +182,7 @@ describe("Envoyées au téléphone (pages/EnvoyeesTelephone.vue)", () => {
     await header.trigger("click");
     expect(header.attributes("aria-expanded")).toBe("false");
     const corps = wrapper.find(`#${header.attributes("aria-controls")}`);
-    expect(corps.classes()).toContain("replie");
+    expect(corps.attributes("hidden")).toBeDefined();
   });
 
   it("feuille des filtres : statuts sans 0, deux tris, « Afficher N candidatures » (planche FiltresEnvoyees)", async () => {
@@ -199,10 +199,10 @@ describe("Envoyées au téléphone (pages/EnvoyeesTelephone.vue)", () => {
     expect(wrapper.text()).toContain("Afficher 1 candidature");
   });
 
-  it("aucune candidature : l'état vide, sans recherche ni filtres (planche EnvoyeesVide)", async () => {
+  it("aucune candidature : l'état vide garde la recherche et les filtres (planche EnvoyeesVide, point 13 du 22.12)", async () => {
     mockApi([]);
     const { wrapper } = await mountView();
     expect(wrapper.find("[data-test=applications-none-yet]").text()).toContain("Aucune candidature envoyée");
-    expect(wrapper.find("[data-test=sent-filters-toggle]").exists()).toBe(false);
+    expect(wrapper.find("[data-test=sent-filters-toggle]").exists()).toBe(true);
   });
 });

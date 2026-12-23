@@ -4,17 +4,23 @@
 // Offres), pour que les onglets ne sautent pas d'un onglet ou d'un état à l'autre.
 import { expect, test, type Page } from "@playwright/test";
 
+import { ETATS as ENVOYEES } from "./planches/envoyees-telephone";
 import { ETATS as OFFRES } from "./planches/offres-telephone";
 import { servir, type Donnees } from "./planches/servir";
 
 const HEURE = process.env.E2E_TIME ?? "2026-11-18T10:00:00+01:00";
 
-type Cas = { nom: string; chemin: string; donnees: Donnees; attendre: string; groupe: boolean };
+// `bloquer` : une adresse de l'API qui ne répond jamais (le chargement).
+type Cas = { nom: string; chemin: string; donnees: Donnees; attendre: string; groupe: boolean; bloquer?: string };
 const offres = (planche: string) => OFFRES.find((e) => e.planche === planche)!;
+const envoyees = (planche: string) => ENVOYEES.find((e) => e.planche === planche)!;
 
 export const CAS: Cas[] = [
   { nom: "Offres", chemin: "/candidatures/offres", donnees: offres("Candidatures").donnees, attendre: "[data-test='offer']", groupe: true },
   { nom: "Offres, chargement", chemin: "/candidatures/offres", donnees: offres("CandidaturesChargement").donnees, attendre: "[aria-busy='true']", groupe: true },
+  { nom: "Envoyées", chemin: "/candidatures/suivi", donnees: envoyees("Envoyees").donnees, attendre: "[data-test='application']", groupe: true },
+  { nom: "Envoyées, chargement", chemin: "/candidatures/suivi", donnees: envoyees("Envoyees").donnees, attendre: ".ui-onglets", groupe: false, bloquer: "**/api/applications" },
+  { nom: "Envoyées, vide", chemin: "/candidatures/suivi", donnees: envoyees("EnvoyeesVide").donnees, attendre: "[data-test='applications-none-yet']", groupe: false },
   { nom: "Offres, vide", chemin: "/candidatures/offres", donnees: offres("CandidaturesVideAlertes").donnees, attendre: "[data-test='offers-none-yet']", groupe: false },
 ];
 
@@ -30,6 +36,7 @@ for (const cas of CAS) {
     await page.clock.setFixedTime(new Date(HEURE));
     await page.addInitScript(() => localStorage.setItem("jobbot-offres-indice", "1"));
     await servir(page, cas.donnees);
+    if (cas.bloquer) await page.route(cas.bloquer, () => undefined);
     await page.goto(cas.chemin);
     await page.locator(cas.attendre).first().waitFor();
     await page.evaluate(() => document.fonts.ready);
