@@ -193,30 +193,33 @@ export const PAGES = {
   // téléphone avec lui, sous la même limite que sans lui.
   "accueil-telephone-rappel": ["views/TodayView.vue", "components/HomePhone.vue", "components/FirstApplicationCard.vue", "components/OrpReminder.vue"],
   trier: ["views/TriageView.vue"],
-  candidatures: ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue"], // Candidatures › Offres
+  // Les onglets « dossier » de Candidatures (FolderTabs) sont chargés à part depuis le 22.12 : comptés partout où
+  // l'en-tête de JobsView se voit (ordinateur, et Rendez-vous ouvert sur une feuille), pas dans les pages neuves du
+  // téléphone, qui ont leurs propres onglets.
+  candidatures: ["views/JobsView.vue", "components/FolderTabs.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue"], // Candidatures › Offres
   // La fiche d'une offre qui lit un fichier pour « Refaire la note » (Q1 du 17.11), chargé au premier fichier.
-  "candidatures-fichier": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "offerFile.ts"],
+  "candidatures-fichier": ["views/JobsView.vue", "components/FolderTabs.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "offerFile.ts"],
   // Les blocs de la fiche d'une offre chargés à part (planche Offre du 18.11), chacun avec la page et sous ses limites :
   // « Autres offres chez … » (téléphone, à l'ouverture de la fiche) et la feuille de la compatibilité (à la demande).
-  "candidatures-autres-offres": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "components/CompanyOffers.vue"],
-  "candidatures-compatibilite": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "components/OfferCompatSheet.vue"],
-  "candidatures-menu": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "components/OfferActionSheet.vue"],
+  "candidatures-autres-offres": ["views/JobsView.vue", "components/FolderTabs.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "components/CompanyOffers.vue"],
+  "candidatures-compatibilite": ["views/JobsView.vue", "components/FolderTabs.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "components/OfferCompatSheet.vue"],
+  "candidatures-menu": ["views/JobsView.vue", "components/FolderTabs.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "components/OfferActionSheet.vue"],
   // Les formulaires du panneau « Ajouter » (une offre, une candidature spontanée), chargés à part et préchargés dès
   // l'affichage de la page (même règle que la compatibilité), mesurés avec la page sous les limites de Candidatures.
-  "candidatures-ajout": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "lib/addForms.ts"],
+  "candidatures-ajout": ["views/JobsView.vue", "components/FolderTabs.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "lib/addForms.ts"],
   // La sélection multiple (§72q, 19.11) : son en-tête et sa barre, chargés au premier « Sélectionner », avec les
   // formulaires d'« Ajouter » déjà préchargés : le pire cas, sous les limites de Candidatures.
-  "candidatures-vide": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "components/OffersNone.vue"],
-  "candidatures-collecte": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "components/OffersNone.vue", "composables/useCollectWatch.ts"],
-  "candidatures-selection": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "lib/addForms.ts", "lib/offerSelect.ts"],
+  "candidatures-vide": ["views/JobsView.vue", "components/FolderTabs.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "components/OffersNone.vue"],
+  "candidatures-collecte": ["views/JobsView.vue", "components/FolderTabs.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "components/OffersNone.vue", "composables/useCollectWatch.ts"],
+  "candidatures-selection": ["views/JobsView.vue", "components/FolderTabs.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "lib/addForms.ts", "lib/offerSelect.ts"],
   // La zone sombre de la fiche du téléphone (paquet du 17.12), chargée à part et préchargée sur téléphone, avec la page.
-  "candidatures-fiche-telephone": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "lib/offers/offerPhone.ts"],
+  "candidatures-fiche-telephone": ["views/JobsView.vue", "components/FolderTabs.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "lib/offers/offerPhone.ts"],
   // Candidatures › Offres du téléphone, refaite à neuf (planches du 22.12) : la page neuve, chargée à la place de la page
   // de l'ordinateur, avec la zone sombre de la fiche et les formulaires d'« Ajouter », préchargés : le pire cas, sous les
   // limites de Candidatures.
   "candidatures-telephone": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "pages/OffresTelephone.vue", "lib/offers/offerPhone.ts", "lib/addForms.ts"],
   // Le panneau « Plus de filtres » de l'ordinateur, chargé au premier appui (2.12), avec la page.
-  "candidatures-filtres": ["views/JobsView.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "components/OfferFilterPanel.vue"],
+  "candidatures-filtres": ["views/JobsView.vue", "components/FolderTabs.vue", "views/OffresSelonEcran.vue", "views/OffersView.vue", "components/OfferFilterPanel.vue"],
   // Préparer avec les contacts de l'entreprise (étape Postuler, ordinateur), chargés à part depuis le 19.11.
   preparer: ["views/PreparationView.vue", "components/ContactsPanel.vue"],
   // Préparer avec l'étape CV et tous ses panneaux chargés à la demande ouverts (allègement (c), issue #797) : le pire cas garde les
@@ -236,18 +239,18 @@ export const PAGES = {
   ],
   // Suivi avec les prises de contact ouvertes (ContactsPanel, chargé à l'ouverture depuis l'audit du 17.11) ; avec
   // l'Assistant ouvert, ce panneau latéral est fermé (un seul panneau à la fois).
-  suivi: ["views/JobsView.vue", "views/EnvoyeesSelonEcran.vue", "views/ApplicationsView.vue", "components/ContactsPanel.vue"],
+  suivi: ["views/JobsView.vue", "components/FolderTabs.vue", "views/EnvoyeesSelonEcran.vue", "views/ApplicationsView.vue", "components/ContactsPanel.vue"],
   // Envoyées au téléphone : la page neuve (22.12), avec les prises de contact ouvertes depuis une candidature.
   "suivi-telephone": ["views/JobsView.vue", "views/EnvoyeesSelonEcran.vue", "pages/EnvoyeesTelephone.vue", "components/ContactsPanel.vue"],
-  alertes: ["views/JobsView.vue", "views/AlertsView.vue"],
+  alertes: ["views/JobsView.vue", "components/FolderTabs.vue", "views/AlertsView.vue"],
   // Alertes vides sur ordinateur avec l'écran « Ta recherche » et son volet, chargés à la demande (Kevin, 17.11) : le
   // pire cas garde les limites des Alertes, pour qu'ouvrir le volet ne coûte jamais plus que la page.
-  "alertes-ta-recherche": ["views/JobsView.vue", "views/AlertsView.vue", "components/AlertsDeskStart.vue", "components/AlertsSearchPanel.vue"],
+  "alertes-ta-recherche": ["views/JobsView.vue", "components/FolderTabs.vue", "views/AlertsView.vue", "components/AlertsDeskStart.vue", "components/AlertsSearchPanel.vue"],
   // Alertes reçues (planches AlertesRecues, Kevin 02.12.2026) : une page à elle, ouverte depuis Mes alertes e-mail.
-  "alertes-recues": ["views/JobsView.vue", "views/ReceivedAlertsView.vue"],
-  "rendez-vous-orp": ["views/JobsView.vue", "views/RendezVousSelonEcran.vue", "views/OrpMeetingView.vue"],
+  "alertes-recues": ["views/JobsView.vue", "components/FolderTabs.vue", "views/ReceivedAlertsView.vue"],
+  "rendez-vous-orp": ["views/JobsView.vue", "components/FolderTabs.vue", "views/RendezVousSelonEcran.vue", "views/OrpMeetingView.vue"],
   "rendez-vous-telephone": ["views/JobsView.vue", "views/RendezVousSelonEcran.vue", "pages/RendezVousTelephone.vue"],
-  "rendez-vous-nom": ["views/JobsView.vue", "views/RendezVousSelonEcran.vue", "views/OrpMeetingView.vue", "components/FeuilleNomSheet.vue"],
+  "rendez-vous-nom": ["views/JobsView.vue", "components/FolderTabs.vue", "views/RendezVousSelonEcran.vue", "views/OrpMeetingView.vue", "components/FeuilleNomSheet.vue"],
   relances: ["views/FollowUpsView.vue"],
   bilan: ["views/BilanView.vue", "views/BilanOrpView.vue"], // Bilan › ORP
   resultats: ["views/BilanView.vue", "views/InsightsView.vue"],
@@ -327,10 +330,10 @@ export const PAGES = {
   // La page d'attente d'une entrée de menu sans écran, chargée à part (allègement du 3.12) : aucune entrée n'en a
   // besoin aujourd'hui.
   attente: ["views/PlaceholderView.vue"],
-  "suivi-assistant": ["views/JobsView.vue", "views/EnvoyeesSelonEcran.vue", "views/ApplicationsView.vue", "components/assistant/AssistantPanel.vue"],
+  "suivi-assistant": ["views/JobsView.vue", "components/FolderTabs.vue", "views/EnvoyeesSelonEcran.vue", "views/ApplicationsView.vue", "components/assistant/AssistantPanel.vue"],
   // Le formulaire d'entretien chargé à la demande (audit du 17.11) : Suivi avec le formulaire ouvert garde les limites
   // de Suivi, ouvrir le formulaire ne coûte jamais plus qu'avant.
-  "suivi-entretien": ["views/JobsView.vue", "views/EnvoyeesSelonEcran.vue", "views/ApplicationsView.vue", "components/InterviewForm.vue"],
+  "suivi-entretien": ["views/JobsView.vue", "components/FolderTabs.vue", "views/EnvoyeesSelonEcran.vue", "views/ApplicationsView.vue", "components/InterviewForm.vue"],
 };
 
 // Les dossiers d'illustrations : WebP (ou SVG) seulement. Les icônes de l'application (favicon, écran d'accueil)

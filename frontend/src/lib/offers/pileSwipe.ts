@@ -4,7 +4,7 @@
 // - La feuille suit le doigt vers la gauche et découvre « ✕ Écarter » (--swipe-discard). Seuil : 35 % de la largeur,
 //   comme le tri du jour ; au seuil, le libellé passe à 108 %. Propriété `translate` : l'appui sur un lien, qui pose
 //   `transform`, ne la remet pas à zéro.
-// - Lâchée après le seuil : la feuille sort en 300 ms, la pile se resserre en 350 ms, puis l'offre est écartée (bandeau
+// - Lâchée après le seuil : la ligne sort en 300 ms, la liste se resserre en 350 ms, puis l'offre est écartée (bandeau
 //   « Offre écartée · Annuler »). Lâchée avant : elle revient en 200 ms.
 // - Indice : une seule fois, la feuille du haut glisse de 112 px puis revient avec un petit rebond. Jamais après le
 //   premier vrai glisser, jamais si le téléphone demande moins d'animations.
@@ -137,13 +137,13 @@ export function pileSwipe(list: HTMLElement, options: PileSwipeOptions): () => v
     const quick = reduced();
     card.style.transition = quick ? "none" : `translate ${OUT_MS}ms ${curve}`;
     card.style.translate = `${-width - 24}px 0`;
-    // La pile se resserre : la ligne descend à la hauteur que la suivante recouvre déjà.
+    // La liste se resserre : la ligne se referme.
     window.setTimeout(() => {
       row.style.height = `${row.offsetHeight}px`;
       row.style.overflow = "hidden";
       void row.offsetHeight;
       row.style.transition = quick ? "none" : `height ${CLOSE_MS}ms ${curve}`;
-      row.style.height = "var(--pile-over)";
+      row.style.height = "0px";
       window.setTimeout(() => {
         busy = false;
         void options.discard(id).then((done) => {

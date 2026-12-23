@@ -59,7 +59,7 @@ async function mountAt(path: string) {
   await flushPromises();
   return { host, router };
 }
-const titles = () => [...document.querySelectorAll("[data-test=offer] .ui-pile-titre")].map((t) => t.textContent);
+const titles = () => [...document.querySelectorAll("[data-test=offer] .ui-offre-titre")].map((t) => t.textContent);
 
 afterEach(() => {
   GET.mockReset();
@@ -141,14 +141,14 @@ describe("Offres du téléphone, page neuve (planches du 22.12)", () => {
     answer([{ ...offer(1, "Senior Platform Engineer"), status: "preparing" }, offer(2, "Data Engineer")]);
     const { host } = await mountAt("/candidatures/offres?tri=day");
     expect(GET.mock.calls.find((c) => c[0] === "/api/offers")?.[1]?.params?.query?.sort).toBe("score");
-    const groups = host.findAll(".ui-group-header button");
+    const groups = host.findAll("[data-test=groupe-entete]");
     expect(groups.map((g) => g.text())).toEqual(["Les plus proches2 offres", "Autres offres"]);
     expect(groups[0]!.attributes("aria-controls")).toBe("pile-proches");
-    expect(host.find("[data-test=offer] .ui-pile-sous").text()).toBe("Acme SA · Lausanne");
+    expect(host.find("[data-test=offer] .ui-offre-sous").text()).toBe("Acme SA, Lausanne");
     const setItem = vi.spyOn(Storage.prototype, "setItem");
     await groups[0]!.trigger("click");
     expect(groups[0]!.attributes("aria-expanded")).toBe("false");
-    expect(host.get("#pile-proches").classes()).toContain("replie");
+    expect(host.get("#pile-proches").attributes("hidden")).toBeDefined();
     await groups[0]!.trigger("click");
     expect(groups[0]!.attributes("aria-expanded")).toBe("true");
     expect(setItem).not.toHaveBeenCalled();

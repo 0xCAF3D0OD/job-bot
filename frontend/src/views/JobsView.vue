@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, provide, ref, watch } from "vue";
+import { computed, defineAsyncComponent, onMounted, provide, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import { alertsDigest } from "../alertsDigest";
@@ -8,7 +8,7 @@ import type { JobsTab } from "../router";
 import AppIcon from "../components/AppIcon.vue";
 import KeptRouterView from "../components/KeptRouterView.vue";
 import CountBadge from "../components/CountBadge.vue";
-import FolderTabs, { type FolderTab } from "../components/FolderTabs.vue";
+import type { FolderTab } from "../components/FolderTabs.vue";
 import { usePhone } from "../composables/usePhone";
 import { onReturn } from "../composables/useReturn";
 import { useOfferSelection } from "../composables/useOfferSelection";
@@ -29,6 +29,12 @@ provide("followedSearches", followed);
 const nextCollectAt = ref<string | null>(null);
 provide("nextCollectAt", nextCollectAt);
 const { phone } = usePhone();
+// Les onglets « dossier » de l'en-tête, chargés à part (allègement du 22.12) : les pages neuves du téléphone (Offres,
+// Envoyées, Rendez-vous) ont leurs propres onglets et ne les chargent plus ; sur ordinateur, le chargement part dès
+// l'ouverture de Candidatures.
+const loadFolderTabs = () => import("../components/FolderTabs.vue");
+const FolderTabs = defineAsyncComponent(loadFolderTabs);
+
 const { phone: wide } = usePhone("(min-width: 1024px)");
 // Sélection multiple des offres (§72q) : sur téléphone, le titre laisse la place à « N sélectionnées ».
 const { selecting } = useOfferSelection();
@@ -169,6 +175,7 @@ provide("candidaturesOnglets", segments);
     <!-- Les trois vues en onglets « dossier » (§47 du 17.11), sur téléphone et sur ordinateur ; sur ordinateur, à
          droite du titre, la ligne traversant tout l’en-tête. -->
     <FolderTabs
+      v-if="!alertsPage && !ownHead"
       :selected="tab"
       :tabs="segments"
       label="Candidatures"

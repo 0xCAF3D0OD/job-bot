@@ -316,6 +316,17 @@ async function contenuAligne(page: Page): Promise<void> {
   });
 }
 
+// La planche colle toute la carte d'un groupe (section en sticky) : une carte plus haute que l'écran ne se lirait
+// jamais jusqu'en bas. L'app colle l'entête seul (GroupCard) ; pour une planche défilée, la planche est ramenée à ce
+// comportement avant la capture (écart volontaire, listé dans la PR).
+export async function entetesColles(page: Page): Promise<void> {
+  await page.addStyleTag({
+    content:
+      "main section{position:relative!important;top:auto!important}" +
+      "main section>div:first-child{position:sticky;top:0;z-index:5;margin:0 -20px;padding:0 20px;background:inherit;border-radius:32px 32px 0 0}",
+  });
+}
+
 // Les états du LISEZMOI, dans son ordre.
 export const ETATS: Etat[] = [
   { planche: "Candidatures", donnees: base() },
@@ -329,11 +340,18 @@ export const ETATS: Etat[] = [
   {
     planche: "CandidaturesDefilee",
     donnees: base(),
+    // La planche montre l'en-tête replié sur la liste non défilée, un état que le défilement ne donne pas : planche et
+    // app défilent de 60 px (son script replie l'en-tête au-delà de 44 px), l'entête « Les plus proches » reste collé.
+    planche_prete: async (page) => {
+      await entetesColles(page);
+      await page.locator("main").evaluate((el) => el.scrollTo(0, 60));
+      await page.waitForTimeout(400);
+    },
     agir: async (page) => {
       await page
         .locator(".p-offres-liste")
-        .evaluate((el) => el.scrollTo(0, 240));
-      await page.waitForTimeout(200);
+        .evaluate((el) => el.scrollTo(0, 60));
+      await page.waitForTimeout(400);
     },
   },
   {
@@ -375,12 +393,17 @@ export const ETATS: Etat[] = [
   {
     planche: "CandidaturesRepliee",
     donnees: base(),
+    // Le script de la planche replie au clic sur l'entête (data-bandes) : elle s'ouvre dépliée. Son corps replié reçoit
+    // `hidden`, que son style en ligne (display: flex) annule : la règle est rendue à l'attribut avant la capture.
     planche_prete: async (page) => {
-      await page.evaluate(() =>
-        (
-          window as unknown as { jobFold: (id: string, anim: boolean) => void }
-        ).jobFold("sec0", false),
-      );
+      await page.addStyleTag({ content: "[hidden]{display:none!important}" });
+      await page.evaluate(() => {
+        const bouton = document.querySelector<HTMLElement>("[data-tab='sec0']")!;
+        bouton.setAttribute("aria-expanded", "false");
+        document.getElementById("sec0")!.hidden = true;
+        bouton.querySelector<SVGElement>("[data-chev]")!.style.transform = "rotate(180deg)";
+      });
+      await page.waitForTimeout(400);
     },
     agir: async (page) => {
       await page.getByRole("button", { name: /Les plus proches/i }).click();

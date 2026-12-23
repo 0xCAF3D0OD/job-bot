@@ -65,10 +65,11 @@ export default defineConfig({
               test: /node_modules[\\/].*\.m?js$|src[\\/](api[\\/]client\.ts|icons\.ts|lib[\\/]dates[\\/]dates\.ts|lang\.ts|brandPaths\.ts|components[\\/]AppIcon\.vue)/,
             },
             // Les pièces des pages neuves du téléphone que les quatre listes chargent toutes (22.12) : un seul fichier au
-            // lieu de trois ou quatre petits, découpés dès que la page des Notifications les partage aussi.
+            // lieu de trois ou quatre petits, découpés dès que la page des Notifications les partage aussi. GroupHeader en
+            // est sorti avec les cartes à entête (22.12 soir) : Offres ne s'en sert plus.
             {
               name: "ui-telephone",
-              test: /src[\\/]ui[\\/](GroupHeader|Icone|Onglets|Pastille|LienTexte)\.vue/,
+              test: /src[\\/]ui[\\/](Icone|Onglets|Pastille|LienTexte)\.vue/,
             },
             // Pas de groupe « partage » (retiré le 16.11 après #795) : réunir les petits composants partagés allégeait
             // js-total de 2,7 Ko, mais chaque page qui en chargeait un les recevait tous (Trier, Alertes, Relances,

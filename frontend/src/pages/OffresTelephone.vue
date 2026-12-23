@@ -46,13 +46,15 @@ import EnTete from "../ui/EnTete.vue";
 import EnTeteSelection from "../ui/EnTeteSelection.vue";
 import EtatVide, { type Piste } from "../ui/EtatVide.vue";
 import FeuilleFiltres, { type Interrupteur, type RubriqueFiltre } from "../ui/FeuilleFiltres.vue";
-import GroupHeader from "../ui/GroupHeader.vue";
+import GroupCard from "../ui/GroupCard.vue";
+import GroupRow from "../ui/GroupRow.vue";
+import CaseACocher from "../ui/CaseACocher.vue";
+import Icone from "../ui/Icone.vue";
+import LogoEntreprise from "../ui/LogoEntreprise.vue";
+import ScoreCarre from "../ui/ScoreCarre.vue";
 import LienTexte from "../ui/LienTexte.vue";
 import LignesLiens, { type LigneLien } from "../ui/LignesLiens.vue";
 import Onglets, { type Onglet } from "../ui/Onglets.vue";
-import PileCarte from "../ui/PileCarte.vue";
-import PileCarteChargement from "../ui/PileCarteChargement.vue";
-import PileFeuille from "../ui/PileFeuille.vue";
 import PuceFiltre from "../ui/PuceFiltre.vue";
 import RetourHaut from "../ui/RetourHaut.vue";
 import Squelette from "../ui/Squelette.vue";
@@ -201,10 +203,14 @@ function notice(o: Offer) {
     spontaneous: !!o.spontaneous,
   });
 }
+// « entreprise, lieu » ; avec un avertissement, il prend la place du lieu.
+const sous = (o: Offer) => [who(o), notice(o) ? null : place(o)].filter(Boolean).join(", ");
 const unratedLabel = (o: Offer) => (noScore(o) ? "Pas de note" : "Pas encore notée");
 const route = useRoute();
 const router = useRouter();
 const offerTo = (o: Offer) => ({ path: `/candidatures/offres/${o.id}`, query: route.query });
+// En mode sélection, la ligne d'une offre qu'on peut écarter devient une case à cocher ; les autres s'ouvrent.
+const choix = (o: Offer) => selecting.value && selectable(o);
 function toggle(o: Offer): void {
   if (selectable(o)) selection.toggle(o.id);
 }
@@ -506,10 +512,8 @@ onMounted(() => scrolled());
           under-head
           class="p-offres-demo"
         />
-        <div
-          v-if="!bare"
-          class="p-offres-outils"
-        >
+        <!-- Les états vides gardent la recherche et le + (point 13 de la décision du 22.12) : les onglets ne sautent pas. -->
+        <div class="p-offres-outils">
           <ChampRecherche
             :value="searchValue"
             label="Rechercher une offre"
@@ -659,69 +663,120 @@ onMounted(() => scrolled());
         </FaceState>
 
         <template v-if="listVisible">
-          <GroupHeader
-            class="p-offres-groupe premier"
-            title="Les plus proches"
-            :count="loadingFirst ? null : plural(shownTotal, 'offre', 'offres')"
-            :expanded="open.proches"
-            controls="pile-proches"
-            @toggle="open.proches = !open.proches"
-          />
-          <div
+          <GroupCard
             id="pile-proches"
-            :class="['p-offres-corps', { replie: !open.proches }]"
+            titre="Les plus proches"
+            teinte="blanc"
+            :compte="loadingFirst ? null : plural(shownTotal, 'offre', 'offres')"
+            :ouvert="open.proches"
+            :couche="1"
+            test="offers-group-near"
+            @toggle="open.proches = !open.proches"
           >
-            <ul
-              v-if="loadingFirst"
-              class="ui-pile"
-              aria-hidden="true"
-            >
-              <PileCarteChargement
+            <template v-if="loadingFirst">
+              <GroupRow
                 v-for="n in 4"
                 :key="n"
-                :layer="n"
-              />
-            </ul>
+                statique
+                class="p-offres-attente"
+                aria-hidden="true"
+              >
+                <template #debut>
+                  <Squelette class="sq-logo" />
+                </template>
+                <span class="sq-texte">
+                  <Squelette class="sq-titre" />
+                  <Squelette class="sq-sous" />
+                </span>
+                <template #fin>
+                  <Squelette class="sq-note" />
+                </template>
+              </GroupRow>
+              <GroupRow
+                statique
+                class="p-offres-plus"
+                aria-hidden="true"
+              >
+                <span class="sq-texte">
+                  <Squelette class="sq-bouton" />
+                  <Squelette class="sq-bloc" />
+                </span>
+              </GroupRow>
+            </template>
             <ul
               v-else
               ref="pile"
-              class="ui-pile"
+              class="ui-offres"
             >
-              <PileCarte
-                v-for="(offer, index) in shown"
-                :id="offer.id"
+              <li
+                v-for="offer in shown"
                 :key="offer.id"
-                :to="offerTo(offer)"
-                :title="displayTitle(offer.title, offer)"
-                :who="who(offer)"
-                :place="place(offer)"
-                :notice="notice(offer)"
-                :kept="offer.status === 'later'"
-                :logo="offer.has_logo ? `/api/offers/${offer.id}/logo` : null"
-                :name="companyName(offer.company) ?? offer.title"
-                :score="unscored(offer) ? null : offer.score ?? null"
-                :provisional="!offer.description && !offer.spontaneous && !unscored(offer)"
-                :stale="offer.score_stale"
-                :unrated-label="unratedLabel(offer)"
-                :hide-score="setAside(offer)"
-                :checked="selecting && selectable(offer) ? selection.checked.value.has(offer.id) : null"
-                :layer="index + 1"
-                @toggle="toggle(offer)"
-              />
+                class="ui-offre"
+                :data-offer-row="offer.id"
+              >
+                <GroupRow
+                  v-bind="choix(offer) ? { role: 'checkbox', 'aria-checked': selection.checked.value.has(offer.id), label: `Sélectionner ${displayTitle(offer.title, offer)}` } : { href: router.resolve(offerTo(offer)).href }"
+                  chevron
+                  :class="['list-card-offer', { coche: selecting && selection.checked.value.has(offer.id) }]"
+                  test="offer"
+                  @select="choix(offer) ? toggle(offer) : router.push(offerTo(offer))"
+                >
+                  <template #debut>
+                    <CaseACocher
+                      v-if="choix(offer)"
+                      :checked="selection.checked.value.has(offer.id)"
+                    />
+                    <LogoEntreprise
+                      v-else
+                      :src="offer.has_logo ? `/api/offers/${offer.id}/logo` : null"
+                      :name="companyName(offer.company) ?? offer.title"
+                    />
+                  </template>
+                  <span :class="['ui-offre-texte', { garde: offer.status === 'later' }]">
+                    <span class="ui-offre-titre-ligne">
+                      <span class="ui-offre-titre">{{ displayTitle(offer.title, offer) }}</span>
+                      <svg
+                        v-if="offer.status === 'later'"
+                        class="ui-offre-signet"
+                        width="11"
+                        height="14"
+                        viewBox="0 0 12 15"
+                        role="img"
+                        aria-label="Gardée"
+                        data-test="offer-kept"
+                      ><path
+                        d="M1 1.5A1.5 1.5 0 0 1 2.5 0h7A1.5 1.5 0 0 1 11 1.5V15L6 11.5 1 15z"
+                        fill="currentColor"
+                      /></svg>
+                    </span>
+                    <span class="ui-offre-sous">{{ sous(offer) }}<template v-if="!(choix(offer)) && notice(offer)"><template v-if="who(offer)">, </template><span
+                      :class="['ui-offre-avertissement', { warn: notice(offer)?.warn }]"
+                      data-test="list-card-notice"
+                    ><Icone
+                      v-if="notice(offer)?.warn"
+                      name="alerte"
+                      :size="14"
+                    />{{ notice(offer)?.text }}</span></template></span>
+                  </span>
+                  <template
+                    v-if="!setAside(offer)"
+                    #fin
+                  >
+                    <ScoreCarre
+                      :score="unscored(offer) ? null : offer.score ?? null"
+                      :provisional="!offer.description && !offer.spontaneous && !unscored(offer)"
+                      :stale="offer.score_stale"
+                      :unrated-label="unratedLabel(offer)"
+                    />
+                  </template>
+                </GroupRow>
+              </li>
             </ul>
-            <PileFeuille
-              v-if="loadingFirst"
-              suite
-              hauteur="chargement"
-              class="p-offres-attente-fin"
-            >
-              <Squelette class="sq-bouton" />
-              <Squelette class="sq-bloc" />
-            </PileFeuille>
-            <PileFeuille
-              v-else-if="remaining > 0 && !failed"
-              :suite="shown.length > 0"
-              hauteur="plus"
+            <GroupRow
+              v-if="!loadingFirst && remaining > 0 && !failed"
+              statique
+              :trait="shown.length > 0"
+              class="p-offres-plus"
             >
               <BoutonContour
                 data-test="offers-more"
@@ -729,20 +784,22 @@ onMounted(() => scrolled());
               >
                 {{ moreLabel }}
               </BoutonContour>
-            </PileFeuille>
-          </div>
-          <GroupHeader
-            :class="['p-offres-groupe', 'second', { 'apres-cartes': !loadingFirst && !(remaining > 0 && !failed) }]"
-            title="Autres offres"
-            :expanded="open.autres"
-            controls="pile-autres"
-            @toggle="open.autres = !open.autres"
-          />
-          <div
+            </GroupRow>
+          </GroupCard>
+          <GroupCard
             id="pile-autres"
-            :class="['p-offres-corps', 'dernier', { replie: !open.autres }]"
+            titre="Autres offres"
+            teinte="blanc"
+            :ouvert="open.autres"
+            :couche="2"
+            derniere
+            test="offers-group-other"
+            @toggle="open.autres = !open.autres"
           >
-            <PileFeuille liens>
+            <GroupRow
+              statique
+              class="p-offres-autres"
+            >
               <Squelette
                 v-if="loadingFirst"
                 class="sq-lien"
@@ -752,12 +809,8 @@ onMounted(() => scrolled());
                 :lignes="autres"
                 @pick="autre"
               />
-            </PileFeuille>
-          </div>
-          <div
-            class="p-offres-fond"
-            aria-hidden="true"
-          />
+            </GroupRow>
+          </GroupCard>
         </template>
       </div>
       <RetourHaut
@@ -891,41 +944,79 @@ onMounted(() => scrolled());
   </BottomSheet>
 </template>
 
+<style>
+/* Les lignes d'offres, hors portée (scoped) : le geste ajoute ses propres éléments (.pile-swipe-under, .pile-swipe-finger) à la ligne. */
+.ui-offres { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ui-offre { position: relative; list-style: none; }
+.ui-offre + .ui-offre > .ui-ligne::before {
+  content: ""; position: absolute; top: 0; left: var(--ligne-retrait); right: var(--space-5); height: 1px; background: var(--line-muted);
+}
+.ui-offre > .ui-ligne { position: relative; z-index: 1; }
+.ui-offre > .ui-ligne:not([role="checkbox"]) .ui-ligne-debut { width: var(--logo-tile-compact); height: var(--logo-tile-compact); }
+.ui-offre > .ui-ligne.coche { box-shadow: inset 0 0 0 100vmax var(--pressed); }
+.ui-offre-texte { display: flex; flex-direction: column; gap: var(--hairline-2); min-width: 0; }
+.ui-offre-texte.garde { padding-top: var(--hairline-2); }
+.ui-offre-titre-ligne { display: flex; align-items: center; gap: var(--tab-gap); min-width: 0; }
+.ui-offre-titre { min-width: 0; font-size: var(--font-body); line-height: var(--pile-titre-lh); font-weight: var(--weight-bold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ui-offre-signet { flex: none; color: var(--icon-peach); }
+.ui-offre-sous { font-size: var(--font-small); line-height: var(--pile-sous-lh); color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ui-offre-avertissement { display: inline-flex; align-items: center; gap: var(--space-1); vertical-align: top; }
+.ui-offre-avertissement.warn { color: var(--warning); font-weight: var(--weight-semibold); }
+/* Glisser pour écarter (planche CandidaturesGlisser) : la couche sombre découverte sous la ligne, « ✕ Écarter » à 28 px
+   du bord ; au seuil, le libellé passe à 108 %. */
+.ui-offre .pile-swipe-under {
+  position: absolute; inset: 0; z-index: 0; display: flex; justify-content: flex-end; align-items: center; box-sizing: border-box;
+  padding: 0 var(--swipe-pad); background: var(--swipe-discard); color: var(--swipe-text); pointer-events: none;
+}
+.ui-offre .pile-swipe-label {
+  display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-body); font-weight: var(--weight-bold);
+  opacity: 0; transition: transform var(--t-fast) var(--ease-soft);
+}
+.ui-offre.is-armed .pile-swipe-label { transform: scale(var(--swipe-armed)); }
+.ui-offre .pile-swipe-finger {
+  position: absolute; left: var(--finger-x); top: var(--finger-y); z-index: 2; width: var(--target-min); height: var(--target-min); box-sizing: border-box;
+  border-radius: 50%; background: var(--finger-bg); border: 2px solid var(--finger-line); box-shadow: var(--finger-shadow); pointer-events: none;
+  opacity: 0; transform: scale(var(--finger-scale));
+}
+</style>
+
 <style scoped>
 /* La page occupe l'écran au-dessus de la barre du bas, comme la planche : l'en-tête, la liste qui défile, la marge
-   blanche de 22 px ; en mode sélection, la barre « Écarter » prend la place de la navigation. */
+   blanche de 22 px ; en mode sélection, la barre « Écarter » prend la place de la navigation. Offres n'a pas de couleur
+   d'action : fond gris sur toute la page, en-tête compris, une carte blanche par groupe (point 11 de la décision du
+   22.12) ; les états vides restent sur fond blanc. */
 .p-offres {
   --page-pad: var(--space-5);
+  --groupe-page: var(--bg-gris);
+  --lignes-trait: var(--line-muted);
+  --tabs-bg: var(--rail);
+  --barre-fond: var(--bg-liste);
   /* L'interligne des planches : celui du navigateur, sauf où une pièce donne le sien. */
   line-height: normal;
-  position: fixed; inset: 0 0 var(--nav-height); z-index: 1; display: flex; flex-direction: column; background: var(--bg); color: var(--text);
+  position: fixed; inset: 0 0 var(--nav-height); z-index: 1; display: flex; flex-direction: column; background: var(--bg-gris); color: var(--text);
 }
+.p-offres.vide { --groupe-page: var(--bg-liste); background: var(--bg-liste); }
 .p-offres.selection { bottom: 0; }
 .p-offres-tete { flex: none; display: flex; flex-direction: column; gap: var(--entete-gap); padding: var(--space-4) var(--page-pad) var(--space-3); transition: box-shadow var(--t-fast); }
-.p-offres-tete.replie { box-shadow: 0 1px 0 var(--line); }
+.p-offres-tete.replie { box-shadow: 0 1px 0 var(--line-muted); }
 .p-offres-outils { display: flex; gap: var(--space-2); }
 .p-offres-puces { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 .p-offres-zone { position: relative; flex: 1; min-height: 0; display: flex; }
-.p-offres-liste { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 0 var(--page-pad); overscroll-behavior: contain; }
+.p-offres-liste { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; overscroll-behavior: contain; scrollbar-width: none; }
 .p-offres-liste.vide { padding: 0 0 var(--space-6); }
-.p-offres-note { margin: var(--space-2) 0; font-size: var(--font-small); color: var(--text-secondary); }
-/* Les titres de groupe posés sur le fond (décision du 22.12) : le premier remonte de 8 px sous l'en-tête ; le second se
-   pose sur le bas de la feuille « Afficher N offres de plus », au-dessus d'elle. */
-.p-offres-groupe { position: relative; z-index: 30; }
-.p-offres-groupe.premier { margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-1)); }
-.p-offres-groupe.second { z-index: 40; margin: calc(-1 * var(--groupe-sur-feuille)) 0 calc(-1 * var(--space-1)); }
-/* Sans « Afficher n offres de plus » (toute la liste est montrée, aucune planche) : le groupe suivant commence 24 px sous
-   la dernière carte (décision du 22.12). */
-.p-offres-groupe.second.apres-cartes { margin-top: var(--space-6); }
-.p-offres-corps { position: relative; z-index: 10; flex: none; display: flex; flex-direction: column; margin: 0 calc(-1 * var(--page-pad)); padding: 0 var(--page-pad); border-top: 1px solid transparent; }
-.p-offres-corps.dernier { z-index: 20; }
-.p-offres-corps.replie { box-sizing: content-box; height: var(--corps-replie); overflow: hidden; background: var(--surface); border-top-color: var(--line); border-radius: 0 var(--space-4) 0 0; }
-.p-offres-corps.dernier.replie { height: var(--corps-replie-dernier); }
-.p-offres-corps.replie > * { visibility: hidden; }
-.p-offres-fond { position: relative; z-index: 30; flex: 1 0 auto; min-height: var(--fond-min); margin: calc(-1 * var(--pile-over)) calc(-1 * var(--page-pad)) 0; background: var(--surface); }
+.p-offres-note { margin: var(--space-2) var(--page-pad); font-size: var(--font-small); color: var(--text-secondary); }
+/* « Afficher N offres de plus » : une ligne de la carte, 4 px au-dessus et au-dessous du bouton. */
+.p-offres-plus { min-height: 0; padding-top: var(--space-1); padding-bottom: var(--space-1); }
+.p-offres-plus > :deep(.ui-ligne-textes) { gap: var(--space-4); }
+.p-offres-autres { cursor: auto; }
 .p-offres-marge { flex: none; height: var(--nav-spacer); background: var(--surface); }
-.p-offres.vide .p-offres-marge { background: var(--bg); }
+.p-offres.vide .p-offres-marge { background: var(--bg-liste); }
 .p-offres-demo { margin: 0 calc(-1 * var(--page-pad)); }
+.sq-logo { width: var(--logo-tile-compact); height: var(--logo-tile-compact); border-radius: var(--radius-sm); }
+.sq-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-1); }
+.sq-titre { width: 62%; height: var(--space-4); border-radius: var(--radius-sm); }
+.sq-sous { width: 44%; height: var(--space-3); border-radius: var(--tab-gap); }
+.sq-note { width: var(--target-min); height: var(--target-min); border-radius: var(--tile-r); }
 .sq-bouton { width: 100%; height: var(--btn-tertiary); border-radius: var(--target-half-l); }
 .sq-bloc { width: 100%; height: var(--sq-bloc); border-radius: var(--tile-r); }
 .sq-lien { width: var(--sq-lien); height: var(--space-4); border-radius: var(--radius-sm); }
