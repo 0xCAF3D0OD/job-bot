@@ -54,6 +54,8 @@ export const LIMITS = {
   "js-suivi-telephone": 176_800, // la page neuve du téléphone (22.12) : la limite d'Envoyées
   "js-alertes": 124_800,
   "js-alertes-ta-recherche": 124_800,
+  "js-alertes-telephone": 124_800, // la page neuve du téléphone (22.12), avec la page d'une recherche : la limite des Alertes
+  "js-alertes-telephone-volet": 124_800, // la même avec « Modifier la recherche » ouvert : la limite des Alertes
   "js-alertes-recues": 124_800, // Alertes reçues (lot 6, Kevin 02.12.2026), sous-page des Alertes : la limite des Alertes
   "js-rendez-vous-orp": 134_700,
   "js-rendez-vous-telephone": 134_700, // la page neuve du téléphone (22.12) : la limite de Rendez-vous
@@ -125,6 +127,8 @@ export const LIMITS = {
   "css-suivi-telephone": 73_600, // la page neuve du téléphone (22.12) : la limite d'Envoyées
   "css-alertes": 63_000,
   "css-alertes-ta-recherche": 63_000,
+  "css-alertes-telephone": 63_000, // la page neuve du téléphone (22.12) : la limite des Alertes
+  "css-alertes-telephone-volet": 63_000, // la même avec « Modifier la recherche » ouvert : la limite des Alertes
   "css-alertes-recues": 63_000, // Alertes reçues, sous-page des Alertes : la limite des Alertes
   "css-rendez-vous-orp": 66_300,
   "css-rendez-vous-telephone": 66_300, // la page neuve du téléphone (22.12) : la limite de Rendez-vous
@@ -242,10 +246,14 @@ export const PAGES = {
   suivi: ["views/JobsView.vue", "components/FolderTabs.vue", "views/EnvoyeesSelonEcran.vue", "views/ApplicationsView.vue", "components/ContactsPanel.vue"],
   // Envoyées au téléphone : la page neuve (22.12), avec les prises de contact ouvertes depuis une candidature.
   "suivi-telephone": ["views/JobsView.vue", "views/EnvoyeesSelonEcran.vue", "pages/EnvoyeesTelephone.vue", "components/ContactsPanel.vue"],
-  alertes: ["views/JobsView.vue", "components/FolderTabs.vue", "views/AlertsView.vue"],
+  alertes: ["views/JobsView.vue", "components/FolderTabs.vue", "views/AlertesSelonEcran.vue", "views/AlertsView.vue"],
+  // Alertes e-mail au téléphone : la page neuve (22.12), qui porte aussi la page d'une recherche ; puis avec le volet
+  // « Modifier la recherche » (Ta recherche), chargé à la demande.
+  "alertes-telephone": ["views/JobsView.vue", "views/AlertesSelonEcran.vue", "pages/AlertesTelephone.vue"],
+  "alertes-telephone-volet": ["views/JobsView.vue", "views/AlertesSelonEcran.vue", "pages/AlertesTelephone.vue", "components/AlertsSearchPanel.vue"],
   // Alertes vides sur ordinateur avec l'écran « Ta recherche » et son volet, chargés à la demande (Kevin, 17.11) : le
   // pire cas garde les limites des Alertes, pour qu'ouvrir le volet ne coûte jamais plus que la page.
-  "alertes-ta-recherche": ["views/JobsView.vue", "components/FolderTabs.vue", "views/AlertsView.vue", "components/AlertsDeskStart.vue", "components/AlertsSearchPanel.vue"],
+  "alertes-ta-recherche": ["views/JobsView.vue", "components/FolderTabs.vue", "views/AlertesSelonEcran.vue", "views/AlertsView.vue", "components/AlertsDeskStart.vue", "components/AlertsSearchPanel.vue"],
   // Alertes reçues (planches AlertesRecues, Kevin 02.12.2026) : une page à elle, ouverte depuis Mes alertes e-mail.
   "alertes-recues": ["views/JobsView.vue", "components/FolderTabs.vue", "views/ReceivedAlertsView.vue"],
   "rendez-vous-orp": ["views/JobsView.vue", "components/FolderTabs.vue", "views/RendezVousSelonEcran.vue", "views/OrpMeetingView.vue"],
