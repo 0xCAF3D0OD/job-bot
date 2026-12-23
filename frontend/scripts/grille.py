@@ -69,7 +69,7 @@ PRELUDE = r"""(mapping) => {
 # Les écrans téléphone du lot 18 (§10). `{offer}` et `{application}` : une offre à traiter et une candidature
 # envoyée de la démo. Un état (« ouvrir ») est un sélecteur sur lequel cliquer avant l'audit.
 SCREENS: list[tuple[str, str | None]] = [
-    ("compte", None),
+    # Compte (page neuve du 22.12, cartes à entête) est comparée à ses planches (e2e/compte-telephone.e2e.ts).
     ("bilan/orp", None),
     ("bilan", None),
     ("bilan/orp/candidature/{application}", None),
@@ -79,10 +79,9 @@ SCREENS: list[tuple[str, str | None]] = [
     # Offres et Envoyées : seule la feuille de préparation, d'avant, reste ici.
     ("candidatures/rendez-vous-orp", "[data-test=rdv-prep-open]"),
     ("candidatures/offres/{offer}/preparer", "[data-test=layout-change]"),
-    ("candidatures/alertes", None),
-    ("candidatures/alertes", "[data-test^=alert-card-]"),
     # Notifications et la page d'un groupe (pages neuves du 22.12) sont comparées à leurs planches
-    # (e2e/notifications-telephone.e2e.ts), comme Offres, Envoyées et Rendez-vous.
+    # (e2e/notifications-telephone.e2e.ts), comme Offres, Envoyées et Rendez-vous ; Alertes e-mail et la page d'une
+    # recherche aussi (cartes à entête du 22.12, e2e/alertes-telephone.e2e.ts).
     # Envoyées, détail poussé et ses 3 feuilles (PR 5b, §8.3) : la première candidature de la liste (« À relancer » en tête), quel que soit le jour où tourne la démo.
     ("candidatures/suivi", "[data-test=sent-list] [data-test=application] >> nth=0"),
     # La feuille de relance : la première candidature encore en attente (une relancée sans réponse est aussi « À relancer »

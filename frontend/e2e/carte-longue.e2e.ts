@@ -31,8 +31,8 @@ test("une carte au texte très long garde la hauteur d'une carte courte", async 
       const copie = el.cloneNode(true) as HTMLElement;
       copie.removeAttribute("aria-current");
       copie.setAttribute("data-e2e-copie", "");
-      copie.querySelector(".list-card-title, .ui-pile-titre")!.textContent = titre;
-      const sous = copie.querySelector(".list-card-sub, .ui-pile-sous");
+      copie.querySelector(".list-card-title, .ui-pile-titre, .ui-offre-titre")!.textContent = titre;
+      const sous = copie.querySelector(".list-card-sub, .ui-pile-sous, .ui-offre-sous");
       if (sous) sous.textContent = `${entreprise} · Lausanne`;
       const rangee = copie.querySelector(".list-card-chips");
       const modele = rangee?.firstElementChild;
@@ -48,7 +48,7 @@ test("une carte au texte très long garde la hauteur d'une carte courte", async 
       el.after(copie);
       const coupe = (e: Element | null) => !!e && getComputedStyle(e).whiteSpace === "nowrap" && e.getBoundingClientRect().height < 2 * parseFloat(getComputedStyle(e).lineHeight || "0") + 1;
       const debordements = [
-        ...[copie.querySelector(".list-card-title, .ui-pile-titre"), copie.querySelector(".list-card-sub, .ui-pile-sous")].filter((e) => e && !coupe(e)).map((e) => e!.className),
+        ...[copie.querySelector(".list-card-title, .ui-pile-titre, .ui-offre-titre"), copie.querySelector(".list-card-sub, .ui-pile-sous, .ui-offre-sous")].filter((e) => e && !coupe(e)).map((e) => e!.className),
         ...(rangee && rangee.getBoundingClientRect().height > (rangee.lastElementChild?.getBoundingClientRect().height ?? 0) + 1 ? ["rangée de pastilles plus haute qu'une pastille"] : []),
         ...(copie.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5 ? ["la carte dépasse de l'écran"] : []),
       ];

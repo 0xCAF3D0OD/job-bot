@@ -65,10 +65,18 @@ export default defineConfig({
               test: /node_modules[\\/].*\.m?js$|src[\\/](api[\\/]client\.ts|icons\.ts|lib[\\/]dates[\\/]dates\.ts|lang\.ts|brandPaths\.ts|components[\\/]AppIcon\.vue)/,
             },
             // Les pièces des pages neuves du téléphone que les quatre listes chargent toutes (22.12) : un seul fichier au
-            // lieu de trois ou quatre petits, découpés dès que la page des Notifications les partage aussi.
+            // lieu de trois ou quatre petits, découpés dès que la page des Notifications les partage aussi. GroupHeader en
+            // est sorti avec les cartes à entête (22.12 soir), puis a été supprimé avec la page des Notifications.
             {
               name: "ui-telephone",
-              test: /src[\\/]ui[\\/](GroupHeader|Icone|Onglets|Pastille|LienTexte)\.vue/,
+              test: /src[\\/]ui[\\/](Icone|Onglets|Pastille|LienTexte)\.vue/,
+            },
+            // Les cartes à entête (GroupCard, GroupRow) et useSombre, que les pages du téléphone chargent ensemble : un
+            // seul fichier. Sans ce groupe, la page Compte, qui n'a pas besoin de useSombre, sortait GroupRow dans un
+            // fichier à part, et la liste des Candidatures chargeait un fichier de plus (22.12 soir).
+            {
+              name: "cartes-entete",
+              test: /src[\\/]ui[\\/](Group(Card|Row)\.vue|useSombre\.ts)/,
             },
             // Pas de groupe « partage » (retiré le 16.11 après #795) : réunir les petits composants partagés allégeait
             // js-total de 2,7 Ko, mais chaque page qui en chargeait un les recevait tous (Trier, Alertes, Relances,

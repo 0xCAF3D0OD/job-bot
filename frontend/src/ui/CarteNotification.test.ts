@@ -16,25 +16,25 @@ const item = (extra: Record<string, unknown> = {}) => ({
   read_at: null,
   ...extra,
 });
-// La carte est la feuille d'une liste (<li>) : montée seule, dans un <ol>.
+// La carte est la ligne d'une liste (<li>) : montée seule, dans un <li>.
 const mountCard = (extra: Record<string, unknown> = {}, hint = false) =>
-  mount(CarteNotification, { props: { item: item(extra), hint, layer: 1 }, global: { plugins: [router] }, attachTo: document.createElement("ol") });
+  mount(CarteNotification, { props: { item: item(extra), hint }, global: { plugins: [router] }, attachTo: document.createElement("li") });
 
-describe("CarteNotification (planche Notifications du 22.12 et décision de Kevin du 01.12.2026, partie D)", () => {
-  it("une ligne cliquable sur deux lignes : icône, titre, première ligne · heure, « Non lue » lu, « ⋯ »", () => {
+describe("CarteNotification (planche Notifications du 22.12 soir, cartes à entête, et décision de Kevin du 01.12.2026, partie D)", () => {
+  it("une ligne cliquable sur deux lignes : icône, titre, « première ligne, heure », « Non lue » lu et point bleu, « ⋯ »", () => {
     const wrapper = mountCard();
     const card = wrapper.get("[data-test=notification]");
     expect(card.element.tagName).toBe("A");
     expect(card.classes()).toContain("unread");
     expect(card.findAll("a, button")).toHaveLength(0);
-    expect(wrapper.get(".ui-ligne-notif-icone").attributes("data-icon")).toBe("valise");
-    expect(wrapper.get(".ui-ligne-notif-phrase").text()).toBe(", Infomaniak en tête");
-    // Paquet du 18.12 : « Non lue » dit aux lecteurs d'écran, ni point ni trait (le bord bleu est sur la feuille).
+    expect(wrapper.get(".ui-carte-notif-icone").attributes("data-icon")).toBe("valise");
+    expect(wrapper.get(".ui-carte-notif-phrase").text()).toBe(", Infomaniak en tête");
+    // « Non lue » dit aux lecteurs d'écran ; à la vue, le point bleu de 8 px (décision du 22.12, point 12) et le titre gras.
     expect(wrapper.get("[data-test=unread-label]").text()).toBe("Non lue,");
-    expect(wrapper.find("[data-test=unread-dot]").exists()).toBe(false);
-    // Jamais de ligne à part pour la date : le sous-titre finit par « · heure ».
-    expect(wrapper.get(".ui-ligne-notif-sous").text()).toMatch(/^, Infomaniak en tête,\s+· \d\d:\d\d$/);
-    expect(wrapper.get(".ui-ligne-notif-heure").text()).toMatch(/^,\s+· \d\d:\d\d$/);
+    expect(wrapper.get("[data-test=unread-dot]").attributes("aria-hidden")).toBe("true");
+    // Jamais de ligne à part pour la date : le sous-titre finit par « , heure » (point 9 : la virgule).
+    expect(wrapper.get(".ui-ligne-sous").text()).toMatch(/^, Infomaniak en tête,\s*\d\d:\d\d$/);
+    expect(wrapper.get(".ui-carte-notif-heure").text()).toMatch(/^,\s*\d\d:\d\d$/);
     // Planches du 17.12 : le « ⋯ » prend la place du chevron, à côté de la carte (jamais un bouton dans un lien).
     expect(wrapper.find(".list-chevron").exists()).toBe(false);
     const more = wrapper.get("[data-test=notification-more]");
@@ -46,8 +46,10 @@ describe("CarteNotification (planche Notifications du 22.12 et décision de Kevi
     const wrapper = mountCard({ read_at: new Date().toISOString(), message: null });
     expect(wrapper.get("[data-test=notification]").classes()).not.toContain("unread");
     expect(wrapper.find("[data-test=unread-label]").exists()).toBe(false);
-    expect(wrapper.find(".ui-ligne-notif-phrase").exists()).toBe(false);
-    expect(wrapper.get(".ui-ligne-notif-sous").text()).toMatch(/^, \d\d:\d\d$/);
+    expect(wrapper.find("[data-test=unread-dot]").exists()).toBe(false);
+    expect(wrapper.get("[data-test=notification]").classes()).toContain("lue");
+    expect(wrapper.find(".ui-carte-notif-phrase").exists()).toBe(false);
+    expect(wrapper.get(".ui-ligne-sous").text()).toMatch(/^, \d\d:\d\d$/);
   });
 
   it.each([
@@ -59,7 +61,7 @@ describe("CarteNotification (planche Notifications du 22.12 et décision de Kevi
     ["email_unconfirmed", "enveloppe", false],
     ["site_code", "document", false],
   ])("%s : icône %s", (kind, icon, late) => {
-    const icon_ = mountCard({ kind }).get(".ui-ligne-notif-icone");
+    const icon_ = mountCard({ kind }).get(".ui-carte-notif-icone");
     expect(icon_.attributes("data-icon")).toBe(icon);
     expect(icon_.classes().includes("late")).toBe(late);
   });

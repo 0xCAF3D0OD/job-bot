@@ -71,6 +71,16 @@ export default tseslint.config(
                 // Notifications (22.12) : sans planche dans le paquet, gardées telles quelles.
                 "!**/components/FaceTransform.vue",
                 "!**/components/NotificationActionSheet.vue",
+                // Alertes e-mail (22.12) : parcours gardés tels quels (accord de Kevin du 22.12) ou sans planche.
+                "!**/components/AlertsForward.vue",
+                "!**/components/AlertsPanel.vue",
+                "!**/components/AlertsSearchPanel.vue",
+                "!**/components/AlertsWizard.vue",
+                "!**/components/FormField.vue",
+                "!**/components/SiteMail.vue",
+                // Compte (22.12) : le logo et l'image de profil (photo, avatar ou initiales) de l'app, gardés tels quels.
+                "!**/components/BrandMark.vue",
+                "!**/components/ProfileImage.vue",
               ],
               message: "Une page neuve n'importe pas d'ancienne pièce : la refaire dans src/ui/ d'après la planche, ou la garder sans planche en la listant ici et dans la PR.",
             },

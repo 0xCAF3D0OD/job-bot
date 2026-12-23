@@ -1,10 +1,15 @@
 import { mount } from "@vue/test-utils";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 import GroupCard from "./GroupCard.vue";
 import GroupRow from "./GroupRow.vue";
 
-// Les cartes à entête du téléphone (décision de Kevin du 22.12, docs/decisions/2026-12-22-1526-cartes-entete-telephone.md).
+const sfc = (name: string) => readFileSync(resolve(process.cwd(), "src/ui", name), "utf8");
+
+// Les cartes à entête du téléphone (décision de Kevin du 22.12, docs/decisions/archive/2026-12-22-1526-cartes-entete-telephone.md).
 describe("GroupCard (points 1 à 3, 7 et 11)", () => {
   it("un h2 avec un bouton : titre, nombre, chevron ; aria-expanded et aria-controls lisent le corps", () => {
     const wrapper = mount(GroupCard, {
@@ -14,7 +19,7 @@ describe("GroupCard (points 1 à 3, 7 et 11)", () => {
     const section = wrapper.get("section");
     expect(section.attributes("aria-label")).toBe("À relancer");
     expect(section.attributes("data-teinte")).toBe("peche");
-    expect(section.attributes("style")).toContain("--carte-fond: var(--card-peach)");
+    expect(sfc("GroupCard.vue")).toContain('.ui-groupe[data-teinte="peche"] { --carte-fond: var(--card-peach)');
     const button = wrapper.get("h2 button");
     expect(button.text()).toContain("À relancer");
     expect(button.text()).toContain("2 candidatures");
@@ -46,13 +51,12 @@ describe("GroupCard (points 1 à 3, 7 et 11)", () => {
     const wrapper = mount(GroupCard, { props: { titre: "Autres offres", id: "o", derniere: true, couche: 3, teinte: "blanc" } });
     expect(wrapper.get("section").classes()).toContain("derniere");
     expect(wrapper.get("section").attributes("style")).toContain("z-index: 3");
-    expect(wrapper.get("section").attributes("style")).toContain("--tuile-fond: var(--tile-muted)");
+    expect(wrapper.get("section").attributes("data-teinte")).toBe("blanc");
+    expect(sfc("GroupCard.vue")).toContain('.ui-groupe[data-teinte="blanc"] { --carte-fond: var(--surface); --tuile-fond: var(--tile-muted); }');
   });
 });
 
 describe("GroupRow (points 4 à 6)", () => {
-  afterEach(() => vi.useRealTimers());
-
   it("un lien qui ouvre une page : chevron à droite, titre et sous-titre, clic simple rendu à la page", async () => {
     const wrapper = mount(GroupRow, {
       props: { href: "/candidatures/suivi?candidature=1", chevron: true, titre: "DevOps Engineer", sous: "Alpstack, 12 nov.", label: "DevOps Engineer, Alpstack" },
@@ -76,26 +80,18 @@ describe("GroupRow (points 4 à 6)", () => {
     expect(fixe.find(".ui-ligne-chevron").exists()).toBe(false);
   });
 
-  it("le voile d'appui attend 80 ms et s'en va si le doigt bouge", async () => {
-    vi.useFakeTimers();
-    const wrapper = mount(GroupRow, { props: { href: "#", chevron: true, titre: "Ligne" } });
-    const a = wrapper.get("a");
-    await a.trigger("touchstart");
-    vi.advanceTimersByTime(79);
-    await wrapper.vm.$nextTick();
-    expect(a.attributes("data-appui")).toBeUndefined();
-    vi.advanceTimersByTime(1);
-    await wrapper.vm.$nextTick();
-    expect(a.attributes("data-appui")).toBe("");
-    await a.trigger("touchmove");
-    expect(a.attributes("data-appui")).toBeUndefined();
-    // Un défilement avant 80 ms : le voile ne vient jamais.
-    await a.trigger("touchstart");
-    vi.advanceTimersByTime(40);
-    await a.trigger("touchmove");
-    vi.advanceTimersByTime(100);
-    await wrapper.vm.$nextTick();
-    expect(a.attributes("data-appui")).toBeUndefined();
+  it("le voile d'appui : en CSS (:active), après 80 ms, retiré dès que le doigt bouge ; un écouteur touchstart pour Safari", () => {
+    // jsdom ne connaît pas :active : le rendu est vérifié par Playwright (captures « appui » de la PR), ici la règle.
+    const css = sfc("GroupRow.vue");
+    expect(css).toContain(".ui-ligne:not(.statique):active { box-shadow: inset 0 0 0 100vmax var(--pressed); transition: box-shadow 0s 80ms; }");
+    expect(css).toMatch(/@media \(hover: hover\) \{ \.ui-ligne:not\(\.statique\):hover/);
+    const touches: string[] = [];
+    const add = vi.spyOn(HTMLElement.prototype, "addEventListener").mockImplementation(function (type: string) {
+      touches.push(type);
+    });
+    mount(GroupRow, { props: { href: "#", chevron: true, titre: "Ligne" } });
+    add.mockRestore();
+    expect(touches).toContain("touchstart");
   });
 
   it("le trait en retrait suit la tuile, l'icône ou le bord ; il peut être forcé ou retiré", () => {

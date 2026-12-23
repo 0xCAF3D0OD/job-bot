@@ -32,7 +32,7 @@ const initials = computed(() => initialsOf(props.name));
 <style scoped>
 .ui-logo { flex: none; width: var(--logo-tile-compact); height: var(--logo-tile-compact); display: flex; align-items: center; justify-content: center; }
 .ui-logo img { display: block; width: var(--logo-img); height: var(--logo-img); object-fit: contain; }
-.ui-logo.initiales { border-radius: var(--radius-sm); background: var(--logo-tile-bg); color: var(--logo-tile-fg); font-size: var(--label-caps); font-weight: var(--weight-bold); }
+.ui-logo.initiales { border-radius: var(--radius-sm); background: var(--tuile-fond, var(--logo-tile-bg)); color: var(--logo-tile-fg); font-size: var(--label-caps); font-weight: var(--weight-bold); }
 .ui-logo.grand { width: var(--logo-grand-img); height: var(--target-min); }
 .ui-logo.initiales.grand { width: var(--target-min); border-radius: var(--tile-r); font-size: var(--font-label); }
 </style>

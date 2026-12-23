@@ -1,6 +1,6 @@
 // Une notification fait exactement deux lignes, à hauteur fixe (décision de Kevin du 01.12.2026, partie D, points 1
-// et 5) : le titre sur une ligne, coupé par « … », le sous-titre sur une ligne qui finit par « · heure » ou
-// « · date », l'heure jamais coupée.
+// et 5) : le titre sur une ligne, coupé par « … », le sous-titre sur une ligne qui finit par « , heure » ou
+// « , date » (« · » sur ordinateur), l’heure jamais coupée.
 //
 // Le test copie la première notification de la page, lui donne un titre et un sous-titre de 120 caractères, la pose
 // sous l'originale (sur ordinateur, avec sa ligne .notif-line), et compare les deux hauteurs, en 390 (carte) et en 1440 (ligne), clair et sombre.
@@ -29,11 +29,11 @@ test("une notification au texte très long garde la hauteur d'une notification c
       const copieLigne = ligne.cloneNode(true) as HTMLElement;
       copieLigne.setAttribute("data-e2e-copie", "");
       const copie = (copieLigne.matches("[data-test=notification]") ? copieLigne : copieLigne.querySelector("[data-test=notification]")!) as HTMLElement;
-      const titreEl = copie.querySelector(".ui-ligne-notif-titre, .notif-row-title")!;
+      const titreEl = copie.querySelector(".ui-ligne-titre, .ui-ligne-notif-titre, .notif-row-title")!;
       titreEl.textContent = titre;
-      const texteEl = copie.querySelector(".ui-ligne-notif-phrase, .notif-row-text");
+      const texteEl = copie.querySelector(".ui-carte-notif-phrase, .ui-ligne-notif-phrase, .notif-row-text");
       if (texteEl) texteEl.textContent = sousTitre;
-      const heureEl = copie.querySelector(".ui-ligne-notif-heure, .notif-row-time")!;
+      const heureEl = copie.querySelector(".ui-carte-notif-heure, .ui-ligne-notif-heure, .notif-row-time")!;
       ligne.after(copieLigne);
       const uneLigne = (e: Element | null) =>
         !!e && e.getBoundingClientRect().height < 2 * parseFloat(getComputedStyle(e).lineHeight || "0") - 1;

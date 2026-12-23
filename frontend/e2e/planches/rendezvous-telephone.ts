@@ -1,6 +1,9 @@
 // Les états de la page Rendez-vous du téléphone, un par planche du paquet docs/maquette/2026-12-22/rendezvous (LISEZMOI),
 // avec les rendez-vous que montrent les planches (entreprises des planches, aucune personne). Ces données ne vivent que
 // dans le test. La planche RendezVousFeuilleV2 (veille de rendez-vous) est l'écran de préparation, refait à part.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import type { Page } from "@playwright/test";
 
 import type { Ecart, Etat as EtatBase } from "./envoyees-telephone";
@@ -124,9 +127,18 @@ function base(meeting: unknown, past: unknown[], applications: unknown[], nombre
   };
 }
 
-// Le dernier rendez-vous noté (« Derniers rendez-vous ORP » d'avant) n'est sur aucune planche : gardé dans « Passés »
-// en attendant la réponse de Kevin (question 2 du 22.12), caché pour la comparaison.
-const DERNIER_NOTE = ".ui-carte-ligne:has([data-test='rdv-agreed'])";
+// Le dernier rendez-vous noté, ligne de « Passés » (point 14 de la décision du 22.12), n'est dessiné que sur
+// RendezVousAucunAVenir : les planches RendezVous et RendezVousRepliee, que ce point n'a pas reprises, ne l'ont pas ; il
+// est caché pour leur comparaison.
+const DERNIER_NOTE = "li:has(> [data-test='rdv-agreed'])";
+
+// RendezVousAucunAVenir : le dernier rendez-vous noté a pour objectif 13 recherches par mois (planche, point 14).
+const PASSES_OBJECTIF = [
+  rendezVous(11, "2026-10-13T08:00:00Z"),
+  ...["2026-10-19T08:00:00Z", "2026-08-18T08:00:00Z", "2026-07-14T08:00:00Z"].map((at, i) =>
+    rendezVous(12 + i, at, { outcome_at: at, agreed_target: i === 0 ? 13 : 10 }),
+  ),
+];
 
 const ECARTS_LISTE: Ecart[] = [];
 
@@ -145,19 +157,46 @@ export const ETATS: Etat[] = [
     masquer: DERNIER_NOTE,
     ecarts: ECARTS_LISTE,
     agir: async (page: Page) => {
-      await page.locator("[data-test='rdv-section-venir'] button").click();
+      await page.locator("[data-test='rdv-section-venir'] [data-test='groupe-entete']").click();
       await page.waitForTimeout(400);
     },
-    // Le script de la planche ne replie pas de lui-même son groupe : sa propre fonction le replie, sans animation.
+    // La planche dit « À venir » replié (aria-expanded="false") mais laisse son corps visible (sans `hidden`, que son
+    // style en ligne display: flex annulerait) : le corps est caché avant la capture, comme le veut la planche.
     planche_prete: async (page) => {
-      await page.evaluate(() => (window as unknown as { jobFold: (id: string, anime: boolean) => void }).jobFold("sec0", false));
+      await page.addStyleTag({ content: "[hidden]{display:none!important}" });
+      await page.evaluate(() => {
+        document.getElementById("sec0")!.hidden = true;
+      });
+      await page.waitForTimeout(300);
     },
   },
   {
     planche: "RendezVousAucunAVenir",
-    donnees: base(null, PASSES, candidatures(false)),
+    donnees: base(null, PASSES_OBJECTIF, candidatures(false)),
     attendre: "[data-test='rdv-none-upcoming']",
-    masquer: DERNIER_NOTE,
+    ecarts: [
+      {
+        raison: "date : la planche date le dernier rendez-vous noté du 19 novembre, après le jour des planches (9 novembre) ; l'app le date du 19 octobre",
+        app: "[data-test='rdv-agreed'] .ui-pile-texte-titre",
+      },
+    ],
   },
-  { planche: "RendezVousVide", donnees: base(null, [], [], false), attendre: "[data-test='rdv-none-yet']" },
+  {
+    planche: "RendezVousVide",
+    donnees: base(null, [], [], false),
+    attendre: "[data-test='rdv-none-yet']",
+    // La planche RendezVousVide, que le paquet du 22.12 soir n'a pas refaite, n'a pas la recherche ; le point 13 de la
+    // décision la garde dans les états vides. La recherche de la planche RendezVous (même thème) est posée dans son
+    // en-tête avant la capture, à la même place.
+    planche_prete: async (page) => {
+      const sombre = page.url().includes("Sombre");
+      const source = readFileSync(resolve(process.cwd(), `../docs/maquette/2026-12-22/rendezvous/planches/RendezVous${sombre ? "Sombre" : ""}.dc.html`), "utf8");
+      const recherche = source.match(/<label data-dc-tpl="19"[\s\S]*?<\/label>/)![0];
+      await page.evaluate((html) => {
+        const onglets = document.querySelector("header [role='tablist']")!;
+        onglets.insertAdjacentHTML("beforebegin", html);
+        (onglets.parentElement!.firstElementChild as HTMLElement).style.minHeight = "44px";
+      }, recherche);
+    },
+  },
 ];

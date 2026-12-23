@@ -5,8 +5,6 @@
 // affiché après 80 ms et annulé si le doigt bouge (défilement), le même voile au survol avec une souris ; aucune autre
 // animation. La ligne garde la couleur de sa carte, opaque, pour qu'un calque posé dessous (glisser pour écarter ou
 // archiver) ne se voie pas au repos.
-import { onBeforeUnmount, ref } from "vue";
-
 import Icone from "./Icone.vue";
 
 defineOptions({ inheritAttrs: false });
@@ -52,20 +50,10 @@ function click(event: MouseEvent): void {
   emit("select", event);
 }
 
-// L'appui (point 6) : Safari sur iPhone ne donne l'état d'appui qu'avec un écouteur touchstart ; le voile attend 80 ms
-// pour ne pas clignoter pendant le défilement, et s'en va dès que le doigt bouge ou se lève.
-const appui = ref(false);
-let minuteur: ReturnType<typeof setTimeout> | undefined;
-function toucher(): void {
-  if (props.statique) return;
-  clearTimeout(minuteur);
-  minuteur = setTimeout(() => (appui.value = true), 80);
-}
-function relacher(): void {
-  clearTimeout(minuteur);
-  appui.value = false;
-}
-onBeforeUnmount(() => clearTimeout(minuteur));
+// L'appui (point 6) est en CSS (:active) : le voile vient après 80 ms, pour ne pas clignoter pendant le défilement, et
+// s'en va dès que le doigt bouge (le navigateur retire :active quand la page défile) ou se lève. Safari sur iPhone ne
+// donne l'état :active qu'à un élément qui écoute touchstart : un écouteur vide.
+const toucher = () => {};
 </script>
 
 <template>
@@ -77,18 +65,14 @@ onBeforeUnmount(() => clearTimeout(minuteur));
       'ui-ligne',
       `retrait-${retrait}`,
       `taille-${taille}`,
-      { statique, appui, 'avec-trait': trait === true, 'sans-trait': trait === false },
+      { statique, 'avec-trait': trait === true, 'sans-trait': trait === false },
     ]"
     :aria-label="label"
     :aria-current="selected ? 'true' : undefined"
     :data-test="test"
-    :data-appui="appui ? '' : undefined"
     v-bind="$attrs"
     @click="click"
     @touchstart.passive="toucher"
-    @touchmove.passive="relacher"
-    @touchend.passive="relacher"
-    @touchcancel.passive="relacher"
   >
     <span
       v-if="$slots.debut"
@@ -136,7 +120,7 @@ onBeforeUnmount(() => clearTimeout(minuteur));
   content: ""; position: absolute; top: 0; left: var(--ligne-retrait); right: var(--space-5); height: 1px; background: var(--line-muted);
 }
 /* Le voile d'appui (et de survol), par-dessus la couleur de la carte, sous le contenu. */
-.ui-ligne.appui:not(.statique) { box-shadow: inset 0 0 0 100vmax var(--pressed); }
+.ui-ligne:not(.statique):active { box-shadow: inset 0 0 0 100vmax var(--pressed); transition: box-shadow 0s 80ms; }
 @media (hover: hover) { .ui-ligne:not(.statique):hover { box-shadow: inset 0 0 0 100vmax var(--pressed); } }
 .ui-ligne:focus-visible { outline: 2px solid var(--primary-graphic); outline-offset: -2px; }
 .ui-ligne[aria-current="true"] { box-shadow: inset 0 0 0 100vmax var(--pressed); }

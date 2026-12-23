@@ -172,14 +172,27 @@ export const ETATS: Etat[] = [
     donnees: base(liste()),
     agir: replier,
     ecarts: ECARTS_LISTE,
-    // Le script de la planche ne replie pas de lui-même ses deux groupes (il compare le premier nœud du bouton, un
-    // élément) : sa propre fonction les replie, sans animation, avant la capture.
+    // La planche dit ses deux premiers groupes repliés (aria-expanded="false", chevron vers le bas) mais laisse leur
+    // corps visible (sans `hidden`, et son style en ligne display: flex l'annulerait) : le corps est caché avant la
+    // capture, comme le veut la planche.
     planche_prete: async (page) => {
+      await page.addStyleTag({ content: "[hidden]{display:none!important}" });
       await page.evaluate(() => {
-        const plier = (window as unknown as { jobFold: (id: string, anime: boolean) => void }).jobFold;
-        plier("sec0", false);
-        plier("sec1", false);
+        for (const id of ["sec0", "sec1"]) document.getElementById(id)!.hidden = true;
       });
+      await page.waitForTimeout(300);
+    },
+  },
+  {
+    // Une ligne pendant l'appui (point 6) : le voile bleu, le doigt posé sur « Ingénieur systèmes Linux ».
+    planche: "EnvoyeesAppui",
+    donnees: base(liste()),
+    ecarts: ECARTS_LISTE,
+    agir: async (page) => {
+      const box = (await page.locator(carte("HEIG", "")).boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.waitForTimeout(200);
     },
   },
   { planche: "EnvoyeesVide", donnees: base([], false), attendre: "[data-test='applications-none-yet']" },
