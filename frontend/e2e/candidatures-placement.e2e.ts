@@ -6,14 +6,17 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { ETATS as ENVOYEES } from "./planches/envoyees-telephone";
 import { ETATS as OFFRES } from "./planches/offres-telephone";
+import { HEURE as HEURE_RDV, ETATS as RDV } from "./planches/rendezvous-telephone";
 import { servir, type Donnees } from "./planches/servir";
 
 const HEURE = process.env.E2E_TIME ?? "2026-11-18T10:00:00+01:00";
 
 // `bloquer` : une adresse de l'API qui ne répond jamais (le chargement).
-type Cas = { nom: string; chemin: string; donnees: Donnees; attendre: string; groupe: boolean; bloquer?: string };
+// `heure` : le jour de la planche, quand ses données en dépendent (le rendez-vous à venir de Rendez-vous).
+type Cas = { nom: string; chemin: string; donnees: Donnees; attendre: string; groupe: boolean; bloquer?: string; heure?: string };
 const offres = (planche: string) => OFFRES.find((e) => e.planche === planche)!;
 const envoyees = (planche: string) => ENVOYEES.find((e) => e.planche === planche)!;
+const rdv = (planche: string) => RDV.find((e) => e.planche === planche)!;
 
 export const CAS: Cas[] = [
   { nom: "Offres", chemin: "/candidatures/offres", donnees: offres("Candidatures").donnees, attendre: "[data-test='offer']", groupe: true },
@@ -21,6 +24,9 @@ export const CAS: Cas[] = [
   { nom: "Envoyées", chemin: "/candidatures/suivi", donnees: envoyees("Envoyees").donnees, attendre: "[data-test='application']", groupe: true },
   { nom: "Envoyées, chargement", chemin: "/candidatures/suivi", donnees: envoyees("Envoyees").donnees, attendre: ".ui-onglets", groupe: false, bloquer: "**/api/applications" },
   { nom: "Envoyées, vide", chemin: "/candidatures/suivi", donnees: envoyees("EnvoyeesVide").donnees, attendre: "[data-test='applications-none-yet']", groupe: false },
+  { nom: "Rendez-vous", chemin: "/candidatures/rendez-vous-orp", donnees: rdv("RendezVous").donnees, attendre: "[data-test='rdv-prep-open']", groupe: true, heure: HEURE_RDV },
+  { nom: "Rendez-vous, chargement", chemin: "/candidatures/rendez-vous-orp", donnees: rdv("RendezVous").donnees, attendre: ".ui-onglets", groupe: false, bloquer: "**/api/orp-meeting" },
+  { nom: "Rendez-vous, vide", chemin: "/candidatures/rendez-vous-orp", donnees: rdv("RendezVousVide").donnees, attendre: "[data-test='rdv-none-yet']", groupe: false },
   { nom: "Offres, vide", chemin: "/candidatures/offres", donnees: offres("CandidaturesVideAlertes").donnees, attendre: "[data-test='offers-none-yet']", groupe: false },
 ];
 
@@ -33,7 +39,7 @@ async function boite(page: Page, selecteur: string): Promise<number> {
 for (const cas of CAS) {
   test(`placement dans Candidatures : ${cas.nom}`, async ({ page }, info) => {
     test.skip(!info.project.name.startsWith("telephone"), "la mesure est celle du téléphone");
-    await page.clock.setFixedTime(new Date(HEURE));
+    await page.clock.setFixedTime(new Date(cas.heure ?? HEURE));
     await page.addInitScript(() => localStorage.setItem("jobbot-offres-indice", "1"));
     await servir(page, cas.donnees);
     if (cas.bloquer) await page.route(cas.bloquer, () => undefined);
