@@ -69,7 +69,7 @@
         <div class="center">
           <svg class="logo" width="56" height="56" viewBox="8 8 86 86" aria-hidden="true"><g transform="rotate(-6 50 50)"><path d="M43 31 L54 22 V56" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="45" r="10" fill="currentColor"/><circle cx="76" cy="41" r="10" class="spark"/><path d="M28 72 C 40 82, 60 82, 72 70" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
           <span class="title-md">Rien à faire sur cette page</span>
-          <span class="body">Ouvre une annonce, ou le formulaire « Créer une alerte » de jobup, jobs.ch ou LinkedIn.</span>
+          <span class="body">Ouvre une annonce, ou le formulaire « Créer une alerte » de LinkedIn.</span>
           <span id="idle-error" class="error" role="alert" hidden></span>
         </div>
         <a class="text-link open-app" href="#">Ouvrir jobA1<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
@@ -110,7 +110,7 @@
         </div>
       </section>
 
-      <!-- ExtAlerte : le formulaire « Créer une alerte » de jobup, jobs.ch ou LinkedIn (docs/142 §4). -->
+      <!-- ExtAlerte : le formulaire « Créer une alerte » de LinkedIn (docs/142 §4). Jamais jobup ni jobs.ch (règle I-6). -->
       <section id="alerte" class="state" hidden>
         <div id="al-todo" class="stack">
           <div class="lead">
@@ -132,25 +132,6 @@
           <span id="al-done-title" class="title-md"></span>
           <span class="body">jobA1 triera les offres dès le premier e-mail d’alerte.</span>
         </div>
-      </section>
-
-      <!-- ExtAlerte* (section 42) : le formulaire « Créer une alerte » de jobup, suivi en 4 étapes.
-           jobA1 remplit, colle le code, et ne clique jamais sur jobup. -->
-      <section id="alerte-jobup" class="state" hidden>
-        <ol id="aj-steps" class="aj-steps">
-          <li id="aj-1"><span class="aj-num" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>1</span></span><div class="aj-text"><b id="aj-1-title">Formulaire rempli</b><span id="aj-summary" class="aj-sub"></span></div></li>
-          <li id="aj-2"><span class="aj-num" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>2</span></span><div class="aj-text"><b id="aj-2-title">Clique sur « Créer l’alerte » sur jobup</b><span id="aj-2-sub" class="aj-sub">Vérifie d’abord le formulaire. jobA1 ne valide jamais à ta place.</span></div></li>
-          <li id="aj-3"><span class="aj-num" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>3</span></span><div class="aj-text"><b id="aj-3-title">Code de confirmation</b><span id="aj-3-sub" class="aj-sub">jobA1 le collera dans jobup.</span><div id="aj-wait" class="aj-note" role="status" hidden><span class="spin" aria-hidden="true"></span><span><b>En attente du code.</b> Il arrive dans ta boîte jobA1, puis jobA1 le colle dans jobup.</span></div><span id="aj-warn" class="aj-sub aj-warn" role="status" hidden>jobA1 n’a pas trouvé le champ sur jobup.</span><div id="aj-code" class="aj-code" hidden></div><button id="aj-copy-code" class="aj-copy" type="button" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg><span id="aj-copy-label">Copier le code</span></button></div></li>
-          <li id="aj-4"><span class="aj-num" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>4</span></span><div class="aj-text"><b id="aj-4-title">Valide le code sur jobup</b><span id="aj-4-sub" class="aj-sub">Clique sur « Confirmer » sur jobup.</span></div></li>
-        </ol>
-        <button id="aj-copy-address" class="text-link start aj-address" type="button" hidden>Copier l’adresse jobA1</button>
-        <p id="aj-error" class="error" role="alert" hidden></p>
-        <div id="aj-done" class="aj-done" role="status" hidden>
-          <span class="aj-done-mark" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
-          <span class="title-md">Alerte créée sur jobup</span>
-          <span class="body">Tes premières offres arrivent dans jobA1 dès le premier e-mail d’alerte.</span>
-        </div>
-        <a id="aj-open" class="aj-primary open-app" href="#" hidden>Ouvrir jobA1</a>
       </section>
 
       <!-- Réglages (roue dentée) : l'adresse de la plateforme, relier, délier. -->
@@ -296,16 +277,6 @@
         <p id="jr-empty" class="note" role="status" hidden></p>
       </section>
 
-      <!-- Sur la page d'un site qui demande un code de vérification (docs/112). -->
-      <section id="codes" class="state" hidden>
-        <p class="label">Code de vérification</p>
-        <p id="codes-text" class="body">jobA1 peut remplir ce code tout seul dès qu'il arrive à ton adresse jobA1, puis cliquer « Continuer ».</p>
-        <p id="codes-message" class="note" role="status" hidden></p>
-        <p id="codes-error" class="error" role="alert" hidden></p>
-        <div class="actions">
-          <button id="codes-allow" class="primary" type="button">Remplir mes codes tout seul</button>
-        </div>
-      </section>
     </main>
 
     <script src="fill-job-room.js"></script>

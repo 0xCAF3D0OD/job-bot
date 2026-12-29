@@ -218,6 +218,8 @@ Ordre conseillé : 1 et 2 tout de suite (conformité), puis 3, 4 et 5 en parall�
 
 ## 7. Questions pour Kevin
 
+**Réponses de Kevin du 29.12.2026, 11 h 33** : oui à toutes, sauf la 4 (pas de courrier à JobCloud). Les décisions sont des lignes de [a-appliquer.md](decisions/a-appliquer.md). Conséquences : la piste f1 n'est pas suivie ; à la question 2, l'extension ne touche plus aux pages JobCloud, sans accord à demander ; la part jobup du parcours reste manuelle (environ 3 minutes, §5).
+
 1. **Liens de confirmation ouverts par jobA1** (docs/112 §4) : on arrête maintenant et on les montre à la personne ? Recommandation : oui, PR 1 tout de suite ; c'est le point le plus clairement contraire à la section 7.
 2. **Extension sur les pages JobCloud** : on retire le clic sur `auth.jobs.ch` et le remplissage des champs jobup et jobs.ch (copie seulement) jusqu'à un accord écrit de JobCloud ? Recommandation : oui pour les deux ; le remplissage pourra revenir si JobCloud l'autorise par écrit.
 3. **Lecture des pages d'offres jobup par le serveur** (enrich, toutes les 3 jours) : on la coupe (`JOBBOT_ENRICH_ENABLED=false`, réglage que toi seul changes) en attendant JobCloud ? Recommandation : oui ; les alertes donnent déjà le titre, l'entreprise, le lieu et le lien.

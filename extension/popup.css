@@ -115,8 +115,8 @@ body {
   color: var(--text-secondary);
 }
 /* Cibles (paquet 2 du 17.12) : zone invisible de 44 px autour des boutons de 36 et 40 px, sans changer leur aspect. */
-.gear, .aj-copy, .jr-see { position: relative; }
-.gear::after, .aj-copy::after, .jr-see::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+.gear, .jr-see { position: relative; }
+.gear::after, .jr-see::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 .gear[aria-expanded="true"] { background: var(--primary-soft); color: var(--primary-text); }
 
 main {
@@ -279,34 +279,8 @@ html.accueil body { border-radius: var(--radius-card); box-shadow: 0 6px 24px rg
 .actions.tight-link { gap: 2px; }
 .text-link.start { align-self: flex-start; }
 
-/* L'alerte jobup suivie (section 42, ExtAlerte*) : la liste en 4 étapes, comme dans jobA1. */
-main:has(> #alerte-jobup:not([hidden])) { gap: 12px; padding-top: 14px; }
-main:has(> #alerte-jobup:not([hidden])) .site { line-height: 15px; }
-#alerte-jobup { gap: 12px; }
-.aj-steps { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: 16px; }
-.aj-steps li { display: flex; gap: 10px; padding: 11px 12px; }
-.aj-steps li + li { border-top: 1px solid var(--line); }
-.aj-num { flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 14px; background: var(--surface-muted); color: var(--text-step); font-size: 14px; font-weight: 800; }
-.aj-num svg { display: none; }
-.aj-steps li[aria-current="step"] .aj-num { background: var(--primary-graphic); color: var(--on-graphic); }
-.aj-steps li.done .aj-num { background: var(--success); color: var(--surface); }
-.aj-steps li.done .aj-num svg { display: block; }
-.aj-steps li.done .aj-num span { display: none; }
-.aj-text { flex: 1; min-width: 0; }
-.aj-text > b { display: block; padding-top: 4px; font-size: 14px; line-height: 19px; }
-.aj-sub { display: block; margin-top: 1px; font-size: 13px; line-height: 18px; color: var(--text-secondary); }
-.aj-note { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; font-size: 13px; line-height: 18px; color: var(--text-step); }
-.aj-note .spin { flex: none; border-color: var(--outline); border-top-color: var(--primary-graphic); }
-.aj-code { display: flex; gap: 5px; margin-top: 8px; }
-.aj-code span { display: flex; align-items: center; justify-content: center; width: 30px; height: 38px; border: 1.5px solid var(--success); border-radius: 8px; background: var(--surface); font-size: 17px; font-weight: 800; }
-/* ExtAlerteCodeSecours (1.12) : sous-titre gris sans icône, « Copier le code » en contour. */
-.aj-sub.aj-warn { margin-top: 2px; }
-.aj-copy { display: inline-flex; align-items: center; gap: 6px; height: 40px; margin-top: 8px; padding: 0 14px; border: 1.5px solid var(--primary-graphic); border-radius: 20px; background: transparent; color: var(--primary-text); font-size: 14px; font-weight: 700; }
-/* ExtAlerte (1.12) : seulement le lien, cible de 44 px. */
-.text-link.aj-address { font-size: 14px; }
-.aj-done { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 0 12px; text-align: center; }
+/* La coche verte de fin (ExtJobRoomFin). */
 .aj-done-mark { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 28px; background: var(--success); color: var(--surface); }
-.aj-primary { display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 24px; background: var(--primary-graphic); color: var(--on-graphic); font-size: 16px; font-weight: 700; text-decoration: none; }
 
 /* Job-Room (maquette du 1.12, ExtJobRoom et ExtJobRoomFin) : le compteur fixe, la liste dans une
    seule carte qui défile, le bouton en bas. */

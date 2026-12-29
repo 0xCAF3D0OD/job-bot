@@ -67,7 +67,6 @@ Ce qui va déjà bien : dans jobA1, les comptes sont cloisonnés (règles d'acc�
 
 ## Écart à corriger au passage
 
-- `docs/exploitation.md` dit encore, pour les liens « Confirmez votre alerte », « la plateforme ne l'ouvre jamais » : faux depuis la 0.82.0 (docs/112 §4). À mettre à jour.
 
 ## Écarts
 
