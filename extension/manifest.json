@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "jobA1 : remplir mes candidatures",
   "short_name": "jobA1",
-  "version": "0.66.0",
-  "description": "Remplit tes candidatures, Job-Room et les codes de jobup avec tes données jobA1. N'envoie jamais de candidature à ta place.",
+  "version": "0.67.0",
+  "description": "Remplit tes candidatures et Job-Room avec tes données jobA1. N'envoie jamais de candidature à ta place.",
   "action": {
     "default_popup": "popup.html",
     "default_title": "Remplir avec jobA1",
@@ -20,8 +20,6 @@
   },
   "background": {
     "scripts": [
-      "alert-selectors.js",
-      "alertes.js",
       "background.js"
     ],
     "service_worker": "background.js"
@@ -32,10 +30,6 @@
     "storage"
   ],
   "host_permissions": [
-    "https://www.jobup.ch/*",
-    "https://jobup.ch/*",
-    "https://www.jobs.ch/*",
-    "https://jobs.ch/*",
     "https://www.linkedin.com/*"
   ],
   "optional_host_permissions": [

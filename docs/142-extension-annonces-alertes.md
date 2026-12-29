@@ -86,6 +86,8 @@ maquette).
 
 ## 4. Le formulaire d'alerte (C)
 
+> **Remplacé le 29.12.2026** (Kevin, règle I-6 de docs/regles-securite-donnees.md) : l'extension 0.67.0 n'a plus aucun accès aux pages JobCloud ; elle n'y remplit, n'y colle ni n'y clique rien. La personne copie l'adresse et le code depuis jobA1. LinkedIn garde ce paragraphe ; jobup et jobs.ch en sortent. Texte gardé pour l'histoire.
+
 - **Accès** : `host_permissions` limitées à `www.jobup.ch`, `jobup.ch`, `www.jobs.ch`, `jobs.ch` et
   `www.linkedin.com` (rien d'autre ; ni `*.jobup.ch`, qui donnerait sans accord les pages de code `auth.jobup.ch` de
   docs/112). Rien n'y est lu en arrière-plan : seulement à l'ouverture du panneau, dans l'onglet actif.
@@ -110,6 +112,8 @@ maquette).
   de recherches, jamais l'adresse.
 
 ## 4 bis. L'alerte jobup suivie (section 42 de la maquette, 16.11.2026)
+
+> **Remplacé le 29.12.2026** (Kevin, règle I-6 de docs/regles-securite-donnees.md) : l'extension 0.67.0 n'a plus aucun accès aux pages JobCloud ; elle n'y remplit, n'y colle ni n'y clique rien. La personne copie l'adresse et le code depuis jobA1. Texte gardé pour l'histoire.
 
 Planches ExtAlerte, ExtAlerteCodeAttente, ExtAlerteCodeColle, ExtAlerteTerminee, ExtAlerteCodeSecours (et Sombre) ;
 règles de Kevin dans `docs/decisions/archive/2026-11-16-2125-extension-alerte-jobup.md`, contrat avec la page jobA1 dans

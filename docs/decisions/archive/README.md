@@ -227,3 +227,4 @@ Classement du rangement du 9.12 (208 fichiers) : 190 intégrées aux règles, 11
 | [2026-12-21-assistant-erreur](2026-12-21-assistant-erreur.md) | intégrée aux règles | — |
 | [2026-12-22-0924-notifications-ordinateur](2026-12-22-0924-notifications-ordinateur.md) | intégrée aux règles (regles-ecrans §13 ; cloche #1305, ordinateur #1308) | remplace « 9+ » sur la cloche ; NotificationsOrdinateur* et NotificationsOrdinateurRelances* du 21.12 remplacées par le paquet ordinateur-4 |
 | [2026-12-29-1133-liens-de-confirmation](2026-12-29-1133-liens-de-confirmation.md) | intégrée aux règles (regles-securite-donnees I-6, docs/112 §4) | remplace docs/112 §4 (liens ouverts par jobA1) |
+| [2026-12-29-1133-extension-sans-jobcloud](2026-12-29-1133-extension-sans-jobcloud.md) | intégrée aux règles (regles-securite-donnees I-6, extension/README.md) | remplace la section 42 (ExtAlerte*) et docs/112 §3 |

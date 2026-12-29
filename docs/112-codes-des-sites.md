@@ -38,6 +38,8 @@ Le relevé de la boîte se fait **toutes les 2 heures** : un code de 10 minutes 
 
 ### 3. Sur ordinateur, le code rempli tout seul
 
+> **Remplacé le 29.12.2026** (Kevin, règle I-6 de docs/regles-securite-donnees.md) : l'extension 0.67.0 n'a plus aucun accès aux pages JobCloud ; elle n'y remplit, n'y colle ni n'y clique rien. La personne copie l'adresse et le code depuis jobA1. Texte gardé pour l'histoire.
+
 - Sur la page qui demande le code, **l'extension le remplit** dès qu'il arrive chez jobA1 (elle demande le code de ce site, reçu il y a moins de 10 minutes, pour ce compte).
 - Pour agir sans clic, l'extension demande **une fois** la permission sur les pages de connexion des sites connus (`auth.jobup.ch`, …). Sans cette permission, elle le fait au clic sur son icône, comme aujourd'hui.
 - Elle **ne valide pas** à ta place (règle de l'extension, docs/25) : il reste « Continuer » (voir le point à valider 2).

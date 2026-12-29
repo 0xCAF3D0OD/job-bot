@@ -11,34 +11,11 @@
 //   repli « Copier » quand le champ n'est pas trouvé.
 // Jamais le bouton d'envoi : la personne valide elle-même.
 //
-// Le suivi de l'alerte jobup (section 42 de la maquette, docs/142 §4 bis), jobup seulement :
-// - code : le champ du code de confirmation, du plus précis au plus général ; plusieurs cases d'un
-//   chiffre sont aussi reconnues. Introuvable : la fenêtre passe à l'état secours (code à copier).
-// - codeAsk : le texte qui dit que la page demande le code.
-// - done : le texte qui dit que l'alerte est créée.
-// - codeHosts : les pages où jobup demande le code (accès donné une fois, docs/112).
+// Ni jobup ni jobs.ch : l'extension ne remplit rien et ne clique rien sur les pages JobCloud
+// (Kevin, 29.12.2026, section 7 des conditions JobCloud ; règle I-6 de
+// docs/regles-securite-donnees.md). La personne colle elle-même l'adresse jobA1.
 
 globalThis.jobA1AlertSelectors = {
-  jobup: {
-    name: "jobup",
-    hosts: ["www.jobup.ch", "jobup.ch"],
-    forms: ['[data-cy="job-alert-modal"]', '[data-cy*="alert" i]', '[role="dialog"]', "form"],
-    email: ['input[data-cy="job-alert-email"]', 'input[type="email"]', 'input[name*="mail" i]', 'input[autocomplete="email"]'],
-    marker: "alerte|job-?alert|job-?abo",
-    opener: "créer une alerte|alerte emploi|job-alert erstellen|create (a )?job alert",
-    code: ['input[autocomplete="one-time-code"]', 'input[name*="code" i]', 'input[id*="code" i]', 'input[data-cy*="code" i]', 'input[inputmode="numeric"]'],
-    codeAsk: "code de (vérification|confirmation)|(entre|entrez|saisis|saisissez) (le|ton|votre) code|bestätigungscode|verification code|enter (the|your) code",
-    done: "alerte (emploi )?(a été |est )?(créée|activée|enregistrée|confirmée)|job-?alert (wurde )?(erstellt|aktiviert)|alert (has been )?(created|activated)",
-    codeHosts: ["auth.jobup.ch"],
-  },
-  jobsch: {
-    name: "jobs.ch",
-    hosts: ["www.jobs.ch", "jobs.ch"],
-    forms: ['[data-cy="job-alert-modal"]', '[data-cy*="alert" i]', '[role="dialog"]', "form"],
-    email: ['input[data-cy="job-alert-email"]', 'input[type="email"]', 'input[name*="mail" i]', 'input[autocomplete="email"]'],
-    marker: "alerte|job-?alert|job-?abo",
-    opener: "créer une alerte|alerte emploi|job-alert erstellen|create (a )?job alert",
-  },
   linkedin: {
     name: "LinkedIn",
     hosts: ["www.linkedin.com"],
