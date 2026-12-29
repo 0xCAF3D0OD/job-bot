@@ -98,14 +98,18 @@ async def test_the_five_steps(client: AsyncClient, fresh: Runtime) -> None:
     assert done(page) == ["cv", "criteria"]
     assert page["first_steps_summary"]["skills"] == 2
 
-    # Les alertes créées (le code de jobup est arrivé), aucune offre encore : on attend les
-    # premières.
+    # L'alerte validée sur jobup (code arrivé) : en attente du premier envoi, l'étape reste
+    # ouverte (Kevin, 29.12) ; la première alerte reçue la fait, aucune offre encore.
     async with fresh.sessionmaker.begin() as session:
         search = AlertSearch(terms="DevOps")
         session.add(search)
         await session.flush()
         session.add(AlertSetup(search_id=search.id, site="jobup"))
         session.add(_search("<code-pp@jobup.ch>", kind="code"))
+    page = (await client.get("/api/today")).json()
+    assert done(page) == ["cv", "criteria"] and page["first_steps_alert"]["state"] == "validated"
+    async with fresh.sessionmaker.begin() as session:
+        session.add(_search("<alerte-pp@jobup.ch>"))
     page = (await client.get("/api/today")).json()
     assert done(page) == ["cv", "criteria", "alerts"] and page["has_offers"] is False
 
@@ -337,11 +341,45 @@ async def test_alerts_need_an_alert_created_or_received(
         session.add(search)
         await session.flush()
         session.add(AlertSetup(search_id=search.id, site="jobup"))
-    # « J'ai créé l'alerte » seul ne suffit plus (Kevin, 18.11) : il faut un e-mail de jobup.
+    # Ni « C'est validé sur jobup » ni le code ne cochent l'étape (Kevin, 29.12) : seule une
+    # alerte reçue le fait.
     assert done((await client.get("/api/today")).json()) == ["cv", "criteria", "keep"]
     async with fresh.sessionmaker.begin() as session:
         session.add(_search("<code2@jobup.ch>", kind="code"))
+    assert done((await client.get("/api/today")).json()) == ["cv", "criteria", "keep"]
+    async with fresh.sessionmaker.begin() as session:
+        session.add(_search("<alerte2@jobup.ch>"))
     assert done((await client.get("/api/today")).json()) == ["cv", "criteria", "alerts", "keep"]
+
+
+async def test_alert_proof_in_three_states(client: AsyncClient, fresh: Runtime) -> None:
+    """L'alerte jobup des premiers pas (Kevin, 29.12.2026, question 5) : rien, puis le code reçu
+    (« En attente de ta validation »), puis « C'est validé sur jobup » (« En attente du premier
+    envoi »), puis la première alerte reçue (« Active »). La recherche publique ne compte pas."""
+
+    async def alert() -> dict[str, object]:
+        state: dict[str, object] = (await client.get("/api/today")).json()["first_steps_alert"]
+        return state
+
+    async with fresh.sessionmaker.begin() as session:
+        session.add(_search("public:jobup:9"))
+    assert await alert() == {"state": "none", "since": None}
+
+    async with fresh.sessionmaker.begin() as session:
+        session.add(_search("<code9@jobup.ch>", kind="code"))
+    assert (await alert())["state"] == "code"
+
+    async with fresh.sessionmaker.begin() as session:
+        search = AlertSearch(terms="DevOps")
+        session.add(search)
+        await session.flush()
+        session.add(AlertSetup(search_id=search.id, site="jobup"))
+    state = await alert()
+    assert state["state"] == "validated" and state["since"]
+
+    async with fresh.sessionmaker.begin() as session:
+        session.add(_search("<alerte9@jobup.ch>"))
+    assert (await alert())["state"] == "active"
 
 
 async def test_the_team_count_follows_the_alert_rule(fresh: Runtime) -> None:
@@ -358,3 +396,5 @@ async def test_the_team_count_follows_the_alert_rule(fresh: Runtime) -> None:
             text("select prosrc from pg_proc where proname = 'first_steps_progress'")
         )
     assert "not like 'public:%'" in body and "offers t where t.user_id = u.id)" not in body
+    # Depuis la 0109 (Kevin, 29.12) : « C'est validé sur jobup » ne compte plus.
+    assert "alert_setups" not in body

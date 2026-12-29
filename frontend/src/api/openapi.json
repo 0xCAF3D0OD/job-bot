@@ -17875,6 +17875,38 @@
         ],
         "title": "FirstOffersStart"
       },
+      "FirstStepsAlertOut": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "none",
+              "code",
+              "validated",
+              "active"
+            ],
+            "title": "State"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "title": "FirstStepsAlertOut",
+        "description": "L'alerte jobup des premiers pas en trois états prouvés (Kevin, 29.12.2026) : « code »\nen attente de ta validation, « validated » en attente du premier envoi, « active » reçue ;\n`since`, l'heure de l'état."
+      },
       "FirstStepsIn": {
         "properties": {
           "dismissed": {
@@ -28421,6 +28453,12 @@
               }
             ],
             "title": "First Steps Alert Step"
+          },
+          "first_steps_alert": {
+            "$ref": "#/components/schemas/FirstStepsAlertOut",
+            "default": {
+              "state": "none"
+            }
           },
           "first_application": {
             "anyOf": [

@@ -156,6 +156,15 @@ def _google_jobs(found: alert_service.GoogleJobs | None) -> GoogleJobsOut | None
     )
 
 
+class FirstStepsAlertOut(BaseModel):
+    """L'alerte jobup des premiers pas en trois états prouvés (Kevin, 29.12.2026) : « code »
+    en attente de ta validation, « validated » en attente du premier envoi, « active » reçue ;
+    `since`, l'heure de l'état."""
+
+    state: Literal["none", "code", "validated", "active"]
+    since: datetime | None = None
+
+
 class TodayOut(BaseModel):
     # Les premiers pas (docs/128) : les cinq étapes, faites ou non, dans l'ordre.
     first_steps: list[FirstStepsOut] = []
@@ -170,6 +179,8 @@ class TodayOut(BaseModel):
     # La pile de l'alerte commencée puis mise de côté (« Passer ») : l'étape la plus avancée, 1 à 3
     # (Kevin, 2.12.2026, AccueilReprendreAlerte : « Reprendre · étape N sur 3 »).
     first_steps_alert_step: int | None = None
+    # L'alerte jobup des premiers pas et son état (cartes AujourdhuiAlerte* du 29.12).
+    first_steps_alert: FirstStepsAlertOut = FirstStepsAlertOut(state="none")
     # Seulement avec `first_steps_finished` : la candidature que la carte de réussite nomme.
     first_application: FirstApplicationOut | None = None
     # Tant qu'aucune offre n'est arrivée et que la carte n'est pas masquée (docs/144, accord de
@@ -436,6 +447,7 @@ async def get_today(request: Request) -> TodayOut:
         )
         google_jobs = await alert_service.google_jobs(session, steps.has_offers)
         alert_step = (await welcome.state(session)).get("alert_step")
+        alert = await first_steps_service.alert_progress(session)
         first_sent = (
             await first_steps_service.first_application(session) if steps.just_finished else None
         )
@@ -467,6 +479,7 @@ async def get_today(request: Request) -> TodayOut:
         first_steps_alert_step=(
             alert_step if isinstance(alert_step, int) and 1 <= alert_step <= 3 else None
         ),
+        first_steps_alert=FirstStepsAlertOut(state=alert.state, since=alert.since),
         first_application=(
             FirstApplicationOut(
                 id=first_sent.id, company=first_sent.company, sent_at=first_sent.sent_at

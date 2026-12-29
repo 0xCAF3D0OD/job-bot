@@ -3,11 +3,17 @@
 L'avancement est un réglage du compte (`welcome`) : l'écran atteint, l'objectif choisi au
 premier écran, le métier. Sans ce réglage, le compte est nouveau : l'accueil l'attend.
 L'exploitant ne le voit jamais.
+
+L'heure où chaque écran est atteint pour la première fois est gardée dans `step_times`
+(« 1 », « 2 »…, et « done » à la fin), sans aucun contenu : la durée de chaque étape, pour
+vérifier la promesse des 3 minutes (Kevin, 29.12.2026, question 11). Une heure gardée ne change
+plus.
 """
 
+from datetime import UTC, datetime
 from typing import Any, Literal
 
-from sqlalchemy import Integer, case, func, select
+from sqlalchemy import Integer, case, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -16,6 +22,7 @@ from jobbot.db.models import Setting
 from jobbot.profiles.service import main_profile
 
 KEY = "welcome"
+STEP_TIMES = "step_times"
 Status = Literal["pending", "postponed", "done"]
 
 
@@ -52,6 +59,11 @@ async def save(session: AsyncSession, changes: dict[str, Any]) -> dict[str, Any]
     )
     if isinstance(step, int):
         value = await _raise_alert_step(session, step)
+    reached = changes.get("step")
+    if isinstance(reached, int):
+        value = await _stamp(session, str(reached))
+    if changes.get("done") is True:
+        value = await _stamp(session, "done")
     trade = changes.get("trade")
     if isinstance(trade, str) and trade.strip():
         # Le métier devient le premier mot de « Mon domaine » : Formations le suit, et
@@ -89,5 +101,22 @@ async def _raise_alert_step(session: AsyncSession, step: int) -> dict[str, Any]:
             index_elements=["user_id", "key"],
             set_={"value": Setting.value.op("||")(func.jsonb_build_object("alert_step", kept))},
         ).returning(Setting.value)
+    )
+    return value if isinstance(value, dict) else {}
+
+
+async def _stamp(session: AsyncSession, name: str) -> dict[str, Any]:
+    """L'heure où l'écran `name` est atteint, la première fois seulement : l'heure déjà gardée
+    l'emporte (jsonb ||, la droite gagne)."""
+    stamp = func.jsonb_build_object(name, datetime.now(UTC).isoformat(timespec="seconds"))
+    kept = Setting.value[STEP_TIMES]
+    times = stamp.op("||")(
+        case((func.jsonb_typeof(kept) == "object", kept), else_=func.jsonb_build_object())
+    )
+    value = await session.scalar(
+        update(Setting)
+        .where(Setting.key == KEY)
+        .values(value=Setting.value.op("||")(func.jsonb_build_object(STEP_TIMES, times)))
+        .returning(Setting.value)
     )
     return value if isinstance(value, dict) else {}

@@ -7,15 +7,16 @@ qu'une offre gardée puis écartée laisse l'étape 3 faite. La fonction SQL
 règles pour le chiffre de l'équipe.
 
 L'étape des alertes fait exception (corrections du 13.11 au soir, §1, décision de Kevin du
-14.11) : elle n'est faite qu'avec une alerte créée ou reçue, jamais par les offres de la
-recherche publique. Depuis le 18.11 (Kevin), « J'ai créé l'alerte » ne suffit plus : il faut
-aussi un e-mail du site arrivé dans la boîte jobA1 (`alerts.service.site_heard`). Après « Plus
+14.11) : elle n'est faite qu'avec une alerte reçue, jamais par les offres de la recherche
+publique. Depuis le 29.12 (Kevin, question 5 de docs/onboarding-alertes-proposition.md), ni le
+code du site ni « C'est validé sur jobup » ne la cochent : ce sont deux états d'attente
+(`alert_state`), et seule la première alerte reçue la fait passer à « Fait ». Après « Plus
 tard », elle reste ouverte sur la carte même si une étape plus loin est faite, jusqu'à la
 première candidature envoyée.
 """
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from typing import Any, Literal
 
 from sqlalchemy import Select, func, select
@@ -23,7 +24,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from jobbot import welcome
-from jobbot.alerts.service import is_canton, site_heard
+from jobbot.alerts.service import is_canton
 from jobbot.db.base import READ_ONLY
 from jobbot.db.models import (
     AlertSetup,
@@ -39,6 +40,7 @@ from jobbot.db.models import (
     Setting,
     received_alert,
 )
+from jobbot.mail.site_codes import CODE_KIND
 
 StepKey = Literal["profile", "alerts", "keep", "prepare", "sent"]
 STEPS: tuple[StepKey, ...] = ("profile", "alerts", "keep", "prepare", "sent")
@@ -109,16 +111,46 @@ async def _found(session: AsyncSession, query: Select[Any]) -> bool:
 
 
 async def _alerts(session: AsyncSession) -> bool:
-    """Une alerte reçue, ou une alerte déclarée créée (« J'ai créé l'alerte ») dont le site a
-    écrit depuis (code, message ou alerte) ; ni la recherche publique, ni une offre."""
-    if await _found(session, select(Search.id).where(received_alert())):
-        return True
-    for site, created_at in await session.execute(
-        select(AlertSetup.site, func.min(AlertSetup.created_at)).group_by(AlertSetup.site)
-    ):
-        if await site_heard(session, site, created_at):
-            return True
-    return False
+    """Une alerte reçue ; ni un code, ni « C'est validé sur jobup », ni la recherche publique,
+    ni une offre (Kevin, 29.12.2026)."""
+    return await _found(session, select(Search.id).where(received_alert()))
+
+
+AlertState = Literal["none", "code", "validated", "active"]
+# Le site de l'alerte des premiers pas.
+ALERT_SITE = "jobup"
+
+
+@dataclass(frozen=True)
+class AlertProgress:
+    """L'alerte jobup des premiers pas, en trois états prouvés (Kevin, 29.12.2026) :
+    « code » = code de jobup reçu, en attente de ta validation ; « validated » = « C'est validé
+    sur jobup », en attente du premier envoi ; « active » = une alerte jobup reçue. `since` est
+    l'heure de l'état : la carte d'Aujourd'hui en tire « rien reçu depuis 24 h, puis 2 jours »."""
+
+    state: AlertState
+    since: datetime | None
+
+
+async def alert_progress(session: AsyncSession) -> AlertProgress:
+    received = await session.scalar(
+        select(func.min(Search.received_at)).where(received_alert(), Search.source == ALERT_SITE)
+    )
+    if received is not None:
+        return AlertProgress("active", received)
+    validated = await session.scalar(
+        select(func.min(AlertSetup.created_at)).where(AlertSetup.site == ALERT_SITE)
+    )
+    if validated is not None:
+        return AlertProgress("validated", validated)
+    code = await session.scalar(
+        select(func.max(Search.received_at)).where(
+            Search.kind == CODE_KIND, Search.source == ALERT_SITE
+        )
+    )
+    if code is not None:
+        return AlertProgress("code", code)
+    return AlertProgress("none", None)
 
 
 async def _computed(session: AsyncSession) -> int:
