@@ -41,7 +41,7 @@ from jobbot.llm import alert as alert_llm
 from jobbot.log import get_logger
 from jobbot.mail import addresses, replies, site_codes
 from jobbot.mail.codes import find_code
-from jobbot.mail.confirm import confirmation_link, open_confirmation
+from jobbot.mail.confirm import confirmation_link
 from jobbot.mail.imap import FetchedEmail, ImapMailbox, MailboxError
 from jobbot.mail.message import ParsedEmail, parse_email
 from jobbot.metrics import COLLECT_EMAILS, COLLECT_OFFERS, IMAP_ERRORS
@@ -278,9 +278,8 @@ async def ingest_email(
     # Message-ID reste, pour ne pas le relire à chaque collecte.
     ignored = source == Source.UNKNOWN and found is None
     # « Confirmez votre alerte » : le lien, pour la page Alertes (docs/65 §3), seulement pour
-    # un site ; ouvert par jobA1 pour un site connu (docs/112 §4).
+    # un site. jobA1 ne l'ouvre jamais : la personne le fait (Kevin, 29.12.2026).
     confirm = confirmation_link(email) if no_offer and found is None and not ignored else None
-    confirmed_at = datetime.now(UTC) if confirm and await open_confirmation(confirm) else None
     # Ni alerte, ni code, ni confirmation : un message du site (bienvenue, mot de passe…) :
     # aucun analyseur ne le reconnaît, ou l'IA n'y a trouvé aucune offre. Une alerte reconnue
     # sans offre ce jour-là reste une alerte ; une alerte qui attend l'IA (plafond, pas de
@@ -325,7 +324,6 @@ async def ingest_email(
                 announced_count=alert.announced,
                 job_run_id=run_id,
                 confirm_url=confirm,
-                confirmed_at=confirmed_at,
                 kind=kind,
                 code=found.code if found else None,
                 raw_purged_at=datetime.now(UTC) if ignored else None,

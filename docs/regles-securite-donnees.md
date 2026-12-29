@@ -122,6 +122,8 @@ Les données ORP et de recherche d'emploi touchent à l'aide sociale : on les tr
 
 **I-5.** Un appel à l'IA est compté et plafonné par compte. *Réf. : LLM10 (consommation sans limite).*
 
+**I-6.** jobA1 n'agit jamais dans le compte d'une personne sur un site d'emploi : il n'ouvre aucun lien de confirmation reçu à l'adresse jobA1, il le montre sur la page Alertes et la personne l'ouvre elle-même (Kevin, 29.12.2026). *Réf. : conditions d'utilisation JobCloud, décembre 2025, section 7 (outils qui automatisent un processus, accès hors de l'interface publique).*
+
 ## 8. Les droits des personnes et le cycle de vie
 
 **V-1.** Protection par défaut : une nouvelle fonction qui partage, publie ou envoie des données est **désactivée** tant que l'utilisateur ne l'a pas choisie. *Réf. : nLPD art. 7 al. 3, RGPD art. 25.*

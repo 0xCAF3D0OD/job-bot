@@ -42,11 +42,11 @@ Le relevé de la boîte se fait **toutes les 2 heures** : un code de 10 minutes 
 - Pour agir sans clic, l'extension demande **une fois** la permission sur les pages de connexion des sites connus (`auth.jobup.ch`, …). Sans cette permission, elle le fait au clic sur son icône, comme aujourd'hui.
 - Elle **ne valide pas** à ta place (règle de l'extension, docs/25) : il reste « Continuer » (voir le point à valider 2).
 
-### 4. Les liens de confirmation ouverts par jobA1
+### 4. Les liens de confirmation, ouverts par la personne
 
-- Un lien « Confirmez votre alerte » d'un **site connu** (jobup, jobs.ch, Indeed, Job-Room, LinkedIn) est **ouvert par jobA1** dès qu'il arrive : une requête, `https` et adresse publique seulement, 4 redirections au plus.
-- Si la page répond normalement, l'alerte est notée **confirmée** et la ligne « À confirmer » n'apparaît pas. Si le site demande une connexion ou une action (page de connexion, bouton à cliquer), rien n'est forcé : la ligne reste, à ouvrir soi-même.
-- **Jamais** un lien de désinscription, de suppression ou de changement de mot de passe (la liste de refus de docs/65 §3 reste).
+- Un lien « Confirmez votre alerte » est **montré** sur la page Alertes (« À confirmer »), avec le site, le sujet et la date ; la personne l'ouvre elle-même, puis la ligne quitte la liste.
+- **jobA1 n'ouvre jamais ce lien**, même pour un site connu (Kevin, 29.12.2026, règle I-6 de [regles-securite-donnees.md](regles-securite-donnees.md)) : jusqu'au 29.12, jobA1 l'ouvrait lui-même, ce que la section 7 des conditions JobCloud interdit.
+- **Jamais** montré : un lien de désinscription (la liste de refus de docs/65 §3 reste).
 
 ### 5. Les messages des sites lisibles
 
