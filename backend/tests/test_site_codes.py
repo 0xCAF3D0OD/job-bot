@@ -308,20 +308,12 @@ async def test_site_messages(clean: Runtime, mailbox: FakeMailbox) -> None:
 
 
 @pytest.mark.usefixtures("site_example")
-async def test_confirmation_opened_for_known_sites(
-    clean: Runtime, mailbox: FakeMailbox, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    opened: list[str] = []
-    accepted = {"https://www.jobup.ch/fr/alerte/confirmer?t=1": True}
-
-    async def fake_open(url: str) -> bool:
-        opened.append(url)
-        return accepted.get(url, False)
-
-    monkeypatch.setattr(confirm, "_open", fake_open)
+async def test_confirmation_never_opened(clean: Runtime, mailbox: FakeMailbox) -> None:
+    """jobA1 n'ouvre aucun lien de confirmation, même d'un site connu (Kevin, 29.12.2026) : chacun
+    est montré sur la page Alertes, la personne l'ouvre elle-même."""
+    assert not hasattr(confirm, "open_confirmation")
     links = {
-        "<ok@x>": "https://www.jobup.ch/fr/alerte/confirmer?t=1",
-        "<login@x>": "https://www.jobup.ch/fr/alerte/confirmer?t=2",
+        "<jobup@x>": "https://www.jobup.ch/fr/alerte/confirmer?t=1",
         "<other@x>": "https://jobs.example/alert/confirm?t=3",
     }
     for message_id, url in links.items():
@@ -337,16 +329,10 @@ async def test_confirmation_opened_for_known_sites(
         )
     with accounts.use(None):
         await service.collect(clean)
-    # Seuls les sites connus sont ouverts ; une page qui demande une connexion reste à faire.
-    assert sorted(opened) == sorted(links[k] for k in ("<ok@x>", "<login@x>"))
     app = create_app(clean.settings, clean)
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as api:
         pending = (await api.get("/api/alert-searches")).json()["to_confirm"]
-    assert sorted(p["url"] for p in pending) == sorted(links[k] for k in ("<login@x>", "<other@x>"))
-    # Jamais un lien qui désinscrit ou change un mot de passe, ni un site inconnu.
-    assert not await confirm.open_confirmation("https://www.jobup.ch/unsubscribe?confirm=1")
-    assert not await confirm.open_confirmation("https://www.jobup.ch/password/reset?t=1")
-    assert len(opened) == 2
+    assert sorted(p["url"] for p in pending) == sorted(links.values())
 
 
 async def test_mail_from_no_site_is_ignored(clean: Runtime, mailbox: FakeMailbox) -> None:
