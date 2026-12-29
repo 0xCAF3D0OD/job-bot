@@ -15,7 +15,7 @@ from jobbot.db.models import User
 from jobbot.news import domain
 from jobbot.runtime import Runtime
 
-from .conftest import make_settings
+from .conftest import admin_engine, make_settings
 
 PASSWORD = "un-mot-de-passe-solide"
 
@@ -145,6 +145,42 @@ async def test_alert_pile_step_only_goes_up(secured: Runtime) -> None:
         assert done["alert_step"] is None and done["status"] == "done"
         # Une nouvelle pile repart de zéro.
         assert (await api.put("/api/welcome", json={"alert_step": 2})).json()["alert_step"] == 2
+
+
+async def _step_times() -> dict[str, str]:
+    async with admin_engine().connect() as conn:
+        value = await conn.scalar(
+            text(
+                "select s.value from settings s join users u on u.id = s.user_id "
+                "where u.username = 'camille-accueil' and s.key = 'welcome'"
+            )
+        )
+    return value[welcome.STEP_TIMES]
+
+
+async def test_step_times_kept_once_without_content(secured: Runtime) -> None:
+    """L'heure où chaque écran est atteint la première fois (Kevin, 29.12.2026, question 11) :
+    gardée dans le réglage du compte, jamais remplacée, sans autre contenu que l'heure."""
+    async with secured.sessionmaker.begin() as session:
+        session.add(
+            User(username="camille-accueil", password_hash=passwords.hash_password(PASSWORD))
+        )
+    app = create_app(secured.settings, secured)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://localhost") as api:
+        await api.post(
+            "/api/auth/login", json={"username": "camille-accueil", "password": PASSWORD}
+        )
+        await api.put("/api/welcome", json={"step": 1, "trade": "DevOps"})
+        first = await _step_times()
+        assert set(first) == {"1"}
+        await api.put("/api/welcome", json={"step": 2})
+        await api.put("/api/welcome", json={"step": 1})
+        await api.put("/api/welcome", json={"done": True})
+        times = await _step_times()
+        assert set(times) == {"1", "2", "done"}
+        # Revenir à l'écran 1 ne change pas son heure.
+        assert times["1"] == first["1"]
+        assert all(isinstance(v, str) and len(v) <= 25 for v in times.values())
 
 
 async def test_first_offers_caught_up_for_older_accounts(

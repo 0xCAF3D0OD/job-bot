@@ -6386,6 +6386,21 @@ export interface components {
             result: "queued" | "already_queued" | "no_trade" | "too_soon" | "disabled";
         };
         /**
+         * FirstStepsAlertOut
+         * @description L'alerte jobup des premiers pas en trois états prouvés (Kevin, 29.12.2026) : « code »
+         *     en attente de ta validation, « validated » en attente du premier envoi, « active » reçue ;
+         *     `since`, l'heure de l'état.
+         */
+        FirstStepsAlertOut: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "none" | "code" | "validated" | "active";
+            /** Since */
+            since?: string | null;
+        };
+        /**
          * FirstStepsIn
          * @description Ce qui est envoyé change : masquer la carte, ou dire que la réussite a été montrée.
          */
@@ -9865,6 +9880,12 @@ export interface components {
             first_steps_finished: boolean;
             /** First Steps Alert Step */
             first_steps_alert_step?: number | null;
+            /**
+             * @default {
+             *       "state": "none"
+             *     }
+             */
+            first_steps_alert: components["schemas"]["FirstStepsAlertOut"];
             first_application?: components["schemas"]["FirstApplicationOut"] | null;
             google_jobs?: components["schemas"]["GoogleJobsOut"] | null;
             /** To Review */
