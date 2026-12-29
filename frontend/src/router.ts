@@ -30,7 +30,7 @@ const DiscoverView = () => import("./views/DiscoverView.vue");
 const ExtensionLinkView = () => import("./views/ExtensionLinkView.vue");
 const GetemallAuthorizeView = () => import("./views/GetemallAuthorizeView.vue");
 const PrivacyView = () => import("./views/PrivacyView.vue");
-const WelcomeView = () => import("./views/WelcomeView.vue");
+const PremiersPasSelonEcran = () => import("./views/PremiersPasSelonEcran.vue");
 const ApplicationsView = () => import("./views/ApplicationsView.vue");
 const EnvoyeesView = () => import("./views/EnvoyeesSelonEcran.vue");
 const JobsView = () => import("./views/JobsView.vue");
@@ -331,7 +331,7 @@ export const routes: RouteRecordRaw[] = [
   // À propos (docs/126 §4) : publique.
   { path: "/a-propos", name: "about", component: AboutView },
   // L'accueil après la première connexion (docs/66), plein écran, sans menu.
-  { path: "/bienvenue", name: "welcome", component: WelcomeView, meta: { bare: true } },
+  { path: "/bienvenue", name: "welcome", component: PremiersPasSelonEcran, meta: { bare: true } },
   // L'Assistant, une page sur téléphone (docs/139 Q4, étape 11a) : le panneau, sur toute la page, au-dessus de la
   // barre du bas. Sur ordinateur, l'adresse ouvre le panneau sur l'Accueil.
   // Dans la démo, sans IA, la page dit que l'assistant n'y est pas (Kevin, 14.12, écart n° 5).

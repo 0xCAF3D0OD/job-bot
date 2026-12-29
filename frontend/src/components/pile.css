@@ -1,5 +1,5 @@
-/* L'alerte en pile des premiers pas (WelcomeAlertSteps à la main, WelcomeAlertExtension avec l'extension) : une seule
-   feuille, chargée avec l'une ou l'autre. */
+/* L'alerte en pile des premiers pas (WelcomeAlertSteps).
+   Une seule feuille. */
 /* Valeurs des planches OnboardingAlertePile* (390 px) et OnboardingOrdinateurAlertePile* (640 px de colonne), couleurs en
    jetons (--pile-* pour celles qui n'existaient pas). */
 .wp { --wp-2: 2px; --wp-3: 3px; --wp-6: 6px; --wp-10: 10px; --wp-14: 14px; --wp-17: 17px; --wp-18: 18px; --wp-22: 22px; --wp-23: 23px; --wp-28: 28px; --wp-24: 24px; --wp-20: 20px; --wp-band: 72px; --wp-r: 24px; display: flex; flex-direction: column; }
@@ -30,10 +30,7 @@
 .wp-aid .icon { width: 16px; height: 16px; }
 .wp-code + .wp-aid, .wp-expired + .wp-aid, .wp-note + .wp-aid { margin-top: var(--space-3); }
 .wp-note { display: flex; align-items: flex-start; gap: var(--space-2); margin: var(--wp-20) var(--wp-24) 0; padding: var(--space-3) var(--space-4); border-radius: var(--space-4); background: var(--info-soft-bg); color: var(--info-soft-text); font-size: var(--font-small); line-height: var(--space-5); }
-.wp-note .icon, .wp-spinner { flex: none; width: 18px; height: 18px; transform: translateY(1px); }
-.wp-spinner { fill: none; stroke-width: 3; stroke-linecap: round; animation: offer-reading-turn 900ms linear infinite; }
-.wp-spinner circle { stroke: var(--pile-mute); }
-.wp-spinner path { stroke: var(--primary-graphic); }
+.wp-note .icon { flex: none; width: 18px; height: 18px; transform: translateY(1px); }
 .wp-address { display: flex; align-items: center; gap: var(--space-2); min-height: 56px; margin: var(--wp-20) var(--wp-24) 0; padding: 0 var(--space-4); border: 0; border-radius: var(--wp-14); background: var(--chip-soft); color: var(--text); font: inherit; font-size: var(--font-label); text-align: left; }
 .wp-address > span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wp-address .icon { flex: none; width: 20px; height: 20px; stroke-width: 2.6; color: var(--pile-ok); }
@@ -59,7 +56,6 @@
 .wdk-cta.wp-off, .wdk-cta[aria-disabled="true"] { background: var(--pile-off-bg); color: var(--pile-off-text); box-shadow: none; cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   .wp-sheet { transition: none; }
-  .wp-spinner { animation: none; }
   .wp-sheet h2 { animation: wp-fade 150ms ease-out; }
 }
 @keyframes wp-fade { from { opacity: 0; } to { opacity: 1; } }

@@ -2,7 +2,6 @@
 import { computed, nextTick, ref, watch } from "vue";
 
 import AppIcon from "./AppIcon.vue";
-import OnboardingDots from "./OnboardingDots.vue";
 import { BASE_LANGUAGES, LEVELS, languageLabel, shownCvLevel, type CvLanguage, type Level } from "./ProfileCompletionForm.vue";
 import type { CriteriaSources } from "./WelcomeCriteria.vue";
 
@@ -154,12 +153,6 @@ defineExpose({
 
 <template>
   <div class="wq">
-    <!-- Une seule barre pour tout le parcours (paquet alerte_pile_complet du 2.12) : 7 points, les 6 questions puis l'alerte. -->
-    <OnboardingDots
-      class="wq-dots"
-      :current="question"
-      :total="7"
-    />
     <Transition
       name="motion-step"
       mode="out-in"
@@ -170,11 +163,10 @@ defineExpose({
         class="wq-screen motion-cascade"
         :data-test="`question-${question}`"
       >
-        <p
-          class="wq-count"
-          aria-hidden="true"
-        >
-          Étape {{ question }} sur 7
+        <!-- Le compteur unique « Étape 3 sur 4 » est au-dessus (pages/PremiersPasTelephone.vue) ; la question a son
+             sous-compteur en sur-titre de 13 px (planche PremiersPasCompteur du 29.12). -->
+        <p class="wq-count">
+          Question {{ question }} sur 6
         </p>
         <h1
           class="wq-title"
@@ -447,11 +439,10 @@ defineExpose({
 .wq {
   --wq-2: 2px; --wq-3: 3px; --wq-6: 6px; --wq-10: 10px; --wq-13: 13px; --wq-14: 14px; --wq-15: 15px; --wq-16: 16px; --wq-17: 17px; --wq-18: 18px; --wq-20: 20px; --wq-22: 22px; --wq-26: 26px; --wq-32: 32px; --wq-48: 48px;
   display: flex; flex-direction: column; flex: 1; padding: 0 var(--space-1); }
-.wq-dots { margin-top: var(--space-1); }
 .wq-screen { display: flex; flex-direction: column; }
 /* « Étape N sur 7 » 9 px sous les points (PremiersPas*, 2.12) : interligne normal comme la planche. */
-.wq-count { --wq-9: 9px; margin: var(--wq-9) 0 0; font-size: var(--wq-13); line-height: normal; font-weight: var(--weight-bold); color: var(--text-secondary); }
-.wq-title { margin: var(--space-2) 0 var(--wq-6); font-size: var(--wq-26); line-height: var(--wq-32); font-weight: var(--weight-heavy); }
+.wq-count { margin: var(--space-4) 0 0; font-size: var(--label-caps); line-height: var(--wq-16); font-weight: var(--weight-bold); letter-spacing: 0.4px; text-transform: uppercase; color: var(--text-secondary); }
+.wq-title { margin: var(--space-1) 0 var(--wq-6); font-size: var(--wq-26); line-height: var(--wq-32); font-weight: var(--weight-heavy); }
 .wq-title:focus { outline: none; }
 .wq-help { margin: 0 0 var(--wq-18); font-size: var(--wq-15); line-height: var(--wq-22); color: var(--text-secondary); }
 .wq-title + :not(.wq-help) { margin-top: var(--wq-14); }

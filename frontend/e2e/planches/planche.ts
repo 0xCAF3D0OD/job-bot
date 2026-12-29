@@ -11,9 +11,13 @@ const MAQUETTE = fileURLToPath(
 const POLICES = fileURLToPath(
   new URL("../../node_modules/@fontsource-variable/figtree/", import.meta.url),
 );
-const CSS = readFileSync(`${POLICES}index.css`, "utf8")
-  .replaceAll("'Figtree Variable'", "Figtree")
-  .replaceAll("./files/", "https://police.planche/");
+// Caveat Brush (les titres manuscrits des premiers pas, planches du 29.12) : le fichier de l'app aussi.
+const MANUSCRITE = fileURLToPath(new URL("../../src/assets/fonts/caveat-brush-titres.woff2", import.meta.url));
+const CSS =
+  readFileSync(`${POLICES}index.css`, "utf8")
+    .replaceAll("'Figtree Variable'", "Figtree")
+    .replaceAll("./files/", "https://police.planche/") +
+  '@font-face { font-family: "Caveat Brush"; src: url("https://police.planche/manuscrite.woff2") format("woff2"); }';
 
 export async function capturePlanche(
   browser: Browser,
@@ -37,9 +41,9 @@ export async function capturePlanche(
   await page.route("https://police.planche/**", (route) =>
     route.fulfill({
       contentType: "font/woff2",
-      body: readFileSync(
-        `${POLICES}files/${new URL(route.request().url()).pathname.slice(1)}`,
-      ),
+      body: route.request().url().endsWith("/manuscrite.woff2")
+        ? readFileSync(MANUSCRITE)
+        : readFileSync(`${POLICES}files/${new URL(route.request().url()).pathname.slice(1)}`),
     }),
   );
   await page.goto(`file://${MAQUETTE}${fichier}`);
