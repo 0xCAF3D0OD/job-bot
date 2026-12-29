@@ -231,7 +231,7 @@ Ordre de priorité, valeurs exactes des planches et jetons : CLAUDE.md §1. Règ
 - Alerte jobup : analyseur dédié `jobup-2` sans IA, relecture `jobbot reparse` (à blanc d'abord), `jobbot alertes-sans-offre` pour l'exploitant (2.12).
 - E-mails d'une recherche retirée : la ligne reste marquée retirée, l'alerte reste au journal sans donner d'offre (17.11).
 - « + Ajouter une recherche » d'alerte sur téléphone d'après la planche (2.12).
-- Extension : fenêtre sur « Créer une alerte » de jobup (4 règles du §42), choix « Avec l'extension / À la main » sur ordinateur, « Toute la Suisse » quand le lieu est vide, remplissage de Job-Room (ExtJobRoom) (16.11, 17.11, 1.12).
+- Extension : « Toute la Suisse » quand le lieu est vide, remplissage de Job-Room (ExtJobRoom) (17.11, 1.12). L'alerte jobup des premiers pas se crée à la main sur les deux appareils, sans choix « Avec l'extension / À la main » : l'extension ne remplit rien sur les pages JobCloud (Kevin, 29.12, section 7 des conditions JobCloud ; règle I-6 de regles-securite-donnees.md).
 - Alertes, tableau des recherches (« Modifier » des alertes) : « Supprimer » (⋯ d'une recherche) ouvre la confirmation sur place à la place de la ligne, « Supprimer l'alerte « <mots> » ? » et « Tu ne recevras plus ses offres. Celles déjà reçues restent. », puis un toast « Alerte « <mots> » supprimée », sans « Annuler » ; « Ne plus suivre » garde le bandeau « Annuler » de 6 s (planches AlertesConfirmer, 18.12).
 
 ## 12. Compte, Réglages et administration

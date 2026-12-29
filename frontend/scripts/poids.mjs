@@ -302,7 +302,6 @@ export const PAGES = {
     "views/WelcomeView.vue",
     "components/WelcomeCriteria.vue",
     "components/WelcomeAlertSteps.vue",
-    "components/WelcomeAlertExtension.vue",
     "components/WelcomeProfileStep.vue",
     // La lecture du CV (ChargementCV, §53), chargée seulement pendant la lecture.
     "components/LoadingSteps.vue",
