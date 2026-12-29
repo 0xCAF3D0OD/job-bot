@@ -87,6 +87,7 @@ export const LIMITS = {
   "js-inscription": 97_900,
   "js-acces": 98_000,
   "js-bienvenue": 119_200,
+  "js-bienvenue-telephone": 119_200,
   "js-bienvenue-etapes": 119_200,
   "js-bienvenue-etapes-telephone": 119_200,
   "js-getemall": 96_300,
@@ -161,6 +162,7 @@ export const LIMITS = {
   "css-inscription": 59_300,
   "css-acces": 59_300,
   "css-bienvenue": 66_700,
+  "css-bienvenue-telephone": 66_700,
   "css-bienvenue-etapes": 66_700,
   "css-bienvenue-etapes-telephone": 66_700,
   "css-getemall": 60_100,
@@ -295,10 +297,14 @@ export const PAGES = {
   adresse: ["views/AddressConfirmView.vue"],
   inscription: ["views/SignupView.vue"],
   acces: ["views/AccessView.vue"],
-  bienvenue: ["views/WelcomeView.vue"],
+  // Les premiers pas : la page d'avant sur ordinateur, la page neuve du téléphone (planches du 29.12), derrière
+  // views/PremiersPasSelonEcran.vue. Mêmes limites que les premiers pas d'avant.
+  bienvenue: ["views/PremiersPasSelonEcran.vue", "views/WelcomeView.vue"],
+  "bienvenue-telephone": ["views/PremiersPasSelonEcran.vue", "pages/PremiersPasTelephone.vue"],
   // Les premiers pas avec toutes leurs étapes chargées à part (allègement (b), issue #797) : le pire cas garde les
   // limites des premiers pas d'avant l'allègement, pour que parcourir toutes les étapes ne coûte jamais plus qu'avant.
   "bienvenue-etapes": [
+    "views/PremiersPasSelonEcran.vue",
     "views/WelcomeView.vue",
     "components/WelcomeCriteria.vue",
     "components/WelcomeAlertSteps.vue",
@@ -306,12 +312,14 @@ export const PAGES = {
     // La lecture du CV (ChargementCV, §53), chargée seulement pendant la lecture.
     "components/LoadingSteps.vue",
   ],
-  // Les mêmes premiers pas sur téléphone (§60 du 17.11) : les questions à la place du bloc des critères, jamais
-  // l'extension. Mêmes limites que la page ci-dessus.
+  // Les premiers pas du téléphone, toutes les étapes (page neuve du 29.12) : les questions à la place du bloc des
+  // critères, l'alerte en 3 parties, « C'est prêt ». Mêmes limites que la page ci-dessus.
   "bienvenue-etapes-telephone": [
-    "views/WelcomeView.vue",
+    "views/PremiersPasSelonEcran.vue",
+    "pages/PremiersPasTelephone.vue",
     "components/WelcomeQuestions.vue",
-    "components/WelcomeAlertSteps.vue",
+    "pages/PremiersPasAlerte.vue",
+    "pages/PremiersPasPret.vue",
     "components/WelcomeProfileStep.vue",
     // La lecture du CV en écran plein (ChargementCV, §53), chargée seulement pendant la lecture.
     "components/LoadingSteps.vue",

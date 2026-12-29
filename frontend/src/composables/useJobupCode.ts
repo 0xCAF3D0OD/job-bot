@@ -1,6 +1,7 @@
 import { onMounted, onUnmounted, ref } from "vue";
 
 import { api } from "../api/client";
+import { ATTENTE_LONGUE_MS } from "../lib/delaisCodeJobup";
 
 // Le code de confirmation que jobup envoie à l'adresse jobA1 (section 15 du paquet du 15.11 ; décisions de Kevin des 15
 // et 16.11), partagé par la boîte du panneau Alertes (JobupCodeBox) et l'étape « Crée ton alerte sur jobup » des
@@ -20,7 +21,7 @@ export function useJobupCode(options: { relisten?: boolean; resumeExpired?: bool
   const copied = ref(false);
   // La boîte jobA1 a raté ses 3 dernières lectures (décision de Kevin du 15.11, 19 h 02).
   const down = ref(false);
-  // « Toujours rien ? » après 2 minutes d'attente sans code (section 24 du 15.11).
+  // « Toujours rien ? » après ATTENTE_LONGUE_MS d'attente sans code (section 24 du 15.11 ; 2 minutes, Kevin, 29.12).
   const late = ref(false);
   let since = 0;
   let seen = "";
@@ -81,7 +82,7 @@ export function useJobupCode(options: { relisten?: boolean; resumeExpired?: bool
     since = Date.now();
     late.value = false;
     clearTimeout(lateTimer);
-    lateTimer = window.setTimeout(() => (late.value = true), 120_000);
+    lateTimer = window.setTimeout(() => (late.value = true), ATTENTE_LONGUE_MS);
     listening = true;
     timer = window.setInterval(tick, 5000);
     void tick();

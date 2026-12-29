@@ -1,0 +1,1 @@
+Premiers pas du téléphone refaits à neuf (planches du 29.12) : un seul compteur « Étape N sur 4 », « Ton CV » sous l'en-tête bleu, l'alerte jobup en 3 parties visibles d'un coup avec un seul bouton principal, « C'est prêt » à la fin.
