@@ -155,7 +155,8 @@ async def _step_times() -> dict[str, str]:
                 "where u.username = 'camille-accueil' and s.key = 'welcome'"
             )
         )
-    return value[welcome.STEP_TIMES]
+    times: dict[str, str] = value[welcome.STEP_TIMES]
+    return times
 
 
 async def test_step_times_kept_once_without_content(secured: Runtime) -> None:

@@ -358,7 +358,8 @@ async def test_alert_proof_in_three_states(client: AsyncClient, fresh: Runtime) 
     envoi »), puis la première alerte reçue (« Active »). La recherche publique ne compte pas."""
 
     async def alert() -> dict[str, object]:
-        return (await client.get("/api/today")).json()["first_steps_alert"]
+        state: dict[str, object] = (await client.get("/api/today")).json()["first_steps_alert"]
+        return state
 
     async with fresh.sessionmaker.begin() as session:
         session.add(_search("public:jobup:9"))
